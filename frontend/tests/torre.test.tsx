@@ -8,7 +8,10 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import type { EventoTorre, GraficiTorre, SchedaTorre, Torre } from "../src/api/torre"
 import {
+  adesso,
+  didascalia,
   evento,
+  frameFinora,
   righeDiario,
   type Serie,
   serieDi,
@@ -17,6 +20,7 @@ import {
   ultimi,
   voceDellaSerie,
 } from "../src/TorreDati"
+import { righeAttrezzatura, titoloAttrezzatura } from "../src/TorreAttrezzatura"
 import {
   chiamate,
   disegna,
@@ -41,6 +45,8 @@ const EVENTO: EventoTorre = {
   reason: "Plate solve non riuscito",
   device: null,
   outcome: null,
+  hfr_px: null,
+  position: null,
 }
 
 const SCHEDA: SchedaTorre = {
@@ -79,7 +85,18 @@ const SCHEDA: SchedaTorre = {
     guide_ra_arcsec: null,
     guide_dec_arcsec: null,
     sensor_temp_c: -10,
+    background_adu: 1240,
   },
+  live: false,
+  closed_at: null,
+  waits_until: null,
+  star_lost_at: null,
+  exposure: null,
+  guide: null,
+  focus: null,
+  gear: null,
+  gear_at: null,
+  picture: null,
   next: [
     { at: "2026-12-13T00:59:00+01:00", kind: "flip", object: null },
     { at: "2026-12-13T01:24:00+01:00", kind: "block", object: "M 42" },
@@ -114,6 +131,7 @@ const NOTTE: Torre = {
   night: "2026-12-12",
   tonight: true,
   shooting: 1,
+  offline_min: null,
   cards: [SCHEDA, FERMA],
   diary: [
     { ...EVENTO, setup_id: 1 },
@@ -161,6 +179,9 @@ const GRAFICI: GraficiTorre = {
     mean: 1.85,
   },
   stars: null,
+  background: null,
+  focus: null,
+  focus_x: [],
   now_x: 0.6,
   flip_x: 0.7,
   hours: [{ at: "2026-12-12T21:00:00+01:00", x: 0.4 }],
@@ -172,10 +193,12 @@ async function apri(
   torre: Torre | null = NOTTE,
   testa: { connected: boolean; working: number } = TESTA,
   indirizzo = "/torre-di-controllo",
+  grafici: GraficiTorre = GRAFICI,
 ) {
   rispondi({
+    "/api/v1/tower/1/picture": { stato: 200, corpo: {} },
     "/api/v1/tower/head": { stato: 200, corpo: testa },
-    "/api/v1/tower/1/charts": { stato: 200, corpo: GRAFICI },
+    "/api/v1/tower/1/charts": { stato: 200, corpo: grafici },
     "/api/v1/tower": torre ? { stato: 200, corpo: torre } : { stato: 500, corpo: {} },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "/api/v1/review": { stato: 200, corpo: { to_confirm: 0 } },
@@ -273,6 +296,197 @@ describe("la Torre di controllo", () => {
   })
 })
 
+const VIVA: SchedaTorre = {
+  ...SCHEDA,
+  live: true,
+  exposure: { exposure_s: 300, elapsed_s: 186.4, filter: "Ha", binning: 1 },
+  guide: { phase: "guida", rms_arcsec: 0.52, ra_arcsec: 0.38, dec_arcsec: 0.36 },
+  focus: {
+    at: "2026-12-12T23:05:00+01:00",
+    position: 14820,
+    hfr_px: 1.86,
+    r2: 0.98,
+    filter: "L",
+    temp_c: 4,
+  },
+  gear: {
+    camera_temp_c: -10,
+    cooler_pct: 48,
+    mount: "insegue",
+    side: "est",
+    dew_margin_c: 4.1,
+    dew_risk: false,
+    disk_free_gb: 412.3,
+    disk_short: false,
+    roof: "aperto",
+    safe: true,
+  },
+  gear_at: "2026-12-12T23:46:50+01:00",
+}
+const CURVA: GraficiTorre["focus"] = {
+  at: "2026-12-12T23:05:00+01:00",
+  points: [
+    { x: 0, y: 0.1, position: 14700, hfr: 2.4 },
+    { x: 0.5, y: 0.9, position: 14800, hfr: 1.9 },
+    { x: 1, y: 0.4, position: 14900, hfr: 2 },
+  ],
+  top: 2.48,
+  bottom: 1.83,
+  chosen: 14820,
+  chosen_x: 0.6,
+  r2: 0.98,
+}
+
+describe("la Torre dal vivo", () => {
+  const riga = (c: Partial<SchedaTorre>) =>
+    righeAttrezzatura({ ...VIVA, ...c }).map((r) => [r.nome, r.esito])
+  const gear = (campi: Partial<NonNullable<SchedaTorre["gear"]>>) =>
+    riga({ gear: { ...(VIVA.gear as NonNullable<SchedaTorre["gear"]>), ...campi } })
+
+  it("posa in corso, guida, fuoco, fondo e attrezzatura stanno nella scheda", async () => {
+    const { container } = await apri({ ...NOTTE, cards: [VIVA] })
+    const scheda = await setup("FRA400")
+    for (const testo of [
+      "posa in corso · Ha · 186 s di 300 · fine del blocco alle 01:20",
+      "RA 0,38 · Dec 0,36",
+      "alle 23:05 · R² 0,98",
+      "1240 ADU",
+      "Attrezzatura",
+      "camera \u{2212}10,0 °C · raffreddamento 48%",
+      "montatura in inseguimento · lato est",
+      "rugiada: 4,1 °C di margine",
+      "disco: 412 GB liberi",
+      "tetto aperto",
+      "sicurezza: tutto a posto",
+      "12 frame · ultimo alle 23:37 · L",
+    ])
+      expect(within(scheda).getByText(testo)).toBeDefined()
+    expect(await violazioni(container)).toEqual([])
+    expect(scritture()).toEqual([])
+  })
+
+  it("il fuoco apre la sua curva, con la posizione scelta", async () => {
+    const con = { ...GRAFICI, focus: CURVA, focus_x: [0.42] }
+    await apri({ ...NOTTE, cards: [VIVA] }, TESTA, "/torre-di-controllo", con)
+    const scheda = await setup("FRA400")
+    fireEvent.click(within(scheda).getByRole("button", { name: /^Fuoco/ }))
+    const curva = await within(scheda).findByRole("img", { name: "Ultimo autofocus" })
+    expect(curva.querySelectorAll("circle").length).toBe(3)
+    expect(within(scheda).getByText("3 punti · R² 0,98")).toBeDefined()
+    expect(within(scheda).getByText(/^posizione scelta 14/)).toBeDefined()
+    fireEvent.click(within(scheda).getByRole("button", { name: /^HFR/ }))
+    const hfr = await within(scheda).findByRole("img", { name: "HFR, frame per frame" })
+    expect(within(hfr).getByText("fuoco")).toBeDefined()
+  })
+
+  it("fuori linea, stella persa e tutti muti si dicono in parole", async () => {
+    const muta = { ...VIVA, state: "offline" as const, live: false, silent_min: 14 }
+    const persa = { ...VIVA, setup_id: 2, star_lost_at: "2026-12-12T23:45:00+01:00" }
+    await apri({ ...NOTTE, offline_min: 9, cards: [muta, persa] })
+    expect(await screen.findByText(/Nessuno stato da 14 min\./)).toBeDefined()
+    expect(screen.getByText(/Stella di guida persa alle 23:45/)).toBeDefined()
+    expect(screen.getByText("Nessun setup risponde da 9 min.")).toBeDefined()
+    expect(screen.getByText("Attrezzatura alle 23:46")).toBeDefined()
+  })
+
+  it("N.I.N.A. chiuso si dice con la sua ora, al posto dell'ultima notizia", async () => {
+    await apri({ ...NOTTE, cards: [{ ...FERMA, closed_at: "2026-12-13T05:41:00+01:00" }] })
+    expect(await screen.findByText("N.I.N.A. chiuso alle 05:41")).toBeDefined()
+    expect(screen.queryByText(/ultima notizia/)).toBeNull()
+  })
+
+  it("la riga di adesso: posa, fuoco, attesa, niente", () => {
+    const posa = VIVA.exposure
+    if (!posa) throw new Error("la scheda ha la sua posa")
+    const con = (e: Partial<typeof posa>) => adesso({ ...VIVA, exposure: { ...posa, ...e } })
+    expect(con({ elapsed_s: null, binning: 2 })).toBe("posa in corso · Ha · 300 s · bin 2")
+    expect(con({ exposure_s: null })).toBe("fuoco o centratura in corso")
+    expect(adesso({ ...VIVA, waits_until: "2026-12-12T23:50:00+01:00" })).toBe(
+      "aspetta fino alle 23:50",
+    )
+    expect(adesso({ ...VIVA, exposure: null })).toBe("")
+    expect(frameFinora({ ...VIVA, last_frame: null })).toBe("")
+  })
+
+  it("la guida di adesso vince sull'ultimo frame", () => {
+    const guida = (c: Partial<SchedaTorre>) => tessere({ ...VIVA, ...c })[3]
+    const g = { rms_arcsec: null, ra_arcsec: null, dec_arcsec: null }
+    const persa = { guide: { ...g, phase: "stella_persa" } }
+    expect(guida({ ...persa, star_lost_at: "2026-12-12T23:45:00+01:00" })).toMatchObject({
+      valore: "stella persa",
+      sotto: "dalle 23:45",
+      esito: "no",
+    })
+    expect(guida(persa)?.sotto).toBe("")
+    expect(guida({ guide: { ...g, phase: "calibra" } })?.valore).toBe("calibra")
+    expect(guida({ guide: { ...g, phase: "di_domani" } })?.valore).toBe("di_domani")
+    expect(guida({ guide: { ...g, phase: null, rms_arcsec: 0.5 } })).toMatchObject({
+      valore: "0,50″",
+      sotto: "RMS degli ultimi passi",
+    })
+  })
+
+  it("il fuoco senza rapporto o mai fatto non inventa numeri", () => {
+    const fuoco = (c: Partial<SchedaTorre>) => tessere({ ...VIVA, ...c })[4]
+    expect(fuoco({ focus: null })).toEqual({
+      nome: "Fuoco",
+      valore: "—",
+      sotto: "nessuno stanotte",
+    })
+    const f = VIVA.focus as NonNullable<SchedaTorre["focus"]>
+    expect(fuoco({ focus: { ...f, r2: null } })?.sotto).toBe("alle 23:05")
+  })
+
+  it("l'attrezzatura si segna solo quando conta", () => {
+    expect(gear({}).map((r) => r[1])).toEqual(["ok", "ok", "ok", "ok", "ok", "ok"])
+    const male = {
+      mount: "parcheggiata",
+      side: null,
+      dew_risk: true,
+      disk_short: true,
+      roof: "chiuso",
+      safe: false,
+    }
+    expect(gear(male)).toEqual([
+      ["camera \u{2212}10,0 °C · raffreddamento 48%", "ok"],
+      ["montatura parcheggiata", "inc"],
+      ["rugiada possibile: 4,1 °C di margine", "inc"],
+      ["disco: 412 GB liberi, non bastano per stanotte", "no"],
+      ["tetto chiuso", "inc"],
+      ["sicurezza: non sicuro", "inc"],
+    ])
+    expect(gear({ roof: "errore" })[4]).toEqual(["tetto in errore", "no"])
+    expect(gear({ roof: "di_domani" })[4]?.[0]).toBe("tetto di_domani")
+    // finita la notte, parcheggiata e chiuso sono come devono
+    const g = { ...(VIVA.gear as NonNullable<SchedaTorre["gear"]>), ...male }
+    const finita = riga({ state: "finished", gear: g })
+    expect([finita[1]?.[1], finita[4]?.[1]]).toEqual([undefined, undefined])
+  })
+
+  it("senza stato dal vivo resta il sensore dell'ultimo frame; senza niente, nessun blocco", () => {
+    expect(riga({ live: false, gear: null })).toEqual([["camera \u{2212}10,0 °C", "ok"]])
+    expect(titoloAttrezzatura({ ...SCHEDA })).toBe("Attrezzatura alle 23:37")
+    expect(riga({ live: false, gear: null, last_frame: null })).toEqual([])
+    const nulla = {
+      camera_temp_c: null,
+      cooler_pct: null,
+      mount: null,
+      side: null,
+      dew_margin_c: null,
+      disk_free_gb: null,
+      roof: null,
+      safe: null,
+    }
+    expect(gear(nulla)).toEqual([])
+  })
+
+  it("la didascalia dice cio' che si sa della posa", () => {
+    const p = { frame_id: "a", at: "2026-12-12T23:44:00+01:00", filter: "Ha", exposure_s: 300 }
+    expect(didascalia(p)).toBe("ultimo frame alle 23:44 · Ha · 300 s")
+    expect(didascalia({ ...p, filter: null, exposure_s: null })).toBe("ultimo frame alle 23:44")
+  })
+})
+
 describe("il tondo nella testa", () => {
   const tondo = () => screen.findByRole("link", { name: /^Torre di controllo/ })
 
@@ -311,6 +525,11 @@ describe("le parole della Torre", () => {
     [{ kind: "istruzione_fallita" }, "Istruzione fallita"],
     [{ kind: "dispositivo_scollegato", device: "montatura" }, "Scollegato: montatura"],
     [{ kind: "dispositivo_scollegato", device: "laser" }, "Scollegato: laser"],
+    [{ kind: "star_lost", level: "errore" }, "Stella di guida persa"],
+    [{ kind: "guide_back" }, "Guida ripartita"],
+    [{ kind: "flip" }, "Flip fatto"],
+    [{ kind: "messa_a_fuoco" }, "Messa a fuoco"],
+    [{ kind: "nina_chiuso" }, "N.I.N.A. chiuso"],
     [{ kind: "di_domani", level: "avviso" }, "Altro avviso"],
     [{ kind: "di_domani", level: "info" }, "Altro evento"],
     [{ kind: "other", level: "errore" }, "Altro errore"],
@@ -322,6 +541,11 @@ describe("le parole della Torre", () => {
     expect(evento({ ...nudo, kind: "di_domani", reason: "boh" }).sotto).toBe(
       "codice del plugin: di_domani · boh",
     )
+  })
+
+  it("una messa a fuoco dice il suo HFR e dove si e' fermata", () => {
+    const f = { ...nudo, kind: "messa_a_fuoco", hfr_px: 1.86, position: 940 }
+    expect(evento(f).sotto).toBe("HFR 1,86 px · posizione 940")
   })
 
   it("cio' che N.I.N.A. non ha detto non e' uno zero", () => {
@@ -373,7 +597,10 @@ describe("le parole della Torre", () => {
 
   it("ogni stato ha la sua parola", () => {
     const stati = [
+      "idle",
       "ready",
+      "offline",
+      "closed",
       "waiting",
       "shooting",
       "paused",

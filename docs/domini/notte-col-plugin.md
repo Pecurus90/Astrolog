@@ -164,14 +164,30 @@ per setup con la sua ultima notte, il diario, **solo lettura**. Si fa con cio' c
 |---|---|---|
 | Il piano della scheda e' quello dell'ultima richiesta, scritto com'era in `asked_plans`, uno per notte (blocchi, frame che ci stanno, flip, altezza per tutta la notte): N.I.N.A. esegue quello, anche se dopo in AstroLog cambia | §1, il piano si congela | AL |
 | Stati: `ready` (piano di stanotte chiesto, niente partito), `waiting` (prima del prossimo oggetto), `shooting`, `paused` (`non_sicuro` senza un `sicuro` dopo, contati dall'ultimo avvio o fine: a sequenza ferma il plugin non manda `sicuro`), `silent`, `closing` (finito l'ultimo blocco, prima della fine: flat e riscaldamento il plugin non li annuncia), `finished` e `stopped` (`sequenza_finita`, `completata` o no), `unclosed` (notte passata senza fine). Un frame dopo la fine e' una sequenza ripartita | [Ded] | AL |
-| `silent`: nessuna notizia per tre frame, mai prima di 15 minuti (flip, centratura e fuoco non dicono niente). Non e' «fuori linea»: il plugin non manda un battito | [T] tre invii mancati; [Ded] | AL |
+| `silent` (plugin senza stato dal vivo): nessuna notizia per tre frame, mai prima di 15 minuti (flip, centratura e fuoco non dicono niente). Non e' «fuori linea» | [T] tre invii mancati; [Ded] | AL |
 | Avanzamento del blocco: frame annunciati dentro le sue ore, per nome del filtro nella ruota; senza ruota, o in una riga senza filtro (N.I.N.A. usa quello montato, §6), per durata. Se il filtro montato e' anche di un'altra riga con la stessa durata, si riempie prima quella. Se dentro quelle ore l'ultimo frame e' su un altro oggetto, la scheda dice quell'oggetto, senza blocco ne' altezza | [Ded] | AL |
 | Un avviso non ferma la notte; un `tipo` che AstroLog non conosce si legge «altro avviso» o «altro errore» col suo codice | [T] v93.1 | AL |
 | Il tondo nella testa c'e' se un computer ha la chiave accesa o se il plugin ha gia' chiamato (NAS); l'anello gira mentre un setup riprende | [M 24/12] | AL |
 
-**Dal vivo (passo 44.7.3)**: campi concordati il 26/12 (ADR-003 del plugin, M 26/12; ACCORDO, «Stato dal vivo»): stato ogni 15 s, miniatura
-dell'ultimo frame, fuoco, fondo, attrezzatura. I nomi dei
-campi si scrivono qui col codice del passo.
+**Dal vivo** (passo 44.7.3; ADR-003 del plugin, M 26/12; ACCORDO, «Stato dal vivo»). Il plugin manda, senza coda, e vale l'ultimo:
+
+| rotta | corpo | regole |
+|---|---|---|
+| `POST /api/v1/stanotte/vivo` a ogni cambio, al massimo uno al secondo, e comunque ogni `intervallo_s` (15), con N.I.N.A. aperta e un setup scelto | `setup_id`, `intervallo_s`, `quando_utc`, `night_id`, `progetto_id`, `blocco`, `oggetto`, `ra_deg`, `dec_deg`, `fase` (`in_corso`, `attesa`, `ferma`), `attesa_fine_utc`, `posa` {`inizio_utc`, `posa_s`, `filtro`, `binning`}, `guida` {`fase` (`guida`, `stella_persa`, `calibra`, `ferma`), `rms_arcsec`, `rms_ra_arcsec`, `rms_dec_arcsec`}, `camera` {`temperatura_c`, `raffreddamento_pct`}, `montatura` {`fase` (`parcheggiata`, `in_movimento`, `insegue`, `ferma`), `lato` (`est`, `ovest`)}, `meteo` {`temperatura_c`, `punto_rugiada_c`}, `disco_libero_gb` (GiB), `tetto` (`aperto`, `chiuso`, `in_movimento`, `errore`), `sicuro` | un valore che non si legge e' null, un testo sconosciuto resta com'e', mai 422; un gruppo null = quel dispositivo non c'e'; `posa.posa_s` null = fuoco o centratura. Una riga per setup in `live_status`. Risposta `{"kept"}`, falso se il setup non e' di AstroLog |
+| `POST /api/v1/stanotte/miniatura?setup_id=&posa_id=` | JPEG gia' stirato da N.I.N.A. | sotto 2 MB (413), solo JPEG (422); `posa_id` = `id` di `/pose`, che puo' arrivare dopo. Una per setup in `live_pictures` |
+| `/stanotte/stato`, due `tipo` in piu' | `messa_a_fuoco` con `fuoco` {`posizione`, `hfr`, `r2`, `filtro`, `temperatura_c`, `punti[]` {`posizione`, `hfr`}}; `nina_chiuso` | come gli altri eventi |
+| `/stanotte/pose` | `mediana_adu` | il fondo |
+
+| regola | fonte | chi |
+|---|---|---|
+| `offline`: tre invii mancati sull'orologio di AstroLog. Se dopo arrivano ancora frame o eventi, quel plugin non manda piu' lo stato e vale `silent`. Due setup o piu', tutti fuori linea: si dice che e' la rete | ACCORDO; [T] v93 | AL |
+| `closed`: `nina_chiuso` senza niente dopo, prima della fine della sequenza; dopo la fine resta `finished`, con l'ora della chiusura. Una chiusura di pomeriggio non apre la scheda della notte dopo, e N.I.N.A. riaperto il giorno dopo non cambia quella di ieri | [T] v92.3; [Ded] | AL |
+| `idle`: nessun piano chiesto e niente partito. `attesa` = `waiting` fino ad `attesa_fine_utc`; `in_corso` con un oggetto = `shooting`; `ferma` dopo un avvio senza fine = `stopped` (N.I.N.A. caduta e riaperta). Una pausa resta quella degli eventi | [Ded] | AL |
+| Nel diario entrano i cambi fra due stati della stessa notte, scritti all'arrivo in `night_events`: oggetto nuovo; flip = il `lato` cambia fra due frame della sequenza sullo stesso oggetto (l'oggetto nuovo si dice prima che la montatura si muova: senza una posa in corso il lato non conta, e nemmeno null); stella persa (errore) e guida ripartita, anche dopo una fermata | ACCORDO | AL |
+| Secondi della posa in corso: sull'orologio di N.I.N.A. fino allo stato, su quello di AstroLog da li' | [Ded] | AL |
+| Rugiada possibile: aria meno punto di rugiada sotto la soglia di Beysens a cielo sereno e senza vento, la stessa del Meteo | [C Beysens 2016, Eq. 25] | AL |
+| Il disco non basta: i frame ancora in piano, della misura dell'ultimo, a 16 bit, occupano piu' dello spazio libero | [C FITS 4.0, BITPIX 16]; [Ded] | AL |
+| Il diario resta: `GET /nights/{id}/diary`, in Notti, «Tutto della notte»; fuori i setup che quella sera avevano il piano di un altro sito | [T] v92 | AL |
 
 L'orizzonte e' tutto di AstroLog: il plugin non ne legge ne' manda niente [M 11/12]: gli orari del piano stanno gia' dentro la finestra.
 

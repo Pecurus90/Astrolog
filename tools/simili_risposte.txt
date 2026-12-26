@@ -14342,3 +14342,694 @@ backend/astrolog/spine/asked_plan.py _block -> backend/astrolog/spine/night_bloc
 backend/astrolog/spine/tower.py _state -> backend/astrolog/spine/tower.py State: diversa perche' decide lo stato della notte da frame, eventi e piano
 backend/astrolog/spine/tower.py _silent -> backend/astrolog/spine/nina_computers.py _date: diversa perche' se il setup tace da troppo
 backend/astrolog/spine/tower_charts.py _shown -> backend/astrolog/api/tower.py _local: diversa perche' un istante con l'orologio della zona a quell'ora
+backend/astrolog/api/body.py read_capped -> backend/astrolog/api/live.py take_picture: diversa perche' la sola lettura di un corpo fino al limite, tolta da tre rotte; le altre la usano o scrivono
+backend/astrolog/api/body.py read_capped -> backend/astrolog/api/previews.py put_preview: diversa perche' la sola lettura di un corpo fino al limite, tolta da tre rotte; le altre la usano o scrivono
+backend/astrolog/api/body.py read_capped -> backend/astrolog/api/site_horizon.py _import: diversa perche' la sola lettura di un corpo fino al limite, tolta da tre rotte; le altre la usano o scrivono
+backend/astrolog/api/body.py read_capped -> backend/astrolog/spine/live_picture.py is_jpeg: diversa perche' la sola lettura di un corpo fino al limite, tolta da tre rotte; le altre la usano o scrivono
+backend/astrolog/api/body.py read_capped -> backend/astrolog/spine/previews.py shrink: diversa perche' la sola lettura di un corpo fino al limite, tolta da tre rotte; le altre la usano o scrivono
+backend/astrolog/api/live.py take_status -> backend/astrolog/spine/live_status.py arrive: diversa perche' la rotta dello stato ogni 15 s, vale l'ultimo; le altre salvano un evento per id o scrivono la riga
+backend/astrolog/api/live.py take_status -> backend/astrolog/spine/live_status.py _was_lost: diversa perche' la rotta dello stato ogni 15 s, vale l'ultimo; le altre salvano un evento per id o scrivono la riga
+backend/astrolog/api/live.py take_status -> backend/astrolog/spine/live_status.py _changes: diversa perche' la rotta dello stato ogni 15 s, vale l'ultimo; le altre salvano un evento per id o scrivono la riga
+backend/astrolog/api/live.py take_status -> backend/astrolog/api/night_events.py take_event: diversa perche' la rotta dello stato ogni 15 s, vale l'ultimo; le altre salvano un evento per id o scrivono la riga
+backend/astrolog/api/live.py take_status -> backend/astrolog/spine/stages.py set_status: diversa perche' la rotta dello stato ogni 15 s, vale l'ultimo; le altre salvano un evento per id o scrivono la riga
+backend/astrolog/api/live.py take_picture -> backend/astrolog/api/live.py picture_of_card: diversa perche' la rotta della miniatura di un setup, senza rimpicciolirla; le altre tengono le foto dell'Archivio o la leggono
+backend/astrolog/api/live.py take_picture -> backend/astrolog/spine/live_picture.py put: diversa perche' la rotta della miniatura di un setup, senza rimpicciolirla; le altre tengono le foto dell'Archivio o la leggono
+backend/astrolog/api/live.py take_picture -> backend/astrolog/api/tower.py _picture: diversa perche' la rotta della miniatura di un setup, senza rimpicciolirla; le altre tengono le foto dell'Archivio o la leggono
+backend/astrolog/api/live.py take_picture -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' la rotta della miniatura di un setup, senza rimpicciolirla; le altre tengono le foto dell'Archivio o la leggono
+backend/astrolog/api/live.py take_picture -> backend/astrolog/api/body.py read_capped: diversa perche' la rotta della miniatura di un setup, senza rimpicciolirla; le altre tengono le foto dell'Archivio o la leggono
+backend/astrolog/api/live.py _put -> backend/astrolog/spine/live_picture.py put: diversa perche' apre la sua connessione per la miniatura; le altre scrivono orizzonti o foto dell'Archivio
+backend/astrolog/api/live.py _put -> backend/astrolog/api/site_horizon.py _put: diversa perche' apre la sua connessione per la miniatura; le altre scrivono orizzonti o foto dell'Archivio
+backend/astrolog/api/live.py _put -> backend/astrolog/api/site_horizon.py _import: diversa perche' apre la sua connessione per la miniatura; le altre scrivono orizzonti o foto dell'Archivio
+backend/astrolog/api/live.py _put -> backend/astrolog/api/previews.py _put: diversa perche' apre la sua connessione per la miniatura; le altre scrivono orizzonti o foto dell'Archivio
+backend/astrolog/api/live.py _put -> backend/astrolog/api/live.py take_picture: diversa perche' apre la sua connessione per la miniatura; le altre scrivono orizzonti o foto dell'Archivio
+backend/astrolog/api/live.py picture_of_card -> backend/astrolog/api/tower.py _picture: diversa perche' la rotta che rende il JPEG di un setup; le altre ne dicono le parole
+backend/astrolog/api/live.py picture_of_card -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' la rotta che rende il JPEG di un setup; le altre ne dicono le parole
+backend/astrolog/api/live.py picture_of_card -> backend/astrolog/spine/live_picture.py Picture: diversa perche' la rotta che rende il JPEG di un setup; le altre ne dicono le parole
+backend/astrolog/api/live.py picture_of_card -> backend/astrolog/api/live.py take_picture: diversa perche' la rotta che rende il JPEG di un setup; le altre ne dicono le parole
+backend/astrolog/api/live.py picture_of_card -> frontend/src/api/torre.ts useFotoTorre: diversa perche' la rotta che rende il JPEG di un setup; le altre ne dicono le parole
+backend/astrolog/api/models_announced.py AnnouncedFrame -> backend/astrolog/api/models_live.py SentStatus: diversa perche' il corpo di /stanotte/pose, gia' esistente, col fondo in piu'
+backend/astrolog/api/models_announced.py AnnouncedFrame -> backend/astrolog/api/models_night_events.py SentFocus: diversa perche' il corpo di /stanotte/pose, gia' esistente, col fondo in piu'
+backend/astrolog/api/models_announced.py AnnouncedFrame.shot -> backend/astrolog/api/models_live.py SentStatus.status: diversa perche' traduce il corpo della posa nella riga, gia' esistente, col fondo in piu'
+backend/astrolog/api/models_live.py _Part -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' la base dei gruppi dello stato, solo la configurazione dei nomi
+backend/astrolog/api/models_live.py _Part -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' la base dei gruppi dello stato, solo la configurazione dei nomi
+backend/astrolog/api/models_live.py _Part -> backend/astrolog/api/instrument_answer.py FieldNotOfKindError.__init__: diversa perche' la base dei gruppi dello stato, solo la configurazione dei nomi
+backend/astrolog/api/models_live.py _Part -> backend/astrolog/spine/night_answer.py _degrees: diversa perche' la base dei gruppi dello stato, solo la configurazione dei nomi
+backend/astrolog/api/models_live.py _Part -> backend/astrolog/api/plugin_values.py group: diversa perche' la base dei gruppi dello stato, solo la configurazione dei nomi
+backend/astrolog/api/models_live.py LiveExposure -> backend/astrolog/spine/tower_live.py TowerExposure: diversa perche' la posa in corso coi nomi del plugin; quella della scheda porta i secondi passati
+backend/astrolog/api/models_live.py LiveExposure -> backend/astrolog/spine/tower.py Card.exposure: diversa perche' la posa in corso coi nomi del plugin; quella della scheda porta i secondi passati
+backend/astrolog/api/models_live.py LiveExposure -> backend/astrolog/spine/tower_live.py exposure: diversa perche' la posa in corso coi nomi del plugin; quella della scheda porta i secondi passati
+backend/astrolog/api/models_live.py LiveExposure -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' la posa in corso coi nomi del plugin; quella della scheda porta i secondi passati
+backend/astrolog/api/models_live.py LiveExposure -> backend/astrolog/api/models_live.py SentStatus: diversa perche' la posa in corso coi nomi del plugin; quella della scheda porta i secondi passati
+backend/astrolog/api/models_live.py LiveExposure -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' la posa in corso coi nomi del plugin; quella della scheda porta i secondi passati
+backend/astrolog/api/models_live.py LiveExposure -> backend/astrolog/api/models_night_plan.py PluginFlatRow: diversa perche' la posa in corso coi nomi del plugin; quella della scheda porta i secondi passati
+backend/astrolog/api/models_live.py LiveGuide -> backend/astrolog/spine/tower_live.py TowerGuide: diversa perche' la guida coi nomi del plugin; quella della scheda e' nella risposta
+backend/astrolog/api/models_live.py LiveGuide -> backend/astrolog/spine/tower_live.py guide: diversa perche' la guida coi nomi del plugin; quella della scheda e' nella risposta
+backend/astrolog/api/models_live.py LiveGuide -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' la guida coi nomi del plugin; quella della scheda e' nella risposta
+backend/astrolog/api/models_live.py LiveGuide -> backend/astrolog/spine/live_status.py Guide: diversa perche' la guida coi nomi del plugin; quella della scheda e' nella risposta
+backend/astrolog/api/models_live.py LiveGuide -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' la guida coi nomi del plugin; quella della scheda e' nella risposta
+backend/astrolog/api/models_live.py LiveCamera -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' la camera coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveCamera -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' la camera coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveCamera -> backend/astrolog/api/models_live.py SentStatus: diversa perche' la camera coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveCamera -> backend/astrolog/api/models_live.py LiveWeather: diversa perche' la camera coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveCamera -> backend/astrolog/spine/rig_numbers.py _sensor_size: diversa perche' la camera coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveMount -> frontend/src/TorreAttrezzatura.ts montatura: diversa perche' la montatura coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveMount -> backend/astrolog/api/models_live.py SentStatus: diversa perche' la montatura coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveMount -> backend/astrolog/pipeline/card.py mount: diversa perche' la montatura coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveMount -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' la montatura coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveMount -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' la montatura coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveWeather -> backend/astrolog/api/models_live.py SentStatus: diversa perche' il meteo coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveWeather -> backend/astrolog/api/models_live.py LiveCamera: diversa perche' il meteo coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveWeather -> frontend/src/api/tipi.ts WeatherOut: diversa perche' il meteo coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveWeather -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' il meteo coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py LiveWeather -> backend/astrolog/api/models_night_events.py SentFocus: diversa perche' il meteo coi nomi del plugin, due campi dello stato
+backend/astrolog/api/models_live.py SentStatus -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' il corpo di /stanotte/vivo coi nomi del plugin; le altre sono altri corpi o la riga
+backend/astrolog/api/models_live.py SentStatus -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' il corpo di /stanotte/vivo coi nomi del plugin; le altre sono altri corpi o la riga
+backend/astrolog/api/models_live.py SentStatus -> backend/astrolog/api/models_night_events.py SentFocus: diversa perche' il corpo di /stanotte/vivo coi nomi del plugin; le altre sono altri corpi o la riga
+backend/astrolog/api/models_live.py SentStatus -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' il corpo di /stanotte/vivo coi nomi del plugin; le altre sono altri corpi o la riga
+backend/astrolog/api/models_live.py SentStatus -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' il corpo di /stanotte/vivo coi nomi del plugin; le altre sono altri corpi o la riga
+backend/astrolog/api/models_live.py SentStatus.status -> backend/astrolog/spine/live_status.py LiveStatus: diversa perche' traduce lo stato nella riga da scrivere; le altre traducono pose o eventi
+backend/astrolog/api/models_live.py SentStatus.status -> backend/astrolog/spine/tower_live.py guide: diversa perche' traduce lo stato nella riga da scrivere; le altre traducono pose o eventi
+backend/astrolog/api/models_live.py SentStatus.status -> backend/astrolog/api/models_announced.py AnnouncedFrame.shot: diversa perche' traduce lo stato nella riga da scrivere; le altre traducono pose o eventi
+backend/astrolog/api/models_live.py SentStatus.status -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' traduce lo stato nella riga da scrivere; le altre traducono pose o eventi
+backend/astrolog/api/models_live.py SentStatus.status -> backend/astrolog/spine/tower_live.py gear: diversa perche' traduce lo stato nella riga da scrivere; le altre traducono pose o eventi
+backend/astrolog/api/models_live.py Heard -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' la risposta a stato e miniatura, senza id da ritentare
+backend/astrolog/api/models_live.py Heard -> backend/astrolog/api/tower.py _picture: diversa perche' la risposta a stato e miniatura, senza id da ritentare
+backend/astrolog/api/models_live.py Heard -> backend/astrolog/api/live.py take_status: diversa perche' la risposta a stato e miniatura, senza id da ritentare
+backend/astrolog/api/models_live.py Heard -> backend/astrolog/spine/live_picture.py Picture: diversa perche' la risposta a stato e miniatura, senza id da ritentare
+backend/astrolog/api/models_live.py Heard -> backend/astrolog/spine/tower_live.py _arrived: diversa perche' la risposta a stato e miniatura, senza id da ritentare
+backend/astrolog/api/models_night_events.py _groups -> backend/astrolog/spine/project_offers.py _groups: diversa perche' i gruppi di una lista; `group` ne guarda uno solo
+backend/astrolog/api/models_night_events.py _groups -> backend/astrolog/api/plugin_values.py _number: diversa perche' i gruppi di una lista; `group` ne guarda uno solo
+backend/astrolog/api/models_night_events.py _groups -> backend/astrolog/vocab/sensors.py groups: diversa perche' i gruppi di una lista; `group` ne guarda uno solo
+backend/astrolog/api/models_night_events.py _groups -> backend/astrolog/api/plugin_values.py group: diversa perche' i gruppi di una lista; `group` ne guarda uno solo
+backend/astrolog/api/models_night_events.py _groups -> backend/astrolog/api/plugin_values.py _flag: diversa perche' i gruppi di una lista; `group` ne guarda uno solo
+backend/astrolog/api/models_night_events.py SentPoint -> backend/astrolog/api/models_night_events.py SentFocus: diversa perche' un punto coi nomi del plugin; quello tenuto e' gia' letto
+backend/astrolog/api/models_night_events.py SentPoint -> backend/astrolog/spine/tower_charts.py TowerFocusPoint: diversa perche' un punto coi nomi del plugin; quello tenuto e' gia' letto
+backend/astrolog/api/models_night_events.py SentPoint -> backend/astrolog/spine/focus_run.py FocusPoint: diversa perche' un punto coi nomi del plugin; quello tenuto e' gia' letto
+backend/astrolog/api/models_night_events.py SentPoint -> backend/astrolog/api/models_night_events.py SentFocus.run: diversa perche' un punto coi nomi del plugin; quello tenuto e' gia' letto
+backend/astrolog/api/models_night_events.py SentPoint -> frontend/src/TorreDati.ts delFuoco: diversa perche' un punto coi nomi del plugin; quello tenuto e' gia' letto
+backend/astrolog/api/models_night_events.py SentFocus -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' il fuoco coi nomi del plugin; gli altri sono tenuti o mostrati
+backend/astrolog/api/models_night_events.py SentFocus -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' il fuoco coi nomi del plugin; gli altri sono tenuti o mostrati
+backend/astrolog/api/models_night_events.py SentFocus -> backend/astrolog/api/models_live.py SentStatus: diversa perche' il fuoco coi nomi del plugin; gli altri sono tenuti o mostrati
+backend/astrolog/api/models_night_events.py SentFocus -> backend/astrolog/api/models_night_events.py SentPoint: diversa perche' il fuoco coi nomi del plugin; gli altri sono tenuti o mostrati
+backend/astrolog/api/models_night_events.py SentFocus -> backend/astrolog/api/models_night_plan.py NinaFilter: diversa perche' il fuoco coi nomi del plugin; gli altri sono tenuti o mostrati
+backend/astrolog/api/models_night_events.py SentFocus -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' il fuoco coi nomi del plugin; gli altri sono tenuti o mostrati
+backend/astrolog/api/models_night_events.py SentFocus -> backend/astrolog/spine/focus_run.py FocusRun: diversa perche' il fuoco coi nomi del plugin; gli altri sono tenuti o mostrati
+backend/astrolog/api/models_night_events.py SentFocus.run -> backend/astrolog/api/tower.py _focus: diversa perche' traduce il fuoco del plugin in quello da tenere, coi punti in ordine
+backend/astrolog/api/models_night_events.py SentFocus.run -> backend/astrolog/spine/focus_run.py read: diversa perche' traduce il fuoco del plugin in quello da tenere, coi punti in ordine
+backend/astrolog/api/models_night_events.py SentFocus.run -> backend/astrolog/spine/tower_charts.py FocusChart: diversa perche' traduce il fuoco del plugin in quello da tenere, coi punti in ordine
+backend/astrolog/api/models_night_events.py SentFocus.run -> backend/astrolog/spine/focus_run.py FocusRun: diversa perche' traduce il fuoco del plugin in quello da tenere, coi punti in ordine
+backend/astrolog/api/models_night_events.py SentFocus.run -> backend/astrolog/spine/tower.py Entry.focus: diversa perche' traduce il fuoco del plugin in quello da tenere, coi punti in ordine
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/api/models_live.py SentStatus: diversa perche' il corpo di /stanotte/stato, gia' esistente, col fuoco in piu'
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/api/models_night_events.py SentFocus: diversa perche' il corpo di /stanotte/stato, gia' esistente, col fuoco in piu'
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/spine/tower.py Entry.focus: diversa perche' traduce l'evento nella riga, gia' esistente, col fuoco in piu'
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/spine/tower.py Card.focus: diversa perche' traduce l'evento nella riga, gia' esistente, col fuoco in piu'
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/spine/focus_run.py read: diversa perche' traduce l'evento nella riga, gia' esistente, col fuoco in piu'
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/spine/live_status.py _event: diversa perche' traduce l'evento nella riga, gia' esistente, col fuoco in piu'
+backend/astrolog/api/models_tower.py TowerEntry -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' un evento nella risposta, nel fuso del sito, col fuoco in due numeri
+backend/astrolog/api/models_tower.py TowerEntry -> backend/astrolog/api/models_tower.py TowerGear: diversa perche' un evento nella risposta, nel fuso del sito, col fuoco in due numeri
+backend/astrolog/api/models_tower.py TowerFrame -> backend/astrolog/spine/live_status.py LiveStatus: diversa perche' un frame nella risposta, gia' esistente, col fondo in piu'
+backend/astrolog/api/models_tower.py TowerFrame -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' un frame nella risposta, gia' esistente, col fondo in piu'
+backend/astrolog/api/models_tower.py TowerFocus -> backend/astrolog/spine/tower.py Card.focus: diversa perche' l'ultimo fuoco nella risposta, con l'ora del sito e senza punti
+backend/astrolog/api/models_tower.py TowerFocus -> backend/astrolog/spine/tower_charts.py FocusChart: diversa perche' l'ultimo fuoco nella risposta, con l'ora del sito e senza punti
+backend/astrolog/api/models_tower.py TowerFocus -> backend/astrolog/api/tower.py _focus: diversa perche' l'ultimo fuoco nella risposta, con l'ora del sito e senza punti
+backend/astrolog/api/models_tower.py TowerFocus -> backend/astrolog/spine/focus_run.py FocusRun: diversa perche' l'ultimo fuoco nella risposta, con l'ora del sito e senza punti
+backend/astrolog/api/models_tower.py TowerFocus -> backend/astrolog/api/models_night_events.py SentFocus: diversa perche' l'ultimo fuoco nella risposta, con l'ora del sito e senza punti
+backend/astrolog/api/models_tower.py TowerGear -> backend/astrolog/spine/tower_live.py Gear: diversa perche' l'attrezzatura nella risposta, col rischio di rugiada che il dominio non puo' calcolare
+backend/astrolog/api/models_tower.py TowerGear -> backend/astrolog/api/tower.py _gear: diversa perche' l'attrezzatura nella risposta, col rischio di rugiada che il dominio non puo' calcolare
+backend/astrolog/api/models_tower.py TowerGear -> backend/astrolog/spine/tower_live.py gear: diversa perche' l'attrezzatura nella risposta, col rischio di rugiada che il dominio non puo' calcolare
+backend/astrolog/api/models_tower.py TowerGear -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' l'attrezzatura nella risposta, col rischio di rugiada che il dominio non puo' calcolare
+backend/astrolog/api/models_tower.py TowerGear -> backend/astrolog/api/models_tower.py TowerCard: diversa perche' l'attrezzatura nella risposta, col rischio di rugiada che il dominio non puo' calcolare
+backend/astrolog/api/models_tower.py TowerPicture -> backend/astrolog/api/tower.py _picture: diversa perche' la miniatura in parole nella risposta, nel fuso del sito
+backend/astrolog/api/models_tower.py TowerPicture -> backend/astrolog/spine/live_picture.py Picture: diversa perche' la miniatura in parole nella risposta, nel fuso del sito
+backend/astrolog/api/models_tower.py TowerPicture -> frontend/src/api/torre.ts useFotoTorre: diversa perche' la miniatura in parole nella risposta, nel fuso del sito
+backend/astrolog/api/models_tower.py TowerPicture -> backend/astrolog/api/live.py picture_of_card: diversa perche' la miniatura in parole nella risposta, nel fuso del sito
+backend/astrolog/api/models_tower.py TowerPicture -> frontend/src/TorreDati.ts didascalia: diversa perche' la miniatura in parole nella risposta, nel fuso del sito
+backend/astrolog/api/models_tower.py TowerCard -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' la scheda di un setup, gia' esistente, coi campi dal vivo; le altre ne sono parti
+backend/astrolog/api/models_tower.py TowerCard -> backend/astrolog/api/research_register.py RegisterObject: diversa perche' la scheda di un setup, gia' esistente, coi campi dal vivo; le altre ne sono parti
+backend/astrolog/api/models_tower.py Tower -> backend/astrolog/api/models_tower.py NightDiary: diversa perche' la pagina intera, gia' esistente, coi minuti di silenzio di tutti
+backend/astrolog/api/models_tower.py Tower -> backend/astrolog/api/models_night_plan.py SharedPlan: diversa perche' la pagina intera, gia' esistente, coi minuti di silenzio di tutti
+backend/astrolog/api/models_tower.py DiarySetup -> backend/astrolog/spine/tower.py diary_of: diversa perche' id e nome di un setup del diario, niente altro
+backend/astrolog/api/models_tower.py DiarySetup -> backend/astrolog/api/models_tower.py NightDiary: diversa perche' id e nome di un setup del diario, niente altro
+backend/astrolog/api/models_tower.py DiarySetup -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' id e nome di un setup del diario, niente altro
+backend/astrolog/api/models_tower.py DiarySetup -> backend/astrolog/api/tower.py diary_of_night: diversa perche' id e nome di un setup del diario, niente altro
+backend/astrolog/api/models_tower.py DiarySetup -> frontend/src/api/torre.ts RigaDiario: diversa perche' id e nome di un setup del diario, niente altro
+backend/astrolog/api/models_tower.py DiarySetup -> backend/astrolog/api/models_night_plan.py SetupBlocks: diversa perche' id e nome di un setup del diario, niente altro
+backend/astrolog/api/models_tower.py NightDiary -> backend/astrolog/spine/tower.py diary_of: diversa perche' il diario di una notte salvata, senza schede
+backend/astrolog/api/models_tower.py NightDiary -> backend/astrolog/api/models_tower.py DiarySetup: diversa perche' il diario di una notte salvata, senza schede
+backend/astrolog/api/models_tower.py NightDiary -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' il diario di una notte salvata, senza schede
+backend/astrolog/api/models_tower.py NightDiary -> backend/astrolog/api/tower.py diary_of_night: diversa perche' il diario di una notte salvata, senza schede
+backend/astrolog/api/models_tower.py NightDiary -> frontend/src/api/torre.ts RigaDiario: diversa perche' il diario di una notte salvata, senza schede
+backend/astrolog/api/plugin_values.py group -> backend/astrolog/api/plugin_values.py _number: diversa perche' legge un gruppo di campi; le altre leggono un valore solo
+backend/astrolog/api/plugin_values.py group -> backend/astrolog/api/plugin_values.py _flag: diversa perche' legge un gruppo di campi; le altre leggono un valore solo
+backend/astrolog/api/plugin_values.py group -> backend/astrolog/api/models_night_events.py _groups: diversa perche' legge un gruppo di campi; le altre leggono un valore solo
+backend/astrolog/api/plugin_values.py group -> backend/astrolog/api/plugin_values.py _whole: diversa perche' legge un gruppo di campi; le altre leggono un valore solo
+backend/astrolog/api/plugin_values.py group -> backend/astrolog/api/plugin_values.py _positive: diversa perche' legge un gruppo di campi; le altre leggono un valore solo
+backend/astrolog/api/plugin_values.py _flag -> backend/astrolog/api/plugin_values.py _number: diversa perche' legge un si'/no; le altre leggono numeri, testi o gruppi
+backend/astrolog/api/plugin_values.py _flag -> backend/astrolog/api/plugin_values.py group: diversa perche' legge un si'/no; le altre leggono numeri, testi o gruppi
+backend/astrolog/api/plugin_values.py _flag -> backend/astrolog/api/models_night_events.py _groups: diversa perche' legge un si'/no; le altre leggono numeri, testi o gruppi
+backend/astrolog/api/plugin_values.py _flag -> backend/astrolog/api/plugin_values.py _whole: diversa perche' legge un si'/no; le altre leggono numeri, testi o gruppi
+backend/astrolog/api/plugin_values.py _flag -> backend/astrolog/api/plugin_values.py _positive: diversa perche' legge un si'/no; le altre leggono numeri, testi o gruppi
+backend/astrolog/api/previews.py put_preview -> backend/astrolog/spine/previews.py shrink: diversa perche' la rotta della foto dell'Archivio, gia' esistente, ora legge il corpo con read_capped
+backend/astrolog/api/previews.py put_preview -> backend/astrolog/api/previews.py _put: diversa perche' la rotta della foto dell'Archivio, gia' esistente, ora legge il corpo con read_capped
+backend/astrolog/api/previews.py put_preview -> backend/astrolog/api/body.py read_capped: diversa perche' la rotta della foto dell'Archivio, gia' esistente, ora legge il corpo con read_capped
+backend/astrolog/api/previews.py put_preview -> backend/astrolog/api/previews.py delete_preview: diversa perche' la rotta della foto dell'Archivio, gia' esistente, ora legge il corpo con read_capped
+backend/astrolog/api/previews.py put_preview -> backend/astrolog/api/live.py take_picture: diversa perche' la rotta della foto dell'Archivio, gia' esistente, ora legge il corpo con read_capped
+backend/astrolog/api/site_horizon.py _import -> backend/astrolog/api/live.py _put: diversa perche' l'import dell'orizzonte, gia' esistente, ora legge il corpo con read_capped
+backend/astrolog/api/site_horizon.py _import -> backend/astrolog/api/site_horizon.py put_horizon_margin: diversa perche' l'import dell'orizzonte, gia' esistente, ora legge il corpo con read_capped
+backend/astrolog/api/tower.py _minutes -> backend/astrolog/spine/night_compose.py _slots: diversa perche' minuti interi di un intervallo; le altre leggono date o schede
+backend/astrolog/api/tower.py _minutes -> backend/astrolog/spine/planner_list.py _row: diversa perche' minuti interi di un intervallo; le altre leggono date o schede
+backend/astrolog/api/tower.py _minutes -> backend/astrolog/research/supernovae.py _degrees: diversa perche' minuti interi di un intervallo; le altre leggono date o schede
+backend/astrolog/api/tower.py _minutes -> backend/astrolog/units.py sexagesimal: diversa perche' minuti interi di un intervallo; le altre leggono date o schede
+backend/astrolog/api/tower.py _minutes -> backend/astrolog/spine/planner_list.py _best: diversa perche' minuti interi di un intervallo; le altre leggono date o schede
+backend/astrolog/api/tower.py _entry -> backend/astrolog/api/tower.py _focus: diversa perche' porta un evento nella risposta, gia' esistente, col fuoco in piu'
+backend/astrolog/api/tower.py _entry -> backend/astrolog/spine/tower_charts.py _focus: diversa perche' porta un evento nella risposta, gia' esistente, col fuoco in piu'
+backend/astrolog/api/tower.py _frame -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' porta un frame nella risposta, gia' esistente, col fondo in piu'
+backend/astrolog/api/tower.py _frame -> backend/astrolog/spine/tower_live.py guide: diversa perche' porta un frame nella risposta, gia' esistente, col fondo in piu'
+backend/astrolog/api/tower.py _focus -> backend/astrolog/spine/tower.py Entry.focus: diversa perche' porta l'ultimo fuoco nella risposta; quella dei grafici ne pone i punti
+backend/astrolog/api/tower.py _focus -> backend/astrolog/api/models_night_events.py SentFocus.run: diversa perche' porta l'ultimo fuoco nella risposta; quella dei grafici ne pone i punti
+backend/astrolog/api/tower.py _focus -> backend/astrolog/spine/focus_run.py FocusRun: diversa perche' porta l'ultimo fuoco nella risposta; quella dei grafici ne pone i punti
+backend/astrolog/api/tower.py _focus -> backend/astrolog/spine/tower_charts.py _focus: diversa perche' porta l'ultimo fuoco nella risposta; quella dei grafici ne pone i punti
+backend/astrolog/api/tower.py _focus -> backend/astrolog/spine/focus_run.py read: diversa perche' porta l'ultimo fuoco nella risposta; quella dei grafici ne pone i punti
+backend/astrolog/api/tower.py _gear -> backend/astrolog/spine/tower_live.py Gear: diversa perche' porta l'attrezzatura nella risposta e ne giudica la rugiada
+backend/astrolog/api/tower.py _gear -> backend/astrolog/weather/judge.py dew_margin: diversa perche' porta l'attrezzatura nella risposta e ne giudica la rugiada
+backend/astrolog/api/tower.py _gear -> frontend/src/TorreAttrezzatura.ts rugiada: diversa perche' porta l'attrezzatura nella risposta e ne giudica la rugiada
+backend/astrolog/api/tower.py _gear -> backend/astrolog/weather/dew.py _sky_factor: diversa perche' porta l'attrezzatura nella risposta e ne giudica la rugiada
+backend/astrolog/api/tower.py _gear -> backend/astrolog/api/models_tower.py TowerGear: diversa perche' porta l'attrezzatura nella risposta e ne giudica la rugiada
+backend/astrolog/api/tower.py _picture -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' porta la miniatura in parole nella risposta
+backend/astrolog/api/tower.py _picture -> backend/astrolog/spine/live_picture.py Picture: diversa perche' porta la miniatura in parole nella risposta
+backend/astrolog/api/tower.py _picture -> backend/astrolog/api/live.py picture_of_card: diversa perche' porta la miniatura in parole nella risposta
+backend/astrolog/api/tower.py _picture -> frontend/src/api/torre.ts useFotoTorre: diversa perche' porta la miniatura in parole nella risposta
+backend/astrolog/api/tower.py _picture -> frontend/src/TorreDati.ts didascalia: diversa perche' porta la miniatura in parole nella risposta
+backend/astrolog/api/tower.py _card -> backend/astrolog/clock.py local_iso: diversa perche' porta una scheda nella risposta, gia' esistente, coi campi dal vivo
+backend/astrolog/api/tower.py _card -> backend/astrolog/spine/tower_charts.py _shown: diversa perche' porta una scheda nella risposta, gia' esistente, coi campi dal vivo
+backend/astrolog/api/tower.py tower_page -> backend/astrolog/api/tower.py diary_of_night: diversa perche' la rotta della pagina, gia' esistente, coi minuti di silenzio di tutti
+backend/astrolog/api/tower.py tower_page -> backend/astrolog/spine/tower.py diary_of: diversa perche' la rotta della pagina, gia' esistente, coi minuti di silenzio di tutti
+backend/astrolog/api/tower.py tower_page -> backend/astrolog/api/models_tower.py DiarySetup: diversa perche' la rotta della pagina, gia' esistente, coi minuti di silenzio di tutti
+backend/astrolog/api/tower.py tower_page -> backend/astrolog/api/models_tower.py NightDiary: diversa perche' la rotta della pagina, gia' esistente, coi minuti di silenzio di tutti
+backend/astrolog/api/tower.py diary_of_night -> backend/astrolog/api/models_tower.py NightDiary: diversa perche' la rotta del diario di una notte salvata; le altre sono di stanotte
+backend/astrolog/api/tower.py diary_of_night -> backend/astrolog/spine/tower.py diary_of: diversa perche' la rotta del diario di una notte salvata; le altre sono di stanotte
+backend/astrolog/api/tower.py diary_of_night -> backend/astrolog/api/models_tower.py DiarySetup: diversa perche' la rotta del diario di una notte salvata; le altre sono di stanotte
+backend/astrolog/api/tower.py diary_of_night -> backend/astrolog/spine/night_diary.py of: diversa perche' la rotta del diario di una notte salvata; le altre sono di stanotte
+backend/astrolog/api/tower.py diary_of_night -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' la rotta del diario di una notte salvata; le altre sono di stanotte
+backend/astrolog/spine/announced_frames.py Shot -> backend/astrolog/spine/live_status.py LiveStatus: diversa perche' la riga del frame annunciato, gia' esistente, col fondo in piu'
+backend/astrolog/spine/asked_plan.py AskedPlan -> backend/astrolog/spine/asked_plan.py of: diversa perche' l'ultimo piano chiesto, gia' esistente, con la quota del sito in piu'
+backend/astrolog/spine/asked_plan.py _read -> backend/astrolog/spine/asked_plan.py of: diversa perche' ricostruisce il piano dal JSON, gia' esistente, con la quota in piu'
+backend/astrolog/spine/asked_plan.py _read -> backend/astrolog/spine/tower_charts.py _Axis: diversa perche' ricostruisce il piano dal JSON, gia' esistente, con la quota in piu'
+backend/astrolog/spine/focus_run.py FocusPoint -> backend/astrolog/spine/tower_charts.py TowerFocusPoint: diversa perche' un punto dell'autofocus tenuto; gli altri sono il corpo o il posto sul grafico
+backend/astrolog/spine/focus_run.py FocusPoint -> frontend/src/TorreDati.ts delFuoco: diversa perche' un punto dell'autofocus tenuto; gli altri sono il corpo o il posto sul grafico
+backend/astrolog/spine/focus_run.py FocusPoint -> backend/astrolog/api/models_night_events.py SentPoint: diversa perche' un punto dell'autofocus tenuto; gli altri sono il corpo o il posto sul grafico
+backend/astrolog/spine/focus_run.py FocusPoint -> backend/astrolog/spine/tower_charts.py FocusChart: diversa perche' un punto dell'autofocus tenuto; gli altri sono il corpo o il posto sul grafico
+backend/astrolog/spine/focus_run.py FocusPoint -> backend/astrolog/spine/focus_run.py FocusRun: diversa perche' un punto dell'autofocus tenuto; gli altri sono il corpo o il posto sul grafico
+backend/astrolog/spine/focus_run.py FocusRun -> backend/astrolog/api/tower.py _focus: diversa perche' un autofocus tenuto coi suoi punti; gli altri sono il corpo o la risposta
+backend/astrolog/spine/focus_run.py FocusRun -> backend/astrolog/api/models_night_events.py SentFocus.run: diversa perche' un autofocus tenuto coi suoi punti; gli altri sono il corpo o la risposta
+backend/astrolog/spine/focus_run.py FocusRun -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' un autofocus tenuto coi suoi punti; gli altri sono il corpo o la risposta
+backend/astrolog/spine/focus_run.py FocusRun -> backend/astrolog/spine/tower_charts.py FocusChart: diversa perche' un autofocus tenuto coi suoi punti; gli altri sono il corpo o la risposta
+backend/astrolog/spine/focus_run.py FocusRun -> backend/astrolog/spine/tower_charts.py TowerFocusPoint: diversa perche' un autofocus tenuto coi suoi punti; gli altri sono il corpo o la risposta
+backend/astrolog/spine/focus_run.py FocusRun -> backend/astrolog/api/models_night_events.py SentFocus: diversa perche' un autofocus tenuto coi suoi punti; gli altri sono il corpo o la risposta
+backend/astrolog/spine/focus_run.py FocusRun.text -> backend/astrolog/spine/tower.py Entry.focus: diversa perche' scrive l'autofocus in JSON per il database
+backend/astrolog/spine/focus_run.py FocusRun.text -> backend/astrolog/spine/focus_run.py read: diversa perche' scrive l'autofocus in JSON per il database
+backend/astrolog/spine/focus_run.py FocusRun.text -> backend/astrolog/api/tower.py _focus: diversa perche' scrive l'autofocus in JSON per il database
+backend/astrolog/spine/focus_run.py FocusRun.text -> backend/astrolog/spine/backup.py json_text: diversa perche' scrive l'autofocus in JSON per il database
+backend/astrolog/spine/focus_run.py FocusRun.text -> backend/astrolog/catalog/sesame.py _number: diversa perche' scrive l'autofocus in JSON per il database
+backend/astrolog/spine/focus_run.py read -> backend/astrolog/spine/tower.py Entry.focus: diversa perche' ricostruisce l'autofocus dal JSON salvato
+backend/astrolog/spine/focus_run.py read -> backend/astrolog/api/models_night_events.py SentFocus.run: diversa perche' ricostruisce l'autofocus dal JSON salvato
+backend/astrolog/spine/focus_run.py read -> backend/astrolog/api/tower.py _focus: diversa perche' ricostruisce l'autofocus dal JSON salvato
+backend/astrolog/spine/focus_run.py read -> backend/astrolog/spine/tower.py Card.focus: diversa perche' ricostruisce l'autofocus dal JSON salvato
+backend/astrolog/spine/focus_run.py read -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' ricostruisce l'autofocus dal JSON salvato
+backend/astrolog/spine/live_picture.py Picture -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' cosa mostra la miniatura, in UTC; quella della risposta e' nel fuso del sito
+backend/astrolog/spine/live_picture.py Picture -> backend/astrolog/api/tower.py _picture: diversa perche' cosa mostra la miniatura, in UTC; quella della risposta e' nel fuso del sito
+backend/astrolog/spine/live_picture.py Picture -> frontend/src/api/torre.ts useFotoTorre: diversa perche' cosa mostra la miniatura, in UTC; quella della risposta e' nel fuso del sito
+backend/astrolog/spine/live_picture.py Picture -> backend/astrolog/api/live.py picture_of_card: diversa perche' cosa mostra la miniatura, in UTC; quella della risposta e' nel fuso del sito
+backend/astrolog/spine/live_picture.py Picture -> backend/astrolog/spine/live_picture.py about: diversa perche' cosa mostra la miniatura, in UTC; quella della risposta e' nel fuso del sito
+backend/astrolog/spine/live_picture.py is_jpeg -> backend/astrolog/api/live.py take_picture: diversa perche' guarda i primi byte; le altre scrivono, leggono o rimpiccioliscono
+backend/astrolog/spine/live_picture.py is_jpeg -> backend/astrolog/spine/previews.py read: diversa perche' guarda i primi byte; le altre scrivono, leggono o rimpiccioliscono
+backend/astrolog/spine/live_picture.py is_jpeg -> backend/astrolog/research/report_template.py small: diversa perche' guarda i primi byte; le altre scrivono, leggono o rimpiccioliscono
+backend/astrolog/spine/live_picture.py is_jpeg -> backend/astrolog/spine/previews.py shrink: diversa perche' guarda i primi byte; le altre scrivono, leggono o rimpiccioliscono
+backend/astrolog/spine/live_picture.py is_jpeg -> backend/astrolog/spine/previews.py _shrunk: diversa perche' guarda i primi byte; le altre scrivono, leggono o rimpiccioliscono
+backend/astrolog/spine/live_picture.py put -> backend/astrolog/spine/live_picture.py read: diversa perche' scrive la miniatura di un setup sopra l'ultima; le altre tengono foto dell'utente
+backend/astrolog/spine/live_picture.py put -> backend/astrolog/api/live.py _put: diversa perche' scrive la miniatura di un setup sopra l'ultima; le altre tengono foto dell'utente
+backend/astrolog/spine/live_picture.py put -> backend/astrolog/spine/live_status.py arrive: diversa perche' scrive la miniatura di un setup sopra l'ultima; le altre tengono foto dell'utente
+backend/astrolog/spine/live_picture.py put -> backend/astrolog/api/live.py picture_of_card: diversa perche' scrive la miniatura di un setup sopra l'ultima; le altre tengono foto dell'utente
+backend/astrolog/spine/live_picture.py put -> backend/astrolog/spine/live_status.py is_setup: diversa perche' scrive la miniatura di un setup sopra l'ultima; le altre tengono foto dell'utente
+backend/astrolog/spine/live_picture.py about -> backend/astrolog/spine/live_picture.py read: diversa perche' legge la miniatura in parole, senza i byte
+backend/astrolog/spine/live_picture.py about -> backend/astrolog/api/tower.py _picture: diversa perche' legge la miniatura in parole, senza i byte
+backend/astrolog/spine/live_picture.py about -> backend/astrolog/spine/live_picture.py Picture: diversa perche' legge la miniatura in parole, senza i byte
+backend/astrolog/spine/live_picture.py about -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' legge la miniatura in parole, senza i byte
+backend/astrolog/spine/live_picture.py about -> backend/astrolog/spine/tower.py _card: diversa perche' legge la miniatura in parole, senza i byte
+backend/astrolog/spine/live_picture.py read -> backend/astrolog/spine/live_picture.py put: diversa perche' legge i soli byte della miniatura di un setup
+backend/astrolog/spine/live_picture.py read -> backend/astrolog/spine/live_picture.py about: diversa perche' legge i soli byte della miniatura di un setup
+backend/astrolog/spine/live_picture.py read -> backend/astrolog/api/live.py picture_of_card: diversa perche' legge i soli byte della miniatura di un setup
+backend/astrolog/spine/live_picture.py read -> backend/astrolog/spine/live_status.py is_setup: diversa perche' legge i soli byte della miniatura di un setup
+backend/astrolog/spine/live_picture.py read -> frontend/src/api/torre.ts useFotoTorre: diversa perche' legge i soli byte della miniatura di un setup
+backend/astrolog/spine/live_status.py Phase -> backend/astrolog/ephemeris/moon.py Phase: diversa perche' le fasi della sequenza scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py Phase -> backend/astrolog/spine/live_status.py Guide: diversa perche' le fasi della sequenza scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py Phase -> backend/astrolog/spine/nights.py _moons: diversa perche' le fasi della sequenza scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py Phase -> backend/astrolog/spine/tower.py _live_state: diversa perche' le fasi della sequenza scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py Phase -> backend/astrolog/ephemeris/moon.py phase: diversa perche' le fasi della sequenza scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py Guide -> backend/astrolog/api/models_live.py LiveGuide: diversa perche' le fasi di PHD2 scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py Guide -> frontend/src/TorreDati.ts guida: diversa perche' le fasi di PHD2 scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py Guide -> backend/astrolog/spine/live_status.py Phase: diversa perche' le fasi di PHD2 scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py Guide -> backend/astrolog/api/models_gear_numbers.py GuideScale: diversa perche' le fasi di PHD2 scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py Guide -> backend/astrolog/spine/tower.py Card.guide: diversa perche' le fasi di PHD2 scritte dal plugin; le altre sono altri vocabolari
+backend/astrolog/spine/live_status.py LiveStatus -> backend/astrolog/api/models_live.py SentStatus.status: diversa perche' la riga dell'ultimo stato di un setup; le altre sono eventi, frame o la risposta
+backend/astrolog/spine/live_status.py LiveStatus -> backend/astrolog/spine/announced_frames.py Shot: diversa perche' la riga dell'ultimo stato di un setup; le altre sono eventi, frame o la risposta
+backend/astrolog/spine/live_status.py LiveStatus -> backend/astrolog/spine/tower.py Frame: diversa perche' la riga dell'ultimo stato di un setup; le altre sono eventi, frame o la risposta
+backend/astrolog/spine/live_status.py LiveStatus -> backend/astrolog/api/models_tower.py TowerFrame: diversa perche' la riga dell'ultimo stato di un setup; le altre sono eventi, frame o la risposta
+backend/astrolog/spine/live_status.py LiveStatus -> backend/astrolog/spine/tower_live.py Gear: diversa perche' la riga dell'ultimo stato di un setup; le altre sono eventi, frame o la risposta
+backend/astrolog/spine/live_status.py arrive -> backend/astrolog/api/live.py take_status: diversa perche' tiene lo stato sopra l'ultimo e scrive i cambi; le altre tengono ogni evento o frame una volta
+backend/astrolog/spine/live_status.py arrive -> backend/astrolog/spine/live_status.py _event: diversa perche' tiene lo stato sopra l'ultimo e scrive i cambi; le altre tengono ogni evento o frame una volta
+backend/astrolog/spine/live_status.py arrive -> backend/astrolog/spine/live_picture.py put: diversa perche' tiene lo stato sopra l'ultimo e scrive i cambi; le altre tengono ogni evento o frame una volta
+backend/astrolog/spine/live_status.py arrive -> backend/astrolog/spine/live_status.py _settled: diversa perche' tiene lo stato sopra l'ultimo e scrive i cambi; le altre tengono ogni evento o frame una volta
+backend/astrolog/spine/live_status.py arrive -> backend/astrolog/research/lists.py refresh: diversa perche' tiene lo stato sopra l'ultimo e scrive i cambi; le altre tengono ogni evento o frame una volta
+backend/astrolog/spine/live_status.py is_setup -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' se un id e' di un setup di AstroLog, niente altro
+backend/astrolog/spine/live_status.py is_setup -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' se un id e' di un setup di AstroLog, niente altro
+backend/astrolog/spine/live_status.py is_setup -> backend/astrolog/spine/live_picture.py read: diversa perche' se un id e' di un setup di AstroLog, niente altro
+backend/astrolog/spine/live_status.py is_setup -> backend/astrolog/api/night_plan.py _setup: diversa perche' se un id e' di un setup di AstroLog, niente altro
+backend/astrolog/spine/live_status.py is_setup -> frontend/src/ImpostazioniSelezione.tsx Setup: diversa perche' se un id e' di un setup di AstroLog, niente altro
+backend/astrolog/spine/live_status.py of -> frontend/src/TorreAttrezzatura.ts sicurezza: diversa perche' legge l'ultimo stato di un setup; le altre leggono piani, eventi o miniature
+backend/astrolog/spine/live_status.py of -> backend/astrolog/spine/tower.py cards: diversa perche' legge l'ultimo stato di un setup; le altre leggono piani, eventi o miniature
+backend/astrolog/spine/live_status.py of -> backend/astrolog/spine/live_status.py arrive: diversa perche' legge l'ultimo stato di un setup; le altre leggono piani, eventi o miniature
+backend/astrolog/spine/live_status.py of -> backend/astrolog/spine/tower.py _of_night: diversa perche' legge l'ultimo stato di un setup; le altre leggono piani, eventi o miniature
+backend/astrolog/spine/live_status.py of -> backend/astrolog/spine/tower_live.py exposure: diversa perche' legge l'ultimo stato di un setup; le altre leggono piani, eventi o miniature
+backend/astrolog/spine/live_status.py _was_lost -> backend/astrolog/spine/tower.py Card.star_lost_at: diversa perche' se nel diario la stella e' ancora persa; le altre guardano due stati o la scheda
+backend/astrolog/spine/live_status.py _was_lost -> backend/astrolog/spine/live_status.py _changes: diversa perche' se nel diario la stella e' ancora persa; le altre guardano due stati o la scheda
+backend/astrolog/spine/live_status.py _was_lost -> backend/astrolog/pipeline/preview_stage.py _forget_lost: diversa perche' se nel diario la stella e' ancora persa; le altre guardano due stati o la scheda
+backend/astrolog/spine/live_status.py _was_lost -> frontend/src/TorreDati.ts guida: diversa perche' se nel diario la stella e' ancora persa; le altre guardano due stati o la scheda
+backend/astrolog/spine/live_status.py _was_lost -> backend/astrolog/api/live.py take_status: diversa perche' se nel diario la stella e' ancora persa; le altre guardano due stati o la scheda
+backend/astrolog/spine/live_status.py _settled -> backend/astrolog/spine/live_status.py arrive: diversa perche' il lato con cui confrontare lo stato dopo, saltando i movimenti
+backend/astrolog/spine/live_status.py _settled -> backend/astrolog/spine/live_status.py _changes: diversa perche' il lato con cui confrontare lo stato dopo, saltando i movimenti
+backend/astrolog/spine/live_status.py _settled -> backend/astrolog/pipeline/fingerprint.py _side: diversa perche' il lato con cui confrontare lo stato dopo, saltando i movimenti
+backend/astrolog/spine/live_status.py _settled -> backend/astrolog/spine/live_status.py LiveStatus: diversa perche' il lato con cui confrontare lo stato dopo, saltando i movimenti
+backend/astrolog/spine/live_status.py _settled -> backend/astrolog/api/models_night_measures.py PierCount: diversa perche' il lato con cui confrontare lo stato dopo, saltando i movimenti
+backend/astrolog/spine/live_status.py _changes -> backend/astrolog/spine/live_status.py _was_lost: diversa perche' i cambi fra due stati; le altre scrivono o leggono
+backend/astrolog/spine/live_status.py _changes -> backend/astrolog/spine/tower.py Card.star_lost_at: diversa perche' i cambi fra due stati; le altre scrivono o leggono
+backend/astrolog/spine/live_status.py _changes -> backend/astrolog/spine/tower_live.py guide: diversa perche' i cambi fra due stati; le altre scrivono o leggono
+backend/astrolog/spine/live_status.py _changes -> backend/astrolog/spine/tower.py Card.guide: diversa perche' i cambi fra due stati; le altre scrivono o leggono
+backend/astrolog/spine/live_status.py _changes -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' i cambi fra due stati; le altre scrivono o leggono
+backend/astrolog/spine/live_status.py _event -> backend/astrolog/spine/live_status.py arrive: diversa perche' fa di un cambio una riga degli eventi, con un id suo
+backend/astrolog/spine/live_status.py _event -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' fa di un cambio una riga degli eventi, con un id suo
+backend/astrolog/spine/live_status.py _event -> backend/astrolog/spine/night_events.py NightEvent: diversa perche' fa di un cambio una riga degli eventi, con un id suo
+backend/astrolog/spine/live_status.py _event -> backend/astrolog/spine/night_events.py arrive: diversa perche' fa di un cambio una riga degli eventi, con un id suo
+backend/astrolog/spine/live_status.py _event -> backend/astrolog/api/tower.py _cards: diversa perche' fa di un cambio una riga degli eventi, con un id suo
+backend/astrolog/spine/night_diary.py of -> backend/astrolog/api/tower.py diary_of_night: diversa perche' il diario di una notte salvata con tutti i suoi setup; le altre leggono un setup o una scheda
+backend/astrolog/spine/night_diary.py of -> backend/astrolog/api/night_setup.py night_setups: diversa perche' il diario di una notte salvata con tutti i suoi setup; le altre leggono un setup o una scheda
+backend/astrolog/spine/night_diary.py of -> backend/astrolog/spine/night_measures_read.py night_measures: diversa perche' il diario di una notte salvata con tutti i suoi setup; le altre leggono un setup o una scheda
+backend/astrolog/spine/night_diary.py of -> backend/astrolog/api/nights.py night_detail: diversa perche' il diario di una notte salvata con tutti i suoi setup; le altre leggono un setup o una scheda
+backend/astrolog/spine/night_diary.py of -> backend/astrolog/api/night_setup.py plannable_setups: diversa perche' il diario di una notte salvata con tutti i suoi setup; le altre leggono un setup o una scheda
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/spine/tower.py Entry: diversa perche' la riga di un evento, gia' esistente, col fuoco in piu'
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/spine/live_status.py _event: diversa perche' la riga di un evento, gia' esistente, col fuoco in piu'
+backend/astrolog/spine/tower.py State -> backend/astrolog/spine/tower.py Card.closed_at: diversa perche' gli stati della notte di un setup, gia' esistente, con tre in piu'
+backend/astrolog/spine/tower.py State -> backend/astrolog/spine/tower.py _live_state: diversa perche' gli stati della notte di un setup, gia' esistente, con tre in piu'
+backend/astrolog/spine/tower.py State -> backend/astrolog/spine/tower.py _closing: diversa perche' gli stati della notte di un setup, gia' esistente, con tre in piu'
+backend/astrolog/spine/tower.py Frame -> backend/astrolog/spine/live_status.py LiveStatus: diversa perche' la lettura di un frame per la scheda, gia' esistente, con fondo e misura in piu'
+backend/astrolog/spine/tower.py Entry.focus -> backend/astrolog/spine/tower.py Card.focus: diversa perche' legge il fuoco di questo evento; quella della scheda cerca l'ultimo evento
+backend/astrolog/spine/tower.py Entry.focus -> backend/astrolog/api/tower.py _focus: diversa perche' legge il fuoco di questo evento; quella della scheda cerca l'ultimo evento
+backend/astrolog/spine/tower.py Entry.focus -> backend/astrolog/spine/focus_run.py read: diversa perche' legge il fuoco di questo evento; quella della scheda cerca l'ultimo evento
+backend/astrolog/spine/tower.py Entry.focus -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' legge il fuoco di questo evento; quella della scheda cerca l'ultimo evento
+backend/astrolog/spine/tower.py Entry.focus -> frontend/src/TorreDati.ts fuoco: diversa perche' legge il fuoco di questo evento; quella della scheda cerca l'ultimo evento
+backend/astrolog/spine/tower.py Card -> backend/astrolog/spine/tower.py night_of: diversa perche' la notte di un setup nel dominio, gia' esistente, con stato e miniatura
+backend/astrolog/spine/tower.py Card -> backend/astrolog/spine/tower.py diary_of: diversa perche' la notte di un setup nel dominio, gia' esistente, con stato e miniatura
+backend/astrolog/spine/tower.py Card.heard_at -> backend/astrolog/spine/tower.py _state: diversa perche' l'ultima notizia, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py Card.heard_at -> backend/astrolog/spine/tower_live.py offline: diversa perche' l'ultima notizia, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py Card.heard_at -> backend/astrolog/spine/tower.py _heard: diversa perche' l'ultima notizia, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py Card.heard_at -> backend/astrolog/spine/tower.py _live_state: diversa perche' l'ultima notizia, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py Card.current -> backend/astrolog/spine/tower.py Card.gear: diversa perche' lo stato dal vivo finche' e' fresco
+backend/astrolog/spine/tower.py Card.current -> backend/astrolog/spine/tower.py _of_night: diversa perche' lo stato dal vivo finche' e' fresco
+backend/astrolog/spine/tower.py Card.current -> backend/astrolog/spine/tower_live.py exposure: diversa perche' lo stato dal vivo finche' e' fresco
+backend/astrolog/spine/tower.py Card.current -> backend/astrolog/spine/tower.py _closing: diversa perche' lo stato dal vivo finche' e' fresco
+backend/astrolog/spine/tower.py Card.current -> backend/astrolog/spine/tower.py _live_state: diversa perche' lo stato dal vivo finche' e' fresco
+backend/astrolog/spine/tower.py Card.closed_at -> backend/astrolog/spine/tower.py _closing: diversa perche' l'ora in cui N.I.N.A. e' stato chiuso, se niente e' venuto dopo
+backend/astrolog/spine/tower.py Card.closed_at -> backend/astrolog/spine/tower.py Card.current: diversa perche' l'ora in cui N.I.N.A. e' stato chiuso, se niente e' venuto dopo
+backend/astrolog/spine/tower.py Card.closed_at -> backend/astrolog/spine/tower.py State: diversa perche' l'ora in cui N.I.N.A. e' stato chiuso, se niente e' venuto dopo
+backend/astrolog/spine/tower.py Card.closed_at -> backend/astrolog/spine/tower.py _state: diversa perche' l'ora in cui N.I.N.A. e' stato chiuso, se niente e' venuto dopo
+backend/astrolog/spine/tower.py Card.closed_at -> frontend/src/PianoDellaNotteDati.ts Parte: diversa perche' l'ora in cui N.I.N.A. e' stato chiuso, se niente e' venuto dopo
+backend/astrolog/spine/tower.py Card.star_lost_at -> backend/astrolog/spine/live_status.py _was_lost: diversa perche' da quando manca la stella di guida, se manca adesso
+backend/astrolog/spine/tower.py Card.star_lost_at -> backend/astrolog/spine/live_status.py _changes: diversa perche' da quando manca la stella di guida, se manca adesso
+backend/astrolog/spine/tower.py Card.star_lost_at -> backend/astrolog/pipeline/preview_stage.py _forget_lost: diversa perche' da quando manca la stella di guida, se manca adesso
+backend/astrolog/spine/tower.py Card.star_lost_at -> frontend/src/TorreDati.ts guida: diversa perche' da quando manca la stella di guida, se manca adesso
+backend/astrolog/spine/tower.py Card.star_lost_at -> backend/astrolog/spine/research_view.py page: diversa perche' da quando manca la stella di guida, se manca adesso
+backend/astrolog/spine/tower.py Card.focus -> backend/astrolog/spine/tower.py Entry.focus: diversa perche' l'ultimo evento di fuoco della notte col suo rapporto
+backend/astrolog/spine/tower.py Card.focus -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' l'ultimo evento di fuoco della notte col suo rapporto
+backend/astrolog/spine/tower.py Card.focus -> backend/astrolog/api/tower.py _focus: diversa perche' l'ultimo evento di fuoco della notte col suo rapporto
+backend/astrolog/spine/tower.py Card.focus -> backend/astrolog/spine/focus_run.py read: diversa perche' l'ultimo evento di fuoco della notte col suo rapporto
+backend/astrolog/spine/tower.py Card.focus -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' l'ultimo evento di fuoco della notte col suo rapporto
+backend/astrolog/spine/tower.py Card.focused_at -> backend/astrolog/spine/tower.py Card.focus: diversa perche' le ore di tutti i fuochi della notte
+backend/astrolog/spine/tower.py Card.focused_at -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' le ore di tutti i fuochi della notte
+backend/astrolog/spine/tower.py Card.focused_at -> backend/astrolog/spine/tower.py Entry.focus: diversa perche' le ore di tutti i fuochi della notte
+backend/astrolog/spine/tower.py Card.focused_at -> backend/astrolog/spine/focus_run.py read: diversa perche' le ore di tutti i fuochi della notte
+backend/astrolog/spine/tower.py Card.focused_at -> backend/astrolog/api/tower.py _focus: diversa perche' le ore di tutti i fuochi della notte
+backend/astrolog/spine/tower.py Card.exposure -> backend/astrolog/spine/tower_live.py TowerExposure: diversa perche' la posa in corso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.exposure -> backend/astrolog/spine/tower_live.py exposure: diversa perche' la posa in corso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.exposure -> backend/astrolog/api/models_live.py LiveExposure: diversa perche' la posa in corso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.exposure -> frontend/src/TorreDati.ts adesso: diversa perche' la posa in corso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.exposure -> backend/astrolog/ephemeris/in_field.py mid_exposure: diversa perche' la posa in corso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.guide -> backend/astrolog/spine/tower_live.py guide: diversa perche' la guida di adesso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.guide -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' la guida di adesso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.guide -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' la guida di adesso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.guide -> frontend/src/contiDelSetup.ts guida: diversa perche' la guida di adesso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.guide -> backend/astrolog/spine/rig_numbers.py _guide_scale: diversa perche' la guida di adesso, solo se lo stato e' fresco
+backend/astrolog/spine/tower.py Card.gear -> backend/astrolog/spine/tower.py Card.current: diversa perche' l'attrezzatura di adesso o di quella notte
+backend/astrolog/spine/tower.py Card.gear -> backend/astrolog/spine/tower.py _of_night: diversa perche' l'attrezzatura di adesso o di quella notte
+backend/astrolog/spine/tower.py Card.gear -> backend/astrolog/spine/tower_live.py gear: diversa perche' l'attrezzatura di adesso o di quella notte
+backend/astrolog/spine/tower.py Card.gear -> backend/astrolog/spine/tower_live.py exposure: diversa perche' l'attrezzatura di adesso o di quella notte
+backend/astrolog/spine/tower.py Card.gear -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' l'attrezzatura di adesso o di quella notte
+backend/astrolog/spine/tower.py Card._to_come_px -> backend/astrolog/api/tower.py _plan: diversa perche' i pixel dei frame ancora in piano, per il disco
+backend/astrolog/spine/tower.py Card._to_come_px -> backend/astrolog/spine/tower.py Card.block: diversa perche' i pixel dei frame ancora in piano, per il disco
+backend/astrolog/spine/tower.py Card._to_come_px -> backend/astrolog/api/lookalike.py _frames_of: diversa perche' i pixel dei frame ancora in piano, per il disco
+backend/astrolog/spine/tower.py Card._to_come_px -> backend/astrolog/api/lookalike.py lookalikes: diversa perche' i pixel dei frame ancora in piano, per il disco
+backend/astrolog/spine/tower.py Card._to_come_px -> backend/astrolog/spine/archive.py totals: diversa perche' i pixel dei frame ancora in piano, per il disco
+backend/astrolog/spine/tower.py Card.block -> backend/astrolog/spine/tower.py Card.object_name: diversa perche' il blocco in corso, gia' esistente, ora sente l'oggetto dello stato dal vivo
+backend/astrolog/spine/tower.py Card.object_name -> backend/astrolog/spine/tower.py Card.block: diversa perche' l'oggetto ripreso, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py Card.object_name -> backend/astrolog/research/period_report.py _object: diversa perche' l'oggetto ripreso, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py _heard -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' le ore d'arrivo di frame, eventi e piano; le altre ne scelgono una o decidono
+backend/astrolog/spine/tower.py _heard -> backend/astrolog/spine/tower_live.py _arrived: diversa perche' le ore d'arrivo di frame, eventi e piano; le altre ne scelgono una o decidono
+backend/astrolog/spine/tower.py _heard -> backend/astrolog/spine/tower.py _state: diversa perche' le ore d'arrivo di frame, eventi e piano; le altre ne scelgono una o decidono
+backend/astrolog/spine/tower.py _heard -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' le ore d'arrivo di frame, eventi e piano; le altre ne scelgono una o decidono
+backend/astrolog/spine/tower.py _heard -> backend/astrolog/spine/tower.py _begun: diversa perche' le ore d'arrivo di frame, eventi e piano; le altre ne scelgono una o decidono
+backend/astrolog/spine/tower.py _of_night -> backend/astrolog/spine/tower.py Card.gear: diversa perche' lo stato dal vivo solo se riguarda quella notte; le altre leggono lo stato fresco
+backend/astrolog/spine/tower.py _of_night -> backend/astrolog/spine/tower.py Card.current: diversa perche' lo stato dal vivo solo se riguarda quella notte; le altre leggono lo stato fresco
+backend/astrolog/spine/tower.py _of_night -> backend/astrolog/spine/tower.py _card: diversa perche' lo stato dal vivo solo se riguarda quella notte; le altre leggono lo stato fresco
+backend/astrolog/spine/tower.py _of_night -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' lo stato dal vivo solo se riguarda quella notte; le altre leggono lo stato fresco
+backend/astrolog/spine/tower.py _of_night -> backend/astrolog/spine/tower_live.py exposure: diversa perche' lo stato dal vivo solo se riguarda quella notte; le altre leggono lo stato fresco
+backend/astrolog/spine/tower.py _begun -> backend/astrolog/spine/tower.py _diary: diversa perche' gli avvii e l'ultimo frame; le altre decidono lo stato
+backend/astrolog/spine/tower.py _begun -> backend/astrolog/spine/tower.py _closing: diversa perche' gli avvii e l'ultimo frame; le altre decidono lo stato
+backend/astrolog/spine/tower.py _begun -> backend/astrolog/spine/tower.py Card: diversa perche' gli avvii e l'ultimo frame; le altre decidono lo stato
+backend/astrolog/spine/tower.py _begun -> backend/astrolog/spine/tower.py _heard: diversa perche' gli avvii e l'ultimo frame; le altre decidono lo stato
+backend/astrolog/spine/tower.py _begun -> backend/astrolog/api/scan.py _stages_with_cleanup: diversa perche' gli avvii e l'ultimo frame; le altre decidono lo stato
+backend/astrolog/spine/tower.py _closing -> backend/astrolog/spine/tower.py Card.closed_at: diversa perche' la chiusura di N.I.N.A. senza niente dopo; le altre decidono lo stato
+backend/astrolog/spine/tower.py _closing -> backend/astrolog/spine/tower.py Card.current: diversa perche' la chiusura di N.I.N.A. senza niente dopo; le altre decidono lo stato
+backend/astrolog/spine/tower.py _closing -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' la chiusura di N.I.N.A. senza niente dopo; le altre decidono lo stato
+backend/astrolog/spine/tower.py _closing -> backend/astrolog/spine/tower.py _of_night: diversa perche' la chiusura di N.I.N.A. senza niente dopo; le altre decidono lo stato
+backend/astrolog/spine/tower.py _closing -> backend/astrolog/spine/tower.py _live_state: diversa perche' la chiusura di N.I.N.A. senza niente dopo; le altre decidono lo stato
+backend/astrolog/spine/tower.py _live_state -> backend/astrolog/spine/tower.py _state: diversa perche' cosa dice da solo uno stato fresco; quella che decide la usa
+backend/astrolog/spine/tower.py _live_state -> backend/astrolog/spine/tower.py Card.current: diversa perche' cosa dice da solo uno stato fresco; quella che decide la usa
+backend/astrolog/spine/tower.py _live_state -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' cosa dice da solo uno stato fresco; quella che decide la usa
+backend/astrolog/spine/tower.py _live_state -> backend/astrolog/spine/tower.py _of_night: diversa perche' cosa dice da solo uno stato fresco; quella che decide la usa
+backend/astrolog/spine/tower.py _live_state -> backend/astrolog/spine/tower.py _closing: diversa perche' cosa dice da solo uno stato fresco; quella che decide la usa
+backend/astrolog/spine/tower.py _state -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' decide lo stato della notte, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py _state -> backend/astrolog/spine/tower.py _live_state: diversa perche' decide lo stato della notte, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py _state -> backend/astrolog/spine/tower.py _closing: diversa perche' decide lo stato della notte, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py _state -> backend/astrolog/spine/tower_live.py offline: diversa perche' decide lo stato della notte, gia' esistente, ora anche dallo stato dal vivo
+backend/astrolog/spine/tower.py _diary -> backend/astrolog/spine/tower.py _begun: diversa perche' unisce eventi e oggetti cominciati, gia' esistente, ora anche dagli oggetti dello stato
+backend/astrolog/spine/tower.py _diary -> backend/astrolog/spine/tower.py night_of: diversa perche' unisce eventi e oggetti cominciati, gia' esistente, ora anche dagli oggetti dello stato
+backend/astrolog/spine/tower.py night_of -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' legge frame ed eventi di un setup in una notte
+backend/astrolog/spine/tower.py night_of -> backend/astrolog/spine/tower.py _card: diversa perche' legge frame ed eventi di un setup in una notte
+backend/astrolog/spine/tower.py night_of -> backend/astrolog/api/research.py _night: diversa perche' legge frame ed eventi di un setup in una notte
+backend/astrolog/spine/tower.py night_of -> backend/astrolog/spine/tower.py Card: diversa perche' legge frame ed eventi di un setup in una notte
+backend/astrolog/spine/tower.py night_of -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' legge frame ed eventi di un setup in una notte
+backend/astrolog/spine/tower.py diary_of -> backend/astrolog/api/models_tower.py DiarySetup: diversa perche' il diario di un setup in una notte, senza scheda
+backend/astrolog/spine/tower.py diary_of -> backend/astrolog/api/models_tower.py NightDiary: diversa perche' il diario di un setup in una notte, senza scheda
+backend/astrolog/spine/tower.py diary_of -> backend/astrolog/api/models_tower.py DiaryEntry: diversa perche' il diario di un setup in una notte, senza scheda
+backend/astrolog/spine/tower.py diary_of -> backend/astrolog/api/tower.py diary_of_night: diversa perche' il diario di un setup in una notte, senza scheda
+backend/astrolog/spine/tower.py diary_of -> frontend/src/api/torre.ts RigaDiario: diversa perche' il diario di un setup in una notte, senza scheda
+backend/astrolog/spine/tower.py cards -> backend/astrolog/spine/tower.py Card: diversa perche' legge le schede di tutti i setup, gia' esistente, anche di chi ha solo N.I.N.A. aperto
+backend/astrolog/spine/tower.py cards -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' legge le schede di tutti i setup, gia' esistente, anche di chi ha solo N.I.N.A. aperto
+backend/astrolog/spine/tower.py _card -> backend/astrolog/spine/tower.py night_of: diversa perche' monta la scheda di un setup, gia' esistente, con stato e miniatura
+backend/astrolog/spine/tower.py _card -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' monta la scheda di un setup, gia' esistente, con stato e miniatura
+backend/astrolog/spine/tower.py all_offline -> frontend/src/TorreDati.ts sopraLOggetto: diversa perche' da quanto tacciono tutti i setup insieme; le altre guardano un setup
+backend/astrolog/spine/tower.py all_offline -> backend/astrolog/api/models_tower.py Tower: diversa perche' da quanto tacciono tutti i setup insieme; le altre guardano un setup
+backend/astrolog/spine/tower.py all_offline -> backend/astrolog/api/tower.py tower_page: diversa perche' da quanto tacciono tutti i setup insieme; le altre guardano un setup
+backend/astrolog/spine/tower.py all_offline -> backend/astrolog/spine/research_supernovae.py _faded: diversa perche' da quanto tacciono tutti i setup insieme; le altre guardano un setup
+backend/astrolog/spine/tower.py all_offline -> backend/astrolog/api/models_weather.py WeatherRequestOut: diversa perche' da quanto tacciono tutti i setup insieme; le altre guardano un setup
+backend/astrolog/spine/tower_charts.py TowerFocusPoint -> backend/astrolog/spine/focus_run.py FocusPoint: diversa perche' un punto dell'autofocus col suo posto sul grafico
+backend/astrolog/spine/tower_charts.py TowerFocusPoint -> backend/astrolog/spine/tower_charts.py FocusChart: diversa perche' un punto dell'autofocus col suo posto sul grafico
+backend/astrolog/spine/tower_charts.py TowerFocusPoint -> backend/astrolog/spine/focus_run.py FocusRun: diversa perche' un punto dell'autofocus col suo posto sul grafico
+backend/astrolog/spine/tower_charts.py TowerFocusPoint -> backend/astrolog/api/models_night_events.py SentPoint: diversa perche' un punto dell'autofocus col suo posto sul grafico
+backend/astrolog/spine/tower_charts.py TowerFocusPoint -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' un punto dell'autofocus col suo posto sul grafico
+backend/astrolog/spine/tower_charts.py TowerFocusPoint -> frontend/src/disegnoDelTreno.ts Asse: diversa perche' un punto dell'autofocus col suo posto sul grafico
+backend/astrolog/spine/tower_charts.py FocusChart -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' la curva dell'autofocus, HFR contro posizione; le altre sono nel tempo
+backend/astrolog/spine/tower_charts.py FocusChart -> backend/astrolog/api/models_night_events.py SentFocus.run: diversa perche' la curva dell'autofocus, HFR contro posizione; le altre sono nel tempo
+backend/astrolog/spine/tower_charts.py FocusChart -> backend/astrolog/spine/focus_run.py FocusRun: diversa perche' la curva dell'autofocus, HFR contro posizione; le altre sono nel tempo
+backend/astrolog/spine/tower_charts.py FocusChart -> backend/astrolog/spine/tower_charts.py TowerFocusPoint: diversa perche' la curva dell'autofocus, HFR contro posizione; le altre sono nel tempo
+backend/astrolog/spine/tower_charts.py FocusChart -> frontend/src/TorreDati.ts delFuoco: diversa perche' la curva dell'autofocus, HFR contro posizione; le altre sono nel tempo
+backend/astrolog/spine/tower_charts.py TowerCharts -> backend/astrolog/spine/tower_charts.py FocusChart: diversa perche' tutti i grafici di una scheda, gia' esistente, con fuoco e fondo
+backend/astrolog/spine/tower_charts.py TowerCharts -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' tutti i grafici di una scheda, gia' esistente, con fuoco e fondo
+backend/astrolog/spine/tower_charts.py _focus -> backend/astrolog/api/tower.py _focus: diversa perche' pone sul grafico i punti dell'ultimo autofocus
+backend/astrolog/spine/tower_charts.py _focus -> backend/astrolog/spine/tower.py Entry.focus: diversa perche' pone sul grafico i punti dell'ultimo autofocus
+backend/astrolog/spine/tower_charts.py _focus -> backend/astrolog/api/models_night_events.py SentFocus.run: diversa perche' pone sul grafico i punti dell'ultimo autofocus
+backend/astrolog/spine/tower_charts.py _focus -> backend/astrolog/api/tower.py _entry: diversa perche' pone sul grafico i punti dell'ultimo autofocus
+backend/astrolog/spine/tower_charts.py _focus -> backend/astrolog/spine/tower_charts.py FocusChart: diversa perche' pone sul grafico i punti dell'ultimo autofocus
+backend/astrolog/spine/tower_live.py TowerExposure -> backend/astrolog/spine/tower.py Card.exposure: diversa perche' la posa in corso coi secondi passati; quella del plugin ha l'inizio
+backend/astrolog/spine/tower_live.py TowerExposure -> backend/astrolog/api/models_live.py LiveExposure: diversa perche' la posa in corso coi secondi passati; quella del plugin ha l'inizio
+backend/astrolog/spine/tower_live.py TowerExposure -> backend/astrolog/spine/tower_live.py exposure: diversa perche' la posa in corso coi secondi passati; quella del plugin ha l'inizio
+backend/astrolog/spine/tower_live.py TowerExposure -> frontend/src/TorreDati.ts adesso: diversa perche' la posa in corso coi secondi passati; quella del plugin ha l'inizio
+backend/astrolog/spine/tower_live.py TowerExposure -> backend/astrolog/ephemeris/in_field.py mid_exposure: diversa perche' la posa in corso coi secondi passati; quella del plugin ha l'inizio
+backend/astrolog/spine/tower_live.py TowerExposure -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' la posa in corso coi secondi passati; quella del plugin ha l'inizio
+backend/astrolog/spine/tower_live.py TowerExposure -> backend/astrolog/api/models_night_plan.py PluginFlatRow: diversa perche' la posa in corso coi secondi passati; quella del plugin ha l'inizio
+backend/astrolog/spine/tower_live.py TowerGuide -> backend/astrolog/api/models_live.py LiveGuide: diversa perche' la guida di adesso per la scheda; quella del plugin ha i suoi nomi
+backend/astrolog/spine/tower_live.py TowerGuide -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' la guida di adesso per la scheda; quella del plugin ha i suoi nomi
+backend/astrolog/spine/tower_live.py TowerGuide -> backend/astrolog/api/models_tower.py TowerFrame: diversa perche' la guida di adesso per la scheda; quella del plugin ha i suoi nomi
+backend/astrolog/spine/tower_live.py TowerGuide -> backend/astrolog/spine/tower.py Frame: diversa perche' la guida di adesso per la scheda; quella del plugin ha i suoi nomi
+backend/astrolog/spine/tower_live.py TowerGuide -> backend/astrolog/api/tower.py _frame: diversa perche' la guida di adesso per la scheda; quella del plugin ha i suoi nomi
+backend/astrolog/spine/tower_live.py Gear -> backend/astrolog/api/models_tower.py TowerGear: diversa perche' l'attrezzatura nel dominio, senza il giudizio sulla rugiada
+backend/astrolog/spine/tower_live.py Gear -> backend/astrolog/api/tower.py _gear: diversa perche' l'attrezzatura nel dominio, senza il giudizio sulla rugiada
+backend/astrolog/spine/tower_live.py Gear -> backend/astrolog/spine/tower_live.py gear: diversa perche' l'attrezzatura nel dominio, senza il giudizio sulla rugiada
+backend/astrolog/spine/tower_live.py Gear -> backend/astrolog/spine/live_status.py LiveStatus: diversa perche' l'attrezzatura nel dominio, senza il giudizio sulla rugiada
+backend/astrolog/spine/tower_live.py Gear -> backend/astrolog/weather/judge.py spread: diversa perche' l'attrezzatura nel dominio, senza il giudizio sulla rugiada
+backend/astrolog/spine/tower_live.py _arrived -> backend/astrolog/spine/tower_live.py fresh: diversa perche' l'istante d'arrivo di uno stato
+backend/astrolog/spine/tower_live.py _arrived -> backend/astrolog/spine/tower.py _at: diversa perche' l'istante d'arrivo di uno stato
+backend/astrolog/spine/tower_live.py _arrived -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' l'istante d'arrivo di uno stato
+backend/astrolog/spine/tower_live.py _arrived -> backend/astrolog/spine/tower_live.py exposure: diversa perche' l'istante d'arrivo di uno stato
+backend/astrolog/spine/tower_live.py _arrived -> backend/astrolog/spine/tower.py _heard: diversa perche' l'istante d'arrivo di uno stato
+backend/astrolog/spine/tower_live.py fresh -> backend/astrolog/spine/tower_live.py offline: diversa perche' se lo stato e' arrivato entro tre invii
+backend/astrolog/spine/tower_live.py fresh -> backend/astrolog/spine/tower_live.py _arrived: diversa perche' se lo stato e' arrivato entro tre invii
+backend/astrolog/spine/tower_live.py fresh -> backend/astrolog/spine/tower_live.py exposure: diversa perche' se lo stato e' arrivato entro tre invii
+backend/astrolog/spine/tower_live.py fresh -> backend/astrolog/spine/tower.py Card.current: diversa perche' se lo stato e' arrivato entro tre invii
+backend/astrolog/spine/tower_live.py fresh -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' se lo stato e' arrivato entro tre invii
+backend/astrolog/spine/tower_live.py offline -> backend/astrolog/spine/tower_live.py fresh: diversa perche' se un setup ha smesso di mandare lo stato, e non e' un plugin vecchio
+backend/astrolog/spine/tower_live.py offline -> backend/astrolog/spine/tower.py Card.heard_at: diversa perche' se un setup ha smesso di mandare lo stato, e non e' un plugin vecchio
+backend/astrolog/spine/tower_live.py offline -> backend/astrolog/spine/tower.py _state: diversa perche' se un setup ha smesso di mandare lo stato, e non e' un plugin vecchio
+backend/astrolog/spine/tower_live.py offline -> backend/astrolog/spine/tower_live.py _arrived: diversa perche' se un setup ha smesso di mandare lo stato, e non e' un plugin vecchio
+backend/astrolog/spine/tower_live.py offline -> backend/astrolog/spine/tower.py Card.current: diversa perche' se un setup ha smesso di mandare lo stato, e non e' un plugin vecchio
+backend/astrolog/spine/tower_live.py exposure -> backend/astrolog/spine/tower.py Card.exposure: diversa perche' i secondi della posa in corso coi due orologi
+backend/astrolog/spine/tower_live.py exposure -> backend/astrolog/spine/tower.py Card.current: diversa perche' i secondi della posa in corso coi due orologi
+backend/astrolog/spine/tower_live.py exposure -> backend/astrolog/spine/tower_live.py TowerExposure: diversa perche' i secondi della posa in corso coi due orologi
+backend/astrolog/spine/tower_live.py exposure -> backend/astrolog/api/models_live.py LiveExposure: diversa perche' i secondi della posa in corso coi due orologi
+backend/astrolog/spine/tower_live.py exposure -> backend/astrolog/spine/tower.py Card.gear: diversa perche' i secondi della posa in corso coi due orologi
+backend/astrolog/spine/tower_live.py guide -> backend/astrolog/spine/tower.py Card.guide: diversa perche' la guida dallo stato, niente senza autoguida
+backend/astrolog/spine/tower_live.py guide -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' la guida dallo stato, niente senza autoguida
+backend/astrolog/spine/tower_live.py guide -> backend/astrolog/api/models_live.py SentStatus.status: diversa perche' la guida dallo stato, niente senza autoguida
+backend/astrolog/spine/tower_live.py guide -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' la guida dallo stato, niente senza autoguida
+backend/astrolog/spine/tower_live.py guide -> frontend/src/contiDelSetup.ts guida: diversa perche' la guida dallo stato, niente senza autoguida
+backend/astrolog/spine/tower_live.py gear -> backend/astrolog/spine/tower.py Card.gear: diversa perche' l'attrezzatura dallo stato, col conto del disco
+backend/astrolog/spine/tower_live.py gear -> backend/astrolog/spine/tower_live.py Gear: diversa perche' l'attrezzatura dallo stato, col conto del disco
+backend/astrolog/spine/tower_live.py gear -> backend/astrolog/api/models_live.py SentStatus.status: diversa perche' l'attrezzatura dallo stato, col conto del disco
+backend/astrolog/spine/tower_live.py gear -> backend/astrolog/spine/tower.py Card.current: diversa perche' l'attrezzatura dallo stato, col conto del disco
+backend/astrolog/spine/tower_live.py gear -> backend/astrolog/api/models_tower.py TowerGear: diversa perche' l'attrezzatura dallo stato, col conto del disco
+frontend/src/api/immagine.ts Chiede -> frontend/src/api/immagine.ts useImmagine: diversa perche' come si chiede un'immagine, un tipo solo
+frontend/src/api/immagine.ts Chiede -> frontend/src/ArchivioAnteprime.tsx useFoto: diversa perche' come si chiede un'immagine, un tipo solo
+frontend/src/api/immagine.ts Chiede -> frontend/src/api/torre.ts useFotoTorre: diversa perche' come si chiede un'immagine, un tipo solo
+frontend/src/api/immagine.ts Chiede -> backend/astrolog/api/tower.py _picture: diversa perche' come si chiede un'immagine, un tipo solo
+frontend/src/api/immagine.ts Chiede -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' come si chiede un'immagine, un tipo solo
+frontend/src/api/immagine.ts useImmagine -> frontend/src/api/immagine.ts Chiede: diversa perche' la lettura di un'immagine dalla memoria, tolta dall'Archivio; le altre la usano o hanno una coda loro
+frontend/src/api/immagine.ts useImmagine -> frontend/src/ArchivioAnteprime.tsx useFoto: diversa perche' la lettura di un'immagine dalla memoria, tolta dall'Archivio; le altre la usano o hanno una coda loro
+frontend/src/api/immagine.ts useImmagine -> backend/astrolog/spine/gear.py merge_filter: diversa perche' la lettura di un'immagine dalla memoria, tolta dall'Archivio; le altre la usano o hanno una coda loro
+frontend/src/api/immagine.ts useImmagine -> frontend/src/ProgettiScheda.tsx Foto: diversa perche' la lettura di un'immagine dalla memoria, tolta dall'Archivio; le altre la usano o hanno una coda loro
+frontend/src/api/immagine.ts useImmagine -> backend/astrolog/spine/gear.py merge_instrument: diversa perche' la lettura di un'immagine dalla memoria, tolta dall'Archivio; le altre la usano o hanno una coda loro
+frontend/src/api/torre.ts CurvaDelFuoco -> frontend/src/api/registro.ts Curva: diversa perche' il tipo della curva del fuoco, dall'OpenAPI
+frontend/src/api/torre.ts CurvaDelFuoco -> frontend/src/TorreDati.ts vociDelFuoco: diversa perche' il tipo della curva del fuoco, dall'OpenAPI
+frontend/src/api/torre.ts CurvaDelFuoco -> frontend/src/Layout.tsx SaltaAlContenuto: diversa perche' il tipo della curva del fuoco, dall'OpenAPI
+frontend/src/api/torre.ts CurvaDelFuoco -> frontend/src/TorreDati.ts fuoco: diversa perche' il tipo della curva del fuoco, dall'OpenAPI
+frontend/src/api/torre.ts CurvaDelFuoco -> frontend/src/Domanda.tsx fuocoSu: diversa perche' il tipo della curva del fuoco, dall'OpenAPI
+frontend/src/api/torre.ts useFotoTorre -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' la miniatura di un setup, con useImmagine; le altre chiedono altre foto
+frontend/src/api/torre.ts useFotoTorre -> backend/astrolog/api/tower.py _picture: diversa perche' la miniatura di un setup, con useImmagine; le altre chiedono altre foto
+frontend/src/api/torre.ts useFotoTorre -> backend/astrolog/spine/live_picture.py Picture: diversa perche' la miniatura di un setup, con useImmagine; le altre chiedono altre foto
+frontend/src/api/torre.ts useFotoTorre -> backend/astrolog/api/live.py picture_of_card: diversa perche' la miniatura di un setup, con useImmagine; le altre chiedono altre foto
+frontend/src/api/torre.ts useFotoTorre -> backend/astrolog/spine/live_picture.py read: diversa perche' la miniatura di un setup, con useImmagine; le altre chiedono altre foto
+frontend/src/api/torre.ts useDiarioDellaNotte -> frontend/src/TuttoDellaNotte.tsx Diario: diversa perche' chiede il diario di una notte salvata; le altre chiedono stanotte
+frontend/src/api/torre.ts useDiarioDellaNotte -> frontend/src/api/torre.ts RigaDiario: diversa perche' chiede il diario di una notte salvata; le altre chiedono stanotte
+frontend/src/api/torre.ts useDiarioDellaNotte -> frontend/src/TuttoDellaNotte.tsx misure: diversa perche' chiede il diario di una notte salvata; le altre chiedono stanotte
+frontend/src/api/torre.ts useDiarioDellaNotte -> frontend/src/TuttoDellOggetto.tsx misure: diversa perche' chiede il diario di una notte salvata; le altre chiedono stanotte
+frontend/src/api/torre.ts useDiarioDellaNotte -> frontend/src/Notti.tsx chiedi: diversa perche' chiede il diario di una notte salvata; le altre chiedono stanotte
+frontend/src/ArchivioAnteprime.tsx useFoto -> frontend/src/api/torre.ts useFotoTorre: diversa perche' la foto di una produzione dell'Archivio, ora con useImmagine
+frontend/src/ArchivioAnteprime.tsx useFoto -> frontend/src/ArchivioAnteprime.tsx FotoParti: diversa perche' la foto di una produzione dell'Archivio, ora con useImmagine
+frontend/src/ArchivioAnteprime.tsx useFoto -> frontend/src/api/immagine.ts useImmagine: diversa perche' la foto di una produzione dell'Archivio, ora con useImmagine
+frontend/src/Torre.tsx LaNotte -> frontend/src/Torre.tsx AvvisoDellaScheda: diversa perche' la pagina con la notte letta, gia' esistente, con l'avviso di tutti fuori linea
+frontend/src/Torre.tsx AvvisoDellaScheda -> frontend/src/TorreDati.ts sopraLOggetto: diversa perche' le parole di pausa, silenzio e stella persa sopra la scheda
+frontend/src/Torre.tsx AvvisoDellaScheda -> frontend/src/Torre.tsx LOggetto: diversa perche' le parole di pausa, silenzio e stella persa sopra la scheda
+frontend/src/Torre.tsx SchedaDelSetup -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' la scheda di un setup, gia' esistente, con foto e attrezzatura
+frontend/src/Torre.tsx LOggetto -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' l'oggetto col suo blocco, gia' esistente, con la posa in corso
+frontend/src/Torre.tsx LOggetto -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' l'oggetto col suo blocco, gia' esistente, con la posa in corso
+frontend/src/Torre.tsx LOggetto -> frontend/src/NottiCarte.tsx Riga: diversa perche' l'oggetto col suo blocco, gia' esistente, con la posa in corso
+frontend/src/Torre.tsx LOggetto -> frontend/src/PlannerScheda.tsx PlannerScheda: diversa perche' l'oggetto col suo blocco, gia' esistente, con la posa in corso
+frontend/src/Torre.tsx Diario -> frontend/src/TorreDiario.tsx RigheDelDiario: diversa perche' la carta del diario di stanotte; quella di Notti sta nella finestra e puo' mancare
+frontend/src/Torre.tsx Diario -> frontend/src/TuttoDellaNotte.tsx Diario: diversa perche' la carta del diario di stanotte; quella di Notti sta nella finestra e puo' mancare
+frontend/src/TorreAttrezzatura.ts Attrezzi -> backend/astrolog/api/tower.py _gear: diversa perche' il tipo dell'attrezzatura di una scheda, dall'OpenAPI
+frontend/src/TorreAttrezzatura.ts Attrezzi -> frontend/src/api/torre.ts SchedaTorre: diversa perche' il tipo dell'attrezzatura di una scheda, dall'OpenAPI
+frontend/src/TorreAttrezzatura.ts Attrezzi -> backend/astrolog/spine/tower_live.py Gear: diversa perche' il tipo dell'attrezzatura di una scheda, dall'OpenAPI
+frontend/src/TorreAttrezzatura.ts Attrezzi -> frontend/src/PlannerDati.ts Criteri: diversa perche' il tipo dell'attrezzatura di una scheda, dall'OpenAPI
+frontend/src/TorreAttrezzatura.ts Attrezzi -> backend/astrolog/spine/tower.py Card.gear: diversa perche' il tipo dell'attrezzatura di una scheda, dall'OpenAPI
+frontend/src/TorreAttrezzatura.ts Riga -> frontend/src/componenti/Eventi.tsx RigaEvento: diversa perche' una riga dell'attrezzatura, parole ed esito
+frontend/src/TorreAttrezzatura.ts Riga -> frontend/src/componenti/CardMeteo.tsx PillolaMeteo: diversa perche' una riga dell'attrezzatura, parole ed esito
+frontend/src/TorreAttrezzatura.ts Riga -> frontend/src/TorreDati.ts Tessera: diversa perche' una riga dell'attrezzatura, parole ed esito
+frontend/src/TorreAttrezzatura.ts Riga -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' una riga dell'attrezzatura, parole ed esito
+frontend/src/TorreAttrezzatura.ts Riga -> frontend/src/ImpostazioniScansioni.tsx esitoDetto: diversa perche' una riga dell'attrezzatura, parole ed esito
+frontend/src/TorreAttrezzatura.ts temperatura -> backend/astrolog/pipeline/values.py as_celsius: diversa perche' gradi con un decimale; le altre scrivono altre unita'
+frontend/src/TorreAttrezzatura.ts temperatura -> backend/astrolog/api/models_live.py LiveCamera: diversa perche' gradi con un decimale; le altre scrivono altre unita'
+frontend/src/TorreAttrezzatura.ts temperatura -> frontend/src/ProgettiDati.ts vociDelleMisure: diversa perche' gradi con un decimale; le altre scrivono altre unita'
+frontend/src/TorreAttrezzatura.ts temperatura -> backend/astrolog/spine/night_answer.py _camera: diversa perche' gradi con un decimale; le altre scrivono altre unita'
+frontend/src/TorreAttrezzatura.ts temperatura -> backend/astrolog/api/models_live.py LiveWeather: diversa perche' gradi con un decimale; le altre scrivono altre unita'
+frontend/src/TorreAttrezzatura.ts parola -> frontend/src/api/pianoDellaNotte.ts codiceDelRifiuto: diversa perche' un codice del plugin in parole, o com'e'; le altre leggono rifiuti dell'API
+frontend/src/TorreAttrezzatura.ts parola -> frontend/src/api/motivo.ts codiceDi: diversa perche' un codice del plugin in parole, o com'e'; le altre leggono rifiuti dell'API
+frontend/src/TorreAttrezzatura.ts parola -> frontend/src/DashboardMeteo.tsx cartaDi: diversa perche' un codice del plugin in parole, o com'e'; le altre leggono rifiuti dell'API
+frontend/src/TorreAttrezzatura.ts parola -> frontend/src/api/motivo.ts motivo: diversa perche' un codice del plugin in parole, o com'e'; le altre leggono rifiuti dell'API
+frontend/src/TorreAttrezzatura.ts parola -> frontend/src/MeteoDati.ts Codice: diversa perche' un codice del plugin in parole, o com'e'; le altre leggono rifiuti dell'API
+frontend/src/TorreAttrezzatura.ts unisci -> frontend/src/SelezioneScelta.tsx Parti: diversa perche' unisce le parti piene di una riga, niente altro
+frontend/src/TorreAttrezzatura.ts unisci -> frontend/src/RicercaOrbitaDati.ts unite: diversa perche' unisce le parti piene di una riga, niente altro
+frontend/src/TorreAttrezzatura.ts unisci -> frontend/src/SelezioneScelta.tsx Partenza: diversa perche' unisce le parti piene di una riga, niente altro
+frontend/src/TorreAttrezzatura.ts unisci -> frontend/src/RicercaOggetto.tsx Unione: diversa perche' unisce le parti piene di una riga, niente altro
+frontend/src/TorreAttrezzatura.ts unisci -> frontend/src/SelezioneScelta.tsx PartiDa: diversa perche' unisce le parti piene di una riga, niente altro
+frontend/src/TorreAttrezzatura.ts camera -> frontend/src/i18n/index.ts gradi: diversa perche' la riga del sensore, anche dall'ultimo frame
+frontend/src/TorreAttrezzatura.ts camera -> backend/astrolog/api/models_live.py LiveCamera: diversa perche' la riga del sensore, anche dall'ultimo frame
+frontend/src/TorreAttrezzatura.ts camera -> frontend/src/contiDelSetup.ts GRADI: diversa perche' la riga del sensore, anche dall'ultimo frame
+frontend/src/TorreAttrezzatura.ts camera -> frontend/src/api/tipi.ts GearList: diversa perche' la riga del sensore, anche dall'ultimo frame
+frontend/src/TorreAttrezzatura.ts camera -> frontend/src/TorreAttrezzatura.ts titoloAttrezzatura: diversa perche' la riga del sensore, anche dall'ultimo frame
+frontend/src/TorreAttrezzatura.ts montatura -> backend/astrolog/api/models_live.py LiveMount: diversa perche' la riga della montatura
+frontend/src/TorreAttrezzatura.ts montatura -> backend/astrolog/pipeline/card.py mount: diversa perche' la riga della montatura
+frontend/src/TorreAttrezzatura.ts montatura -> backend/astrolog/spine/signature.py parts_of: diversa perche' la riga della montatura
+frontend/src/TorreAttrezzatura.ts montatura -> backend/astrolog/pipeline/software.py telescope_is_mount: diversa perche' la riga della montatura
+frontend/src/TorreAttrezzatura.ts montatura -> backend/astrolog/spine/live_status.py _settled: diversa perche' la riga della montatura
+frontend/src/TorreAttrezzatura.ts rugiada -> backend/astrolog/api/tower.py _gear: diversa perche' la riga del margine di rugiada
+frontend/src/TorreAttrezzatura.ts rugiada -> backend/astrolog/weather/judge.py dew_margin: diversa perche' la riga del margine di rugiada
+frontend/src/TorreAttrezzatura.ts rugiada -> backend/astrolog/weather/view.py _dew_top: diversa perche' la riga del margine di rugiada
+frontend/src/TorreAttrezzatura.ts rugiada -> backend/astrolog/weather/judge.py spread: diversa perche' la riga del margine di rugiada
+frontend/src/TorreAttrezzatura.ts rugiada -> backend/astrolog/weather/dew.py _sky_factor: diversa perche' la riga del margine di rugiada
+frontend/src/TorreAttrezzatura.ts disco -> backend/astrolog/selection/disk.py DiskError: diversa perche' la riga del disco
+frontend/src/TorreAttrezzatura.ts disco -> backend/astrolog/selection/disk.py Failure: diversa perche' la riga del disco
+frontend/src/TorreAttrezzatura.ts disco -> backend/astrolog/api/paths.py disk_form: diversa perche' la riga del disco
+frontend/src/TorreAttrezzatura.ts disco -> backend/astrolog/selection/disk.py move: diversa perche' la riga del disco
+frontend/src/TorreAttrezzatura.ts disco -> frontend/src/RicercaInMoto.tsx BloccoLibero: diversa perche' la riga del disco
+frontend/src/TorreAttrezzatura.ts tetto -> backend/astrolog/ephemeris/target.py _top: diversa perche' la riga del tetto
+frontend/src/TorreAttrezzatura.ts tetto -> backend/astrolog/ephemeris/edges.py Edge: diversa perche' la riga del tetto
+frontend/src/TorreAttrezzatura.ts tetto -> frontend/src/TorreAttrezzatura.ts righeAttrezzatura: diversa perche' la riga del tetto
+frontend/src/TorreAttrezzatura.ts tetto -> backend/astrolog/spine/night_timeline.py _steps: diversa perche' la riga del tetto
+frontend/src/TorreAttrezzatura.ts tetto -> frontend/src/TorreAttrezzatura.ts montatura: diversa perche' la riga del tetto
+frontend/src/TorreAttrezzatura.ts sicurezza -> backend/astrolog/spine/live_status.py of: diversa perche' la riga del sensore di sicurezza
+frontend/src/TorreAttrezzatura.ts sicurezza -> backend/astrolog/spine/project_seasons.py _ids: diversa perche' la riga del sensore di sicurezza
+frontend/src/TorreAttrezzatura.ts sicurezza -> frontend/src/TorreAttrezzatura.ts Attrezzi: diversa perche' la riga del sensore di sicurezza
+frontend/src/TorreAttrezzatura.ts sicurezza -> frontend/src/TorreAttrezzatura.ts titoloAttrezzatura: diversa perche' la riga del sensore di sicurezza
+frontend/src/TorreAttrezzatura.ts sicurezza -> frontend/src/TorreAttrezzatura.ts righeAttrezzatura: diversa perche' la riga del sensore di sicurezza
+frontend/src/TorreAttrezzatura.ts righeAttrezzatura -> frontend/src/NottiCarte.tsx Piede: diversa perche' le righe dell'attrezzatura per l'elenco degli eventi
+frontend/src/TorreAttrezzatura.ts righeAttrezzatura -> frontend/src/TorreAttrezzatura.ts tetto: diversa perche' le righe dell'attrezzatura per l'elenco degli eventi
+frontend/src/TorreAttrezzatura.ts righeAttrezzatura -> frontend/src/pagine.tsx Attrezzatura: diversa perche' le righe dell'attrezzatura per l'elenco degli eventi
+frontend/src/TorreAttrezzatura.ts righeAttrezzatura -> frontend/src/MeteoEventiDati.ts rigaDellEvento: diversa perche' le righe dell'attrezzatura per l'elenco degli eventi
+frontend/src/TorreAttrezzatura.ts righeAttrezzatura -> frontend/src/TorreDati.ts righeDiario: diversa perche' le righe dell'attrezzatura per l'elenco degli eventi
+frontend/src/TorreAttrezzatura.ts titoloAttrezzatura -> frontend/src/pagine.tsx Attrezzatura: diversa perche' il titolo del blocco, con l'ora se non e' adesso
+frontend/src/TorreAttrezzatura.ts titoloAttrezzatura -> frontend/src/api/planner.ts useSetupDellAttrezzatura: diversa perche' il titolo del blocco, con l'ora se non e' adesso
+frontend/src/TorreAttrezzatura.ts titoloAttrezzatura -> frontend/src/api/tipi.ts GearList: diversa perche' il titolo del blocco, con l'ora se non e' adesso
+frontend/src/TorreAttrezzatura.ts titoloAttrezzatura -> backend/astrolog/spine/tower.py Card.gear: diversa perche' il titolo del blocco, con l'ora se non e' adesso
+frontend/src/TorreAttrezzatura.ts titoloAttrezzatura -> frontend/src/Torre.tsx SchedaDelSetup: diversa perche' il titolo del blocco, con l'ora se non e' adesso
+frontend/src/TorreDati.ts Tessera -> frontend/src/componenti/CardMeteo.tsx CardMeteo: diversa perche' una misura come la mostra la tessera, gia' esistente, con l'esito
+frontend/src/TorreDati.ts Tessera -> frontend/src/TorreDati.ts ultimi: diversa perche' una misura come la mostra la tessera, gia' esistente, con l'esito
+frontend/src/TorreDati.ts nottePassata -> backend/astrolog/pipeline/board.py Board._set_stage_state: diversa perche' se la notte e' finita, gia' esistente, anche con N.I.N.A. chiuso
+frontend/src/TorreDati.ts nottePassata -> backend/astrolog/research/objects.py state_of: diversa perche' se la notte e' finita, gia' esistente, anche con N.I.N.A. chiuso
+frontend/src/TorreDati.ts nottePassata -> backend/astrolog/research/objects.py Seen.state: diversa perche' se la notte e' finita, gia' esistente, anche con N.I.N.A. chiuso
+frontend/src/TorreDati.ts sopraLOggetto -> frontend/src/Torre.tsx AvvisoDellaScheda: diversa perche' la riga sopra l'oggetto, gia' esistente, anche fuori linea
+frontend/src/TorreDati.ts sopraLOggetto -> backend/astrolog/api/tower.py tower_page: diversa perche' la riga sopra l'oggetto, gia' esistente, anche fuori linea
+frontend/src/TorreDati.ts sopraLOggetto -> backend/astrolog/spine/live_status.py _event: diversa perche' la riga sopra l'oggetto, gia' esistente, anche fuori linea
+frontend/src/TorreDati.ts adu -> backend/astrolog/pipeline/mmt.py Background: diversa perche' scrive il fondo in ADU; le altre scrivono altre unita'
+frontend/src/TorreDati.ts adu -> backend/astrolog/pipeline/pixel_stats.py PixelStats: diversa perche' scrive il fondo in ADU; le altre scrivono altre unita'
+frontend/src/TorreDati.ts adu -> backend/astrolog/pipeline/sqm.py sky_brightness: diversa perche' scrive il fondo in ADU; le altre scrivono altre unita'
+frontend/src/TorreDati.ts adu -> backend/astrolog/measure_list.py Unit: diversa perche' scrive il fondo in ADU; le altre scrivono altre unita'
+frontend/src/TorreDati.ts adu -> backend/astrolog/pipeline/sqm_measure.py _set_bias: diversa perche' scrive il fondo in ADU; le altre scrivono altre unita'
+frontend/src/TorreDati.ts assi -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' i due assi della guida in una riga, o le parole senza
+frontend/src/TorreDati.ts assi -> frontend/src/TorreDati.ts serieDi: diversa perche' i due assi della guida in una riga, o le parole senza
+frontend/src/TorreDati.ts assi -> backend/astrolog/ephemeris/frames.py directions: diversa perche' i due assi della guida in una riga, o le parole senza
+frontend/src/TorreDati.ts assi -> backend/astrolog/spine/tower_live.py guide: diversa perche' i due assi della guida in una riga, o le parole senza
+frontend/src/TorreDati.ts assi -> backend/astrolog/spine/tower.py Card.guide: diversa perche' i due assi della guida in una riga, o le parole senza
+frontend/src/TorreDati.ts guidaViva -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' la guida di adesso, in parole quando non guida
+frontend/src/TorreDati.ts guidaViva -> frontend/src/TorreDati.ts guida: diversa perche' la guida di adesso, in parole quando non guida
+frontend/src/TorreDati.ts guidaViva -> backend/astrolog/spine/tower_live.py guide: diversa perche' la guida di adesso, in parole quando non guida
+frontend/src/TorreDati.ts guidaViva -> backend/astrolog/api/models_live.py SentStatus.status: diversa perche' la guida di adesso, in parole quando non guida
+frontend/src/TorreDati.ts guidaViva -> backend/astrolog/api/models_live.py LiveGuide: diversa perche' la guida di adesso, in parole quando non guida
+frontend/src/TorreDati.ts guidaDelFrame -> frontend/src/TorreDati.ts guida: diversa perche' la guida dell'ultimo frame, per un plugin senza stato
+frontend/src/TorreDati.ts guidaDelFrame -> backend/astrolog/spine/tower_live.py guide: diversa perche' la guida dell'ultimo frame, per un plugin senza stato
+frontend/src/TorreDati.ts guidaDelFrame -> frontend/src/contiDelSetup.ts guida: diversa perche' la guida dell'ultimo frame, per un plugin senza stato
+frontend/src/TorreDati.ts guidaDelFrame -> backend/astrolog/api/tower.py _frame: diversa perche' la guida dell'ultimo frame, per un plugin senza stato
+frontend/src/TorreDati.ts guidaDelFrame -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' la guida dell'ultimo frame, per un plugin senza stato
+frontend/src/TorreDati.ts guida -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' la tessera della guida, sceglie fra adesso e ultimo frame
+frontend/src/TorreDati.ts guida -> frontend/src/contiDelSetup.ts guida: diversa perche' la tessera della guida, sceglie fra adesso e ultimo frame
+frontend/src/TorreDati.ts guida -> frontend/src/TorreDati.ts guidaViva: diversa perche' la tessera della guida, sceglie fra adesso e ultimo frame
+frontend/src/TorreDati.ts guida -> frontend/src/TorreDati.ts serieDi: diversa perche' la tessera della guida, sceglie fra adesso e ultimo frame
+frontend/src/TorreDati.ts guida -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' la tessera della guida, sceglie fra adesso e ultimo frame
+frontend/src/TorreDati.ts fuoco -> frontend/src/TorreDati.ts vociDelFuoco: diversa perche' la tessera dell'ultimo autofocus
+frontend/src/TorreDati.ts fuoco -> backend/astrolog/spine/tower.py Entry.focus: diversa perche' la tessera dell'ultimo autofocus
+frontend/src/TorreDati.ts fuoco -> backend/astrolog/api/tower.py _focus: diversa perche' la tessera dell'ultimo autofocus
+frontend/src/TorreDati.ts fuoco -> backend/astrolog/spine/tower.py Card.focus: diversa perche' la tessera dell'ultimo autofocus
+frontend/src/TorreDati.ts fuoco -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' la tessera dell'ultimo autofocus
+frontend/src/TorreDati.ts tessere -> frontend/src/TorreDati.ts delFuoco: diversa perche' le sei misure della scheda, gia' esistente, con fuoco e fondo
+frontend/src/TorreDati.ts tessere -> frontend/src/TorreDati.ts fuoco: diversa perche' le sei misure della scheda, gia' esistente, con fuoco e fondo
+frontend/src/TorreDati.ts tessere -> backend/astrolog/api/models_tower.py TowerFocus: diversa perche' le sei misure della scheda, gia' esistente, con fuoco e fondo
+frontend/src/TorreDati.ts tessere -> frontend/src/TorreDati.ts pixel: diversa perche' le sei misure della scheda, gia' esistente, con fuoco e fondo
+frontend/src/TorreDati.ts didascalia -> backend/astrolog/api/tower.py _picture: diversa perche' le parole sotto la miniatura
+frontend/src/TorreDati.ts didascalia -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' le parole sotto la miniatura
+frontend/src/TorreDati.ts didascalia -> backend/astrolog/spine/live_picture.py Picture: diversa perche' le parole sotto la miniatura
+frontend/src/TorreDati.ts didascalia -> frontend/src/api/torre.ts useFotoTorre: diversa perche' le parole sotto la miniatura
+frontend/src/TorreDati.ts didascalia -> frontend/src/TorreDati.ts frameFinora: diversa perche' le parole sotto la miniatura
+frontend/src/TorreDati.ts adesso -> backend/astrolog/spine/tower_live.py TowerExposure: diversa perche' la posa in corso o l'attesa, in una riga
+frontend/src/TorreDati.ts adesso -> backend/astrolog/spine/tower.py Card.exposure: diversa perche' la posa in corso o l'attesa, in una riga
+frontend/src/TorreDati.ts adesso -> backend/astrolog/spine/tower_live.py exposure: diversa perche' la posa in corso o l'attesa, in una riga
+frontend/src/TorreDati.ts adesso -> frontend/src/ProgettiDati.ts pianoDelFiltro: diversa perche' la posa in corso o l'attesa, in una riga
+frontend/src/TorreDati.ts adesso -> backend/astrolog/api/models_live.py LiveExposure: diversa perche' la posa in corso o l'attesa, in una riga
+frontend/src/TorreDati.ts frameFinora -> frontend/src/TorreDati.ts didascalia: diversa perche' quanti frame stanotte e l'ultimo
+frontend/src/TorreDati.ts frameFinora -> frontend/src/Torre.tsx LOggetto: diversa perche' quanti frame stanotte e l'ultimo
+frontend/src/TorreDati.ts frameFinora -> backend/astrolog/spine/tower.py TowerObject: diversa perche' quanti frame stanotte e l'ultimo
+frontend/src/TorreDati.ts frameFinora -> frontend/src/RicercaCurva.tsx oraDi: diversa perche' quanti frame stanotte e l'ultimo
+frontend/src/TorreDati.ts frameFinora -> frontend/src/TorreDati.ts oggettiDellaNotte: diversa perche' quanti frame stanotte e l'ultimo
+frontend/src/TorreDati.ts delFuoco -> frontend/src/TorreDati.ts tessere: diversa perche' HFR e posizione di un fuoco, per il diario
+frontend/src/TorreDati.ts delFuoco -> backend/astrolog/spine/focus_run.py FocusPoint: diversa perche' HFR e posizione di un fuoco, per il diario
+frontend/src/TorreDati.ts delFuoco -> backend/astrolog/spine/tower_charts.py FocusChart: diversa perche' HFR e posizione di un fuoco, per il diario
+frontend/src/TorreDati.ts delFuoco -> frontend/src/TorreDati.ts pixel: diversa perche' HFR e posizione di un fuoco, per il diario
+frontend/src/TorreDati.ts delFuoco -> backend/astrolog/api/tower.py _focus: diversa perche' HFR e posizione di un fuoco, per il diario
+frontend/src/TorreDati.ts evento -> frontend/src/TorreDati.ts fuoco: diversa perche' un evento in parole, gia' esistente, col fuoco in piu'
+frontend/src/TorreDati.ts serieDi -> frontend/src/TorreDati.ts guida: diversa perche' le linee di un grafico nel tempo, gia' esistente; il fuoco ha il suo disegno
+frontend/src/TorreDati.ts serieDi -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' le linee di un grafico nel tempo, gia' esistente; il fuoco ha il suo disegno
+frontend/src/TorreDati.ts serieDi -> backend/astrolog/spine/tower.py Card.guide: diversa perche' le linee di un grafico nel tempo, gia' esistente; il fuoco ha il suo disegno
+frontend/src/TorreDati.ts vociDelFuoco -> frontend/src/TorreDati.ts fuoco: diversa perche' la legenda della curva del fuoco
+frontend/src/TorreDati.ts vociDelFuoco -> frontend/src/api/torre.ts CurvaDelFuoco: diversa perche' la legenda della curva del fuoco
+frontend/src/TorreDati.ts vociDelFuoco -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' la legenda della curva del fuoco
+frontend/src/TorreDati.ts vociDelFuoco -> backend/astrolog/spine/tower_charts.py FocusChart: diversa perche' la legenda della curva del fuoco
+frontend/src/TorreDati.ts vociDelFuoco -> frontend/src/TorreGrafico.tsx DisegnoDelFuoco: diversa perche' la legenda della curva del fuoco
+frontend/src/TorreDiario.tsx RigheDelDiario -> frontend/src/Torre.tsx Diario: diversa perche' righe e filtro del diario, tolte dalla Torre per usarle anche in Notti
+frontend/src/TorreDiario.tsx RigheDelDiario -> frontend/src/TorreDati.ts righeDiario: diversa perche' righe e filtro del diario, tolte dalla Torre per usarle anche in Notti
+frontend/src/TorreDiario.tsx RigheDelDiario -> frontend/src/TuttoDellaNotte.tsx Diario: diversa perche' righe e filtro del diario, tolte dalla Torre per usarle anche in Notti
+frontend/src/TorreDiario.tsx RigheDelDiario -> frontend/src/api/torre.ts RigaDiario: diversa perche' righe e filtro del diario, tolte dalla Torre per usarle anche in Notti
+frontend/src/TorreDiario.tsx RigheDelDiario -> frontend/src/EliminaDelModulo.tsx inFila: diversa perche' righe e filtro del diario, tolte dalla Torre per usarle anche in Notti
+frontend/src/TorreFoto.tsx UltimoFrame -> frontend/src/ArchivioAnteprime.tsx FotoParte: diversa perche' la miniatura che si apre grande; le altre sono fondi o foto di progetti
+frontend/src/TorreFoto.tsx UltimoFrame -> frontend/src/componenti/Anello.tsx Dentro: diversa perche' la miniatura che si apre grande; le altre sono fondi o foto di progetti
+frontend/src/TorreFoto.tsx UltimoFrame -> frontend/src/Progetti.tsx RigaDelProgetto: diversa perche' la miniatura che si apre grande; le altre sono fondi o foto di progetti
+frontend/src/TorreFoto.tsx UltimoFrame -> frontend/src/ProgettiScheda.tsx Foto: diversa perche' la miniatura che si apre grande; le altre sono fondi o foto di progetti
+frontend/src/TorreFoto.tsx UltimoFrame -> frontend/src/pagine.tsx Torre: diversa perche' la miniatura che si apre grande; le altre sono fondi o foto di progetti
+frontend/src/TorreGrafico.tsx Cornice -> frontend/src/TorreGrafico.tsx DisegnoDelFuoco: diversa perche' la cornice comune dei disegni della Torre
+frontend/src/TorreGrafico.tsx Cornice -> frontend/src/MisureDati.ts posizione: diversa perche' la cornice comune dei disegni della Torre
+frontend/src/TorreGrafico.tsx Cornice -> frontend/src/TorreGrafico.tsx Segno: diversa perche' la cornice comune dei disegni della Torre
+frontend/src/TorreGrafico.tsx Cornice -> frontend/src/componenti/Grafico.tsx SvgDelGrafico: diversa perche' la cornice comune dei disegni della Torre
+frontend/src/TorreGrafico.tsx Cornice -> frontend/src/RicercaCurva.tsx Scritta: diversa perche' la cornice comune dei disegni della Torre
+frontend/src/TorreGrafico.tsx Limite -> frontend/src/TorreGrafico.tsx Disegno: diversa perche' la linea dell'altezza minima nel grafico della notte
+frontend/src/TorreGrafico.tsx Limite -> frontend/src/MeteoCielo.tsx LineeDelCielo: diversa perche' la linea dell'altezza minima nel grafico della notte
+frontend/src/TorreGrafico.tsx Limite -> frontend/src/ImpostazioniSitiOrizzonte.tsx Disegno: diversa perche' la linea dell'altezza minima nel grafico della notte
+frontend/src/TorreGrafico.tsx Limite -> frontend/src/ImpostazioniNinaNotte.tsx Limite: diversa perche' la linea dell'altezza minima nel grafico della notte
+frontend/src/TorreGrafico.tsx Limite -> frontend/src/TorreGrafico.tsx Segno: diversa perche' la linea dell'altezza minima nel grafico della notte
+frontend/src/TorreGrafico.tsx Disegno -> frontend/src/TorreGrafico.tsx Limite: diversa perche' il disegno di una misura nel tempo, gia' esistente, con la cornice comune
+frontend/src/TorreGrafico.tsx DisegnoDelFuoco -> frontend/src/RicercaCurva.tsx DisegnoDellaCurva: diversa perche' HFR contro posizione del focheggiatore; gli altri sono nel tempo
+frontend/src/TorreGrafico.tsx DisegnoDelFuoco -> frontend/src/TorreGrafico.tsx Cornice: diversa perche' HFR contro posizione del focheggiatore; gli altri sono nel tempo
+frontend/src/TorreGrafico.tsx DisegnoDelFuoco -> frontend/src/TorreGrafico.tsx Segno: diversa perche' HFR contro posizione del focheggiatore; gli altri sono nel tempo
+frontend/src/TorreGrafico.tsx DisegnoDelFuoco -> frontend/src/TorreDati.ts vociDelFuoco: diversa perche' HFR contro posizione del focheggiatore; gli altri sono nel tempo
+frontend/src/TorreGrafico.tsx DisegnoDelFuoco -> backend/astrolog/api/models_night_events.py SentFocus.run: diversa perche' HFR contro posizione del focheggiatore; gli altri sono nel tempo
+frontend/src/TorreParole.ts chiave -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' una chiave del dizionario dal codice del plugin; le altre fanno chiavi note
+frontend/src/TorreParole.ts chiave -> frontend/src/MisureDati.ts chiaveDi: diversa perche' una chiave del dizionario dal codice del plugin; le altre fanno chiavi note
+frontend/src/TorreParole.ts chiave -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' una chiave del dizionario dal codice del plugin; le altre fanno chiavi note
+frontend/src/TorreParole.ts chiave -> frontend/src/ImpostazioniNinaNotte.tsx Riga: diversa perche' una chiave del dizionario dal codice del plugin; le altre fanno chiavi note
+frontend/src/TorreParole.ts chiave -> frontend/src/SezioneProgettiFiniti.tsx chiaveDi: diversa perche' una chiave del dizionario dal codice del plugin; le altre fanno chiavi note
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/TuttoDellOggetto.tsx TuttoDellOggetto: diversa perche' la finestra di una notte, gia' esistente, col diario in fondo
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/RiepilogoComune.tsx FinestraRiepilogo: diversa perche' la finestra di una notte, gia' esistente, col diario in fondo
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/RiepilogoComune.tsx MisureNelRiepilogo: diversa perche' la finestra di una notte, gia' esistente, col diario in fondo
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/ImpostazioniNinaNotte.tsx CartaNotte: diversa perche' la finestra di una notte, gia' esistente, col diario in fondo
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/RiepilogoComune.tsx TestaDelRiepilogo: diversa perche' la finestra di una notte, gia' esistente, col diario in fondo
+frontend/src/TuttoDellaNotte.tsx Diario -> frontend/src/Torre.tsx Diario: diversa perche' la carta del diario in Notti, assente senza plugin; quella della Torre c'e' sempre
+frontend/src/TuttoDellaNotte.tsx Diario -> frontend/src/api/torre.ts useDiarioDellaNotte: diversa perche' la carta del diario in Notti, assente senza plugin; quella della Torre c'e' sempre
+frontend/src/TuttoDellaNotte.tsx Diario -> frontend/src/api/torre.ts RigaDiario: diversa perche' la carta del diario in Notti, assente senza plugin; quella della Torre c'e' sempre
+frontend/src/TuttoDellaNotte.tsx Diario -> frontend/src/TorreDiario.tsx RigheDelDiario: diversa perche' la carta del diario in Notti, assente senza plugin; quella della Torre c'e' sempre
+frontend/src/TuttoDellaNotte.tsx Diario -> frontend/src/TorreDati.ts righeDiario: diversa perche' la carta del diario in Notti, assente senza plugin; quella della Torre c'e' sempre
+backend/astrolog/spine/tower.py _begun -> backend/astrolog/spine/tower.py night_of: diversa perche' gli avvii e l'ultimo frame; le altre decidono lo stato
+frontend/src/api/torre.ts useGraficiTorre -> frontend/src/api/planner.ts useSetupDellAttrezzatura: diversa perche' i grafici di una scheda, gia' esistente, ora col suo ritmo di lettura

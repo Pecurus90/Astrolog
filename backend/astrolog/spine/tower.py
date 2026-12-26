@@ -9,8 +9,12 @@ from enum import StrEnum
 from itertools import groupby, pairwise
 
 from ..clock import parse_iso, seconds_between
-from . import asked_plan, rigs
+from . import asked_plan, focus_run, live_picture, live_status, rigs, tower_live
 from .asked_plan import AskedBlock, AskedPlan, AskedRow
+from .focus_run import FocusRun
+from .live_picture import Picture
+from .live_status import OBJECT, STAR_LOST, Guide, LiveStatus, Phase
+from .tower_live import Gear, TowerExposure, TowerGuide
 
 # No news for this many exposures is a silence.
 _MISSED = 3  # [D tavola Torre di controllo v92: offline after three missed sends]
@@ -18,25 +22,29 @@ _MISSED = 3  # [D tavola Torre di controllo v92: offline after three missed send
 _QUIET_S = 15 * 60  # [T] a guard, not a rule
 # The kinds of event the state is read from, as the plugin writes them.
 _STARTED, _ENDED, _UNSAFE, _SAFE = "sequenza_avviata", "sequenza_finita", "non_sicuro", "sicuro"
+# N.I.N.A. closed by its user, not a fault; an autofocus that worked.
+_CLOSED, _FOCUS = "nina_chiuso", "messa_a_fuoco"
 # The outcome of a sequence that got to its end.
 _COMPLETE = "completata"
 # The plugin's levels a card keeps the last of.
 _ERROR, _WARNING = "errore", "avviso"
-# A diary entry of the app's own: the first frame on an object.
-OBJECT = "object"
 
-# Each setup's last night with news, never one to come: a PC's clock may be ahead.
+# Each setup's last night with news, never one to come: a PC's clock may be ahead. N.I.N.A. closed
+# in the afternoon is no news of the night to come.
 _NIGHTS = (
     "SELECT setup_id, MAX(night_date) AS night FROM (SELECT setup_id, night_date FROM"
-    " announced_frames UNION ALL SELECT setup_id, night_date FROM night_events UNION ALL"
+    " announced_frames UNION ALL SELECT setup_id, night_date FROM night_events"
+    " WHERE kind IS NOT :closed UNION ALL"
     " SELECT setup_id, night_date FROM asked_plans WHERE night_date = :tonight)"
     " WHERE setup_id IS NOT NULL AND night_date <= :tonight GROUP BY setup_id"
 )
+# The setups whose plugin sent a status.
+_LIVE = "SELECT setup_id FROM live_status"
 # A setup's frames of a night, in order; one without its start is where it arrived.
 _FRAMES = (
     "SELECT COALESCE(a.start_utc, a.arrived_at) AS at, a.arrived_at, a.block, a.object_name,"
     " a.filter_name, f.passband, a.exposure_s, a.hfr_px, a.star_count, a.guide_rms_arcsec,"
-    " a.guide_ra_arcsec, a.guide_dec_arcsec,"
+    " a.guide_ra_arcsec, a.guide_dec_arcsec, a.median_adu, a.width_px, a.height_px,"
     " a.sensor_temp_c FROM announced_frames AS a"
     " LEFT JOIN filters AS f ON f.name = a.filter_name"
     " WHERE a.setup_id = ? AND a.night_date = ? ORDER BY at, a.id"
@@ -44,7 +52,7 @@ _FRAMES = (
 # A setup's events of a night, in order.
 _EVENTS = (
     "SELECT COALESCE(happened_at, arrived_at) AS at, arrived_at, kind, level, object_name,"
-    " instruction, reason, device, outcome FROM night_events"
+    " instruction, reason, device, outcome, focus_json FROM night_events"
     " WHERE setup_id = ? AND night_date = ? ORDER BY at, id"
 )
 # Whether a computer with the plugin may call, or one without a key (the NAS) asked a plan.
@@ -57,19 +65,25 @@ _COMPUTERS = (
 class State(StrEnum):
     """How a setup's night goes, as far as what arrived can say."""
 
+    IDLE = "idle"  # nothing asked nor started
     READY = "ready"  # its plan was asked, nothing started
     WAITING = "waiting"  # started, before its next object
     SHOOTING = "shooting"
     PAUSED = "paused"  # not safe
-    SILENT = "silent"  # it should be shooting and says nothing
+    SILENT = "silent"  # it should be shooting and says nothing; a plugin without a live status
+    OFFLINE = "offline"  # its live status stopped coming
     CLOSING = "closing"  # past its last block, before its end: flats, warming, unsaid
     FINISHED = "finished"
     STOPPED = "stopped"  # ended before its end
+    CLOSED = "closed"  # N.I.N.A. closed before the sequence's end
     UNCLOSED = "unclosed"  # a past night whose end never arrived
 
 
+# One setup offline is its own trouble, two at once are the network's.
+_SEVERAL = 2  # [D tavola Torre di controllo v93]
+
 # The states of a night over, its plan with it.
-_OVER = frozenset({State.FINISHED, State.STOPPED, State.UNCLOSED})
+_OVER = frozenset({State.FINISHED, State.STOPPED, State.CLOSED, State.UNCLOSED})
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,6 +103,9 @@ class Frame:
     guide_ra_arcsec: float | None
     guide_dec_arcsec: float | None
     sensor_temp_c: float | None
+    median_adu: float | None = None
+    width_px: int | None = None
+    height_px: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,6 +121,12 @@ class Entry:
     reason: str | None = None
     device: str | None = None
     outcome: str | None = None
+    focus_json: str | None = None
+
+    @property
+    def focus(self) -> FocusRun | None:
+        """The autofocus this event tells."""
+        return None if self.focus_json is None else focus_run.read(self.focus_json)
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,6 +175,8 @@ class Card:
     since: str | None  # when it paused or ended
     now: dt.datetime
     diary: Sequence[Entry] = field(default=())
+    live: LiveStatus | None = None  # the setup's last, whatever its night
+    picture: Picture | None = None  # of a frame of this night
 
     @property
     def going(self) -> bool:
@@ -161,21 +186,88 @@ class Card:
     @property
     def heard_at(self) -> str | None:
         """The last thing the setup said tonight, frames, events and the plan's ask."""
-        said = [x.arrived_at for x in (*self.frames, *self.events)]
-        return max([*said, *([self.plan.asked_at] if self.plan else [])], default=None)
+        live = [self.live.arrived_at] if self.live and self.live.night_date == self.night else []
+        return max([*live, *_heard(self.frames, self.events, self.plan)], default=None)
+
+    @property
+    def current(self) -> LiveStatus | None:
+        """The live status, while it is one; N.I.N.A. just closed leaves none."""
+        live, closed = self.live, self.closed_at
+        if live is None or (closed is not None and live.said_at <= closed):
+            return None
+        return live if tower_live.fresh(live, self.now) else None
+
+    @property
+    def closed_at(self) -> str | None:
+        """When N.I.N.A. was closed, if nothing came after."""
+        closing = _closing(
+            self.frames, self.events, self.plan, _of_night(self.live, self.night, self.tonight)
+        )
+        return None if closing is None else closing.at
+
+    @property
+    def star_lost_at(self) -> str | None:
+        """When the guide star was lost, if it still is."""
+        if self.current is None or self.current.guide_phase != Guide.LOST:
+            return None
+        return next((e.at for e in reversed(self.events) if e.kind == STAR_LOST), None)
+
+    @property
+    def focus(self) -> Entry | None:
+        """The night's last autofocus with its report."""
+        return next((e for e in reversed(self.events) if e.kind == _FOCUS and e.focus_json), None)
+
+    @property
+    def focused_at(self) -> list[str]:
+        """Every autofocus of the night."""
+        return [e.at for e in self.events if e.kind == _FOCUS]
+
+    @property
+    def exposure(self) -> TowerExposure | None:
+        """The exposure going on."""
+        return tower_live.exposure(self.current, self.now) if self.current else None
+
+    @property
+    def guide(self) -> TowerGuide | None:
+        """The guiding now."""
+        return tower_live.guide(self.current) if self.current else None
+
+    @property
+    def gear(self) -> Gear | None:
+        """The equipment now, or as this night left it."""
+        live = self.live
+        if live is None or (self.current is None and live.night_date != self.night):
+            return None
+        return tower_live.gear(live, self._to_come_px)
+
+    @property
+    def _to_come_px(self) -> float | None:
+        """The pixels of the frames still planned tonight, at the last frame's size."""
+        f = self.frames[-1] if self.frames else None
+        if self.plan is None or not self.going or f is None or not f.width_px or not f.height_px:
+            return None
+        later = [r.frames for b in self.plan.blocks if _at(b.start) > self.now for r in b.rows]
+        left = [max(0, r.row.frames - r.done) for r in self.rows]
+        return float(sum(later) + sum(left)) * f.width_px * f.height_px
 
     @property
     def block(self) -> AskedBlock | None:
         """The planned block going on now; None while its hours go to another object."""
         blocks = self.plan.blocks if self.plan and self.going else ()
         b = next((b for b in blocks if _in(b, self.now)), None)
-        return None if b is None or (self.frames and _other(b, self.frames[-1])) else b
+        if b is None:
+            return None
+        if self.current is not None and self.current.object_name is not None:
+            return b if self.current.object_name == b.name else None
+        return None if self.frames and _other(b, self.frames[-1]) else b
 
     @property
     def object_name(self) -> str | None:
         """What it is shooting: the block's object, or the last frame's out of a block."""
-        if self.state in (State.WAITING, State.READY, State.CLOSING):
+        if self.state in (State.WAITING, State.IDLE, State.READY, State.CLOSING):
             return None
+        if self.going and self.current is not None and self.current.object_name is not None:
+            return self.current.object_name
         if self.block is not None:
             return self.block.name
         return self.frames[-1].object_name if self.frames else None
@@ -281,32 +373,88 @@ def _altitude(curve: Sequence[tuple[str, float]], moment: dt.datetime) -> float 
     return None
 
 
-def _state(
+def _heard(frames: Sequence[Frame], events: Sequence[Entry], plan: AskedPlan | None) -> list[str]:
+    """When each frame, event and the plan's ask arrived."""
+    return [*(x.arrived_at for x in (*frames, *events)), *([plan.asked_at] if plan else [])]
+
+
+def _of_night(live: LiveStatus | None, night: str, tonight: bool) -> LiveStatus | None:
+    """The status, unless it is of a night after this one: N.I.N.A. opened the next day."""
+    return live if live is not None and (tonight or live.night_date == night) else None
+
+
+def _begun(frames: Sequence[Frame], events: Sequence[Entry]) -> list[str]:
+    """The sequence's starts and its frames: whether it went, and until when."""
+    return [*(f.at for f in frames), *(e.at for e in events if e.kind == _STARTED)]
+
+
+def _closing(
+    frames: Sequence[Frame],
+    events: Sequence[Entry],
+    plan: AskedPlan | None,
+    live: LiveStatus | None,
+) -> Entry | None:
+    """N.I.N.A. closed and not opened again: nothing said after it."""
+    last = next((e for e in reversed(events) if e.kind == _CLOSED), None)
+    if last is None:
+        return None
+    after = [*_begun(frames, events), *([plan.asked_at] if plan else [])]
+    after += [live.said_at] if live else []
+    return None if any(at > last.at for at in after) else last
+
+
+def _live_state(
+    frames: Sequence[Frame], events: Sequence[Entry], plan: AskedPlan | None, live: LiveStatus
+) -> State | None:
+    """What a status just heard says by itself; None: the plan's hours say it."""
+    if live.phase == Phase.WAITING:
+        return State.WAITING
+    if live.phase == Phase.RUNNING:
+        return State.SHOOTING if live.object_name is not None else None
+    begun = _begun(frames, events)
+    if not begun:
+        return State.READY if plan else State.IDLE
+    # still, its end never told: N.I.N.A. fell and was opened again
+    return State.STOPPED if live.phase == Phase.STILL and live.said_at > max(begun) else None
+
+
+def _state(  # noqa: PLR0913
     frames: Sequence[Frame],
     events: Sequence[Entry],
     plan: AskedPlan | None,
     now: dt.datetime,
     tonight: bool,
+    live: LiveStatus | None = None,
 ) -> tuple[State, str | None]:
     """The state, and since when for a pause or an end. A frame after the end is another start."""
     ends = [e for e in events if e.kind in (_STARTED, _ENDED)]
     ended = ends[-1] if ends and ends[-1].kind == _ENDED else None
     if ended is not None and not (frames and frames[-1].at > ended.at):
         return State.FINISHED if ended.outcome == _COMPLETE else State.STOPPED, ended.at
+    if (closing := _closing(frames, events, plan, live)) is not None:
+        return State.CLOSED, closing.at
     if not tonight:
         return State.UNCLOSED, None
-    if not ends and not frames:
-        return State.READY, None
+    if tower_live.offline(live, max(_heard(frames, events, plan), default=None), now):
+        return State.OFFLINE, live.arrived_at if live else None
+    heard = live if tower_live.fresh(live, now) else None
+    said = _live_state(frames, events, plan, heard) if heard else None
+    if said is not None and said not in (State.WAITING, State.SHOOTING):
+        return said, None
+    if heard is None and not ends and not frames:
+        return State.READY if plan else State.IDLE, None
     # a pause ends with its sequence: stopped, the plugin never says `sicuro`
     since = events.index(ends[-1]) if ends else 0
     safety = [e for e in events[since:] if e.kind in (_UNSAFE, _SAFE)]
     if safety and safety[-1].kind == _UNSAFE:
         return State.PAUSED, safety[-1].at
+    if said is not None:
+        return said, None
     blocks = plan.blocks if plan else ()
     if blocks and not any(_in(b, now) for b in blocks):
         to_come = now < max(_at(b.end) for b in blocks)
         return State.WAITING if to_come else State.CLOSING, None
-    return State.SILENT if _silent(frames, events, now) else State.SHOOTING, None
+    return State.SILENT if heard is None and _silent(frames, events, now) else State.SHOOTING, None
 
 
 def _silent(frames: Sequence[Frame], events: Sequence[Entry], now: dt.datetime) -> bool:
@@ -318,17 +466,37 @@ def _silent(frames: Sequence[Frame], events: Sequence[Entry], now: dt.datetime) 
 
 def _diary(frames: Sequence[Frame], events: Sequence[Entry]) -> list[Entry]:
     """Events and objects begun; the page puts every setup's in order."""
-    begun = [next(run) for _, run in groupby(frames, key=lambda f: f.object_name)]
+    named = [x for x in (*frames, *(e for e in events if e.kind == OBJECT)) if x.object_name]
+    named.sort(key=lambda x: x.at)
     objects = [
-        Entry(f.at, f.arrived_at, OBJECT, object_name=f.object_name) for f in begun if f.object_name
+        Entry(x.at, x.arrived_at, OBJECT, object_name=x.object_name)
+        for x in (next(run) for _, run in groupby(named, key=lambda x: x.object_name))
     ]
-    return [*events, *objects]
+    return [*(e for e in events if e.kind != OBJECT), *objects]
+
+
+def night_of(
+    conn: sqlite3.Connection, setup_id: int, night: str
+) -> tuple[list[Frame], list[Entry]]:
+    """A setup's frames and events of a night, in order."""
+    frames = [Frame(**dict(r)) for r in conn.execute(_FRAMES, (setup_id, night))]
+    return frames, [Entry(**dict(r)) for r in conn.execute(_EVENTS, (setup_id, night))]
+
+
+def diary_of(conn: sqlite3.Connection, setup_id: int, night: str) -> list[Entry]:
+    """A setup's diary of a night."""
+    return _diary(*night_of(conn, setup_id, night))
 
 
 def cards(conn: sqlite3.Connection, now: dt.datetime, tonight: str) -> list[Card]:
     """Every living setup the plugin named, by name, each with its last night; a plan alone makes
-    one only tonight, or it would hide the last night shot."""
-    nights = conn.execute(_NIGHTS, {"tonight": tonight}).fetchall()
+    one only tonight, or it would hide the last night shot. N.I.N.A. open is one without nights."""
+    said = conn.execute(_NIGHTS, {"tonight": tonight, "closed": _CLOSED})
+    nights = [tuple(r) for r in said]
+    for (setup,) in conn.execute(_LIVE).fetchall():
+        live = live_status.of(conn, setup)
+        if setup not in dict(nights) and live is not None and live.night_date == tonight:
+            nights.append((setup, tonight))
     names = rigs.titles(conn)
     out = [
         _card(conn, setup, names[setup], night, now, tonight)
@@ -347,11 +515,11 @@ def _card(  # noqa: PLR0913
     tonight: str,
 ) -> Card:
     """A setup's card for one night, with the plan it asked for it."""
-    frames = [Frame(**dict(r)) for r in conn.execute(_FRAMES, (setup_id, night))]
-    events = [Entry(**dict(r)) for r in conn.execute(_EVENTS, (setup_id, night))]
-    plan = asked_plan.of(conn, setup_id, night)
+    frames, events = night_of(conn, setup_id, night)
+    plan, live = asked_plan.of(conn, setup_id, night), live_status.of(conn, setup_id)
     is_tonight = night == tonight
-    state, since = _state(frames, events, plan, now, is_tonight)
+    state, since = _state(frames, events, plan, now, is_tonight, _of_night(live, night, is_tonight))
+    picture = live_picture.about(conn, setup_id)
     return Card(
         setup_id=setup_id,
         name=name,
@@ -364,7 +532,17 @@ def _card(  # noqa: PLR0913
         since=since,
         now=now,
         diary=_diary(frames, events),
+        live=live,
+        picture=picture if picture is not None and picture.night_date == night else None,
     )
+
+
+def all_offline(found: Sequence[Card]) -> dt.timedelta | None:
+    """How long since the last of several setups went silent, when none answers: the network."""
+    open_now = [c for c in found if c.tonight and c.going]
+    if len(open_now) < _SEVERAL or any(c.state != State.OFFLINE for c in open_now):
+        return None
+    return min(c.now - _at(c.since) for c in open_now if c.since)
 
 
 def shooting(found: Sequence[Card]) -> int:

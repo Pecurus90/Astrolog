@@ -12,6 +12,7 @@ from ..db.transaction import transaction
 from ..ephemeris.edges import Edge, EdgePoint
 from ..ephemeris.horizon import HorizonError
 from ..spine import site_horizon
+from .body import read_capped
 from .deps import get_db
 from .models_site import MarginPut, PointPut, SiteOut
 from .sites import site_out, site_row
@@ -56,13 +57,9 @@ async def put_horizon_points(site_id: int, request: Request, name: str = _FILE_N
 
 async def _import(put: _Put, site_id: int, request: Request, name: str) -> SiteOut:
     """The body read up to the cap, then written off the event loop."""
-    raw = bytearray()
-    async for chunk in request.stream():
-        raw += chunk
-        if len(raw) > site_horizon.MAX_BYTES:
-            raise HTTPException(status_code=413, detail={"code": "too_large"})
+    raw = await read_capped(request, site_horizon.MAX_BYTES)
     db_path = request.app.state.db_path
-    return await run_in_threadpool(_put, db_path, put, site_id, name, bytes(raw))
+    return await run_in_threadpool(_put, db_path, put, site_id, name, raw)
 
 
 def _put(db_path: str, put: _Put, site_id: int, name: str, raw: bytes) -> SiteOut:

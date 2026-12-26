@@ -3303,8 +3303,8 @@ export interface paths {
         /**
          * Tower Page
          * @description A card for every setup the plugin named, with its last night, and the diary of the latest
-         *     of those nights. Not paged: a card per setup, a night of events. `silent` is not offline: the
-         *     plugin sends no heartbeat, only frames and events.
+         *     of those nights. Not paged: a card per setup, a night of events. `offline`: three live
+         *     statuses missed; `silent`: a plugin that sends none says nothing for three exposures.
          */
         get: operations["tower_page"];
         put?: never;
@@ -3348,6 +3348,90 @@ export interface paths {
          *     the night's frames, placed. 404 `setup_not_found`: no card for that setup.
          */
         get: operations["charts_of_card"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nights/{night_id}/diary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Diary Of Night
+         * @description What the N.I.N.A. plugin told of a saved night, its setups' lines together; empty when the
+         *     night was shot without it. Not paged: one night. 404 `night_not_found`.
+         */
+        get: operations["diary_of_night"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stanotte/vivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Status
+         * @description What N.I.N.A. does now, over the setup's last status. Unknown or wrong values are kept as
+         *     text or as null, never refused. A new object, a flip and the guide star lost or found, seen
+         *     against the status before, go in the night's diary.
+         */
+        post: operations["take_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stanotte/miniatura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Picture
+         * @description The last frame's picture, the body a JPEG; `posa_id` the `id` of `/stanotte/pose`, which may
+         *     come later. 413 `too_large` past 2 MB; 422 `not_a_jpeg`.
+         */
+        post: operations["take_picture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tower/{setup_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Picture Of Card
+         * @description The picture of the setup's last frame, as N.I.N.A. stretched it. 404 `no_picture`.
+         */
+        get: operations["picture_of_card"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3614,6 +3698,11 @@ export interface components {
             guida_rms_ra_arcsec?: number | null;
             /** Guida Rms Dec Arcsec */
             guida_rms_dec_arcsec?: number | null;
+            /**
+             * Mediana Adu
+             * @description Background.
+             */
+            mediana_adu?: number | null;
         };
         /**
          * ArchiveChoice
@@ -5225,8 +5314,28 @@ export interface components {
             device: string | null;
             /** Outcome */
             outcome: string | null;
+            /**
+             * Hfr Px
+             * @description Of an autofocus: the curve's at its position.
+             */
+            hfr_px: number | null;
+            /**
+             * Position
+             * @description Of an autofocus: the position chosen.
+             */
+            position: number | null;
             /** Setup Id */
             setup_id: number;
+        };
+        /**
+         * DiarySetup
+         * @description A setup of a night's diary.
+         */
+        DiarySetup: {
+            /** Setup Id */
+            setup_id: number;
+            /** Name */
+            name: string;
         };
         /**
          * DirLeftOut
@@ -5827,6 +5936,26 @@ export interface components {
             end: string;
             /** Length S */
             length_s: number | null;
+        };
+        /**
+         * FocusChart
+         * @description The last autofocus: the HFR at each position, `x` from the lowest to the highest.
+         */
+        FocusChart: {
+            /** At */
+            at: string;
+            /** Points */
+            points: components["schemas"]["TowerFocusPoint"][];
+            /** Top */
+            top: number;
+            /** Bottom */
+            bottom: number;
+            /** Chosen */
+            chosen: number | null;
+            /** Chosen X */
+            chosen_x: number | null;
+            /** R2 */
+            r2: number | null;
         };
         /**
          * FolderCreate
@@ -6616,6 +6745,17 @@ export interface components {
             catalog_version: string | null;
         };
         /**
+         * Heard
+         * @description Answer to a status or a picture: nothing to try again, the next one counts.
+         */
+        Heard: {
+            /**
+             * Kept
+             * @description False: AstroLog has no such setup.
+             */
+            kept: boolean;
+        };
+        /**
          * HorizonFile
          * @description The N.I.N.A. horizon file, read once at import as N.I.N.A. reads it: low edge only.
          */
@@ -7267,6 +7407,76 @@ export interface components {
             untimed: number;
             /** Productions */
             productions: number;
+        };
+        /**
+         * LiveCamera
+         * @description The sensor.
+         */
+        LiveCamera: {
+            /** Temperatura C */
+            temperatura_c?: number | null;
+            /** Raffreddamento Pct */
+            raffreddamento_pct?: number | null;
+        };
+        /**
+         * LiveExposure
+         * @description The exposure going on, autofocus and centring too.
+         */
+        LiveExposure: {
+            /** Inizio Utc */
+            inizio_utc?: string | null;
+            /**
+             * Posa S
+             * @description Null: not from an instruction of exposures.
+             */
+            posa_s?: number | null;
+            /** Filtro */
+            filtro?: string | null;
+            /** Binning */
+            binning?: number | null;
+        };
+        /**
+         * LiveGuide
+         * @description PHD2: the mean of its last steps.
+         */
+        LiveGuide: {
+            /**
+             * Fase
+             * @description `guida`, `stella_persa`, `calibra`, `ferma`.
+             */
+            fase?: string | null;
+            /** Rms Arcsec */
+            rms_arcsec?: number | null;
+            /** Rms Ra Arcsec */
+            rms_ra_arcsec?: number | null;
+            /** Rms Dec Arcsec */
+            rms_dec_arcsec?: number | null;
+        };
+        /**
+         * LiveMount
+         * @description The mount.
+         */
+        LiveMount: {
+            /**
+             * Fase
+             * @description `parcheggiata`, `in_movimento`, `insegue`, `ferma`.
+             */
+            fase?: string | null;
+            /**
+             * Lato
+             * @description The driver's pointing state: `est`, `ovest`.
+             */
+            lato?: string | null;
+        };
+        /**
+         * LiveWeather
+         * @description A weather device in N.I.N.A.
+         */
+        LiveWeather: {
+            /** Temperatura C */
+            temperatura_c?: number | null;
+            /** Punto Rugiada C */
+            punto_rugiada_c?: number | null;
         };
         /**
          * Load
@@ -8569,6 +8779,19 @@ export interface components {
              * @description In the order of the night's objects.
              */
             objects: components["schemas"]["NightObjectFacts"][];
+        };
+        /**
+         * NightDiary
+         * @description A saved night's diary.
+         */
+        NightDiary: {
+            /** Setups */
+            setups: components["schemas"]["DiarySetup"][];
+            /**
+             * Entries
+             * @description All setups, the latest first.
+             */
+            entries: components["schemas"]["DiaryEntry"][];
         };
         /**
          * NightKind
@@ -13917,6 +14140,35 @@ export interface components {
              * @description Of a finished sequence: `completata`, `fermata`.
              */
             esito?: string | null;
+            /** @description Of `messa_a_fuoco` alone. */
+            fuoco?: components["schemas"]["SentFocus"] | null;
+        };
+        /**
+         * SentFocus
+         * @description An autofocus from N.I.N.A.'s report.
+         */
+        SentFocus: {
+            /**
+             * Posizione
+             * @description The one chosen.
+             */
+            posizione?: number | null;
+            /**
+             * Hfr
+             * @description The curve's at that position.
+             */
+            hfr?: number | null;
+            /**
+             * R2
+             * @description Of the curve used; null: the method has none.
+             */
+            r2?: number | null;
+            /** Filtro */
+            filtro?: string | null;
+            /** Temperatura C */
+            temperatura_c?: number | null;
+            /** Punti */
+            punti?: components["schemas"]["SentPoint"][];
         };
         /**
          * SentMeasure
@@ -13945,6 +14197,64 @@ export interface components {
              * @description The agency's words, in English.
              */
             said: string | null;
+        };
+        /**
+         * SentPoint
+         * @description A position tried by an autofocus.
+         */
+        SentPoint: {
+            /** Posizione */
+            posizione?: number | null;
+            /** Hfr */
+            hfr?: number | null;
+        };
+        /**
+         * SentStatus
+         * @description Body of `POST /stanotte/vivo`: what N.I.N.A. is doing now. A null group: no such device.
+         */
+        SentStatus: {
+            /** Setup Id */
+            setup_id?: number | null;
+            /** Intervallo S */
+            intervallo_s?: number | null;
+            /** Quando Utc */
+            quando_utc?: string | null;
+            /** Night Id */
+            night_id?: string | null;
+            /** Progetto Id */
+            progetto_id?: number | null;
+            /** Blocco */
+            blocco?: string | null;
+            /** Oggetto */
+            oggetto?: string | null;
+            /** Ra Deg */
+            ra_deg?: number | null;
+            /** Dec Deg */
+            dec_deg?: number | null;
+            /**
+             * Fase
+             * @description `in_corso`, `attesa`, `ferma`.
+             */
+            fase?: string | null;
+            /** Attesa Fine Utc */
+            attesa_fine_utc?: string | null;
+            posa?: components["schemas"]["LiveExposure"] | null;
+            guida?: components["schemas"]["LiveGuide"] | null;
+            camera?: components["schemas"]["LiveCamera"] | null;
+            montatura?: components["schemas"]["LiveMount"] | null;
+            meteo?: components["schemas"]["LiveWeather"] | null;
+            /**
+             * Disco Libero Gb
+             * @description GiB.
+             */
+            disco_libero_gb?: number | null;
+            /**
+             * Tetto
+             * @description `aperto`, `chiuso`, `in_movimento`, `errore`.
+             */
+            tetto?: string | null;
+            /** Sicuro */
+            sicuro?: boolean | null;
         };
         /**
          * Series
@@ -15444,6 +15754,11 @@ export interface components {
             tonight: boolean;
             /** Shooting */
             shooting: number;
+            /**
+             * Offline Min
+             * @description Two setups or more and none answers: minutes since the last one did.
+             */
+            offline_min: number | null;
             /** Cards */
             cards: components["schemas"]["TowerCard"][];
             /**
@@ -15473,7 +15788,7 @@ export interface components {
             state: components["schemas"]["astrolog__spine__tower__State"];
             /**
              * Since
-             * @description When it paused or ended; null in the other states.
+             * @description When it paused, ended or went offline; null in the other states.
              */
             since: string | null;
             /**
@@ -15483,7 +15798,7 @@ export interface components {
             heard_at: string | null;
             /**
              * Silent Min
-             * @description Minutes without news; null unless `silent`.
+             * @description Minutes without news; null unless `silent` or `offline`.
              */
             silent_min: number | null;
             /**
@@ -15504,6 +15819,36 @@ export interface components {
             /** Frames */
             frames: number;
             last_frame: components["schemas"]["TowerFrame"] | null;
+            /**
+             * Live
+             * @description A status arrived within the last three it may send.
+             */
+            live: boolean;
+            /**
+             * Closed At
+             * @description N.I.N.A. closed by its user, nothing after.
+             */
+            closed_at: string | null;
+            /**
+             * Waits Until
+             * @description The end of an instruction that waits.
+             */
+            waits_until: string | null;
+            /**
+             * Star Lost At
+             * @description Null unless the guide star is lost now.
+             */
+            star_lost_at: string | null;
+            /** @description Going on now. */
+            exposure: components["schemas"]["TowerExposure"] | null;
+            /** @description Now; null: no guider, or no live status. */
+            guide: components["schemas"]["TowerGuide"] | null;
+            focus: components["schemas"]["TowerFocus"] | null;
+            /** @description Now, or as last told that night. */
+            gear: components["schemas"]["TowerGear"] | null;
+            /** Gear At */
+            gear_at: string | null;
+            picture: components["schemas"]["TowerPicture"] | null;
             /** Next */
             next: components["schemas"]["TowerNext"][];
             /** Objects */
@@ -15551,6 +15896,10 @@ export interface components {
             guide_dec: components["schemas"]["TowerChart"] | null;
             hfr: components["schemas"]["TowerChart"] | null;
             stars: components["schemas"]["TowerChart"] | null;
+            background: components["schemas"]["TowerChart"] | null;
+            focus: components["schemas"]["FocusChart"] | null;
+            /** Focus X */
+            focus_x: number[];
             /** Now X */
             now_x: number | null;
             /** Flip X */
@@ -15585,6 +15934,65 @@ export interface components {
             device: string | null;
             /** Outcome */
             outcome: string | null;
+            /**
+             * Hfr Px
+             * @description Of an autofocus: the curve's at its position.
+             */
+            hfr_px: number | null;
+            /**
+             * Position
+             * @description Of an autofocus: the position chosen.
+             */
+            position: number | null;
+        };
+        /**
+         * TowerExposure
+         * @description The exposure going on; without `exposure_s` an autofocus or a centring.
+         */
+        TowerExposure: {
+            /** Exposure S */
+            exposure_s: number | null;
+            /** Elapsed S */
+            elapsed_s: number | null;
+            /** Filter */
+            filter: string | null;
+            /** Binning */
+            binning: number | null;
+        };
+        /**
+         * TowerFocus
+         * @description The night's last autofocus, from N.I.N.A.'s report.
+         */
+        TowerFocus: {
+            /** At */
+            at: string;
+            /** Position */
+            position: number | null;
+            /** Hfr Px */
+            hfr_px: number | null;
+            /**
+             * R2
+             * @description Null: its method has none.
+             */
+            r2: number | null;
+            /** Filter */
+            filter: string | null;
+            /** Temp C */
+            temp_c: number | null;
+        };
+        /**
+         * TowerFocusPoint
+         * @description A position tried, placed.
+         */
+        TowerFocusPoint: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Position */
+            position: number;
+            /** Hfr */
+            hfr: number;
         };
         /**
          * TowerFrame
@@ -15611,6 +16019,67 @@ export interface components {
             guide_dec_arcsec: number | null;
             /** Sensor Temp C */
             sensor_temp_c: number | null;
+            /**
+             * Background Adu
+             * @description N.I.N.A.'s median.
+             */
+            background_adu: number | null;
+        };
+        /**
+         * TowerGear
+         * @description The equipment; null: no such device, or it does not say. The codes are the plugin's.
+         */
+        TowerGear: {
+            /** Camera Temp C */
+            camera_temp_c: number | null;
+            /** Cooler Pct */
+            cooler_pct: number | null;
+            /** Mount */
+            mount: string | null;
+            /**
+             * Side
+             * @description The driver's pointing state, not the tube's side.
+             */
+            side: string | null;
+            /**
+             * Dew Margin C
+             * @description Air less dew point.
+             */
+            dew_margin_c: number | null;
+            /**
+             * Dew Risk
+             * @description Dew forms at this margin under a clear, still sky.
+             * @default false
+             */
+            dew_risk: boolean;
+            /**
+             * Disk Free Gb
+             * @description GiB, as Windows says GB.
+             */
+            disk_free_gb: number | null;
+            /**
+             * Disk Short
+             * @description The frames still planned tonight do not fit.
+             */
+            disk_short: boolean;
+            /** Roof */
+            roof: string | null;
+            /** Safe */
+            safe: boolean | null;
+        };
+        /**
+         * TowerGuide
+         * @description PHD2 now, its last steps' mean.
+         */
+        TowerGuide: {
+            /** Phase */
+            phase: string | null;
+            /** Rms Arcsec */
+            rms_arcsec: number | null;
+            /** Ra Arcsec */
+            ra_arcsec: number | null;
+            /** Dec Arcsec */
+            dec_arcsec: number | null;
         };
         /**
          * TowerHead
@@ -15664,6 +16133,23 @@ export interface components {
             frames: number;
             /** Exposure S */
             exposure_s: number;
+        };
+        /**
+         * TowerPicture
+         * @description The last frame's picture, at `/tower/{setup_id}/picture`.
+         */
+        TowerPicture: {
+            /**
+             * Frame Id
+             * @description Changes with the picture.
+             */
+            frame_id: string;
+            /** At */
+            at: string;
+            /** Filter */
+            filter: string | null;
+            /** Exposure S */
+            exposure_s: number | null;
         };
         /**
          * TowerPlan
@@ -17300,7 +17786,7 @@ export interface components {
          * @description How a setup's night goes, as far as what arrived can say.
          * @enum {string}
          */
-        astrolog__spine__tower__State: "ready" | "waiting" | "shooting" | "paused" | "silent" | "closing" | "finished" | "stopped" | "unclosed";
+        astrolog__spine__tower__State: "idle" | "ready" | "waiting" | "shooting" | "paused" | "silent" | "offline" | "closing" | "finished" | "stopped" | "closed" | "unclosed";
         /**
          * Shooting
          * @description A night's or a project's kind of shooting: broadband, narrowband, or both (#141).
@@ -22163,6 +22649,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TowerCharts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    diary_of_night: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                night_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NightDiary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SentStatus"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Heard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_picture: {
+        parameters: {
+            query: {
+                setup_id: number;
+                posa_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Heard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    picture_of_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setup_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
                 };
             };
             /** @description Validation Error */

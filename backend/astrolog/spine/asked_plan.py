@@ -21,7 +21,7 @@ _WRITE = (
 )
 # A setup's kept plan of a night with its site.
 _OF = (
-    "SELECT p.*, s.name AS site, s.timezone FROM asked_plans AS p JOIN sites AS s"
+    "SELECT p.*, s.name AS site, s.timezone, s.elevation_m FROM asked_plans AS p JOIN sites AS s"
     " ON s.id = p.site_id WHERE p.setup_id = ? AND p.night_date = ?"
 )
 
@@ -63,6 +63,7 @@ class AskedPlan:
     min_altitude_deg: float
     blocks: tuple[AskedBlock, ...]
     asked_at: str
+    elevation_m: float | None = None  # the site's
 
 
 def write(  # noqa: PLR0913
@@ -168,4 +169,5 @@ def _read(r: sqlite3.Row) -> AskedPlan:
         min_altitude_deg=r["min_altitude_deg"],
         blocks=blocks,
         asked_at=r["asked_at"],
+        elevation_m=r["elevation_m"],
     )

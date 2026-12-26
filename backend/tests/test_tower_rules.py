@@ -9,6 +9,7 @@ from fastapi.encoders import jsonable_encoder
 
 from astrolog.api import night_plan as api_night_plan
 from astrolog.api import tower as api_tower
+from astrolog.api.models_live import SentStatus
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
 from astrolog.site_of import home_site
@@ -144,7 +145,9 @@ def test_the_whole_card_in_the_site_s_zone():
             _posa(_t(21), hfr_px=2.0, star_count=900, guide_rms_arcsec=0.5, guide_ra_arcsec=0.4,
                   guide_dec_arcsec=0.3, sensor_temp_c=-10.0)]  # fmt: skip
     carta = jsonable_encoder(api_tower._card(_carta(_t(21, 21, 59), pose, [errore, avviso]), None))
-    niente = dict.fromkeys(("object", "instruction", "reason", "device", "outcome"))
+    niente = dict.fromkeys(
+        ("object", "instruction", "reason", "device", "outcome", "hfr_px", "position")
+    )
     assert carta == {
         "setup_id": 1, "name": "FRA400", "site": "Casa", "night": "2026-12-12", "tonight": True,
         "state": "silent", "since": None, "heard_at": "2026-12-12T22:05:00+01:00",
@@ -165,6 +168,7 @@ def test_the_whole_card_in_the_site_s_zone():
             "at": "2026-12-12T22:00:00+01:00", "filter": "Lum", "passband": "L",
             "exposure_s": 300, "hfr_px": 2, "star_count": 900, "guide_rms_arcsec": 0.5,
             "guide_ra_arcsec": 0.4, "guide_dec_arcsec": 0.3, "sensor_temp_c": -10,
+            "background_adu": None,
         },
         "next": [
             {"at": "2026-12-12T23:00:00+01:00", "kind": "flip", "object": None},
@@ -174,8 +178,11 @@ def test_the_whole_card_in_the_site_s_zone():
         "last_error": {
             "at": "2026-12-12T21:30:00+01:00", "kind": "dispositivo_scollegato",
             "level": "errore", "object": "M 31", "instruction": "Centra", "reason": "cavo",
-            "device": "camera", "outcome": "boh",
+            "device": "camera", "outcome": "boh", "hfr_px": None, "position": None,
         },
+        "live": False,
+        **dict.fromkeys(("closed_at", "waits_until", "star_lost_at", "exposure", "guide", "focus",
+                         "gear", "gear_at", "picture")),
         "last_warning": {**niente, "at": "2026-12-12T21:40:00+01:00", "kind": "di_domani",
                          "level": "avviso"},
     }  # fmt: skip
@@ -419,3 +426,39 @@ def test_a_night_without_dark_is_kept_without_its_end(notte):
     senza = replace(n, sky=replace(n.sky, frame=replace(n.sky.frame, start=None, end=None)))
     piano = _congela(conn, rig, senza, night_plan.Saved((), None, iso_z(_t(15)), None))
     assert (piano.ends_at, piano.blocks) == (None, ())
+
+
+def _stato(quando, **campi):
+    return SentStatus.model_validate(campi).status(1, iso_z(quando))
+
+
+CHIUSO = "nina_chiuso"
+
+
+@pytest.mark.parametrize(
+    ("pose", "altri", "piano", "vivo", "chiuso"),
+    [((), (), None, None, True), ((), (), PIANO, None, True),
+     ((), (), replace(PIANO, asked_at=iso_z(_t(22, 1))), None, False),
+     ([_posa(_t(22, 1))], (), None, None, False),
+     ([_posa(_t(22, 1))], (), None, _t(21), False),
+     ([_posa(_t(22))], (), None, _t(22), True),
+     ((), [_evento(_t(22, 1), "sequenza_avviata")], None, None, False),
+     ((), (), None, _t(22, 1), False)],
+)  # fmt: skip
+def test_nina_is_closed_until_something_comes_after(pose, altri, piano, vivo, chiuso):
+    eventi = [_evento(_t(22), CHIUSO), *altri]
+    trovato = tower._closing(pose, eventi, piano, _stato(vivo) if vivo else None)
+    assert (trovato is not None) is chiuso
+
+
+@pytest.mark.parametrize(
+    ("campi", "pose", "piano", "stato"),
+    [({"fase": "in_corso", "oggetto": "M 31"}, (), None, State.SHOOTING),
+     ({"fase": "in_corso"}, (), None, None), ({"fase": "attesa"}, (), None, State.WAITING),
+     ({"fase": "ferma"}, (), PIANO, State.READY), ({"fase": "ferma"}, (), None, State.IDLE),
+     ({"fase": "ferma"}, [_posa(_t(21))], None, None),
+     ({"fase": "ferma"}, [_posa(_t(20, 59))], None, State.STOPPED),
+     ({"fase": "di_domani"}, [_posa(_t(20, 59))], None, None)],
+)  # fmt: skip
+def test_what_a_status_says_by_itself(campi, pose, piano, stato):
+    assert tower._live_state(pose, (), piano, _stato(_t(21), **campi)) == stato

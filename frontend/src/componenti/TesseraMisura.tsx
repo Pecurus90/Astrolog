@@ -31,6 +31,7 @@ export function TesseraMisura({
   etichetta,
   curva,
   scelta,
+  esito,
   piccola = false,
   aperta,
   onPremi,
@@ -43,6 +44,8 @@ export function TesseraMisura({
   /** The curve's path, on a 100x30 box. */
   curva?: string | undefined
   scelta?: "prima" | "seconda" | undefined
+  /** The value's ink: good, worth a look, wrong. */
+  esito?: "ok" | "inc" | "no" | undefined
   /** The control tower's: name, value and line in less room. */
   piccola?: boolean
   /** A press opens the measure's chart, now open or not: the chart's icon beside the name. */
@@ -61,7 +64,9 @@ export function TesseraMisura({
           {nome}
           {aperta !== undefined && <Icona nome="tendenza" piccola classe="al-tessera__icona" />}
         </span>
-        <span className="al-tessera__valore">{valore}</span>
+        <span className="al-tessera__valore" data-esito={esito}>
+          {valore}
+        </span>
         {sotto && <span className="al-tessera__sotto">{sotto}</span>}
         {pillola && (
           <span className="al-tessera__pillola">

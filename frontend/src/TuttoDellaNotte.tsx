@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Fragment } from "react"
 import { Link } from "react-router"
 
+import { useDiarioDellaNotte } from "./api/torre"
 import { useApriOggetto } from "./apriOggetto"
 import {
   inCatalogo,
@@ -33,6 +34,7 @@ import { MisureDeiFrame } from "./MisureDeiFrame"
 import { cielo, segnoDi } from "./NottiDati"
 import { tipoDi } from "./RigaDellArchivio"
 import { costellazione } from "./costellazioni"
+import { RigheDelDiario } from "./TorreDiario"
 
 // Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts.
 type Dettaglio = components["schemas"]["NightDetail"]
@@ -104,10 +106,26 @@ export function TuttoDellaNotte({
                 />
               )}
             </MisureNelRiepilogo>
+            <Diario notte={id} formato={formato} />
           </>
         )
       }}
     </FinestraRiepilogo>
+  )
+}
+
+// what the N.I.N.A. plugin told of the night; shot without it, no card
+function Diario({ notte, formato }: { notte: number; formato: Formato }) {
+  const { data } = useDiarioDellaNotte(notte)
+  if (!data || data.entries.length === 0) return null
+  return (
+    <Carta formato={formato} etichetta={t("tower.diary")} colonne={12} gap="var(--s-5)">
+      <span className="al-testo al-testo--titolo al-testo--forte">{t("tower.diary")}</span>
+      <RigheDelDiario
+        righe={data.entries}
+        nomi={new Map(data.setups.map((s) => [s.setup_id, s.name]))}
+      />
+    </Carta>
   )
 }
 

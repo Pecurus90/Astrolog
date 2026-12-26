@@ -2,7 +2,7 @@
 body: a 4xx would lose it, so a value that cannot be read is null and an unknown text stays."""
 
 import datetime as dt
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, Field
 
@@ -34,6 +34,16 @@ def _whole(value: object) -> int | None:
     return int(number) if number is not None and number.is_integer() else None
 
 
+def group(value: object) -> Any:
+    """A group of fields; None for anything that is not one."""
+    return value if isinstance(value, dict) else None
+
+
+def _flag(value: object) -> bool | None:
+    """Yes or no, None for anything else."""
+    return value if isinstance(value, bool) else None
+
+
 def _positive(value: object) -> float | None:
     """A number of zero or more, None for anything else."""
     number = _number(value)
@@ -63,6 +73,7 @@ Text = Annotated[str | None, BeforeValidator(_text)]
 Number = Annotated[float | None, BeforeValidator(_number)]
 Positive = Annotated[float | None, BeforeValidator(_positive)]
 Exposure = Annotated[float | None, BeforeValidator(_exposure)]
+Flag = Annotated[bool | None, BeforeValidator(_flag)]
 Whole = Annotated[int | None, BeforeValidator(_whole)]
 Instant = Annotated[str | None, BeforeValidator(_instant)]
 

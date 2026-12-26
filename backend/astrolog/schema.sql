@@ -2303,6 +2303,7 @@ CREATE TABLE announced_frames (
   guide_rms_arcsec REAL,             -- il totale
   guide_ra_arcsec  REAL,             -- i due assi; NULL: il plugin non li dice
   guide_dec_arcsec REAL,
+  median_adu       REAL,             -- il fondo: la mediana di N.I.N.A., ADU
   arrived_at       TEXT NOT NULL
 ) STRICT;
 CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELETE di un progetto
@@ -2318,7 +2319,7 @@ CREATE TABLE research_done (
 ) STRICT, WITHOUT ROWID;
 
 -- DICHIARATO. Errori e avvisi della notte mandati dal plugin (notte-col-plugin.md par. 8), uno per
--- evento: `POST /stanotte/stato`. Li dicono il log e la Torre di controllo; fuori dal backup.
+-- evento: `POST /stanotte/stato`; piu' i cambi visti in `live_status` (id `live-...`). Li dicono il log e la Torre di controllo; fuori dal backup.
 CREATE TABLE night_events (
   id           TEXT PRIMARY KEY CHECK (id <> ''),  -- uuid del plugin: due volte, conta uno
   setup_id     INTEGER,          -- come `announced_frames`
@@ -2334,9 +2335,51 @@ CREATE TABLE night_events (
   reason       TEXT,             -- il messaggio di N.I.N.A.
   device       TEXT,             -- scollegato: 'camera', 'montatura', ...
   outcome      TEXT,             -- di una sequenza finita: 'completata', 'fermata'
+  focus_json   TEXT CHECK (json_valid(focus_json)),  -- `focus_run.FocusRun`; NULL: non e' un fuoco
   arrived_at   TEXT NOT NULL
 ) STRICT;
 CREATE INDEX night_events_project ON night_events (project_id);  -- DELETE di un progetto
+
+-- DICHIARATO. L'ultimo stato dal vivo di ogni setup (notte-col-plugin.md par. 8): `POST
+-- /stanotte/vivo`, ogni 15 s, uno sopra l'altro. Le parole sono quelle del plugin.
+CREATE TABLE live_status (
+  setup_id         INTEGER PRIMARY KEY REFERENCES rigs (id) ON DELETE CASCADE,
+  interval_s       REAL NOT NULL CHECK (interval_s > 0),
+  said_at          TEXT NOT NULL,    -- orologio di N.I.N.A., UTC
+  night_date       TEXT,             -- come `night_events`
+  block            TEXT,
+  object_name      TEXT,
+  phase            TEXT,             -- 'in_corso', 'attesa', 'ferma'
+  wait_ends_at     TEXT,
+  exposing         INTEGER NOT NULL CHECK (exposing IN (0, 1)),
+  exposure_start   TEXT,
+  exposure_s       REAL,             -- NULL con `exposing`: fuoco o centratura
+  exposure_filter  TEXT,
+  exposure_binning INTEGER,
+  guide_phase      TEXT,             -- 'guida', 'stella_persa', 'calibra', 'ferma'
+  guide_rms_arcsec REAL,
+  guide_ra_arcsec  REAL,
+  guide_dec_arcsec REAL,
+  camera_temp_c    REAL,
+  cooler_pct       REAL,
+  mount_phase      TEXT,             -- 'parcheggiata', 'in_movimento', 'insegue', 'ferma'
+  pier_side        TEXT,             -- 'est', 'ovest': lo stato di puntamento del driver
+  settled_side     TEXT,             -- il lato dell'ultima posa della sequenza sullo stesso oggetto
+  air_temp_c       REAL,
+  dew_point_c      REAL,
+  disk_free_gb     REAL,             -- GiB
+  roof             TEXT,             -- 'aperto', 'chiuso', 'in_movimento', 'errore'
+  safe             INTEGER CHECK (safe IN (0, 1)),
+  arrived_at       TEXT NOT NULL     -- orologio di AstroLog: da qui si conta il fuori linea
+) STRICT;
+
+-- DICHIARATO. L'ultima miniatura di ogni setup, un JPEG gia' stirato da N.I.N.A. (par. 8).
+CREATE TABLE live_pictures (
+  setup_id   INTEGER PRIMARY KEY REFERENCES rigs (id) ON DELETE CASCADE,
+  frame_id   TEXT NOT NULL,    -- `announced_frames.id`: puo' arrivare dopo, niente legame
+  jpeg       BLOB NOT NULL,
+  put_at     TEXT NOT NULL     -- quando e' arrivata
+) STRICT;
 
 -- RILEVATO. Le ore annunciate dei progetti aperti che la scansione non ha letto, scritte con
 -- `project_hours` e a ogni annuncio (`spine/announced_hours.py`). Mai sommate a quelle fatte.

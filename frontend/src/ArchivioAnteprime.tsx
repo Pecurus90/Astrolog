@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query"
-import { type CSSProperties, type ChangeEvent, useEffect, useState } from "react"
+import { type CSSProperties, type ChangeEvent, useState } from "react"
 
 import { api } from "./api/client"
+import { useImmagine } from "./api/immagine"
 import { codiceDi } from "./api/motivo"
 import type { Riga } from "./ArchivioDati"
 import { Avviso } from "./componenti/Avviso"
@@ -24,31 +25,9 @@ function domanda(url: string): { key: string; production?: string } {
 
 /** The photo read with the page's key and shown from memory: an `<img>` sends no header. */
 export function useFoto(a: Anteprima): string | null {
-  const [src, setSrc] = useState<string | null>(null)
-  useEffect(() => {
-    if (a.at === null) {
-      setSrc(null)
-      return undefined
-    }
-    const via = new AbortController()
-    let fatto: string | null = null
-    let spento = false
-    void api
-      .GET(PATH, { params: { query: domanda(a.url) }, parseAs: "blob", signal: via.signal })
-      .then(({ data }) => {
-        // a reading that lands after the cleanup would leave a blob: nobody revokes
-        if (spento || !(data instanceof Blob)) return
-        fatto = URL.createObjectURL(data)
-        setSrc(fatto)
-      })
-      .catch(() => undefined)
-    return () => {
-      spento = true
-      via.abort()
-      if (fatto) URL.revokeObjectURL(fatto)
-    }
-  }, [a.url, a.at])
-  return src
+  return useImmagine(a.at === null ? null : `${a.url} ${a.at}`, (signal) =>
+    api.GET(PATH, { params: { query: domanda(a.url) }, parseAs: "blob", signal }),
+  )
 }
 
 // Text key for each preview upload refusal: unreadable image, or too big.

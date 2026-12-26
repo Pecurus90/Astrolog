@@ -1,4 +1,11 @@
-import type { EventoTorre, GraficiTorre, GraficoTorre, RigaDiario, SchedaTorre } from "./api/torre"
+import type {
+  CurvaDelFuoco,
+  EventoTorre,
+  GraficiTorre,
+  GraficoTorre,
+  RigaDiario,
+  SchedaTorre,
+} from "./api/torre"
 import { coloreDelFiltro } from "./componenti/BarraFiltri"
 import type { BarraAvanzamento } from "./componenti/Avanzamento"
 import type { RigaEvento } from "./componenti/Eventi"
@@ -14,7 +21,7 @@ import {
   t,
 } from "./i18n"
 import { secondi } from "./RicercaOggettiDati"
-import { it } from "./i18n/it"
+import { chiave, PUNTO } from "./TorreParole"
 
 /**
  * The words of the control tower (board `Torre di controllo`): the API's codes and numbers into the
@@ -22,7 +29,7 @@ import { it } from "./i18n/it"
  */
 
 /** Which chart a tile opens. */
-export type QualeGrafico = "altitude" | "guide" | "hfr" | "stars"
+export type QualeGrafico = "altitude" | "guide" | "hfr" | "stars" | "focus" | "background"
 
 /** A line of a chart: its points, its ink, and its name when it is not alone. */
 export interface Serie {
@@ -36,11 +43,10 @@ export interface Tessera {
   nome: string
   valore: string
   sotto: string
+  esito?: "ok" | "inc" | "no"
   grafico?: QualeGrafico
 }
 
-// between two facts of a line
-const PUNTO = " · " // glifo-ok: board separator
 // what nobody said
 const NIENTE = "—" // glifo-ok: board text
 // the board's signs
@@ -51,15 +57,20 @@ const FINE = "■" // glifo-ok: board sign
 const CROCE = "✕" // glifo-ok: board sign
 const FRECCIA = "→" // glifo-ok: board sign
 const AVVIO = "▶" // glifo-ok: board sign
+const GIRO = "↻" // glifo-ok: board sign
+const FUOCO = "◎" // glifo-ok: board sign
 const SPUNTA = "✓" // glifo-ok: board sign
 
 // each state's pill: the outcome and the sign (board `ST`)
 const STATI: Record<SchedaTorre["state"], { esito: Esito; segno: string }> = {
+  idle: { esito: "neutra", segno: CERCHIO },
   ready: { esito: "neutra", segno: CERCHIO },
   waiting: { esito: "incerta", segno: PAUSA },
   shooting: { esito: "buona", segno: PIENO },
   paused: { esito: "incerta", segno: PAUSA },
   silent: { esito: "contorno", segno: CERCHIO },
+  offline: { esito: "contorno", segno: CERCHIO },
+  closed: { esito: "neutra", segno: FINE },
   closing: { esito: "neutra", segno: SPUNTA },
   finished: { esito: "neutra", segno: FINE },
   stopped: { esito: "avviso", segno: FINE },
@@ -74,7 +85,7 @@ export const statoDellaScheda = (c: SchedaTorre) => ({
 
 /** The night is over: the card sums it up. */
 export const nottePassata = (c: SchedaTorre): boolean =>
-  c.state === "finished" || c.state === "stopped" || c.state === "unclosed"
+  c.state === "finished" || c.state === "stopped" || c.state === "closed" || c.state === "unclosed"
 
 /** "2 oggetti, 3 h 10": the night's sum, or that nothing was shot. */
 export function sommaDellaNotte(c: SchedaTorre): string {
@@ -99,7 +110,7 @@ export const oggettiDellaNotte = (c: SchedaTorre): string[] =>
 export function sopraLOggetto(c: SchedaTorre): string {
   if (nottePassata(c) || !c.tonight)
     return t("weather.night.name", { giorno: giornoEMese(c.night) })
-  if (c.state === "silent") return t("tower.before")
+  if (c.state === "silent" || c.state === "offline") return t("tower.before")
   return t(
     c.kind && c.kind !== "oggetto" && c.kind !== "stelle" ? "tower.now.research" : "tower.now",
   )
@@ -129,14 +140,54 @@ const misura = (v: number | null | undefined, scritta: (v: number) => string, so
 // "1,87 px": the stars' HFR
 const pixel = (v: number) => `${decimali(v, 2)} px`
 
+// the background's median
+const adu = (v: number) => `${numero(Math.round(v))} ADU`
+
 // under the guide's total its two axes, when the plugin says them
-const assiDellaGuida = (f: SchedaTorre["last_frame"]): string =>
-  f && f.guide_ra_arcsec !== null && f.guide_dec_arcsec !== null
-    ? t("tower.guide.axes", {
-        ra: decimali(f.guide_ra_arcsec, 2),
-        dec: decimali(f.guide_dec_arcsec, 2),
-      })
-    : t("tower.guide.sub")
+const assi = (ra: number | null, dec: number | null, senza: Chiave): string =>
+  ra !== null && dec !== null
+    ? t("tower.guide.axes", { ra: decimali(ra, 2), dec: decimali(dec, 2) })
+    : t(senza)
+
+// the guide now, in words when it does not guide
+function guidaViva(g: NonNullable<SchedaTorre["guide"]>, persa: string | null) {
+  if (g.phase === null || g.phase === "guida")
+    return misura(g.rms_arcsec, secondi, assi(g.ra_arcsec, g.dec_arcsec, "tower.guide.now"))
+  const nota = chiave(`tower.guide.${g.phase}`)
+  const valore = nota ? t(nota) : g.phase
+  if (g.phase !== "stella_persa") return { valore, sotto: "" }
+  const sotto = persa ? t("tower.since", { ora: oraDelSito(persa) }) : ""
+  return { valore, sotto, esito: "no" as const }
+}
+
+// the last frame's guide, for a plugin without a live status
+const guidaDelFrame = (f: SchedaTorre["last_frame"]) =>
+  misura(
+    f?.guide_rms_arcsec,
+    secondi,
+    f ? assi(f.guide_ra_arcsec, f.guide_dec_arcsec, "tower.guide.sub") : "",
+  )
+
+// the guide's tile
+const guida = (c: SchedaTorre): Tessera => ({
+  nome: t("tower.guide"),
+  ...(c.guide ? guidaViva(c.guide, c.star_lost_at) : guidaDelFrame(c.last_frame)),
+  grafico: "guide",
+})
+
+// the last autofocus: where it stopped, when, and how well its curve fits
+function fuoco({ focus: f }: SchedaTorre): Tessera {
+  const nome = t("tower.focus")
+  if (!f) return { nome, valore: NIENTE, sotto: t("tower.focus.none") }
+  const r2 = f.r2 === null ? "" : t("tower.focus.r2", { r2: decimali(f.r2, 2) })
+  const sotto = [t("tower.at", { ora: oraDelSito(f.at) }), r2].filter(Boolean).join(PUNTO)
+  return {
+    nome,
+    valore: f.position === null ? NIENTE : numero(f.position),
+    sotto,
+    grafico: "focus",
+  }
+}
 
 // the object's altitude now, with its flip and its chart; out of a block none of them
 function altezza({ altitude_deg: alta, flip_at }: SchedaTorre): Tessera {
@@ -146,7 +197,7 @@ function altezza({ altitude_deg: alta, flip_at }: SchedaTorre): Tessera {
   return { nome, valore: gradi(Math.round(alta)), sotto, grafico: "altitude" }
 }
 
-/** The card's six measures (board `num`): altitude, HFR, stars, guiding, sensor, frames. */
+/** The card's six measures (board `num`): altitude, HFR, stars, guiding, focus, background. */
 export function tessere(c: SchedaTorre): Tessera[] {
   const f = c.last_frame
   return [
@@ -157,26 +208,46 @@ export function tessere(c: SchedaTorre): Tessera[] {
       grafico: "hfr",
     },
     { nome: t("tower.stars"), ...misura(f?.star_count, numero, t("tower.last")), grafico: "stars" },
+    guida(c),
+    fuoco(c),
     {
-      nome: t("tower.guide"),
-      ...misura(f?.guide_rms_arcsec, secondi, assiDellaGuida(f)),
-      grafico: "guide",
-    },
-    {
-      nome: t("tower.camera"),
-      ...misura(f?.sensor_temp_c, (v) => `${decimali(v, 1)} °C`, t("tower.last")), // glifo-ok: degrees
-    },
-    {
-      nome: t("tower.frames"),
-      valore: numero(c.frames),
-      sotto: f
-        ? t("tower.frames.sub", {
-            ora: oraDelSito(f.at),
-            filtro: f.filter ? `${PUNTO}${f.filter}` : "",
-          })
-        : "",
+      nome: t("tower.background"),
+      ...misura(f?.background_adu, adu, t("tower.last")),
+      grafico: "background",
     },
   ]
+}
+
+/** "ultimo frame alle 23:44, Ha, 300 s": under the picture. */
+export const didascalia = (p: NonNullable<SchedaTorre["picture"]>): string =>
+  [
+    t("tower.picture", { ora: oraDelSito(p.at) }),
+    p.filter,
+    p.exposure_s === null ? "" : `${numero(p.exposure_s)} s`,
+  ]
+    .filter(Boolean)
+    .join(PUNTO)
+
+/** What N.I.N.A. does this minute: the exposure going on, or until when it waits. */
+export function adesso(c: SchedaTorre): string {
+  if (c.waits_until) return t("tower.waits", { ora: oraDelSito(c.waits_until) })
+  const e = c.exposure
+  if (!e) return ""
+  if (e.exposure_s === null) return t("tower.exposure.other")
+  const tutta = numero(e.exposure_s)
+  const quanto =
+    e.elapsed_s === null
+      ? `${tutta} s`
+      : t("tower.exposure.of", { fatti: numero(Math.round(e.elapsed_s)), tutti: tutta })
+  const bin = e.binning && e.binning > 1 ? `bin ${numero(e.binning)}` : ""
+  return [t("tower.exposure"), e.filter, quanto, bin].filter(Boolean).join(PUNTO)
+}
+
+/** "12 frame stanotte, ultimo alle 23:37, L": the night so far. */
+export function frameFinora({ frames, last_frame: f }: SchedaTorre): string {
+  if (!f) return ""
+  const ultimo = t("tower.frames.sub", { ora: oraDelSito(f.at) })
+  return [t("unit.frames", { n: numero(frames) }), ultimo, f.filter].filter(Boolean).join(PUNTO)
 }
 
 /** What comes: flip, next blocks, the night's end. */
@@ -191,9 +262,6 @@ export const righeDopo = (c: SchedaTorre): RigaEvento[] =>
     const ora = oraDelSito(x.at)
     return { chiave: `${x.kind}${x.at}`, ora, nome, tipo: "anello", aria: `${ora}, ${nome}` }
   })
-
-// a key of the dictionary, when the plugin's code has its words
-const chiave = (k: string): Chiave | null => (k in it ? (k as Chiave) : null)
 
 // an event the app has no words for, by its level
 const ALTRO: Record<string, Chiave> = {
@@ -214,11 +282,17 @@ function colSuo(e: EventoTorre): string | null {
   return t("tower.event.dispositivo_scollegato.of", { dispositivo: nota ? t(nota) : e.device })
 }
 
+// an autofocus in numbers: its HFR, where it stopped
+const delFuoco = ({ hfr_px, position }: EventoTorre): string[] => [
+  hfr_px === null ? "" : t("tower.event.focus.hfr", { hfr: pixel(hfr_px) }),
+  position === null ? "" : t("tower.event.focus.at", { posizione: numero(position) }),
+]
+
 /** An event in words: the title, and under it what N.I.N.A. said. A code not known keeps its own. */
 export function evento(e: EventoTorre): { nome: string; sotto: string } {
   if (e.kind === "object")
     return { nome: t("tower.event.object", { oggetto: e.object ?? "" }), sotto: "" }
-  const sotto = [e.object, e.reason].filter(Boolean).join(PUNTO)
+  const sotto = [e.object, ...delFuoco(e), e.reason].filter(Boolean).join(PUNTO)
   const nome = colSuo(e)
   if (nome) return { nome, sotto }
   const nota = e.kind && e.kind !== "other" ? chiave(`tower.event.${e.kind}`) : null
@@ -276,6 +350,10 @@ const SEGNI: Record<string, { segno: string; esito: NonNullable<RigaEvento["esit
   sequenza_finita: { segno: SPUNTA, esito: "ok" },
   non_sicuro: { segno: PAUSA, esito: "inc" },
   sicuro: { segno: SPUNTA, esito: "ok" },
+  guide_back: { segno: SPUNTA, esito: "ok" },
+  messa_a_fuoco: { segno: FUOCO, esito: "ignoto" },
+  flip: { segno: GIRO, esito: "ignoto" },
+  nina_chiuso: { segno: FINE, esito: "ignoto" },
 }
 
 // the sign of an event the board does not name: its level's
@@ -316,6 +394,8 @@ const SCRITTE: Record<QualeGrafico, (v: number) => string> = {
   guide: secondi,
   hfr: pixel,
   stars: (v) => numero(Math.round(v)),
+  focus: pixel,
+  background: adu,
 }
 
 /** A chart's title and how it writes its values. */
@@ -327,14 +407,14 @@ export const vesteDelGrafico = (quale: QualeGrafico, oggetto: string | null) => 
 /** The lines of the chart a tile opens: one, or the guide's two axes in PHD2's colours (board
  *  v92.2: RA blue, Dec red). None: nothing to draw. */
 export function serieDi(g: GraficiTorre, quale: QualeGrafico): Serie[] {
-  const assi: Serie[] = []
+  const due: Serie[] = []
   if (quale === "guide") {
     if (g.guide_dec)
-      assi.push({ g: g.guide_dec, tinta: "var(--guida-de)", nome: t("tower.guide.dec") })
-    if (g.guide_ra)
-      assi.push({ g: g.guide_ra, tinta: "var(--guida-ra)", nome: t("tower.guide.ra") })
+      due.push({ g: g.guide_dec, tinta: "var(--guida-de)", nome: t("tower.guide.dec") })
+    if (g.guide_ra) due.push({ g: g.guide_ra, tinta: "var(--guida-ra)", nome: t("tower.guide.ra") })
   }
-  if (assi.length > 0) return assi
+  if (due.length > 0) return due
+  if (quale === "focus") return []
   const sola = g[quale]
   return sola ? [{ g: sola, tinta: "var(--testo)" }] : []
 }
@@ -344,4 +424,15 @@ export function voceDellaSerie({ g, nome }: Serie, scritta: (v: number) => strin
   if (g.last === null || g.mean === null) return null
   const voce = t("tower.chart.legend", { ultimo: scritta(g.last), media: scritta(g.mean) })
   return nome ? t("tower.chart.legend.of", { nome, voce }) : voce
+}
+
+/** Under the autofocus' curve: its points, how well it fits, where it stopped. */
+export const vociDelFuoco = (f: CurvaDelFuoco): { tinta: string; voce: string }[] => {
+  const punti = t("tower.chart.focus.points", { n: numero(f.points.length) })
+  const r2 = f.r2 === null ? "" : t("tower.focus.r2", { r2: decimali(f.r2, 2) })
+  const scelta = f.chosen === null ? "" : t("tower.chart.focus.chosen", { n: numero(f.chosen) })
+  return [
+    { tinta: "var(--testo)", voce: [punti, r2].filter(Boolean).join(PUNTO) },
+    ...(scelta ? [{ tinta: "var(--accento)", voce: scelta }] : []),
+  ]
 }

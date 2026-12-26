@@ -42,6 +42,8 @@ class AnnouncedFrame(BaseModel):
     guide_ra_arcsec: Positive = Field(default=None, alias="guida_rms_ra_arcsec")
     guide_dec_arcsec: Positive = Field(default=None, alias="guida_rms_dec_arcsec")
 
+    median_adu: Positive = Field(default=None, alias="mediana_adu", description="Background.")
+
     def shot(self) -> Shot:
         """The row to keep, arrived now; its filter's key is still to tell."""
         return Shot(
@@ -71,5 +73,6 @@ class AnnouncedFrame(BaseModel):
             guide_rms_arcsec=self.guide_rms_arcsec,
             guide_ra_arcsec=self.guide_ra_arcsec,
             guide_dec_arcsec=self.guide_dec_arcsec,
+            median_adu=self.median_adu,
             arrived_at=now_iso(),
         )

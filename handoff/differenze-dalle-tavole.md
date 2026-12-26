@@ -40,15 +40,20 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 
 ## Torre di controllo (passo 44.7.2, tavola `Torre di controllo.dc.html`, 26/12)
 
-- **Cio' che il plugin non manda ancora.** Tavola: miniatura dell'ultima posa, Fuoco con la curva, Fondo con
-  l'istogramma, blocco Attrezzatura, posa in corso, «stella persa». App: niente di questo. Perche': passo
-  44.7.3; l'istogramma non torna, N.I.N.A. non lo da' a 100 classi (chat del plugin 26/12).
-- **Le sei misure.** Tavola: Altezza, HFR, Stelle, Guida, Fuoco, Fondo. App: Sensore e Frame al posto
-  di Fuoco e Fondo.
-- **Guida.** Tavola: un punto per ogni stato, vento e pause segnati. App: un punto per frame, RA e Dec
-  (Marco 26/12); il totale finche' il plugin non dice gli assi.
-- **Fuori linea.** Tavola: «fuori linea da 14 min», «tutte fuori linea». App: «nessuna notizia da».
-  Perche': senza un battito non si sa se N.I.N.A. e' spenta o zitta.
+- **Fondo.** Tavola: istogramma dell'ultima posa. App: la mediana frame per frame. Perche': N.I.N.A. non da'
+  l'istogramma (chat del plugin 26/12).
+- **Fuoco.** Tavola: curva adattata e nove punti. App: i punti uniti, la posizione scelta e R² di N.I.N.A.
+  Perche': il plugin manda i punti, non la curva; adattarne una nostra direbbe un altro minimo.
+- **Attrezzatura.** Tavola: fascia anticondensa, «senza tetto», flip accanto al lato. App: assenti; un dispositivo
+  che non c'e' non ha riga. Disco e rugiada: segnati per i frame ancora in piano e per la soglia del Meteo,
+  non a 100 GB e 2,5 gradi.
+- **Guida.** Tavola: un punto per ogni stato, vento e pause segnati. App: il numero e' di adesso, il
+  grafico un punto per frame, RA e Dec (Marco 26/12).
+- **Fuori linea.** Tavola: scheda attenuata. App: bordo a linea e avviso, testi a piena tinta. Perche': attenuati
+  non si leggono di notte. Un plugin senza stato dal vivo dice ancora «nessuna notizia da».
+- **Frame della notte.** Tavola: solo nel blocco. App: anche una riga, «12 frame · ultimo alle 23:37».
+- **Notti, il diario.** Tavola: assente in Notti. App: una carta in fondo a «Tutto della notte», solo se il plugin
+  ha detto qualcosa. Perche': la v92 dice che il diario resta nella notte salvata.
 - **Setup.** Tavola: «postazione» con un nome suo. App: il setup, col suo sito (Marco 9/12).
 - **Avanzamento.** Tavola: anello «delle ore». App: «del blocco». Perche' sono i frame del blocco.
 - **Di giorno.** Tavola: «Buio alle 17:52». App: solo «Nessuna notte in corso.»; il buio lo dice Stanotte.

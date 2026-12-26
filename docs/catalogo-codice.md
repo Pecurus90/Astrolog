@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 224, tipi 556, regole 5599).
+Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 237, tipi 560, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -72,6 +72,10 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `offered_on_start` funzione: Offered while the database holds no answer: new, or recreated by `tools/reset_db.py` before the app started. On one with answers the file is its own.
 - `restore_backup` funzione: Puts back the answers of the file beside the database: settings, sites, folders, the pieces and filters written by hand, the names learnt and every answer of Da confermare. Nothing derived is in the file: the next scan rebuilds frames, rigs and nights.
 - `rewrite` funzione: Its own connection: the request's is closed by the time the answer is out.
+
+## backend/astrolog/api/body.py
+
+- `read_capped` funzione: The body itself; 413 `too_large` past `limit` bytes.
 
 ## backend/astrolog/api/camera_bias.py
 
@@ -153,6 +157,15 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `merge` funzione: The merge of two spellings. Returns the frames to requeue.
 - `of_the_kind` funzione: Refused, not dropped: a field the kind lacks is the caller's mistake, and swallowing it would accept an answer that did not do what it said.
 - `refused` funzione: A code, not a sentence. Here because more than one route translates it, and separate translations of one exception drift at the first field added.
+
+## backend/astrolog/api/live.py
+
+- `_BIGGEST` costante: The largest id SQLite holds.
+- `_JPEG_BODY` costante: OpenAPI request body of the picture.
+- `_put` funzione: On a connection of its own, off the event loop.
+- `picture_of_card` funzione: The picture of the setup's last frame, as N.I.N.A. stretched it. 404 `no_picture`.
+- `take_picture` funzione: The last frame's picture, the body a JPEG; `posa_id` the `id` of `/stanotte/pose`, which may come later. 413 `too_large` past 2 MB; 422 `not_a_jpeg`.
+- `take_status` funzione: What N.I.N.A. does now, over the setup's last status. Unknown or wrong values are kept as text or as null, never refused. A new object, a flip and the guide star lost or found, seen against the status before, go in the night's diary.
 
 ## backend/astrolog/api/lookalike.py
 
@@ -269,6 +282,20 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `Sampling` classe: The scale in "/px, and the seeing it is best for: from 2x to 3x the scale.
 - `Sides` classe: Width and height: degrees for the field, millimetres for the sensor.
 
+## backend/astrolog/api/models_live.py
+
+- `Heard` classe: Answer to a status or a picture: nothing to try again, the next one counts.
+- `LiveCamera` classe: The sensor.
+- `LiveExposure` classe: The exposure going on, autofocus and centring too.
+- `LiveGuide` classe: PHD2: the mean of its last steps.
+- `LiveMount` classe: The mount.
+- `LiveWeather` classe: A weather device in N.I.N.A.
+- `SentStatus` classe: Body of `POST /stanotte/vivo`: what N.I.N.A. is doing now. A null group: no such device.
+- `SentStatus.status` metodo: The row to keep, arrived now.
+- `_EVERY_S` costante: How often the plugin sends when it does not say.
+- `_Part` classe: A group of fields under the plugin's Italian names.
+- `_SLOWEST_S` costante: a guard
+
 ## backend/astrolog/api/models_night_detail.py
 
 - `Distance` classe: An object's distance from the catalog, rounded for reading, in light years or millions.
@@ -281,6 +308,10 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 
 - `SentEvent` classe: Body of `POST /stanotte/stato`: what happened to N.I.N.A.'s sequence.
 - `SentEvent.event` metodo: The row to keep, arrived now.
+- `SentFocus` classe: An autofocus from N.I.N.A.'s report.
+- `SentFocus.run` metodo: The autofocus to keep, its points from the lowest position.
+- `SentPoint` classe: A position tried by an autofocus.
+- `_groups` funzione: The groups of a list; empty for anything else.
 
 ## backend/astrolog/api/models_night_measures.py
 
@@ -643,12 +674,17 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 ## backend/astrolog/api/models_tower.py
 
 - `DiaryEntry` classe: A diary line with whose it is.
+- `DiarySetup` classe: A setup of a night's diary.
+- `NightDiary` classe: A saved night's diary.
 - `Tower` classe: The page.
 - `TowerCard` classe: A setup's last night with news.
 - `TowerEntry` classe: A line of the diary, or a card's last error: the plugin's words as they came.
+- `TowerFocus` classe: The night's last autofocus, from N.I.N.A.'s report.
 - `TowerFrame` classe: A frame's measures as N.I.N.A. took them; null: it did not say.
+- `TowerGear` classe: The equipment; null: no such device, or it does not say. The codes are the plugin's.
 - `TowerHead` classe: The round mark in the frame.
 - `TowerNext` classe: What comes next.
+- `TowerPicture` classe: The last frame's picture, at `/tower/{setup_id}/picture`.
 - `TowerPlan` classe: The block going on, as N.I.N.A. asked it.
 - `TowerRow` classe: A filter of the block going on.
 
@@ -863,11 +899,13 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `_DAY` costante: a guard
 - `_HUGE` costante: a guard
 - `_exposure` funzione: Seconds of an exposure, None past a day: no night holds it.
+- `_flag` funzione: Yes or no, None for anything else.
 - `_instant` funzione: An instant in the database's form; without its offset it is not one (the plugin sends Z).
 - `_number` funzione: A finite number, None for anything else.
 - `_positive` funzione: A number of zero or more, None for anything else.
 - `_text` funzione: Trimmed text, a character no file can hold replaced; None when blank or not a text.
 - `_whole` funzione: A whole number, None for anything else.
+- `group` funzione: A group of fields; None for anything that is not one.
 
 ## backend/astrolog/api/previews.py
 
@@ -1267,13 +1305,18 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `_card` funzione: A card for the page.
 - `_cards` funzione: The cards at this instant.
 - `_entry` funzione: An event for the page.
+- `_focus` funzione: The last autofocus for the page.
 - `_frame` funzione: A frame for the page; its band is the plan's for that name of the wheel.
+- `_gear` funzione: The equipment for the page, with the dew of the worst sky: clear and still.
 - `_local` funzione: An instant of the database in the card's zone.
+- `_minutes` funzione: Whole minutes.
+- `_picture` funzione: The last frame's picture in words.
 - `_plan` funzione: The block going on with its sums; None between blocks.
 - `_zone` funzione: The card's zone: its plan's site, else home.
 - `charts_of_card` funzione: The object's altitude all night, as computed when the plan was asked, and the measures of the night's frames, placed. 404 `setup_not_found`: no card for that setup.
+- `diary_of_night` funzione: What the N.I.N.A. plugin told of a saved night, its setups' lines together; empty when the night was shot without it. Not paged: one night. 404 `night_not_found`.
 - `tower_head` funzione: The frame's round mark: whether to show it, and how many setups are shooting.
-- `tower_page` funzione: A card for every setup the plugin named, with its last night, and the diary of the latest of those nights. Not paged: a card per setup, a night of events. `silent` is not offline: the plugin sends no heartbeat, only frames and events.
+- `tower_page` funzione: A card for every setup the plugin named, with its last night, and the diary of the latest of those nights. Not paged: a card per setup, a night of events. `offline`: three live statuses missed; `silent`: a plugin that sends none says nothing for three exposures.
 
 ## backend/astrolog/api/weather.py
 
@@ -4925,6 +4968,13 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `of` funzione: `{subject id: [{name, passband, frames, integration_s, untimed}]}`, in `DISPLAY_ORDER`. `alone`: frames outside mosaics (`counts.ALONE`); `scope`: the row's frames.
 - `order_by` funzione: The `ORDER BY` terms for filters aliased `x`, in `DISPLAY_ORDER`, then by name; a band outside the vocabulary goes with the unknown.
 
+## backend/astrolog/spine/focus_run.py
+
+- `FocusPoint` classe: A position tried; no HFR with the contrast method.
+- `FocusRun` classe: None: N.I.N.A.'s report does not say it.
+- `FocusRun.text` metodo: As the database keeps it.
+- `read` funzione: A kept autofocus.
+
 ## backend/astrolog/spine/folder_move.py
 
 - `_FOLLOW` costante: OR REPLACE: a stale answer of another folder on the new key yields to this folder's
@@ -5307,6 +5357,36 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `no_hours` funzione: A mount, reducer or guide scope without frames is not "the files are silent": no rig carries it yet, even where others of its kind have hours.
 - `rigs` funzione: Every rig as the Gear page reads it, most used first: name, usage, parts, numbers.
 
+## backend/astrolog/spine/live_picture.py
+
+- `MAX_BYTES` costante: The largest picture taken.
+- `Picture` classe: What a setup's picture shows.
+- `_ABOUT` costante: The picture's words; its frame may come later, or never. No night of its own.
+- `_JPEG` costante: How every JPEG begins.
+- `about` funzione: The setup's picture in words.
+- `is_jpeg` funzione: The bytes say so, not the sender.
+- `put` funzione: Caller's transaction. The setup's picture from now on; `False`: no such setup.
+- `read` funzione: The setup's picture itself.
+
+## backend/astrolog/spine/live_status.py
+
+- `FLIP` costante: the same object, the other side
+- `GUIDE_BACK` costante: and has it again
+- `Guide` classe: PHD2's state, as the plugin writes it; `calibra` and `ferma` pass through.
+- `LiveStatus` classe: One status, its fields the table's columns; None: N.I.N.A. does not say it.
+- `OBJECT` costante: a new one began
+- `Phase` classe: The sequence, as the plugin writes it.
+- `STAR_LOST` costante: PHD2 looks for its guide star
+- `_LAST_GUIDE` costante: What a setup's night last said of its guide star.
+- `_MOVING` costante: The mount moves: its side is not settled yet.
+- `_changes` funzione: The diary's kinds and levels this status brings: a new object, a flip on the same one, the guide star lost and found.
+- `_event` funzione: A change as a line of the night; its id cannot meet one of the plugin's uuids.
+- `_settled` funzione: The side it exposes the object from; without an exposure of the sequence the last known: the object is said before the mount goes to it, still on the side of the one before.
+- `_was_lost` funzione: The night's diary has the guide star lost and not found yet.
+- `arrive` funzione: Caller's transaction. Keeps the status over the setup's last and writes what changed; `False`: no such setup, nothing kept.
+- `is_setup` funzione: The setup is one of AstroLog's.
+- `of` funzione: The setup's last status; None: its plugin never sent one.
+
 ## backend/astrolog/spine/moon_calendar.py
 
 - `COLUMNS` costante: Columns of a site's Moon night: phase, dark time with and without Moon, its event, Sun down.
@@ -5586,6 +5666,12 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `detail` funzione: None: no such night. `night` is left to the caller, who reads it as the list does.
 - `distance` funzione: Light years whole, or millions with a decimal up to ten million.
 - `rigs_with` funzione: The rig as the Gear page reads it, with what it took: rows of `rig_id`, `counts.AGGREGATE` and `counts.UNTIMED`, in the order to show.
+
+## backend/astrolog/spine/night_diary.py
+
+- `_NIGHT` costante: A night's date and its site's zone.
+- `_SETUPS` costante: The setups with news on the night's date, but those whose plan was for another site.
+- `of` funzione: The site's zone, the living setups by name and their lines, the latest first; None: no such night.
 
 ## backend/astrolog/spine/night_events.py
 
@@ -7150,9 +7236,17 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 ## backend/astrolog/spine/tower.py
 
 - `Card` classe: A setup's night.
+- `Card._to_come_px` metodo: The pixels of the frames still planned tonight, at the last frame's size.
 - `Card.altitude_deg` metodo: The object's altitude now, on the curve written with the plan.
 - `Card.block` metodo: The planned block going on now; None while its hours go to another object.
+- `Card.closed_at` metodo: When N.I.N.A. was closed, if nothing came after.
+- `Card.current` metodo: The live status, while it is one; N.I.N.A. just closed leaves none.
+- `Card.exposure` metodo: The exposure going on.
+- `Card.focus` metodo: The night's last autofocus with its report.
+- `Card.focused_at` metodo: Every autofocus of the night.
+- `Card.gear` metodo: The equipment now, or as this night left it.
 - `Card.going` metodo: The night is still open: started or about to.
+- `Card.guide` metodo: The guiding now.
 - `Card.heard_at` metodo: The last thing the setup said tonight, frames, events and the plan's ask.
 - `Card.last` metodo: The last event of a level.
 - `Card.last_error` metodo: The night's last error.
@@ -7161,46 +7255,61 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `Card.object_name` metodo: What it is shooting: the block's object, or the last frame's out of a block.
 - `Card.objects` metodo: The night's objects in the order they began.
 - `Card.rows` metodo: The block's filters with their frames announced since it began.
+- `Card.star_lost_at` metodo: When the guide star was lost, if it still is.
 - `Entry` classe: A line of the diary: the plugin's event with its words as they came, or an object begun.
+- `Entry.focus` metodo: The autofocus this event tells.
 - `Frame` classe: A frame as N.I.N.A. announced it; None: not said.
 - `Next` classe: What comes: a flip, a block (`object_name`), the night's end.
-- `OBJECT` costante: A diary entry of the app's own: the first frame on an object.
 - `RowDone` classe: A filter of the block going on: the frames asked and those announced.
 - `RowDone.percent` metodo: Done of asked, 100 at most: a changed exposure may fit more frames.
 - `State` classe: How a setup's night goes, as far as what arrived can say.
 - `TowerObject` classe: An object of the night with its frames so far.
+- `_CLOSED` costante: N.I.N.A. closed by its user, not a fault; an autofocus that worked.
 - `_COMPLETE` costante: The outcome of a sequence that got to its end.
 - `_COMPUTERS` costante: Whether a computer with the plugin may call, or one without a key (the NAS) asked a plan.
 - `_ENDED` costante: The kinds of event the state is read from, as the plugin writes them.
 - `_ERROR` costante: The plugin's levels a card keeps the last of.
 - `_EVENTS` costante: A setup's events of a night, in order.
+- `_FOCUS` costante: N.I.N.A. closed by its user, not a fault; an autofocus that worked.
 - `_FRAMES` costante: A setup's frames of a night, in order; one without its start is where it arrived.
+- `_LIVE` costante: The setups whose plugin sent a status.
 - `_MISSED` costante: No news for this many exposures is a silence.
-- `_NIGHTS` costante: Each setup's last night with news, never one to come: a PC's clock may be ahead.
+- `_NIGHTS` costante: Each setup's last night with news, never one to come: a PC's clock may be ahead. N.I.N.A. closed in the afternoon is no news of the night to come.
 - `_OVER` costante: The states of a night over, its plan with it.
 - `_QUIET_S` costante: a guard, not a rule
 - `_SAFE` costante: The kinds of event the state is read from, as the plugin writes them.
+- `_SEVERAL` costante: One setup offline is its own trouble, two at once are the network's.
 - `_STARTED` costante: The kinds of event the state is read from, as the plugin writes them.
 - `_UNSAFE` costante: The kinds of event the state is read from, as the plugin writes them.
 - `_WARNING` costante: The plugin's levels a card keeps the last of.
 - `_altitude` funzione: The curve at an instant, straight between its points; None outside it.
 - `_at` funzione: An instant the database holds.
+- `_begun` funzione: The sequence's starts and its frames: whether it went, and until when.
 - `_card` funzione: A setup's card for one night, with the plan it asked for it.
+- `_closing` funzione: N.I.N.A. closed and not opened again: nothing said after it.
 - `_diary` funzione: Events and objects begun; the page puts every setup's in order.
+- `_heard` funzione: When each frame, event and the plan's ask arrived.
 - `_in` funzione: The block holds the instant.
+- `_live_state` funzione: What a status just heard says by itself; None: the plan's hours say it.
 - `_of` funzione: The frame was shot in that block.
+- `_of_night` funzione: The status, unless it is of a night after this one: N.I.N.A. opened the next day.
 - `_other` funzione: The frame was shot in the block's hours on another object.
 - `_silent` funzione: Nothing for `_MISSED` exposures, and never less than `_QUIET_S`.
 - `_state` funzione: The state, and since when for a pause or an end. A frame after the end is another start.
 - `_tally` funzione: Each frame in one row: by filter, by exposure if the row has none; a lone row takes all (a transit's exposure is measured on the spot).
-- `cards` funzione: Every living setup the plugin named, by name, each with its last night; a plan alone makes one only tonight, or it would hide the last night shot.
+- `all_offline` funzione: How long since the last of several setups went silent, when none answers: the network.
+- `cards` funzione: Every living setup the plugin named, by name, each with its last night; a plan alone makes one only tonight, or it would hide the last night shot. N.I.N.A. open is one without nights.
 - `connected` funzione: A computer with the plugin has its key, or one without a key (the NAS) has called.
+- `diary_of` funzione: A setup's diary of a night.
+- `night_of` funzione: A setup's frames and events of a night, in order.
 - `shooting` funzione: How many setups are shooting.
 
 ## backend/astrolog/spine/tower_charts.py
 
+- `FocusChart` classe: The last autofocus: the HFR at each position, `x` from the lowest to the highest.
 - `TowerChart` classe: A measure over the night, with its scale's ends.
 - `TowerCharts` classe: All of a card's; a chart with nothing to draw is None.
+- `TowerFocusPoint` classe: A position tried, placed.
 - `TowerHour` classe: A whole hour of the axis, in the card's zone.
 - `TowerPoint` classe: A value at an instant; `y` from the top, None with no value: the line breaks.
 - `_Axis` classe: The night from left to right.
@@ -7209,17 +7318,34 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `_Axis.inside` metodo: The same, None when it falls outside.
 - `_Axis.x` metodo: The instant's place, 0 the start and 1 the end; past them outside.
 - `_HOURS` costante: An hour of the axis every so many.
+- `_LINE` costante: Positions a curve needs.
 - `_LONGEST_H` costante: past the longest night, 25 h
 - `_ROOM` costante: Room over and under the values, as a part of their range.
 - `_ZENITH_DEG` costante: The altitude chart goes from the horizon to the zenith.
 - `_altitude` funzione: The block's object all night, under the horizon at the floor.
 - `_axis` funzione: The plan's night; without it from the first frame's hour to the one after the last, inside the card's night: a clock gone wrong does not stretch it.
 - `_chart` funzione: A measure on its own scale, or on one with `beside`, from zero when asked; None without a value.
+- `_focus` funzione: The night's last autofocus; None without two positions measured.
 - `_hours` funzione: Every other whole hour of the clock inside the axis, each read in the zone: its offset may change overnight.
 - `_on_the_hour` funzione: The whole hour an instant is in.
 - `_scaled` funzione: The points between the scale's ends.
 - `_shown` funzione: The instant with the zone's clock at that hour.
 - `charts` funzione: A card's charts, the hours in its zone.
+
+## backend/astrolog/spine/tower_live.py
+
+- `Gear` classe: The equipment as last told; None: no such device, or it does not say.
+- `TowerExposure` classe: The exposure going on; without `exposure_s` an autofocus or a centring.
+- `TowerGuide` classe: PHD2 now, its last steps' mean.
+- `_GIB` costante: Windows' "GB".
+- `_MISSED` costante: Offline after this many statuses missed.
+- `_PIXEL_BYTES` costante: Bytes of a pixel in the file N.I.N.A. saves.
+- `_arrived` funzione: When AstroLog heard it.
+- `exposure` funzione: The exposure going on, its seconds counted on N.I.N.A.'s clock up to the status and on AstroLog's from there.
+- `fresh` funzione: Heard within the statuses it may miss, on AstroLog's clock.
+- `gear` funzione: The equipment; `to_come_px`, the pixels of the frames still planned, None when unknown.
+- `guide` funzione: The guiding; None without a guider.
+- `offline` funzione: It sent statuses and stopped. Other news long after the last one: its plugin sends no more of them, and the silence is read from the frames.
 
 ## backend/astrolog/spine/typeless.py
 
@@ -10484,14 +10610,30 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 
 ## frontend/src/Torre.tsx
 
-- `AvvisoDellaScheda` componente: A pause or a silence said in words, over the card's body.
+- `AvvisoDellaScheda` componente: A pause, a silence or the guide star lost said in words, over the card's body.
 - `Diario` componente: The night's events of every setup, or of one, the latest on top.
 - `LOggetto` componente: What is being shot, with its block; once the night is over, what was.
 - `LaNotte` componente: Title, cards, diary; without a card, how to connect the plugin.
 - `SchedaDelSetup` componente: A setup's card: its state, the object with its block, the measures with a chart, what comes, the last error and warning.
-- `Torre` componente: The **control tower** (board `Torre di controllo`, contract `notte-col-plugin.md` par. 8): a card per setup, read again every few seconds, and under them the night's diary. It only looks: nothing here commands N.I.N.A. - **Out until the plugin sends them** (piano 44.7.3): the last frame's picture, focus, background, roof, mount, dew and disk. **Out until its step**: the phone (48).
+- `Torre` componente: The **control tower** (board `Torre di controllo`, contract `notte-col-plugin.md` par. 8): a card per setup, read again every few seconds, and under them the night's diary. It only looks: nothing here commands N.I.N.A. - **Out until its step**: the phone (48).
 - `TorreDesktop` componente: The page while it is read, when it does not read, and full.
 - `alLavoro` funzione: "2 setup al lavoro", or that none is
+
+## frontend/src/TorreAttrezzatura.ts
+
+- `Attrezzi` tipo: what the plugin told of the equipment
+- `Riga` tipo: a row: its words and how it is; no outcome: just said
+- `camera` funzione: the sensor; without a live status the last frame's
+- `disco` funzione: the disk of the frames
+- `montatura` funzione: the mount: parked or still is wrong only while the sequence shoots
+- `parola` funzione: a code of the plugin in words, or as it came
+- `righeAttrezzatura` funzione: The equipment, a row per device; none: no row.
+- `rugiada` funzione: the dew's margin
+- `sicurezza` funzione: the safety sensor
+- `temperatura` funzione: a temperature of the equipment
+- `tetto` funzione: the roof: closed is wrong only while the sequence shoots
+- `titoloAttrezzatura` funzione: "Attrezzatura", with its hour when it is not now.
+- `unisci` funzione: the parts of a row that have something to say
 
 ## frontend/src/TorreDati.ts
 
@@ -10501,10 +10643,11 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `CROCE` costante: glifo-ok: board sign
 - `FINE` costante: glifo-ok: board sign
 - `FRECCIA` costante: glifo-ok: board sign
+- `FUOCO` costante: glifo-ok: board sign
+- `GIRO` costante: glifo-ok: board sign
 - `NIENTE` costante: glifo-ok: board text
 - `PAUSA` costante: glifo-ok: board sign
 - `PIENO` costante: glifo-ok: board sign
-- `PUNTO` costante: glifo-ok: board separator
 - `QualeGrafico` tipo: Which chart a tile opens.
 - `SCRITTE` costante: how each chart writes its values
 - `SEGNI` costante: the diary's signs by kind (board `SEG`)
@@ -10512,13 +10655,21 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `STATI` costante: each state's pill: the outcome and the sign (board `ST`)
 - `Serie` tipo: A line of a chart: its points, its ink, and its name when it is not alone.
 - `Tessera` tipo: A measure of a card, as its tile shows it.
+- `adesso` funzione: What N.I.N.A. does this minute: the exposure going on, or until when it waits.
+- `adu` funzione: the background's median
 - `altezza` funzione: the object's altitude now, with its flip and its chart; out of a block none of them
-- `assiDellaGuida` funzione: under the guide's total its two axes, when the plugin says them
-- `chiave` funzione: a key of the dictionary, when the plugin's code has its words
+- `assi` funzione: under the guide's total its two axes, when the plugin says them
 - `colSuo` funzione: the titles that need more than the event's kind: which instruction, which device, how it ended
+- `delFuoco` funzione: an autofocus in numbers: its HFR, where it stopped
+- `didascalia` funzione: "ultimo frame alle 23:44, Ha, 300 s": under the picture.
 - `evento` funzione: An event in words: the title, and under it what N.I.N.A. said. A code not known keeps its own.
 - `fermata` funzione: the sequence stopped before its end
 - `filtriDelBlocco` funzione: The block's filters, a bar each: frames announced of those planned.
+- `frameFinora` funzione: "12 frame stanotte, ultimo alle 23:37, L": the night so far.
+- `fuoco` funzione: the last autofocus: where it stopped, when, and how well its curve fits
+- `guida` funzione: the guide's tile
+- `guidaDelFrame` funzione: the last frame's guide, for a plugin without a live status
+- `guidaViva` funzione: the guide now, in words when it does not guide
 - `misura` funzione: a measure of the last frame with its unit, or that N.I.N.A. did not say it; no frame yet: nothing
 - `nottePassata` funzione: The night is over: the card sums it up.
 - `oggettiDellaNotte` funzione: "NGC 7000, 36 frame, 3 h": a line per object.
@@ -10530,23 +10681,41 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `sommaDellaNotte` funzione: "2 oggetti, 3 h 10": the night's sum, or that nothing was shot.
 - `sopraLOggetto` funzione: The line over the object: now, now in Ricerca, the last news, or which night.
 - `statoDellaScheda` funzione: The card's pill: outcome, sign and word.
-- `tessere` funzione: The card's six measures (board `num`): altitude, HFR, stars, guiding, sensor, frames.
+- `tessere` funzione: The card's six measures (board `num`): altitude, HFR, stars, guiding, focus, background.
 - `ultimi` funzione: The card's last error and last warning, or that there was none.
 - `vesteDelGrafico` funzione: A chart's title and how it writes its values.
 - `voceDellaSerie` funzione: "ultimo 0,38, media 0,40", with the line's name when there are two; altitude has none.
+- `vociDelFuoco` funzione: Under the autofocus' curve: its points, how well it fits, where it stopped.
+
+## frontend/src/TorreDiario.tsx
+
+- `RigheDelDiario` componente: A night's diary, the latest on top, of every setup or of one: the control tower's and the saved night's. The card around it is the page's.
+
+## frontend/src/TorreFoto.tsx
+
+- `UltimoFrame` componente: The last frame as N.I.N.A. stretched it (board `mini`); a press opens it large.
 
 ## frontend/src/TorreGrafico.tsx
 
 - `BASE` costante: The base line, over the hours.
 - `CIMA` costante: The room of the scale's top word.
+- `Cornice` componente: The drawing's box: the base line, and the scale's two words over what it holds.
 - `Disegno` componente: One chart of a card (board `grafico`): the night's hours, the scale, the line, the marks.
+- `DisegnoDelFuoco` componente: The last autofocus (board `af`): HFR at each position, and the one N.I.N.A. chose.
 - `GraficoDellaScheda` componente: The chart opened inside a card, under its measures: one at a time.
 - `H` costante: Its height, the hours under the base line.
+- `Limite` componente: The minimum altitude's line.
 - `Linea` componente: The line of a chart; the altitude's stretch already shot is drawn over it, darker.
+- `MARGINE` costante: The room at the sides of the autofocus' curve, for the scale's words.
 - `Segno` componente: A vertical mark with its word: the flip, now.
 - `W` costante: the drawing's box: its words stay near their size in a card half the page or a third
 - `px` funzione: a point's place: x and y arrive from 0 to 1
 - `py` funzione: The same from the top.
+
+## frontend/src/TorreParole.ts
+
+- `PUNTO` costante: glifo-ok: board separator
+- `chiave` funzione: A key of the dictionary, when the plugin's code has its words.
 
 ## frontend/src/TrenoOttico.tsx
 
@@ -10578,6 +10747,7 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 ## frontend/src/TuttoDellaNotte.tsx
 
 - `Dettaglio` tipo: Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts.
+- `Diario` componente: what the N.I.N.A. plugin told of the night; shot without it, no card
 - `NonTrovata` classe: Thrown on a 404 for the night: not retried, the window says the night is not there.
 - `Oggetti` componente: the night's objects card: each with type, constellation, distance, size, frames and link
 - `Testa` componente: night summary head card: time span, hours or frames, sky pill, filters and key numbers
@@ -10649,6 +10819,11 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 - `chiave` costante: The access token the page carries, or null when it carries none (as on the NAS).
 - `datiOppureRifiuto` funzione: I dati di una risposta, o il suo rifiuto lanciato com'e' (chi lo prende ne legge il codice).
 - `rifiuto` funzione: Un rifiuto con un corpo che dice perche', come quelli del backend.
+
+## frontend/src/api/immagine.ts
+
+- `Chiede` tipo: How a picture is asked, with the page's key: an `<img>` sends no header.
+- `useImmagine` funzione: A picture of the API shown from memory, read again when `chiave` changes; `chiave` null: none.
 
 ## frontend/src/api/motivo.ts
 
@@ -10878,14 +11053,18 @@ Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 2
 
 ## frontend/src/api/torre.ts
 
+- `CurvaDelFuoco` tipo: The curve of the last autofocus, placed.
 - `EventoTorre` tipo: An event as a card keeps it.
+- `GRAFICI_OGNI_MS` costante: how often an open chart does: it moves frame by frame
 - `GraficiTorre` tipo: A card's charts, placed.
 - `GraficoTorre` tipo: One of them.
-- `OGNI_MS` costante: how often the open page reads the night again
+- `OGNI_MS` costante: how often the open page reads the night again: a change is sent at once (ACCORDO)
 - `RigaDiario` tipo: A line of the diary, with whose it is.
 - `SchedaTorre` tipo: A setup's night.
 - `TESTA_OGNI_MS` costante: how often the round mark does, on every page
 - `Torre` tipo: The control tower: a card per setup and the night's diary.
+- `useDiarioDellaNotte` funzione: What the plugin told of a saved night.
+- `useFotoTorre` funzione: The picture of the setup's last frame; null while it is read or without one.
 - `useGraficiTorre` funzione: The charts of a card, asked when one is opened.
 - `useTestaDellaTorre` funzione: The round mark in the frame: whether to show it and how many setups are shooting.
 - `useTorre` funzione: The page, read again while it is in sight.

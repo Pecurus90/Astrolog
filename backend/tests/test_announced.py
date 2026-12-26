@@ -69,6 +69,7 @@ def _corpo(rig, p, **altro):
         "meta_posa_utc": "2026-12-12T21:02:30.123Z", "larghezza_px": 6248, "altezza_px": 4176,
         "temperatura_camera_c": -10.1, "hfr": 2.1, "stelle": 812, "guida_rms_arcsec": 0.55,
         "guida_rms_ra_arcsec": 0.4, "guida_rms_dec_arcsec": 0.38,
+        "mediana_adu": 1240,
         **altro,
     }  # fmt: skip
 
@@ -170,6 +171,7 @@ def test_every_field_is_kept_as_it_was_said(banco):
         "guide_rms_arcsec": 0.55,
         "guide_ra_arcsec": 0.4,
         "guide_dec_arcsec": 0.38,
+        "median_adu": 1240.0,
     }  # fmt: skip
 
 

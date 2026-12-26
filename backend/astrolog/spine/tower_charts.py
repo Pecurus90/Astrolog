@@ -16,6 +16,8 @@ type Values = Sequence[tuple[str, float, float | None]]
 _ZENITH_DEG = 90.0  # [C the zenith's altitude]
 # Room over and under the values, as a part of their range.
 _ROOM = 0.15  # [D tavola Torre di controllo v92: `Math.max(...vs) * 1.15`]
+# Positions a curve needs.
+_LINE = 2  # [C a line has two ends]
 # An hour of the axis every so many.
 _HOURS = 2  # [D tavola Torre di controllo v92: `asse`, 19 21 23 ...]
 # Hours to look at from the axis' first: noon to noon, a clock change and both ends.
@@ -44,11 +46,34 @@ class TowerChart:
 
 
 @dataclass(frozen=True, slots=True)
+class TowerFocusPoint:
+    """A position tried, placed."""
+
+    x: float
+    y: float
+    position: float
+    hfr: float
+
+
+@dataclass(frozen=True, slots=True)
 class TowerHour:
     """A whole hour of the axis, in the card's zone."""
 
     at: str
     x: float
+
+
+@dataclass(frozen=True, slots=True)
+class FocusChart:
+    """The last autofocus: the HFR at each position, `x` from the lowest to the highest."""
+
+    at: str
+    points: tuple[TowerFocusPoint, ...]
+    top: float
+    bottom: float
+    chosen: float | None
+    chosen_x: float | None
+    r2: float | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +90,9 @@ class TowerCharts:
     guide_dec: TowerChart | None
     hfr: TowerChart | None
     stars: TowerChart | None
+    background: TowerChart | None
+    focus: FocusChart | None
+    focus_x: tuple[float, ...]  # every autofocus of the night
     now_x: float | None
     flip_x: float | None
     hours: tuple[TowerHour, ...]
@@ -145,6 +173,34 @@ def _altitude(axis: _Axis, b: AskedBlock) -> TowerChart:
     return _scaled(placed, _ZENITH_DEG, 0.0)
 
 
+def _focus(c: Card, zone: str | None) -> FocusChart | None:
+    """The night's last autofocus; None without two positions measured."""
+    entry = c.focus
+    run = entry.focus if entry else None
+    if entry is None or run is None:
+        return None
+    seen = [(p.position, p.hfr_px) for p in run.points if p.hfr_px is not None]
+    if len({x for x, _ in seen}) < _LINE:
+        return None
+    left, right = min(x for x, _ in seen), max(x for x, _ in seen)
+    low, high = min(v for _, v in seen), max(v for _, v in seen)
+    room = _ROOM * ((high - low) or high or 1)  # never a scale of no height
+    top, bottom = high + room, low - room
+    spot = None if run.position is None else (run.position - left) / (right - left)
+    return FocusChart(
+        at=local_iso(entry.at, zone) or entry.at,
+        points=tuple(
+            TowerFocusPoint((x - left) / (right - left), (top - v) / (top - bottom), x, v)
+            for x, v in seen
+        ),
+        top=top,
+        bottom=bottom,
+        chosen=run.position,
+        chosen_x=spot if spot is not None and 0 <= spot <= 1 else None,
+        r2=run.r2,
+    )
+
+
 def _shown(moment: dt.datetime, zone: str | None) -> dt.datetime:
     """The instant with the zone's clock at that hour."""
     return dt.datetime.fromisoformat(str(local_iso(iso_z(moment), zone)))
@@ -187,6 +243,9 @@ def charts(c: Card, zone: str | None) -> TowerCharts:
         guide_dec=dec,
         hfr=_chart(said("hfr_px")),
         stars=_chart(said("star_count"), zero=True),
+        background=_chart(said("median_adu"), zero=True),
+        focus=_focus(c, zone),
+        focus_x=tuple(x for at in c.focused_at if (x := axis.inside(parse_iso(at))) is not None),
         now_x=axis.inside(c.now) if c.going else None,
         flip_x=axis.inside(parse_iso(b.flip_at)) if b else None,
         hours=_hours(axis, zone),

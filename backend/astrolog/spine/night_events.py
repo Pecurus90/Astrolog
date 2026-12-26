@@ -27,6 +27,7 @@ class NightEvent:
     reason: str | None = None
     device: str | None = None
     outcome: str | None = None
+    focus_json: str | None = None
     arrived_at: str
 
     def said(self) -> dict[str, Any]:

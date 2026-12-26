@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 724; senza fonte: 0.
-Fonti: C norma: 315; U usanza: 16; D metodo: 79; M misura: 26; P decisione: 67; T tecnico: 229.
+Valori: 734; senza fonte: 0.
+Fonti: C norma: 320; U usanza: 16; D metodo: 83; M misura: 26; P decisione: 67; T tecnico: 230.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -44,6 +44,20 @@ Fonti: C norma: 315; U usanza: 16; D metodo: 79; M misura: 26; P decisione: 67; 
 | add_rig@router.post | `router.post("/gear/rigs", response_model=GearWritten, status_code=201)` | C RFC 9110 15.3.2: 201 Created |
 | delete_instrument@router.delete | `router.delete("/gear/instruments/{instrument_id}", status_code=204)` | C RFC 9110 15.3.5: 204 No Content |
 | delete_filter@router.delete | `router.delete("/gear/filters/{filter_id}", status_code=204)` | C RFC 9110 15.3.5: 204 No Content |
+
+### api/live.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _BIGGEST | `2**63 - 1` | C SQLite datatypes: INTEGER, up to 8 bytes signed |
+| picture_of_card@router.get | `responses={200: {"content": {"image/jpeg": {}}}},` | C RFC 9110 15.3.1: 200 OK |
+
+### api/models_live.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _EVERY_S | `15.0` | D ACCORDO, 26/12 |
+| _SLOWEST_S | `300.0` | T |
 
 ### api/models_night_measures.py
 
@@ -1346,6 +1360,12 @@ Fonti: C norma: 315; U usanza: 16; D metodo: 79; M misura: 26; P decisione: 67; 
 | NESTED_SCORE_RATIO | `0.9` | M ADR 0038: archive, silent disagreements 37 to 15 |
 | AMBIGUOUS_SEPARATION_DEG | `0.4` | M ADR 0038: archive, held out by object |
 
+### spine/live_picture.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| MAX_BYTES | `2 * 1024 * 1024` | D ACCORDO, 26/12: under 2 MB, long side 1280 px |
+
 ### spine/moon_calendar.py
 
 | simbolo | valore | fonte |
@@ -1648,6 +1668,7 @@ Fonti: C norma: 315; U usanza: 16; D metodo: 79; M misura: 26; P decisione: 67; 
 |---|---|---|
 | _MISSED | `3` | D tavola Torre di controllo v92: offline after three missed sends |
 | _QUIET_S | `15 * 60` | T |
+| _SEVERAL | `2` | D tavola Torre di controllo v93 |
 
 ### spine/tower_charts.py
 
@@ -1655,8 +1676,17 @@ Fonti: C norma: 315; U usanza: 16; D metodo: 79; M misura: 26; P decisione: 67; 
 |---|---|---|
 | _ZENITH_DEG | `90.0` | C the zenith's altitude |
 | _ROOM | `0.15` | D tavola Torre di controllo v92: `Math.max(...vs) * 1.15` |
+| _LINE | `2` | C a line has two ends |
 | _HOURS | `2` | D tavola Torre di controllo v92: `asse`, 19 21 23 ... |
 | _LONGEST_H | `27` | T |
+
+### spine/tower_live.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _MISSED | `3` | D ACCORDO, 26/12, and the board v92.3 |
+| _PIXEL_BYTES | `2` | C FITS standard 4.0, par. 4.4.1.1: BITPIX 16, two bytes |
+| _GIB | `2**30` | C IEC 80000-13: gibi |
 
 ### spine/year.py
 

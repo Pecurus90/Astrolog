@@ -11,6 +11,7 @@ from ..db.transaction import transaction
 from ..spine import archive, previews
 from ..spine.counts import Scope
 from .archive import PREVIEW_PATH, url_of
+from .body import read_capped
 from .deps import get_db
 from .models_archive import ArchivePreview
 from .objects import _PRODUCTION, _pieces
@@ -91,12 +92,8 @@ async def put_preview(
 
     413 `too_large` past 40 MB. 422 `not_an_image`, or `too_many_pixels` past 60 megapixels.
     404 and 422 as the reading."""
-    raw = bytearray()
-    async for chunk in request.stream():
-        raw += chunk
-        if len(raw) > previews.MAX_BYTES:
-            raise HTTPException(status_code=413, detail={"code": "too_large"})
-    return await run_in_threadpool(_put, request.app.state.db_path, key, production, bytes(raw))
+    raw = await read_capped(request, previews.MAX_BYTES)
+    return await run_in_threadpool(_put, request.app.state.db_path, key, production, raw)
 
 
 def _put(db_path: str, key: str, production: str | None, raw: bytes) -> ArchivePreview:

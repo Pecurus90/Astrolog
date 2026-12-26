@@ -1,7 +1,9 @@
-import { type GraficiTorre, useGraficiTorre } from "./api/torre"
+import type { ReactNode } from "react"
+
+import { type CurvaDelFuoco, type GraficiTorre, useGraficiTorre } from "./api/torre"
 import { NonDisponibile } from "./componenti/Avviso"
 import { lineaSpezzata } from "./componenti/disegno"
-import { gradi, oraDelSito, t } from "./i18n"
+import { gradi, numero, oraDelSito, t } from "./i18n"
 import { Scritta, VoceDiLegenda } from "./RicercaCurva"
 import {
   type QualeGrafico,
@@ -9,6 +11,7 @@ import {
   serieDi,
   vesteDelGrafico,
   voceDellaSerie,
+  vociDelFuoco,
 } from "./TorreDati"
 
 // [T] the drawing's box: its words stay near their size in a card half the page or a third
@@ -19,6 +22,9 @@ const H = 150
 const BASE = H - 14
 // The room of the scale's top word.
 const CIMA = 4
+
+// [T] The room at the sides of the autofocus' curve, for the scale's words.
+const MARGINE = 50
 
 // a point's place: x and y arrive from 0 to 1
 const px = (x: number) => x * W
@@ -108,6 +114,66 @@ function Linea({
   )
 }
 
+/** The drawing's box: the base line, and the scale's two words over what it holds. */
+function Cornice({
+  titolo,
+  alto,
+  basso,
+  children,
+}: {
+  titolo: string
+  alto: string | undefined
+  basso: string | undefined
+  children: ReactNode
+}) {
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      role="img"
+      aria-label={titolo}
+      className="al-torre__grafico"
+    >
+      <line
+        x1={0}
+        x2={W}
+        y1={BASE}
+        y2={BASE}
+        stroke="var(--linea)"
+        vectorEffect="non-scaling-stroke"
+      />
+      {children}
+      <Scritta x={2} y={9}>
+        {alto}
+      </Scritta>
+      <Scritta x={2} y={BASE - 4}>
+        {basso}
+      </Scritta>
+    </svg>
+  )
+}
+
+/** The minimum altitude's line. */
+function Limite({ tutti: { limit_y: y, limit_deg: minimo } }: { tutti: GraficiTorre }) {
+  if (y === null) return null
+  return (
+    <>
+      <line
+        x1={0}
+        x2={W}
+        y1={py(y)}
+        y2={py(y)}
+        stroke="var(--tenue)"
+        strokeDasharray="4 4"
+        vectorEffect="non-scaling-stroke"
+      />
+      <Scritta x={W - 2} y={py(y) - 3} dove="end">
+        {t("tower.chart.limit", { gradi: gradi(minimo ?? 0) })}
+      </Scritta>
+    </>
+  )
+}
+
 /** One chart of a card (board `grafico`): the night's hours, the scale, the line, the marks. */
 function Disegno({
   serie,
@@ -125,51 +191,26 @@ function Disegno({
   const altezza = quale === "altitude"
   const scala = serie[0]?.g
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      role="img"
-      aria-label={titolo}
-      className="al-torre__grafico"
+    <Cornice
+      titolo={titolo}
+      alto={scala && scritta(scala.top)}
+      basso={scala && scritta(scala.bottom)}
     >
-      <line
-        x1={0}
-        x2={W}
-        y1={BASE}
-        y2={BASE}
-        stroke="var(--linea)"
-        vectorEffect="non-scaling-stroke"
-      />
       {tutti.hours.map((h) => (
         <Scritta key={h.at} x={px(h.x)} y={H - 2} dove="middle">
           {oraDelSito(h.at).slice(0, 2)}
         </Scritta>
       ))}
-      {altezza && tutti.limit_y !== null && (
-        <>
-          <line
-            x1={0}
-            x2={W}
-            y1={py(tutti.limit_y)}
-            y2={py(tutti.limit_y)}
-            stroke="var(--tenue)"
-            strokeDasharray="4 4"
-            vectorEffect="non-scaling-stroke"
-          />
-          <Scritta x={W - 2} y={py(tutti.limit_y) - 3} dove="end">
-            {t("tower.chart.limit", { gradi: gradi(tutti.limit_deg ?? 0) })}
-          </Scritta>
-        </>
-      )}
+      {altezza && <Limite tutti={tutti} />}
+      {quale === "hfr" &&
+        tutti.focus_x.map((x) => (
+          <Segno key={x} x={px(x)} tinta="var(--tenue)" tratti="2 3" y={BASE - 4}>
+            {t("tower.chart.focused")}
+          </Segno>
+        ))}
       {serie.map((s) => (
         <Linea key={s.nome ?? quale} serie={s} quale={quale} tutti={tutti} />
       ))}
-      <Scritta x={2} y={9}>
-        {scala && scritta(scala.top)}
-      </Scritta>
-      <Scritta x={2} y={BASE - 4}>
-        {scala && scritta(scala.bottom)}
-      </Scritta>
       {altezza && tutti.flip_x !== null && (
         <Segno x={px(tutti.flip_x)} tinta="var(--tenue)" tratti="2 3" y={BASE - 4}>
           {t("tower.chart.flip")}
@@ -180,7 +221,52 @@ function Disegno({
           {t("tower.chart.now")}
         </Segno>
       )}
-    </svg>
+    </Cornice>
+  )
+}
+
+/** The last autofocus (board `af`): HFR at each position, and the one N.I.N.A. chose. */
+function DisegnoDelFuoco({
+  f,
+  titolo,
+  scritta,
+}: {
+  f: CurvaDelFuoco
+  titolo: string
+  scritta: (v: number) => string
+}) {
+  // the words of the scale stand at the left: the curve starts past them
+  const x = (parte: number) => MARGINE + parte * (W - 2 * MARGINE)
+  const estremi = [f.points[0], f.points[f.points.length - 1]]
+  return (
+    <Cornice titolo={titolo} alto={scritta(f.top)} basso={scritta(f.bottom)}>
+      {estremi.map(
+        (p) =>
+          p && (
+            <Scritta key={p.x} x={x(p.x)} y={H - 2} dove="middle">
+              {numero(p.position)}
+            </Scritta>
+          ),
+      )}
+      <path
+        d={lineaSpezzata(
+          f.points.map((p) => ({ x: x(p.x), v: p.y })),
+          py,
+        )}
+        fill="none"
+        stroke="var(--tenue)"
+        strokeWidth={1.5}
+        vectorEffect="non-scaling-stroke"
+      />
+      {f.points.map((p) => (
+        <circle key={p.position} cx={x(p.x)} cy={py(p.y)} r={3} fill="var(--testo)" />
+      ))}
+      {f.chosen_x !== null && (
+        <Segno x={x(f.chosen_x)} tinta="var(--accento)" y={9}>
+          {numero(f.chosen ?? 0)}
+        </Segno>
+      )}
+    </Cornice>
   )
 }
 
@@ -199,7 +285,10 @@ export function GraficoDellaScheda({
   const letti = useGraficiTorre(setup)
   const { titolo, scritta } = vesteDelGrafico(quale, oggetto)
   const serie = letti.data ? serieDi(letti.data, quale) : []
-  const voci = serie.map((s) => ({ tinta: s.tinta, voce: voceDellaSerie(s, scritta) }))
+  const curva = quale === "focus" ? letti.data?.focus : null
+  const voci = curva
+    ? vociDelFuoco(curva)
+    : serie.map((s) => ({ tinta: s.tinta, voce: voceDellaSerie(s, scritta) }))
   return (
     <div className="al-torre__colonna-5 al-interno" role="region" aria-label={titolo}>
       <span className="al-riga al-riga--base al-spazio-3">
@@ -220,6 +309,8 @@ export function GraficoDellaScheda({
           titolo={t("tower.chart.failed")}
           riprova={() => void letti.refetch()}
         />
+      ) : curva ? (
+        <DisegnoDelFuoco f={curva} titolo={titolo} scritta={scritta} />
       ) : letti.data && serie.length > 0 ? (
         <Disegno serie={serie} quale={quale} tutti={letti.data} titolo={titolo} scritta={scritta} />
       ) : (

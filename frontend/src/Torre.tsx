@@ -9,17 +9,17 @@ import { Eventi } from "./componenti/Eventi"
 import { useFormato } from "./componenti/formato"
 import { Pagina } from "./componenti/Pagina"
 import { Pillola } from "./componenti/Pillola"
-import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Scheletro } from "./componenti/Scheletro"
 import { Tema } from "./componenti/Tema"
 import { TesseraMisura } from "./componenti/TesseraMisura"
 import { giornoEMese, minutiOOre, numero, oraDelSito, t } from "./i18n"
 import {
+  adesso,
   filtriDelBlocco,
+  frameFinora,
   nottePassata,
   oggettiDellaNotte,
   type QualeGrafico,
-  righeDiario,
   righeDopo,
   sommaDellaNotte,
   sopraLOggetto,
@@ -27,15 +27,18 @@ import {
   tessere,
   ultimi,
 } from "./TorreDati"
+import { righeAttrezzatura, titoloAttrezzatura } from "./TorreAttrezzatura"
+import { RigheDelDiario } from "./TorreDiario"
+import { UltimoFrame } from "./TorreFoto"
 import { GraficoDellaScheda } from "./TorreGrafico"
+import { PUNTO } from "./TorreParole"
 
 /**
  * The **control tower** (board `Torre di controllo`, contract `notte-col-plugin.md` par. 8): a card per
  * setup, read again every few seconds, and under them the night's diary. It only looks: nothing
  * here commands N.I.N.A.
  *
- * - **Out until the plugin sends them** (piano 44.7.3): the last frame's picture, focus, background,
- *   roof, mount, dew and disk. **Out until its step**: the phone (48).
+ * - **Out until its step**: the phone (48).
  */
 export function Torre() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.tower" /> : <TorreDesktop />
@@ -100,6 +103,12 @@ function LaNotte({ torre }: { torre: Notte }) {
           {!torre.tonight && (
             <Avviso tipo="riga" segno="?" titolo={t("tower.day")} testo={t("tower.day.why")} />
           )}
+          {torre.offline_min !== null && (
+            <Avviso
+              titolo={t("tower.offline.all", { tempo: minutiOOre(torre.offline_min * 60) })}
+              testo={t("tower.offline.all.why")}
+            />
+          )}
           <div className="al-torre__griglia-1">
             {cards.map((c) => (
               <SchedaDelSetup key={c.setup_id} c={c} />
@@ -112,7 +121,7 @@ function LaNotte({ torre }: { torre: Notte }) {
   )
 }
 
-// A pause or a silence said in words, over the card's body.
+// A pause, a silence or the guide star lost said in words, over the card's body.
 function AvvisoDellaScheda({ c }: { c: SchedaTorre }) {
   if (c.state === "paused" && c.since)
     return (
@@ -130,6 +139,22 @@ function AvvisoDellaScheda({ c }: { c: SchedaTorre }) {
         testo={t("tower.silent.why")}
       />
     )
+  if (c.state === "offline")
+    return (
+      <Avviso
+        tipo="riga"
+        titolo={t("tower.offline", { tempo: minutiOOre((c.silent_min ?? 0) * 60) })}
+        testo={t("tower.offline.why")}
+      />
+    )
+  if (c.star_lost_at)
+    return (
+      <Avviso
+        tipo="riga"
+        titolo={t("tower.star", { ora: oraDelSito(c.star_lost_at) })}
+        testo={t("tower.star.why")}
+      />
+    )
   return null
 }
 
@@ -139,8 +164,10 @@ function SchedaDelSetup({ c }: { c: SchedaTorre }) {
   const [aperto, setAperto] = useState<QualeGrafico | null>(null)
   const stato = statoDellaScheda(c)
   const dopo = righeDopo(c)
+  const attrezzatura = righeAttrezzatura(c)
+  const muta = c.state === "silent" || c.state === "offline"
   return (
-    <Carta padding="s-6" {...(c.state === "silent" ? { anello: "linea" as const } : {})}>
+    <Carta padding="s-6" {...(muta ? { anello: "linea" as const } : {})}>
       <section
         className="al-torre__colonna-3"
         id={`setup-${c.setup_id}`}
@@ -157,13 +184,16 @@ function SchedaDelSetup({ c }: { c: SchedaTorre }) {
             </span>
             {c.heard_at && (
               <span className="al-testo al-testo--nota al-testo--tenue">
-                {t("tower.heard", { ora: oraDelSito(c.heard_at) })}
+                {c.closed_at
+                  ? t("tower.closed.at", { ora: oraDelSito(c.closed_at) })
+                  : t("tower.heard", { ora: oraDelSito(c.heard_at) })}
               </span>
             )}
           </span>
         </header>
         <AvvisoDellaScheda c={c} />
         <div className="al-colonna al-spazio-4">
+          <UltimoFrame c={c} />
           <LOggetto c={c} />
           <div className="al-torre__misure">
             {tessere(c).map(({ grafico, ...x }) => (
@@ -188,6 +218,9 @@ function SchedaDelSetup({ c }: { c: SchedaTorre }) {
           )}
           {dopo.length > 0 && <Eventi titolo={t("tower.next")} righe={dopo} />}
           <Eventi titolo={t("tower.last.both")} righe={ultimi(c)} />
+          {attrezzatura.length > 0 && (
+            <Eventi titolo={titoloAttrezzatura(c)} righe={attrezzatura} />
+          )}
         </div>
       </section>
     </Carta>
@@ -197,6 +230,8 @@ function SchedaDelSetup({ c }: { c: SchedaTorre }) {
 // What is being shot, with its block; once the night is over, what was.
 function LOggetto({ c }: { c: SchedaTorre }) {
   const passata = nottePassata(c)
+  const ora = adesso(c)
+  const finora = frameFinora(c)
   return (
     <div className="al-colonna al-spazio-2">
       <span className="al-testo al-testo--nota al-testo--tenue">{sopraLOggetto(c)}</span>
@@ -224,44 +259,28 @@ function LOggetto({ c }: { c: SchedaTorre }) {
             })}
             titolo={t("tower.plan")}
             filtri={filtriDelBlocco(c.plan)}
-            nota={t("tower.plan.end", { ora: oraDelSito(c.plan.ends_at) })}
+            nota={[ora, t("tower.plan.end", { ora: oraDelSito(c.plan.ends_at) })]
+              .filter(Boolean)
+              .join(PUNTO)}
           />
         </div>
       )}
+      {!c.plan && ora && <span className="al-testo al-testo--testo">{ora}</span>}
+      {finora && <span className="al-testo al-testo--piccolo al-testo--tenue">{finora}</span>}
     </div>
   )
 }
 
 // The night's events of every setup, or of one, the latest on top.
 function Diario({ torre }: { torre: Notte }) {
-  const [solo, setSolo] = useState<number | null>(null)
   const nomi = new Map(torre.cards.map((c) => [c.setup_id, c.name]))
-  const scelto = solo !== null && nomi.has(solo) ? solo : null
-  const righe = righeDiario(
-    torre.diary.filter((e) => scelto === null || e.setup_id === scelto),
-    nomi,
-  )
-  const voci: [number | null, string][] = [[null, t("tower.diary.all")], ...nomi]
   return (
     <Carta padding="s-6" gap="s-4" etichetta={t("tower.diary")}>
       <div className="al-torre__riga-22">
         <h2 className="al-testo al-testo--grande al-testo--forte">{t("tower.diary")}</h2>
         <span className="al-testo al-testo--piccolo al-testo--tenue">{t("tower.diary.sub")}</span>
       </div>
-      {nomi.size > 1 && (
-        <PillolaScelta
-          forma="segmentato"
-          ruolo="radio"
-          allinea="inizio"
-          etichetta={t("tower.diary.whose")}
-          opzioni={voci.map(([id, l]) => ({ l, sel: id === scelto, on: () => setSolo(id) }))}
-        />
-      )}
-      {righe.length > 0 ? (
-        <Eventi righe={righe} />
-      ) : (
-        <span className="al-testo al-testo--piccolo al-testo--tenue">{t("tower.diary.empty")}</span>
-      )}
+      <RigheDelDiario righe={torre.diary} nomi={nomi} />
     </Carta>
   )
 }

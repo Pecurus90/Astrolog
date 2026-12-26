@@ -828,18 +828,27 @@ soltanto: da qui non si comanda niente.
 **Una scheda per setup.** In alto lo stato -- in corso, in pausa per la sicurezza, aspetta l'oggetto,
 sequenza finita -- e l'ora dell'ultima notizia. Sotto, l'oggetto di adesso e il blocco del piano: quanti
 frame sono fatti per ogni filtro e a che ora finisce. Il piano e' quello che N.I.N.A. ha chiesto: se
-dopo lo cambi in AstroLog, qui resta quello in corso finche' non rigeneri la sequenza. Poi l'altezza
-dell'oggetto, e dall'ultimo frame HFR, stelle, guida e temperatura del sensore; tocca una misura
-con la piccola curva accanto al nome per vedere come e' andata nella notte. La guida si legge in RA e Dec, se il plugin
-le manda; se no c'e' il totale. In fondo cosa viene dopo -- flip, prossimo oggetto, fine della notte
--- e l'ultimo errore e l'ultimo avviso.
+dopo lo cambi in AstroLog, qui resta quello in corso finche' non rigeneri la sequenza. Sopra c'e'
+l'ultimo frame com'e' in N.I.N.A.: toccalo per vederlo grande.
 
-**«Nessuna notizia da...».** Il plugin parla a ogni frame salvato e quando succede qualcosa. Se tace per
-tre frame, e per almeno un quarto d'ora, la scheda lo dice: controlla N.I.N.A. o la rete. Non vuol dire
-per forza che la sequenza e' ferma.
+**Le misure.** Altezza dell'oggetto, HFR, stelle, guida (RA e Dec), fuoco e fondo; tocca una misura
+con la piccola curva accanto al nome per vedere come e' andata nella notte. *Fuoco* apre la curva
+dell'ultimo autofocus: i punti misurati e la posizione scelta da N.I.N.A. Poi cosa viene dopo --
+flip, prossimo oggetto, fine della notte -- e l'ultimo errore e l'ultimo avviso.
+
+**L'attrezzatura.** In fondo alla scheda camera, montatura, rugiada, disco, tetto e sicurezza, solo per
+i dispositivi collegati a N.I.N.A. Un segno giallo o rosso dice cosa guardare: rugiada possibile, tetto
+chiuso mentre si riprende, disco che non basta per i frame ancora in piano.
+
+**«Fuori linea».** Il plugin manda lo stato appena cambia qualcosa, e comunque ogni 15 secondi. Se ne mancano tre la scheda lo dice, e
+tiene l'ultimo arrivato: controlla il computer, N.I.N.A. o la rete. Se tacciono tutti i setup
+insieme, e' quasi sempre la rete, e le sequenze continuano. «N.I.N.A. chiuso» invece vuol dire che
+l'ha chiuso qualcuno. Con un plugin piu' vecchio leggi «nessuna notizia da...», dopo tre
+frame mancati e almeno un quarto d'ora.
 
 **Il diario della notte.** Sotto le schede, dal piu' recente: sequenza avviata e finita, ogni oggetto
-che comincia, errori, pause. Con piu' setup lo restringi a uno. Di giorno la pagina mostra l'ultima
+che comincia, messe a fuoco, flip, stella di guida persa, errori, pause. Con piu' setup lo restringi a
+uno. Lo ritrovi in *Notti*, in fondo a *Tutto della notte*. Di giorno la pagina mostra l'ultima
 notte di ogni setup.
 
 ## Ricerca

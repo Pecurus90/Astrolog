@@ -4,13 +4,13 @@
  * il ↗ della protagonista apre sopra le Notti. Scrive cio' che l'API manda: la testa, i setup, gli
  * oggetti col catalogo, le tessere delle misure, il frame, il confronto e la tabella per filtro.
  */
-import { fireEvent, screen, within } from "@testing-library/react"
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { t } from "../src/i18n"
 import { distanza, estensione } from "../src/TuttoDellaNotte"
 import { M31 } from "./archivio-banco"
-import { type Voce, pulisci, una } from "./banco"
+import { type Voce, chiamate, pulisci, una } from "./banco"
 import { DICIOTTO, apri, chieste, notte, pagina, rotte } from "./notti-banco"
 
 afterEach(pulisci)
@@ -141,6 +141,7 @@ const DETTAGLIO = {
 
 const FINESTRA: Record<string, Voce> = {
   "/api/v1/nights/7/measures": { stato: 200, corpo: MISURE },
+  "/api/v1/nights/7/diary": { stato: 200, corpo: { setups: [], entries: [] } },
   "/api/v1/nights/7": { stato: 200, corpo: DETTAGLIO },
 }
 
@@ -566,5 +567,27 @@ describe("distanza ed estensione", () => {
     expect(distanza(fatti({}))).toBe(t("window.fact.distance.none"))
     expect(estensione(fatti({ extent_ly: 0 }))).toBe(t("window.fact.extent.value", { n: "0" }))
     expect(estensione(fatti({}))).toBe(t("state.unavailable.word"))
+  })
+})
+
+describe("il diario della notte salvata", () => {
+  const riga = { level: null, object: null, instruction: null, reason: null, device: null }
+  const flip = { ...riga, outcome: null, hfr_px: null, position: null, setup_id: 1 }
+  const corpo = {
+    setups: [{ setup_id: 1, name: "FRA400" }],
+    entries: [{ ...flip, at: "2026-11-18T23:10:00+01:00", kind: "flip" }],
+  }
+
+  it("sta in fondo alla finestra, se il plugin ha detto qualcosa", async () => {
+    const d = await finestra({ ...FINESTRA, "/api/v1/nights/7/diary": { stato: 200, corpo } })
+    const diario = await within(d).findByRole("region", { name: "Diario della notte" })
+    expect(within(diario).getByText("Flip fatto")).toBeDefined()
+    expect(within(diario).getByText("23:10")).toBeDefined()
+  })
+
+  it("una notte ripresa senza plugin non lo mostra", async () => {
+    const d = await finestra(FINESTRA)
+    await waitFor(() => expect(chiamate().some((u) => u.includes("/diary"))).toBe(true))
+    expect(within(d).queryByRole("region", { name: "Diario della notte" })).toBeNull()
   })
 })

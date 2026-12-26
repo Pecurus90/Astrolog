@@ -46,6 +46,7 @@ from . import (
     folders,
     gear,
     gear_write,
+    live,
     night_events,
     night_measures,
     night_plan,
@@ -424,7 +425,7 @@ def create_app(  # noqa: PLR0913
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, site_horizon, settings,
                    settings_nina, nina_link, night_setup, night_plan, announced, night_events,
-                   tonight, tower, weather,
+                   tonight, tower, live, weather,
                    year):  # fmt: skip
         app.include_router(routes.router)
     page.mount_fallback(app)  # last: `page.mount_fallback` says why
