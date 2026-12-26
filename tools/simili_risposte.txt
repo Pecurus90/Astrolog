@@ -15033,3 +15033,10 @@ frontend/src/TuttoDellaNotte.tsx Diario -> frontend/src/TorreDiario.tsx RigheDel
 frontend/src/TuttoDellaNotte.tsx Diario -> frontend/src/TorreDati.ts righeDiario: diversa perche' la carta del diario in Notti, assente senza plugin; quella della Torre c'e' sempre
 backend/astrolog/spine/tower.py _begun -> backend/astrolog/spine/tower.py night_of: diversa perche' gli avvii e l'ultimo frame; le altre decidono lo stato
 frontend/src/api/torre.ts useGraficiTorre -> frontend/src/api/planner.ts useSetupDellAttrezzatura: diversa perche' i grafici di una scheda, gia' esistente, ora col suo ritmo di lettura
+backend/astrolog/research/moving.py _bright_comets -> backend/astrolog/research/moving.py _paths: diversa perche' sceglie le comete piu' luminose; le altre calcolano la magnitudine o leggono le orbite
+backend/astrolog/research/moving.py _bright_comets -> backend/astrolog/vocab/moving.py designation_of: diversa perche' sceglie le comete piu' luminose; le altre calcolano la magnitudine o leggono le orbite
+backend/astrolog/orbits/fetch.py comets -> backend/astrolog/research/mpc_pages.py comets: diversa perche' legge il file delle comete dell'MPC riga per riga, da scrivere in casa; le altre leggono asteroidi, un testo o altre risposte
+backend/astrolog/orbits/fetch.py comets -> backend/astrolog/orbits/fetch.py asteroids: diversa perche' legge il file delle comete dell'MPC riga per riga, da scrivere in casa; le altre leggono asteroidi, un testo o altre risposte
+backend/astrolog/orbits/fetch.py comets -> backend/astrolog/research/reports.py _lines: diversa perche' legge il file delle comete dell'MPC riga per riga, da scrivere in casa; le altre leggono asteroidi, un testo o altre risposte
+backend/astrolog/orbits/fetch.py comets -> backend/astrolog/research/reports.py _from_80: diversa perche' legge il file delle comete dell'MPC riga per riga, da scrivere in casa; le altre leggono asteroidi, un testo o altre risposte
+backend/astrolog/orbits/fetch.py comets -> backend/astrolog/ephemeris/mpc.py comet: diversa perche' legge il file delle comete dell'MPC riga per riga, da scrivere in casa; le altre leggono asteroidi, un testo o altre risposte

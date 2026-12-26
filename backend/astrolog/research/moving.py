@@ -3,9 +3,10 @@ who asks for observations, and the path of each. A failed round leaves the copy 
 
 import json
 import logging
+import re
 import sqlite3
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -13,7 +14,7 @@ from .. import net
 from ..clock import iso_z
 from ..db.transaction import transaction
 from ..ephemeris import minor, mpc
-from ..orbits.fetch import Outcome
+from ..orbits.fetch import COMETS_URL, Outcome
 from ..site_of import Site, sites
 from . import lists, mpc_pages
 from .mpc_pages import Path
@@ -22,8 +23,6 @@ log = logging.getLogger(__name__)
 
 # Objects still to confirm. [C MPC, NEO Confirmation Page, "Extended files"]
 TO_CONFIRM_URL = "https://www.minorplanetcenter.net/Extended_Files/neocp.json"
-# Elements of the comets observable now. [C MPC, Orbital Elements for Software: Soft00Cmt]
-COMETS_URL = "https://www.minorplanetcenter.net/iau/Ephemerides/Comets/Soft00Cmt.txt"
 # Where the MPC keeps the pages that answer a form.
 _SCRIPTS = "https://cgi.minorplanetcenter.net/cgi-bin/"
 # The path of an object to confirm.
@@ -71,6 +70,8 @@ _WANTED_FORM = {
 }  # fmt: skip
 # Every comet, wherever it is.
 _WHOLE_SKY = minor.Cone(0.0, 0.0, 180.0)  # [T] the sphere
+# A comet gone or lost, its elements still listed: "3D/Biela", "3D-A/Biela", "D/1884 O1 (Barnard)".
+_LOST = re.compile(r"\d*D[-/]")  # [C MPC, Cometary Designation System: D/]
 
 _fetch = net.fetch
 
@@ -197,8 +198,9 @@ def _rises(dec_deg: float, site: Site) -> bool:
 
 def _bright_comets(orbits: Sequence[mpc.Orbit], now: datetime, site: Site) -> list[str]:
     """The names of the brightest comets that rise at the site, by the MPC's own magnitude law,
-    brightest first."""
-    (seen,) = minor.minor_seen(orbits, [now], [None], [_WHOLE_SKY])
+    brightest first. Without the planets' pull: hundredths of a magnitude."""
+    alive = [replace(o, perturbed=False) for o in orbits if not _LOST.match(o.name)]
+    (seen,) = minor.minor_seen(alive, [now], [None], [_WHOLE_SKY])
     up = [s for s in seen if _rises(s.dec_deg, site)]
     bright = [(s.magnitude, s.designation) for s in up if s.magnitude is not None]
     names = {o.designation: mpc_pages.short_name(o.name) for o in orbits}

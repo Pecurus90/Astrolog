@@ -3,6 +3,7 @@ sigle inventate; la copia che resta, chi esce, cosa si manda del sito, le rotte.
 
 import json
 import urllib.error
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
@@ -148,6 +149,40 @@ def test_a_comet_fainter_than_the_limit_is_left_out(db, mpc):
     assert [r[0] for r in _righe(db)] == ["neo", "neo"]
 
 
+def test_nothing_is_asked_where_the_mpc_lets_no_program_in(db, mpc):
+    """robots.txt dell'MPC, letto il 26/12/2026: `Disallow: /iau/Ephemerides/Comets/`."""
+    assert moving.refresh(db, home_site(db), ORA) == "ok"
+    assert [u for u, _ in mpc.chieste if "/iau/Ephemerides/" in u] == []
+
+
+@pytest.mark.parametrize(
+    "titolo, seguita",
+    [
+        ("3D/Biela", False),
+        ("3D-A/Biela", False),
+        ("D/1884 O1 (Barnard)", False),
+        ("C/2026 D1 (Prova)", True),
+        ("P/2026 D1-D (Prova)", True),
+    ],
+)
+def test_a_comet_the_mpc_gives_as_lost_is_not_followed(db, mpc, titolo, seguita):
+    """L'elenco intero tiene anche le comete perdute, con la magnitudine di quando c'erano."""
+    mpc.comete = f"{TESTA}\n{COMETA.format(h=5.0).replace('2P/Encke', titolo)}\n"
+    moving.refresh(db, home_site(db), ORA)
+    assert ("cometa" in [r[0] for r in _righe(db)]) is seguita
+
+
+def test_the_whole_list_is_chosen_from_without_following_the_planets(db, mpc, monkeypatch):
+    """Migliaia di comete a passi di un giorno: secondi, per una scelta che non cambia."""
+
+    def mai(*_):
+        raise AssertionError("integrata")
+
+    monkeypatch.setattr(moving.minor.nbody, "at_instants", mai)
+    moving.refresh(db, home_site(db), ORA)
+    assert mpc.moduli(moving.PATHS_URL)[0]["TextArea"] == "2026 AB1\r\n2P/Encke"
+
+
 def test_a_name_the_mpc_does_not_know_does_not_lose_the_others(db, mpc, monkeypatch):
     """Per un nome solo l'MPC rifiuta tutta la lista: si richiede senza quello."""
 
@@ -188,7 +223,9 @@ def test_the_limits_are_in(db, mpc, monkeypatch):
     (modulo,) = mpc.moduli(moving.CONFIRM_PATH_URL)
     assert (modulo["obj"], modulo["alt"]) == ("BORDO", "0")
     (orbita,) = moving.mpc_pages.comets(mpc.comete)
-    (vista,) = moving.minor.minor_seen([orbita], [ORA], [None], [moving._WHOLE_SKY])
+    (vista,) = moving.minor.minor_seen(
+        [replace(orbita, perturbed=False)], [ORA], [None], [moving._WHOLE_SKY]
+    )
     monkeypatch.setattr(moving, "FAINTEST", vista[0].magnitude)
     assert moving._bright_comets([orbita], ORA, home_site(db)) == ["2P/Encke"]
 
@@ -220,7 +257,7 @@ def _http(codice):
     [
         ("neocp.json", _http(503), "unreachable"),
         ("neaobs", _http(429), "limited"),
-        ("Soft00", _http(403), "refused"),
+        ("AllCometEls", _http(403), "refused"),
         ("mpeph2", TimeoutError(), "unreachable"),
         ("confirmeph2", TimeoutError(), "unreachable"),
     ],

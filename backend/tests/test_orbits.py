@@ -104,6 +104,28 @@ def test_switched_on_every_comet_and_the_bright_asteroids_are_kept(conn, cartell
     assert list(cartella.iterdir()) == []  # i file scaricati non restano
 
 
+INTESTAZIONE = "              **** 01  1       0.00      0.00        0         0         0                  9.0  4.0"  # noqa: E501 - la prima riga vera, 26/12/2026
+
+
+def test_the_heading_of_the_comets_is_passed_over_and_only_there(tmp_path):
+    """L'MPC apre l'elenco con una riga di zeri senza nome: non e' una cometa ne' un guasto."""
+    file = tmp_path / "c.txt"
+    comete = f"{INTESTAZIONE}\n{DODICI_P}\n{WIRTANEN} \u00e9\n\n"
+    file.write_text(comete, encoding="utf-8")
+    lette = list(fetch.comets(file))
+    assert [o.designation for o, _ in lette] == ["12P", "46P"]
+    assert lette[1][1].endswith(" \ufffd\ufffd")  # colonne fisse: un byte, un carattere
+    for guasto, motivo in (
+        ("", "nessuna cometa letta"),
+        (f"{INTESTAZIONE}\n", "nessuna cometa letta"),
+        (f"{DODICI_P}\n{INTESTAZIONE}\n", "riga di cometa troppo corta"),
+        ("<html>\n<p>\n", "riga di cometa troppo corta"),
+    ):
+        file.write_text(guasto, encoding="ascii")
+        with pytest.raises(ValueError, match=f"^{motivo}$"):
+            list(fetch.comets(file))
+
+
 def test_an_asteroid_is_kept_by_its_magnitude_at_its_best_opposition():
     """Sole a q, Terra un'unita' piu' vicina, fase zero: H + 5 log10(q (q - 1)) fino a 12 (BAA).
     Fase zero: G non conta, e uno senza G vale come G 0,15. Da q 1,3 au in giu' e' un NEO."""

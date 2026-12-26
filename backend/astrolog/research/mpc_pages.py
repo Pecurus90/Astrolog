@@ -127,7 +127,7 @@ def wanted(page: str) -> list[Wanted]:
 
 
 def comets(text: object) -> list[Orbit]:
-    """The orbits of the list of observable comets, its first line a heading. `ValueError` when
+    """The orbits of the MPC list of comets, its first line a heading. `ValueError` when
     none can be read."""
     lines = str(text).splitlines()[1:]
     found = [o for line in lines if (o := mpc.comet(line)) is not None]

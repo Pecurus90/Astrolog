@@ -2053,7 +2053,7 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `_record` funzione: Writes the round's outcome and counts; next round in a month, or a day after a failure.
 - `_write` funzione: Upserts the orbits read in one transaction; rows new or changed.
 - `asteroids` funzione: The header and the blank separators are skipped; the rest is read, then filtered. `ValueError` when no line reads: a changed format, as for the comets.
-- `comets` funzione: `ValueError` on a line that does not read, or on none at all: a changed format, or an empty answer, is not written.
+- `comets` funzione: `ValueError` on a line that does not read, or on none at all: a changed format, or an empty answer, is not written. The first line may be a heading, zeros without a name.
 - `due` funzione: Never fetched, or its written `next_at` has come.
 - `enabled` funzione: Whether the user turned the orbit downloads on.
 - `refresh` funzione: Rows new or changed, or `None` when the round failed and nothing was written.
@@ -3551,7 +3551,6 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 
 ## backend/astrolog/research/moving.py
 
-- `COMETS_URL` costante: Elements of the comets observable now.
 - `CONFIRM_PATH_URL` costante: one object a request
 - `EVERY_H` costante: the confirmation page changes by the hour
 - `FAINTEST` costante: The faintest object followed.
@@ -3569,6 +3568,7 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `_CONFIRM_FORM` costante: What each page's form always says; the site, the date and the names are added to it.
 - `_DROP` costante: Takes out who the new round no longer has: confirmed elsewhere, faded, or gone down.
 - `_DUE` costante: The sites whose round is due.
+- `_LOST` costante: A comet gone or lost, its elements still listed: "3D/Biela", "3D-A/Biela", "D/1884 O1 (Barnard)".
 - `_PATHS_FORM` costante: Hourly rows, by night and over the horizon alone.
 - `_RECORD` costante: How the last round went, and when the next is due.
 - `_SCRIPTS` costante: Where the MPC keeps the pages that answer a form.
@@ -3577,7 +3577,7 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `_WANTED_FORM` costante: Every NEO in reach whose orbit is not good, the worst known first.
 - `_WHOLE_SKY` costante: the sphere
 - `_ask` funzione: An answer of the MPC, to a form when there is one.
-- `_bright_comets` funzione: The names of the brightest comets that rise at the site, by the MPC's own magnitude law, brightest first.
+- `_bright_comets` funzione: The names of the brightest comets that rise at the site, by the MPC's own magnitude law, brightest first. Without the planets' pull: hundredths of a magnitude.
 - `_paths` funzione: The paths of all the names in one request, asked again without a name the MPC does not know: for one of them it answers nothing at all.
 - `_place` funzione: Where the site is, to two decimals: a kilometre, as NEOCP Helper sends it.
 - `_rises` funzione: It passes over the lowest altitude at the site.
@@ -3611,7 +3611,7 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `_UNNEEDED` costante: how its answer begins when the orbit is good enough
 - `_WANTED` costante: One of its rows.
 - `_spots` funzione: The rows of a table, of either page; the others (headings, 'Suppressed') are passed over.
-- `comets` funzione: The orbits of the list of observable comets, its first line a heading. `ValueError` when none can be read.
+- `comets` funzione: The orbits of the MPC list of comets, its first line a heading. `ValueError` when none can be read.
 - `ephemerides` funzione: Every object of the page with its rows, none when it is never up; one gone from the confirmation page is not here. `ValueError` when the page is neither: an error answers 200.
 - `short_name` funzione: The name the MPC and NEOCP Helper find it by; under three characters the plugin breaks, so there the full name stays: '2P/Encke', '4 Vesta'.
 - `to_confirm` funzione: The NEO Confirmation Page's list. `ValueError` when its shape is not the known one: a changed service must not read as an empty page.

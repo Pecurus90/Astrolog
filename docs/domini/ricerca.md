@@ -141,13 +141,14 @@ schermo: `RicercaInMoto.tsx`, prove `frontend/tests/ricerca-in-moto.test.tsx`.
 sito; `GET /research/moving`, `POST /research/moving/refresh`.
 
 - **Tutto dal Minor Planet Center** (Marco, 24/12/2026), le pagine che usa NEOCP Helper: lista NEOCP,
-  Planning Aid per i NEO confermati, comete osservabili, `confirmeph2` e `mpeph2` per i percorsi.
+  Planning Aid per i NEO confermati, `AllCometEls.txt` per le comete, `confirmeph2` e `mpeph2` per i percorsi.
   Un giro: una decina di richieste, 8 secondi. Sono pagine per il browser: l'MPC non le garantisce ai
   programmi, quindi una risposta di altra forma e' `bad_answer`, mai una notte vuota.
   Vuoto e' solo cio' che l'MPC dice: ore soppresse, oggetto sotto l'orizzonte, sigla uscita dal NEOCP.
 - **Chi**: fino a mag 21 e sopra 20 gradi dal sito (valori dei moduli dell'MPC); i 10 da confermare
   piu' luminosi, i 30 NEO dall'orbita piu' incerta (almeno 1"), le 20 comete piu' luminose. L'MPC
-  dice se altre misure sono utili (`wanted`).
+  dice se altre misure sono utili (`wanted`). Fra le comete non entrano le perdute (`D/`). Mai da un
+  indirizzo che robots.txt vieta: `/iau/Ephemerides/Comets/`, letto il 26/12/2026.
 - **Del sito escono le coordinate a 2 decimali**, circa 1 km, solo verso l'MPC e solo dopo che
   l'utente l'ha chiesto (Marco, 24/12/2026). Il codice osservatorio al loro posto: quando lo schema
   lo avra' (44.6.1).

@@ -92,19 +92,18 @@ def worth_keeping(orbit: mpc.Orbit) -> bool:
 
 def comets(path: Path) -> Iterator[tuple[mpc.Orbit, str]]:
     """`ValueError` on a line that does not read, or on none at all: a changed format, or an
-    empty answer, is not written."""
-    read = 0
-    with path.open(encoding="ascii", errors="replace") as lines:
-        for raw in lines:
-            line = raw.rstrip("\n")
-            if line.strip():
-                orbit = mpc.comet(line)
-                if orbit is None:
-                    raise ValueError("riga di cometa troppo corta")
-                read += 1
-                yield orbit, line
-    if not read:
+    empty answer, is not written. The first line may be a heading, zeros without a name."""
+    text = path.read_text(encoding="ascii", errors="replace")
+    lines = [line for line in text.splitlines() if line.strip()]
+    if lines and mpc.comet(lines[0]) is None:
+        del lines[0]
+    if not lines:
         raise ValueError("nessuna cometa letta")
+    for line in lines:
+        orbit = mpc.comet(line)
+        if orbit is None:
+            raise ValueError("riga di cometa troppo corta")
+        yield orbit, line
 
 
 def asteroids(path: Path) -> Iterator[tuple[mpc.Orbit, str]]:
