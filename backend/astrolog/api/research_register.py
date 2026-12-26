@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..db.transaction import transaction
-from ..research import objects, published, register
+from ..research import checks, objects, published, register
 from .deps import get_db
 
 router = APIRouter(prefix="/api/v1/research/register", tags=["research"])
@@ -245,7 +245,7 @@ def join_objects(
 @router.get("/check", response_model=RegisterCheck)
 def read_check(conn: sqlite3.Connection = Depends(get_db)) -> RegisterCheck:
     """How the last question to the Minor Planet Center went, and when the next is."""
-    return RegisterCheck.model_validate(published.state(conn))
+    return RegisterCheck.model_validate(checks.state(conn, published.AGENCY))
 
 
 @router.post("/check", response_model=RegisterCheck)
@@ -253,7 +253,7 @@ def check_now(conn: sqlite3.Connection = Depends(get_db)) -> RegisterCheck:
     """Asks the Center now of the measures not confirmed yet of the user's stations: 200 also when
     it does not answer, `status` says why."""
     published.check(conn, datetime.now(UTC))
-    return RegisterCheck.model_validate(published.state(conn))
+    return RegisterCheck.model_validate(checks.state(conn, published.AGENCY))
 
 
 @router.delete("/files/{file_id}", status_code=204)  # [C RFC 9110: no content]

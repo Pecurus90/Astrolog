@@ -14,7 +14,7 @@ from ..db.connect import connect
 from ..db.paths import cache_dir
 from ..db.transaction import transaction
 from ..orbits import fetch
-from ..research import lists, moving, published
+from ..research import lists, moving, published, residuals
 from ..research.known_lists import LISTS
 from ..spine import stages
 from ..spine.stages import StageName
@@ -118,6 +118,7 @@ def round_once(state: State, *, forced: bool = False) -> int | None:
             lists.step(conn, what, now)
         moving.step(conn, now)
         published.step(conn, now)
+        residuals.step(conn, now)
         changed = fetch.step(conn, cache_dir(), now, forced=forced)
         if changed:
             with transaction(conn):

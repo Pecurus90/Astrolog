@@ -1,0 +1,325 @@
+"""How far the user's places are from the orbit of what they measured (ricerca.md, "Misure"): the
+place JPL Horizons gives for the station at that instant, kept beside each measure."""
+
+import logging
+import math
+import re
+import sqlite3
+import urllib.parse
+from collections import defaultdict
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any
+
+from .. import net
+from ..clock import iso_z, parse_iso, to_jd
+from ..db.transaction import transaction
+from ..orbits.fetch import Outcome
+from ..units import ARCSEC_PER_DEG, SECONDS_PER_HOUR
+from . import checks
+from .checks import Round
+
+log = logging.getLogger(__name__)
+
+# Where an orbit puts an object at given instants, seen from an observatory.
+URL = "https://ssd.jpl.nasa.gov/api/horizons.api"  # [C JPL, Horizons API 1.2]
+# The agency's row among the checks.
+AGENCY = "jpl"
+# How many instants a request carries: they travel in the address.
+AT_A_TIME = 200  # [T] four thousand characters, half of what servers commonly take
+# How many requests a round makes, one after the other.
+ROUND_MOST = 40  # [C JPL Fair Use: one at a time, only those necessary] a minute or two
+# What is not found, or not new, is not asked again before.
+AGAIN = timedelta(days=1)  # [C JPL Fair Use: no repetitive requests]
+# With more to ask, the next hourly round goes on.
+MORE = timedelta(0)
+# After a refusal it is left alone.
+BACK_OFF = timedelta(hours=6)  # [C JPL Fair Use: back off]
+# A young orbit still moves: its places are read again so often, until so long after the measure.
+YOUNG, SETTLED = timedelta(days=30), timedelta(days=90)  # [T] a month, one season
+# "(3202)". Horizons is given these forms of a name, nothing else.
+_NUMBER = re.compile(r"\((\d+)\)")
+# "2026 XA91", "2040 P-L".
+_PROVISIONAL = re.compile(r"\d{4} [A-Z]{2}\d*|\d{4} (?:P-L|T-[123])")
+# "12P", "C/2024 S1", "73P-B".
+_COMET = re.compile(r"(?:\d+[PDI]|[CPDXAI]/\d{4} [A-Z]{1,2}\d*)(?:-[A-Z]{1,2}\d*)?")
+# Between what the answer says before and after its rows.
+_ROWS = re.compile(r"\$\$SOE\n(.*?)\$\$EOE", re.DOTALL)
+
+# The places of the user's stations with no orbit's place at that instant yet, or a young one to
+# read again, whose object was not asked of from there lately.
+_DUE = """
+SELECT m.id, m.object_id, m.station, m.at_utc
+FROM register_measures m
+LEFT JOIN register_orbits p ON p.measure_id = m.id AND p.at_utc = m.at_utc
+LEFT JOIN register_orbit_asks a ON a.object_id = m.object_id AND a.station = m.station
+WHERE m.what = 'place' AND m.station IN (SELECT mpc_code FROM sites)
+  AND (a.asked_at IS NULL OR a.asked_at <= :lately)
+  AND (p.measure_id IS NULL OR (p.read_at <= :young
+       AND julianday(p.read_at) - julianday(m.at_utc) < :settled))
+ORDER BY m.at_utc DESC, m.id
+"""
+# The official names of the objects.
+_NAMES = "SELECT object_id, written FROM register_names WHERE official = 1 ORDER BY key"
+# The orbit's place for a measure still there.
+_PLACE = """
+INSERT OR REPLACE INTO register_orbits
+  (measure_id, at_utc, ra_deg, dec_deg, ra_rate, dec_rate, ra_unsure, dec_unsure, read_at)
+SELECT :id, :at, :ra, :dec, :ra_rate, :dec_rate, :ra_unsure, :dec_unsure, :now
+WHERE EXISTS (SELECT 1 FROM register_measures WHERE id = :id)
+"""
+# When an object was last asked of from a station.
+_ASKED = """
+INSERT OR REPLACE INTO register_orbit_asks (object_id, station, asked_at)
+SELECT :object, :station, :now WHERE EXISTS (SELECT 1 FROM register_objects WHERE id = :object)
+"""
+
+_fetch = net.fetch
+
+
+@dataclass(frozen=True, slots=True)
+class Place:
+    """Where the orbit puts an object at an instant, how it moves and how sure that is."""
+
+    ra_deg: float
+    dec_deg: float
+    ra_rate: float  # arcseconds an hour, along the sky
+    dec_rate: float
+    ra_unsure: float | None  # arcseconds, three sigma; None: not said
+    dec_unsure: float | None
+
+
+class _NoStationError(ValueError):
+    """Horizons does not know the station."""
+
+
+def asked_as(names: Sequence[str]) -> str | None:
+    """How Horizons is asked for an object, by its number if it has one; None: by no name."""
+    for n in names:
+        if m := _NUMBER.fullmatch(n):
+            return f"{m[1]};"  # "DES=433;" would be the comet 433P
+    comets = [n for n in names if _COMET.fullmatch(n)]
+    if comets:
+        name = min(comets)  # "12P" before "P/1812 O1": figures come first
+        return f"DES={name};CAP;" + ("" if "-" in name else "NOFRAG;")
+    return next((f"DES={n};" for n in names if _PROVISIONAL.fullmatch(n)), None)
+
+
+def _address(name: str, station: str, instants: Sequence[datetime]) -> str:
+    """The question for some instants."""
+    asked = {
+        "COMMAND": name, "CENTER": f"{station}@399", "EPHEM_TYPE": "OBSERVER",
+        "TLIST": " ".join(f"{to_jd(t):.8f}" for t in instants), "TLIST_TYPE": "JD",
+        "TIME_TYPE": "UT", "QUANTITIES": "1,3,36", "ANG_FORMAT": "DEG", "EXTRA_PREC": "YES",
+        "CSV_FORMAT": "YES", "OBJ_DATA": "NO",
+    }  # fmt: skip
+    quoted = {k: f"'{v}'" for k, v in asked.items()}
+    return f"{URL}?{urllib.parse.urlencode({'format': 'json'} | quoted)}"
+
+
+def _number(field: str) -> float | None:
+    """A field of a row; None: 'n.a.'."""
+    try:
+        return float(field)
+    except ValueError:
+        return None
+
+
+def read(answer: object, count: int) -> list[Place]:
+    """The places of an answer, in time order; none: it does not know the object, or finds more than
+    one. ValueError: not its answer, or not of so many instants."""
+    text = answer.get("result") if isinstance(answer, Mapping) else None
+    if not isinstance(text, str):
+        raise ValueError
+    if "No site matches" in text:
+        raise _NoStationError
+    rows = _ROWS.search(text)
+    if rows is None:
+        if "Matching small-bodies" in text:
+            return []
+        raise ValueError
+    out = []
+    for line in rows[1].splitlines():
+        _, _, _, ra, dec, ra_rate, dec_rate, ra_unsure, dec_unsure, *_ = line.split(",")
+        out.append(
+            Place(
+                float(ra), float(dec), float(ra_rate), float(dec_rate),
+                _number(ra_unsure), _number(dec_unsure),
+            )
+        )  # fmt: skip
+    if len(out) != count:
+        raise ValueError
+    return out
+
+
+def _due(
+    conn: sqlite3.Connection, now: datetime
+) -> dict[tuple[int, str], dict[datetime, list[int]]]:
+    """What to ask: by object and station, the measures of each instant; the newest first."""
+    asked = {
+        "lately": iso_z(now - AGAIN), "young": iso_z(now - YOUNG), "settled": SETTLED.days,
+    }  # fmt: skip
+    out: dict[tuple[int, str], dict[datetime, list[int]]] = defaultdict(lambda: defaultdict(list))
+    for r in conn.execute(_DUE, asked):
+        at = parse_iso(r["at_utc"])
+        assert at is not None  # the register writes it
+        out[r["object_id"], r["station"]][at].append(r["id"])
+    return out
+
+
+def _keep(
+    conn: sqlite3.Connection, ids: Mapping[datetime, Sequence[int]], places: Sequence[Place],
+    now: datetime,
+) -> None:  # fmt: skip
+    """Writes the orbit's places of the measures of some instants, in time order."""
+    rows = [
+        {
+            "id": i, "at": iso_z(at), "ra": p.ra_deg, "dec": p.dec_deg, "ra_rate": p.ra_rate,
+            "dec_rate": p.dec_rate, "ra_unsure": p.ra_unsure, "dec_unsure": p.dec_unsure,
+            "now": iso_z(now),
+        }
+        for (at, its), p in zip(sorted(ids.items()), places, strict=True)
+        for i in its
+    ]  # fmt: skip
+    conn.executemany(_PLACE, rows)
+
+
+def _requests(
+    name: str, station: str, instants: Mapping[datetime, list[int]]
+) -> list[tuple[str, dict[datetime, list[int]]]]:
+    """The questions for an object from a station, each with the measures it is for."""
+    times = sorted(instants)
+    parts = [times[i : i + AT_A_TIME] for i in range(0, len(times), AT_A_TIME)]
+    return [(_address(name, station, p), {t: instants[t] for t in p}) for p in parts]
+
+
+def _ask(url: str, count: int) -> tuple[list[Place], str | None]:
+    """The places, and why there are none: a failure, or None when the object is not known."""
+    answer, failure = net.ask_why(_fetch, url)
+    if failure is not None:
+        return [], str(failure)
+    try:
+        return read(answer, count), None
+    except _NoStationError:
+        raise
+    except ValueError:
+        log.warning("ricerca: la risposta di Horizons non si legge")
+        return [], str(Outcome.BAD_ANSWER)
+
+
+def check(conn: sqlite3.Connection, now: datetime) -> str:
+    """One round, a request at a time: 'ok', or why it stopped; what it learned before stays."""
+    names: dict[int, list[str]] = defaultdict(list)
+    for r in conn.execute(_NAMES):
+        names[r["object_id"]].append(r["written"])
+    left, changed, status = ROUND_MOST, 0, str(Outcome.OK)
+    unknown = set()  # stations
+    more = False
+    for (object_id, station), instants in _due(conn, now).items():
+        name = asked_as(names[object_id])
+        if name is None or station in unknown:
+            continue
+        requests = _requests(name, station, instants)
+        if len(requests) > left:
+            more = True
+            break
+        left -= len(requests)
+        failure = None
+        for url, ids in requests:
+            try:
+                places, failure = _ask(url, len(ids))
+            except _NoStationError:
+                unknown.add(station)
+                break
+            if not places:
+                break
+            with transaction(conn):
+                _keep(conn, ids, places, now)
+            changed += sum(map(len, ids.values()))
+        if failure is not None:
+            status = failure
+            break
+        with transaction(conn):
+            conn.execute(_ASKED, {"object": object_id, "station": station, "now": iso_z(now)})
+    again = BACK_OFF if status != Outcome.OK else MORE if more else AGAIN
+    with transaction(conn):
+        checks.record(conn, AGENCY, now, Round(status, changed, again))
+    return status
+
+
+def step(conn: sqlite3.Connection, now: datetime) -> str | None:
+    """The round when it is due and a station is the user's; None: not now."""
+    return check(conn, now) if checks.due(conn, AGENCY, now) else None
+
+
+@dataclass(frozen=True, slots=True)
+class Residual:
+    """A measured place less the orbit's, in arcseconds along the sky."""
+
+    ra: float
+    dec: float
+    speed: float  # of the object, arcseconds a second
+    along: float  # the part ahead along its motion
+    unsure: float  # how sure the orbit is there, three sigma; not said: zero
+
+    @property
+    def size(self) -> float:
+        """How far."""
+        return math.hypot(self.ra, self.dec)
+
+
+def of(measured: tuple[float, float], place: Mapping[str, Any] | sqlite3.Row) -> Residual:
+    """The residual of a measured place from the orbit's row."""
+    turn = (measured[0] - place["ra_deg"] + 180) % 360 - 180  # 359.99 and 0 are near
+    ra = turn * ARCSEC_PER_DEG * math.cos(math.radians(place["dec_deg"]))
+    dec = (measured[1] - place["dec_deg"]) * ARCSEC_PER_DEG
+    rate = math.hypot(place["ra_rate"], place["dec_rate"])
+    along = (ra * place["ra_rate"] + dec * place["dec_rate"]) / rate if rate else 0.0
+    unsure = math.hypot(place["ra_unsure"] or 0, place["dec_unsure"] or 0)
+    return Residual(ra, dec, rate / SECONDS_PER_HOUR, along, unsure)
+
+
+# An orbit less sure than this says nothing of a measure.
+UNSURE = 1.0  # [T] arcseconds, three sigma: as much as the widest ring of the drawing
+# How many measures an average wants.
+FEWEST = 3  # [T] two give no spread
+# A clock is not judged when its error could be this much or more.
+CLOCK_UNSURE_S = 1.0  # [T] seconds: what a clock set by hand is off
+
+
+@dataclass(frozen=True, slots=True)
+class Summary:
+    """What some residuals say together."""
+
+    count: int
+    rms: float  # of the distances
+    ra: float  # the averages
+    dec: float
+    clock_s: float | None  # how late the times written are; None: too slow to tell
+    clock_unsure_s: float | None
+
+
+def summary(residuals: Sequence[Residual]) -> Summary | None:
+    """The averages of those whose orbit is sure; None: too few."""
+    good = [r for r in residuals if r.unsure <= UNSURE]
+    n = len(good)
+    if n < FEWEST:
+        return None
+    rms = math.sqrt(sum(r.size**2 for r in good) / n)
+    late, unsure = _clock(good)
+    return Summary(
+        n, rms, sum(r.ra for r in good) / n, sum(r.dec for r in good) / n, late, unsure,
+    )  # fmt: skip
+
+
+def _clock(good: Sequence[Residual]) -> tuple[float | None, float | None]:
+    """How many seconds after the time written the places are, and one sigma: least squares of the
+    residual along the motion on the speed, so the slow ones weigh nothing."""
+    weight = sum(r.speed**2 for r in good)
+    if weight == 0:
+        return None, None
+    late = sum(r.along * r.speed for r in good) / weight
+    left = sum((r.along - late * r.speed) ** 2 for r in good) / (len(good) - 1)
+    unsure = math.sqrt(left / weight)
+    return (late, unsure) if unsure < CLOCK_UNSURE_S else (None, None)

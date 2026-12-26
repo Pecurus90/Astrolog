@@ -9,7 +9,7 @@ import pytest
 from astrolog import net
 from astrolog.api import orbits
 from astrolog.db.connect import connect
-from astrolog.research import published, register
+from astrolog.research import checks, published, register
 from astrolog.spine import backup
 from group_bench import luogo
 from test_research_binaries import _http
@@ -88,11 +88,13 @@ def test_a_measure_published_says_where(db, wamo):
     assert wamo["chiesti"] == [["mio1 X99"]]
 
     assert _stati(db) == [("confirmed", "MPS 145016", PUBBLICATA)]
-    r = published.state(db)
+    r = checks.state(db, "mpc")
     assert (r["status"], r["changed"], r["succeeded_at"]) == ("ok", 1, "2026-12-20T07:00:00.000Z")
     assert r["next_at"] == "2026-12-21T07:00:00.000Z"
     assert published.check(db, ORA) == "ok"
-    assert len(wamo["chiesti"]) == 1 and published.state(db)["changed"] == 0  # confermata: basta
+    assert (
+        len(wamo["chiesti"]) == 1 and checks.state(db, "mpc")["changed"] == 0
+    )  # confermata: basta
 
 
 def test_the_observer_s_name_keeps_its_capitals_and_a_line_is_asked_as_sent(db, wamo):
@@ -114,7 +116,7 @@ def test_each_measure_of_a_name_has_its_own_word(db, wamo):
     wamo["found"] = {"mio1 X99": [_esito(riga80("03202")), _esito(no, **NO)]}
     published.check(db, ORA)
     assert [s for s, *_ in _stati(db)] == ["confirmed", "rejected", "provisional"]
-    assert published.state(db)["changed"] == 2
+    assert checks.state(db, "mpc")["changed"] == 2
 
 
 @pytest.mark.parametrize(
@@ -225,7 +227,7 @@ def test_sent_twice_the_published_one_counts(db, wamo, prima):
     wamo["found"] = {f"{nome} X99": parole[f"{nome} X99"] for nome in nomi}
     assert published.check(db, ORA) == "ok"
     assert _stati(db) == [("confirmed", "MPS 145016", PUBBLICATA)]
-    assert published.state(db)["changed"] == 1
+    assert checks.state(db, "mpc")["changed"] == 1
 
 
 def test_a_night_already_confirmed_still_says_which_was_sent(db, wamo):
@@ -429,7 +431,7 @@ def test_many_are_asked_a_batch_at_a_time_and_a_stop_keeps_what_came(db, wamo, m
     assert published.check(db, ORA) == "limited"
     assert wamo["chiesti"] == [["n0 X99", "n1 X99"], ["n2 X99", "n3 X99"]]
     assert [s for s, *_ in _stati(db)] == ["rejected"] + ["provisional"] * 4
-    r = published.state(db)
+    r = checks.state(db, "mpc")
     assert (r["status"], r["changed"], r["succeeded_at"]) == ("limited", 1, None)
 
 
@@ -442,12 +444,12 @@ def test_what_is_not_an_answer_changes_nothing(db, wamo, risposta, monkeypatch):
 
 
 def test_the_round_waits_its_day_and_a_station(db, wamo):
-    assert published.state(db) == {
+    assert checks.state(db, "mpc") == {
         "attempted_at": None, "status": None, "succeeded_at": None, "next_at": None, "changed": 0,
     }  # fmt: skip
     register.put(db, "a", _ades())
     db.execute("UPDATE sites SET mpc_code = NULL")
-    assert published.step(db, ORA) is None and published.state(db)["status"] is None
+    assert published.step(db, ORA) is None and checks.state(db, "mpc")["status"] is None
     db.execute("UPDATE sites SET mpc_code = 'X99'")
     assert published.step(db, ORA) == "ok"
     assert published.step(db, ORA + dt.timedelta(hours=23)) is None

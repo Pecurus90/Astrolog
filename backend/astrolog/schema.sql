@@ -829,9 +829,32 @@ CREATE TABLE register_sources (
 CREATE INDEX register_sources_file ON register_sources (file_id);
 CREATE INDEX register_sources_own ON register_sources (own) WHERE own IS NOT NULL;
 
+-- RILEVATO. Dove l'orbita mette l'oggetto di una misura, visto dalla sua stazione a quell'istante
+-- (`astrolog.research.residuals`, JPL Horizons). Vale finche' l'istante e' quello della misura.
+CREATE TABLE register_orbits (
+  measure_id INTEGER PRIMARY KEY REFERENCES register_measures (id) ON DELETE CASCADE,
+  at_utc     TEXT NOT NULL,
+  ra_deg     REAL NOT NULL,
+  dec_deg    REAL NOT NULL,
+  ra_rate    REAL NOT NULL,                         -- secondi d'arco all'ora, sul cielo
+  dec_rate   REAL NOT NULL,
+  ra_unsure  REAL,                                  -- secondi d'arco, 3 sigma; NULL: non detto
+  dec_unsure REAL,
+  read_at    TEXT NOT NULL
+) STRICT;
+
+-- RILEVATO. Quando di un oggetto si e' chiesto l'ultima volta, da una stazione: non piu' di una al
+-- giorno, anche se il JPL non lo conosce.
+CREATE TABLE register_orbit_asks (
+  object_id INTEGER NOT NULL REFERENCES register_objects (id) ON DELETE CASCADE,
+  station   TEXT NOT NULL,
+  asked_at  TEXT NOT NULL,
+  PRIMARY KEY (object_id, station)
+) STRICT, WITHOUT ROWID;
+
 -- RILEVATO. L'ultimo controllo di ogni ente sulle misure del registro.
 CREATE TABLE register_checks (
-  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc')),
+  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc', 'jpl')),
   attempted_at TEXT NOT NULL,
   status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
   succeeded_at TEXT,

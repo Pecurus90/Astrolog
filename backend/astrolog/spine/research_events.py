@@ -10,10 +10,10 @@ from enum import StrEnum
 
 import numpy as np
 
-from ..clock import instant
+from ..clock import instant, to_jd
 from ..ephemeris import bodies, many, sun
 from ..site_of import Site
-from ..units import SECONDS_PER_HOUR, UNIX_JD
+from ..units import SECONDS_PER_HOUR
 from ..vocab.filters import MoonBand, Passband
 from ..vocab.planets import PRIORITIES
 from . import night_compose, project_seasons, research_exposure, rig_wheel
@@ -181,11 +181,6 @@ class _Predicted:
     error_d: np.ndarray  # one standard deviation of the prediction
 
 
-def _jd(t: dt.datetime) -> float:
-    """An instant as a Julian day, UTC."""
-    return t.timestamp() / _DAY_S + UNIX_JD
-
-
 def light_time_d(ra_deg: np.ndarray, dec_deg: np.ndarray, to_au: np.ndarray) -> np.ndarray:
     """Days to add for the Earth's instant to one of the body `to_au` (x, y, z) away: a star behind
     it is seen later, one opposite sooner."""
@@ -215,8 +210,8 @@ def predicted(
 
     period, m0 = column("period_d"), column("t0_jd")
     m0 = m0 + _seen_from_earth(rows, midnight)
-    first = np.ceil((_jd(lo) - m0) / period).astype(int)
-    last = np.floor((_jd(hi) - m0) / period).astype(int)
+    first = np.ceil((to_jd(lo) - m0) / period).astype(int)
+    last = np.floor((to_jd(hi) - m0) / period).astype(int)
     many_of = np.maximum(0, last - first + 1)
     star = np.repeat(np.arange(len(rows)), many_of)
     cycle = first[star] + np.arange(len(star)) - (np.cumsum(many_of) - many_of)[star]
@@ -337,7 +332,7 @@ def why_not(  # noqa: PLR0913
     p = predicted([row], sky.instants[0], sky.instants[-1], midnight)
     if not len(p.at_jd):
         return Miss.NO_MINIMUM, None
-    k = int(np.argmin(np.abs(p.at_jd - _jd(midnight))))
+    k = int(np.argmin(np.abs(p.at_jd - to_jd(midnight))))
     nearest, half = instant(float(p.at_jd[k])), dt.timedelta(days=float(p.half_d[k]))
     night = night_of(sky, site, rules)
     if night is None:
@@ -390,7 +385,7 @@ def _seen(night: Night, rows: Sequence[sqlite3.Row]) -> list[_Seen]:
     sky, (first, last) = night.sky, night.edges
     midnight = _middle(sky)
     p = predicted(rows, sky.at(first), sky.at(last), midnight)
-    lo, hi = _jd(sky.at(first)), _jd(sky.at(last))
+    lo, hi = to_jd(sky.at(first)), to_jd(sky.at(last))
     inside = (p.at_jd - p.half_d >= lo) & (p.at_jd + p.half_d <= hi)
     kept = np.flatnonzero(inside)
     found: list[int] = sorted(set(p.star[kept].tolist()))

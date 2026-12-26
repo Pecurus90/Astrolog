@@ -131,6 +131,25 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
 - **Curva**: una per filtro, le ultime 5000 misure; la scala mai sotto 0,2 magnitudini.
 - **Provato** con 60.000 misure inventate: l'elenco in 0,4 s, la finestra in 0,03 s.
 
+## Residui (passo 44.6.1.4)
+
+`research/residuals.py`, `research/checks.py`; tabelle `register_orbits`, `register_orbit_asks`; prove
+`backend/tests/test_research_residuals.py`. Regole scelte da Claude il 26/12/2026.
+
+- **Residuo**: posto misurato meno quello che l'orbita di JPL Horizons da' per la stazione a quell'istante, in secondi d'arco
+  sul cielo (l'ascensione retta per il coseno della declinazione). Il posto dell'orbita sta accanto alla misura.
+- **Parte** verso il JPL: numero o sigla ufficiale, codice MPC della stazione, istanti. Solo per le stazioni dell'utente. Un nome
+  dato dall'osservatore non parte mai: puo' essere un oggetto da confermare.
+- **Quando**: nel giro orario, una domanda alla volta, al piu' 40 per giro e 200 istanti l'una; un oggetto al piu' una volta al
+  giorno; se il JPL non risponde, sei ore di pausa (Fair Use del JPL). Un'orbita giovane si rilegge ogni 30 giorni, fino a 90
+  giorni dalla misura.
+- **Medie**: scarto quadratico medio delle distanze, medie in AR e Dec, da 3 misure in su. Fuori dove l'orbita e' incerta di
+  piu' di 1 secondo d'arco (3 sigma): li' il residuo parla dell'orbita, non della misura.
+- **Orologio**: quanto dopo l'ora scritta sono i posti, ai minimi quadrati del residuo lungo il moto sulla velocita'; i lenti non
+  pesano. Taciuto se incerto di 1 secondo o piu'.
+- **Provato** il 26/12/2026 su sei misure pubbliche di Eros del 1893-94 (stazione 802): da 0,1 a 0,95 secondi d'arco dai residui
+  di NEODyS, che usa un'altra orbita.
+
 ## Stanotte (passo 44.6.3)
 
 `PaginaRicerca.tsx`, `POST /research/tonight`, `GET /research/binaries/search`; `spine/research_view.py`,

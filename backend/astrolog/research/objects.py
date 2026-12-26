@@ -33,7 +33,7 @@ SELECT m.station AS code, (SELECT name FROM sites WHERE mpc_code = m.station ORD
 FROM register_measures m GROUP BY m.station ORDER BY measures DESC, code
 """
 # Where each station of the user's is.
-_ZONES = "SELECT mpc_code, timezone FROM sites WHERE mpc_code IS NOT NULL ORDER BY id DESC"
+_ZONES = "SELECT mpc_code, timezone FROM sites ORDER BY id DESC"
 # The names of the objects, the official first.
 _NAMES = """
 SELECT object_id, key, written, official FROM register_names

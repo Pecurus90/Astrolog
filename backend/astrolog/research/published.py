@@ -14,7 +14,8 @@ from .. import net
 from ..clock import iso_z, parse_iso
 from ..db.transaction import transaction
 from ..orbits.fetch import Outcome
-from . import reports
+from . import checks, reports
+from .checks import Round
 from .register import A_NIGHT, SAME, near
 from .reports import Measure
 
@@ -31,6 +32,8 @@ class State(StrEnum):
 
 # Where Are My Observations: the state of measures by the observer's name or by their line.
 URL = "https://data.minorplanetcenter.net/api/wamo"  # [C MPC, WAMO API]
+# The agency's row among the checks.
+AGENCY = "mpc"
 # How many are asked at a time.
 AT_A_TIME = 2000  # [T] of the 50 000 it takes: an answer of a megabyte or two
 # Its queues move in hours or days.
@@ -59,7 +62,7 @@ FROM register_measures m
 JOIN register_sources n ON n.measure_id = m.id
   AND n.file_id = (SELECT MAX(file_id) FROM register_sources WHERE measure_id = m.id)
 JOIN register_sources s ON s.measure_id = m.id
-WHERE m.what = 'place' AND m.station IN (SELECT mpc_code FROM sites WHERE mpc_code IS NOT NULL)
+WHERE m.what = 'place' AND m.station IN (SELECT mpc_code FROM sites)
 ORDER BY m.id
 """
 # What the Center says of a measure, and of which place; not if a file changed it meanwhile.
@@ -69,21 +72,6 @@ SET state = :state, published_in = :in, said = :said, said_ra_deg = :ra, said_de
 WHERE id = :id AND at_utc = :at AND (:ra, :dec) = (
   SELECT ra_deg, dec_deg FROM register_sources WHERE measure_id = :id ORDER BY file_id DESC LIMIT 1)
 """
-# How the last round went, one row.
-_RECORD = """
-INSERT INTO register_checks (agency, attempted_at, status, succeeded_at, changed, next_at)
-VALUES ('mpc', :at, :status, :ok_at, :changed, :next)
-ON CONFLICT (agency) DO UPDATE SET attempted_at = excluded.attempted_at, status = excluded.status,
-  succeeded_at = COALESCE(excluded.succeeded_at, register_checks.succeeded_at),
-  changed = excluded.changed, next_at = excluded.next_at
-"""
-# The same, read.
-_CHECKED = (
-    "SELECT attempted_at, status, succeeded_at, changed, next_at FROM register_checks"
-    " WHERE agency = 'mpc'"
-)
-# Whether a measure of theirs is there to ask of.
-_ASKED = "SELECT 1 FROM sites WHERE mpc_code IS NOT NULL LIMIT 1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,7 +210,6 @@ def check(conn: sqlite3.Connection, now: datetime) -> str:
         if failure is not None:
             status = str(failure)
             break
-    ok = status == Outcome.OK
     changed = sum(w.state != State.PROVISIONAL for _, w in best.values())
     with transaction(conn):
         said = [
@@ -231,16 +218,7 @@ def check(conn: sqlite3.Connection, now: datetime) -> str:
             for r, w in best.values()
         ]  # fmt: skip
         conn.executemany(_SAID, said)
-        conn.execute(
-            _RECORD,
-            {
-                "at": iso_z(now),
-                "status": status,
-                "ok_at": iso_z(now) if ok else None,
-                "changed": changed,
-                "next": iso_z(now + EVERY),
-            },
-        )
+        checks.record(conn, AGENCY, now, Round(status, changed, EVERY))
     return status
 
 
@@ -258,14 +236,4 @@ def _hear(
 
 def step(conn: sqlite3.Connection, now: datetime) -> str | None:
     """The round when it is due and a station is the user's; None: not now."""
-    last = conn.execute(_CHECKED).fetchone()
-    if conn.execute(_ASKED).fetchone() is None or (last and last["next_at"] > iso_z(now)):
-        return None
-    return check(conn, now)
-
-
-def state(conn: sqlite3.Connection) -> dict:
-    """How the last round went and when the next is; every field null when never asked."""
-    row = conn.execute(_CHECKED).fetchone()
-    never = dict.fromkeys(("attempted_at", "status", "succeeded_at", "next_at")) | {"changed": 0}
-    return dict(row) if row else never
+    return check(conn, now) if checks.due(conn, AGENCY, now) else None

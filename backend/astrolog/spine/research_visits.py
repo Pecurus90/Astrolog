@@ -10,10 +10,9 @@ from itertools import zip_longest
 
 import numpy as np
 
-from ..clock import instant
+from ..clock import instant, to_jd
 from ..ephemeris import many
 from ..site_of import Site
-from ..units import UNIX_JD
 from ..vocab.variables import FAST, PEAKED, RED, cadence_days
 from . import research_exposure
 from .night_compose import Rules
@@ -235,7 +234,7 @@ def _exposure(
 def tonight(r: sqlite3.Row, at: dt.datetime) -> tuple[float, float, float]:
     """How bright it may be, where its cycle puts it, how faint: on a cosine between its brightest
     and faintest, less and less sure as the cycles since its last maximum go by."""
-    jd = at.timestamp() / dt.timedelta(days=1).total_seconds() + UNIX_JD
+    jd = to_jd(at)
     cycles = (jd - r["t0_jd"]) / r["period_d"]
     away = abs(cycles - round(cycles))  # from the nearest maximum: half a cycle at most
     stray = STRAY_A_CYCLE * math.sqrt(abs(cycles))

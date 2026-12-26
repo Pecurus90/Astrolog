@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14346 (funzioni 3881, componenti 637, costanti 2594, classi 933, metodi 206, tipi 511, regole 5584).
+Voci: 14388 (funzioni 3896, componenti 637, costanti 2615, classi 938, metodi 207, tipi 511, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -1379,6 +1379,7 @@ Voci: 14346 (funzioni 3881, componenti 637, costanti 2594, classi 933, metodi 20
 - `relative_day` funzione: The civil day of an instant by the site's clock, said as today or yesterday; None for older days or without a zone. Civil, not `night_date`: past midnight it is today.
 - `seconds_between` funzione: In UTC: two instants in one zone subtract by the wall clock, an hour off the night it changes.
 - `spans_s` funzione: How long stretches last together, each by `seconds_between`.
+- `to_jd` funzione: An aware instant as a Julian day, UTC.
 
 ## backend/astrolog/db/config.py
 
@@ -3267,6 +3268,16 @@ Voci: 14346 (funzioni 3881, componenti 637, costanti 2594, classi 933, metodi 20
 - `forget` funzione: Without a key the list goes too: nobody would read it again. Caller's transaction.
 - `write` funzione: The copy becomes the list. Caller's transaction.
 
+## backend/astrolog/research/checks.py
+
+- `Round` classe: A round just done.
+- `_MINE` costante: Whether a station is the user's.
+- `_READ` costante: The same, read.
+- `_RECORD` costante: How a round went, one row an agency.
+- `due` funzione: Whether a station is the user's and it is time to ask.
+- `record` funzione: Writes how a round went. Caller's transaction.
+- `state` funzione: How the last round went and when the next is; every field null when never asked.
+
 ## backend/astrolog/research/designations.py
 
 - `_CENTURIES` costante: The century of a packed year.
@@ -3433,18 +3444,16 @@ Voci: 14346 (funzioni 3881, componenti 637, costanti 2594, classi 933, metodi 20
 
 ## backend/astrolog/research/published.py
 
+- `AGENCY` costante: The agency's row among the checks.
 - `AT_A_TIME` costante: of the 50 000 it takes: an answer of a megabyte or two
 - `EVERY` costante: Its queues move in hours or days.
 - `SENT_WITHIN` costante: later, a night nobody imported may be the one
 - `State` classe: Where a measure is, for who it was sent to.
 - `URL` costante: Where Are My Observations: the state of measures by the observer's name or by their line.
-- `_ASKED` costante: Whether a measure of theirs is there to ask of.
 - `_BEST` costante: Whose word counts when a measure was sent twice.
-- `_CHECKED` costante: The same, read.
 - `_MINE` costante: The measures of the user's own stations, where the newest file puts them, with what each file wrote.
 - `_NAME_MOST` costante: what is left are 68
 - `_NO` costante: The words of a measure nobody will publish.
-- `_RECORD` costante: How the last round went, one row.
 - `_Row` classe: A measure the Center's word may be of, by one of the ways to ask.
 - `_SAID` costante: What the Center says of a measure, and of which place; not if a file changed it meanwhile.
 - `_Word` classe: The Center's word on one measure.
@@ -3458,7 +3467,6 @@ Voci: 14346 (funzioni 3881, componenti 637, costanti 2594, classi 933, metodi 20
 - `_sent_then` funzione: The measures a sending holds, when only the observer's name says so: the last night before it. That name may be another object's on another night.
 - `_word` funzione: One record of the answer.
 - `check` funzione: One round: 'ok', or why it stopped; what it learned before stays.
-- `state` funzione: How the last round went and when the next is; every field null when never asked.
 - `step` funzione: The round when it is due and a station is the user's; None: not now.
 
 ## backend/astrolog/research/register.py
@@ -3552,6 +3560,47 @@ Voci: 14346 (funzioni 3881, componenti 637, costanti 2594, classi 933, metodi 20
 - `_to_the_ms` funzione: A day's fraction rounded: two files of one measure give the same instant.
 - `format_of` funzione: What a file is written in, from what only that one has.
 - `read` funzione: A file's measures, to the millisecond, and the lines that did not read. ValueError: XML that is not.
+
+## backend/astrolog/research/residuals.py
+
+- `AGAIN` costante: What is not found, or not new, is not asked again before.
+- `AGENCY` costante: The agency's row among the checks.
+- `AT_A_TIME` costante: four thousand characters, half of what servers commonly take
+- `BACK_OFF` costante: After a refusal it is left alone.
+- `CLOCK_UNSURE_S` costante: seconds: what a clock set by hand is off
+- `FEWEST` costante: two give no spread
+- `MORE` costante: With more to ask, the next hourly round goes on.
+- `Place` classe: Where the orbit puts an object at an instant, how it moves and how sure that is.
+- `ROUND_MOST` costante: a minute or two
+- `Residual` classe: A measured place less the orbit's, in arcseconds along the sky.
+- `Residual.size` metodo: How far.
+- `SETTLED` costante: a month, one season
+- `Summary` classe: What some residuals say together.
+- `UNSURE` costante: arcseconds, three sigma: as much as the widest ring of the drawing
+- `URL` costante: Where an orbit puts an object at given instants, seen from an observatory.
+- `YOUNG` costante: a month, one season
+- `_ASKED` costante: When an object was last asked of from a station.
+- `_COMET` costante: "12P", "C/2024 S1", "73P-B".
+- `_DUE` costante: The places of the user's stations with no orbit's place at that instant yet, or a young one to read again, whose object was not asked of from there lately.
+- `_NAMES` costante: The official names of the objects.
+- `_NUMBER` costante: "(3202)". Horizons is given these forms of a name, nothing else.
+- `_NoStationError` classe: Horizons does not know the station.
+- `_PLACE` costante: The orbit's place for a measure still there.
+- `_PROVISIONAL` costante: "2026 XA91", "2040 P-L".
+- `_ROWS` costante: Between what the answer says before and after its rows.
+- `_address` funzione: The question for some instants.
+- `_ask` funzione: The places, and why there are none: a failure, or None when the object is not known.
+- `_clock` funzione: How many seconds after the time written the places are, and one sigma: least squares of the residual along the motion on the speed, so the slow ones weigh nothing.
+- `_due` funzione: What to ask: by object and station, the measures of each instant; the newest first.
+- `_keep` funzione: Writes the orbit's places of the measures of some instants, in time order.
+- `_number` funzione: A field of a row; None: 'n.a.'.
+- `_requests` funzione: The questions for an object from a station, each with the measures it is for.
+- `asked_as` funzione: How Horizons is asked for an object, by its number if it has one; None: by no name.
+- `check` funzione: One round, a request at a time: 'ok', or why it stopped; what it learned before stays.
+- `of` funzione: The residual of a measured place from the orbit's row.
+- `read` funzione: The places of an answer, in time order; none: it does not know the object, or finds more than one. ValueError: not its answer, or not of so many instants.
+- `step` funzione: The round when it is due and a station is the user's; None: not now.
+- `summary` funzione: The averages of those whose orbit is sure; None: too few.
 
 ## backend/astrolog/research/supernovae.py
 
@@ -6111,7 +6160,6 @@ Voci: 14346 (funzioni 3881, componenti 637, costanti 2594, classi 933, metodi 20
 - `_candidate` funzione: The minimum with its block and its row, or why it does not fit whole or the setup cannot measure the star.
 - `_enough` funzione: Whether the telescope can measure it; one of unknown size is given the benefit.
 - `_event` funzione: Its block: what must be shot and its base, longer where sky and night allow, clear of the flip's zone unless the setup lets a series flip; or why it does not fit whole.
-- `_jd` funzione: An instant as a Julian day, UTC.
 - `_middle` funzione: Halfway between the night's two noons, where the light time is taken.
 - `_planet` funzione: What ExoClock says of a transit; None for a minimum.
 - `_rank` funzione: A filter's place in an order; None: not in it.

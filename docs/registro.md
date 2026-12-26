@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 652; senza fonte: 0.
-Fonti: C norma: 296; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 192.
+Valori: 657; senza fonte: 0.
+Fonti: C norma: 298; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 195.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1048,6 +1048,16 @@ Fonti: C norma: 296; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | _COLUMNS | `15` | C the same: STARID to NOTES |
 | _HEADING_MOST | `1000` | C ADES: all its columns together are under it |
 | _JD | `(2_400_000.5, 2_500_000.0)` | C MJD 0 and MJD 99 999.5 |
+
+### research/residuals.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| AT_A_TIME | `200` | T |
+| ROUND_MOST | `40` | C JPL Fair Use: one at a time, only those necessary |
+| BACK_OFF | `timedelta(hours=6)` | C JPL Fair Use: back off |
+| (YOUNG, SETTLED) | `timedelta(days=30), timedelta(days=90)` | T |
+| FEWEST | `3` | T |
 
 ### research/supernovae.py
 

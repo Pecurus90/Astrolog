@@ -45,6 +45,11 @@ def instant(jd: float) -> datetime:
     return datetime.fromtimestamp(0, UTC) + timedelta(jd - UNIX_JD)
 
 
+def to_jd(at: datetime) -> float:
+    """An aware instant as a Julian day, UTC."""
+    return (at - datetime.fromtimestamp(0, UTC)) / timedelta(days=1) + UNIX_JD
+
+
 def elapsed_s(started_iso: object, ended_iso: object) -> float | None:
     """Seconds: a test read lasts three seconds, and zero minutes would say nothing happened.
     `None` for a run still open or an end before the start: a negative is worse than a blank."""

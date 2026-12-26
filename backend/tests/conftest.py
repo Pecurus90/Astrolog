@@ -40,6 +40,7 @@ from astrolog.research import (
     exoplanets,
     moving,
     published,
+    residuals,
     supernovae,
     variables,
 )
@@ -71,6 +72,7 @@ SCARICANO = (
     campaigns,
     supernovae,
     published,
+    residuals,
     exoplanets,
     variables,
     moving,

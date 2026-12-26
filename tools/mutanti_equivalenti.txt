@@ -216,3 +216,9 @@ astrolog.research.register.x__twins__mutmut_37 fe56a65d67 the row ends at the se
 astrolog.research.register.x__absorb__mutmut_12 5d7fd27911 of two words as good either may stay
 astrolog.research.register.x__rank__mutmut_11 095c111a88 any number over a designation does
 astrolog.research.objects.x_take_out__mutmut_19 66b8230888 writes again what was there: the same reading
+astrolog.research.residuals.x__keep__mutmut_24 0c82f7720f read has counted them already
+astrolog.research.residuals.x__keep__mutmut_27 0c82f7720f read has counted them already
+astrolog.research.residuals.x__keep__mutmut_29 0c82f7720f read has counted them already
+astrolog.research.residuals.x_check__mutmut_13 730b01d69a None is as false
+astrolog.research.residuals.x_of__mutmut_4 53aa599376 half a turn less is half a turn more
+astrolog.research.residuals.x__clock__mutmut_25 d2cf8a12ad a computed error never is one second to the last bit
