@@ -136,7 +136,7 @@ function Appunti({ o }: { o: OggettoMisurato }) {
       </h3>
       <div className="al-riga al-riga--estesa al-riga--in-alto al-spazio-3">
         <textarea
-          rows={2}
+          rows={3}
           value={scritto.note ?? o.note}
           onChange={(e) => setScritto({ ...scritto, note: e.target.value })}
           onBlur={salva}

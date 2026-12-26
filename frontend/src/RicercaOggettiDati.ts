@@ -96,12 +96,14 @@ export function ordinati(oggetti: readonly OggettoMisurato[], { colonna, giu }: 
   })
 }
 
-// A field of CSV: quoted when it holds a comma, a quote or a new line. [C RFC 4180]
+// Where a spreadsheet may start a cell, whatever it splits at, and read a formula: a file may come
+// from anybody.
+const FORMULA = /(^|[;,\t\r\n])(\s*)(?=[=+\-@])/g
+
+// A field of CSV: words with no formula in them, quoted when they hold a mark. [C RFC 4180]
 const campo = (v: string | number | null) => {
-  // a word that starts so would be a formula to a spreadsheet: a file may come from anybody
-  const testo = typeof v === "string" && /^\s*[=+\-@]/.test(v) ? `'${v}` : v
-  const s = testo === null ? "" : String(testo)
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  const s = typeof v === "string" ? v.replace(FORMULA, "$1$2'") : String(v ?? "")
+  return /[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
 /** The objects as CSV: dates and numbers bare, for another program to read. */

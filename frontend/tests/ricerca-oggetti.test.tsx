@@ -599,7 +599,7 @@ describe("le parole", () => {
   it("il CSV tiene virgole e virgolette", async () => {
     const righe = (await letto(inCsv([{ ...NEO, note: 'detto "vero", 3' }]))).split("\r\n")
     expect(righe[1]).toBe(
-      '2026 XA912,AL0012; il mio NEO,asteroid,12,2026-12-04,2026-12-08,18.2,18.6,G,confirmed,"detto ""vero"", 3"',
+      '2026 XA912,"AL0012; il mio NEO",asteroid,12,2026-12-04,2026-12-08,18.2,18.6,G,confirmed,"detto ""vero"", 3"',
     )
     expect(righe[0]?.split(",")).toHaveLength(11)
   })
@@ -608,13 +608,14 @@ describe("le parole", () => {
     const o = {
       ...STELLA,
       name: "=1+1",
+      names: ["X;=2+2", "@A"],
       own_names: "-x",
       band: "+V",
-      note: " @SUM(A1)",
+      note: "a-b\n\n =SUM(A1)",
       mag_min: -1.4,
     }
-    expect((await letto(inCsv([o]))).split("\r\n")[1]).toBe(
-      "'=1+1,'-x,star,1,2026-12-21,2026-12-21,-1.4,6.124,'+V,provisional,' @SUM(A1)",
+    expect((await letto(inCsv([o]))).slice(1).split("\r\n")[1]).toBe(
+      "'=1+1,\"X;'=2+2; '@A; '-x\",star,1,2026-12-21,2026-12-21,-1.4,6.124,'+V,provisional,\"a-b\n\\n '=SUM(A1)\"",
     )
   })
 

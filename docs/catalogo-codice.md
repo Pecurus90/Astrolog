@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14345 (funzioni 3881, componenti 637, costanti 2593, classi 933, metodi 206, tipi 511, regole 5584).
+Voci: 14346 (funzioni 3881, componenti 637, costanti 2594, classi 933, metodi 206, tipi 511, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -9238,11 +9238,12 @@ Voci: 14345 (funzioni 3881, componenti 637, costanti 2593, classi 933, metodi 20
 - `Colonna` tipo: The columns that sort the list.
 - `Criteri` tipo: What the list is looked at by: words, kind and state; null: any.
 - `ESITO_DELLO_STATO` costante: The look of each state's pill.
+- `FORMULA` costante: Where a spreadsheet may start a cell, whatever it splits at, and read a formula: a file may come from anybody.
 - `NESSUN_CRITERIO` costante: No criterion at all.
 - `Ordine` tipo: The column that sorts, and which way.
 - `STATI` costante: What became of its measures, in the order of the pills.
 - `TIPI` costante: What an object is, in the order of the pills.
-- `campo` funzione: A field of CSV: quoted when it holds a comma, a quote or a new line.
+- `campo` funzione: A field of CSV: words with no formula in them, quoted when they hold a mark.
 - `cercato` funzione: A name as it is looked for: "2026 xa912" finds "2026 XA912", spaced or not.
 - `collegamenti` funzione: Where the object is described: the Center and the JPL, or the AAVSO's index of variables.
 - `datiDellOggetto` funzione: The rows of the window's data, those with something to say.
