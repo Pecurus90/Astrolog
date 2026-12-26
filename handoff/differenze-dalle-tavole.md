@@ -2399,3 +2399,5 @@ passo 44.3.2.5 (un foglio solo); fino ad allora vale l'elenco qui sotto, voce pe
   sotto «Flat a fine notte» (44.4.2.4).
 - **Ricerca, elenchi.** Tavola: righe tutte in fila. App: venti per pagina, con «Indietro», «Avanti» e
   «21–40 di 505» in fondo (Marco 26/12/2026).
+- **Ricerca, Misure.** Tavola: una colonna «Residuo», carta dei residui larga 5. App: «Dagli altri» e «Dall’orbita», carta larga 4 e
+  tabella 8 (44.6.12).

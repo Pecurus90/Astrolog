@@ -22,6 +22,7 @@ import { Bersaglio } from "./RicercaBersaglio"
 import { VoceDiLegenda } from "./RicercaCurva"
 import { FileImportati } from "./RicercaImporta"
 import {
+  confrontoDetto,
   fonteDeiResidui,
   GENERI,
   type Genere,
@@ -216,7 +217,7 @@ function Astrometria({ quali, registro }: { quali: QualiMisure; registro: Regist
 // The residuals' card; without a station of the user's, how to have them.
 function Residui({ letti, mia }: { letti: LuoghiMisurati; mia: boolean }) {
   return (
-    <Carta colonne={5} gap="s-4" etichetta={t("research.measures.residuals")}>
+    <Carta colonne={4} gap="s-4" etichetta={t("research.measures.residuals")}>
       <span className="al-colonna al-spazio-1">
         <h2 className="al-testo al-testo--grande al-testo--forte">
           {t("research.measures.residuals")}
@@ -384,7 +385,7 @@ function Luoghi({
   apri: (id: number) => void
 }) {
   return (
-    <Carta colonne={7} gap="s-4" etichetta={t("research.measures.places")}>
+    <Carta colonne={8} gap="s-4" etichetta={t("research.measures.places")}>
       <h2 className="al-testo al-testo--grande al-testo--forte">{t("research.measures.places")}</h2>
       <Elenco
         quali={quali}
@@ -397,6 +398,7 @@ function Luoghi({
           "research.measures.ra",
           "research.measures.dec",
           "register.col.mag",
+          "research.measures.others",
           "research.measures.residual",
           "register.state",
         ]}
@@ -411,7 +413,13 @@ function Luoghi({
               <td>{ra}</td>
               <td>{dec}</td>
               <td>{l.mag !== null && `${magnitudine(l.mag)} ${l.band ?? ""}`}</td>
-              <td className={l.far ? "al-tinta--male" : undefined}>
+              <td
+                className={l.far && l.others_arcsec !== null ? "al-tinta--male" : undefined}
+                title={confrontoDetto(l)}
+              >
+                {l.others_arcsec === null ? "\u2014" : secondi(l.others_arcsec)}
+              </td>
+              <td className={l.far && l.others_arcsec === null ? "al-tinta--male" : undefined}>
                 {l.residual_arcsec === null ? "\u2014" : secondi(l.residual_arcsec)}
               </td>
               <td>

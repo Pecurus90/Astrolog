@@ -3,6 +3,7 @@ il posto nella notte, la pagina e il plugin."""
 
 import datetime as dt
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -277,6 +278,21 @@ def test_a_red_star_is_never_shot_without_a_filter(db, ruota, attese):
     _mira(db, "SRB", type="SRB", periodo=100.0)
     _mira(db, "cefeide", type="DCEP", period_d=5.4, mag_max=11.0, mag_min=11.8)
     assert {c.name: c.lines[0].filter_name for c in _notte(db, key).candidates} == attese
+
+
+@pytest.mark.parametrize("mono", [True, False, None])
+def test_a_setup_without_filters_and_its_wheel_by_its_camera(db, monkeypatch, mono):
+    """Senza ruota ne' filtri si riprende a luce intera: una rossa mai, se la camera e' mono."""
+    chiesti = []
+    nudo = SimpleNamespace(mono=mono, filters=())
+    monkeypatch.setattr(events, "rig_filters", lambda *_: nudo)
+    monkeypatch.setattr(events.rig_wheel, "matrix", lambda *_: None)
+    monkeypatch.setattr(events.rig_wheel, "names", lambda _, *cosa: chiesti.append(cosa))
+    rossa = events.series_filter(db, 1, "k", False, order=events.RED_STAR)
+    assert (rossa is None) == (mono is True)
+    assert events.series_filter(db, 1, "k", False).name == ""
+    events.series_filter(db, 1, "k", True)
+    assert chiesti == [("k", mono is False, None)]
 
 
 def test_slow_and_fast_come_in_turn(db):

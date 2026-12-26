@@ -45,7 +45,7 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
   secondo d'arco, la misura torna provvisoria e si richiede; una risposta senza posto a un nome usato per tutti e due i posti
   non le si da': aspetta la pubblicazione. Se un file cambia la misura mentre l'MPC risponde, la risposta non si scrive.
 - **Le confermate** non si richiedono da sole, ma contano per capire quale notte era in un invio.
-- `get-obs` scartato: da' le osservazioni di tutti, Eros supera 31 MB.
+- `get-obs` scartato per lo stato: da' le osservazioni di tutti; serve al confronto con gli altri, piu' sotto.
 
 ## Panoramica e segni (passo 44.6.1.6)
 
@@ -182,6 +182,24 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
   pesano. Taciuto se incerto di 1 secondo o piu'.
 - **Provato** il 26/12/2026 su sei misure pubbliche di Eros del 1893-94 (stazione 802): da 0,1 a 0,95 secondi d'arco dai residui
   di NEODyS, che usa un'altra orbita.
+
+### Il confronto con gli altri
+
+Marco e un socio del suo osservatorio, 26/12/2026 (chiesto gia' il 24/12): un'orbita sbagliata mette fuori tutti allo stesso modo, e la
+misura e' buona lo stesso. `research/others.py`, `ephemeris/stations.py`; tabelle `register_others`, `register_other_asks`,
+`observatories`; prove `backend/tests/test_research_others.py`. Il come l'ha scelto Claude.
+
+- **Giudizio**: distanza dagli altri osservatori dove ci sono, se no dall'orbita; vale per voto, bersaglio, Statistiche e report. Chi e'
+  confrontato entra nei conti anche con l'orbita incerta. In Misure si leggono tutte e due.
+- **Altri**: le misure di tutti dell'oggetto (MPC `get-obs`, formato a 80 colonne: 11 KB per 2023 DW, 1,7 MB per Eros), entro 2 giorni
+  dalla propria, di almeno 2 osservatori e 3 misure; il mezzo di ogni osservatorio, poi il mezzo degli osservatori. Per ogni notte
+  bastano le 3 misure piu' vicine di ognuno dei 12 osservatori piu' vicini nel tempo: chi misura tutta la notte vale come gli altri. Fuori
+  i propri e quelli nello spazio. Una misura corretta da un file nuovo si confronta da capo.
+- **Stessa orbita per tutti**: una domanda sola a JPL Horizons, dal centro della Terra; la parallasse di ogni osservatorio la calcola
+  AstroLog dai codici MPC. Contro Horizons a 0,08 unita' astronomiche lo scarto massimo e' 0,008 secondi d'arco.
+- **Quando**: nel giro orario, 10 oggetti per volta; ogni settimana fino a 90 giorni dalla misura, perche' le misure degli altri arrivano
+  tardi. Parte solo il nome ufficiale, mai quello dato dall'osservatore.
+- **Provato** il 26/12/2026 su tre misure pubbliche di 2023 DW: 0,19-0,46 secondi d'arco da 33 misure di 11 osservatori.
 
 ## Invii (passo 44.6.1.5)
 

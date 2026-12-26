@@ -37,6 +37,9 @@ export const luoghiInCsv = (luoghi: readonly LuogoMisurato[]): Blob =>
       "band",
       "residual_ra_arcsec",
       "residual_dec_arcsec",
+      "others_arcsec",
+      "others_measures",
+      "others_stations",
       "state",
       "published_in",
     ],
@@ -50,6 +53,9 @@ export const luoghiInCsv = (luoghi: readonly LuogoMisurato[]): Blob =>
       l.band,
       l.residual_ra,
       l.residual_dec,
+      l.others_arcsec,
+      l.their_measures,
+      l.their_stations,
       l.state,
       l.published_in,
     ]),
@@ -74,7 +80,17 @@ export const serieInCsv = (serie: readonly SerieDiLuce[]): Blob =>
 /** "12 misure giudicate", and those left out when there are. */
 export const quanteGiudicate = (m: Medie, incerte: number): string =>
   t("research.measures.rms.of", { n: numero(m.count) }) +
+  (m.others > 0 ? `, ${t("research.measures.compared", { n: numero(m.others) })}` : "") +
   (incerte > 0 ? `; ${t("research.measures.unsure", { n: numero(incerte) })}` : "")
+
+/** What the distance from the others comes from. */
+export const confrontoDetto = (l: LuogoMisurato): string =>
+  l.others_arcsec === null
+    ? t("research.measures.others.none")
+    : t("research.measures.others.of", {
+        n: numero(l.their_measures),
+        m: numero(l.their_stations),
+      })
 
 /** Where the residuals come from, and when they were last asked. */
 export const fonteDeiResidui = (letti: string | null): string =>

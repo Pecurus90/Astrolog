@@ -54,7 +54,9 @@ export const qualitaDetta = (q: QualitaDeiPosti): { e: Esito; k: Chiave; v: stri
   {
     e: ESITO_DELLA_QUALITA[q.grade],
     k: "research.measures.residuals",
-    v: t("research.quality.residuals.value", { scarto: secondi(q.rms), n: numero(q.count) }),
+    v:
+      t("research.quality.residuals.value", { scarto: secondi(q.rms), n: numero(q.count) }) +
+      (q.others > 0 ? `, ${t("research.measures.compared", { n: numero(q.others) })}` : ""),
   },
   { k: "research.quality.clock", ...orologio(q) },
 ]

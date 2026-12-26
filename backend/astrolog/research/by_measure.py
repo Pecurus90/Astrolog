@@ -3,7 +3,7 @@ from the orbit, and the brightness a series a night."""
 
 import sqlite3
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -18,21 +18,29 @@ FAR = 1.0  # [T] arcseconds, the outer ring
 # How much of the sky the target shows: what is out stays at its edge.
 SHOWN = 1.6  # [T] arcseconds a side from the centre, the ring and half as much
 
-# The measures of a station, an object and a year, each as its newest file says.
-_WHERE = f"""
+# Each measure as its newest file says.
+_SAID = """
 JOIN register_objects o ON o.id = m.object_id
 JOIN register_sources s ON s.measure_id = m.id
   AND s.file_id = (SELECT MAX(file_id) FROM register_sources WHERE measure_id = m.id)
+"""
+# Those of a station, an object and a year.
+_WHERE = f"""
 WHERE {AT_STATION} AND (:object IS NULL OR m.object_id = :object)
   AND (:year IS NULL OR substr(m.at_utc, 1, 4) = :year)
-"""  # noqa: S608 - constant text
+"""
 # The places, the newest first, beside where the orbit puts them.
 _PLACES = f"""
 SELECT m.id, m.object_id, o.name, m.station, m.at_utc, m.state, m.published_in,
   s.ra_deg AS seen_ra, s.dec_deg AS seen_dec, s.mag, s.mag_err, s.band,
-  p.ra_deg, p.dec_deg, p.ra_rate, p.dec_rate, p.ra_unsure, p.dec_unsure, p.altitude_deg
+  p.ra_deg, p.dec_deg, p.ra_rate, p.dec_rate, p.ra_unsure, p.dec_unsure, p.altitude_deg,
+  c.ra_arcsec AS their_ra, c.dec_arcsec AS their_dec, COALESCE(c.measures, 0) AS their_measures,
+  COALESCE(c.stations, 0) AS their_stations
 FROM register_measures m
 LEFT JOIN register_orbits p ON p.measure_id = m.id AND p.at_utc = m.at_utc
+{_SAID}
+LEFT JOIN register_others c ON c.measure_id = m.id AND c.instant_utc = m.at_utc
+  AND c.place_ra = s.ra_deg AND c.place_dec = s.dec_deg
 {_WHERE} AND {PLACE}
 ORDER BY m.at_utc DESC, m.id DESC LIMIT :most
 """  # noqa: S608 - constant text
@@ -40,6 +48,7 @@ ORDER BY m.at_utc DESC, m.id DESC LIMIT :most
 _LIGHT = f"""
 SELECT m.id, m.object_id, o.name, m.station, m.at_utc, m.state, s.mag, s.mag_err, s.fainter, s.band
 FROM register_measures m
+{_SAID}
 {_WHERE} AND NOT {PLACE}
 ORDER BY m.at_utc, m.id
 """  # noqa: S608 - constant text
@@ -96,14 +105,18 @@ def years(conn: sqlite3.Connection) -> list[int]:
 def places(
     conn: sqlite3.Connection, asked: Asked, every: bool = False
 ) -> list[tuple[dict[str, Any], Residual | None]]:
-    """The places measured, the newest first, each with its residual; None: no orbit there yet.
-    `every`: for a count, not only as many as a screen draws."""
+    """The places measured, the newest first, each with what tells how good it is (`judged`); None:
+    no orbit there yet. `every`: for a count, not only as many as a screen draws."""
     most = -1 if every else objects.MEASURES_MOST  # [C sqlite.org/lang_select: below 0, no limit]
     rows = conn.execute(_PLACES, asked.row() | {"most": most})
     return [
-        (dict(r), None if r["ra_deg"] is None else residuals.of((r["seen_ra"], r["seen_dec"]), r))
-        for r in rows
+        (dict(r), None if r["ra_deg"] is None else residuals.judged(from_orbit(r), r)) for r in rows
     ]
+
+
+def from_orbit(r: Mapping[str, Any] | sqlite3.Row) -> Residual:
+    """How far a place of `places` is from its orbit, whatever the others say."""
+    return residuals.of((r["seen_ra"], r["seen_dec"]), r)
 
 
 def judged(
@@ -119,7 +132,7 @@ def judged(
 
 
 def far(x: Residual) -> bool:
-    """Whether a place is no longer within a second of its orbit."""
+    """Whether a place is no longer within a second of where it should be."""
     return x.size > FAR
 
 

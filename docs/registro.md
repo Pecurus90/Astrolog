@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 707; senza fonte: 0.
-Fonti: C norma: 313; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 65; T tecnico: 219.
+Valori: 718; senza fonte: 0.
+Fonti: C norma: 314; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 67; T tecnico: 227.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -511,6 +511,12 @@ Fonti: C norma: 313; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 65; 
 | simbolo | valore | fonte |
 |---|---|---|
 | PLANET_RISESET_DEG | `-0.5667` | C USNO https://aa.usno.navy.mil/faq/RST_defs: stars and planets at zenith distance 90d 34m |
+
+### ephemeris/stations.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _RADIUS_AU | `6378.137 / 149_597_870.7` | C WGS 84; IAU 2012 B2 |
 
 ### ephemeris/sun.py
 
@@ -1080,6 +1086,21 @@ Fonti: C norma: 313; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 65; 
 |---|---|---|
 | MEASURES_MOST | `5000` | T |
 | SCALE_LEAST | `0.2` | T |
+
+### research/others.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| WINDOW | `timedelta(days=2)` | T |
+| (STATIONS_LEAST, MEASURES_LEAST) | `2, 3` | T |
+| (ROUND_MOST, QUESTIONS_MOST) | `residuals.ROUND_MOST // 4, 4` | T |
+| APART | `timedelta(hours=6)` | T |
+| (OF_EACH, STATIONS_MOST) | `3, 12` | T |
+| (MINE_MOST, OTHERS_MOST) | `60, residuals.AT_A_TIME - 60` | T |
+| (WEEKLY, SETTLED) | `timedelta(days=7), residuals.SETTLED` | T |
+| PLACES_EVERY | `timedelta(days=30)` | T |
+| _TIMEOUT_S | `60` | P 26/12: 9 s for Eros |
+| _UNKNOWN | `500` | P 26/12: a name made up |
 
 ### research/overview.py
 

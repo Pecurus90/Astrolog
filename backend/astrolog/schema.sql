@@ -867,6 +867,36 @@ CREATE TABLE register_orbit_asks (
   PRIMARY KEY (object_id, station)
 ) STRICT, WITHOUT ROWID;
 
+-- RILEVATO. Quanto un posto misurato dista da quelli degli altri osservatori negli stessi giorni, tutti dalla stessa
+-- orbita (`astrolog.research.others`, ricerca-registro.md). Senza riga: mai confrontato.
+CREATE TABLE register_others (
+  measure_id INTEGER PRIMARY KEY REFERENCES register_measures (id) ON DELETE CASCADE,
+  instant_utc TEXT NOT NULL,                        -- quando e dove era la misura confrontata: corretta, non vale piu'
+  place_ra   REAL NOT NULL,
+  place_dec  REAL NOT NULL,
+  ra_arcsec  REAL,                                  -- sul cielo; NULL: gli altri sono troppo pochi
+  dec_arcsec REAL,
+  measures   INTEGER NOT NULL,                      -- quante misure degli altri
+  stations   INTEGER NOT NULL,                      -- di quanti osservatori
+  compared_at TEXT NOT NULL,
+  CHECK ((ra_arcsec IS NULL) = (dec_arcsec IS NULL))
+) STRICT;
+
+-- RILEVATO. Quando si sono chieste l'ultima volta le misure di tutti di un oggetto.
+CREATE TABLE register_other_asks (
+  object_id INTEGER PRIMARY KEY REFERENCES register_objects (id) ON DELETE CASCADE,
+  last_ask  TEXT NOT NULL
+) STRICT;
+
+-- RILEVATO. Dove sta ogni osservatorio, dal Minor Planet Center; quelli nello spazio non ci sono.
+CREATE TABLE observatories (
+  code          TEXT PRIMARY KEY,
+  longitude_deg REAL NOT NULL,                      -- a est
+  from_axis     REAL NOT NULL,                      -- raggi terrestri
+  from_equator  REAL NOT NULL,                      -- a nord del suo piano
+  read_at       TEXT NOT NULL
+) STRICT, WITHOUT ROWID;
+
 -- RILEVATO. L'orbita di un asteroide o di una cometa del registro, dal JPL SBDB
 -- (`astrolog.research.elements`): elementi osculanti, eclittica e equinozio J2000, tempi in giorni giuliani TDB.
 CREATE TABLE register_elements (
@@ -890,7 +920,7 @@ CREATE TABLE register_elements (
 
 -- RILEVATO. L'ultimo controllo di ogni ente sulle misure del registro.
 CREATE TABLE register_checks (
-  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc', 'jpl', 'mpecwatch', 'sbdb')),
+  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc', 'jpl', 'mpecwatch', 'sbdb', 'others')),
   attempted_at TEXT NOT NULL,
   status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
   succeeded_at TEXT,

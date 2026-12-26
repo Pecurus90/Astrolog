@@ -176,11 +176,22 @@ def test_the_routes(client_vuoto, db):
         "state": "provisional", "published_in": None, "far": False,
         "residual_arcsec": pytest.approx(0.5, abs=1e-6),
         "residual_ra": pytest.approx(0.3, abs=1e-6), "residual_dec": pytest.approx(0.4, abs=1e-6),
+        "others_arcsec": None, "their_measures": 0, "their_stations": 0,
     }  # fmt: skip
     assert due["far"] is True
     assert [ultimo[k] for k in ("residual_arcsec", "residual_ra", "residual_dec", "far")] == [
         None, None, None, False,
     ]  # fmt: skip
+    db.execute(
+        "INSERT INTO register_others SELECT id, at_utc, 30, 0, 0.3, -0.4, 12, 5, 'x'"
+        " FROM register_measures WHERE substr(at_utc, 12, 2) = '02'"
+    )
+    db.commit()
+    due = client_vuoto.get(f"{ROTTA}/places").json()["places"][3]
+    assert (due["far"], due["residual_arcsec"] > 1, due["others_arcsec"]) == (
+        False, True, pytest.approx(0.5),
+    )  # fmt: skip
+    assert (due["their_measures"], due["their_stations"]) == (12, 5)
     for dove in ({"station": "Y88"}, {"object_id": 2}, {"year": 2025}):
         r = client_vuoto.get(f"{ROTTA}/places", params=dove).json()
         assert (r["places"], r["summary"], r["years"]) == ([], None, [2026])

@@ -7,7 +7,12 @@ import { DisegnoDellaCurva } from "./RicercaCurva"
 import { secondi } from "./RicercaOggettiDati"
 import { DisegnoDellOrbita } from "./RicercaOrbita"
 import { Classifica } from "./RicercaPosto"
-import { nomeDellaBarra, numeriDellaCopertina, storiaDi } from "./RicercaReportDati"
+import {
+  nomeDellaBarra,
+  numeriDellaCopertina,
+  precisioneDetta,
+  storiaDi,
+} from "./RicercaReportDati"
 import { Barra, BarrePerTipo, cosaDice, nomeDellaFascia } from "./RicercaStatistiche"
 
 /** The four numbers of the cover. */
@@ -205,12 +210,7 @@ export function QuantoPrecisi({ p }: { p: Precisione }) {
       <Bersaglio punti={p.dots} lato={p.shown_arcsec} />
       <div className="al-colonna al-spazio-4">
         {p.summary && (
-          <span className="al-testo al-testo--medio">
-            {t("research.report.precision", {
-              scarto: secondi(p.summary.rms),
-              n: numero(p.summary.count),
-            })}
-          </span>
+          <span className="al-testo al-testo--medio">{precisioneDetta(p.summary)}</span>
         )}
         {p.bands.map((d) => (
           <Riquadro key={d.factor} titolo={t(`research.stats.factor.${d.factor}`)}>

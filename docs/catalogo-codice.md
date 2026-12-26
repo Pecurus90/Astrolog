@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 208, tipi 547, regole 5599).
+Voci: 14964 (funzioni 4119, componenti 703, costanti 2786, classi 1002, metodi 208, tipi 547, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -923,7 +923,7 @@ Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 20
 - `_place` funzione: A place as the answer writes it.
 - `ask_residuals` funzione: Asks JPL Horizons now for the measures without a residual, those of an object not asked of in the last day: 200 also when it does not answer, `status` says why. Nothing is asked while another round goes on, nor for six hours after a refusal.
 - `asked` funzione: Which measures the page asks for; what is not said, all.
-- `read_places` funzione: The places measured with their distance from the orbit of JPL Horizons, and what those distances say together: how much they spread, where they lean, how late the clock is.
+- `read_places` funzione: The places measured with their distance from the orbit of JPL Horizons and from the other observatories' measures of those days, and what they say together, the others first: how much they spread, where they lean, how late the clock is.
 - `read_series` funzione: The brightness measured, a series for each object, night and band.
 
 ## backend/astrolog/api/research_orbit.py
@@ -1779,6 +1779,12 @@ Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 20
 - `PlanetSpan` classe: A planet inside a stretch: its first rise and set there (None: not there), and its top.
 - `night_tracks` funzione: Sampled straight at the curve's step: no rise or set is searched, so the fine grid the Moon needs would cost five times more for nothing. Answered in `start`'s zone.
 - `within` funzione: On the drawn track, interpolated: the chart and its legend read the same curve.
+
+## backend/astrolog/ephemeris/stations.py
+
+- `Observatory` classe: A place as the Minor Planet Center writes it.
+- `_RADIUS_AU` costante: The Earth's equatorial radius over the astronomical unit: the MPC gives its places in radii.
+- `seen_from` funzione: Right ascension and declination from each place at its instant, degrees; `centre`: the same from the Earth's centre with the distance, au, a row an instant.
 
 ## backend/astrolog/ephemeris/sun.py
 
@@ -3323,13 +3329,15 @@ Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 20
 - `TargetDot` classe: A residual on the target, in arcseconds: those past the edge stay on it.
 - `_LIGHT` costante: The brightnesses that are no place's.
 - `_PLACES` costante: The places, the newest first, beside where the orbit puts them.
-- `_WHERE` costante: The measures of a station, an object and a year, each as its newest file says.
+- `_SAID` costante: Each measure as its newest file says.
+- `_WHERE` costante: Those of a station, an object and a year.
 - `_YEARS` costante: The years measured.
 - `_edge` funzione: A coordinate within the target.
 - `_series` funzione: The series some brightnesses make.
-- `far` funzione: Whether a place is no longer within a second of its orbit.
+- `far` funzione: Whether a place is no longer within a second of where it should be.
+- `from_orbit` funzione: How far a place of `places` is from its orbit, whatever the others say.
 - `judged` funzione: The residuals that tell of the measures: not those the Center refused, nor those of an orbit not sure.
-- `places` funzione: The places measured, the newest first, each with its residual; None: no orbit there yet. `every`: for a count, not only as many as a screen draws.
+- `places` funzione: The places measured, the newest first, each with what tells how good it is (`judged`); None: no orbit there yet. `every`: for a count, not only as many as a screen draws.
 - `series` funzione: The brightnesses, a series for each object, night and band, the newest first.
 - `target` funzione: The residuals as the target draws them.
 - `years` funzione: The years measured, the newest first.
@@ -3577,6 +3585,52 @@ Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 20
 - `take_out` funzione: Forgets a file, as the register does; the words on an object still there stay on it, even without the measure they were kept by. False: no such file. Caller's transaction.
 - `write` funzione: The user's words on an object in place of those it had; False: not there. Caller's transaction.
 - `zones` funzione: The time zone of each station of the user's, and home's for the others.
+
+## backend/astrolog/research/others.py
+
+- `AGENCY` costante: The round's row among the checks.
+- `APART` costante: the days are longer, but near the poles
+- `Compared` classe: How far a measure is from what the others see, arcseconds along the sky.
+- `MEASURES_LEAST` costante: one alone may be the wrong one
+- `MINE_MOST` costante: a few nights, with who was near
+- `OBSERVED_URL` costante: Everybody's observations of an object, and where every observatory is.
+- `OF_EACH` costante: one that measures all night counts as the others do
+- `OTHERS_MOST` costante: a few nights, with who was near
+- `PLACES_EVERY` costante: The list of the observatories is long, and grows slowly.
+- `PLACES_URL` costante: The latter.
+- `QUESTIONS_MOST` costante: as many questions as its own
+- `ROUND_MOST` costante: as many questions as its own
+- `SETTLED` costante: The others' measures reach the Center for weeks: read again so often, until so long after.
+- `STATIONS_LEAST` costante: one alone may be the wrong one
+- `STATIONS_MOST` costante: one that measures all night counts as the others do
+- `Seen` classe: A place measured by somebody.
+- `WEEKLY` costante: The others' measures reach the Center for weeks: read again so often, until so long after.
+- `WINDOW` costante: the same nights, and those beside them
+- `_ASKED` costante: When an object was last asked for.
+- `_CENTRE` costante: The Earth's centre, for Horizons.
+- `_DUE` costante: The places of the user's stations with their orbit's, never compared, corrected since, or not compared lately, the newest first; not of an object just asked for.
+- `_FailedError` classe: A service did not answer; its word for the round.
+- `_KEEP` costante: How far a measure still there is from the others.
+- `_PLACES` costante: Where the observatories are.
+- `_READ_AT` costante: How old the list is.
+- `_TIMEOUT_S` costante: Over the internet's usual: Eros' answer is two megabytes.
+- `_UNKNOWN` costante: What it answers of an object it does not know.
+- `_WANTED` costante: Right ascension and declination, distance.
+- `_against` funzione: Each of the user's beside the others', all from the same orbit.
+- `_ask_places` funzione: The list of the observatories.
+- `_asked` funzione: Writes that an object was asked for.
+- `_due` funzione: What to compare, by object, the newest first.
+- `_everybody` funzione: The places of an object by every observatory on the ground, the user's own aside.
+- `_keep` funzione: Writes how far each measure is from the others, or that they are too few.
+- `_near` funzione: The others' measures nearest in time to a night's, the newest of these first: a few of each observatory, of the observatories nearest.
+- `_nights` funzione: Measures, the newest first, broken where hours go by without one: wherever the station is, by day it does not measure.
+- `_object` funzione: Compares an object's measures, the newest first; how many now have the others', and whether some are left for the next round. ValueError: an answer does not read.
+- `_places` funzione: Where every observatory is, the list read again when old; the old one while it does not come.
+- `batch` funzione: The first of the user's measures that go in one question about the orbit, night by night, with the others' near them.
+- `compared` funzione: How far a measure is from the others' near it, each given with how far from the same orbit it is: the middle of the observatories' own middles. None: too few.
+- `observatories` funzione: The observatories on the ground. ValueError: not the list.
+- `observed` funzione: Everybody's places of an answer. ValueError: it does not read.
+- `step` funzione: A round when it is due and a station is the user's: 'ok', or why it stopped; None: no.
 
 ## backend/astrolog/research/overview.py
 
@@ -3876,26 +3930,30 @@ Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 20
 - `_PROVISIONAL` costante: "2026 XA91", "2040 P-L".
 - `_ROWS` costante: Between what the answer says before and after its rows.
 - `_Round` classe: A round as it goes.
-- `_address` funzione: The question for some instants.
 - `_ask` funzione: The places, and why there are none: a failure, or None when the object is not known.
 - `_check` funzione: `check`, alone.
 - `_clock` funzione: How many seconds after the time written the places are, and one sigma: least squares of the residual along the motion on the speed, so the slow ones weigh nothing.
 - `_due` funzione: What to ask: by object and station, the measures of each instant; the newest first.
 - `_is_off` funzione: Whether a clock is surely late, or early, by enough to matter.
 - `_keep` funzione: Writes the orbit's places of the measures of some instants, in time order.
+- `_moving` funzione: A residual with the motion the orbit gives there.
 - `_number` funzione: A field of a row; None: 'n.a.'.
 - `_object` funzione: The requests for an object from a station, as many as the round has left.
 - `_requests` funzione: The questions for an object from a station, each with the measures it is for.
+- `address` funzione: The question for some instants.
+- `along_sky` funzione: A place less another near it, arcseconds along the sky.
 - `ask_now` funzione: The round before its time, for who asks; not while Horizons is left alone after a refusal.
 - `asked_as` funzione: How Horizons is asked for an object; None: by no name.
 - `check` funzione: One round, a request at a time: 'ok', or why it stopped; what it learned before stays. None: another is going on.
+- `judged` funzione: What tells how good a measure is: how far it is from the other observatories', that are off as much as the orbit is; from the orbit where nobody else measured.
 - `of` funzione: The residual of a measured place from the orbit's row.
 - `official` funzione: The one of an object's names the JPL knows it by: "433", "12P", "2026 XA91"; None: none.
 - `official_names` funzione: The names the Center gave each object; none, an empty list.
-- `read` funzione: The places of an answer, in time order; none: it does not know the object, or finds more than one. ValueError: not its answer, or not of so many instants.
+- `read` funzione: The places of an answer; see `table`.
 - `rms` funzione: The root mean square of some residuals.
 - `step` funzione: The round when it is due and a station is the user's; None: not now.
 - `summary` funzione: The averages of those whose orbit is sure; None: too few.
+- `table` funzione: The rows of an answer, in time order; none: it does not know the object, or finds more than one. ValueError: not its answer, or not of so many instants.
 
 ## backend/astrolog/research/sent.py
 
@@ -6589,6 +6647,7 @@ Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 20
 - `fill` funzione: Each object where it stands highest in what `kept` leaves free, a change on both sides and clear of the flip; first in the hours fit for it, then in the poor ones (rule 6).
 - `held` funzione: A saved block on tonight's path: same hour, no longer than the object allows; None: there it is no longer up, known or clear of the Moon, or a few frames where a series is now wanted.
 - `in_block` funzione: The candidate where it is at the middle of its block: the plugin reads one place.
+- `second_nights` funzione: The candidates in order again, those shot on one night only, before `day`, among who needs observations.
 
 ## backend/astrolog/spine/research_plan.py
 
@@ -9656,6 +9715,7 @@ Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 20
 
 - `GENERI` costante: What the tab shows, in the order of its bar.
 - `Genere` tipo: One of them.
+- `confrontoDetto` funzione: What the distance from the others comes from.
 - `fonteDeiResidui` funzione: Where the residuals come from, and when they were last asked.
 - `genereDetto` funzione: The genre an address says; the first when it says none.
 - `istante` funzione: `9 dic 2026, 02:08:11`: an instant as it was measured, to the second, in universal time.
@@ -9833,6 +9893,7 @@ Voci: 14909 (funzioni 4095, componenti 703, costanti 2759, classi 998, metodi 20
 - `nomeDellaBarra` funzione: Under a bar: a night's day, with its month where it begins; the month's initial, with the year where it begins; or the year.
 - `nomeDellaStazione` funzione: "Casa, X99", or the code alone.
 - `numeriDellaCopertina` funzione: The four numbers of the cover, each with its word.
+- `precisioneDetta` funzione: How precise the places are, and what they are set against.
 - `righeDegliOggetti` funzione: A row an object.
 - `righeDelleStazioni` funzione: A row a station; and the total, when they are more than one.
 - `storiaDi` funzione: The story of an object in the period, a sentence each: what it is, how it was followed, what came of it, how good its places are.

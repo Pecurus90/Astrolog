@@ -238,6 +238,7 @@ def research(  # noqa: PLR0913
             found[kind] = research_events.candidates(conn, n.sky, site, rig, rules, kind, stars)
         if stars is None:
             moving, moving_gap = research_moving.candidates(conn, n.sky, site, rig, rules)
+            moving = research_moving.second_nights(conn, moving, n.sky.frame.day)
             visits, visit_gap = research_visits.candidates(conn, n.sky, site, rig, rules)
             campaigns, campaign_gap = research_campaigns.candidates(conn, n.sky, site, rig, rules)
             supernovae, supernova_gap = research_supernovae.candidates(

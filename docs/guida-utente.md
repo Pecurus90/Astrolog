@@ -943,7 +943,9 @@ arrivano tardi o presto di mezzo secondo o più, ti dice di controllare l'ora de
 
 **Le stesse misure una per una, e quanto sono buone.** In *Astrometria* ogni posizione ha il suo
 **residuo**: quanto dista, in secondi d'arco, da dove l'orbita calcolata dal JPL mette l'oggetto in
-quell'istante. Il bersaglio li mostra tutti insieme: piu' sono vicini al centro, meglio e'. Se il gruppo sta
+quell'istante. Ma un'orbita puo' essere sbagliata, e allora tutti sembrano fuori: per questo AstroLog guarda anche le misure
+degli **altri osservatori** negli stessi giorni, e quando ci sono il giudizio viene dalla distanza da loro. La colonna
+*Dagli altri* la dice, *Dall'orbita* resta accanto. Il bersaglio li mostra tutti insieme: piu' sono vicini al centro, meglio e'. Se il gruppo sta
 tutto da una parte lo dicono le medie. Il **ritardo dell'orologio** dice se l'ora scritta nei file e' avanti o
 indietro: un valore positivo vuol dire che l'orologio del computer era in ritardo. Si misura solo con
 oggetti abbastanza veloci.

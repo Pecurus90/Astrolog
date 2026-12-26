@@ -19,6 +19,7 @@ import {
   daSapere,
   modelloLetto,
   nomeDellaBarra,
+  precisioneDetta,
   righeDelleStazioni,
   storiaDi,
 } from "../src/RicercaReportDati"
@@ -49,6 +50,7 @@ const QUALITA: QualitaDeiPosti = {
   clock_s: -1.4,
   clock_unsure_s: 0.4,
   clock_off: true,
+  others: 0,
   grade: "good",
 }
 const conti = (measures: number, provisional = 0) => ({
@@ -680,6 +682,17 @@ describe("le parole del report", () => {
       "4 misure in 1 notte, il 9 dic 2026.",
       "Le misure aspettano ancora la risposta dell’ente.",
     ])
+  })
+
+  it("la precisione dice con chi e' confrontata", () => {
+    const m = PAGINE.precision.summary!
+    expect(precisioneDetta(m)).toMatch(/Al centro del bersaglio c.è l.orbita\.$/)
+    expect(precisioneDetta({ ...m, count: 30, others: 12 })).toMatch(
+      /12 sono confrontate con gli altri/,
+    )
+    expect(precisioneDetta({ ...m, count: 12, others: 12 })).toMatch(
+      /da quelle degli altri osservatori/,
+    )
   })
 
   it("cosa ne e' stato, coi conti quando non e' lo stesso di tutte", () => {

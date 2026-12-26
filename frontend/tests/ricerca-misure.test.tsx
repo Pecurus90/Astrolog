@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import type { LuoghiMisurati, LuogoMisurato, Medie, SerieDiLuce } from "../src/api/registro"
 import { cieloFine } from "../src/i18n"
 import {
+  confrontoDetto,
   fonteDeiResidui,
   genereDetto,
   istante,
@@ -40,6 +41,9 @@ const LUOGO: LuogoMisurato = {
   state: "confirmed",
   published_in: "MPEC 2026-X908",
   residual_arcsec: 0.314,
+  others_arcsec: 0.12,
+  their_measures: 14,
+  their_stations: 5,
   residual_ra: 0.25,
   residual_dec: -0.19,
   far: false,
@@ -51,12 +55,18 @@ const LONTANO: LuogoMisurato = {
   mag: null,
   band: null,
   residual_arcsec: 1.36,
+  others_arcsec: null,
+  their_measures: 0,
+  their_stations: 0,
   far: true,
 }
 const SENZA: LuogoMisurato = {
   ...LUOGO,
   id: 3,
   residual_arcsec: null,
+  others_arcsec: null,
+  their_measures: 0,
+  their_stations: 0,
   residual_ra: null,
   residual_dec: null,
 }
@@ -68,6 +78,7 @@ const MEDIE: Medie = {
   clock_s: 0.24,
   clock_unsure_s: 0.31,
   clock_off: false,
+  others: 0,
   grade: "good",
 }
 const LETTI: LuoghiMisurati = {
@@ -143,9 +154,9 @@ describe("la Ricerca, Misure", () => {
       [...(r as HTMLTableRowElement).cells].map((c) => c.textContent),
     )
     expect(righe).toEqual([
-      ["2026 XA912", "9 dic 2026, 02:08:11", "03 12 40,07", "+19 44 08,3", "18,4 G", "0,31″", "✓ confermata"],
-      ["2026 XA912", "9 dic 2026, 02:08:11", "03 12 40,07", "−00 00 03,6", "", "1,36″", "✓ confermata"],
-      ["2026 XA912", "9 dic 2026, 02:08:11", "03 12 40,07", "+19 44 08,3", "18,4 G", "—", "✓ confermata"],
+      ["2026 XA912", "9 dic 2026, 02:08:11", "03 12 40,07", "+19 44 08,3", "18,4 G", "0,12″", "0,31″", "✓ confermata"],
+      ["2026 XA912", "9 dic 2026, 02:08:11", "03 12 40,07", "−00 00 03,6", "", "—", "1,36″", "✓ confermata"],
+      ["2026 XA912", "9 dic 2026, 02:08:11", "03 12 40,07", "+19 44 08,3", "18,4 G", "—", "—", "✓ confermata"],
     ]) // prettier-ignore
     expect(await violazioni(container)).toEqual([])
   })
@@ -315,6 +326,11 @@ describe("le parole delle misure", () => {
     expect(istante("2026-12-09T23:59:58.900Z")).toBe("9 dic 2026, 23:59:58")
     expect(fonteDeiResidui(null)).toBe("Orbite di JPL Horizons, non ancora chieste.")
     expect(quanteGiudicate(MEDIE, 0)).toBe("scarto quadratico medio di 33 misure")
+    expect(quanteGiudicate({ ...MEDIE, others: 30 }, 2)).toBe(
+      "scarto quadratico medio di 33 misure, 30 confrontate con gli altri osservatori; 2 fuori, con l’orbita incerta",
+    )
+    expect(confrontoDetto(LUOGO)).toBe("Da 14 misure di 5 osservatori, negli stessi giorni")
+    expect(confrontoDetto(LONTANO)).toMatch(/^In quei giorni gli altri/)
     expect(quanteGiudicate(MEDIE, 1)).toMatch(/; 1 fuori, con l.orbita incerta$/)
   })
 
@@ -330,8 +346,10 @@ describe("le parole delle misure", () => {
 
   it("il CSV dei posti e delle serie", async () => {
     expect((await letto(luoghiInCsv([LUOGO]))).split("\r\n")).toEqual([
-      expect.stringMatching(/object,station,utc,ra_deg/),
-      "2026 XA912,X99,2026-12-09T02:08:11.400Z,48.166958,19.735639,18.4,G,0.25,-0.19,confirmed,MPEC 2026-X908",
+      expect.stringMatching(
+        /residual_dec_arcsec,others_arcsec,others_measures,others_stations,state/,
+      ),
+      "2026 XA912,X99,2026-12-09T02:08:11.400Z,48.166958,19.735639,18.4,G,0.25,-0.19,0.12,14,5,confirmed,MPEC 2026-X908",
       "",
     ])
     expect((await letto(serieInCsv([CURVA]))).split("\r\n")[1]).toBe(

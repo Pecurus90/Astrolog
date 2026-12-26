@@ -31,7 +31,12 @@ class MeasuredPlace(BaseModel):
     residual_arcsec: float | None = Field(description="null: the orbit was not asked yet.")
     residual_ra: float | None = Field(description="Its part in right ascension, along the sky.")
     residual_dec: float | None
-    far: bool = Field(description="Farther than an arcsecond.")
+    others_arcsec: float | None = Field(
+        description="From the other observatories' measures of those days; null: too few of them."
+    )
+    their_measures: int = Field(description="How many of theirs there are.")
+    their_stations: int
+    far: bool = Field(description="Over an arcsecond from the others; from the orbit without them.")
 
 
 class ResidualsCheck(BaseModel):
@@ -76,11 +81,15 @@ def asked(
 def _place(r: dict, x: residuals.Residual | None) -> MeasuredPlace:
     """A place as the answer writes it."""
     row = r | {"ra_deg": r["seen_ra"], "dec_deg": r["seen_dec"]}
-    far = {"residual_arcsec": None, "residual_ra": None, "residual_dec": None, "far": False}
+    far = {
+        "residual_arcsec": None, "residual_ra": None, "residual_dec": None, "others_arcsec": None,
+        "far": False,
+    }  # fmt: skip
     if x is not None:
+        orbit = by_measure.from_orbit(r)
         far = {
-            "residual_arcsec": x.size, "residual_ra": x.ra, "residual_dec": x.dec,
-            "far": by_measure.far(x),
+            "residual_arcsec": orbit.size, "residual_ra": orbit.ra, "residual_dec": orbit.dec,
+            "others_arcsec": x.size if x.others else None, "far": by_measure.far(x),
         }  # fmt: skip
     return MeasuredPlace.model_validate(row | far)
 
@@ -89,8 +98,9 @@ def _place(r: dict, x: residuals.Residual | None) -> MeasuredPlace:
 def read_places(
     which: Asked = Depends(asked), conn: sqlite3.Connection = Depends(get_db)
 ) -> MeasuredPlaces:
-    """The places measured with their distance from the orbit of JPL Horizons, and what those
-    distances say together: how much they spread, where they lean, how late the clock is."""
+    """The places measured with their distance from the orbit of JPL Horizons and from the other
+    observatories' measures of those days, and what they say together, the others
+    first: how much they spread, where they lean, how late the clock is."""
     rows = by_measure.places(conn, which)
     good = by_measure.judged(rows)
     unsure = sum(x is not None and x.unsure > residuals.UNSURE for _, x in rows)

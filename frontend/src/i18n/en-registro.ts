@@ -19,12 +19,13 @@ export const enRegistro = {
   "research.measures.night": "Night",
   "research.measures.ra": "RA",
   "research.measures.dec": "Dec",
-  "research.measures.residual": "Residual",
+  "research.measures.residual": "From the orbit",
   "research.measures.points": "Points",
   "research.measures.error": "Typical error",
   "research.measures.nothing": "No measure with these criteria.",
   "research.measures.residuals": "Residuals",
-  "research.measures.residuals.what": "measured position minus orbit, in arcseconds",
+  "research.measures.residuals.what":
+    "distance from the other observatories’ measures of the same days, in arcseconds; from the orbit where there are none", // glifo-ok: text
   "research.measures.rms.of": "root mean square of {n} measures",
   "research.measures.unsure.one": "1 left out, its orbit uncertain",
   "research.measures.unsure": "{n} left out, their orbit uncertain",
@@ -127,7 +128,8 @@ export const enRegistro = {
   "research.stats.objects.one": "1 object",
   "research.stats.objects": "{n} objects",
   "research.stats.quality": "What the quality depends on",
-  "research.stats.quality.what": "root mean square of the residuals, in arcseconds",
+  "research.stats.quality.what":
+    "root mean square from the other observatories, or from the orbit where they are missing, in arcseconds",
   "research.stats.factor.magnitude": "Magnitude",
   "research.stats.factor.altitude": "Altitude",
   "research.stats.factor.speed": "Speed",
@@ -294,6 +296,15 @@ export const enRegistro = {
   "research.report.star.some.rejected.one": "1 rejected",
   "research.report.star.some.rejected": "{n} rejected",
   "research.report.month": "A month",
+  "research.measures.others": "From the others",
+  "research.measures.others.of": "From {n} measures of {m} observatories, on the same days",
+  "research.measures.others.none": "On those days the other observatories measured too little",
+  "research.measures.compared.one": "1 set against the other observatories",
+  "research.measures.compared": "{n} set against the other observatories",
+  "research.report.precision.others":
+    "Our {n} places have a root mean square of {scarto}. {k} are set against the other observatories of the same days, the rest against the orbit.",
+  "research.report.precision.all":
+    "Our {n} places have a root mean square of {scarto} from those of the other observatories on the same days.",
   "research.pages.back": "\u2039 Back",
   "research.pages.on": "Next \u203a",
   "research.pages.which": "{da}\u2013{a} of {n}",

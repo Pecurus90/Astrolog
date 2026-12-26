@@ -105,9 +105,9 @@ class Moving:
     wanted: bool | None  # the MPC asks for observations; None: it does not say
     computed: bool  # frame and limit come from the setup's own frames
     done: str | None  # the last night it was shot well, on any setup
-    settled: bool  # tonight already, or on two nights: another is worth less than a new object
     ra: np.ndarray  # per instant, degrees
     dec: np.ndarray
+    settled: bool = True  # once done it comes last; False: one night only, a second is wanted
 
 
 @dataclass(frozen=True, slots=True)

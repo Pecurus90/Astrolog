@@ -6,6 +6,7 @@ import type {
   Attivita,
   ContiDelReport,
   Modello,
+  Pagine,
   Protagonista,
   Report,
   StazioneNelReport,
@@ -91,6 +92,16 @@ function esito(p: Protagonista): string | null {
   return t("research.report.star.mixed", {
     parti: stati.map((s) => t(`research.report.star.some.${s}`, { n: numero(p[s]) })).join(", "),
   })
+}
+
+/** How precise the places are, and what they are set against. */
+export function precisioneDetta(m: NonNullable<Pagine["precision"]["summary"]>): string {
+  const dati = { scarto: secondi(m.rms), n: numero(m.count), k: numero(m.others) }
+  if (m.others === 0) return t("research.report.precision", dati)
+  return t(
+    m.others === m.count ? "research.report.precision.all" : "research.report.precision.others",
+    dati,
+  )
 }
 
 /** The story of an object in the period, a sentence each: what it is, how it was followed, what came

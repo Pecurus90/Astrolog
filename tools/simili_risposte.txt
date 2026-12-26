@@ -13457,3 +13457,181 @@ frontend/src/RicercaDati.ts aSerie -> backend/astrolog/api/research_measures.py 
 frontend/src/RicercaDati.ts aSerie -> frontend/src/RicercaMisureDati.ts serieInCsv: diversa perche' dice se un blocco e' una serie lunga
 frontend/src/RicercaDati.ts noteDellaCampagna -> frontend/src/RicercaDati.ts noteDellaSupernova: diversa perche' cadenza, ultima osservazione e nota dell'AAVSO; le altre note sono di altri tipi
 frontend/src/RicercaDati.ts massimoDellaPosa -> backend/astrolog/research/statistics.py part: diversa perche' il limite della posa e il motivo; le altre dicono da dove viene
+backend/astrolog/api/research_measures.py MeasuredPlace -> backend/astrolog/research/residuals.py judged: diversa perche' posto misurato col residuo; RegisterMeasure e' la misura di un oggetto aperto, senza residuo
+backend/astrolog/api/research_measures.py MeasuredPlace -> backend/astrolog/api/research_register.py RegisterObject: diversa perche' posto misurato col residuo; RegisterMeasure e' la misura di un oggetto aperto, senza residuo
+backend/astrolog/api/research_measures.py MeasuredPlace -> backend/astrolog/research/by_measure.py from_orbit: diversa perche' posto misurato col residuo; RegisterMeasure e' la misura di un oggetto aperto, senza residuo
+backend/astrolog/api/research_measures.py _place -> backend/astrolog/research/by_measure.py from_orbit: diversa perche' traduce riga e residuo nella risposta
+backend/astrolog/api/research_measures.py _place -> backend/astrolog/research/residuals.py judged: diversa perche' traduce riga e residuo nella risposta
+backend/astrolog/ephemeris/stations.py Observatory -> backend/astrolog/spine/planner_frame.py Shape: diversa perche' dove sta un osservatorio in raggi terrestri, come lo scrive l'MPC, non un sito dell'utente
+backend/astrolog/ephemeris/stations.py Observatory -> backend/astrolog/place.py Place: diversa perche' dove sta un osservatorio in raggi terrestri, come lo scrive l'MPC, non un sito dell'utente
+backend/astrolog/ephemeris/stations.py Observatory -> backend/astrolog/spine/project_panels.py Framing: diversa perche' dove sta un osservatorio in raggi terrestri, come lo scrive l'MPC, non un sito dell'utente
+backend/astrolog/ephemeris/stations.py Observatory -> backend/astrolog/ephemeris/planets.py PlanetNight: diversa perche' dove sta un osservatorio in raggi terrestri, come lo scrive l'MPC, non un sito dell'utente
+backend/astrolog/ephemeris/stations.py Observatory -> backend/astrolog/vocab/bodies.py minor_slug: diversa perche' dove sta un osservatorio in raggi terrestri, come lo scrive l'MPC, non un sito dell'utente
+backend/astrolog/ephemeris/stations.py seen_from -> backend/astrolog/pipeline/sky.py deproject: diversa perche' toglie la parallasse da un posto visto dal centro della Terra, senza altezze ne' orizzonte
+backend/astrolog/ephemeris/stations.py seen_from -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' toglie la parallasse da un posto visto dal centro della Terra, senza altezze ne' orizzonte
+backend/astrolog/ephemeris/stations.py seen_from -> backend/astrolog/spine/project_panels.py shift: diversa perche' toglie la parallasse da un posto visto dal centro della Terra, senza altezze ne' orizzonte
+backend/astrolog/ephemeris/stations.py seen_from -> backend/astrolog/spine/project_panels.py unshift: diversa perche' toglie la parallasse da un posto visto dal centro della Terra, senza altezze ne' orizzonte
+backend/astrolog/ephemeris/stations.py seen_from -> backend/astrolog/ephemeris/frames.py directions: diversa perche' toglie la parallasse da un posto visto dal centro della Terra, senza altezze ne' orizzonte
+backend/astrolog/research/by_measure.py places -> backend/astrolog/research/residuals.py judged: diversa perche' posti con residuo; objects.measures sono di un oggetto, senza
+backend/astrolog/research/by_measure.py places -> backend/astrolog/research/by_measure.py from_orbit: diversa perche' posti con residuo; objects.measures sono di un oggetto, senza
+backend/astrolog/research/by_measure.py from_orbit -> backend/astrolog/api/research_measures.py _place: diversa perche' la sola distanza dall'orbita, qualunque cosa dicano gli altri
+backend/astrolog/research/by_measure.py from_orbit -> backend/astrolog/research/residuals.py judged: diversa perche' la sola distanza dall'orbita, qualunque cosa dicano gli altri
+backend/astrolog/research/by_measure.py from_orbit -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' la sola distanza dall'orbita, qualunque cosa dicano gli altri
+backend/astrolog/research/by_measure.py from_orbit -> backend/astrolog/ephemeris/from_above.py _aphelion: diversa perche' la sola distanza dall'orbita, qualunque cosa dicano gli altri
+backend/astrolog/research/by_measure.py from_orbit -> backend/astrolog/research/elements.py of: diversa perche' la sola distanza dall'orbita, qualunque cosa dicano gli altri
+backend/astrolog/research/others.py Seen -> backend/astrolog/research/register.py _seen_there: diversa perche' un posto misurato da chiunque, con l'id solo se e' dell'utente
+backend/astrolog/research/others.py Seen -> backend/astrolog/research/reports.py _place: diversa perche' un posto misurato da chiunque, con l'id solo se e' dell'utente
+backend/astrolog/research/others.py Seen -> backend/astrolog/research/residuals.py of: diversa perche' un posto misurato da chiunque, con l'id solo se e' dell'utente
+backend/astrolog/research/others.py Seen -> backend/astrolog/research/overview.py MeasuredNight: diversa perche' un posto misurato da chiunque, con l'id solo se e' dell'utente
+backend/astrolog/research/others.py Seen -> backend/astrolog/place.py Place: diversa perche' un posto misurato da chiunque, con l'id solo se e' dell'utente
+backend/astrolog/research/others.py Seen -> backend/astrolog/api/models_archive.py ArchivePanel: diversa perche' un posto misurato da chiunque, con l'id solo se e' dell'utente
+backend/astrolog/research/others.py Seen -> backend/astrolog/research/published.py _Row: diversa perche' un posto misurato da chiunque, con l'id solo se e' dell'utente
+backend/astrolog/research/others.py Compared -> backend/astrolog/research/residuals.py Residual: diversa perche' quanto una misura dista dagli altri, senza moto ne' incertezza
+backend/astrolog/research/others.py Compared -> backend/astrolog/research/others.py compared: diversa perche' quanto una misura dista dagli altri, senza moto ne' incertezza
+backend/astrolog/research/others.py Compared -> backend/astrolog/research/others.py _keep: diversa perche' quanto una misura dista dagli altri, senza moto ne' incertezza
+backend/astrolog/research/others.py Compared -> backend/astrolog/research/residuals.py along_sky: diversa perche' quanto una misura dista dagli altri, senza moto ne' incertezza
+backend/astrolog/research/others.py Compared -> backend/astrolog/research/residuals.py Residual.size: diversa perche' quanto una misura dista dagli altri, senza moto ne' incertezza
+backend/astrolog/research/others.py _FailedError -> backend/astrolog/research/lists.py StoppedError: diversa perche' porta fuori dal giro il motivo di un servizio che non risponde
+backend/astrolog/research/others.py _FailedError -> backend/astrolog/weather/openmeteo.py BadAnswerError: diversa perche' porta fuori dal giro il motivo di un servizio che non risponde
+backend/astrolog/research/others.py _FailedError -> backend/astrolog/research/lists.py ask: diversa perche' porta fuori dal giro il motivo di un servizio che non risponde
+backend/astrolog/research/others.py _FailedError -> backend/astrolog/research/campaigns.py check_key: diversa perche' porta fuori dal giro il motivo di un servizio che non risponde
+backend/astrolog/research/others.py _FailedError -> backend/astrolog/research/campaigns.py _asked: diversa perche' porta fuori dal giro il motivo di un servizio che non risponde
+backend/astrolog/research/others.py observatories -> backend/astrolog/research/others.py _places: diversa perche' legge l'elenco dell'MPC, fuori chi sta nello spazio
+backend/astrolog/research/others.py observatories -> backend/astrolog/research/residuals.py table: diversa perche' legge l'elenco dell'MPC, fuori chi sta nello spazio
+backend/astrolog/research/others.py observatories -> backend/astrolog/db/config.py write: diversa perche' legge l'elenco dell'MPC, fuori chi sta nello spazio
+backend/astrolog/research/others.py observatories -> backend/astrolog/research/others.py _ask_places: diversa perche' legge l'elenco dell'MPC, fuori chi sta nello spazio
+backend/astrolog/research/others.py observatories -> backend/astrolog/research/campaigns.py campaigns: diversa perche' legge l'elenco dell'MPC, fuori chi sta nello spazio
+backend/astrolog/research/others.py observed -> backend/astrolog/research/residuals.py table: diversa perche' legge le righe a 80 colonne di tutti
+backend/astrolog/research/others.py observed -> backend/astrolog/research/reports.py _place: diversa perche' legge le righe a 80 colonne di tutti
+backend/astrolog/research/others.py observed -> backend/astrolog/research/elements.py read: diversa perche' legge le righe a 80 colonne di tutti
+backend/astrolog/research/others.py observed -> backend/astrolog/research/published.py _found: diversa perche' legge le righe a 80 colonne di tutti
+backend/astrolog/research/others.py observed -> backend/astrolog/research/others.py _everybody: diversa perche' legge le righe a 80 colonne di tutti
+backend/astrolog/research/others.py compared -> backend/astrolog/research/others.py batch: diversa perche' il mezzo degli osservatori, tolto alla misura
+backend/astrolog/research/others.py compared -> backend/astrolog/research/others.py Compared: diversa perche' il mezzo degli osservatori, tolto alla misura
+backend/astrolog/research/others.py compared -> backend/astrolog/research/others.py _near: diversa perche' il mezzo degli osservatori, tolto alla misura
+backend/astrolog/research/others.py compared -> backend/astrolog/research/others.py _keep: diversa perche' il mezzo degli osservatori, tolto alla misura
+backend/astrolog/research/others.py compared -> backend/astrolog/research/others.py _against: diversa perche' il mezzo degli osservatori, tolto alla misura
+backend/astrolog/research/others.py step -> backend/astrolog/research/elements.py step: diversa perche' il giro del confronto, un altro ente e un altro tetto
+backend/astrolog/research/others.py step -> backend/astrolog/research/published.py step: diversa perche' il giro del confronto, un altro ente e un altro tetto
+backend/astrolog/research/others.py step -> backend/astrolog/research/residuals.py step: diversa perche' il giro del confronto, un altro ente e un altro tetto
+backend/astrolog/research/others.py step -> backend/astrolog/research/ranking.py step: diversa perche' il giro del confronto, un altro ente e un altro tetto
+backend/astrolog/research/others.py step -> backend/astrolog/research/elements.py ask_now: diversa perche' il giro del confronto, un altro ente e un altro tetto
+backend/astrolog/research/others.py _due -> backend/astrolog/research/residuals.py _due: diversa perche' cosa confrontare, un'altra domanda e un'altra chiave
+backend/astrolog/research/others.py _due -> backend/astrolog/research/lists.py step: diversa perche' cosa confrontare, un'altra domanda e un'altra chiave
+backend/astrolog/research/others.py _due -> backend/astrolog/research/others.py _asked: diversa perche' cosa confrontare, un'altra domanda e un'altra chiave
+backend/astrolog/research/others.py _due -> backend/astrolog/research/moving.py step: diversa perche' cosa confrontare, un'altra domanda e un'altra chiave
+backend/astrolog/research/others.py _due -> backend/astrolog/research/published.py step: diversa perche' cosa confrontare, un'altra domanda e un'altra chiave
+backend/astrolog/research/others.py _places -> backend/astrolog/research/others.py _everybody: diversa perche' dove stanno gli osservatori, riletti ogni mese
+backend/astrolog/research/others.py _places -> backend/astrolog/research/others.py observatories: diversa perche' dove stanno gli osservatori, riletti ogni mese
+backend/astrolog/research/others.py _places -> backend/astrolog/research/others.py _ask_places: diversa perche' dove stanno gli osservatori, riletti ogni mese
+backend/astrolog/research/others.py _places -> backend/astrolog/research/residuals.py _ask: diversa perche' dove stanno gli osservatori, riletti ogni mese
+backend/astrolog/research/others.py _places -> backend/astrolog/research/elements.py _ask: diversa perche' dove stanno gli osservatori, riletti ogni mese
+backend/astrolog/research/others.py _ask_places -> backend/astrolog/research/others.py _everybody: diversa perche' la domanda dell'elenco degli osservatori, con un tempo piu' lungo
+backend/astrolog/research/others.py _ask_places -> backend/astrolog/research/others.py _places: diversa perche' la domanda dell'elenco degli osservatori, con un tempo piu' lungo
+backend/astrolog/research/others.py _ask_places -> backend/astrolog/net.py ask: diversa perche' la domanda dell'elenco degli osservatori, con un tempo piu' lungo
+backend/astrolog/research/others.py _ask_places -> backend/astrolog/research/others.py observatories: diversa perche' la domanda dell'elenco degli osservatori, con un tempo piu' lungo
+backend/astrolog/research/others.py _ask_places -> backend/astrolog/research/residuals.py _ask: diversa perche' la domanda dell'elenco degli osservatori, con un tempo piu' lungo
+backend/astrolog/research/others.py _object -> backend/astrolog/research/others.py step: diversa perche' un oggetto intero, piu' domande a gruppi di notti
+backend/astrolog/research/others.py _object -> backend/astrolog/research/others.py batch: diversa perche' un oggetto intero, piu' domande a gruppi di notti
+backend/astrolog/research/others.py _object -> backend/astrolog/research/elements.py _ask: diversa perche' un oggetto intero, piu' domande a gruppi di notti
+backend/astrolog/research/others.py _object -> backend/astrolog/research/others.py _asked: diversa perche' un oggetto intero, piu' domande a gruppi di notti
+backend/astrolog/research/others.py _object -> backend/astrolog/research/elements.py ask_now: diversa perche' un oggetto intero, piu' domande a gruppi di notti
+backend/astrolog/research/others.py batch -> backend/astrolog/research/others.py compared: diversa perche' quante notti entrano in una domanda sola
+backend/astrolog/research/others.py batch -> backend/astrolog/research/others.py _object: diversa perche' quante notti entrano in una domanda sola
+backend/astrolog/research/others.py batch -> backend/astrolog/research/others.py _near: diversa perche' quante notti entrano in una domanda sola
+backend/astrolog/research/others.py batch -> backend/astrolog/spine/research_visits.py _turn: diversa perche' quante notti entrano in una domanda sola
+backend/astrolog/research/others.py batch -> backend/astrolog/research/others.py _against: diversa perche' quante notti entrano in una domanda sola
+backend/astrolog/research/others.py _nights -> backend/astrolog/research/overview.py counted: diversa perche' spezza le misure dove passano ore senza
+backend/astrolog/research/others.py _nights -> backend/astrolog/weather/events.py _stretches: diversa perche' spezza le misure dove passano ore senza
+backend/astrolog/research/others.py _nights -> backend/astrolog/research/others.py _due: diversa perche' spezza le misure dove passano ore senza
+backend/astrolog/research/others.py _nights -> backend/astrolog/research/objects.py listed: diversa perche' spezza le misure dove passano ore senza
+backend/astrolog/research/others.py _nights -> backend/astrolog/spine/night_sky.py left_out: diversa perche' spezza le misure dove passano ore senza
+backend/astrolog/research/others.py _near -> backend/astrolog/research/others.py batch: diversa perche' le misure degli altri vicine a una notte, poche per osservatorio
+backend/astrolog/research/others.py _near -> backend/astrolog/research/others.py compared: diversa perche' le misure degli altri vicine a una notte, poche per osservatorio
+backend/astrolog/research/others.py _near -> backend/astrolog/research/overview.py counted: diversa perche' le misure degli altri vicine a una notte, poche per osservatorio
+backend/astrolog/research/others.py _near -> backend/astrolog/research/objects.py Seen: diversa perche' le misure degli altri vicine a una notte, poche per osservatorio
+backend/astrolog/research/others.py _near -> backend/astrolog/research/objects.py measures: diversa perche' le misure degli altri vicine a una notte, poche per osservatorio
+backend/astrolog/research/others.py _keep -> backend/astrolog/research/residuals.py _keep: diversa perche' scrive il confronto, non il posto dell'orbita
+backend/astrolog/research/others.py _keep -> backend/astrolog/api/research_measures.py _place: diversa perche' scrive il confronto, non il posto dell'orbita
+backend/astrolog/research/others.py _keep -> backend/astrolog/research/others.py Compared: diversa perche' scrive il confronto, non il posto dell'orbita
+backend/astrolog/research/others.py _keep -> backend/astrolog/research/others.py compared: diversa perche' scrive il confronto, non il posto dell'orbita
+backend/astrolog/research/others.py _keep -> backend/astrolog/research/ranking.py _keep: diversa perche' scrive il confronto, non il posto dell'orbita
+backend/astrolog/research/others.py _asked -> backend/astrolog/research/elements.py _ask: diversa perche' segna quando si e' chiesto un oggetto, senza stazione
+backend/astrolog/research/others.py _asked -> backend/astrolog/selection/view.py chosen: diversa perche' segna quando si e' chiesto un oggetto, senza stazione
+backend/astrolog/research/others.py _asked -> backend/astrolog/api/research_orbit.py ask_orbit: diversa perche' segna quando si e' chiesto un oggetto, senza stazione
+backend/astrolog/research/others.py _asked -> backend/astrolog/research/objects.py _keys: diversa perche' segna quando si e' chiesto un oggetto, senza stazione
+backend/astrolog/research/others.py _asked -> backend/astrolog/research/elements.py _due: diversa perche' segna quando si e' chiesto un oggetto, senza stazione
+backend/astrolog/research/others.py _everybody -> backend/astrolog/research/others.py _places: diversa perche' le misure di tutti di un oggetto, tolte le proprie
+backend/astrolog/research/others.py _everybody -> backend/astrolog/research/residuals.py _ask: diversa perche' le misure di tutti di un oggetto, tolte le proprie
+backend/astrolog/research/others.py _everybody -> backend/astrolog/research/others.py _ask_places: diversa perche' le misure di tutti di un oggetto, tolte le proprie
+backend/astrolog/research/others.py _everybody -> backend/astrolog/net.py ask_why: diversa perche' le misure di tutti di un oggetto, tolte le proprie
+backend/astrolog/research/others.py _everybody -> backend/astrolog/research/lists.py ask: diversa perche' le misure di tutti di un oggetto, tolte le proprie
+backend/astrolog/research/others.py _against -> backend/astrolog/research/by_measure.py from_orbit: diversa perche' confronta le misure con gli altri, tutte dalla stessa orbita
+backend/astrolog/research/others.py _against -> backend/astrolog/research/others.py compared: diversa perche' confronta le misure con gli altri, tutte dalla stessa orbita
+backend/astrolog/research/others.py _against -> backend/astrolog/research/others.py batch: diversa perche' confronta le misure con gli altri, tutte dalla stessa orbita
+backend/astrolog/research/others.py _against -> backend/astrolog/research/others.py _object: diversa perche' confronta le misure con gli altri, tutte dalla stessa orbita
+backend/astrolog/research/others.py _against -> backend/astrolog/research/campaigns.py _stars: diversa perche' confronta le misure con gli altri, tutte dalla stessa orbita
+backend/astrolog/research/residuals.py address -> backend/astrolog/research/residuals.py _requests: diversa perche' l'indirizzo della domanda, con le colonne chieste
+backend/astrolog/research/residuals.py address -> backend/astrolog/weather/openmeteo.py url: diversa perche' l'indirizzo della domanda, con le colonne chieste
+backend/astrolog/research/residuals.py address -> backend/astrolog/ephemeris/many.py transits: diversa perche' l'indirizzo della domanda, con le colonne chieste
+backend/astrolog/research/residuals.py address -> backend/astrolog/weather/history.py parse: diversa perche' l'indirizzo della domanda, con le colonne chieste
+backend/astrolog/research/residuals.py address -> backend/astrolog/pipeline/scanner.py _quoted: diversa perche' l'indirizzo della domanda, con le colonne chieste
+backend/astrolog/research/residuals.py table -> backend/astrolog/research/others.py observed: diversa perche' le righe della risposta, senza darne il senso
+backend/astrolog/research/residuals.py table -> backend/astrolog/research/elements.py read: diversa perche' le righe della risposta, senza darne il senso
+backend/astrolog/research/residuals.py table -> backend/astrolog/research/campaigns.py campaigns: diversa perche' le righe della risposta, senza darne il senso
+backend/astrolog/research/residuals.py table -> backend/astrolog/spine/undated.py _night_said: diversa perche' le righe della risposta, senza darne il senso
+backend/astrolog/research/residuals.py table -> backend/astrolog/spine/signature.py _text: diversa perche' le righe della risposta, senza darne il senso
+backend/astrolog/research/residuals.py read -> backend/astrolog/research/residuals.py _moving: diversa perche' legge una risposta di Horizons
+backend/astrolog/research/residuals.py read -> backend/astrolog/research/mpc_pages.py _spots: diversa perche' legge una risposta di Horizons
+backend/astrolog/research/residuals.py _requests -> backend/astrolog/research/overview.py MeasuredNight: diversa perche' divide gli istanti in domande
+backend/astrolog/research/residuals.py _requests -> backend/astrolog/research/sent.py measures: diversa perche' divide gli istanti in domande
+backend/astrolog/research/residuals.py _requests -> backend/astrolog/research/overview.py _nights: diversa perche' divide gli istanti in domande
+backend/astrolog/research/residuals.py Residual -> backend/astrolog/research/residuals.py along_sky: diversa perche' misurato meno previsto; gli altri scarti sono di magnitudine o tempo
+backend/astrolog/research/residuals.py Residual -> backend/astrolog/api/research_measures.py MeasuredPlace: diversa perche' misurato meno previsto; gli altri scarti sono di magnitudine o tempo
+backend/astrolog/research/residuals.py Residual -> backend/astrolog/research/others.py Compared: diversa perche' misurato meno previsto; gli altri scarti sono di magnitudine o tempo
+backend/astrolog/research/residuals.py of -> backend/astrolog/api/research_measures.py _place: diversa perche' residuo di un posto misurato
+backend/astrolog/research/residuals.py of -> backend/astrolog/research/residuals.py _moving: diversa perche' residuo di un posto misurato
+backend/astrolog/research/residuals.py of -> backend/astrolog/research/residuals.py Residual: diversa perche' residuo di un posto misurato
+backend/astrolog/research/residuals.py along_sky -> backend/astrolog/research/residuals.py Residual: diversa perche' un posto meno un altro lungo il cielo
+backend/astrolog/research/residuals.py along_sky -> backend/astrolog/pipeline/sky_measure.py sky_axis: diversa perche' un posto meno un altro lungo il cielo
+backend/astrolog/research/residuals.py along_sky -> backend/astrolog/research/others.py Compared: diversa perche' un posto meno un altro lungo il cielo
+backend/astrolog/research/residuals.py along_sky -> backend/astrolog/research/residuals.py Place: diversa perche' un posto meno un altro lungo il cielo
+backend/astrolog/research/residuals.py along_sky -> backend/astrolog/research/register.py _turn: diversa perche' un posto meno un altro lungo il cielo
+backend/astrolog/research/residuals.py _moving -> backend/astrolog/research/residuals.py read: diversa perche' un residuo col moto dell'orbita, usato per l'orbita e per gli altri
+backend/astrolog/research/residuals.py _moving -> backend/astrolog/research/residuals.py _keep: diversa perche' un residuo col moto dell'orbita, usato per l'orbita e per gli altri
+backend/astrolog/research/residuals.py _moving -> backend/astrolog/research/residuals.py of: diversa perche' un residuo col moto dell'orbita, usato per l'orbita e per gli altri
+backend/astrolog/research/residuals.py _moving -> backend/astrolog/research/residuals.py Place: diversa perche' un residuo col moto dell'orbita, usato per l'orbita e per gli altri
+backend/astrolog/research/residuals.py _moving -> backend/astrolog/research/mpc_pages.py _spots: diversa perche' un residuo col moto dell'orbita, usato per l'orbita e per gli altri
+backend/astrolog/research/residuals.py judged -> backend/astrolog/research/by_measure.py from_orbit: diversa perche' sceglie fra gli altri e l'orbita
+backend/astrolog/research/residuals.py judged -> backend/astrolog/api/research_measures.py _place: diversa perche' sceglie fra gli altri e l'orbita
+backend/astrolog/research/residuals.py judged -> backend/astrolog/api/research_measures.py MeasuredPlace: diversa perche' sceglie fra gli altri e l'orbita
+backend/astrolog/research/residuals.py judged -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' sceglie fra gli altri e l'orbita
+backend/astrolog/research/residuals.py judged -> backend/astrolog/research/elements.py of: diversa perche' sceglie fra gli altri e l'orbita
+backend/astrolog/spine/night_sky.py Moving -> backend/astrolog/spine/night_sky.py Campaign: diversa perche' e' cio' che un oggetto in moto chiede al suo blocco; le altre sono un evento a ora fissa o la riga scaricata
+backend/astrolog/spine/research_moving.py second_nights -> backend/astrolog/spine/research_moving.py _order: diversa perche' riordina chi e' stato ripreso una notte sola
+backend/astrolog/spine/research_moving.py second_nights -> backend/astrolog/api/models_nights.py CalendarDay: diversa perche' riordina chi e' stato ripreso una notte sola
+backend/astrolog/spine/research_moving.py second_nights -> backend/astrolog/spine/research_visits.py lasts: diversa perche' riordina chi e' stato ripreso una notte sola
+backend/astrolog/spine/research_moving.py second_nights -> backend/astrolog/spine/research_supernovae.py back: diversa perche' riordina chi e' stato ripreso una notte sola
+backend/astrolog/spine/research_moving.py second_nights -> backend/astrolog/spine/research_rounds.py again: diversa perche' riordina chi e' stato ripreso una notte sola
+backend/astrolog/spine/research_moving.py _order -> backend/astrolog/spine/research_moving.py second_nights: diversa perche' ordina chi serve misurare e chi tramonta prima; le altre i minimi o i progetti
+frontend/src/RicercaDati.ts noteDellaVariabile -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' magnitudine, cadenza e ultima ripresa; le altre note sono di pianeti o NEO
+frontend/src/RicercaMisure.tsx Residui -> frontend/src/RicercaInvii.tsx Contenuto: diversa perche' carta dei residui
+frontend/src/RicercaMisure.tsx Luoghi -> frontend/src/RicercaMisureDati.ts confrontoDetto: diversa perche' tabella dei posti
+frontend/src/RicercaMisureDati.ts luoghiInCsv -> frontend/src/RicercaMisureDati.ts confrontoDetto: diversa perche' CSV dei posti
+frontend/src/RicercaMisureDati.ts quanteGiudicate -> frontend/src/RicercaInvii.tsx quante: diversa perche' quante misure fanno la media
+frontend/src/RicercaMisureDati.ts quanteGiudicate -> frontend/src/RicercaMisureDati.ts confrontoDetto: diversa perche' quante misure fanno la media
+frontend/src/RicercaMisureDati.ts quanteGiudicate -> frontend/src/RicercaOggettiDati.ts qualitaDetta: diversa perche' quante misure fanno la media
+frontend/src/RicercaMisureDati.ts confrontoDetto -> frontend/src/RicercaMisure.tsx Luoghi: diversa perche' da quante misure e osservatori viene il confronto
+frontend/src/RicercaMisureDati.ts confrontoDetto -> frontend/src/RicercaMisureDati.ts luoghiInCsv: diversa perche' da quante misure e osservatori viene il confronto
+frontend/src/RicercaMisureDati.ts confrontoDetto -> frontend/src/AnnoTelefono.tsx nomeDellaRiga: diversa perche' da quante misure e osservatori viene il confronto
+frontend/src/RicercaMisureDati.ts confrontoDetto -> backend/astrolog/research/others.py Compared: diversa perche' da quante misure e osservatori viene il confronto
+frontend/src/RicercaMisureDati.ts confrontoDetto -> frontend/src/RicercaMisureDati.ts quanteGiudicate: diversa perche' da quante misure e osservatori viene il confronto
+frontend/src/RicercaOggettiDati.ts qualitaDetta -> frontend/src/RicercaReportDati.ts precisioneDetta: diversa perche' le righe della qualita' di un oggetto
+frontend/src/RicercaOggettiDati.ts qualitaDetta -> frontend/src/RicercaMisureDati.ts confrontoDetto: diversa perche' le righe della qualita' di un oggetto
+frontend/src/RicercaOggetto.tsx Dati -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' la carta dei dati, tolta dalla finestra
+frontend/src/RicercaReportDati.ts precisioneDetta -> frontend/src/api/registro.ts Precisione: diversa perche' la frase sulla precisione, con chi e' confrontata
+frontend/src/RicercaReportDati.ts precisioneDetta -> backend/astrolog/research/report_pages.py ReportPages: diversa perche' la frase sulla precisione, con chi e' confrontata
+frontend/src/RicercaReportDati.ts precisioneDetta -> backend/astrolog/research/report_pages.py _precision: diversa perche' la frase sulla precisione, con chi e' confrontata
+frontend/src/RicercaReportDati.ts precisioneDetta -> backend/astrolog/research/report_pages.py Precision: diversa perche' la frase sulla precisione, con chi e' confrontata
+frontend/src/RicercaReportDati.ts precisioneDetta -> frontend/src/RicercaMisureDati.ts confrontoDetto: diversa perche' la frase sulla precisione, con chi e' confrontata
+frontend/src/RicercaReportPagine.tsx QuantoPrecisi -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' bersaglio e fasce nel foglio

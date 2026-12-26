@@ -18,12 +18,13 @@ export const itRegistro = {
   "research.measures.night": "Notte",
   "research.measures.ra": "AR",
   "research.measures.dec": "Dec",
-  "research.measures.residual": "Residuo",
+  "research.measures.residual": "Dall’orbita", // glifo-ok: testo
   "research.measures.points": "Punti",
   "research.measures.error": "Errore tipico",
   "research.measures.nothing": "Nessuna misura con questi criteri.",
   "research.measures.residuals": "Residui",
-  "research.measures.residuals.what": "posizione misurata meno orbita, in secondi d’arco", // glifo-ok: testo
+  "research.measures.residuals.what":
+    "distanza dalle misure degli altri osservatori negli stessi giorni, in secondi d’arco; dove mancano, dall’orbita", // glifo-ok: testo
   "research.measures.rms.of": "scarto quadratico medio di {n} misure",
   "research.measures.unsure.one": "1 fuori, con l’orbita incerta", // glifo-ok: testo
   "research.measures.unsure": "{n} fuori, con l’orbita incerta", // glifo-ok: testo
@@ -126,7 +127,8 @@ export const itRegistro = {
   "research.stats.objects.one": "1 oggetto",
   "research.stats.objects": "{n} oggetti",
   "research.stats.quality": "Da cosa dipende la qualità", // glifo-ok: testo
-  "research.stats.quality.what": "scarto quadratico medio dei residui, in secondi d’arco", // glifo-ok: testo
+  "research.stats.quality.what":
+    "scarto quadratico medio dagli altri osservatori, o dall’orbita dove mancano, in secondi d’arco", // glifo-ok: testo
   "research.stats.factor.magnitude": "Magnitudine",
   "research.stats.factor.altitude": "Altezza",
   "research.stats.factor.speed": "Velocità", // glifo-ok: testo
@@ -291,6 +293,16 @@ export const itRegistro = {
   "research.report.star.some.rejected.one": "1 rifiutata",
   "research.report.star.some.rejected": "{n} rifiutate",
   "research.report.month": "Un mese",
+  "research.measures.others": "Dagli altri",
+  "research.measures.others.of": "Da {n} misure di {m} osservatori, negli stessi giorni",
+  "research.measures.others.none":
+    "In quei giorni gli altri osservatori hanno misurato troppo poco",
+  "research.measures.compared.one": "1 confrontata con gli altri osservatori",
+  "research.measures.compared": "{n} confrontate con gli altri osservatori",
+  "research.report.precision.others":
+    "Le nostre {n} posizioni hanno uno scarto quadratico medio di {scarto}. {k} sono confrontate con gli altri osservatori degli stessi giorni, le altre con l’orbita.", // glifo-ok: testo
+  "research.report.precision.all":
+    "Le nostre {n} posizioni hanno uno scarto quadratico medio di {scarto} da quelle degli altri osservatori negli stessi giorni.",
   "research.pages.back": "\u2039 Indietro",
   "research.pages.on": "Avanti \u203a",
   "research.pages.which": "{da}\u2013{a} di {n}",

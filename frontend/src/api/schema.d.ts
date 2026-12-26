@@ -1358,8 +1358,9 @@ export interface paths {
         };
         /**
          * Read Places
-         * @description The places measured with their distance from the orbit of JPL Horizons, and what those
-         *     distances say together: how much they spread, where they lean, how late the clock is.
+         * @description The places measured with their distance from the orbit of JPL Horizons and from the other
+         *     observatories' measures of those days, and what they say together, the others
+         *     first: how much they spread, where they lean, how late the clock is.
          */
         get: operations["read_places"];
         put?: never;
@@ -7521,8 +7522,20 @@ export interface components {
             /** Residual Dec */
             residual_dec: number | null;
             /**
+             * Others Arcsec
+             * @description From the other observatories' measures of those days; null: too few of them.
+             */
+            others_arcsec: number | null;
+            /**
+             * Their Measures
+             * @description How many of theirs there are.
+             */
+            their_measures: number;
+            /** Their Stations */
+            their_stations: number;
+            /**
              * Far
-             * @description Farther than an arcsecond.
+             * @description Over an arcsecond from the others; from the orbit without them.
              */
             far: boolean;
         };
@@ -12507,6 +12520,8 @@ export interface components {
         ResidualsSummary: {
             /** Count */
             count: number;
+            /** Others */
+            others: number;
             /** Rms */
             rms: number;
             /** Ra */

@@ -9,7 +9,7 @@ import threading
 import urllib.parse
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
@@ -134,12 +134,14 @@ def asked_as(names: Sequence[str]) -> str | None:
     return f"DES={name};"
 
 
-def _address(name: str, station: str, instants: Sequence[datetime]) -> str:
+def address(
+    name: str, station: str, instants: Sequence[datetime], quantities: str = "1,3,4,36"
+) -> str:
     """The question for some instants."""
     asked = {
         "COMMAND": name, "CENTER": f"{station}@399", "EPHEM_TYPE": "OBSERVER",
         "TLIST": " ".join(f"{to_jd(t):.8f}" for t in instants), "TLIST_TYPE": "JD",
-        "TIME_TYPE": "UT", "QUANTITIES": "1,3,4,36", "ANG_FORMAT": "DEG", "EXTRA_PREC": "YES",
+        "TIME_TYPE": "UT", "QUANTITIES": quantities, "ANG_FORMAT": "DEG", "EXTRA_PREC": "YES",
         "CSV_FORMAT": "YES", "OBJ_DATA": "NO",
     }  # fmt: skip
     quoted = {k: f"'{v}'" for k, v in asked.items()}
@@ -154,8 +156,8 @@ def _number(field: str) -> float | None:
         return None
 
 
-def read(answer: object, count: int) -> list[Place]:
-    """The places of an answer, in time order; none: it does not know the object, or finds more than
+def table(answer: object, count: int) -> list[list[str]]:
+    """The rows of an answer, in time order; none: it does not know the object, or finds more than
     one. ValueError: not its answer, or not of so many instants."""
     text = answer.get("result") if isinstance(answer, Mapping) else None
     if not isinstance(text, str):
@@ -167,17 +169,23 @@ def read(answer: object, count: int) -> list[Place]:
         if "Matching small-bodies" in text:
             return []
         raise ValueError
+    out = [line.split(",") for line in rows[1].splitlines()]
+    if len(out) != count:
+        raise ValueError
+    return out
+
+
+def read(answer: object, count: int) -> list[Place]:
+    """The places of an answer; see `table`."""
     out = []
-    for line in rows[1].splitlines():
-        _, _, _, ra, dec, ra_rate, dec_rate, _, up, ra_unsure, dec_unsure, *_ = line.split(",")
+    for row in table(answer, count):
+        _, _, _, ra, dec, ra_rate, dec_rate, _, up, ra_unsure, dec_unsure, *_ = row
         out.append(
             Place(
                 float(ra), float(dec), float(ra_rate), float(dec_rate), _number(up),
                 _number(ra_unsure), _number(dec_unsure),
             )
         )  # fmt: skip
-    if len(out) != count:
-        raise ValueError
     return out
 
 
@@ -219,7 +227,7 @@ def _requests(
     """The questions for an object from a station, each with the measures it is for."""
     times = sorted(instants)
     parts = [times[i : i + AT_A_TIME] for i in range(0, len(times), AT_A_TIME)]
-    return [(_address(name, station, p), {t: instants[t] for t in p}) for p in parts]
+    return [(address(name, station, p), {t: instants[t] for t in p}) for p in parts]
 
 
 def _ask(url: str, count: int) -> tuple[list[Place], str | None]:
@@ -333,6 +341,7 @@ class Residual:
     speed: float  # of the object, arcseconds a second
     along: float  # the part ahead along its motion
     unsure: float  # how sure the orbit is there, three sigma; not said: zero
+    others: int = 0  # how many of the other observatories' measures it is from; none: the orbit's
 
     @property
     def size(self) -> float:
@@ -342,13 +351,33 @@ class Residual:
 
 def of(measured: tuple[float, float], place: Mapping[str, Any] | sqlite3.Row) -> Residual:
     """The residual of a measured place from the orbit's row."""
-    turn = (measured[0] - place["ra_deg"] + 180) % 360 - 180  # 359.99 and 0 are near
-    ra = turn * ARCSEC_PER_DEG * math.cos(math.radians(place["dec_deg"]))
-    dec = (measured[1] - place["dec_deg"]) * ARCSEC_PER_DEG
+    ra, dec = along_sky(measured, (place["ra_deg"], place["dec_deg"]))
+    unsure = math.hypot(place["ra_unsure"] or 0, place["dec_unsure"] or 0)
+    return _moving(ra, dec, place, unsure)
+
+
+def along_sky(a: tuple[float, float], b: tuple[float, float]) -> tuple[float, float]:
+    """A place less another near it, arcseconds along the sky."""
+    turn = (a[0] - b[0] + 180) % 360 - 180  # 359.99 and 0 are near
+    return turn * ARCSEC_PER_DEG * math.cos(math.radians(b[1])), (a[1] - b[1]) * ARCSEC_PER_DEG
+
+
+def _moving(
+    ra: float, dec: float, place: Mapping[str, Any] | sqlite3.Row, unsure: float
+) -> Residual:
+    """A residual with the motion the orbit gives there."""
     rate = math.hypot(place["ra_rate"], place["dec_rate"])
     along = (ra * place["ra_rate"] + dec * place["dec_rate"]) / rate if rate else 0.0
-    unsure = math.hypot(place["ra_unsure"] or 0, place["dec_unsure"] or 0)
     return Residual(ra, dec, rate / SECONDS_PER_HOUR, along, unsure)
+
+
+def judged(orbit: Residual, row: Mapping[str, Any] | sqlite3.Row) -> Residual:
+    """What tells how good a measure is: how far it is from the other observatories', that are off
+    as much as the orbit is; from the orbit where nobody else measured."""
+    if row["their_ra"] is None:
+        return orbit
+    far = _moving(row["their_ra"], row["their_dec"], row, 0.0)
+    return replace(far, others=row["their_measures"])
 
 
 # An orbit less sure than this says nothing of a measure.
@@ -380,6 +409,7 @@ class ResidualsSummary:
     """What some residuals say together."""
 
     count: int
+    others: int  # of these, those told by the other observatories; the rest by the orbit
     rms: float  # of the distances
     ra: float  # the averages
     dec: float
@@ -403,8 +433,8 @@ def summary(residuals: Sequence[Residual]) -> ResidualsSummary | None:
     spread = rms(good)
     late, unsure = _clock(good)
     return ResidualsSummary(
-        n, spread, sum(r.ra for r in good) / n, sum(r.dec for r in good) / n, late, unsure,
-        _is_off(late, unsure),
+        n, sum(r.others > 0 for r in good), spread, sum(r.ra for r in good) / n,
+        sum(r.dec for r in good) / n, late, unsure, _is_off(late, unsure),
         Grade.GOOD if spread <= GOOD_TO else Grade.FAIR if spread <= FAIR_TO else Grade.POOR,
     )  # fmt: skip
 

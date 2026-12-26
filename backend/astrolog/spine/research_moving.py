@@ -61,7 +61,10 @@ class Gap(StrEnum):
 # Nights an object is wanted on before it counts as done.
 NIGHTS = 2  # [C MPC, Reporting Observations: two nights close to each other]
 # On how many nights each was shot well, on any setup.
-_NIGHTS = "SELECT kind, name, COUNT(DISTINCT night_date) FROM research_done GROUP BY kind, name"
+_NIGHTS = (
+    "SELECT kind, name, COUNT(DISTINCT night_date), MAX(night_date) FROM research_done"
+    " GROUP BY kind, name"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +104,6 @@ def candidates(
     reach = research_exposure.reach(conn, rig[0], glass.name)
     moon_floor = config.moon_rule(rules.prefs).floor_deg
     shot = {kind: done(conn, kind) for kind in KINDS}
-    nights = {(kind, name): n for kind, name, n in conn.execute(_NIGHTS)}
     out = []
     for r in rows:
         track = _track(json.loads(r["path_json"]), sky.instants)
@@ -114,9 +116,6 @@ def candidates(
         ok = up & track.known & dark & far
         last = shot[r["kind"]].get(r["name"])
         moving = _moving(r, last, track, ok, setup, reach, rules) if ok.any() else None
-        if moving is not None and last is not None:
-            again = last < sky.frame.day and nights[r["kind"], r["name"]] < NIGHTS
-            moving = replace(moving, settled=not again)
         if moving is None or not _starts(ok, moving.length // _CELL).any():
             continue
         line = one_row(glass, moving.exposure_s, moving.length, research_exposure.binning(reach))
@@ -146,13 +145,28 @@ def candidates(
     return tuple(sorted(out, key=_order)), None
 
 
+def second_nights(
+    conn: sqlite3.Connection, cands: Sequence[Candidate], day: str
+) -> tuple[Candidate, ...]:
+    """The candidates in order again, those shot on one night only, before `day`, among who needs
+    observations."""
+    nights = {(kind, name): (n, last) for kind, name, n, last in conn.execute(_NIGHTS)}
+    out = []
+    for c in cands:
+        m = c.moving
+        assert m is not None  # `candidates` gives one to each
+        count, last = nights.get((c.kind, c.name), (NIGHTS, day))
+        out.append(replace(c, moving=replace(m, settled=count >= NIGHTS or last >= day)))
+    return tuple(sorted(out, key=_order))
+
+
 def _order(c: Candidate) -> tuple[str, bool, int, int]:
     """Those already shot last, the oldest before; then who needs observations (to confirm, said by
     the MPC, or shot on one night only), then who sets first."""
     m = c.moving
     assert m is not None  # `candidates` gives one to each
     last = int(np.flatnonzero(c.allowed[:, 0])[-1])
-    needed = m.source == "neocp" or m.wanted or m.done is not None
+    needed = m.source == "neocp" or m.wanted or not m.settled
     return (m.done or "") if m.settled else "", not needed, last, c.project_id
 
 
@@ -215,7 +229,7 @@ def _moving(  # noqa: PLR0913
     wanted = None if r["wanted"] is None else bool(r["wanted"])
     return Moving(
         r["source"], r["title"], rate, sigma, streak_px, exposure, by_hand, length, mag,
-        wanted, reach is not None, shot, False, track.ra, track.dec,
+        wanted, reach is not None, shot, track.ra, track.dec,
     )  # fmt: skip
 
 

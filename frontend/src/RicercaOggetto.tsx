@@ -141,7 +141,9 @@ function Dati({ aperto }: { aperto: OggettoAperto }) {
           </h2>
           {qualitaDetta(o.quality).map((q) => (
             <div key={q.k} className="al-riga al-spazio-3">
-              <Pillola esito={q.e} testo={t(q.k)} dimensione="piccola" />
+              <span className="al-fisso">
+                <Pillola esito={q.e} testo={t(q.k)} dimensione="piccola" />
+              </span>
               <span className="al-testo al-testo--piccolo">{q.v}</span>
             </div>
           ))}

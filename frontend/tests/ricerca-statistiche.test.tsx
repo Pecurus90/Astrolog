@@ -84,6 +84,7 @@ const BUONA: QualitaDeiPosti = {
   clock_s: 0.8,
   clock_unsure_s: 0.1,
   clock_off: true,
+  others: 0,
   grade: "good",
 }
 const NEO: OggettoMisurato = {
