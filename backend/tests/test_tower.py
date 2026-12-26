@@ -3,12 +3,18 @@ chiesto, i frame annunciati, gli eventi. Solo lettura."""
 
 import datetime as dt
 from dataclasses import fields, replace
+from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
+from fastapi.encoders import jsonable_encoder
 
+from astrolog.api import night_plan as api_night_plan
+from astrolog.api import tower as api_tower
+from astrolog.api.models_night_plan import PluginAsk
 from astrolog.clock import iso_z, parse_iso
 from astrolog.db.connect import connect
-from astrolog.spine import asked_plan, night_setup, tower
+from astrolog.spine import asked_plan, night_setup, tower, tower_charts
 from astrolog.spine.asked_plan import AskedRow
 from group_bench import luogo
 from night_bench import M31, NGC7000, nella_ruota, progetto, riga, setup
@@ -17,7 +23,6 @@ POMERIGGIO = "2026-12-12T15:00:00.000Z"
 TORRE = "/api/v1/tower"
 POSE = "/api/v1/stanotte/pose"
 STATO = "/api/v1/stanotte/stato"
-PIANO = "/api/v1/stanotte/piano"
 SCARTO = dt.timedelta(minutes=4)  # il cambio di blocco: 180 s di puntamento e 60 di fuoco
 
 
@@ -48,9 +53,11 @@ class Banco:
         self.ora["adesso"] = istante if isinstance(istante, str) else iso_z(istante)
 
     def piano(self, rig, **corpo):
-        r = self.client.post(PIANO, json={"setup_id": rig, **corpo})
-        assert r.status_code == 200, r.text
-        return r.json()
+        """Chiamata diretta, non per la rete: cosi' i mutanti sanno quale test la prova."""
+        chiesto = PluginAsk.model_validate({"setup_id": rig, **corpo})
+        fermo = SimpleNamespace(board=SimpleNamespace(is_running=lambda: False))
+        richiesta = SimpleNamespace(app=SimpleNamespace(state=fermo), state=SimpleNamespace())
+        return api_night_plan.plugin_plan(chiesto, richiesta, self.conn)
 
     def frame(self, rig, inizio, **campi):
         """Annunciato appena finito, come fa il plugin."""
@@ -69,9 +76,10 @@ class Banco:
         assert self.client.post(STATO, json=corpo).status_code == 200
 
     def torre(self):
-        r = self.client.get(TORRE)
-        assert r.status_code == 200, r.text
-        return r.json()
+        return jsonable_encoder(api_tower.tower_page(self.conn))
+
+    def testa(self):
+        return jsonable_encoder(api_tower.tower_head(self.conn))
 
     def scheda(self):
         (carta,) = self.torre()["cards"]
@@ -95,16 +103,16 @@ def _utc(ora_del_piano):
 def test_nobody_connected_is_an_empty_tower(banco):
     torre = banco.torre()
     assert (torre["cards"], torre["diary"], torre["night"]) == ([], [], None)
-    assert banco.client.get(f"{TORRE}/head").json() == {"connected": False, "working": 0}
+    assert banco.testa() == {"connected": False, "working": 0}
 
 
 def test_a_computer_with_its_key_shows_the_round_mark_until_it_is_turned_off(banco):
     carta = "/api/v1/settings/nina/computers"
     banco.client.post(carta, json={"name": "Osservatorio"})
-    assert banco.client.get(f"{TORRE}/head").json() == {"connected": True, "working": 0}
+    assert banco.testa() == {"connected": True, "working": 0}
     (c,) = banco.client.get(carta).json()["computers"]
     banco.client.patch(f"{carta}/{c['id']}", json={"on": False})
-    assert banco.client.get(f"{TORRE}/head").json()["connected"] is False
+    assert banco.testa()["connected"] is False
 
 
 def test_a_plan_asked_and_not_started_waits_with_what_comes(banco):
@@ -143,7 +151,7 @@ def test_a_sequence_shooting_says_the_object_its_filters_and_its_measures(banco)
     assert carta["plan"]["done_s"] == 600
     assert 0 < carta["altitude_deg"] < 90
     assert b["nome"] not in [n["object"] for n in carta["next"]]  # e' adesso, non dopo
-    assert banco.client.get(f"{TORRE}/head").json() == {"connected": True, "working": 1}
+    assert banco.testa() == {"connected": True, "working": 1}
 
 
 def test_the_altitude_is_the_sky_s_at_this_hour(banco):
@@ -189,7 +197,7 @@ def test_a_pause_ends_with_its_sequence(banco):
     banco.evento(rig, minuti[3], "sequenza_avviata")
     banco.frame(rig, minuti[3], oggetto=b["nome"], filtro="L")
     assert banco.scheda()["state"] == "shooting"
-    assert banco.client.get(f"{TORRE}/head").json()["working"] == 1
+    assert banco.testa()["working"] == 1
     banco.evento(rig, minuti[4], "non_sicuro", "avviso")
     carta = banco.scheda()
     assert (carta["state"], _utc(carta["since"])) == ("paused", parse_iso(minuti[4]))
@@ -206,7 +214,7 @@ def test_a_long_silence_is_said_and_never_called_offline(banco):
     banco.alle(fine + dt.timedelta(minutes=15, seconds=1))
     carta = banco.scheda()
     assert (carta["state"], _utc(carta["heard_at"])) == ("silent", fine)
-    assert banco.client.get(f"{TORRE}/head").json()["working"] == 0
+    assert banco.testa()["working"] == 0
 
 
 def test_the_silence_grows_with_the_exposure(banco):
@@ -287,7 +295,7 @@ def test_a_plan_of_a_past_night_alone_leaves_no_card_but_the_round_mark(banco):
     banco.piano(rig)
     banco.alle("2026-12-14T15:00:00.000Z")
     assert banco.torre()["cards"] == []
-    assert banco.client.get(f"{TORRE}/head").json() == {"connected": True, "working": 0}
+    assert banco.testa() == {"connected": True, "working": 0}
 
 
 def test_an_error_alone_of_a_past_night_is_not_a_plan_ready(banco):
@@ -306,7 +314,7 @@ def test_after_the_last_block_it_closes_and_gives_no_false_alarm(banco):
     banco.alle(fine + dt.timedelta(minutes=40))
     carta = banco.scheda()
     assert (carta["state"], carta["silent_min"], carta["plan"]) == ("closing", None, None)
-    assert banco.client.get(f"{TORRE}/head").json()["working"] == 0
+    assert banco.testa()["working"] == 0
     banco.evento(rig, iso_z(fine + dt.timedelta(minutes=50)), "sequenza_finita", esito="completata")
     assert banco.scheda()["state"] == "finished"
 
@@ -319,6 +327,39 @@ def test_a_transit_starts_when_the_plugin_was_told(banco, monkeypatch):
     monkeypatch.setattr(asked_plan, "TRANSIT", "oggetto")
     banco.piano(rig)
     assert _utc(banco.scheda()["next"][0]["at"]) == _utc(normale) + SCARTO
+
+
+def test_tomorrow_s_plan_asked_tonight_leaves_tonight_s_running(banco):
+    rig = _due_oggetti(banco.conn)
+    b = banco.piano(rig)["blocchi"][0]
+    banco.frame(rig, iso_z(_utc(b["inizio"]) + SCARTO), oggetto=b["nome"], filtro="L")
+    prima = banco.scheda()["plan"]
+    assert prima is not None
+    banco.piano(rig, night_id="2026-12-13")
+    assert banco.scheda()["plan"] == prima
+    banco.alle("2026-12-13T15:00:00.000Z")
+    assert (banco.scheda()["night"], banco.scheda()["state"]) == ("2026-12-13", "ready")
+
+
+def test_a_night_still_to_come_does_not_take_the_card(banco):
+    """Un PC con l'orologio avanti fermerebbe la scheda su una notte che non arriva."""
+    rig = _due_oggetti(banco.conn)
+    banco.frame(rig, "2026-12-12T19:00:00.000Z", oggetto="M 31", filtro="L")
+    adesso = banco.ora["adesso"]
+    banco.frame(rig, "2031-01-01T19:00:00.000Z", oggetto="M 42", night_id="2031-01-01")
+    banco.alle(adesso)
+    carta = banco.scheda()
+    assert (carta["night"], carta["state"], carta["frames"]) == ("2026-12-12", "shooting", 1)
+
+
+def test_a_frame_dated_years_away_stays_off_the_axis(banco):
+    rig, _ = setup(banco.conn)
+    banco.frame(rig, "1990-01-01T00:00:00.000Z", oggetto="M 31", hfr=9.0)
+    banco.frame(rig, "2026-12-12T19:30:00.000Z", oggetto="M 31", hfr=2.0)
+    g = _grafici(banco, rig)
+    assert [p["value"] for p in g["hfr"]["points"]] == [2.0]
+    assert g["hfr"]["points"][0]["x"] == pytest.approx(0.5)
+    assert len(g["hours"]) == 1
 
 
 def test_the_last_error_and_the_last_warning_are_two(banco):
@@ -452,7 +493,9 @@ def test_the_charts_carry_the_night_s_curve_and_every_frame(banco):
     assert (hfr["last"], hfr["mean"]) == (3.0, 2.5)
     assert (g["stars"]["bottom"], g["stars"]["top"]) == (0, pytest.approx(920))
     assert g["guide"]["top"] == pytest.approx(0.7 * 1.15)
-    assert banco.client.get(f"{TORRE}/999/charts").status_code == 404
+    with pytest.raises(HTTPException) as e:
+        api_tower.charts_of_card(999, banco.conn)
+    assert (e.value.status_code, e.value.detail) == (404, {"code": "setup_not_found"})
 
 
 def test_the_two_axes_of_the_guide_share_one_scale(banco):
@@ -472,9 +515,21 @@ def test_the_two_axes_of_the_guide_share_one_scale(banco):
 
 
 def _grafici(banco, rig):
-    r = banco.client.get(f"{TORRE}/{rig}/charts")
-    assert r.status_code == 200, r.text
-    return r.json()
+    grafici = api_tower.charts_of_card(rig, banco.conn)
+    assert isinstance(grafici, tower_charts.TowerCharts)
+    return jsonable_encoder(grafici)
+
+
+def test_the_page_reads_the_same_over_the_wire(banco):
+    rig = _due_oggetti(banco.conn)
+    b = banco.piano(rig)["blocchi"][0]
+    banco.frame(rig, iso_z(_utc(b["inizio"]) + SCARTO), oggetto=b["nome"], filtro="L", hfr=2.0)
+    for via, diretto in (("", banco.torre()), ("/head", banco.testa()),
+                         (f"/{rig}/charts", _grafici(banco, rig))):  # fmt: skip
+        r = banco.client.get(TORRE + via)
+        assert (r.status_code, r.json()) == (200, diretto)
+    r = banco.client.get(f"{TORRE}/999/charts")
+    assert (r.status_code, r.json()["detail"]) == (404, {"code": "setup_not_found"})
 
 
 def test_the_axis_hours_are_the_clock_s_at_the_site(banco):

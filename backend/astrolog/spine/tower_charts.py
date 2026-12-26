@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, fields
 from statistics import fmean
 
-from ..clock import iso_z, local_iso, parse_iso
+from ..clock import iso_z, local_iso, night_window, parse_iso
 from .tower import Card, Frame
 
 # A measure of the frames, instant by instant.
@@ -84,13 +84,16 @@ class _Axis:
         return x if x is not None and 0 <= x <= 1 else None
 
 
-def _axis(c: Card) -> _Axis | None:
-    """The plan's night; without it from the first frame's hour to the next one after the last."""
+def _axis(c: Card, zone: str | None) -> _Axis | None:
+    """The plan's night; without it from the first frame's hour to the one after the last, inside
+    the card's night: a clock gone wrong does not stretch it."""
     ends = c.plan.axis if c.plan else None
     if ends is not None:
         start, end = parse_iso(ends[0]), parse_iso(ends[1])
         return _Axis(start, end) if start and end else None
-    seen = [t for f in c.frames if (t := parse_iso(f.at))]
+    noon, hours = night_window(c.night, zone)
+    end_noon = noon + dt.timedelta(hours=hours)
+    seen = [t for f in c.frames if (t := parse_iso(f.at)) and noon <= t < end_noon]
     if not seen:
         return None
     first = min(seen).replace(minute=0, second=0, microsecond=0)
@@ -165,7 +168,7 @@ def _hours(axis: _Axis, zone: str | None) -> tuple[TowerHour, ...]:
 
 def charts(c: Card, zone: str | None) -> TowerCharts:
     """A card's charts, the hours in its zone."""
-    axis = _axis(c)
+    axis = _axis(c, zone)
     if axis is None:
         return TowerCharts(
             **dict.fromkeys(f.name for f in fields(TowerCharts) if f.name != "hours"), hours=()

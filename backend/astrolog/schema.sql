@@ -2237,10 +2237,10 @@ CREATE TABLE night_plans (
   PRIMARY KEY (rig_key, site_id, night_date, kind)
 ) STRICT;
 
--- RILEVATO. L'ultimo piano chiesto dal plugin per ogni setup, com'era alla richiesta: li' si congela
+-- RILEVATO. L'ultimo piano chiesto dal plugin per setup e notte, com'era alla richiesta: si congela
 -- (notte-col-plugin.md par. 1). Lo legge la Torre di controllo, senza rifare i conti.
 CREATE TABLE asked_plans (
-  setup_id         INTEGER PRIMARY KEY REFERENCES rigs (id) ON DELETE CASCADE,
+  setup_id         INTEGER NOT NULL REFERENCES rigs (id) ON DELETE CASCADE,
   site_id          INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
   night_date       TEXT NOT NULL,  -- come `night_plans`
   ends_at          TEXT,           -- la fine della notte, UTC; NULL: notte senza buio
@@ -2248,7 +2248,8 @@ CREATE TABLE asked_plans (
   axis_end         TEXT,
   min_altitude_deg REAL NOT NULL,  -- la soglia del giorno della richiesta
   blocks_json      TEXT NOT NULL CHECK (json_valid(blocks_json)),  -- `asked_plan.AskedBlock`
-  asked_at         TEXT NOT NULL
+  asked_at         TEXT NOT NULL,
+  PRIMARY KEY (setup_id, night_date)
 ) STRICT;
 
 -- RILEVATO. Progetto di ogni frame grezzo (planner.md, "Avanzamento"; `spine/project_frames.py`):

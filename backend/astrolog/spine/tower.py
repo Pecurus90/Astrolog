@@ -25,11 +25,12 @@ _ERROR, _WARNING = "errore", "avviso"
 # A diary entry of the app's own: the first frame on an object.
 OBJECT = "object"
 
-# Each setup's last night with news.
+# Each setup's last night with news, never one to come: a PC's clock may be ahead.
 _NIGHTS = (
     "SELECT setup_id, MAX(night_date) AS night FROM (SELECT setup_id, night_date FROM"
-    " announced_frames UNION ALL SELECT setup_id, night_date FROM night_events)"
-    " WHERE setup_id IS NOT NULL AND night_date IS NOT NULL GROUP BY setup_id"
+    " announced_frames UNION ALL SELECT setup_id, night_date FROM night_events UNION ALL"
+    " SELECT setup_id, night_date FROM asked_plans WHERE night_date = :tonight)"
+    " WHERE setup_id IS NOT NULL AND night_date <= :tonight GROUP BY setup_id"
 )
 # A setup's frames of a night, in order; one without its start is where it arrived.
 _FRAMES = (
@@ -327,14 +328,11 @@ def _diary(frames: Sequence[Frame], events: Sequence[Entry]) -> list[Entry]:
 def cards(conn: sqlite3.Connection, now: dt.datetime, tonight: str) -> list[Card]:
     """Every living setup the plugin named, by name, each with its last night; a plan alone makes
     one only tonight, or it would hide the last night shot."""
-    plans = asked_plan.every(conn)
-    nights = {setup: tonight for setup, p in plans.items() if p.night_date == tonight}
-    for r in conn.execute(_NIGHTS):
-        nights[r["setup_id"]] = max(r["night"], nights.get(r["setup_id"], ""))
+    nights = conn.execute(_NIGHTS, {"tonight": tonight}).fetchall()
     names = rigs.titles(conn)
     out = [
-        _card(conn, setup, names[setup], night, plans.get(setup), now, tonight)
-        for setup, night in nights.items()
+        _card(conn, setup, names[setup], night, now, tonight)
+        for setup, night in nights
         if setup in names
     ]
     return sorted(out, key=lambda c: (c.name, c.setup_id))
@@ -345,22 +343,21 @@ def _card(  # noqa: PLR0913
     setup_id: int,
     name: str,
     night: str,
-    plan: AskedPlan | None,
     now: dt.datetime,
     tonight: str,
 ) -> Card:
-    """A setup's card for one night, with the plan only if it is that night's."""
+    """A setup's card for one night, with the plan it asked for it."""
     frames = [Frame(**dict(r)) for r in conn.execute(_FRAMES, (setup_id, night))]
     events = [Entry(**dict(r)) for r in conn.execute(_EVENTS, (setup_id, night))]
-    mine = plan if plan is not None and plan.night_date == night else None
+    plan = asked_plan.of(conn, setup_id, night)
     is_tonight = night == tonight
-    state, since = _state(frames, events, mine, now, is_tonight)
+    state, since = _state(frames, events, plan, now, is_tonight)
     return Card(
         setup_id=setup_id,
         name=name,
         night=night,
         tonight=is_tonight,
-        plan=mine,
+        plan=plan,
         frames=frames,
         events=events,
         state=state,

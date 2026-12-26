@@ -14,15 +14,15 @@ from .night_plan import Night, Saved
 from .night_view import Planned, planned
 from .research_events import TRANSIT
 
-# The plan of a setup's last ask, written over the one before.
+# The plan of a setup's last ask for a night, over the one before; another night's stays.
 _WRITE = (
     "INSERT OR REPLACE INTO asked_plans (setup_id, site_id, night_date, ends_at, axis_start,"
     " axis_end, min_altitude_deg, blocks_json, asked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
 )
-# Every kept plan with its site.
-_ALL = (
+# A setup's kept plan of a night with its site.
+_OF = (
     "SELECT p.*, s.name AS site, s.timezone FROM asked_plans AS p JOIN sites AS s"
-    " ON s.id = p.site_id"
+    " ON s.id = p.site_id WHERE p.setup_id = ? AND p.night_date = ?"
 )
 
 
@@ -53,7 +53,7 @@ class AskedBlock:
 
 @dataclass(frozen=True, slots=True)
 class AskedPlan:
-    """A setup's last plan."""
+    """A setup's plan of a night, as last asked."""
 
     setup_id: int
     site: str
@@ -75,7 +75,7 @@ def write(  # noqa: PLR0913
     has_wheel: bool,
     now: str,
 ) -> None:
-    """Caller's transaction. The plan just answered to the plugin, over the setup's last one."""
+    """Caller's transaction. The plan just answered to the plugin, over that night's last one."""
     axis = night_timeline.axis(n)
     blocks = [_block(n, on_wheel(p, wheel or {}), axis, has_wheel) for p in planned(n, saved)[0]]
     end = n.sky.frame.end
@@ -140,9 +140,10 @@ def _rows(n: Night, p: Planned, has_wheel: bool) -> tuple[AskedRow, ...]:
     return tuple(AskedRow(None, None, s, k) for s, k in bare.items())
 
 
-def every(conn: sqlite3.Connection) -> dict[int, AskedPlan]:
-    """The last plan of each setup that asked one."""
-    return {r["setup_id"]: _read(r) for r in conn.execute(_ALL)}
+def of(conn: sqlite3.Connection, setup_id: int, night: str) -> AskedPlan | None:
+    """The plan the setup last asked for that night; None: never asked."""
+    row = conn.execute(_OF, (setup_id, night)).fetchone()
+    return None if row is None else _read(row)
 
 
 def _read(r: sqlite3.Row) -> AskedPlan:

@@ -4658,15 +4658,15 @@ Voci: 15133 (funzioni 4185, componenti 715, costanti 2829, classi 1026, metodi 2
 ## backend/astrolog/spine/asked_plan.py
 
 - `AskedBlock` classe: A block as asked: instants in UTC, `start` with its change in; the object's altitude all night, as (instant, degrees).
-- `AskedPlan` classe: A setup's last plan.
+- `AskedPlan` classe: A setup's plan of a night, as last asked.
 - `AskedRow` classe: A filter of a block, by its name in N.I.N.A.'s wheel, and the frames it should take.
-- `_ALL` costante: Every kept plan with its site.
-- `_WRITE` costante: The plan of a setup's last ask, written over the one before.
+- `_OF` costante: A setup's kept plan of a night with its site.
+- `_WRITE` costante: The plan of a setup's last ask for a night, over the one before; another night's stays.
 - `_block` funzione: A planned block with its count of frames, its flip and its object's night.
 - `_read` funzione: A kept plan from its row.
 - `_rows` funzione: The block's filters with the frames that fit; without a wheel one row per exposure, as the plugin shoots them.
-- `every` funzione: The last plan of each setup that asked one.
-- `write` funzione: Caller's transaction. The plan just answered to the plugin, over the setup's last one.
+- `of` funzione: The plan the setup last asked for that night; None: never asked.
+- `write` funzione: Caller's transaction. The plan just answered to the plugin, over that night's last one.
 
 ## backend/astrolog/spine/backup.py
 
@@ -7176,7 +7176,7 @@ Voci: 15133 (funzioni 4185, componenti 715, costanti 2829, classi 1026, metodi 2
 - `_EVENTS` costante: A setup's events of a night, in order.
 - `_FRAMES` costante: A setup's frames of a night, in order; one without its start is where it arrived.
 - `_MISSED` costante: No news for this many exposures is a silence.
-- `_NIGHTS` costante: Each setup's last night with news.
+- `_NIGHTS` costante: Each setup's last night with news, never one to come: a PC's clock may be ahead.
 - `_OVER` costante: The states of a night over, its plan with it.
 - `_QUIET_S` costante: a guard, not a rule
 - `_SAFE` costante: The kinds of event the state is read from, as the plugin writes them.
@@ -7185,7 +7185,7 @@ Voci: 15133 (funzioni 4185, componenti 715, costanti 2829, classi 1026, metodi 2
 - `_WARNING` costante: The plugin's levels a card keeps the last of.
 - `_altitude` funzione: The curve at an instant, straight between its points; None outside it.
 - `_at` funzione: An instant the database holds.
-- `_card` funzione: A setup's card for one night, with the plan only if it is that night's.
+- `_card` funzione: A setup's card for one night, with the plan it asked for it.
 - `_diary` funzione: Events and objects begun, the latest first.
 - `_in` funzione: The block holds the instant.
 - `_of` funzione: The frame was shot in that block.
@@ -7211,7 +7211,7 @@ Voci: 15133 (funzioni 4185, componenti 715, costanti 2829, classi 1026, metodi 2
 - `_ROOM` costante: Room over and under the values, as a part of their range.
 - `_ZENITH_DEG` costante: The altitude chart goes from the horizon to the zenith.
 - `_altitude` funzione: The block's object all night, under the horizon at the floor.
-- `_axis` funzione: The plan's night; without it from the first frame's hour to the next one after the last.
+- `_axis` funzione: The plan's night; without it from the first frame's hour to the one after the last, inside the card's night: a clock gone wrong does not stretch it.
 - `_chart` funzione: A measure on its own scale, or on one with `beside`, from zero when asked; None without a value on the axis.
 - `_hours` funzione: Every other whole hour of the clock inside the axis, each read in the zone: its offset may change overnight.
 - `_number` funzione: A measure of the frame as a number.

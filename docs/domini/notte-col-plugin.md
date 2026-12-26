@@ -162,7 +162,7 @@ per setup con la sua ultima notte, il diario, **solo lettura**. Si fa con cio' c
 
 | regola | fonte | chi |
 |---|---|---|
-| Il piano della scheda e' quello dell'ultima richiesta, scritto com'era in `asked_plans` (blocchi, frame che ci stanno, flip, altezza per tutta la notte): N.I.N.A. esegue quello, anche se dopo in AstroLog cambia | §1, il piano si congela | AL |
+| Il piano della scheda e' quello dell'ultima richiesta, scritto com'era in `asked_plans`, uno per notte (blocchi, frame che ci stanno, flip, altezza per tutta la notte): N.I.N.A. esegue quello, anche se dopo in AstroLog cambia | §1, il piano si congela | AL |
 | Stati: `ready` (piano di stanotte chiesto, niente partito), `waiting` (prima del prossimo oggetto), `shooting`, `paused` (`non_sicuro` senza un `sicuro` dopo, contati dall'ultimo avvio o fine: a sequenza ferma il plugin non manda `sicuro`), `silent`, `closing` (finito l'ultimo blocco, prima della fine: flat e riscaldamento il plugin non li annuncia), `finished` e `stopped` (`sequenza_finita`, `completata` o no), `unclosed` (notte passata senza fine). Un frame dopo la fine e' una sequenza ripartita | [Ded] | AL |
 | `silent`: nessuna notizia per tre frame, mai prima di 15 minuti (flip, centratura e fuoco non dicono niente). Non e' «fuori linea»: il plugin non manda un battito | [T] tre invii mancati; [Ded] | AL |
 | Avanzamento del blocco: frame annunciati dentro le sue ore, per nome del filtro nella ruota; senza ruota, o in una riga senza filtro (N.I.N.A. usa quello montato, §6), per durata. Se il filtro montato e' anche di un'altra riga con la stessa durata, si riempie prima quella. Se dentro quelle ore l'ultimo frame e' su un altro oggetto, la scheda dice quell'oggetto, senza blocco ne' altezza | [Ded] | AL |

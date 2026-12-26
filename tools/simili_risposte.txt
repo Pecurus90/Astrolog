@@ -14303,3 +14303,11 @@ frontend/src/TorreGrafico.tsx GraficoDellaScheda -> frontend/src/TorreGrafico.ts
 frontend/src/TorreGrafico.tsx GraficoDellaScheda -> frontend/src/TorreDati.ts voceDellaSerie: diversa perche' il grafico aperto dentro la scheda
 frontend/src/TorreGrafico.tsx GraficoDellaScheda -> frontend/src/RicercaInvii.tsx Contenuto: diversa perche' il grafico aperto dentro la scheda
 frontend/src/TorreGrafico.tsx GraficoDellaScheda -> frontend/src/TorreGrafico.tsx Linea: diversa perche' il grafico aperto dentro la scheda
+backend/astrolog/spine/asked_plan.py of -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' legge il piano congelato di un setup per una notte
+backend/astrolog/spine/asked_plan.py of -> backend/astrolog/api/research.py _night: diversa perche' legge il piano congelato di un setup per una notte
+backend/astrolog/spine/asked_plan.py of -> backend/astrolog/selection/view.py chosen: diversa perche' legge il piano congelato di un setup per una notte
+backend/astrolog/spine/asked_plan.py of -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' legge il piano congelato di un setup per una notte
+backend/astrolog/spine/asked_plan.py of -> backend/astrolog/research/others.py _asked: diversa perche' legge il piano congelato di un setup per una notte
+backend/astrolog/spine/tower.py cards -> backend/astrolog/api/tower.py tower_page: diversa perche' le schede di tutti i setup nominati dal plugin
+backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/clock.py night_span: diversa perche' sceglie l'asse dal piano o dai frame
+backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/clock.py night_date: diversa perche' sceglie l'asse dal piano o dai frame
