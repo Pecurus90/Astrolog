@@ -9,6 +9,7 @@ import pytest
 from fastapi import HTTPException
 from fastapi.encoders import jsonable_encoder
 
+from astrolog.api import body as api_body
 from astrolog.api import live as api_live
 from astrolog.api import night_events as api_night_events
 from astrolog.api import tower as api_tower
@@ -17,7 +18,14 @@ from astrolog.api.models_live import SentStatus
 from astrolog.api.models_night_events import SentEvent
 from astrolog.clock import iso_z, parse_iso
 from astrolog.db.connect import connect
-from astrolog.spine import announced_arrival, live_picture, live_status, night_diary, tower_live
+from astrolog.spine import (
+    announced_arrival,
+    focus_run,
+    live_picture,
+    live_status,
+    night_diary,
+    tower_live,
+)
 from group_bench import luogo
 from night_bench import M31, progetto, setup
 
@@ -510,6 +518,27 @@ def test_an_autofocus_without_measures_has_no_curve(banco, fuoco, curva):
     assert (disegno is not None) is curva
     if disegno:
         assert disegno["chosen_x"] is None  # fuori dai punti
+
+
+def test_an_autofocus_reads_back_as_it_was_kept():
+    punti = (focus_run.FocusPoint(1.0, 2.5), focus_run.FocusPoint(2.0, None))
+    fuoco = focus_run.FocusRun(1.5, 1.8, None, "L", -3.0, punti)
+    assert focus_run.read(fuoco.text()) == fuoco
+
+
+@pytest.mark.parametrize(("limite", "passa"), [(4, True), (3, False)])
+def test_a_body_is_read_up_to_its_limit(limite, passa):
+    async def pezzi():
+        yield b"ab"
+        yield b"cd"
+
+    letto = api_body.read_capped(SimpleNamespace(stream=pezzi), limite)
+    if passa:
+        assert asyncio.run(letto) == b"abcd"
+        return
+    with pytest.raises(HTTPException) as troppo:
+        asyncio.run(letto)
+    assert (troppo.value.status_code, troppo.value.detail) == (413, {"code": "too_large"})
 
 
 def _manda_foto(banco, posa_id, corpo, rig=None):
