@@ -615,7 +615,7 @@ describe("le parole", () => {
       mag_min: -1.4,
     }
     expect((await letto(inCsv([o]))).slice(1).split("\r\n")[1]).toBe(
-      "'=1+1,\"X;'=2+2; '@A; '-x\",star,1,2026-12-21,2026-12-21,-1.4,6.124,'+V,provisional,\"a-b\n\\n '=SUM(A1)\"",
+      "'=1+1,\"X;'=2+2; '@A; '-x\",star,1,2026-12-21,2026-12-21,-1.4,6.124,'+V,provisional,\"a-b\n\n '=SUM(A1)\"",
     )
   })
 
