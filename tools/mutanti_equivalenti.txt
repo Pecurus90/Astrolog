@@ -227,9 +227,9 @@ astrolog.research.ranking.x__wanted__mutmut_5 bf5a1f6e6a this year is in the set
 astrolog.research.ranking.x__shown__mutmut_22 94a8bd1acd no row is at minus two
 astrolog.research.elements.x_step__mutmut_19 d980d74aa1 None is as false
 astrolog.research.elements.x_ask_now__mutmut_33 61e3100e45 None is as false
-astrolog.research.elements.x_of__mutmut_37 aab29788a3 the drawing does not read the name
-astrolog.research.elements.x_of__mutmut_38 aab29788a3 the drawing does not read the kind
-astrolog.research.elements.x_of__mutmut_62 aab29788a3 the drawing does not read the name
+astrolog.research.elements.x_of__mutmut_37 2cb83d8aa2 the drawing does not read the name
+astrolog.research.elements.x_of__mutmut_38 2cb83d8aa2 the drawing does not read the kind
+astrolog.research.elements.x_of__mutmut_62 2cb83d8aa2 the drawing does not read the name
 astrolog.ephemeris.from_above.x_conic__mutmut_33 62d289c905 an eccentricity computed is never one to the last bit
 astrolog.ephemeris.from_above.x_conic__mutmut_38 62d289c905 a farthest point computed is never the reach to the last bit
 astrolog.ephemeris.from_above.x_seen__mutmut_49 5aa7253409 no planet is higher over the ecliptic than it is far along it

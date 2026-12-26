@@ -5,8 +5,6 @@ import math
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ..units import JULIAN_YEAR_D
-
 # Century of a packed date's first letter.
 # [C MPC MPOrbitFormat.html: packed dates, century letter I=1800, J=1900, K=2000]
 _CENTURY = {"I": 1800, "J": 1900, "K": 2000}
@@ -49,11 +47,7 @@ def julian_day(year: int, month: int, day: float) -> float:
     century = year // 100
     leap = 2 - century + century // 4
     return (
-        math.floor(JULIAN_YEAR_D * (year + 4716))
-        + math.floor(30.6001 * (month + 1))
-        + day
-        + leap
-        - 1524.5
+        math.floor(365.25 * (year + 4716)) + math.floor(30.6001 * (month + 1)) + day + leap - 1524.5
     )
 
 

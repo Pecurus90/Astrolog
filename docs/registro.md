@@ -476,7 +476,7 @@ Fonti: C norma: 308; U usanza: 15; D metodo: 76; M misura: 26; P decisione: 62; 
 | ACTIVE_AU | `2.808` | C Marsden, Sekanina & Yeomans 1973, AJ 78, 211: g(r), r0 = 2.808 au |
 | MEASURED_Q_AU | `0.29` | M NEOWISE, q 0.293 au: the closest perihelion crossed in test_ephemeris_minor, 0,01' |
 | CLOSE_D | `3.0` | M 0.0005 au of error three days from it, 15 au a few hours from it |
-| FOLLOWED_D | `30 * JULIAN_YEAR_D` | T |
+| FOLLOWED_D | `11_000.0` | T |
 | _HG | `((3.33, 0.63), (1.87, 1.22))` | C Bowell et al. 1989, Asteroids II, p. 549: the H, G phase function |
 
 ### ephemeris/moon.py
@@ -867,6 +867,7 @@ Fonti: C norma: 308; U usanza: 15; D metodo: 76; M misura: 26; P decisione: 62; 
 | WINDOW_MONTHS | `12` | D ADR 0039 |
 | MIN_MONTHS | `4` | D ADR 0039: "6 months" skews up to 0.13 mag |
 | MAX_HOLE_MONTHS | `3` | D ADR 0039 |
+| YEAR_DAYS | `365.25` | C Shah et al. 2025, arXiv 2507.11343 App. F |
 
 ### pipeline/sky.py
 
@@ -1616,7 +1617,6 @@ Fonti: C norma: 308; U usanza: 15; D metodo: 76; M misura: 26; P decisione: 62; 
 |---|---|---|
 | ARCSEC_PER_RAD_PER_1000 | `206.265` | C 648000/pi |
 | SECONDS_PER_HOUR | `3600` | U |
-| JULIAN_YEAR_D | `365.25` | C IAU |
 | ARCSEC_PER_DEG | `3600` | U |
 | ARCMIN_PER_DEG | `60` | U |
 | MS_PER_S | `1000` | U |

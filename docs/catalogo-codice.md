@@ -1669,7 +1669,7 @@ Voci: 14725 (funzioni 4023, componenti 680, costanti 2717, classi 978, metodi 20
 - `CLOSE_D` costante: Steps of a day are too long also this near a perihelion below `MEASURED_Q_AU`.
 - `Cone` classe: A circle on the sky searched for comets and asteroids: centre and radius in degrees.
 - `ECLIPTIC` costante: MPC elements are ecliptic J2000; skyfield's matrix turns ICRS into that ecliptic.
-- `FOLLOWED_D` costante: a second of work: only elements long abandoned are farther
+- `FOLLOWED_D` costante: thirty years, a second of work: beyond, only elements long abandoned
 - `MEASURED_Q_AU` costante: closest perihelion the one-day N-body step was checked on, au
 - `MinorSeen` classe: A comet or asteroid inside a searched circle: designation, position and estimated magnitude.
 - `_HG` costante: Coefficients (A, B) of the two phase terms in the asteroid H, G magnitude.
@@ -2911,6 +2911,7 @@ Voci: 14725 (funzioni 4023, componenti 680, costanti 2717, classi 978, metodi 20
 - `SKY_LOW_DEG` costante: Lowest altitude a frame's sky counts at: airmass 2, the sky background brightens with airmass
 - `SkyLevel` classe: A site's measured sky brightness: SQM over the nights and months counted, monthly marks.
 - `WINDOW_MONTHS` costante: Months back from the last one a site's sky level is read on.
+- `YEAR_DAYS` costante: One wave a year, "m0 + A sin[2 pi (t - t0)]" without the trend
 - `_FRAMES` costante: SQM_SHOTS is a constant: nothing from outside in the text
 - `_annual` funzione: Least squares of level + one yearly wave, then the median of the nights without the wave (sito.md: the median of the nights; a cloudy night over town does not move it).
 - `_longest_hole` funzione: Empty months in a row, around the circle: the fit is periodic, December touches January.
@@ -7078,7 +7079,6 @@ Voci: 14725 (funzioni 4023, componenti 680, costanti 2717, classi 978, metodi 20
 - `EXPOSURE_MS` costante: SQL: exposure of frame `f` to the ms, a group key: two equal exposures stay equal.
 - `FOCAL_TOLERANCE` costante: A focal group spreads <= 5 % (max/min <= 1.05): it absorbs header jitter without chaining different optical setups.
 - `GARSTANG_OFFSET_MAG` costante: Luminance to sky brightness, V = offset - 2.5 log10(cd/m2); gives Falchi's 174 back as 22.00.
-- `JULIAN_YEAR_D` costante: Days in a Julian year.
 - `MAD_TO_SIGMA` costante: MAD to sigma on a normal law: 1/Phi^-1(3/4).
 - `MOON_DIAMETER_DEG` costante: The full Moon beside the rigs' fields, for scale.
 - `MS_PER_S` costante: Milliseconds in a second.

@@ -12,7 +12,6 @@ from skyfield.api import wgs84
 from skyfield.constants import C_AUDAY
 from skyfield.data.spice import inertial_frames
 
-from ..units import JULIAN_YEAR_D
 from . import bodies, kepler, nbody
 from .frames import directions
 from .kepler import Vectors
@@ -26,7 +25,7 @@ MEASURED_Q_AU = 0.29  # closest perihelion the one-day N-body step was checked o
 # Steps of a day are too long also this near a perihelion below `MEASURED_Q_AU`.
 CLOSE_D = 3.0  # [M 0.0005 au of error three days from it, 15 au a few hours from it]
 # How far from its epoch a body is followed day by day for a drawing.
-FOLLOWED_D = 30 * JULIAN_YEAR_D  # [T] a second of work: only elements long abandoned are farther
+FOLLOWED_D = 11_000.0  # [T] thirty years, a second of work: beyond, only elements long abandoned
 # Coefficients (A, B) of the two phase terms in the asteroid H, G magnitude.
 # [C Bowell et al. 1989, Asteroids II, p. 549: the H, G phase function]
 _HG = ((3.33, 0.63), (1.87, 1.22))
@@ -112,7 +111,7 @@ def _apparition(orbit: Orbit, t_jd: NDArray[np.float64]) -> NDArray[np.bool_]:
     if orbit.e >= 1 or orbit.q_au >= ACTIVE_AU:
         return np.ones_like(t_jd, dtype=bool)
     a = orbit.q_au / (1 - orbit.e)
-    period = kepler.period_d(a)
+    period = 2 * np.pi * np.sqrt(a**3 / kepler.MU_SUN)
     cos_e = (1 - ACTIVE_AU / a) / orbit.e
     anomaly = np.arccos(np.clip(cos_e, -1, 1))
     active = (anomaly - orbit.e * np.sin(anomaly)) * period / (2 * np.pi)

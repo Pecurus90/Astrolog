@@ -12694,3 +12694,7 @@ frontend/src/RicercaOrbitaDati.ts datiDellOrbita -> backend/astrolog/ephemeris/m
 frontend/src/RicercaOrbitaDati.ts datiDellOrbita -> frontend/src/RicercaOrbitaDati.ts tipo: diversa perche' le righe di un'orbita
 frontend/src/RicercaOrbitaDati.ts datiDellOrbita -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' le righe di un'orbita
 frontend/src/RicercaOrbitaDati.ts datiDellOrbita -> frontend/src/RicercaOrbita.tsx Mancante: diversa perche' le righe di un'orbita
+backend/astrolog/ephemeris/mpc.py julian_day -> backend/astrolog/spine/night_calendar.py _next: diversa perche' era li', usa l'anno giuliano comune
+backend/astrolog/ephemeris/minor.py _passes -> backend/astrolog/research/elements.py ObjectOrbit: diversa perche' se un perielio cade in un intervallo
+backend/astrolog/research/elements.py _perihelion_jd -> frontend/src/RicercaOrbitaDati.ts datiDellOrbita: diversa perche' il prossimo perielio
+backend/astrolog/research/elements.py _date -> backend/astrolog/clock.py parse_iso: diversa perche' un giorno giuliano come istante, o niente

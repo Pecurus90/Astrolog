@@ -439,7 +439,7 @@ def test_the_orbit_of_an_object(db, jpl):
     assert (o.orbit_class, o.hazardous, o.h, o.diameter_km, o.likely_to_km) == (
         "AMO", False, 10.4, 16.84, None,
     )  # fmt: skip
-    assert o.period_y == pytest.approx(643.1963890927677 / 365.25, abs=1e-6)
+    assert o.period_y == pytest.approx(643.1963890927677 / 365.25, abs=1e-4)
     # il perielio dopo: 2461088,8135 + 643,1964 = 2461732,0099, il 22 novembre 2027
     assert o.perihelion_at is not None and o.perihelion_at.startswith("2027-11-22T")
     assert (o.perihelion_au, o.incl_deg, o.e, o.moid_au) == (

@@ -317,6 +317,15 @@ def test_one_too_big_and_not_answered_does_not_stop_the_others(db, jpl, monkeypa
     assert [n for n, *_ in jpl["chiesti"]] == ["1;", "2;"] and len(_messi(db)) == 1
 
 
+def test_the_last_question_of_a_round_is_asked(db, jpl, monkeypatch):
+    monkeypatch.setattr(residuals, "ROUND_MOST", 2)
+    register.put(db, "a", _ades("1 | |", "02:00:00"))
+    register.put(db, "b", _ades("2 | |", "02:00:00", giorno=8))
+    residuals.check(db, ORA)
+    assert [n for n, *_ in jpl["chiesti"]] == ["1;", "2;"]
+    assert checks.state(db, "jpl")["next_at"] == "2026-12-21T07:00:00.000Z"
+
+
 def test_one_with_more_than_a_round_goes_on_in_the_next(db, jpl, monkeypatch):
     monkeypatch.setattr(residuals, "AT_A_TIME", 1)
     register.put(

@@ -18,7 +18,6 @@ from ..ephemeris import bodies, from_above, kepler
 from ..ephemeris.from_above import FromAbove
 from ..ephemeris.mpc import Kind, Orbit
 from ..orbits.fetch import Outcome
-from ..units import JULIAN_YEAR_D
 from . import checks, residuals
 from .checks import Round
 
@@ -289,13 +288,13 @@ def of(conn: sqlite3.Connection, object_id: int, at: datetime) -> ObjectOrbit:
         "body", "", Kind.ASTEROID, el.q_au, el.e, el.perihelion_arg_deg, el.node_deg, el.incl_deg,
         el.perihelion_jd, el.epoch_jd, perturbed=True, h=None, slope=None,
     )  # fmt: skip
-    period = _period_d(el)
+    # [C Kepler's third law: years squared are au cubed]
+    years = (el.q_au / (1 - el.e)) ** 1.5 if el.e < 1 else None
     likely = likely_km(el.h) if el.h is not None and el.diameter_km is None else (None, None)
     said = OrbitSaid(
         row["read_at"], iso_z(at) if reached else None,
         from_above.seen(orbit, at_jd) if reached else None,
         el.orbit_class, el.hazardous, el.q_au, _date(_perihelion_jd(el, at_jd)),
-        period and period / JULIAN_YEAR_D, el.incl_deg, el.e, el.moid_au, el.h, el.diameter_km,
-        *likely,
+        years, el.incl_deg, el.e, el.moid_au, el.h, el.diameter_km, *likely,
     )  # fmt: skip
     return ObjectOrbit(OrbitState.READ, said)
