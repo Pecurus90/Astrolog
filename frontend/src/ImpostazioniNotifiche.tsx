@@ -192,13 +192,17 @@ function Dispositivi(p: { n: Elenco; mio: Dispositivo | undefined; scrivi: Scriv
 
 /** Under the devices after a try: who was gone, and where to look when nothing shows. */
 function DopoLaProva({ prove }: { prove: readonly Prova[] }) {
+  const formato = useFormato()
   const persi = prove.filter((x) => x.outcome === "gone").length
   return (
     <>
       {persi > 0 && (
-        <p className="al-testo al-testo--testo" role="status">
-          {t("settings.notifications.try.gone", { n: persi })}
-        </p>
+        <Avviso
+          tipo="riga"
+          formato={formato}
+          segno="!"
+          titolo={t("settings.notifications.try.gone", { n: persi })}
+        />
       )}
       {prove.some((x) => x.outcome === "sent") && (
         <p className="al-testo al-testo--piccolo al-testo--tenue">
@@ -230,7 +234,7 @@ function RigaDispositivo(p: {
           <span>{p.qui ? t("settings.notifications.here") : da}</span>
           {p.qui && <span className="al-testo al-testo--piccolo al-testo--tenue">{da}</span>}
           {p.esito && p.esito !== "gone" && (
-            <span className="al-testo al-testo--piccolo" role="status">
+            <span className="al-testo al-testo--piccolo" aria-live="polite">
               {t(ESITI[p.esito])}
             </span>
           )}

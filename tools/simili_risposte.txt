@@ -15310,3 +15310,5 @@ frontend/src/notificheDelBrowser.ts diApple -> backend/astrolog/notify/devices.p
 frontend/src/notificheDelBrowser.ts diApple -> backend/astrolog/api/notifications.py add_push_device: diversa perche' riconosce iPhone e iPad dal browser; le altre leggono altri dati
 frontend/src/notificheDelBrowser.ts diApple -> backend/astrolog/net.py fetch: diversa perche' riconosce iPhone e iPad dal browser; le altre leggono altri dati
 frontend/src/notificheDelBrowser.ts iscrizione -> backend/astrolog/notify/devices.py known_service: diversa perche' legge l'iscrizione che c'e' gia'; iscrivi ne fa una
+frontend/src/ImpostazioniNotifiche.tsx DopoLaProva -> frontend/src/ImpostazioniNotifiche.tsx Prova: diversa perche' cosa si dice sotto l'elenco dopo una prova; le altre sono le carte, le righe o i tipi
+frontend/src/ImpostazioniNotifiche.tsx DopoLaProva -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' cosa si dice sotto l'elenco dopo una prova; le altre sono le carte, le righe o i tipi
