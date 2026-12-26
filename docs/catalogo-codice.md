@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15133 (funzioni 4185, componenti 715, costanti 2829, classi 1026, metodi 223, tipi 556, regole 5599).
+Voci: 15135 (funzioni 4185, componenti 715, costanti 2830, classi 1026, metodi 224, tipi 556, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -7186,7 +7186,7 @@ Voci: 15133 (funzioni 4185, componenti 715, costanti 2829, classi 1026, metodi 2
 - `_altitude` funzione: The curve at an instant, straight between its points; None outside it.
 - `_at` funzione: An instant the database holds.
 - `_card` funzione: A setup's card for one night, with the plan it asked for it.
-- `_diary` funzione: Events and objects begun, the latest first.
+- `_diary` funzione: Events and objects begun; the page puts every setup's in order.
 - `_in` funzione: The block holds the instant.
 - `_of` funzione: The frame was shot in that block.
 - `_other` funzione: The frame was shot in the block's hours on another object.
@@ -7205,18 +7205,20 @@ Voci: 15133 (funzioni 4185, componenti 715, costanti 2829, classi 1026, metodi 2
 - `TowerPoint` classe: A value at an instant; `y` from the top, None with no value: the line breaks.
 - `_Axis` classe: The night from left to right.
 - `_Axis.__init__` metodo: Its two ends.
+- `_Axis.clipped` metodo: The same, the nearest end when it falls outside.
 - `_Axis.inside` metodo: The same, None when it falls outside.
 - `_Axis.x` metodo: The instant's place, 0 the start and 1 the end; past them outside.
 - `_HOURS` costante: An hour of the axis every so many.
+- `_LONGEST_H` costante: past the longest night, 25 h
 - `_ROOM` costante: Room over and under the values, as a part of their range.
 - `_ZENITH_DEG` costante: The altitude chart goes from the horizon to the zenith.
 - `_altitude` funzione: The block's object all night, under the horizon at the floor.
 - `_axis` funzione: The plan's night; without it from the first frame's hour to the one after the last, inside the card's night: a clock gone wrong does not stretch it.
-- `_chart` funzione: A measure on its own scale, or on one with `beside`, from zero when asked; None without a value on the axis.
+- `_chart` funzione: A measure on its own scale, or on one with `beside`, from zero when asked; None without a value.
 - `_hours` funzione: Every other whole hour of the clock inside the axis, each read in the zone: its offset may change overnight.
-- `_number` funzione: A measure of the frame as a number.
+- `_on_the_hour` funzione: The whole hour an instant is in.
 - `_scaled` funzione: The points between the scale's ends.
-- `_shot` funzione: From the block's start to now.
+- `_shown` funzione: The instant with the zone's clock at that hour.
 - `charts` funzione: A card's charts, the hours in its zone.
 
 ## backend/astrolog/spine/typeless.py

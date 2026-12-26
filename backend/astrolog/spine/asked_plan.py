@@ -43,7 +43,6 @@ class AskedBlock:
 
     kind: str
     name: str
-    project_id: int | None
     start: str
     end: str
     flip_at: str | None  # when N.I.N.A. flips inside it; None: no flip
@@ -115,7 +114,6 @@ def _block(
     return AskedBlock(
         kind=b.kind,
         name=c.name,
-        project_id=c.project_id if c.kind == "oggetto" else None,
         start=iso_z(b.start - dt.timedelta(seconds=change)),
         end=iso_z(b.end),
         flip_at=flip,
@@ -131,12 +129,12 @@ def _rows(n: Night, p: Planned, has_wheel: bool) -> tuple[AskedRow, ...]:
     frames = night_block.count(p.block, p.bands, p.cand, n.rules, has_wheel).frames
     if has_wheel:
         return tuple(
-            AskedRow(ln.filter_name or key or None, ln.passband, ln.exposure_s, frames.get(key, 0))
+            AskedRow(ln.filter_name or key or None, ln.passband, ln.exposure_s, frames[key])
             for key, ln in lines.items()
         )
     bare: dict[float, int] = {}
     for key, ln in lines.items():
-        bare[ln.exposure_s] = bare.get(ln.exposure_s, 0) + frames.get(key, 0)
+        bare[ln.exposure_s] = bare.get(ln.exposure_s, 0) + frames[key]
     return tuple(AskedRow(None, None, s, k) for s, k in bare.items())
 
 

@@ -269,7 +269,7 @@ def _tally(rows: Sequence[AskedRow], frames: Sequence[Frame]) -> list[RowDone]:
         ]
         if fits:
             done[min(fits)[-1]] += 1
-    return [RowDone(r, k) for r, k in zip(rows, done, strict=True)]
+    return [RowDone(r, done[i]) for i, r in enumerate(rows)]
 
 
 def _altitude(curve: Sequence[tuple[str, float]], moment: dt.datetime) -> float | None:
@@ -317,12 +317,12 @@ def _silent(frames: Sequence[Frame], events: Sequence[Entry], now: dt.datetime) 
 
 
 def _diary(frames: Sequence[Frame], events: Sequence[Entry]) -> list[Entry]:
-    """Events and objects begun, the latest first."""
+    """Events and objects begun; the page puts every setup's in order."""
     begun = [next(run) for _, run in groupby(frames, key=lambda f: f.object_name)]
     objects = [
         Entry(f.at, f.arrived_at, OBJECT, object_name=f.object_name) for f in begun if f.object_name
     ]
-    return sorted([*events, *objects], key=lambda e: e.at, reverse=True)
+    return [*events, *objects]
 
 
 def cards(conn: sqlite3.Connection, now: dt.datetime, tonight: str) -> list[Card]:

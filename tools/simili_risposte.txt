@@ -14311,3 +14311,30 @@ backend/astrolog/spine/asked_plan.py of -> backend/astrolog/research/others.py _
 backend/astrolog/spine/tower.py cards -> backend/astrolog/api/tower.py tower_page: diversa perche' le schede di tutti i setup nominati dal plugin
 backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/clock.py night_span: diversa perche' sceglie l'asse dal piano o dai frame
 backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/clock.py night_date: diversa perche' sceglie l'asse dal piano o dai frame
+backend/astrolog/spine/tower.py _diary -> backend/astrolog/spine/tower.py _card: diversa perche' unisce eventi e oggetti cominciati
+backend/astrolog/spine/tower_charts.py _Axis.clipped -> backend/astrolog/spine/tower_charts.py _Axis.inside: diversa perche' il posto sull'asse, portato all'estremo se cade fuori
+backend/astrolog/spine/tower_charts.py _Axis.clipped -> backend/astrolog/spine/tower_charts.py _Axis.x: diversa perche' il posto sull'asse, portato all'estremo se cade fuori
+backend/astrolog/spine/tower_charts.py _Axis.clipped -> backend/astrolog/spine/tower.py _altitude: diversa perche' il posto sull'asse, portato all'estremo se cade fuori
+backend/astrolog/spine/tower_charts.py _Axis.clipped -> backend/astrolog/spine/mosaic_describe.py _catalog_name: diversa perche' il posto sull'asse, portato all'estremo se cade fuori
+backend/astrolog/spine/tower_charts.py _Axis.clipped -> backend/astrolog/spine/tower.py _in: diversa perche' il posto sull'asse, portato all'estremo se cade fuori
+backend/astrolog/spine/tower_charts.py _on_the_hour -> backend/astrolog/spine/tower_charts.py _shown: diversa perche' l'ora intera di un istante
+backend/astrolog/spine/tower_charts.py _on_the_hour -> backend/astrolog/spine/tower_charts.py TowerHour: diversa perche' l'ora intera di un istante
+backend/astrolog/spine/tower_charts.py _on_the_hour -> backend/astrolog/spine/tower_charts.py _hours: diversa perche' l'ora intera di un istante
+backend/astrolog/spine/tower_charts.py _on_the_hour -> backend/astrolog/spine/planner_frame.py _touches: diversa perche' l'ora intera di un istante
+backend/astrolog/spine/tower_charts.py _on_the_hour -> backend/astrolog/weather/judge.py hour_levels: diversa perche' l'ora intera di un istante
+backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/research/objects.py night: diversa perche' sceglie l'asse dal piano o dai frame
+backend/astrolog/spine/tower_charts.py _axis -> backend/astrolog/spine/tower_charts.py TowerHour: diversa perche' sceglie l'asse dal piano o dai frame
+backend/astrolog/spine/tower_charts.py _chart -> backend/astrolog/site_of.py Site.covers: diversa perche' mette una misura dei frame sulla sua scala
+backend/astrolog/spine/tower_charts.py _chart -> backend/astrolog/weather/judge.py Curve: diversa perche' mette una misura dei frame sulla sua scala
+backend/astrolog/spine/tower_charts.py _altitude -> backend/astrolog/spine/tower_charts.py charts: diversa perche' la curva d'altezza del blocco, da 0 a 90 gradi
+backend/astrolog/spine/tower_charts.py _altitude -> backend/astrolog/api/models_planner.py SkyTrackPoint: diversa perche' la curva d'altezza del blocco, da 0 a 90 gradi
+backend/astrolog/spine/tower_charts.py _shown -> backend/astrolog/clock.py local_iso: diversa perche' un istante con l'orologio della zona a quell'ora
+backend/astrolog/spine/tower_charts.py _shown -> backend/astrolog/clock.py _in_zone: diversa perche' un istante con l'orologio della zona a quell'ora
+backend/astrolog/spine/tower_charts.py _shown -> backend/astrolog/spine/tower.py _at: diversa perche' un istante con l'orologio della zona a quell'ora
+backend/astrolog/spine/tower_charts.py _shown -> backend/astrolog/spine/tower_charts.py _on_the_hour: diversa perche' un istante con l'orologio della zona a quell'ora
+backend/astrolog/spine/tower_charts.py _shown -> backend/astrolog/spine/tower_charts.py _hours: diversa perche' un istante con l'orologio della zona a quell'ora
+backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/spine/tower_charts.py _shown: diversa perche' le ore dispari dell'orologio sull'asse
+backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/spine/tower_charts.py _on_the_hour: diversa perche' le ore dispari dell'orologio sull'asse
+backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/spine/tower_charts.py _Axis.inside: diversa perche' le ore dispari dell'orologio sull'asse
+backend/astrolog/spine/tower_charts.py charts -> backend/astrolog/spine/tower.py Frame: diversa perche' raccoglie i grafici di una scheda
+backend/astrolog/spine/tower_charts.py charts -> backend/astrolog/api/tower.py _frame: diversa perche' raccoglie i grafici di una scheda

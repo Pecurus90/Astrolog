@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 723; senza fonte: 0.
-Fonti: C norma: 315; U usanza: 16; D metodo: 79; M misura: 26; P decisione: 67; T tecnico: 228.
+Valori: 724; senza fonte: 0.
+Fonti: C norma: 315; U usanza: 16; D metodo: 79; M misura: 26; P decisione: 67; T tecnico: 229.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1656,6 +1656,7 @@ Fonti: C norma: 315; U usanza: 16; D metodo: 79; M misura: 26; P decisione: 67; 
 | _ZENITH_DEG | `90.0` | C the zenith's altitude |
 | _ROOM | `0.15` | D tavola Torre di controllo v92: `Math.max(...vs) * 1.15` |
 | _HOURS | `2` | D tavola Torre di controllo v92: `asse`, 19 21 23 ... |
+| _LONGEST_H | `27` | T |
 
 ### spine/year.py
 
