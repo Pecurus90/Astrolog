@@ -33,7 +33,8 @@ Marco, 24/12/2026, sulla tavola:
   archiviato, fuori dalle statistiche. L'orbita si sposta di un mese alla volta. Due sigle dello
   stesso oggetto: si dice cosa succede, poi si unisce.
 - **Qualita'**: residui, tempi, misure scartate, confronto con le altre stazioni sugli stessi
-  oggetti. I residui di tutte le stazioni si leggono da NEODyS e AstDyS: da provare nel passo.
+  oggetti. I residui delle proprie misure dalle orbite di JPL Horizons, che si lascia chiedere. NEODyS e AstDyS vietano i
+  programmi automatici (robots.txt, provato il 26/12/2026): i loro file li puo' importare solo l'utente.
 - **Il tuo posto fra gli altri**, dove un conto pubblico c'e': MPEC Watch per stazione (asteroidi e
   comete), totali annuali AAVSO per osservatore (un PDF l'anno). Per ExoClock nessuna classifica
   trovata, per il TNS non ancora cercato. Solo a chi ha scritto il suo codice.
