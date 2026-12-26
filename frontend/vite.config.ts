@@ -72,8 +72,8 @@ export default defineConfig({
     chiaveNellaPagina(),
     comprimiNelBuild(),
     vetroNelBuild(),
-    // measured 712 128 bytes on 20/12/2026 (step 44.3.2.5, Dashboard on the new sheet); +5%
-    guardieDelBuild({ pagina: "/src/Dashboard.tsx", tetto: 748_000 }),
+    // measured 749 219 bytes on 26/12/2026 (step 44.6.1.3: 37 kB of texts since 20/12, no page); +5%
+    guardieDelBuild({ pagina: "/src/Dashboard.tsx", tetto: 787_000 }),
   ],
   build: {
     outDir: PAGINA_COSTRUITA,

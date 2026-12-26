@@ -766,6 +766,15 @@ CREATE TABLE register_names (
 CREATE UNIQUE INDEX register_names_official ON register_names (key) WHERE official = 1;
 CREATE INDEX register_names_object ON register_names (object_id);
 
+-- DICHIARATO. Cio' che l'utente scrive di un oggetto del registro (`astrolog.research.objects`).
+-- Per nome e non per oggetto: resta quando i file si tolgono e si rimettono, e va nel backup.
+CREATE TABLE register_notes (
+  key   TEXT PRIMARY KEY,                           -- nome ufficiale, o "nome stazione istante"
+  note  TEXT NOT NULL,
+  names TEXT NOT NULL,                              -- altre sigle, come le scrive l'utente
+  CHECK (note <> '' OR names <> '')
+) STRICT, WITHOUT ROWID;
+
 -- DICHIARATO. I file importati nel registro.
 CREATE TABLE register_files (
   id          INTEGER PRIMARY KEY,

@@ -8,6 +8,7 @@ import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
+import { scarica } from "./componenti/scarica"
 import { Scheletro } from "./componenti/Scheletro"
 import { giorno, numero, orario, t } from "./i18n"
 import { Sezione } from "./ImpostazioniScansioni"
@@ -125,11 +126,7 @@ export function ImpostazioniBackup() {
     mutationFn: async () => {
       const { data, error } = await api.GET("/api/v1/backup/export", { parseAs: "blob" })
       if (error || !data) throw new Error(t("backup.exportFailed"))
-      const link = document.createElement("a")
-      link.href = URL.createObjectURL(data)
-      link.download = "risposte.json"
-      link.click()
-      URL.revokeObjectURL(link.href)
+      scarica("risposte.json", data)
     },
   })
   const importa = useMutation({

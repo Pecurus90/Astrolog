@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 648; senza fonte: 0.
-Fonti: C norma: 296; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 188.
+Valori: 652; senza fonte: 0.
+Fonti: C norma: 296; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 192.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -221,6 +221,8 @@ Fonti: C norma: 296; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | TEXT_MOST | `32 * 1024 * 1024` | T |
 | UNREAD_SHOWN | `12` | T |
 | LINE_SHOWN | `200` | T |
+| NOTE_MOST | `40_000` | T |
+| NAMES_MOST | `3000` | T |
 | RegisterFileIn.name | `Field(min_length=1, max_length=255)` | C the longest name of a file system |
 | delete_file@router.delete | `router.delete("/files/{file_id}", status_code=204)` | C RFC 9110: no content |
 
@@ -1012,6 +1014,13 @@ Fonti: C norma: 296; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _SHORTEST | `3` | D notte-col-plugin.md: the block's name has at least three characters |
+
+### research/objects.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| MEASURES_MOST | `5000` | T |
+| SCALE_LEAST | `0.2` | T |
 
 ### research/published.py
 

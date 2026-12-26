@@ -896,6 +896,25 @@ scegli quanto lontano dalla Luna deve stare (di fabbrica 20 gradi).
 
 **In N.I.N.A.** il piano si legge col pulsante *Genera sequenza Ricerca* del plugin.
 
+### Oggetti
+
+**Tutto cio' che hai misurato, oggetto per oggetto.** AstroLog non misura: lo fai col tuo programma, poi
+in *Oggetti* premi *Importa* e scegli i file. Legge le 80 colonne del Minor Planet Center, l'ADES (PSV e
+XML) e l'AAVSO Extended, e dice quante misure sono nuove, quante c'erano gia' e quali righe non ha
+capito. Una misura che sta in due file conta una volta. Nella stessa finestra togli un file importato:
+se ne vanno le misure che stanno solo li'.
+
+L'elenco dice per ogni oggetto quante misure hai, la prima e l'ultima notte, la magnitudine e lo stato:
+*provvisoria* finche' una misura aspetta l'ente, *confermata* quando e' pubblicata, *rifiutata* se
+nessuna e' stata accettata. Si cerca per qualunque nome, si filtra per tipo e stato, si ordina toccando
+un titolo e si esporta in CSV. Se misuri da piu' stazioni, in alto scegli quale guardare.
+
+Toccando un nome si apre la sua finestra: la **curva di luce** delle tue misure, un filtro alla volta,
+con in grigio quando l'oggetto non si vedeva; dove sono state pubblicate; i tuoi **appunti** e le **altre
+sigle** con cui lo conosci, che restano anche se togli i file e tornano col backup. Se due oggetti
+dell'elenco sono lo stesso, scegli l'altro in *È lo stesso oggetto di…* e uniscili: tiene tutti e due i
+nomi, e non si torna indietro.
+
 ## Meteo
 
 **Com'e' il cielo nelle prossime notti del tuo sito predefinito, e quante ore ci riprendi.** In

@@ -9,6 +9,7 @@ import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { Pagina as Cornice } from "./componenti/Pagina"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Scheletro } from "./componenti/Scheletro"
 import { Tema } from "./componenti/Tema"
 import { t } from "./i18n"
@@ -22,17 +23,17 @@ import {
 import { type Famiglia, famiglieDette, TUTTE } from "./RicercaDati"
 import { MancanoInMoto, MancaUnElenco } from "./RicercaMancanze"
 import { RicercaNotte, RicercaPerNina } from "./RicercaNotte"
+import { RicercaOggetti } from "./RicercaOggetti"
 import { RicercaProposte } from "./RicercaProposte"
 
 /**
- * The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), Stanotte alone for
- * now: a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and
+ * The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), a tab per fact:
+ * Oggetti (`?scheda=oggetti`), and Stanotte, a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and
  * comets, and its plan.
  *
  * - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the
  *   section's one filter, that the other tabs will keep.
- * - **Out until their step**: the other five tabs and the tab bar (44.6.1), the kinds without a
- *   source yet, the phone (48).
+ * - **Out until their step**: the other four tabs (44.6.1.4-44.6.1.6), the phone (48).
  */
 export function PaginaRicerca() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.research" /> : <RicercaDesktop />
@@ -44,10 +45,34 @@ function RicercaDesktop() {
     <Cornice formato="desktop">
       <Tema foglio="nuovo">
         <div className="al-colonna al-spazio-5">
-          <Stanotte />
+          <Schede />
         </div>
       </Tema>
     </Cornice>
+  )
+}
+
+// The tabs of the section, the open one in the address; what belongs to the other stays behind.
+function Schede() {
+  const [indirizzo, cambia] = useSearchParams()
+  const oggetti = indirizzo.get("scheda") === "oggetti"
+  return (
+    <>
+      <PillolaScelta
+        forma="linguette"
+        classe="al-plan--inizio"
+        etichetta={t("nav.research")}
+        opzioni={[
+          { l: t("research.tab.tonight"), sel: !oggetti, on: () => cambia({}) },
+          {
+            l: t("research.tab.objects"),
+            sel: oggetti,
+            on: () => cambia({ scheda: "oggetti" }),
+          },
+        ]}
+      />
+      {oggetti ? <RicercaOggetti /> : <Stanotte />}
+    </>
   )
 }
 

@@ -111,6 +111,25 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
 - **Le confermate** non si richiedono da sole, ma contano per capire quale notte era in un invio.
 - `get-obs` scartato: da' le osservazioni di tutti, Eros supera 31 MB.
 
+## Oggetti (passo 44.6.1.3)
+
+`RicercaOggetti.tsx`, `RicercaOggetto.tsx`, `RicercaCurva.tsx`, `RicercaImporta.tsx`; `research/objects.py`;
+`GET /research/register/objects`, `/{id}`, `PUT /{id}/words`, `POST /{id}/join`; tabella `register_notes`. Prove:
+`backend/tests/test_research_objects.py`, `frontend/tests/ricerca-oggetti.test.tsx`. Regole scelte da Claude il 26/12/2026.
+
+- **Schede**: `?scheda=oggetti`; una scheda compare quando c'e'. La stazione in `?stazione=`, l'oggetto aperto in `?oggetto=`.
+- **Notte** di una misura: da mezzogiorno a mezzogiorno nel fuso del sito con quel codice MPC, se no di casa.
+- **Stato di un oggetto**: provvisorio finche' una misura lo e'; se no confermato se una lo e'; se no rifiutato.
+- **Magnitudine**: la piu' chiara e la piu' debole nel filtro dell'ultima misura che l'ha visto; «piu' debole di» non conta.
+- **Appunti e altre sigle** stanno per nome, non per oggetto: restano se i file si tolgono e si rimettono, e vanno nel backup.
+  Con il solo nome dell'osservatore stanno sulla prima misura con quel nome, e se il suo file si toglie passano alla prossima: un'altra
+  notte quel nome e' di un altro.
+- **Unione**, solo a mano e senza ritorno: resta il numero sulla sigla, la sigla sul nome dell'osservatore, a pari quello aperto. La stessa misura nei due
+  diventa una, con la parola migliore dell'ente; due misure di un file solo restano due. Mai una stella con un pianetino.
+  L'unione non va nel backup, come il registro.
+- **Curva**: una per filtro, le ultime 5000 misure; la scala mai sotto 0,2 magnitudini.
+- **Provato** con 60.000 misure inventate: l'elenco in 0,4 s, la finestra in 0,03 s.
+
 ## Stanotte (passo 44.6.3)
 
 `PaginaRicerca.tsx`, `POST /research/tonight`, `GET /research/binaries/search`; `spine/research_view.py`,

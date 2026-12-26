@@ -16,6 +16,7 @@ import { itParole } from "./it-parole"
 import { itPiano } from "./it-piano"
 import { itPlanner } from "./it-planner"
 import { itProgetti } from "./it-progetti"
+import { itRegistro } from "./it-registro"
 import { itRicerca } from "./it-ricerca"
 import { itSelezione } from "./it-selezione"
 import { itSito } from "./it-sito"
@@ -48,6 +49,7 @@ export const it = {
   ...itParole,
   ...itPiano,
   ...itRicerca,
+  ...itRegistro,
   "scan.start": "Scansiona",
   "scan.stop": "Interrompi",
   "scan.resume": "Riprendi",

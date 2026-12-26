@@ -38,10 +38,27 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Torre di controllo.** Tavola: tondo nella testa, Cerca con la sola lente. App: niente tondo,
   Cerca con la parola. Perche': arriva col passo 44.7.
 
+## Ricerca, la scheda Oggetti (passo 44.6.1.3, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
+
+- **Filtro.** Tavola: stazione e setup. App: la stazione, solo se ce n'e' piu' d'una. Perche': un file di misure
+  non dice con quale setup sono fatte.
+- **Tipi.** Tavola: sei. App: Asteroidi, Comete, Stelle. Perche': un file AAVSO non dice che stella e'.
+- **Misure.** Tavola: «3 minimi», «1 transito». App: il numero delle misure. Perche': come sopra.
+- **Colonna Qualita' e «Qualita' delle tue misure».** App: assenti fino ai residui (44.6.1.4).
+- **Vuoto.** Tavola: «Vai a Stanotte». App: «Importa», anche accanto alla ricerca. Perche': un oggetto nasce da un file.
+- **Finestra, asteroidi e comete.** Tavola: il Sistema solare. App: la curva di luce, fino al 44.6.1.7. Il modello
+  sotto i punti e i punti degli altri osservatori: assenti, nessuna fonte ancora.
+- **Finestra, dati.** Tavola: O-C, periodo, orbita. App: altri nomi, magnitudine, stato, dove pubblicate, perche' rifiutate.
+- **Unione.** Tavola: la propone lei. App: si sceglie l'altro oggetto da un elenco. Perche': nessuna fonte lo dice.
+- **Da osservare, Priorita' alta, Archiviato, Fuori dalle statistiche; Le sue misure, I suoi invii.** App: assenti
+  finche' non c'e' cio' che comandano o aprono (44.6.1.4-44.6.1.6).
+- **Importa.** Tavola: anche residui, tabelle di testo, immagini. App: i quattro formati del registro, e i file gia'
+  importati con «Togli».
+
 ## Ricerca, la scheda Stanotte (passo 44.6.3, tavola `Ricerca.dc.html` righe 24-90)
 
-- **Le sei linguette e «vale per tutte le schede e per il report».** App: assenti. Perche': c'e' una
-  scheda sola; tornano con le altre (44.6.1, Marco 24/12: «le altre schede quando arrivano»).
+- **Le sei linguette e «vale per tutte le schede e per il report».** App: Stanotte e Oggetti, senza la frase.
+  Perche': tornano con le altre (44.6.1, Marco 24/12: «le altre schede quando arrivano»).
 - **La scelta dei tipi.** Tavola: sei, accesa la prima, un elenco solo. App: Binarie a eclisse, Esopianeti, Variabili
   pulsanti, Campagne AAVSO, Supernove, Asteroidi e comete, accese tutte, un elenco per tipo col suo ordine. Perche': gli altri tipi non hanno ancora una
   fonte, e ogni tipo ha una regola d'ordine sua.

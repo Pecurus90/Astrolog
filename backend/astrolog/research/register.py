@@ -3,9 +3,9 @@ out. The same measure in two files is one, says what the newest says, and stays 
 
 import re
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from enum import StrEnum
 
 from ..clock import iso_z, now_iso
@@ -31,6 +31,11 @@ A_NIGHT = timedelta(hours=12)  # [C MPC OpticalObs: one name an object in the sa
 _LOOKED = 200  # [T] frames of a second under a day's third decimal, 86 s, are fewer
 # "2P", "73P-B", "C/2024 S1": how a comet is named. [C MPC PackedDes]
 _COMET = re.compile(r"\d+[PDI]\b|[CPDXAI]/")
+# "(3202)", "12P": a number, given once the orbit is sure. [C MPC DesDoc]
+_NUMBERED = re.compile(r"\(\d+\)|\d+[PDI]\b")
+
+# What a file says of a measure: right ascension, declination, magnitude.
+type Says = tuple[float | None, float | None, float | None]
 
 # Whose an official name is.
 _OF_NAME = "SELECT object_id FROM register_names WHERE key = ? AND official = 1"
@@ -106,6 +111,41 @@ _AGAIN = (
 _ALONE = "DELETE FROM register_measures WHERE id NOT IN (SELECT measure_id FROM register_sources)"
 # The objects left without any.
 _EMPTY = "DELETE FROM register_objects WHERE id NOT IN (SELECT object_id FROM register_measures)"
+# The measures of an object.
+_ITS = "SELECT id, at_utc FROM register_measures WHERE object_id = ?"
+# The measures of another object that may be the same, with what each says; in one file they are
+# two.
+_TWINS = """
+SELECT t.id, a.ra_deg, a.dec_deg, a.mag, b.ra_deg AS its_ra, b.dec_deg AS its_dec, b.mag AS its_mag
+FROM register_measures m JOIN register_measures t
+  ON t.object_id = :object AND t.what = m.what AND t.station = m.station
+  AND t.heliocentric = m.heliocentric AND t.at_utc BETWEEN :lo AND :hi
+JOIN register_sources a ON a.measure_id = m.id
+  AND a.file_id = (SELECT MAX(file_id) FROM register_sources WHERE measure_id = m.id)
+JOIN register_sources b ON b.measure_id = t.id
+  AND b.file_id = (SELECT MAX(file_id) FROM register_sources WHERE measure_id = t.id)
+WHERE m.id = :id AND NOT EXISTS (
+  SELECT 1 FROM register_sources x JOIN register_sources y ON y.file_id = x.file_id
+  WHERE x.measure_id = m.id AND y.measure_id = t.id)
+LIMIT :most
+"""
+# How good what was said of a measure is, the best first; nothing said at all comes last.
+_HOW_GOOD = """
+SELECT CASE WHEN state = 'confirmed' THEN 0 WHEN said IS NULL THEN 3
+  WHEN state = 'provisional' THEN 1 ELSE 2 END
+FROM register_measures WHERE id = ?
+"""
+# What was said of a measure goes to its twin.
+_WORD_ALONG = """
+UPDATE register_measures SET (state, published_in, said, said_ra_deg, said_dec_deg) = (
+  SELECT state, published_in, said, said_ra_deg, said_dec_deg FROM register_measures WHERE id = :id)
+WHERE id = :twin
+"""
+# An asteroid found to be a comet is one.
+_COMET_ALONG = """
+UPDATE register_objects SET kind = 'comet'
+WHERE id = :kept AND EXISTS (SELECT 1 FROM register_objects WHERE id = :gone AND kind = 'comet')
+"""
 # Every file with how many measures it holds, the newest first.
 _FILES = (
     "SELECT f.id, f.name, f.format, f.unread, f.imported_at, COUNT(s.measure_id) AS measures"
@@ -211,7 +251,9 @@ def _keep(conn: sqlite3.Connection, m: Measure, owner: int, file_id: int) -> boo
         return False  # the file has it twice
     # two different ones in a file are two; of another file's, the nearest in what it says
     others = [r for r in like if r["id"] not in mine]
-    twin = min(others, key=lambda r: _apart(m, r), default=None)
+    twin = min(
+        others, key=lambda r: _apart(says, (r["ra_deg"], r["dec_deg"], r["mag"])), default=None
+    )
     if twin is None:
         row = (owner, _what(m), m.station, iso_z(m.at), m.heliocentric)
         measure_id = conn.execute(_NEW_MEASURE, row).lastrowid
@@ -243,11 +285,12 @@ def near(a: tuple[float, float], b: tuple[float, float]) -> bool:
     return _turn(a[0], b[0]) <= SAME_DEG and abs(a[1] - b[1]) <= SAME_DEG
 
 
-def _apart(m: Measure, r: sqlite3.Row) -> float:
+def _apart(a: Says, b: Says) -> float:
     """How different two measures are: in degrees, then in magnitudes."""
-    pairs = ((m.dec_deg, r["dec_deg"]), (m.mag, r["mag"]))
-    turn = 0.0 if m.ra_deg is None else _turn(m.ra_deg, r["ra_deg"])
-    return turn + sum(abs(a - b) for a, b in pairs if a is not None and b is not None)
+    turn = 0.0 if a[0] is None or b[0] is None else _turn(a[0], b[0])
+    return turn + sum(
+        abs(x - y) for x, y in zip(a[1:], b[1:], strict=True) if x is not None and y is not None
+    )
 
 
 def put(conn: sqlite3.Connection, name: str, text: str) -> Imported:
@@ -275,6 +318,62 @@ def take_out(conn: sqlite3.Connection, file_id: int) -> bool:
         _follow(conn, measure_id)
     conn.execute(_EMPTY)
     return True
+
+
+def _twins(conn: sqlite3.Connection, kept: int, its: Iterable[sqlite3.Row]) -> dict[int, int]:
+    """Which measures of an object are another one's too: of two that may be, the most alike."""
+    pairs = []
+    for r in its:
+        at = datetime.fromisoformat(r["at_utc"])
+        asked = {
+            "id": r["id"], "object": kept, "lo": iso_z(at - SAME), "hi": iso_z(at + SAME),
+            "most": _LOOKED,
+        }  # fmt: skip
+        for t in conn.execute(_TWINS, asked):
+            apart = _apart(tuple(t)[1:4], tuple(t)[4:7])
+            pairs.append((apart, r["id"], t["id"]))
+    out: dict[int, int] = {}
+    taken = set()
+    for _, mine, twin in sorted(pairs):
+        if mine not in out and twin not in taken:
+            out[mine] = twin
+            taken.add(twin)
+    return out
+
+
+def _absorb(conn: sqlite3.Connection, measure_id: int, twin: int) -> None:
+    """A measure becomes its twin, with its files and the best word said of the two."""
+    both = {"twin": twin, "id": measure_id}
+    its, other = (conn.execute(_HOW_GOOD, (i,)).fetchone()[0] for i in (twin, measure_id))
+    if other < its:
+        conn.execute(_WORD_ALONG, both)
+    conn.execute("UPDATE register_sources SET measure_id = :twin WHERE measure_id = :id", both)
+    conn.execute("DELETE FROM register_measures WHERE id = :id", both)
+    _follow(conn, twin)
+
+
+def _rank(conn: sqlite3.Connection, object_id: int) -> int:
+    """How settled the name of an object is: its number, a designation, the observer's own."""
+    row = conn.execute("SELECT name FROM register_objects WHERE id = ?", (object_id,)).fetchone()
+    if _NUMBERED.match(row[0]):
+        return 2
+    return int(conn.execute(_OF_NAME, (key_of(row[0]),)).fetchone() is not None)
+
+
+def join(conn: sqlite3.Connection, one: int, other: int) -> int:
+    """Two objects into one, that of the most settled name or the first; which. Caller's
+    transaction."""
+    kept, gone = (other, one) if _rank(conn, other) > _rank(conn, one) else (one, other)
+    its = conn.execute(_ITS, (gone,)).fetchall()
+    for measure_id, twin in _twins(conn, kept, its).items():
+        _absorb(conn, measure_id, twin)
+    conn.execute("UPDATE register_measures SET object_id = ? WHERE object_id = ?", (kept, gone))
+    names = conn.execute("SELECT * FROM register_names WHERE object_id = ?", (gone,)).fetchall()
+    conn.execute("DELETE FROM register_names WHERE object_id = ?", (gone,))
+    conn.executemany(_NEW_NAME, [(n["key"], kept, n["official"], n["written"]) for n in names])
+    conn.execute(_COMET_ALONG, {"kept": kept, "gone": gone})
+    conn.execute("DELETE FROM register_objects WHERE id = ?", (gone,))
+    return kept
 
 
 def files(conn: sqlite3.Connection) -> list[sqlite3.Row]:

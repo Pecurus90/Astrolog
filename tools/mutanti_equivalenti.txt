@@ -198,4 +198,21 @@ astrolog.research.published.x__matched__mutmut_16 807e0d6067 nothing asked is si
 astrolog.research.published.x__hear__mutmut_20 9f2d10ab5b of two words with the same state either will do
 astrolog.research.register.x_near__mutmut_8 22fc5dcdef computed degrees never meet the limit to the last bit
 astrolog.research.register.x_near__mutmut_13 22fc5dcdef computed degrees never meet the limit to the last bit
-astrolog.research.register.x__apart__mutmut_9 d6c76702f0 the same for all: only the smallest is looked for
+astrolog.research.objects.x_listed__mutmut_29 20cbf4484f every object's names instead of one's: slower, the same answer
+astrolog.research.objects.x_listed__mutmut_31 20cbf4484f None is the default
+astrolog.research.objects.x__curve__mutmut_69 d9388b1823 the instants are made one a row: never of another length
+astrolog.research.objects.x__curve__mutmut_72 d9388b1823 the instants are made one a row: never of another length
+astrolog.research.objects.x__curve__mutmut_73 d9388b1823 the instants are made one a row: never of another length
+astrolog.research.objects.x_write__mutmut_3 4cea17e0d5 every object's names instead of one's: slower, the same answer
+astrolog.research.objects.x_write__mutmut_5 4cea17e0d5 None is the default
+astrolog.research.register.x__apart__mutmut_4 2eb5f12bd5 the same for all: two of a kind both have a place or neither
+astrolog.research.register.x__apart__mutmut_5 2eb5f12bd5 two of a kind both have a whole place or none
+astrolog.research.register.x__apart__mutmut_6 2eb5f12bd5 two of a kind both have a whole place or none
+astrolog.research.register.x__apart__mutmut_8 2eb5f12bd5 two of a kind both have a whole place or none
+astrolog.research.register.x__apart__mutmut_22 2eb5f12bd5 three words each: never of another length
+astrolog.research.register.x__apart__mutmut_25 2eb5f12bd5 three words each: never of another length
+astrolog.research.register.x__apart__mutmut_28 2eb5f12bd5 three words each: never of another length
+astrolog.research.register.x__twins__mutmut_37 fe56a65d67 the row ends at the seventh
+astrolog.research.register.x__absorb__mutmut_12 5d7fd27911 of two words as good either may stay
+astrolog.research.register.x__rank__mutmut_11 095c111a88 any number over a designation does
+astrolog.research.objects.x_take_out__mutmut_19 66b8230888 writes again what was there: the same reading

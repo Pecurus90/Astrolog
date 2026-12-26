@@ -222,6 +222,7 @@ _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
     "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night", "rig_filters",
+    "register_notes",
 )  # fmt: skip
 
 
@@ -229,7 +230,7 @@ _ANSWERS: Final = (
 _COUNTED: Final = (
     "declarations", "header_aliases", "camera_biases", "selection_rules", "selection_formulas",
     "projects", "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night",
-    "rig_filters",
+    "rig_filters", "register_notes",
 )  # fmt: skip
 
 
@@ -391,6 +392,8 @@ _SELECTION: Final = (
     ("rig_profile", ("rig_key", *night_setup.PROFILE_FIELDS)),
     # the filters of the setup's wheel (attrezzatura.md)
     ("rig_filters", rig_filters.COLUMNS),
+    # Ricerca > Oggetti: what the user wrote on an object, by its name (ricerca.md)
+    ("register_notes", ("key", "note", "names")),
 )  # fmt: skip
 
 

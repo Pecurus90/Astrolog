@@ -1374,6 +1374,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/register/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Objects
+         * @description The objects measured, the last measured first, and the stations to tell them by. With a
+         *     `station`, its measures alone count.
+         */
+        get: operations["read_objects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/register/objects/{object_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Object
+         * @description An object with its measures from every station. 404 `object_not_found`.
+         */
+        get: operations["read_object"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/register/objects/{object_id}/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Write Words
+         * @description The user's note on an object and the other names they know it by; empty takes them away. They
+         *     outlive its files, and go in the backup. 404 `object_not_found`.
+         */
+        put: operations["write_words"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/register/objects/{object_id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join Objects
+         * @description Two objects that are one: measures and names go under the one with a number, then with a
+         *     designation, else the first; the answer is that one. 404 `object_not_found`; 422
+         *     `different_kinds`: a star with an asteroid or a comet.
+         */
+        post: operations["join_objects"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/register/check": {
         parameters: {
             query?: never;
@@ -4474,6 +4558,26 @@ export interface components {
             passband?: string | null;
         };
         /**
+         * CurvePoint
+         * @description A magnitude on its curve.
+         */
+        CurvePoint: {
+            /** Id */
+            id: number;
+            /** At Utc */
+            at_utc: string;
+            /** Night */
+            night: string | null;
+            /** Mag */
+            mag: number;
+            /** Fainter */
+            fainter: boolean;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
          * DarkStretchOut
          * @description One unbroken stretch of tonight's astronomical dark, with or without Moon: start, end.
          */
@@ -6386,6 +6490,24 @@ export interface components {
             reason: "unchanged" | "duplicates" | "calibration" | "rewritten" | "not_supported" | "still_writing" | "online_only";
             /** Count */
             count: number;
+        };
+        /**
+         * LightCurve
+         * @description The magnitudes of an object in a band.
+         */
+        LightCurve: {
+            /** Band */
+            band: string | null;
+            /** Brightest */
+            brightest: number;
+            /** Faintest */
+            faintest: number;
+            /** Top */
+            top: number;
+            /** Bottom */
+            bottom: number;
+            /** Points */
+            points: components["schemas"]["CurvePoint"][];
         };
         /**
          * ListName
@@ -10892,6 +11014,199 @@ export interface components {
              * @description The first of them, as written.
              */
             unread_lines: string[];
+        };
+        /**
+         * RegisterJoinIn
+         * @description The object that is the same as this one.
+         */
+        RegisterJoinIn: {
+            /** Other Id */
+            other_id: number;
+        };
+        /**
+         * RegisterMeasure
+         * @description A measure of an object, as the newest file that holds it says.
+         */
+        RegisterMeasure: {
+            /** Id */
+            id: number;
+            /** Station */
+            station: string;
+            /** At Utc */
+            at_utc: string;
+            /**
+             * Night
+             * @description Noon to noon at the station, else at home.
+             */
+            night: string | null;
+            /**
+             * Heliocentric
+             * @description The instant is as seen from the Sun.
+             */
+            heliocentric: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "provisional" | "confirmed" | "rejected";
+            /** Published In */
+            published_in: string | null;
+            /**
+             * Said
+             * @description The agency's words, in English.
+             */
+            said: string | null;
+            /** Ra Deg */
+            ra_deg: number | null;
+            /** Dec Deg */
+            dec_deg: number | null;
+            /** Mag */
+            mag: number | null;
+            /** Mag Err */
+            mag_err: number | null;
+            /**
+             * Fainter
+             * @description Not seen: fainter than `mag`.
+             */
+            fainter: boolean;
+            /** Band */
+            band: string | null;
+        };
+        /**
+         * RegisterObject
+         * @description An object measured, with what its measures add up to.
+         */
+        RegisterObject: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "asteroid" | "comet" | "star";
+            /** Name */
+            name: string;
+            /**
+             * Names
+             * @description The others in its files, the official first.
+             */
+            names: string[];
+            /**
+             * Note
+             * @description What the user wrote on it; empty: nothing.
+             */
+            note: string;
+            /**
+             * Own Names
+             * @description Other names the user wrote; empty: none.
+             */
+            own_names: string;
+            /** Measures */
+            measures: number;
+            /**
+             * State
+             * @description Provisional while a measure is, else the best.
+             * @enum {string}
+             */
+            state: "provisional" | "confirmed" | "rejected";
+            states: components["schemas"]["RegisterStates"];
+            /**
+             * Nights
+             * @description Each noon to noon at its station, else at home.
+             */
+            nights: number;
+            /**
+             * First Night
+             * @description null: out of the calendar.
+             */
+            first_night: string | null;
+            /** Last Night */
+            last_night: string | null;
+            /**
+             * Mag Min
+             * @description The brightest in `band`; null: never measured.
+             */
+            mag_min: number | null;
+            /** Mag Max */
+            mag_max: number | null;
+            /**
+             * Band
+             * @description That of the last measure that saw it.
+             */
+            band: string | null;
+        };
+        /**
+         * RegisterObjectDetail
+         * @description An object and its measures by their instant, the newest five thousand.
+         */
+        RegisterObjectDetail: {
+            object: components["schemas"]["RegisterObject"];
+            /** Measures */
+            measures: components["schemas"]["RegisterMeasure"][];
+            /**
+             * Curves
+             * @description One a band, the first measured first.
+             */
+            curves: components["schemas"]["LightCurve"][];
+        };
+        /**
+         * RegisterObjects
+         * @description The objects of the register.
+         */
+        RegisterObjects: {
+            /** Objects */
+            objects: components["schemas"]["RegisterObject"][];
+            /**
+             * Stations
+             * @description All of them, whatever was asked.
+             */
+            stations: components["schemas"]["RegisterStation"][];
+        };
+        /**
+         * RegisterStates
+         * @description How many measures of an object are in each state.
+         */
+        RegisterStates: {
+            /**
+             * Provisional
+             * @default 0
+             */
+            provisional: number;
+            /**
+             * Confirmed
+             * @default 0
+             */
+            confirmed: number;
+            /**
+             * Rejected
+             * @default 0
+             */
+            rejected: number;
+        };
+        /**
+         * RegisterStation
+         * @description A station measured from: an observatory code, or an AAVSO observer's.
+         */
+        RegisterStation: {
+            /** Code */
+            code: string;
+            /**
+             * Site
+             * @description The user's site with that code.
+             */
+            site: string | null;
+            /** Measures */
+            measures: number;
+        };
+        /**
+         * RegisterWordsIn
+         * @description What the user writes on an object.
+         */
+        RegisterWordsIn: {
+            /** Note */
+            note: string;
+            /** Own Names */
+            own_names: string;
         };
         /**
          * RemainOut
@@ -17251,6 +17566,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RegisterImport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_objects: {
+        parameters: {
+            query?: {
+                station?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterObjects"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_object: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                object_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterObjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_words: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                object_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterWordsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterObjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_objects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                object_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterJoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterObjectDetail"];
                 };
             };
             /** @description Validation Error */
