@@ -227,8 +227,8 @@ non e' ancora nato.
 - **Quattro bande**: in corso / in attesa / fermi / finiti; confine = stagione di ripresa;
   circumpolare mai "in attesa" -- `target.md:317-372`.
 - **Nessuna classifica assoluta del catalogo ("i migliori stanotte")** -- `target.md:512-513`.
-- **Il suggerimento "stanotte conviene X" e' passivo, all'apertura; mai una notifica push** --
-  `prodotto.md:336-340`.
+- **Il suggerimento "stanotte conviene X"**: era solo passivo; dal 26/12/2026 (Marco) sta anche nel testo
+  della notifica «Stanotte e' buona», [`notifiche.md`](notifiche.md) -- `prodotto.md:336-340`.
 - **Esposizioni previste (SNR, formula Lorenzi/Cinzano)**: decisa, mai costruita, con copertura
   onesta per tipo -- `planner.md:155-200`. *Parcheggio*.
 
