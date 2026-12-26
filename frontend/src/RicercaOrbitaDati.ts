@@ -37,8 +37,8 @@ const unite = (parti: (string | null)[]): string => parti.filter((x) => x !== nu
 const lungo = (km: number): string =>
   km < 1 ? `${numero(Math.round(km * 1000))} m` : `${decimali(km, 1)} km`
 
-// How large it is: measured, or between what its brightness allows.
-function grandezza(o: OrbitaVista): string | null {
+/** How large it is: measured, or between what its brightness allows. */
+export function grandezza(o: OrbitaVista): string | null {
   if (o.diameter_km !== null) return lungo(o.diameter_km)
   if (o.likely_from_km === null || o.likely_to_km === null) return null
   return t("research.orbit.size.likely", {
@@ -47,8 +47,8 @@ function grandezza(o: OrbitaVista): string | null {
   })
 }
 
-// What kind of orbit it is, in words where the JPL's code has them.
-function tipo(o: OrbitaVista): string {
+/** What kind of orbit it is, in words where the JPL's code has them. */
+export function tipoDellOrbita(o: OrbitaVista): string {
   const k = TIPI_DI_ORBITA[o.orbit_class]
   return unite([k ? t(k) : o.orbit_class, o.hazardous ? t("research.orbit.hazardous") : null])
 }
@@ -58,7 +58,7 @@ export function datiDellOrbita(o: OrbitaVista | null | undefined): { k: Chiave; 
   if (!o) return []
   const au = (v: number, d = 2) => t("research.orbit.au", { n: decimali(v, d) })
   const righe: { k: Chiave; v: string | null }[] = [
-    { k: "research.orbit.kind", v: tipo(o) },
+    { k: "research.orbit.kind", v: tipoDellOrbita(o) },
     {
       k: "research.orbit.today",
       v:

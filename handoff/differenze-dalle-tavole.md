@@ -75,7 +75,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Report.** Tavola: setup, usate/al limite/scartate, «meglio di 7 su 10», caratteri Outfit, Space Grotesk, Work Sans, carta da 5
   colonne. App: senza, Outfit, Plus Jakarta Sans e uno con le grazie, carta intera, e il nome in testa si scrive. Perche': un file di
   misure non dice il setup, nessuna fonte da' la qualita' degli altri, i caratteri sono quelli che l'app ha gia'.
-  Foglio: `al-stampa`, `al-ric__logo` e le regole di stampa sono nostre, nella tavola e nell'app.
+  Rivista per i soci (44.6.1.9, scelta di Marco 26/12): copertina, disegni, protagonisti e parti da togliere, che la tavola non ha.
+  Foglio: `al-stampa`, le classi `al-ric__` del report e le regole di stampa sono nostre, nella tavola e nell'app.
 
 ## Ricerca, la scheda Invii (passo 44.6.1.5, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
 

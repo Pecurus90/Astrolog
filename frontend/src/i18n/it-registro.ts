@@ -227,29 +227,70 @@ export const itRegistro = {
   "research.report.fermo":
     "Le tue scelte non sono ancora salvate: AstroLog non risponde. Si salvano alla prossima modifica.",
   "research.report.preview": "Anteprima del report",
-  "research.report.stations": "Per stazione",
-  "research.report.quality": "Qualità delle posizioni", // glifo-ok: testo
   "research.report.objects": "Oggetti",
-  "research.report.notes": "Da sapere",
   "research.report.none": "Niente in questo periodo.",
   "research.report.nights": "Notti",
   "research.report.confirmed": "Confermate",
   "research.report.provisional": "Provvisorie",
   "research.report.rejected": "Rifiutate",
-  "research.report.positions": "Posizioni",
   "research.report.rms": "Scarto quadratico medio",
   "research.report.total": "Totale",
   "research.report.count.nights.one": "1 notte",
   "research.report.count.nights": "{n} notti",
-  "research.report.count.confirmed.one": "1 già confermata dagli enti", // glifo-ok: testo
-  "research.report.count.confirmed": "{n} già confermate dagli enti", // glifo-ok: testo
-  "research.report.sentence": "{notti}, {oggetti}, {misure}: {confermate}.",
   "research.report.circulars.one": "Una MPEC con le nostre misure: {quali}.",
   "research.report.circulars": "{n} MPEC con le nostre misure: {quali}.",
   "research.report.waiting.one": "Una misura aspetta ancora l’ente.", // glifo-ok: testo
   "research.report.waiting": "{n} misure aspettano ancora l’ente.", // glifo-ok: testo
   "research.report.clock": "L’orologio di {dove} non è a posto: ritardo {ritardo}.", // glifo-ok: testo
   "research.report.sources": "Stati dal Minor Planet Center, orbite dal JPL · fatto con AstroLog", // glifo-ok: testo
+  "research.report.words": "Due righe a chi legge: compaiono in copertina",
+  "research.report.parts": "Cosa mettere nel report",
+  "research.report.part.activity": "L’attività", // glifo-ok: testo
+  "research.report.part.stars": "I protagonisti",
+  "research.report.part.precision": "Quanto siamo precisi",
+  "research.report.part.standing": "Il nostro posto",
+  "research.report.part.stations": "Le stazioni",
+  "research.report.part.objects": "Gli oggetti, uno per uno",
+  "research.report.part.notes": "Da sapere",
+  "research.report.star.add": "Aggiungi un oggetto…", // glifo-ok: testo
+  "research.report.star.remove": "Togli {nome} dai protagonisti",
+  "research.report.big.nights.one": "notte",
+  "research.report.big.nights": "notti",
+  "research.report.big.objects.one": "oggetto",
+  "research.report.big.objects": "oggetti",
+  "research.report.big.measures.one": "misura",
+  "research.report.big.measures": "misure",
+  "research.report.big.circulars": "MPEC con le nostre misure",
+  "research.report.bars": "Le misure nel tempo",
+  "research.report.bars.aria": "Misure nel tempo, {n} barre",
+  "research.report.bars.before": "Il tratteggio è lo stesso periodo dell’anno prima.", // glifo-ok: testo
+  "research.report.calendar": "Le notti del {anno}",
+  "research.report.calendar.aria.one": "Calendario del {anno}: una notte di misure",
+  "research.report.calendar.aria": "Calendario del {anno}: {n} notti di misure",
+  "research.report.star.followed": "{misure} in {notti}, {quando}.",
+  "research.report.star.on": "il {giorno}",
+  "research.report.star.between": "dal {dal} al {al}",
+  "research.report.star.where": "All’ultima misura era a {terra} dalla Terra.", // glifo-ok: testo
+  "research.report.star.published": "Pubblicato con le nostre misure in {quali}.",
+  "research.report.star.confirmed": "Misure confermate dagli enti.",
+  "research.report.star.provisional": "Le misure aspettano ancora la risposta dell’ente.", // glifo-ok: testo
+  "research.report.star.rejected": "Le misure non sono state accettate.",
+  "research.report.star.quality": "Posizioni con uno scarto quadratico medio di {scarto}.",
+  "research.report.precision":
+    "Le nostre {n} posizioni hanno uno scarto quadratico medio di {scarto}. Al centro del bersaglio c’è l’orbita.", // glifo-ok: testo
+  "research.report.standing.source":
+    "MPEC del {anno} in cui compare il codice della stazione. Conteggi di MPEC Watch, aggiornati il {giorno}.",
+  "research.report.country": "Nel nostro paese",
+  "research.report.world": "Nel mondo",
+  "research.report.star.size": "Grandezza: {grandezza}.",
+  "research.report.star.mixed": "Le misure: {parti}.",
+  "research.report.star.some.confirmed.one": "1 confermata",
+  "research.report.star.some.confirmed": "{n} confermate",
+  "research.report.star.some.provisional.one": "1 in attesa dell’ente", // glifo-ok: testo
+  "research.report.star.some.provisional": "{n} in attesa dell’ente", // glifo-ok: testo
+  "research.report.star.some.rejected.one": "1 rifiutata",
+  "research.report.star.some.rejected": "{n} rifiutate",
+  "research.report.month": "Un mese",
   "research.rank": "Il tuo posto fra gli altri",
   "research.rank.what": "MPEC del {anno} in cui compare il codice della stazione",
   "research.rank.where": "Dove",

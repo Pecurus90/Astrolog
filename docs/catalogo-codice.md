@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 208, tipi 541, regole 5593).
+Voci: 14891 (funzioni 4087, componenti 702, costanti 2750, classi 998, metodi 208, tipi 547, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -975,9 +975,12 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 
 ## backend/astrolog/api/research_report.py
 
+- `read_issue` funzione: What the user added to the report of a period: their words, the objects with a page.
+- `read_months` funzione: The months measured in, the last first: a report may be of any of them.
 - `read_periods` funzione: The periods a report is asked of without writing the dates, as they are tonight at home.
-- `read_report` funzione: What was measured from a night to another, from a station or from all: counts by station and in all, how good the places are, the objects, the circulars. An object out of the counts is in none. 422 `backwards`: it ends before it begins.
+- `read_report` funzione: What was measured from a night to another, from a station or from all: counts by station and in all, how good the places are, the objects, the circulars, and what the pages draw. `stars`: the names of those with a page of their own, else some are proposed. An object out of the counts is in none. 422 `backwards`: it ends before it begins.
 - `read_template` funzione: How the user's report looks; the factory's until they change it.
+- `write_issue` funzione: What the user adds to the report of a period, in place of what was there.
 - `write_template` funzione: The template in place of the one there was, with its logo made small. 422 `not_a_logo`: it is not a PNG or a JPEG, or is too large.
 
 ## backend/astrolog/api/research_sent.py
@@ -3564,7 +3567,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `curves` funzione: The magnitudes of some measures in order, a curve a band: where each point falls, from 0 to 1, the first on the left and the brightest on top.
 - `join` funzione: Two objects the user says are one; whose the measures are now, None: one is not there. ValueError: a star and something that moves. Caller's transaction.
 - `listed` funzione: The objects measured from a station, or from all, the last measured first.
-- `measures` funzione: Its measures by their instant with their night, the newest `MEASURES_MOST`.
+- `measures` funzione: Its measures by their instant with their night, the newest `MEASURES_MOST`, or all.
 - `night` funzione: The night of a measure, noon to noon at its station; None: out of the calendar.
 - `one` funzione: An object from every station; None: not there.
 - `state_of` funzione: The state of some measures together: waiting if one is, else confirmed if one is.
@@ -3593,6 +3596,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 
 ## backend/astrolog/research/period_report.py
 
+- `MeasuredMonth` classe: A month with measures, from its first night to its last.
 - `ObjectReport` classe: What was measured of an object.
 - `Period` classe: From a night to another, both counted.
 - `PeriodName` classe: The periods a report is asked of without writing the dates.
@@ -3602,8 +3606,9 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `_counts` funzione: Some measures counted.
 - `_months_before` funzione: The same day so many months before, or the last of that month when it is shorter.
 - `_object` funzione: What was measured of an object.
+- `months` funzione: The months measured in, from a station or from all, the last first.
 - `periods` funzione: The periods as they are tonight at home.
-- `report` funzione: What was measured from a night to another, from a station or from all. What the user took out of the counts is not in it.
+- `report` funzione: What was measured from a night to another, from a station or from all. What the user took out of the counts is not in it. `stars`: the objects with a page of their own; none, proposed.
 
 ## backend/astrolog/research/published.py
 
@@ -3732,6 +3737,46 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `put` funzione: A file into the register. ValueError: nothing in it reads. Caller's transaction.
 - `take_out` funzione: Forgets a file with the measures no other holds; False: not there. Caller's transaction.
 
+## backend/astrolog/research/report_issue.py
+
+- `NAME_MOST` costante: no designation is half as long
+- `ReportIssue` classe: The user's part of a period's report.
+- `WORDS_MOST` costante: half a page
+- `_READ` costante: The words of a period; every station together is ''.
+- `_WRITE` costante: Writes them whole.
+- `_names` funzione: The names a list holds, those that may be one.
+- `read` funzione: What the user added to a period; nothing until they do.
+- `restore` funzione: A period's words from a backup, that may be someone else's: one that is not as it should is left out, and does not stop the rest. Caller's transaction.
+- `write` funzione: What the user adds, in place of what was there. Caller's transaction.
+
+## backend/astrolog/research/report_pages.py
+
+- `Activity` classe: When it was worked.
+- `CALENDARS_MOST` costante: How many years of calendar are drawn: more would be a page of dots.
+- `CalendarNight` classe: A night on the calendar of its year: a column a week, a row a day from Monday.
+- `CalendarYear` classe: The nights of a year that are in the period.
+- `LEVELS` costante: the shades of a worked night an eye tells apart on paper
+- `MONTHS_MOST` costante: a bar of six millimetres on paper
+- `NIGHTS_MOST` costante: two months
+- `Precision` classe: How sure the places of the period are.
+- `ReportPages` classe: What a report draws.
+- `STARS_MOST` costante: How many objects have a page of their own when the user picks none, and at most.
+- `STARS_PROPOSED` costante: How many objects have a page of their own when the user picks none, and at most.
+- `StarPage` classe: An object worth a page of its own.
+- `StarReason` classe: StarReason an object has a page of its own.
+- `WorkBar` classe: The measures of a night, of a month when `day` is null, of a year when `month` is too; and of the same a year before.
+- `_DAYS` costante: Days in a week.
+- `_bars` funzione: The period in bars, each beside the same nights a year before.
+- `_calendars` funzione: The nights of the last years of a period, darker the more was measured: by quarters of the nights worked, or one night of a long series would pale all the others.
+- `_kinds` funzione: The measures of the period by kind, the most measured first.
+- `_precision` funzione: The places of the period around their orbits, and what they depend on.
+- `_proposed` funzione: The objects with a page: the user's, else those with priority, then those in a circular, then the most measured.
+- `_short` funzione: Whether a period is drawn night by night.
+- `_slot` funzione: The bar a night goes in.
+- `_star` funzione: An object's page: its orbit when it was last measured, or its light.
+- `_year_after` funzione: The same night a year later; the 29 February is the 28.
+- `pages` funzione: What a report draws, from every measure counted and the places judged in the period.
+
 ## backend/astrolog/research/report_template.py
 
 - `ACCENT` costante: Its colours until the user picks theirs.
@@ -3742,6 +3787,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `LOGO_SIDES` costante: How large it is kept: three centimetres on paper.
 - `Letters` classe: The letters a report is written in: those the app carries, and the reader's own serif.
 - `ReportTemplate` classe: How a report looks.
+- `Section` classe: The parts of a report that can be left out.
 - `TITLE_MOST` costante: two lines at the head of a page
 - `_BROKEN` costante: What Pillow raises on a file that is not a picture, or is one too large.
 - `_CHECKED` costante: Checks a template from outside against what each field may be.
@@ -3750,6 +3796,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `_WRITE` costante: Writes it whole.
 - `_bytes` funzione: What a base64 text holds. ValueError: it is not one.
 - `_kept` funzione: A logo as it is kept. ValueError: it is no picture.
+- `_unpacked` funzione: A row as kept, the parts left out one by one: a word each in their column.
 - `from_backup` funzione: The template of a backup, that may be someone else's: without its logo if that is no picture; None: it is no template.
 - `read` funzione: The user's, or the factory's.
 - `small` funzione: A picture made again as a PNG that fits `LOGO_SIDES`, see-through where it was. ValueError: not a PNG or a JPEG, or too large.
@@ -3883,12 +3930,12 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `_by_night` funzione: The residuals of the last nights with enough of them, the first first.
 - `_dependence` funzione: Whether the best band is surely better than the worst; None: nothing to compare.
 - `_month_counts` funzione: The months of a year beside those of the one before.
-- `_part` funzione: What part of the most some is; nothing of nothing.
-- `_quality` funzione: What the residuals depend on, of what can be told.
 - `_shared` funzione: The bands, each with its part of the widest.
 - `_split` funzione: The residuals in bands of as many measures each, by the user's own values: a scale set for one telescope would leave another's all in one band.
 - `_when` funzione: Where a month is from today.
+- `part` funzione: What part of the most some is; nothing of nothing.
 - `qualities` funzione: How good the places of each object are, of those with enough to tell.
+- `quality` funzione: What the residuals depend on, of what can be told.
 - `statistics` funzione: The numbers of a year, the last measured if none is asked, from a station or from all.
 
 ## backend/astrolog/research/supernovae.py
@@ -9455,6 +9502,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 ## frontend/src/RicercaCurva.tsx
 
 - `CurvaDiLuce` componente: The magnitudes the user measured of an object, a filter at a time: a dot each, grey where it was not seen. Every place comes from the API.
+- `DisegnoDellaCurva` componente: A band's magnitudes drawn: a dot each, grey where it was not seen.
 - `H` costante: Its height.
 - `Punto` tipo: A magnitude on the drawing.
 - `Scritta` componente: A word on the drawing, in the note's size.
@@ -9657,7 +9705,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 
 ## frontend/src/RicercaOrbita.tsx
 
-- `Disegno` componente: The Sun in the middle, the planets and the object on their orbits.
+- `DisegnoDellOrbita` componente: The Sun in the middle, the planets and the object on their orbits.
 - `H` costante: The drawing's height: the frame's halves, up and down.
 - `INCHIOSTRO` costante: The object's ink: its orbit, its dot, its name.
 - `IlSistemaSolare` componente: The Solar system from above around an object (board `Ricerca`, `sistema`), a month at a time. Every place and orbit comes from the API, in halves of the frame.
@@ -9675,7 +9723,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `datiDellOrbita` funzione: What is told of an orbit, a row each; none while there is none.
 - `grandezza` funzione: How large it is: measured, or between what its brightness allows.
 - `lungo` funzione: "16,8 km", or "43 m" under a kilometre.
-- `tipo` funzione: What kind of orbit it is, in words where the JPL's code has them.
+- `tipoDellOrbita` funzione: What kind of orbit it is, in words where the JPL's code has them.
 - `unite` funzione: The parts of a sentence that are there.
 
 ## frontend/src/RicercaPanoramica.tsx
@@ -9734,15 +9782,19 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 ## frontend/src/RicercaReport.tsx
 
 - `Aperto` componente: The fields of the look, the report under them, and its copy for the paper.
+- `Contenuto` componente: What goes in this report: its parts, the objects with a page, the words to who reads it.
+- `Copertina` componente: Who it is of and when, the four numbers, the words to who reads it.
 - `FinestraReport` componente: The report with its look, as it will be printed.
-- `Foglio` componente: The page: who it is of, what was measured, the tables, what is worth knowing. Always light.
+- `Foglio` componente: The page: the cover, the parts asked for, where it all comes from. Always light, and drawn in the colours the user picked.
 - `IlReport` componente: The card **Report del periodo** (board `Ricerca`, `stat`): from a night to another, and its window. The dates of an open report live in the address (`?dal=`, `?al=`).
+- `Mese` componente: One of the months measured in; nothing while there is none.
 - `Notti` tipo: From a night to another.
 - `Parte` componente: A part of the page with its title; none when there is nothing under it.
-- `Periodo` componente: A period ready, or two dates: last month at first.
+- `Periodo` componente: A period ready, a month, or two dates: last month at first.
 - `Scegli` componente: A button that asks for a file.
 - `Tabella` componente: A table of the page.
 - `Tasto` componente: A button of the window.
+- `piena` funzione: Whether a part has something to show: an empty one has no title either.
 - `stampa` funzione: The browser's print window, which saves to PDF: the page's title names the file.
 - `useLogo` funzione: The address of a logo kept as text: the page shows no picture written inside itself.
 
@@ -9751,33 +9803,52 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `AMMESSI` costante: What each field of a template may be.
 - `CARATTERI` costante: The letters a report may have: their name, and what the browser calls them.
 - `COLORE` costante: A colour as its field writes it.
+- `PARTI` costante: The parts of a report that can be left out, in the page's order.
 - `TESTE` costante: The heads of the three tables.
+- `VUOTI` costante: What a field a file leaves out is.
 - `conti` funzione: The numbers of a row, in the order of its heads.
 - `daBase64` funzione: The picture a base64 text holds; null: it is not one.
 - `daSapere` funzione: What is worth knowing: the circulars, what still waits, a clock that is off.
-- `frase` funzione: The report in one sentence.
+- `esito` funzione: What became of its measures: one sentence when it is the same of all, else each with its count.
 - `giornoDetto` funzione: The day an address says; null: it says none.
 - `inBase64` funzione: A file as base64 text, without the head that says its type.
-- `modelloLetto` funzione: The template a file holds: its five fields and no more, each checked before it is shown, since the file may be anyone's. Null: it is not one.
+- `modelloLetto` funzione: The template a file holds: its fields and no more, each checked before it is shown, since the file may be anyone's. Null: it is not one.
+- `nomeDellaBarra` funzione: Under a bar: a night's day, with its month where it begins; the month's initial, with the year where it begins; or the year.
 - `nomeDellaStazione` funzione: "Casa, X99", or the code alone.
+- `numeriDellaCopertina` funzione: The four numbers of the cover, each with its word.
 - `righeDegliOggetti` funzione: A row an object.
-- `righeDellaQualita` funzione: How good the places of each station are, of those with enough to tell.
 - `righeDelleStazioni` funzione: A row a station; and the total, when they are more than one.
+- `storiaDi` funzione: The story of an object in the period, a sentence each: what it is, how it was followed, what came of it, how good its places are.
 
 ## frontend/src/RicercaReportModello.ts
 
 - `CAMPI` costante: What a template is made of: anything else in an answer or a file is not looked at.
 - `Mancato` tipo: Why the last choice is not kept: refused by the service, or never arrived there.
 - `colNuovo` funzione: What is shown when the template comes from elsewhere, an answer or another device: its fields, but those the user changed since the version `prima`.
+- `stesso` funzione: Whether two values of a field are the same: one of them is a list.
 - `uguali` funzione: Whether two templates say the same.
 - `useModelloVivo` funzione: The template on screen, how to change it, and how to write it.
+
+## frontend/src/RicercaReportPagine.tsx
+
+- `Barre` componente: A bar a night, a month or a year; the dashed one is the same nights a year before.
+- `FORZA` costante: How strong each level's ink is; the first is paper.
+- `Lavoro` componente: When it was worked: a bar a month beside the year before, the calendar of the nights, the kinds.
+- `NUMERATE` costante: Up to how many bars each has its number: with more they would touch, and only the highest has it.
+- `Notti` componente: The nights of a year, a column a week: the darker, the more was measured.
+- `Numeri` componente: The four numbers of the cover.
+- `Posto` componente: Where the stations stand in the country and in the world.
+- `Primo` componente: An object worth a page: its drawing, and its story in words.
+- `QuantoPrecisi` componente: How sure the places are: the target, and by magnitude and altitude.
+- `Riquadro` componente: A drawing with its small title over it.
 
 ## frontend/src/RicercaStatistiche.tsx
 
 - `Barra` componente: A bar with its name and its number.
+- `BarrePerTipo` componente: The measures by kind, a bar each with how many objects they are of.
 - `Contenuto` componente: The three cards, once read.
 - `PerMese` componente: The measures of each month beside those of the year before.
-- `PerTipo` componente: The measures of the year by kind, with how many objects they are of.
+- `PerTipo` componente: The measures of the year by kind, with their title.
 - `Qualita` componente: What the residuals depend on, a factor at a time.
 - `RicercaStatistiche` componente: The tab **Statistiche** of Ricerca (board `Ricerca`, `stat`): the measures of a year by month and by kind, and what their residuals depend on. The year lives in the address (`?anno=`).
 - `STATI_DEL_MESE` costante: How the chart calls where a month is from today.
@@ -10381,7 +10452,9 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 
 ## frontend/src/api/registro.ts
 
+- `Attivita` tipo: When it was worked.
 - `Bersaglio` tipo: A residual on the target.
+- `Calendario` tipo: The nights of a year.
 - `Classificati` tipo: Where the user's stations stand in a year.
 - `ContiDelReport` tipo: What was measured, counted.
 - `CorpoDallAlto` tipo: A planet or the object on its orbit, seen from above.
@@ -10401,12 +10474,16 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `Modello` tipo: How the user's report looks.
 - `ModelloRifiutato` classe: The service does not take a template: a colour or a logo is not one.
 - `Novita` tipo: What an agency said of an object's measures in one go.
+- `Numero` tipo: The user's words for a period, and the objects with a page of their own.
 - `OggettoAperto` tipo: The same with its measures.
 - `OggettoMisurato` tipo: An object of the register, with what its measures add up to.
 - `OrbitaDellOggetto` tipo: Whether an object has its orbit, and which.
 - `OrbitaVista` tipo: An orbit, with the Solar system around the object.
+- `Pagine` tipo: What a report draws.
 - `Panoramica` tipo: The register at a glance.
 - `Parole` tipo: What the user writes on an object, as it is sent.
+- `Precisione` tipo: How sure the places of a period are.
+- `Protagonista` tipo: An object with a page of its own.
 - `QualiMisure` tipo: Which measures: a null, all.
 - `QualitaDeiPosti` tipo: How good the places of an object are.
 - `REGISTRO` costante: The cache key of the register: every change in it reads all of it again.
@@ -10420,6 +10497,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `StazioneNelReport` tipo: What was measured from a station, in a report.
 - `domanda` funzione: The question without what it leaves open.
 - `manda` funzione: One file sent whole; one that is no report says so, and the others go on.
+- `numeroDi` funzione: What the user added to a period, in the cache.
 - `useChiediOrbita` funzione: Asks the JPL now for the orbit of an object never asked.
 - `useChiediResidui` funzione: Asks JPL Horizons now for the residuals still missing.
 - `useControllaEnte` funzione: Asks the Minor Planet Center now what became of the measures.
@@ -10427,8 +10505,10 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `useImportaFile` funzione: Imports some files, one after the other: how each went.
 - `useInvii` funzione: What was sent and the agencies asked: from a station, or from all.
 - `useLuoghiMisurati` funzione: The places measured with their residuals. `attiva` false: only what was read already.
+- `useMesiMisurati` funzione: The months measured in, the last first.
 - `useMisureDellInvio` funzione: The measures of a sending to the Minor Planet Center: from a station, or from all.
 - `useModello` funzione: How the user's report looks.
+- `useNumero` funzione: What the user added to the report of a period.
 - `useOggettiMisurati` funzione: The objects measured, from a station or from all, and the stations.
 - `useOggettoMisurato` funzione: An object with its measures; `null`: no longer there.
 - `useOrbita` funzione: The orbit of an asteroid or a comet, and the Solar system so many months from today.
@@ -10438,6 +10518,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `useReport` funzione: What was measured from a night to another, from a station or from all.
 - `useRileggi` funzione: Reads the whole register again after a change.
 - `useScriviModello` funzione: Writes how the report looks.
+- `useScriviNumero` funzione: Writes what the user adds to the report of a period.
 - `useScriviParole` funzione: Writes the user's note, names and marks on an object, one writing after the other.
 - `useSegnaLette` funzione: The user has seen the news shown: up to when, and of which station.
 - `useSegnaPubblicato` funzione: Marks a file of the AAVSO's as published, or takes that back.
@@ -12674,8 +12755,13 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `.al-quartili__mediana @layer pezzi` regola: (di Design, senza commento)
 - `.al-quartili__soglia @layer pezzi` regola: (di Design, senza commento)
 - `.al-quartili__traccia @layer pezzi` regola: First run · box · default
+- `.al-ric__affiancati` regola: Research report · two rankings side by side
 - `.al-ric__grafico @layer pagine` regola: Archive Search · chart · default
+- `.al-ric__intero` regola: Research report · a drawing with its title, never cut by the page
 - `.al-ric__logo` regola: Research report · logo · three centimetres on paper
+- `.al-ric__numeri` regola: Research report · the cover's four numbers side by side
+- `.al-ric__parole` regola: Research report · the user's words, with their new lines
+- `.al-ric__primo` regola: Research report · a drawing beside its words
 - `.al-ric__tabella @layer pagine` regola: (di Design, senza commento)
 - `.al-ric__tabella td @layer pagine` regola: (di Design, senza commento)
 - `.al-riga--base, .al-riga-elenco__titoli, .al-testata-pagina @layer pezzi` regola: Frame · riga-15 · default
@@ -12794,6 +12880,7 @@ Voci: 14813 (funzioni 4060, componenti 689, costanti 2735, classi 987, metodi 20
 - `.al-stampa @media print` regola: (di Design, senza commento)
 - `.al-stampa h3 @media print` regola: (di Design, senza commento)
 - `.al-stampa tr @media print` regola: (di Design, senza commento)
+- `.al-stampa tr:nth-last-child(-n+3), .al-stampa .al-c-carta__blocco-1 > :last-child @media print` regola: (di Design, senza commento)
 - `.al-stat__anno[data-media="true"], .al-stat__centro-10[data-media="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-stat__blocco-1 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-stat__blocco-10, .al-stat__blocco-16 @layer ritocchi` regola: (di Design, senza commento)

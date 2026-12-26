@@ -1645,8 +1645,9 @@ export interface paths {
         /**
          * Read Report
          * @description What was measured from a night to another, from a station or from all: counts by station and
-         *     in all, how good the places are, the objects, the circulars. An object out of the counts is in
-         *     none. 422 `backwards`: it ends before it begins.
+         *     in all, how good the places are, the objects, the circulars, and what the pages draw. `stars`:
+         *     the names of those with a page of their own, else some are proposed. An object out of the
+         *     counts is in none. 422 `backwards`: it ends before it begins.
          */
         get: operations["read_report"];
         put?: never;
@@ -1677,6 +1678,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/report/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Months
+         * @description The months measured in, the last first: a report may be of any of them.
+         */
+        get: operations["read_months"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/report/template": {
         parameters: {
             query?: never;
@@ -1695,6 +1716,30 @@ export interface paths {
          *     not a PNG or a JPEG, or is too large.
          */
         put: operations["write_template"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/report/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Issue
+         * @description What the user added to the report of a period: their words, the objects with a page.
+         */
+        get: operations["read_issue"];
+        /**
+         * Write Issue
+         * @description What the user adds to the report of a period, in place of what was there.
+         */
+        put: operations["write_issue"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3359,6 +3404,18 @@ export interface components {
          */
         Action: "open" | "complete" | "redo" | "revert" | "add" | "put" | "remove" | "rounds" | "exposure";
         /**
+         * Activity
+         * @description When it was worked.
+         */
+        Activity: {
+            /** Bars */
+            bars: components["schemas"]["WorkBar"][];
+            /** Calendars */
+            calendars: components["schemas"]["CalendarYear"][];
+            /** Kinds */
+            kinds: components["schemas"]["KindCount"][];
+        };
+        /**
          * Agency
          * @description Who it was sent to.
          * @enum {string}
@@ -4156,6 +4213,32 @@ export interface components {
              * @description Two sites the same day: two signs.
              */
             nights: components["schemas"]["DayNight"][];
+        };
+        /**
+         * CalendarNight
+         * @description A night on the calendar of its year: a column a week, a row a day from Monday.
+         */
+        CalendarNight: {
+            /** Night */
+            night: string;
+            /** Column */
+            column: number;
+            /** Row */
+            row: number;
+            /** Count */
+            count: number;
+            /** Level */
+            level: number;
+        };
+        /**
+         * CalendarYear
+         * @description The nights of a year that are in the period.
+         */
+        CalendarYear: {
+            /** Year */
+            year: number;
+            /** Nights */
+            nights: components["schemas"]["CalendarNight"][];
         };
         /**
          * CameraStart
@@ -7358,6 +7441,20 @@ export interface components {
             pending: number;
         };
         /**
+         * MeasuredMonth
+         * @description A month with measures, from its first night to its last.
+         */
+        MeasuredMonth: {
+            /** Month */
+            month: string;
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
+            /** Measures */
+            measures: number;
+        };
+        /**
          * MeasuredNight
          * @description A night of measures from a station.
          */
@@ -10113,6 +10210,7 @@ export interface components {
             objects: components["schemas"]["ObjectReport"][];
             /** Circulars */
             circulars: string[];
+            pages: components["schemas"]["ReportPages"];
         };
         /**
          * PieceInRig
@@ -10872,6 +10970,19 @@ export interface components {
             /** Altitude Deg */
             altitude_deg: number;
             edge: components["schemas"]["Edge-Input"];
+        };
+        /**
+         * Precision
+         * @description How sure the places of the period are.
+         */
+        Precision: {
+            /** Dots */
+            dots: components["schemas"]["TargetDot"][];
+            /** Shown Arcsec */
+            shown_arcsec: number;
+            summary: components["schemas"]["ResidualsSummary"] | null;
+            /** Bands */
+            bands: components["schemas"]["Dependence"][];
         };
         /**
          * PreviewOut
@@ -12055,6 +12166,33 @@ export interface components {
             rejected: number;
         };
         /**
+         * ReportIssue
+         * @description The user's part of a period's report.
+         */
+        ReportIssue: {
+            /**
+             * Words
+             * @default
+             */
+            words: string;
+            /**
+             * Stars
+             * @default []
+             */
+            stars: string[];
+        };
+        /**
+         * ReportPages
+         * @description What a report draws.
+         */
+        ReportPages: {
+            activity: components["schemas"]["Activity"];
+            /** Stars */
+            stars: components["schemas"]["StarPage"][];
+            precision: components["schemas"]["Precision"];
+            standing: components["schemas"]["Standing"];
+        };
+        /**
          * ReportTemplate
          * @description How a report looks.
          */
@@ -12078,6 +12216,11 @@ export interface components {
             letters: components["schemas"]["Letters"];
             /** Logo */
             logo?: string | null;
+            /**
+             * Hidden
+             * @default []
+             */
+            hidden: components["schemas"]["Section"][];
         };
         /**
          * ResearchAsk
@@ -13297,6 +13440,12 @@ export interface components {
          */
         Season: "no_site" | "pending" | "never" | "good" | "waiting";
         /**
+         * Section
+         * @description The parts of a report that can be left out.
+         * @enum {string}
+         */
+        Section: "activity" | "stars" | "precision" | "standing" | "stations" | "objects" | "notes";
+        /**
          * SeeingState
          * @description Whether the seeing is known for a setup's judgment, or why not: no sky, not visible, no
          *     key, or no forecast for the visible hours.
@@ -14488,6 +14637,44 @@ export interface components {
              */
             back: string | null;
         };
+        /**
+         * StarPage
+         * @description An object worth a page of its own.
+         */
+        StarPage: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            kind: components["schemas"]["astrolog__research__register__Kind"];
+            why: components["schemas"]["StarReason"];
+            /** Nights */
+            nights: number;
+            /** Measures */
+            measures: number;
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
+            /** Confirmed */
+            confirmed: number;
+            /** Provisional */
+            provisional: number;
+            /** Rejected */
+            rejected: number;
+            /** Circulars */
+            circulars: string[];
+            quality: components["schemas"]["ResidualsSummary"] | null;
+            orbit: components["schemas"]["OrbitSaid"] | null;
+            /** Curves */
+            curves: components["schemas"]["LightCurve"][];
+        };
+        /**
+         * StarReason
+         * @description StarReason an object has a page of its own.
+         * @enum {string}
+         */
+        StarReason: "chosen" | "priority" | "circular" | "measures";
         /**
          * Start
          * @description A row's binning: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row. Gain and offset
@@ -16301,6 +16488,33 @@ export interface components {
             then: string[];
             /** Altitude Deg */
             altitude_deg: number | null;
+        };
+        /**
+         * WorkBar
+         * @description The measures of a night, of a month when `day` is null, of a year when `month` is too; and of
+         *     the same a year before.
+         */
+        WorkBar: {
+            /** Year */
+            year: number;
+            /** Month */
+            month: number | null;
+            /** Day */
+            day: number | null;
+            /** Count */
+            count: number;
+            /** Before */
+            before: number;
+            /** Share */
+            share: number;
+            /** Share Before */
+            share_before: number;
+            /** Top */
+            top: number;
+            /** X */
+            x: number;
+            /** Width */
+            width: number;
         };
         /**
          * WorkerOut
@@ -19066,6 +19280,7 @@ export interface operations {
                 /** @description The last night, counted. */
                 last: string;
                 station?: string | null;
+                stars?: string[];
             };
             header?: never;
             path?: never;
@@ -19113,6 +19328,37 @@ export interface operations {
             };
         };
     };
+    read_months: {
+        parameters: {
+            query?: {
+                station?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasuredMonth"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_template: {
         parameters: {
             query?: never;
@@ -19153,6 +19399,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportTemplate"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_issue: {
+        parameters: {
+            query: {
+                first: string;
+                last: string;
+                station?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportIssue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_issue: {
+        parameters: {
+            query: {
+                first: string;
+                last: string;
+                station?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIssue"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportIssue"];
                 };
             };
             /** @description Validation Error */

@@ -24,6 +24,18 @@ class Letters(StrEnum):
     SERIF = "serif"
 
 
+class Section(StrEnum):
+    """The parts of a report that can be left out."""
+
+    ACTIVITY = "activity"
+    STARS = "stars"
+    PRECISION = "precision"
+    STANDING = "standing"
+    STATIONS = "stations"
+    OBJECTS = "objects"
+    NOTES = "notes"
+
+
 # Its colours until the user picks theirs.
 HEADING, ACCENT = "#1e3a6e", "#f2a93b"  # [P the sheet's: night blue and Sun]
 # How large a logo's file may be.
@@ -41,11 +53,11 @@ _BROKEN = (
     Image.DecompressionBombError,
 )  # fmt: skip
 # The one row there is.
-_READ = "SELECT title, heading, accent, letters, logo FROM report_template"
+_READ = "SELECT title, heading, accent, letters, logo, hidden FROM report_template"
 # Writes it whole.
 _WRITE = """
-INSERT OR REPLACE INTO report_template (id, title, heading, accent, letters, logo)
-VALUES (1, ?, ?, ?, ?, ?)
+INSERT OR REPLACE INTO report_template (id, title, heading, accent, letters, logo, hidden)
+VALUES (1, ?, ?, ?, ?, ?, ?)
 """
 
 
@@ -58,6 +70,7 @@ class ReportTemplate:
     accent: Annotated[str, Field(pattern=COLOUR)] = ACCENT
     letters: Letters = Letters.OUTFIT
     logo: Annotated[str | None, Field(max_length=LOGO_MOST)] = None  # base64; kept as a PNG
+    hidden: tuple[Section, ...] = ()  # the parts left out
 
 
 # Checks a template from outside against what each field may be.
@@ -69,17 +82,20 @@ _NAMES = {f.name for f in fields(ReportTemplate)}
 def read(conn: sqlite3.Connection) -> ReportTemplate:
     """The user's, or the factory's."""
     row = conn.execute(_READ).fetchone()
-    return (
-        ReportTemplate(**dict(row) | {"letters": Letters(row["letters"])})
-        if row
-        else ReportTemplate()
-    )
+    return ReportTemplate() if row is None else _CHECKED.validate_python(_unpacked(dict(row)))
+
+
+def _unpacked(row: dict[str, Any]) -> dict[str, Any]:
+    """A row as kept, the parts left out one by one: a word each in their column."""
+    return row | {"hidden": str(row.get("hidden") or "").split()}
 
 
 def write(conn: sqlite3.Connection, t: ReportTemplate) -> None:
     """The template in place of the one there was. ValueError: its logo is no picture. Caller's
     transaction."""
-    conn.execute(_WRITE, (t.title, t.heading, t.accent, t.letters, _kept(t.logo)))
+    conn.execute(
+        _WRITE, (t.title, t.heading, t.accent, t.letters, _kept(t.logo), " ".join(t.hidden))
+    )
 
 
 def _kept(logo: str | None) -> str | None:
@@ -118,7 +134,7 @@ def from_backup(row: Mapping[str, Any]) -> ReportTemplate | None:
     if "heading" not in row:
         return None
     try:
-        t = _CHECKED.validate_python({k: v for k, v in row.items() if k in _NAMES})
+        t = _CHECKED.validate_python(_unpacked({k: v for k, v in row.items() if k in _NAMES}))
     except ValidationError:
         return None
     try:

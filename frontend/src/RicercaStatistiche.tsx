@@ -94,8 +94,8 @@ function PerMese({ s, scegli }: { s: Statistiche; scegli: (anno: number) => () =
   )
 }
 
-// A bar with its name and its number.
-function Barra({ nome, valore, parte }: { nome: string; valore: string; parte: number }) {
+/** A bar with its name and its number. */
+export function Barra({ nome, valore, parte }: { nome: string; valore: string; parte: number }) {
   return (
     <div className="al-colonna al-spazio-2">
       <span className="al-riga al-riga--estesa al-tra al-testo al-testo--piccolo">
@@ -112,7 +112,23 @@ function Barra({ nome, valore, parte }: { nome: string; valore: string; parte: n
   )
 }
 
-// The measures of the year by kind, with how many objects they are of.
+/** The measures by kind, a bar each with how many objects they are of. */
+export function BarrePerTipo({ tipi }: { tipi: Statistiche["kinds"] }) {
+  return (
+    <>
+      {tipi.map((k) => (
+        <Barra
+          key={k.kind}
+          nome={`${t(`register.kind.${k.kind}.many`)} \u00b7 ${t("research.stats.objects", { n: numero(k.objects) })}`}
+          valore={numero(k.measures)}
+          parte={k.share}
+        />
+      ))}
+    </>
+  )
+}
+
+// The measures of the year by kind, with their title.
 function PerTipo({ s }: { s: Statistiche }) {
   return (
     <Carta colonne={4} gap="s-4" etichetta={t("research.stats.byKind")}>
@@ -122,20 +138,13 @@ function PerTipo({ s }: { s: Statistiche }) {
           {t("research.stats.byKind.what", { n: numero(s.measures) })}
         </span>
       </span>
-      {s.kinds.map((k) => (
-        <Barra
-          key={k.kind}
-          nome={`${t(`register.kind.${k.kind}.many`)} \u00b7 ${t("research.stats.objects", { n: numero(k.objects) })}`}
-          valore={numero(k.measures)}
-          parte={k.share}
-        />
-      ))}
+      <BarrePerTipo tipi={s.kinds} />
     </Carta>
   )
 }
 
-// A band's name: a night, or from what to what in the factor's own unit.
-function nomeDellaFascia(d: Dipendenza, b: Dipendenza["bands"][number]): string {
+/** A band's name: a night, or from what to what in the factor's own unit. */
+export function nomeDellaFascia(d: Dipendenza, b: Dipendenza["bands"][number]): string {
   if (b.night !== null) return notte(b.night)
   const scrivi = (v: number | null) => decimali(v ?? 0, d.factor === "altitude" ? 0 : 1)
   const [da, a] = [scrivi(b.low), scrivi(b.high)]
@@ -144,8 +153,8 @@ function nomeDellaFascia(d: Dipendenza, b: Dipendenza["bands"][number]): string 
   })
 }
 
-// What a comparison tells, or that it tells nothing yet.
-function cosaDice(d: Dipendenza): string {
+/** What a comparison tells, or that it tells nothing yet. */
+export function cosaDice(d: Dipendenza): string {
   const [meglio, peggio] = [d.bands[d.best ?? -1], d.bands[d.worst ?? -1]]
   if (!meglio || !peggio) return t("research.stats.noDifference")
   return t("research.stats.difference", {

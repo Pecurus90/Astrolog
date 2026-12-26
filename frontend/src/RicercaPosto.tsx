@@ -71,8 +71,8 @@ function Contenuto({
   )
 }
 
-// The stations, the user's in bold; a row of dots where others stand between.
-function Classifica({ righe }: { righe: readonly StazioneInClassifica[] }) {
+/** The stations, the user's in bold; a row of dots where others stand between. */
+export function Classifica({ righe }: { righe: readonly StazioneInClassifica[] }) {
   return (
     <table className="al-ric__tabella al-testo al-testo--piccolo">
       <thead>

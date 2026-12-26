@@ -15,7 +15,7 @@ from ..db import config
 from ..db.transaction import transaction
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
-from ..research import report_template
+from ..research import report_issue, report_template
 from ..selection import rewrite as selection_rewrite
 from . import (
     declarations,
@@ -223,7 +223,7 @@ _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
     "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night", "rig_filters",
-    "register_notes", "report_template",
+    "register_notes", "report_template", "report_issues",
 )  # fmt: skip
 
 
@@ -231,7 +231,7 @@ _ANSWERS: Final = (
 _COUNTED: Final = (
     "declarations", "header_aliases", "camera_biases", "selection_rules", "selection_formulas",
     "projects", "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night",
-    "rig_filters", "register_notes", "report_template",
+    "rig_filters", "register_notes", "report_template", "report_issues",
 )  # fmt: skip
 
 
@@ -316,7 +316,7 @@ def _restore_answers(
     for table, columns in _SELECTION:  # the selection's rows, keyed by setup, filter and group
         if table == "nina_computers" and not this_machine:
             continue  # another machine's keys do not open this one
-        if table == "report_template":
+        if table in ("report_template", "report_issues"):
             continue  # checked field by field, below: it may be someone else's
         marks = ", ".join("?" * len(columns))  # segnaposto-ok: the columns, not the rows
         # a computer already here stays: an older file would bring a dead key back (ADR 0055)
@@ -330,6 +330,8 @@ def _restore_answers(
         template = report_template.from_backup(row)
         if template is not None:
             report_template.write(conn, template)
+    for row in data.get("report_issues", []):
+        report_issue.restore(conn, row)
     _restore_projects(conn, data.get("projects", []))
 
 
@@ -400,7 +402,9 @@ _SELECTION: Final = (
     # the filters of the setup's wheel (attrezzatura.md)
     ("rig_filters", rig_filters.COLUMNS),
     # Ricerca > Statistiche: how the user's report looks
-    ("report_template", ("id", "title", "heading", "accent", "letters", "logo")),
+    ("report_template", ("id", "title", "heading", "accent", "letters", "logo", "hidden")),
+    # the user's words to who reads the report of a period
+    ("report_issues", ("from_night", "to_night", "station", "words", "stars")),
     # Ricerca > Oggetti: what the user wrote on an object, by its name (ricerca-registro.md)
     ("register_notes", ("key", "note", "names", "watched", "priority", "archived", "uncounted")),
 )  # fmt: skip

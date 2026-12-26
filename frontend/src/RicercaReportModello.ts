@@ -7,17 +7,19 @@ import { useEffect, useRef, useState } from "react"
 import { type Modello, ModelloRifiutato, useScriviModello } from "./api/registro"
 
 // What a template is made of: anything else in an answer or a file is not looked at.
-const CAMPI = ["title", "heading", "accent", "letters", "logo"] as const
+const CAMPI = ["title", "heading", "accent", "letters", "logo", "hidden"] as const
 
+// Whether two values of a field are the same: one of them is a list.
+const stesso = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 // Whether two templates say the same.
-const uguali = (a: Modello, b: Modello) => CAMPI.every((k) => a[k] === b[k])
+const uguali = (a: Modello, b: Modello) => CAMPI.every((k) => stesso(a[k], b[k]))
 
 /** What is shown when the template comes from elsewhere, an answer or another device: its fields, but
  *  those the user changed since the version `prima`. */
 export function colNuovo(ora: Modello, prima: Modello, nuovo: Modello): Modello {
   const unito = { ...ora }
   const prendi = <K extends keyof Modello>(k: K) => {
-    if (ora[k] === prima[k]) unito[k] = nuovo[k]
+    if (stesso(ora[k], prima[k])) unito[k] = nuovo[k]
   }
   CAMPI.forEach(prendi)
   return unito

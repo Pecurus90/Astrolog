@@ -52,7 +52,7 @@ export function IlSistemaSolare({ id, nome }: { id: number; nome: string }) {
         <Attesa fallita={letta.isError} riprova={() => void letta.refetch()} />
       ) : o ? (
         <>
-          <Disegno o={o} nome={nome} />
+          <DisegnoDellOrbita o={o} nome={nome} />
           <div className="al-riga al-a-capo al-spazio-3">
             <Passo l={t("research.orbit.before")} on={() => setMesi(mesi - 1)} />
             <Passo l={t("research.orbit.today")} on={() => setMesi(0)} />
@@ -115,8 +115,8 @@ const tratto = ({ path, closed }: CorpoDallAlto): string =>
     .map(([x = 0, y = 0], i) => `${i ? "L" : "M"}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`)
     .join("") + (closed ? "Z" : "")
 
-// The Sun in the middle, the planets and the object on their orbits.
-function Disegno({ o, nome }: { o: OrbitaVista; nome: string }) {
+/** The Sun in the middle, the planets and the object on their orbits. */
+export function DisegnoDellOrbita({ o, nome }: { o: OrbitaVista; nome: string }) {
   if (!o.view)
     return (
       <span className="al-testo al-testo--piccolo al-testo--tenue">{t("research.orbit.far")}</span>

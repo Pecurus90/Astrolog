@@ -221,11 +221,11 @@ def one(conn: sqlite3.Connection, object_id: int) -> Seen | None:
     return next(iter(listed(conn, object_id=object_id)), None)
 
 
-def measures(conn: sqlite3.Connection, object_id: int) -> list[dict[str, Any]]:
-    """Its measures by their instant with their night, the newest `MEASURES_MOST`."""
+def measures(conn: sqlite3.Connection, object_id: int, every: bool = False) -> list[dict[str, Any]]:
+    """Its measures by their instant with their night, the newest `MEASURES_MOST`, or all."""
     rows = conn.execute(_SEEN, {"station": None, "object": object_id}).fetchall()
     where = zones(conn)
-    return [dict(r) | {"night": night(r, *where)} for r in rows[-MEASURES_MOST:]]
+    return [dict(r) | {"night": night(r, *where)} for r in rows[0 if every else -MEASURES_MOST :]]
 
 
 def curves(rows: Iterable[Mapping[str, Any]]) -> list[LightCurve]:

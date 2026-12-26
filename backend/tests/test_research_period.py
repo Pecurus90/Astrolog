@@ -16,7 +16,7 @@ from astrolog.db.transaction import transaction
 from astrolog.research import objects, period_report, register, report_template
 from astrolog.research.objects import Words
 from astrolog.research.period_report import ObjectReport, ReportCounts
-from astrolog.research.report_template import Letters, ReportTemplate
+from astrolog.research.report_template import Letters, ReportTemplate, Section
 from astrolog.spine import backup
 from group_bench import luogo
 from test_research_reports import COLONNE, STELLA, aavso
@@ -173,6 +173,21 @@ def test_the_periods_ready(db, monkeypatch, oggi, attesi):
     assert [p.name for p in detti] == ["last_month", "three_months", "this_year", "last_year"]
 
 
+def test_the_months_measured_the_last_first(db):
+    """Le 2 del 1 dicembre sono ancora novembre; chi e' fuori dai conti non fa un mese."""
+    register.put(
+        db, "a", _ades("1 | |", "2026-12-01T02:00", "2026-12-05T21:00", "2026-12-06T21:00")
+    )
+    register.put(db, "b", _ades("2 | |", "2024-02-10T21:00", stazione="Y88"))
+    register.put(db, "c", _ades("3 | |", "2023-02-10T21:00"))
+    objects.write(db, 3, Words(uncounted=True))
+    assert [(m.month, m.first, m.last, m.measures) for m in period_report.months(db)] == [
+        ("2026-12", "2026-12-01", "2026-12-31", 2), ("2026-11", "2026-11-01", "2026-11-30", 1),
+        ("2024-02", "2024-02-01", "2024-02-29", 1),
+    ]  # fmt: skip
+    assert [m.month for m in period_report.months(db, "Y88")] == ["2024-02"]
+
+
 # --- l'aspetto
 
 
@@ -185,6 +200,19 @@ def test_the_template_is_the_factory_s_until_it_is_written(db):
     report_template.write(db, t)
     assert report_template.read(db) == t
     assert db.execute("SELECT COUNT(*) FROM report_template").fetchone()[0] == 1
+
+
+def test_the_parts_left_out_are_kept_and_come_back(db):
+    t = ReportTemplate(hidden=(Section.STANDING, Section.NOTES))
+    report_template.write(db, t)
+    assert report_template.read(db) == t
+    db.commit()
+    dati = backup.collect(db, this_machine=False)
+    report_template.write(db, ReportTemplate())
+    db.commit()
+    backup.restore(db, dati, this_machine=False)
+    assert report_template.read(db) == t
+    assert report_template.from_backup({"heading": "#112233", "hidden": "altro"}) is None
 
 
 def test_a_logo_is_made_small_and_stays_see_through(db):
@@ -257,14 +285,16 @@ def test_the_template_goes_in_the_backup_and_comes_back(db):
         ("logo", "PHN2Zz4="),
         ("logo", "iVBORw0KGgo<b>"),
         ("title", "x" * 121),
+        ("hidden", "<b>"),
     ],
 )
 def test_someone_else_s_backup_cannot_put_anything_else(db, campo, valore):
     riga = {"id": 1, "title": "", "heading": "#112233", "accent": "#112233", "letters": "outfit",
-            "logo": None} | {campo: valore}  # fmt: skip
+            "logo": None, "hidden": ""} | {campo: valore}  # fmt: skip
     with pytest.raises(sqlite3.IntegrityError):
         db.execute(
-            "INSERT INTO report_template VALUES (:id, :title, :heading, :accent, :letters, :logo)",
+            "INSERT INTO report_template"
+            " VALUES (:id, :title, :heading, :accent, :letters, :logo, :hidden)",
             riga,
         )
 
@@ -320,6 +350,7 @@ def test_a_backup_s_broken_template_does_not_stop_the_rest(db, riga):
 
 def test_the_template_is_among_the_writes_that_renew_the_backup():
     assert is_user_write("PUT", f"{ROTTA}/template")
+    assert is_user_write("PUT", f"{ROTTA}/issue")
 
 
 # --- le rotte
@@ -338,12 +369,15 @@ def test_the_routes(client_vuoto, db):
     assert (r.status_code, r.json()["detail"]["code"]) == (422, "backwards")
     assert client_vuoto.get(ROTTA, params={"first": "2026-12-02", "last": "2026-12-02"}).is_success
     assert len(client_vuoto.get(f"{ROTTA}/periods").json()) == 4
+    assert [m["month"] for m in client_vuoto.get(f"{ROTTA}/months").json()] == ["2026-12"]
+    assert client_vuoto.get(f"{ROTTA}/months", params={"station": "Y88"}).json() == []
 
 
 def test_the_routes_of_the_template(client_vuoto):
     di_fabbrica = client_vuoto.get(f"{ROTTA}/template").json()
     assert di_fabbrica == {
         "title": "", "heading": "#1e3a6e", "accent": "#f2a93b", "letters": "outfit", "logo": None,
+        "hidden": [],
     }  # fmt: skip
     mio = di_fabbrica | {"title": "Gruppo", "logo": _testo(_png())}
     r = client_vuoto.put(f"{ROTTA}/template", json=mio).json()
@@ -351,6 +385,11 @@ def test_the_routes_of_the_template(client_vuoto):
     assert Image.open(io.BytesIO(base64.b64decode(r["logo"]))).size == (40, 20)
     male = client_vuoto.put(f"{ROTTA}/template", json=mio | {"logo": _testo(b"niente")})
     assert (male.status_code, male.json()["detail"]["code"]) == (422, "not_a_logo")
-    for campo, valore in (("heading", "red"), ("heading", "#1E3A6E"), ("letters", "x")):
+    for campo, valore in (
+        ("hidden", ["x"]),
+        ("heading", "red"),
+        ("heading", "#1E3A6E"),
+        ("letters", "x"),
+    ):
         r = client_vuoto.put(f"{ROTTA}/template", json=mio | {campo: valore})
         assert r.status_code == 422

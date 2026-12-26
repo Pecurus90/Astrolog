@@ -122,7 +122,7 @@ def _when(month: tuple[int, int], today: date) -> When:
     return When.PAST if month < now else When.CURRENT if month == now else When.FUTURE
 
 
-def _part(some: float, most: float) -> float:
+def part(some: float, most: float) -> float:
     """What part of the most some is; nothing of nothing."""
     return some / most if most else 0
 
@@ -132,7 +132,7 @@ def _month_counts(months: Counter[tuple[int, int]], year: int, today: date) -> l
     pairs = [(months[year, m], months[year - 1, m]) for m in range(1, 13)]
     fullest = max(max(p) for p in pairs)
     return [
-        MonthCount(n, was, _part(n, fullest), _part(was, fullest), _when((year, m), today))
+        MonthCount(n, was, part(n, fullest), part(was, fullest), _when((year, m), today))
         for m, (n, was) in enumerate(pairs, 1)
     ]
 
@@ -160,7 +160,7 @@ def _shared(bands: Iterable[Band]) -> list[Band]:
     """The bands, each with its part of the widest."""
     bands = list(bands)
     widest = max([0, *(b.rms for b in bands)])
-    return [replace(b, share=_part(b.rms, widest)) for b in bands]
+    return [replace(b, share=part(b.rms, widest)) for b in bands]
 
 
 def _by_night(rows: Sequence[tuple[Mapping[str, Any], Residual]]) -> list[Band]:
@@ -188,7 +188,7 @@ def _dependence(factor: Factor, bands: Sequence[Band]) -> Dependence | None:
     return Dependence(factor, bands, order[0], order[-1])
 
 
-def _quality(rows: Sequence[tuple[Mapping[str, Any], Residual]]) -> list[Dependence]:
+def quality(rows: Sequence[tuple[Mapping[str, Any], Residual]]) -> list[Dependence]:
     """What the residuals depend on, of what can be told."""
     out = [_dependence(Factor.NIGHT, _by_night(rows))]
     for factor, value in _VALUE.items():
@@ -235,7 +235,7 @@ def statistics(
         years, year,
         counts, made, sum(m.before for m in counts), then, made - then,
         [KindCount(Kind(kind), len(seen[kind]), n, n / ranked[0][1]) for kind, n in ranked],
-        _quality(good),
+        quality(good),
     )  # fmt: skip
 
 

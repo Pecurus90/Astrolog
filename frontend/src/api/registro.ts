@@ -51,6 +51,18 @@ export type Statistiche = components["schemas"]["RegisterStatistics"]
 export type Dipendenza = Statistiche["quality"][number]
 /** The report of a period. */
 export type Report = components["schemas"]["PeriodReport"]
+/** What a report draws. */
+export type Pagine = Report["pages"]
+/** When it was worked. */
+export type Attivita = Pagine["activity"]
+/** The nights of a year. */
+export type Calendario = Attivita["calendars"][number]
+/** An object with a page of its own. */
+export type Protagonista = Pagine["stars"][number]
+/** How sure the places of a period are. */
+export type Precisione = Pagine["precision"]
+/** The user's words for a period, and the objects with a page of their own. */
+export type Numero = components["schemas"]["ReportIssue"]
 /** What was measured from a station, in a report. */
 export type StazioneNelReport = Report["stations"][number]
 /** What was measured, counted. */
@@ -361,15 +373,79 @@ export function useUnisci(object_id: number, apri: (id: number) => void) {
 }
 
 /** What was measured from a night to another, from a station or from all. */
-export function useReport(station: string | null, first: string, last: string) {
+export function useReport(
+  station: string | null,
+  first: string,
+  last: string,
+  stars: readonly string[] | undefined,
+) {
   return useQuery({
-    queryKey: [...REGISTRO, "report", station, first, last],
+    queryKey: [...REGISTRO, "report", station, first, last, stars],
+    enabled: stars !== undefined,
+    // another choice of objects: what is there stays until the answer
+    placeholderData: (prima) => (prima?.first === first && prima.last === last ? prima : undefined),
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/research/report", {
+        params: {
+          query: {
+            first,
+            last,
+            stars: [...(stars ?? [])],
+            ...(station === null ? {} : { station }),
+          },
+        },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+  })
+}
+
+// What the user added to a period, in the cache.
+const numeroDi = (station: string | null, first: string, last: string) => [
+  "research-report-issue",
+  station,
+  first,
+  last,
+]
+
+/** What the user added to the report of a period. */
+export function useNumero(station: string | null, first: string, last: string) {
+  return useQuery({
+    queryKey: numeroDi(station, first, last),
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/report/issue", {
         params: { query: { first, last, ...(station === null ? {} : { station }) } },
       })
       if (error) throw new Error(t("state.serviceFailed"))
       return data
+    },
+  })
+}
+
+/** Writes what the user adds to the report of a period. */
+export function useScriviNumero(station: string | null, first: string, last: string) {
+  const memoria = useQueryClient()
+  const chiave = numeroDi(station, first, last)
+  return useMutation({
+    mutationFn: async (body: Numero) => {
+      const { data, error } = await api.PUT("/api/v1/research/report/issue", {
+        params: { query: { first, last, ...(station === null ? {} : { station }) } },
+        body,
+      })
+      if (error || !data) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    // one at a time: two answers out of order would leave the older choice
+    scope: { id: "research-report-issue" },
+    onMutate: (body) => {
+      const prima = memoria.getQueryData<Numero>(chiave)
+      memoria.setQueryData(chiave, body)
+      return prima
+    },
+    onError: (_, __, prima) => {
+      memoria.setQueryData(chiave, prima)
+      void memoria.invalidateQueries({ queryKey: chiave })
     },
   })
 }
@@ -380,6 +456,20 @@ export function usePeriodi() {
     queryKey: [...REGISTRO, "report-periods"],
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/research/report/periods")
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+  })
+}
+
+/** The months measured in, the last first. */
+export function useMesiMisurati(station: string | null) {
+  return useQuery({
+    queryKey: [...REGISTRO, "report-months", station],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/report/months", {
+        params: { query: station === null ? {} : { station } },
+      })
       if (error) throw new Error(t("state.serviceFailed"))
       return data
     },

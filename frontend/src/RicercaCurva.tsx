@@ -78,6 +78,57 @@ export function VoceDiLegenda({ colore, children }: { colore: string; children: 
   )
 }
 
+/** A band's magnitudes drawn: a dot each, grey where it was not seen. */
+export function DisegnoDellaCurva({ curva }: { curva: Curva }) {
+  const { band, points } = curva
+  const sotto = piede(points)
+  return (
+    <div className="al-ric__grafico al-interno">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        role="img"
+        aria-label={t("register.curve.aria", {
+          banda: band ?? "",
+          misure: t("register.measures", { n: numero(points.length) }),
+          chiara: magnitudine(curva.brightest),
+          debole: magnitudine(curva.faintest),
+        })}
+      >
+        {[Y0, Y1].map((y) => (
+          <line key={y} x1={X0} x2={X1} y1={y} y2={y} stroke="var(--linea)" />
+        ))}
+        {points.map((p) => (
+          <circle
+            key={p.id}
+            cx={(X0 + p.x * (X1 - X0)).toFixed(1)}
+            cy={(Y0 + p.y * (Y1 - Y0)).toFixed(1)}
+            r={points.length < 50 ? 4.5 : 2.5}
+            fill={p.fainter ? "var(--tenue)" : "var(--accento)"}
+          >
+            <title>{etichetta(p)}</title>
+          </circle>
+        ))}
+        <Scritta x={X0 - 8} y={Y0 + 4} dove="end">
+          {magnitudine(curva.top)}
+        </Scritta>
+        <Scritta x={X0 - 8} y={Y1 + 4} dove="end">
+          {magnitudine(curva.bottom)}
+        </Scritta>
+        <Scritta x={X0} y={H - 8} dove="start">
+          {sotto.da}
+        </Scritta>
+        <Scritta x={(X0 + X1) / 2} y={H - 8} dove="middle">
+          {sotto.centro}
+        </Scritta>
+        <Scritta x={X1} y={H - 8} dove="end">
+          {sotto.a}
+        </Scritta>
+      </svg>
+    </div>
+  )
+}
+
 /** The magnitudes the user measured of an object, a filter at a time: a dot each, grey where it was
  *  not seen. Every place comes from the API. */
 export function CurvaDiLuce({
@@ -100,7 +151,6 @@ export function CurvaDiLuce({
     )
   const { band, points } = aperta
   const titolo = band ? t("register.curve.in", { banda: band }) : t("register.curve")
-  const sotto = piede(points)
   return (
     <Carta colonne={7} padding="s-6 s-5" gap="s-4" etichetta={titolo}>
       <h2 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
@@ -118,49 +168,7 @@ export function CurvaDiLuce({
           }))}
         />
       )}
-      <div className="al-ric__grafico al-interno">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          width="100%"
-          role="img"
-          aria-label={t("register.curve.aria", {
-            banda: band ?? "",
-            misure: t("register.measures", { n: numero(points.length) }),
-            chiara: magnitudine(aperta.brightest),
-            debole: magnitudine(aperta.faintest),
-          })}
-        >
-          {[Y0, Y1].map((y) => (
-            <line key={y} x1={X0} x2={X1} y1={y} y2={y} stroke="var(--linea)" />
-          ))}
-          {points.map((p) => (
-            <circle
-              key={p.id}
-              cx={(X0 + p.x * (X1 - X0)).toFixed(1)}
-              cy={(Y0 + p.y * (Y1 - Y0)).toFixed(1)}
-              r={points.length < 50 ? 4.5 : 2.5}
-              fill={p.fainter ? "var(--tenue)" : "var(--accento)"}
-            >
-              <title>{etichetta(p)}</title>
-            </circle>
-          ))}
-          <Scritta x={X0 - 8} y={Y0 + 4} dove="end">
-            {magnitudine(aperta.top)}
-          </Scritta>
-          <Scritta x={X0 - 8} y={Y1 + 4} dove="end">
-            {magnitudine(aperta.bottom)}
-          </Scritta>
-          <Scritta x={X0} y={H - 8} dove="start">
-            {sotto.da}
-          </Scritta>
-          <Scritta x={(X0 + X1) / 2} y={H - 8} dove="middle">
-            {sotto.centro}
-          </Scritta>
-          <Scritta x={X1} y={H - 8} dove="end">
-            {sotto.a}
-          </Scritta>
-        </svg>
-      </div>
+      <DisegnoDellaCurva curva={aperta} />
       <span className="al-legenda">
         <VoceDiLegenda colore="var(--accento)">{t("register.curve.seen")}</VoceDiLegenda>
         {points.some((p) => p.fainter) && (

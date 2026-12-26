@@ -91,17 +91,27 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
   nessun posto. Il paese e' quello della stazione piu' nominata.
 - **Variabili**: niente. I totali dell'AAVSO stanno su un sito che rifiuta i programmi.
 
-## Il report (passo 44.6.1.8)
+## Il report (passi 44.6.1.8 e 44.6.1.9)
 
 `RicercaReport.tsx`, `RicercaReportDati.ts`; `research/period_report.py`, `research/report_template.py`; `GET /research/report`,
 `/periods`, `GET` e `PUT /template`; tabella `report_template`, nel backup. Prove: `backend/tests/test_research_period.py`,
 `frontend/tests/ricerca-report.test.tsx`. Regole scelte da Claude il 26/12/2026.
 
-- **Da una notte a un'altra**, comprese; quattro periodi pronti. Conti per stazione e in tutto, qualita' delle posizioni come nelle
+- **Da una notte a un'altra**, comprese; quattro periodi pronti, o un mese fra quelli misurati (Marco 26/12). Conti per stazione e in tutto, qualita' delle posizioni come nelle
   Statistiche, oggetti, MPEC, cosa aspetta l'ente, orologi fuori posto. Chi e' fuori dalle statistiche non c'e'.
+- **Rivista per i soci** (Marco 26/12): copertina con quattro numeri e le parole dell'utente, attivita', protagonisti, precisione,
+  posto fra le stazioni, stazioni, da sapere, tutti gli oggetti. Ogni parte si toglie; una vuota non ha titolo. `research/report_pages.py`,
+  `RicercaReportPagine.tsx`; prove `backend/tests/test_research_pages.py`.
+- **Attivita'**: una barra a notte fino a 62 notti, al mese, all'anno oltre i 24 mesi, col tratteggio delle stesse notti un anno prima
+  (il 29 febbraio vale 28); oltre le 62 notti, il calendario degli ultimi 3 anni, il tono per quarti delle notti lavorate, o una serie lunga farebbe sbiadire le altre.
+- **Protagonisti**: da 1 a 6. Proposti 4: priorita' alta, poi chi e' in una MPEC del periodo, poi i piu' misurati. L'orbita e' al giorno
+  dell'ultima misura; senza orbita, la curva del filtro piu' usato. Le frasi sono dati, non giudizi.
+- **Parole e protagonisti** sono di un periodo e di una stazione (`report_issues`, `GET` e `PUT /issue`), per nome e nel backup; non nel
+  modello, che si da' ad altri.
+- **Precisione** solo del periodo; il **posto** e' dell'anno in cui il periodo finisce, scritto sotto.
 - **Il PDF lo fa il browser**, dalla sua finestra di stampa: anteprima e carta sono la stessa pagina, senza librerie.
   Sempre chiaro, A4. Il nome del file e' il titolo della pagina.
-- **Modello**: nome in testa, due colori, carattere, logo. Si salva da se', una scrittura alla volta e anche chiudendo; «Salva modello» lo scarica in JSON, «Importa modello» lo
+- **Modello**: nome in testa, due colori, carattere, logo, parti tolte. Si salva da se', una scrittura alla volta e anche chiudendo; «Salva modello» lo scarica in JSON, «Importa modello» lo
   rilegge. Puo' venire da un altro: entrano solo colori `#rrggbb`, tre caratteri, un logo rifatto in PNG di 900 x 300 al massimo.
   Vale anche per un backup: un logo che non si legge resta fuori.
 

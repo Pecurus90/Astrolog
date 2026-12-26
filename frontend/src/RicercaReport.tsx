@@ -1,30 +1,48 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
+import {
+  type CSSProperties,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import { createPortal } from "react-dom"
 import { useSearchParams } from "react-router"
 
-import { type Modello, type Report, useModello, usePeriodi, useReport } from "./api/registro"
+import {
+  type Modello,
+  type Numero,
+  type Report,
+  useMesiMisurati,
+  useModello,
+  useNumero,
+  usePeriodi,
+  useReport,
+  useScriviNumero,
+} from "./api/registro"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Finestra } from "./componenti/Finestra"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { scarica } from "./componenti/scarica"
-import { notte, numero, t } from "./i18n"
+import { meseEAnno, notte, numero, t } from "./i18n"
 import { Attesa } from "./RicercaMisure"
 import {
   CARATTERI,
   daBase64,
   daSapere,
-  frase,
   giornoDetto,
   inBase64,
   modelloLetto,
   nomeDellaStazione,
+  PARTI,
   righeDegliOggetti,
-  righeDellaQualita,
   righeDelleStazioni,
   TESTE,
 } from "./RicercaReportDati"
 import { useModelloVivo } from "./RicercaReportModello"
+import { Lavoro, Numeri, Posto, Primo, QuantoPrecisi } from "./RicercaReportPagine"
 
 // From a night to another.
 interface Notti {
@@ -56,7 +74,7 @@ export function IlReport({ stazione }: { stazione: string | null }) {
           {t("research.report.what")}
         </span>
       </span>
-      <Periodo apri={vai} />
+      <Periodo stazione={stazione} apri={vai} />
       {dal && al && (
         <FinestraReport stazione={stazione} dal={dal} al={al} onChiudi={() => vai(null)} />
       )}
@@ -64,8 +82,8 @@ export function IlReport({ stazione }: { stazione: string | null }) {
   )
 }
 
-// A period ready, or two dates: last month at first.
-function Periodo({ apri }: { apri: (date: Notti) => void }) {
+// A period ready, a month, or two dates: last month at first.
+function Periodo({ stazione, apri }: { stazione: string | null; apri: (date: Notti) => void }) {
   const periodi = usePeriodi().data ?? []
   const [scritto, setScritto] = useState<Notti | null>(null)
   const scelto = scritto ?? { dal: periodi[0]?.first ?? "", al: periodi[0]?.last ?? "" }
@@ -82,6 +100,7 @@ function Periodo({ apri }: { apri: (date: Notti) => void }) {
           on: () => setScritto({ dal: p.first, al: p.last }),
         }))}
       />
+      <Mese stazione={stazione} scelto={scelto} scegli={setScritto} />
       {(["dal", "al"] as const).map((k) => (
         <label key={k} className="al-riga al-spazio-2">
           {t(`research.report.${k}`)}
@@ -106,6 +125,38 @@ function Periodo({ apri }: { apri: (date: Notti) => void }) {
   )
 }
 
+// One of the months measured in; nothing while there is none.
+function Mese({
+  stazione,
+  scelto,
+  scegli,
+}: {
+  stazione: string | null
+  scelto: Notti
+  scegli: (date: Notti) => void
+}) {
+  const mesi = useMesiMisurati(stazione).data ?? []
+  if (mesi.length === 0) return null
+  return (
+    <select
+      value={mesi.find((m) => m.first === scelto.dal && m.last === scelto.al)?.month ?? ""}
+      onChange={(e) => {
+        const mese = mesi.find((m) => m.month === e.target.value)
+        if (mese) scegli({ dal: mese.first, al: mese.last })
+      }}
+      aria-label={t("research.report.month")}
+      className="al-tendina"
+    >
+      <option value="">{t("research.report.month")}</option>
+      {mesi.map((m) => (
+        <option key={m.month} value={m.month}>
+          {`${meseEAnno(m.month)} \u00b7 ${t("register.measures", { n: numero(m.measures) })}`}
+        </option>
+      ))}
+    </select>
+  )
+}
+
 // The report with its look, as it will be printed.
 function FinestraReport({
   stazione,
@@ -118,7 +169,8 @@ function FinestraReport({
   al: string
   onChiudi: () => void
 }) {
-  const letto = useReport(stazione, dal, al)
+  const numero = useNumero(stazione, dal, al)
+  const letto = useReport(stazione, dal, al, numero.data?.stars)
   const salvato = useModello()
   return (
     <Finestra
@@ -127,13 +179,20 @@ function FinestraReport({
       larghezza="larga"
       onChiudi={onChiudi}
     >
-      {letto.data && salvato.data ? (
-        <Aperto r={letto.data} salvato={salvato.data} />
+      {letto.data && salvato.data && numero.data ? (
+        <Aperto
+          key={`${stazione}.${dal}.${al}`}
+          r={letto.data}
+          salvato={salvato.data}
+          n={numero.data}
+          stazione={stazione}
+        />
       ) : (
         <Attesa
-          fallita={letto.isError || salvato.isError}
+          fallita={letto.isError || salvato.isError || numero.isError}
           riprova={() => {
             void letto.refetch()
+            void numero.refetch()
             void salvato.refetch()
           }}
         />
@@ -143,7 +202,19 @@ function FinestraReport({
 }
 
 // The fields of the look, the report under them, and its copy for the paper.
-function Aperto({ r, salvato }: { r: Report; salvato: Modello }) {
+function Aperto({
+  r,
+  salvato,
+  n,
+  stazione,
+}: {
+  r: Report
+  salvato: Modello
+  n: Numero
+  stazione: string | null
+}) {
+  const [scritte, setScritte] = useState<string | null>(null)
+  const parole = scritte ?? n.words
   const { m, mancato, cambia, salva } = useModelloVivo(salvato)
   const [illeggibile, setIlleggibile] = useState(false)
   const importa = async (file: File) => {
@@ -151,7 +222,7 @@ function Aperto({ r, salvato }: { r: Report; salvato: Modello }) {
     setIlleggibile(letto === null)
     if (letto) cambia(letto, true)
   }
-  const foglio = <Foglio r={r} m={m} />
+  const foglio = <Foglio r={r} m={m} parole={parole} />
   return (
     <div className="al-ric__dettaglio">
       <div className="al-riga al-a-capo al-tra al-spazio-4">
@@ -221,6 +292,15 @@ function Aperto({ r, salvato }: { r: Report; salvato: Modello }) {
       </div>
       {illeggibile && <Avviso tipo="riga" titolo={t("research.report.import.failed")} />}
       {mancato && <Avviso tipo="riga" titolo={t(`research.report.${mancato}`)} />}
+      <Contenuto
+        r={r}
+        n={n}
+        stazione={stazione}
+        tolte={m.hidden}
+        togli={(hidden) => cambia({ hidden }, true)}
+        scritte={scritte}
+        scriviParole={setScritte}
+      />
       {foglio}
       {createPortal(<div className="al-stampa">{foglio}</div>, document.body)}
     </div>
@@ -240,16 +320,20 @@ function stampa(nome: string): void {
 // A button of the window.
 function Tasto({
   l,
+  nome,
   on,
   veste = "testo",
 }: {
   l: string
+  /** What it does, when its word does not say. */
+  nome?: string
   on: () => void
   veste?: "testo" | "contorno" | "pieno"
 }) {
   return (
     <button
       type="button"
+      aria-label={nome}
       onClick={on}
       className={`al-bottone ${veste === "pieno" ? "al-bottone--pieno" : veste === "contorno" ? "al-bottone--contorno" : "al-bottone--testo"}`}
     >
@@ -281,63 +365,187 @@ function Scegli({ l, tipi, on }: { l: string; tipi: string; on: (f: File) => Pro
   )
 }
 
-// The page: who it is of, what was measured, the tables, what is worth knowing. Always light.
-function Foglio({ r, m }: { r: Report; m: Modello }) {
-  const logo = useLogo(m.logo)
-  const note = daSapere(r)
+// What goes in this report: its parts, the objects with a page, the words to who reads it.
+function Contenuto({
+  r,
+  n,
+  stazione,
+  tolte,
+  togli,
+  scritte,
+  scriviParole,
+}: {
+  r: Report
+  n: Numero
+  stazione: string | null
+  tolte: Modello["hidden"]
+  togli: (parti: Modello["hidden"]) => void
+  /** What the user is writing; null: nothing not saved yet. */
+  scritte: string | null
+  scriviParole: Dispatch<SetStateAction<string | null>>
+}) {
+  const scrivi = useScriviNumero(stazione, r.first, r.last)
+  // the choice just made, before its report comes; else those proposed
+  const scelti = n.stars.filter((x) => r.objects.some((o) => o.name === x))
+  const primi = scelti.length > 0 ? scelti : r.pages.stars.map((s) => s.name)
+  const ultime = useRef(() => {})
+  const parole = scritte ?? n.words
+  // written: what is read again, from a backup or another device, shows
+  const manda = (nuovo: Numero) =>
+    scrivi.mutate(nuovo, {
+      onSuccess: () => scriviParole((ora) => (ora === nuovo.words ? null : ora)),
+    })
+  const salva = () => {
+    if (parole !== n.words) manda({ ...n, words: parole })
+  }
+  useEffect(() => {
+    ultime.current = salva
+  })
+  // Esc takes the window away without a blur
+  useEffect(() => () => ultime.current(), [])
+  const metti = (nome: string) => {
+    const stars = primi.includes(nome) ? primi.filter((x) => x !== nome) : [...primi, nome]
+    manda({ words: parole, stars })
+  }
+  const altri = r.objects.map((o) => o.name).filter((x) => !primi.includes(x))
+  return (
+    <>
+      <textarea
+        rows={2}
+        value={parole}
+        maxLength={2000}
+        onChange={(e) => scriviParole(e.target.value)}
+        onBlur={salva}
+        aria-label={t("research.report.words")}
+        placeholder={t("research.report.words")}
+        className="al-campo al-campo--piena"
+      />
+      <PillolaScelta
+        misura="piccola"
+        multipla
+        etichetta={t("research.report.parts")}
+        opzioni={PARTI.map((k) => ({
+          l: t(`research.report.part.${k}`),
+          sel: !tolte.includes(k),
+          on: () => togli(tolte.includes(k) ? tolte.filter((x) => x !== k) : [...tolte, k]),
+        }))}
+      />
+      {!tolte.includes("stars") && r.objects.length > 0 && (
+        <div className="al-riga al-a-capo al-spazio-3 al-testo al-testo--testo">
+          {t("research.report.part.stars")}
+          {primi.map((nome) => (
+            <Tasto
+              key={nome}
+              l={`${nome} \u00d7`}
+              nome={t("research.report.star.remove", { nome })}
+              on={() => primi.length > 1 && metti(nome)}
+            />
+          ))}
+          {primi.length < 6 && altri.length > 0 && (
+            <select
+              value=""
+              onChange={(e) => metti(e.target.value)}
+              aria-label={t("research.report.star.add")}
+              className="al-tendina"
+            >
+              <option value="">{t("research.report.star.add")}</option>
+              {altri.map((x) => (
+                <option key={x} value={x}>
+                  {x}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+      {scrivi.isError && <Avviso tipo="riga" titolo={t("research.report.fermo")} />}
+    </>
+  )
+}
+
+// The page: the cover, the parts asked for, where it all comes from. Always light, and drawn in the
+// colours the user picked.
+function Foglio({ r, m, parole }: { r: Report; m: Modello; parole: string }) {
+  const parti: Record<(typeof PARTI)[number], ReactNode> = {
+    activity: <Lavoro a={r.pages.activity} />,
+    stars: r.pages.stars.map((p) => <Primo key={p.id} p={p} colore={m.heading} />),
+    precision: r.pages.precision.dots.length > 0 && <QuantoPrecisi p={r.pages.precision} />,
+    standing: r.pages.standing.world.length > 0 && <Posto p={r.pages.standing} />,
+    stations: <Tabella teste={TESTE.stazioni} righe={righeDelleStazioni(r)} />,
+    objects: <Tabella teste={TESTE.oggetti} righe={righeDegliOggetti(r)} />,
+    notes: daSapere(r).map((n) => (
+      <span key={n} className="al-testo al-testo--testo">
+        {n}
+      </span>
+    )),
+  }
+  const vuota = r.total.measures === 0
   return (
     <div
       className="al-carattere"
       data-modo="chiaro"
-      style={{ "--carattere": CARATTERI[m.letters].famiglia } as CSSProperties}
+      style={
+        {
+          "--carattere": CARATTERI[m.letters].famiglia,
+          "--accento": m.heading,
+          "--colore": m.heading,
+        } as CSSProperties
+      }
     >
-      <Carta etichetta={t("research.report.preview")} padding="s-7" gap="s-5">
-        <div className="al-riga al-tra al-spazio-4">
-          <span className="al-colonna al-spazio-1">
-            <b
-              className="al-testo al-testo--titolo-grande al-testo--forte al-colore"
-              style={{ "--colore": m.heading } as CSSProperties}
-            >
-              {m.title || t("research.report.title")}
-            </b>
-            <span className="al-testo al-testo--testo">
-              {[
-                `${notte(r.first)} \u2013 ${notte(r.last)}`,
-                ...r.stations.map(nomeDellaStazione),
-              ].join(" \u00b7 ")}
-            </span>
+      <Carta etichetta={t("research.report.preview")} padding="s-7" gap="s-6">
+        <Copertina r={r} m={m} parole={parole} />
+        {vuota ? (
+          <span className="al-testo al-testo--testo al-testo--tenue">
+            {t("research.report.none")}
           </span>
-          {logo && <img src={logo} alt="" className="al-ric__logo" />}
-        </div>
-        <span
-          className="al-barra al-sfondo"
-          aria-hidden="true"
-          style={{ "--sfondo": m.accent } as CSSProperties}
-        />
-        <span className="al-testo al-testo--medio">{frase(r.total)}</span>
-        <Parte t={t("research.report.stations")} colore={m.heading}>
-          <Tabella teste={TESTE.stazioni} righe={righeDelleStazioni(r)} />
-        </Parte>
-        <Parte t={t("research.report.quality")} colore={m.heading}>
-          <Tabella teste={TESTE.qualita} righe={righeDellaQualita(r)} />
-        </Parte>
-        <Parte t={t("research.report.objects")} colore={m.heading}>
-          <Tabella teste={TESTE.oggetti} righe={righeDegliOggetti(r)} />
-        </Parte>
-        {note.length > 0 && (
-          <Parte t={t("research.report.notes")} colore={m.heading}>
-            {note.map((n) => (
-              <span key={n} className="al-testo al-testo--testo">
-                {n}
-              </span>
-            ))}
-          </Parte>
+        ) : (
+          PARTI.filter((k) => !m.hidden.includes(k) && piena(parti[k])).map((k) => (
+            <Parte key={k} t={t(`research.report.part.${k}`)} colore={m.heading}>
+              {parti[k]}
+            </Parte>
+          ))
         )}
         <span className="al-testo al-testo--nota al-testo--tenue">
           {t("research.report.sources")}
         </span>
       </Carta>
     </div>
+  )
+}
+
+// Whether a part has something to show: an empty one has no title either.
+const piena = (x: ReactNode) => x !== false && !(Array.isArray(x) && x.length === 0)
+
+// Who it is of and when, the four numbers, the words to who reads it.
+function Copertina({ r, m, parole }: { r: Report; m: Modello; parole: string }) {
+  const logo = useLogo(m.logo)
+  return (
+    <>
+      <div className="al-riga al-tra al-spazio-4">
+        <span className="al-colonna al-spazio-1">
+          <b
+            className="al-testo al-testo--titolo-grande al-testo--forte al-colore"
+            style={{ "--colore": m.heading } as CSSProperties}
+          >
+            {m.title || t("research.report.title")}
+          </b>
+          <span className="al-testo al-testo--testo">
+            {[
+              `${notte(r.first)} \u2013 ${notte(r.last)}`,
+              ...r.stations.map(nomeDellaStazione),
+            ].join(" \u00b7 ")}
+          </span>
+        </span>
+        {logo && <img src={logo} alt="" className="al-ric__logo" />}
+      </div>
+      <span
+        className="al-barra al-sfondo"
+        aria-hidden="true"
+        style={{ "--sfondo": m.accent } as CSSProperties}
+      />
+      <Numeri r={r} />
+      {parole.trim() && <p className="al-testo al-testo--medio al-ric__parole">{parole}</p>}
+    </>
   )
 }
 

@@ -246,3 +246,4 @@ astrolog.ephemeris.bodies.x_heliocentric__mutmut_11 f605647473 the kernel reads 
 astrolog.research.report_template.x_small__mutmut_13 9fa2596d4a Pillow reads the name of a format whatever its capitals
 astrolog.research.report_template.x_small__mutmut_15 9fa2596d4a Pillow reads the name of a format whatever its capitals
 astrolog.research.report_template.x_small__mutmut_25 9fa2596d4a Pillow reads the name of a format whatever its capitals
+astrolog.research.report_pages.x__star__mutmut_16 dd684a463e with no object the query reads those of all, and only the ids of this one are kept

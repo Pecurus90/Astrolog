@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 694; senza fonte: 0.
-Fonti: C norma: 310; U usanza: 15; D metodo: 76; M misura: 26; P decisione: 62; T tecnico: 212.
+Valori: 702; senza fonte: 0.
+Fonti: C norma: 310; U usanza: 16; D metodo: 76; M misura: 26; P decisione: 63; T tecnico: 218.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1114,6 +1114,24 @@ Fonti: C norma: 310; U usanza: 15; D metodo: 76; M misura: 26; P decisione: 62; 
 | SAME_DEG | `1 / 3600` | C MPC OpticalObs: 0.01 s of time is 0.15 arcsec; an arcsecond holds it |
 | A_NIGHT | `timedelta(hours=12)` | C MPC OpticalObs: one name an object in the same message |
 | _LOOKED | `200` | T |
+
+### research/report_issue.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| WORDS_MOST | `2000` | T |
+| NAME_MOST | `100` | T |
+
+### research/report_pages.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (STARS_PROPOSED, STARS_MOST) | `4, 6` | P ricerca-registro.md, "Il report" |
+| CALENDARS_MOST | `3` | T |
+| MONTHS_MOST | `24` | T |
+| NIGHTS_MOST | `62` | T |
+| LEVELS | `4` | T |
+| _DAYS | `7` | U |
 
 ### research/report_template.py
 

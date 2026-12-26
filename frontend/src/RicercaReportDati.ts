@@ -2,9 +2,17 @@
  * The words of the **report** (Ricerca): counts, places and states come from the API, here they become
  * a sentence or the rows of a table; and the file a template is saved to and read from.
  */
-import type { ContiDelReport, Modello, Report, StazioneNelReport } from "./api/registro"
-import { type Chiave, numero, t } from "./i18n"
+import type {
+  Attivita,
+  ContiDelReport,
+  Modello,
+  Protagonista,
+  Report,
+  StazioneNelReport,
+} from "./api/registro"
+import { type Chiave, decimali, mesiBrevi, mesiIniziali, notte, numero, t } from "./i18n"
 import { ritardoDetto, secondi } from "./RicercaOggettiDati"
+import { grandezza, tipoDellOrbita } from "./RicercaOrbitaDati"
 
 /** The letters a report may have: their name, and what the browser calls them. */
 export const CARATTERI: Record<Modello["letters"], { l: Chiave; famiglia: string }> = {
@@ -23,12 +31,7 @@ export const TESTE = {
     "research.report.confirmed",
     "research.report.provisional",
     "research.report.rejected",
-  ],
-  qualita: [
-    "research.rank.station",
-    "research.report.positions",
     "research.report.rms",
-    "research.quality.clock",
   ],
   oggetti: [
     "register.col.name",
@@ -43,14 +46,91 @@ export const TESTE = {
 export const nomeDellaStazione = (s: StazioneNelReport): string =>
   s.site ? `${s.site}, ${s.code}` : s.code
 
-/** The report in one sentence. */
-export const frase = (c: ContiDelReport): string =>
-  t("research.report.sentence", {
-    notti: t("research.report.count.nights", { n: numero(c.nights) }),
-    oggetti: t("research.stats.objects", { n: numero(c.objects) }),
-    misure: t("register.measures", { n: numero(c.measures) }),
-    confermate: t("research.report.count.confirmed", { n: numero(c.confirmed) }),
+/** The parts of a report that can be left out, in the page's order. */
+export const PARTI = [
+  "activity",
+  "stars",
+  "precision",
+  "standing",
+  "stations",
+  "notes",
+  "objects",
+] as const satisfies Modello["hidden"]
+
+/** The four numbers of the cover, each with its word. */
+export const numeriDellaCopertina = (r: Report): { k: string; n: number; l: string }[] => [
+  { k: "notti", n: r.total.nights, l: t("research.report.big.nights", { n: r.total.nights }) },
+  { k: "oggetti", n: r.total.objects, l: t("research.report.big.objects", { n: r.total.objects }) },
+  {
+    k: "misure",
+    n: r.total.measures,
+    l: t("research.report.big.measures", { n: r.total.measures }),
+  },
+  { k: "mpec", n: r.circulars.length, l: t("research.report.big.circulars") },
+]
+
+/** Under a bar: a night's day, with its month where it begins; the month's initial, with the year where
+ *  it begins; or the year. */
+export function nomeDellaBarra(b: Attivita["bars"][number]): string {
+  if (b.month === null) return String(b.year)
+  if (b.day !== null) {
+    // every fifth night: more would touch
+    if (b.day === 1) return `1 ${mesiBrevi()[b.month - 1]}`
+    return b.day % 5 === 0 && b.day < 30 ? String(b.day) : ""
+  }
+  const mese = mesiIniziali()[b.month - 1] ?? ""
+  return b.month === 1 ? `${mese} ${b.year}` : mese
+}
+
+// What became of its measures: one sentence when it is the same of all, else each with its count.
+function esito(p: Protagonista): string | null {
+  const stati = (["confirmed", "provisional", "rejected"] as const).filter((s) => p[s] > 0)
+  const [solo] = stati
+  if (stati.length === 1 && solo)
+    return solo === "confirmed" && p.circulars.length > 0 ? null : t(`research.report.star.${solo}`)
+  return t("research.report.star.mixed", {
+    parti: stati.map((s) => t(`research.report.star.some.${s}`, { n: numero(p[s]) })).join(", "),
   })
+}
+
+/** The story of an object in the period, a sentence each: what it is, how it was followed, what came
+ *  of it, how good its places are. */
+export function storiaDi(p: Protagonista): string[] {
+  const cosa = [t(`register.kind.${p.kind}`), p.orbit && tipoDellOrbita(p.orbit)]
+    .filter((x) => x !== null)
+    .join(" \u00b7 ")
+  const largo = p.orbit && grandezza(p.orbit)
+  const quantoGrande = largo && t("research.report.star.size", { grandezza: largo })
+  const quanto = t("research.report.star.followed", {
+    misure: t("register.measures", { n: numero(p.measures) }),
+    notti: t("research.report.count.nights", { n: numero(p.nights) }),
+    quando:
+      p.first === p.last
+        ? t("research.report.star.on", { giorno: notte(p.first) })
+        : t("research.report.star.between", { dal: notte(p.first), al: notte(p.last) }),
+  })
+  const dove = p.orbit?.view
+    ? t("research.report.star.where", {
+        terra: t("research.orbit.au", { n: decimali(p.orbit.view.earth_au, 2) }),
+      })
+    : null
+  const dovePubblicato =
+    p.circulars.length > 0
+      ? t("research.report.star.published", { quali: p.circulars.join(", ") })
+      : null
+  const buone = p.quality
+    ? t("research.report.star.quality", { scarto: secondi(p.quality.rms) })
+    : null
+  return [
+    `${cosa.charAt(0).toUpperCase()}${cosa.slice(1)}.`,
+    quantoGrande,
+    quanto,
+    dove,
+    dovePubblicato,
+    esito(p),
+    buone,
+  ].filter((x) => x !== null)
+}
 
 // The numbers of a row, in the order of its heads.
 const conti = (c: ContiDelReport): number[] => [
@@ -64,17 +144,13 @@ const conti = (c: ContiDelReport): number[] => [
 
 /** A row a station; and the total, when they are more than one. */
 export const righeDelleStazioni = (r: Report): (string | number)[][] => [
-  ...r.stations.map((s) => [nomeDellaStazione(s), ...conti(s.counts)]),
-  ...(r.stations.length > 1 ? [[t("research.report.total"), ...conti(r.total)]] : []),
+  ...r.stations.map((s) => [
+    nomeDellaStazione(s),
+    ...conti(s.counts),
+    s.quality ? secondi(s.quality.rms) : "",
+  ]),
+  ...(r.stations.length > 1 ? [[t("research.report.total"), ...conti(r.total), ""]] : []),
 ]
-
-/** How good the places of each station are, of those with enough to tell. */
-export const righeDellaQualita = (r: Report): (string | number)[][] =>
-  r.stations.flatMap((s) =>
-    s.quality
-      ? [[nomeDellaStazione(s), s.quality.count, secondi(s.quality.rms), ritardoDetto(s.quality)]]
-      : [],
-  )
 
 /** A row an object. */
 export const righeDegliOggetti = (r: Report): (string | number)[][] =>
@@ -141,10 +217,14 @@ const AMMESSI: Record<keyof Modello, (v: unknown) => boolean> = {
   heading: (v) => typeof v === "string" && COLORE.test(v),
   accent: (v) => typeof v === "string" && COLORE.test(v),
   letters: (v) => Object.keys(CARATTERI).includes(String(v)),
+  hidden: (v) => Array.isArray(v) && v.every((x) => (PARTI as readonly unknown[]).includes(x)),
   logo: (v) => v === null || (typeof v === "string" && daBase64(v) !== null),
 }
 
-/** The template a file holds: its five fields and no more, each checked before it is shown, since the
+// What a field a file leaves out is.
+const VUOTI: Record<string, unknown> = { title: "", logo: null, hidden: [] }
+
+/** The template a file holds: its fields and no more, each checked before it is shown, since the
  *  file may be anyone's. Null: it is not one. */
 export function modelloLetto(testo: string): Modello | null {
   let letto: unknown
@@ -154,8 +234,9 @@ export function modelloLetto(testo: string): Modello | null {
     return null
   }
   if (typeof letto !== "object" || letto === null) return null
-  const { title = "", heading, accent, letters, logo = null } = letto as Record<string, unknown>
-  const campi = { title, heading, accent, letters, logo }
-  const buono = Object.entries(AMMESSI).every(([k, va]) => va(campi[k as keyof Modello]))
-  return buono ? (campi as Modello) : null
+  const campi = Object.fromEntries(
+    Object.keys(AMMESSI).map((k) => [k, (letto as Record<string, unknown>)[k] ?? VUOTI[k]]),
+  )
+  const buono = Object.entries(AMMESSI).every(([k, va]) => va(campi[k]))
+  return buono ? (campi as unknown as Modello) : null
 }

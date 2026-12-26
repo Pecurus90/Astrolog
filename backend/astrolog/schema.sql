@@ -904,8 +904,21 @@ CREATE TABLE report_template (
   heading TEXT NOT NULL CHECK (heading GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
   accent  TEXT NOT NULL CHECK (accent GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
   letters TEXT NOT NULL CHECK (letters IN ('outfit', 'jakarta', 'serif')),
-  logo    TEXT CHECK (logo GLOB 'iVBORw0KGgo*' AND NOT logo GLOB '*[^A-Za-z0-9+/=]*')  -- NULL: nessuno
+  logo    TEXT CHECK (logo GLOB 'iVBORw0KGgo*' AND NOT logo GLOB '*[^A-Za-z0-9+/=]*'),  -- NULL: nessuno
+  hidden  TEXT NOT NULL DEFAULT '' CHECK (NOT hidden GLOB '*[^a-z ]*')  -- le parti tolte, separate da uno spazio
 ) STRICT;
+
+-- DICHIARATO. Le parole dell'utente per il report di un periodo e gli oggetti con una pagina loro
+-- (`astrolog.research.report_issue`). Fuori dal modello, che si da' ad altri. Gli oggetti stanno per nome: un
+-- registro rifatto cambia i loro id, e chi non c'e' piu' si salta.
+CREATE TABLE report_issues (
+  from_night TEXT NOT NULL,
+  to_night   TEXT NOT NULL,
+  station    TEXT NOT NULL,                         -- '': tutte
+  words      TEXT NOT NULL CHECK (length(words) <= 2000),
+  stars      TEXT NOT NULL CHECK (json_valid(stars)),  -- JSON: ["nome", ...]; []: quelli proposti
+  PRIMARY KEY (from_night, to_night, station)
+) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. Gli anni letti da MPEC Watch (`astrolog.research.ranking`, ricerca-registro.md).
 CREATE TABLE mpec_years (

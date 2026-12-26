@@ -7,10 +7,23 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, fireEvent, renderHook, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import type { Modello, QualitaDeiPosti, Report, Statistiche } from "../src/api/registro"
-import { daSapere, frase, modelloLetto, righeDelleStazioni } from "../src/RicercaReportDati"
+import type {
+  Modello,
+  Pagine,
+  Protagonista,
+  QualitaDeiPosti,
+  Report,
+  Statistiche,
+} from "../src/api/registro"
+import {
+  daSapere,
+  modelloLetto,
+  nomeDellaBarra,
+  righeDelleStazioni,
+  storiaDi,
+} from "../src/RicercaReportDati"
 import { colNuovo, useModelloVivo } from "../src/RicercaReportModello"
-import { type Voce, disegna, pulisci, scritture, violazioni } from "./banco"
+import { type Voce, chiamate, disegna, pulisci, scritture, violazioni } from "./banco"
 import { PIANO, rispondiPiano } from "./piano-banco"
 
 const REPORT = "/api/v1/research/report"
@@ -46,7 +59,133 @@ const conti = (measures: number, provisional = 0) => ({
   provisional,
   rejected: 0,
 })
+const punto = (id: number, x: number, mag: number) => ({
+  id,
+  at_utc: `2026-12-09T2${id}:00:00.000Z`,
+  night: "2026-12-09",
+  mag,
+  fainter: false,
+  x,
+  y: x,
+})
+const STELLA: Protagonista = {
+  id: 2,
+  name: "SS CYG",
+  kind: "star",
+  why: "measures",
+  nights: 1,
+  measures: 4,
+  first: "2026-12-09",
+  last: "2026-12-09",
+  confirmed: 0,
+  provisional: 4,
+  rejected: 0,
+  circulars: [],
+  quality: null,
+  orbit: null,
+  curves: [
+    {
+      band: "V",
+      brightest: 8.1,
+      faintest: 8.4,
+      top: 8,
+      bottom: 8.5,
+      points: [punto(1, 0, 8.1), punto(2, 1, 8.4)],
+    },
+  ],
+}
+const NEO: Protagonista = {
+  ...STELLA,
+  id: 1,
+  name: "2026 XA912",
+  kind: "asteroid",
+  why: "circular",
+  nights: 3,
+  measures: 12,
+  last: "2026-12-11",
+  confirmed: 12,
+  provisional: 0,
+  circulars: ["MPEC 2026-X908"],
+  quality: QUALITA,
+  curves: [],
+  orbit: {
+    read_at: "2026-12-25T12:00:00Z",
+    at: "2026-12-11T12:00:00Z",
+    view: {
+      half_au: 2,
+      body: { key: "body", x: 0.5, y: 0.5, named: true, closed: true, path: [[0.5, 0.5]] },
+      planets: [],
+      sun_au: 1.1,
+      earth_au: 0.152,
+      sky_arcsec_min: 3,
+    },
+    orbit_class: "APO",
+    hazardous: false,
+    perihelion_au: 0.9,
+    perihelion_at: null,
+    period_y: 2,
+    incl_deg: 3,
+    e: 0.4,
+    moid_au: null,
+    h: 24,
+    diameter_km: null,
+    likely_from_km: 0.042,
+    likely_to_km: 0.094,
+  },
+}
+const PAGINE: Pagine = {
+  activity: {
+    bars: [
+      {
+        year: 2026,
+        month: 12,
+        day: null,
+        count: 16,
+        before: 8,
+        share: 1,
+        share_before: 0.5,
+        top: 1,
+        x: 0,
+        width: 1,
+      },
+    ],
+    calendars: [
+      {
+        year: 2026,
+        nights: [
+          { night: "2026-12-01", column: 48, row: 1, count: 0, level: 0 },
+          { night: "2026-12-02", column: 48, row: 2, count: 16, level: 4 },
+        ],
+      },
+    ],
+    kinds: [{ kind: "asteroid", objects: 1, measures: 12, share: 1 }],
+  },
+  stars: [NEO, STELLA],
+  precision: {
+    dots: [{ id: 1, x: 0.2, y: 0.1, far: false }],
+    shown_arcsec: 1.6,
+    summary: QUALITA,
+    bands: [
+      {
+        factor: "altitude",
+        bands: [
+          { low: 25, high: 40, night: null, count: 8, rms: 0.4, share: 1 },
+          { low: 41, high: 70, night: null, count: 8, rms: 0.2, share: 0.5 },
+        ],
+        best: null,
+        worst: null,
+      },
+    ],
+  },
+  standing: {
+    year: 2026,
+    updated_at: "2026-12-25T05:23:23Z",
+    country: [{ place: 1, code: "X99", name: "La nostra", mpecs: 3, mine: true, after_gap: false }],
+    world: [{ place: 9, code: "X99", name: "La nostra", mpecs: 3, mine: true, after_gap: false }],
+  },
+}
 const LETTO: Report = {
+  pages: PAGINE,
   first: "2026-12-01",
   last: "2026-12-31",
   total: conti(16, 3),
@@ -66,6 +205,7 @@ const MODELLO: Modello = {
   accent: "#f2a93b",
   letters: "outfit",
   logo: null,
+  hidden: [],
 }
 
 beforeEach(() => {
@@ -86,6 +226,14 @@ async function apri(dove = APERTO, porte: Record<string, Voce> = {}) {
       corpo: [
         { name: "last_month", first: "2026-11-01", last: "2026-11-30" },
         { name: "this_year", first: "2026-01-01", last: "2026-12-26" },
+      ],
+    },
+    [`GET ${REPORT}/issue`]: porte.numero ?? { stato: 200, corpo: { words: "", stars: [] } },
+    [`GET ${REPORT}/months`]: {
+      stato: 200,
+      corpo: [
+        { month: "2026-12", first: "2026-12-01", last: "2026-12-31", measures: 9 },
+        { month: "2026-02", first: "2026-02-01", last: "2026-02-28", measures: 1 },
       ],
     },
     [`GET ${REPORT}/template`]: porte.modello ?? { stato: 200, corpo: MODELLO },
@@ -132,30 +280,52 @@ describe("il report, dalla scheda Statistiche", () => {
   })
 })
 
+describe("il report di un mese", () => {
+  it("si sceglie fra quelli in cui si e' misurato, l'ultimo in cima", async () => {
+    await apri("?scheda=statistiche")
+    const carta = within(await screen.findByRole("region", { name: "Report del periodo" }))
+    const scelta = await carta.findByLabelText<HTMLSelectElement>("Un mese")
+    expect([...scelta.options].map((o) => o.textContent)).toEqual([
+      "Un mese",
+      "dicembre 2026 · 9 misure",
+      "febbraio 2026 · 1 misura",
+    ])
+    fireEvent.change(scelta, { target: { value: "2026-02" } })
+    expect(scelta.value).toBe("2026-02")
+    fireEvent.click(carta.getByRole("button", { name: "Apri il report" }))
+    await waitFor(() => expect(window.location.search).toContain("dal=2026-02-01&al=2026-02-28"))
+  })
+})
+
 describe("la finestra del report", () => {
   it("cosa si e' misurato, stazione per stazione, e cosa sapere", async () => {
     const { container } = await apri()
     const f = await finestra()
     const pagina = within(await f.findByRole("region", { name: "Anteprima del report" }))
+    const titoli = pagina.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)
+    expect(titoli).toEqual([
+      "L’attività",
+      "I protagonisti",
+      "Quanto siamo precisi",
+      "Il nostro posto",
+      "Le stazioni",
+      "Da sapere",
+      "Gli oggetti, uno per uno",
+    ])
+    expect(pagina.getByText("MPEC con le nostre misure").previousSibling?.textContent).toBe("2")
     expect(
-      pagina.getByText("1 notte, 1 oggetto, 16 misure: 13 già confermate dagli enti."),
+      pagina.getByRole("img", { name: "Calendario del 2026: una notte di misure" }),
     ).toBeDefined()
-    const [stazioni, qualita, oggetti] = pagina.getAllByRole("table")
+    expect(pagina.getByRole("img", { name: /^Orbita di 2026 XA912/ })).toBeDefined()
+    expect(pagina.getByRole("img", { name: /^Magnitudine V, 2 misure/ })).toBeDefined()
+    const tabelle = pagina.getAllByRole("table")
     const righe = (x?: HTMLElement) =>
       [...(x?.querySelectorAll("tbody tr") ?? [])].map((r) => r.textContent)
-    expect(righe(stazioni)).toEqual([
-      "Casa, X9911121200",
-      "Y88114130",
-      "Totale111613 30".replace(" ", ""),
-    ])
-    expect(righe(qualita)).toEqual(["Casa, X99120,27″−1,4 ± 0,4 s"])
-    expect(righe(oggetti)).toEqual([
+    expect(righe(tabelle[2])).toEqual(["Casa, X99111212000,27″", "Y88114130", "Totale11161330"])
+    expect(righe(tabelle[3])).toEqual([
       "2026 XA912asteroide312confermata",
       "SS CYGstella14provvisoria",
     ])
-    expect(
-      pagina.getByText("2 MPEC con le nostre misure: MPEC 2026-X908, MPEC 2026-Y914."),
-    ).toBeDefined()
     expect(await violazioni(container)).toEqual([])
   })
 
@@ -238,11 +408,115 @@ describe("la finestra del report", () => {
     await apri(APERTO, { report: { stato: 200, corpo: vuoto } })
     const f = await finestra()
     const pagina = within(await f.findByRole("region", { name: "Anteprima del report" }))
-    expect(pagina.getAllByText("Niente in questo periodo.")).toHaveLength(3)
+    expect(pagina.getByText("Niente in questo periodo.")).toBeDefined()
+    expect(pagina.queryByText("L’attività")).toBeNull()
     expect(pagina.queryByText("Da sapere")).toBeNull()
     pulisci()
     await apri(APERTO, { report: { stato: 500, corpo: {} } })
     expect(await (await finestra()).findByRole("button", { name: /Riprova/ })).toBeDefined()
+  })
+})
+
+describe("cosa mettere nel report", () => {
+  it("una parte si toglie, e la scelta va nel modello", async () => {
+    const senza = { ...MODELLO, hidden: ["standing"] }
+    await apri(APERTO, { [`PUT ${REPORT}/template`]: { stato: 200, corpo: senza } })
+    const f = await finestra()
+    fireEvent.click(await f.findByRole("button", { name: "Il nostro posto" }))
+    expect(f.queryByRole("heading", { name: "Il nostro posto" })).toBeNull()
+    await waitFor(() => expect(scritture().at(-1)?.corpo).toMatchObject({ hidden: ["standing"] }))
+    fireEvent.click(f.getByRole("button", { name: "Il nostro posto" }))
+    expect(f.getByRole("heading", { name: "Il nostro posto" })).toBeDefined()
+  })
+
+  it("le parole ai soci si vedono subito, e si salvano per quel periodo", async () => {
+    const mie = { words: "Grazie a tutti", stars: [] }
+    await apri(APERTO, { [`PUT ${REPORT}/issue`]: { stato: 200, corpo: mie } })
+    const f = await finestra()
+    const campo = await f.findByRole("textbox", { name: /^Due righe a chi legge/ })
+    fireEvent.change(campo, { target: { value: "Grazie a tutti" } })
+    expect(f.getAllByText("Grazie a tutti")).toHaveLength(2) // il campo e la copertina
+    fireEvent.keyDown(document, { key: "Escape" })
+    await waitFor(() => expect(scritture().at(-1)?.corpo).toEqual(mie))
+    expect(scritture().at(-1)?.url).toContain("first=2026-12-01&last=2026-12-31")
+  })
+
+  it("i protagonisti si tolgono e si aggiungono, ma uno resta", async () => {
+    const solo = { ...LETTO, pages: { ...PAGINE, stars: [NEO] } }
+    await apri(APERTO, {
+      report: { stato: 200, corpo: solo },
+      [`PUT ${REPORT}/issue`]: { stato: 200, corpo: { words: "", stars: [] } },
+    })
+    const f = await finestra()
+    fireEvent.click(await f.findByRole("button", { name: "Togli 2026 XA912 dai protagonisti" }))
+    expect(scritture()).toEqual([])
+    fireEvent.change(f.getByLabelText("Aggiungi un oggetto…"), { target: { value: "SS CYG" } })
+    await waitFor(() =>
+      expect(scritture().at(-1)?.corpo).toEqual({ words: "", stars: ["2026 XA912", "SS CYG"] }),
+    )
+  })
+
+  // Each write waits to be answered, with what came.
+  function lento() {
+    const attese: (() => void)[] = []
+    const voce: Voce = {
+      stato: 200,
+      get corpo() {
+        return scritture().at(-1)?.corpo
+      },
+      get attesa() {
+        return new Promise<void>((fatto) => attese.push(fatto))
+      },
+    }
+    return { voce, rispondi: () => attese.shift()?.() }
+  }
+
+  it("cio' che si scrive mentre si salva non si perde", async () => {
+    const { voce, rispondi } = lento()
+    await apri(APERTO, { [`PUT ${REPORT}/issue`]: voce })
+    const campo = await (
+      await finestra()
+    ).findByRole<HTMLTextAreaElement>("textbox", { name: /^Due righe a chi legge/ })
+    fireEvent.change(campo, { target: { value: "Prima" } })
+    fireEvent.blur(campo)
+    await waitFor(() => expect(scritture()).toHaveLength(1))
+    fireEvent.change(campo, { target: { value: "Prima e dopo" } })
+    rispondi()
+    await new Promise((fatto) => setTimeout(fatto, 50))
+    expect(campo.value).toBe("Prima e dopo")
+    fireEvent.blur(campo)
+    await waitFor(() => expect(scritture().at(-1)?.corpo).toMatchObject({ words: "Prima e dopo" }))
+  })
+
+  it("due protagonisti tolti vicini restano tolti", async () => {
+    const terzo = { ...STELLA, id: 3, name: "TERZO" }
+    const oggetti = [...LETTO.objects, { ...LETTO.objects[1]!, name: "TERZO" }]
+    const tre = { ...LETTO, objects: oggetti, pages: { ...PAGINE, stars: [NEO, STELLA, terzo] } }
+    const { voce, rispondi } = lento()
+    await apri(APERTO, { report: { stato: 200, corpo: tre }, [`PUT ${REPORT}/issue`]: voce })
+    const f = await finestra()
+    fireEvent.click(await f.findByRole("button", { name: "Togli 2026 XA912 dai protagonisti" }))
+    await waitFor(() =>
+      expect(f.queryByRole("button", { name: "Togli 2026 XA912 dai protagonisti" })).toBeNull(),
+    )
+    fireEvent.click(f.getByRole("button", { name: "Togli SS CYG dai protagonisti" }))
+    rispondi()
+    await waitFor(() => expect(scritture().at(-1)?.corpo).toMatchObject({ stars: ["TERZO"] }))
+    rispondi()
+  })
+
+  it("senza posizioni la precisione non ha neanche il titolo", async () => {
+    const stelle = { ...PAGINE, precision: { ...PAGINE.precision, dots: [], summary: null } }
+    await apri(APERTO, { report: { stato: 200, corpo: { ...LETTO, pages: stelle } } })
+    const f = await finestra()
+    await f.findByRole("heading", { name: "Le stazioni" })
+    expect(f.queryByRole("heading", { name: "Quanto siamo precisi" })).toBeNull()
+  })
+
+  it("chi si sceglie cambia il report chiesto", async () => {
+    await apri(APERTO, { numero: { stato: 200, corpo: { words: "", stars: ["SS CYG"] } } })
+    await (await finestra()).findByRole("region", { name: "Anteprima del report" })
+    expect(chiamate().some((c) => c.includes("/report?") && c.includes("stars=SS"))).toBe(true)
   })
 })
 
@@ -392,6 +666,52 @@ describe("le parole del report", () => {
     expect(righeDelleStazioni(sola)).toHaveLength(1)
   })
 
+  it("la storia di un oggetto, dai suoi dati", () => {
+    expect(storiaDi(NEO)).toEqual([
+      "Asteroide · NEO, Apollo.",
+      "Grandezza: fra 42 m e 94 m, stimata dalla luminosità.",
+      "12 misure in 3 notti, dal 9 dic 2026 all'11 dic 2026.",
+      "All’ultima misura era a 0,15 ua dalla Terra.",
+      "Pubblicato con le nostre misure in MPEC 2026-X908.",
+      "Posizioni con uno scarto quadratico medio di 0,27″.",
+    ])
+    expect(storiaDi(STELLA)).toEqual([
+      "Stella.",
+      "4 misure in 1 notte, il 9 dic 2026.",
+      "Le misure aspettano ancora la risposta dell’ente.",
+    ])
+  })
+
+  it("cosa ne e' stato, coi conti quando non e' lo stesso di tutte", () => {
+    const detto = (parte: Partial<Protagonista>) => storiaDi({ ...STELLA, ...parte }).at(-1)
+    expect(detto({ confirmed: 9, provisional: 1 })).toBe(
+      "Le misure: 9 confermate, 1 in attesa dell’ente.",
+    )
+    expect(detto({ confirmed: 1, provisional: 0, rejected: 9 })).toBe(
+      "Le misure: 1 confermata, 9 rifiutate.",
+    )
+    expect(detto({ confirmed: 4, provisional: 0 })).toBe("Misure confermate dagli enti.")
+    expect(detto({ provisional: 0, rejected: 4 })).toBe("Le misure non sono state accettate.")
+  })
+
+  it("sotto una barra il mese, a gennaio anche l'anno; o l'anno", () => {
+    const barra = {
+      year: 2026,
+      day: null,
+      count: 1,
+      before: 0,
+      share: 1,
+      share_before: 0,
+      top: 1,
+      x: 0,
+      width: 1,
+    }
+    const nomi = [1, 12, null].map((month) => nomeDellaBarra({ ...barra, month }))
+    expect(nomi).toEqual(["G 2026", "D", "2026"])
+    const notti = [1, 2, 5, 25, 30].map((day) => nomeDellaBarra({ ...barra, month: 11, day }))
+    expect(notti).toEqual(["1 nov", "", "5", "25", ""])
+  })
+
   it("si sa solo cio' che c'e' da sapere", () => {
     expect(daSapere(LETTO).at(-1)).toBe(
       "L’orologio di Casa, X99 non è a posto: ritardo −1,4 ± 0,4 s.",
@@ -400,13 +720,13 @@ describe("le parole del report", () => {
     expect(daSapere({ ...LETTO, total: conti(4, 1), stations: [], circulars: ["MPEC 1"] })).toEqual(
       ["Una MPEC con le nostre misure: MPEC 1.", "Una misura aspetta ancora l’ente."],
     )
-    expect(frase(conti(1))).toBe("1 notte, 1 oggetto, 1 misura: 1 già confermata dagli enti.")
   })
 
-  it("un modello ha i suoi cinque campi, ognuno com'e' ammesso", () => {
+  it("un modello ha i suoi campi e basta, ognuno com'e' ammesso", () => {
     const letto = (parte: object) => modelloLetto(JSON.stringify({ ...MODELLO, ...parte }))
     expect(letto({ version: 2 })).toEqual(MODELLO)
-    expect(letto({ logo: undefined, title: undefined })).toEqual(MODELLO)
+    expect(letto({ logo: undefined, title: undefined, hidden: undefined })).toEqual(MODELLO)
+    expect(letto({ hidden: ["notes"] })).toEqual({ ...MODELLO, hidden: ["notes"] })
     for (const male of ["", "null", "3", "{}", "[]"]) expect(modelloLetto(male)).toBeNull()
     for (const male of [
       { title: { a: 1 } },
@@ -416,6 +736,8 @@ describe("le parole del report", () => {
       { letters: "comic" },
       { logo: "iVBORw0KGgo=A" },
       { logo: 3 },
+      { hidden: ["altro"] },
+      { hidden: "notes" },
     ])
       expect(letto(male)).toBeNull()
   })

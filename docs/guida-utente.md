@@ -981,11 +981,19 @@ in quell'anno, e a che posto sei nel tuo paese e nel mondo. I conteggi li fa MPE
 notte. AstroLog scarica l'elenco di tutte le stazioni: il tuo codice non esce dal computer. Per le stelle
 variabili un elenco leggibile non c'è.
 
-Il **report del periodo** mette tutto in una pagina da dare ad altri. Scegli un periodo pronto o due date e premi
-*Apri il report*: trovi i conti stazione per stazione, la qualità delle posizioni, gli oggetti e le circolari.
-Sopra scegli il nome in testa, i colori, il carattere e il logo: l'anteprima cambia subito, e AstroLog se li
-ricorda. *Salva in PDF* apre la stampa del browser: come stampante scegli *Salva come PDF*. *Salva modello*
-mette le tue scelte in un file, da dare a chi fa lo stesso report; lui lo carica con *Importa modello*.
+Il **report del periodo** è una piccola rivista da dare ai soci. Scegli un periodo pronto, un mese in cui
+hai misurato o due date, e premi *Apri il report*: in copertina ci sono le notti, gli oggetti, le misure e le circolari; poi quando si è lavorato,
+gli oggetti **protagonisti** con la loro orbita o la curva di luce, quanto siete precisi, il vostro posto fra le
+stazioni, i conti di ogni stazione e l'elenco di tutto.
+
+Sopra all'anteprima lo componi. Scrivi due righe a chi legge, accendi o spegni ogni parte, e cambia i
+protagonisti: AstroLog ne propone quattro, tu ne scegli fino a sei. Le tue parole e i protagonisti restano legati a
+quel periodo. Nome in testa, colori, carattere, logo e parti accese valgono invece per tutti i report: con *Salva
+modello* li metti in un file da dare a un altro gruppo, che lo carica con *Importa modello*. Le tue parole non ci
+vanno.
+
+*Salva in PDF* apre la stampa del browser: come stampante scegli *Salva come PDF*. Il file resta sul tuo
+computer, AstroLog non lo manda a nessuno.
 
 ## Meteo
 
