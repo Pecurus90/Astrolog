@@ -84,6 +84,23 @@ def test_serving_the_page_does_not_open_a_hole_in_the_api(db_path, costruita):
         assert c.get("/api/health", headers={TOKEN_HEADER: CHIAVE}).status_code == 200
 
 
+def test_the_files_asked_at_the_root_are_served_without_the_key_and_never_kept(db_path, costruita):
+    """Il service worker e il manifest: il browser li chiede da solo, senza chiave. Il nome non ha
+    impronta, quindi si richiedono sempre. Solo quelli: un altro file accanto resta chiuso."""
+    (costruita / "sw.js").write_text("self.x = 1\n", encoding="utf-8")
+    (costruita / "segreto.json").write_text("{}", encoding="utf-8")
+    with _client(db_path, costruita) as c:
+        sw = c.get("/sw.js")
+        assert (sw.status_code, sw.text.strip()) == (200, "self.x = 1")
+        assert sw.headers["content-type"].startswith("text/javascript")
+        assert sw.headers["cache-control"] == "no-cache"
+        manca = c.get("/manifest.webmanifest")
+        assert (manca.status_code, manca.json()["detail"]["code"]) == (404, "page_not_built")
+        assert c.get("/segreto.json").status_code == 401
+        chiave = {TOKEN_HEADER: CHIAVE}
+        assert c.get("/segreto.json", headers=chiave).status_code == 404
+
+
 def test_the_files_the_page_loads_are_served_without_the_key_too(db_path, costruita):
     """**Il difetto che questa prova esiste per prendere.** Una pagina vera carica il suo
     JavaScript e il suo foglio di stile, e il browser li chiede **senza header**: se non fossero

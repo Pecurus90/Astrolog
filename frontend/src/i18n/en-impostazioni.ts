@@ -167,6 +167,43 @@ export const enImpostazioni = {
     "One key for each PC with N.I.N.A.; the address is the same for all. If Windows asks for network permission for AstroLog, allow private networks.",
   "settings.nina.pc.note.nas":
     "No key is needed here: you can leave it empty in the plugin. With a key you see when that PC was last heard.",
+  "settings.notifications": "Notifications",
+  "settings.notifications.sub": "what reaches you with the app closed, and where",
+  "settings.notifications.unavailable": "Notifications not available",
+  "settings.notifications.here": "This device",
+  "settings.notifications.here.on": "Notifications arrive here, even with the app closed.",
+  "settings.notifications.here.off": "Notifications are off here.",
+  "settings.notifications.on": "Turn on notifications",
+  "settings.notifications.off": "Turn off on this device",
+  "settings.notifications.running": "They leave from AstroLog: while it is off, nothing arrives.",
+  "settings.notifications.insecure":
+    "The browser does not allow them from this address: it takes an https address, or AstroLog opened on its own PC.",
+  "settings.notifications.iphone":
+    "On iPhone and iPad they reach only the app on the Home Screen: in Safari tap Share, then Add to Home Screen, and open AstroLog from there.",
+  "settings.notifications.absent": "This browser does not receive notifications.",
+  "settings.notifications.denied":
+    "This browser blocks them for AstroLog: allow them again in the site settings, next to the address.",
+  "settings.notifications.failed.subscribe":
+    "The browser could not turn them on: check the connection and try again.",
+  "settings.notifications.unknown":
+    "AstroLog does not know this browser\u{2019}s notification service: try Chrome, Edge, Firefox or Safari.",
+  "settings.notifications.devices": "Devices",
+  "settings.notifications.none": "No device receives notifications.",
+  "settings.notifications.device": "{b} on {s}",
+  "settings.notifications.device.unknown": "Unrecognised browser",
+  "settings.notifications.since": "since {d}",
+  "settings.notifications.remove": "Remove",
+  "settings.notifications.remove.aria": "Remove {n}",
+  "settings.notifications.try": "Send a test",
+  "settings.notifications.try.going": "Sending\u{2026}",
+  "settings.notifications.try.failed": "Test not sent: AstroLog is not responding, try again.",
+  "settings.notifications.try.sent": "test sent",
+  "settings.notifications.try.refused": "test refused: remove it, then turn it on again from there",
+  "settings.notifications.try.unreachable": "test not sent: service not reached",
+  "settings.notifications.try.gone": "{n} devices no longer received them: taken off the list.",
+  "settings.notifications.try.gone.one": "One device no longer received them: taken off the list.",
+  "settings.notifications.try.where":
+    "Sent but not shown? The system may hide it: on Windows look in Settings, System, Notifications; on Mac in System Settings, Notifications; on a phone in the browser\u{2019}s or the app\u{2019}s notifications.",
   "settings.nina.failed": "The cameras do not load",
   "settings.nina.failed.why":
     "AstroLog is not responding: the binning stays as saved, and the Planner still uses it.",

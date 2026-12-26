@@ -424,7 +424,8 @@ def test_without_a_network_there_is_no_way_out_and_no_name(monkeypatch):
 @pytest.mark.parametrize(
     ("percorso", "aperto"),
     [("/", True), ("/impostazioni", True), ("/assets/app.js", True), ("/assets-x/app.js", False),
-     ("/openapi.json", True), ("/api/health", False), ("/altro.json", False)],
+     ("/openapi.json", True), ("/api/health", False), ("/altro.json", False), ("/sw.js", True),
+     ("/manifest.webmanifest", True), ("/icona-192.png", True), ("/x/sw.js", False)],
 )  # fmt: skip
 def test_pages_their_files_and_the_api_docs_are_open_on_this_pc(percorso, aperto):
     assert access._is_open(percorso) is aperto

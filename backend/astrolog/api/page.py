@@ -3,12 +3,13 @@ is decided in `app.py`. The built page ships inside the package: after an instal
 
 import mimetypes
 import stat
+from collections.abc import Callable
 from html import escape
 from pathlib import Path
 
 from anyio import to_thread
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import Headers
 from starlette.responses import Response
@@ -26,6 +27,16 @@ FONT_TYPES = {".woff2": "font/woff2", ".woff": "font/woff"}
 # Windows mimetypes reads the registry, each machine its own: .js as text/plain blocks the module.
 # JS per RFC 9239, CSS per RFC 2318.
 ASSET_TYPES = {".js": "text/javascript", ".css": "text/css", **FONT_TYPES}
+# Files a browser asks at the root, without the key: the service worker, whose place is its reach
+# (W3C Service Workers, scope), the manifest (W3C Web App Manifest) and the icons it names.
+ROOT_FILES = {
+    "/sw.js": "text/javascript",
+    "/manifest.webmanifest": "application/manifest+json",
+    "/icona-180.png": "image/png",
+    "/icona-192.png": "image/png",
+    "/icona-512.png": "image/png",
+    "/icona-piena.png": "image/png",
+}
 # Meta tag that hands the API token to the page, the key filled in.
 TOKEN_META = '<meta name="astrolog-token" content="{key}">'  # noqa: S105 - template, not a key
 API_PATH = "/api/"  # URL prefix of the API: paths under it never get the page.
@@ -65,11 +76,25 @@ def mount(app: FastAPI) -> None:
         would be a type describing nothing."""
         return _served(app)
 
+    for path, mime in ROOT_FILES.items():
+        app.add_api_route(path, _root_file(app, path, mime), include_in_schema=False)
     for suffix, mime in ASSET_TYPES.items():  # after the registry was read, so ours wins
         mimetypes.add_type(mime, suffix)
     assets = app.state.web_dir / ASSETS_PATH.lstrip("/")
     if assets.is_dir():
         app.mount(ASSETS_PATH, Assets(directory=assets), name="assets")
+
+
+def _root_file(app: FastAPI, path: str, mime: str) -> Callable[[], FileResponse]:
+    """The route of one file: no hash in its name, so the browser asks again every time."""
+
+    def root_file() -> FileResponse:
+        file = app.state.web_dir / path.lstrip("/")
+        if not file.is_file():
+            raise HTTPException(status_code=404, detail={"code": "page_not_built"})
+        return FileResponse(file, media_type=mime, headers={"Cache-Control": "no-cache"})
+
+    return root_file
 
 
 def accepted(accept_encoding: str) -> list[str]:

@@ -1,0 +1,251 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
+import { api } from "./api/client"
+import type { components } from "./api/schema"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
+import { Carta } from "./componenti/Carta"
+import { useFormato } from "./componenti/formato"
+import { Sezione, Testa } from "./ImpostazioniScansioni"
+import { type Chiave, giorno, t } from "./i18n"
+import { type Possibilita, iscrivi, iscrizione, possibilita } from "./notificheDelBrowser"
+
+// Answer of `/notifications`: the key to subscribe with and the devices.
+type Elenco = components["schemas"]["NotificationsOut"]
+// A browser that receives them.
+type Dispositivo = components["schemas"]["PushDevice"]
+// How a try went for a device.
+type Prova = components["schemas"]["Tried"]
+
+// Query key of the section.
+const NOTIFICHE = ["notifications"] as const
+// Query key of this browser's own subscription.
+const QUI = ["notifications", "here"] as const
+
+// Why this browser cannot receive them, in words.
+const PERCHE_NO: Record<Exclude<Possibilita, "si">, Chiave> = {
+  insicuro: "settings.notifications.insecure",
+  "da-aggiungere": "settings.notifications.iphone",
+  assente: "settings.notifications.absent",
+  negato: "settings.notifications.denied",
+}
+// How the try went, beside the device; one that is gone has no row left.
+const ESITI: Record<Exclude<Prova["outcome"], "gone">, Chiave> = {
+  sent: "settings.notifications.try.sent",
+  refused: "settings.notifications.try.refused",
+  unreachable: "settings.notifications.try.unreachable",
+}
+
+/** Turns on this browser, takes a device off, sends the try. */
+function useScriviNotifiche(chiave: string | undefined) {
+  const cache = useQueryClient()
+  const dopo = { onSettled: () => cache.invalidateQueries({ queryKey: NOTIFICHE }) }
+  const accendi = useMutation({
+    mutationFn: async () => {
+      const iscritto = await iscrivi(chiave ?? "").catch(() => {
+        throw new Error(t("settings.notifications.failed.subscribe"))
+      })
+      if (iscritto === null) return // the user said no: the card says it
+      const { error, response } = await api.POST("/api/v1/notifications/devices", {
+        body: iscritto,
+      })
+      if (error)
+        throw new Error(
+          t(response.status === 422 ? "settings.notifications.unknown" : "settings.saveFailed"),
+        )
+    },
+    ...dopo,
+  })
+  const togli = useMutation({
+    mutationFn: async ({ id, qui }: { id: number; qui: boolean }) => {
+      const { error } = await api.DELETE("/api/v1/notifications/devices/{device_id}", {
+        params: { path: { device_id: id } },
+      })
+      if (error) throw new Error(t("settings.saveFailed"))
+      if (qui) await (await iscrizione())?.unsubscribe()
+    },
+    ...dopo,
+  })
+  const prova = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await api.POST("/api/v1/notifications/test")
+      if (error) throw new Error(t("settings.notifications.try.failed"))
+      return data.tried
+    },
+    ...dopo,
+  })
+  return { accendi, togli, prova }
+}
+
+/**
+ * Impostazioni > **Notifiche** (notifiche.md par. 3): this browser, the devices that receive
+ * them, and a try, since no browser says whether the system then shows them.
+ */
+export function Notifiche() {
+  const formato = useFormato()
+  const letto = useQuery({
+    queryKey: NOTIFICHE,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/notifications")
+      if (error) throw new Error(t("settings.notifications.unavailable"))
+      return data
+    },
+  })
+  const qui = useQuery({
+    queryKey: QUI,
+    queryFn: async () => (await iscrizione())?.endpoint ?? null,
+  })
+  const scrivi = useScriviNotifiche(letto.data?.public_key)
+  if (letto.isError)
+    return (
+      <NonDisponibile
+        tipo="blocco"
+        formato={formato}
+        titolo={t("settings.notifications.unavailable")}
+        riprova={() => void letto.refetch()}
+      />
+    )
+  if (!letto.data || qui.isPending) return null
+  const mio = letto.data.devices.find((d) => qui.data?.endsWith(d.endpoint_end))
+  return (
+    <Sezione>
+      <QuestoDispositivo mio={mio} scrivi={scrivi} />
+      <Dispositivi n={letto.data} mio={mio} scrivi={scrivi} />
+    </Sezione>
+  )
+}
+
+// What the two cards write with.
+type Scrivi = ReturnType<typeof useScriviNotifiche>
+
+/** This browser: on, off, or why it cannot. */
+function QuestoDispositivo({ mio, scrivi }: { mio: Dispositivo | undefined; scrivi: Scrivi }) {
+  const formato = useFormato()
+  const puo = possibilita()
+  const { accendi, togli } = scrivi
+  const nome = t("settings.notifications.here")
+  return (
+    <Carta formato={formato} gap="s-4" etichetta={nome}>
+      <Testa titolo={nome}>
+        {puo === "si" && (
+          <button
+            type="button"
+            className={mio ? "al-bottone al-bottone--testo" : "al-bottone al-bottone--pieno"}
+            disabled={accendi.isPending || togli.isPending}
+            onClick={() => (mio ? togli.mutate({ id: mio.id, qui: true }) : accendi.mutate())}
+          >
+            {t(mio ? "settings.notifications.off" : "settings.notifications.on")}
+          </button>
+        )}
+      </Testa>
+      <p className="al-testo al-testo--testo">
+        {puo !== "si"
+          ? t(PERCHE_NO[puo])
+          : t(mio ? "settings.notifications.here.on" : "settings.notifications.here.off")}
+      </p>
+      {accendi.error && (
+        <Avviso tipo="riga" formato={formato} segno="!" titolo={accendi.error.message} />
+      )}
+      <p className="al-testo al-testo--piccolo al-testo--tenue">
+        {t("settings.notifications.running")}
+      </p>
+    </Carta>
+  )
+}
+
+/** Every device, how the last try went for each, and where to look when nothing shows. */
+function Dispositivi(p: { n: Elenco; mio: Dispositivo | undefined; scrivi: Scrivi }) {
+  const formato = useFormato()
+  const { togli, prova } = p.scrivi
+  const nome = t("settings.notifications.devices")
+  const errore = togli.error ?? prova.error
+  return (
+    <Carta formato={formato} gap="s-4" etichetta={nome}>
+      <Testa titolo={nome}>
+        {p.n.devices.length > 0 && (
+          <button
+            type="button"
+            className="al-bottone al-bottone--contorno"
+            disabled={prova.isPending}
+            onClick={() => prova.mutate()}
+          >
+            {t(prova.isPending ? "settings.notifications.try.going" : "settings.notifications.try")}
+          </button>
+        )}
+      </Testa>
+      {errore && <Avviso tipo="riga" formato={formato} segno="!" titolo={errore.message} />}
+      {p.n.devices.length === 0 && (
+        <p className="al-testo al-testo--testo">{t("settings.notifications.none")}</p>
+      )}
+      {p.n.devices.map((d) => (
+        <RigaDispositivo
+          key={d.id}
+          d={d}
+          qui={d.id === p.mio?.id}
+          esito={prova.data?.find((x) => x.id === d.id)?.outcome}
+          onTogli={() => togli.mutate({ id: d.id, qui: d.id === p.mio?.id })}
+        />
+      ))}
+      {prova.data && <DopoLaProva prove={prova.data} />}
+    </Carta>
+  )
+}
+
+/** Under the devices after a try: who was gone, and where to look when nothing shows. */
+function DopoLaProva({ prove }: { prove: readonly Prova[] }) {
+  const persi = prove.filter((x) => x.outcome === "gone").length
+  return (
+    <>
+      {persi > 0 && (
+        <p className="al-testo al-testo--testo" role="status">
+          {t("settings.notifications.try.gone", { n: persi })}
+        </p>
+      )}
+      {prove.some((x) => x.outcome === "sent") && (
+        <p className="al-testo al-testo--piccolo al-testo--tenue">
+          {t("settings.notifications.try.where")}
+        </p>
+      )}
+    </>
+  )
+}
+
+/** A device: its browser and system, since when, how the try went, and Togli. */
+function RigaDispositivo(p: {
+  d: Dispositivo
+  qui: boolean
+  esito: Prova["outcome"] | undefined
+  onTogli: () => void
+}) {
+  const { browser, system } = p.d
+  const nome =
+    browser && system
+      ? t("settings.notifications.device", { b: browser, s: system })
+      : (browser ?? system ?? t("settings.notifications.device.unknown"))
+  const da = t("settings.notifications.since", { d: giorno(p.d.added_at) })
+  return (
+    <div className="al-imp-riga al-separato al-testo al-testo--testo al-imp__nina-blocco-1">
+      <span className="al-testo--tenue">{nome}</span>
+      <span className="al-imp-valore al-imp__nina-blocco-1">
+        <span className="al-colonna al-riducibile">
+          <span>{p.qui ? t("settings.notifications.here") : da}</span>
+          {p.qui && <span className="al-testo al-testo--piccolo al-testo--tenue">{da}</span>}
+          {p.esito && p.esito !== "gone" && (
+            <span className="al-testo al-testo--piccolo" role="status">
+              {t(ESITI[p.esito])}
+            </span>
+          )}
+        </span>
+        <span className="al-riga al-riga--estesa al-spazio-2 al-a-destra">
+          <button
+            type="button"
+            className="al-bottone al-bottone--testo"
+            aria-label={t("settings.notifications.remove.aria", { n: nome })}
+            onClick={p.onTogli}
+          >
+            {t("settings.notifications.remove")}
+          </button>
+        </span>
+      </span>
+    </div>
+  )
+}

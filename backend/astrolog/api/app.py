@@ -23,6 +23,7 @@ from ..clock import night_date, now_iso
 from ..db.connect import connect, ensure_database
 from ..db.paths import data_root as env_data_root
 from ..db.transaction import transaction
+from ..notify import devices
 from ..pipeline.board import Board
 from ..site_of import Site, home_site, home_tonight
 from ..spine import (
@@ -53,6 +54,7 @@ from . import (
     night_setup,
     nights,
     nina_link,
+    notifications,
     objects,
     orbits,
     page,
@@ -233,6 +235,16 @@ def _weather_round(db_path: str, cadence: forecast.Cadence) -> None:
         conn.close()
 
 
+def _ensure_push_key(db_path: str | Path) -> None:
+    """The key the notifications are signed with, before a page asks for it."""
+    conn = connect(db_path)
+    try:
+        with transaction(conn):
+            devices.ensure_key(conn)
+    finally:
+        conn.close()
+
+
 def _load_catalog(db_path: str | Path) -> None:
     """A catalog that fails to load does not stop the app: the archive still works without names
     (what is left in place is the contract of GET /api/health)."""
@@ -336,6 +348,7 @@ def create_app(  # noqa: PLR0913
     root = data_root if data_root is not None else env_data_root()
     root = None if root is None else disk_form(root)
     ensure_database(db_path, set_aside=bool(root))
+    _ensure_push_key(db_path)
     _load_catalog(db_path)
 
     app = FastAPI(
@@ -424,8 +437,8 @@ def create_app(  # noqa: PLR0913
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, site_horizon, settings,
-                   settings_nina, nina_link, night_setup, night_plan, announced, night_events,
-                   tonight, tower, live, weather,
+                   settings_nina, nina_link, notifications, night_setup, night_plan, announced,
+                   night_events, tonight, tower, live, weather,
                    year):  # fmt: skip
         app.include_router(routes.router)
     page.mount_fallback(app)  # last: `page.mount_fallback` says why

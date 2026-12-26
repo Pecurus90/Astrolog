@@ -15040,3 +15040,273 @@ backend/astrolog/orbits/fetch.py comets -> backend/astrolog/orbits/fetch.py aste
 backend/astrolog/orbits/fetch.py comets -> backend/astrolog/research/reports.py _lines: diversa perche' legge il file delle comete dell'MPC riga per riga, da scrivere in casa; le altre leggono asteroidi, un testo o altre risposte
 backend/astrolog/orbits/fetch.py comets -> backend/astrolog/research/reports.py _from_80: diversa perche' legge il file delle comete dell'MPC riga per riga, da scrivere in casa; le altre leggono asteroidi, un testo o altre risposte
 backend/astrolog/orbits/fetch.py comets -> backend/astrolog/ephemeris/mpc.py comet: diversa perche' legge il file delle comete dell'MPC riga per riga, da scrivere in casa; le altre leggono asteroidi, un testo o altre risposte
+backend/astrolog/api/app.py _ensure_push_key -> backend/astrolog/api/notifications.py notifications: diversa perche' apre il database all'avvio e fa la chiave delle notifiche; le altre leggono o scrivono la sezione
+backend/astrolog/api/app.py _ensure_push_key -> backend/astrolog/spine/typeless.py answer_at: diversa perche' apre il database all'avvio e fa la chiave delle notifiche; le altre leggono o scrivono la sezione
+backend/astrolog/api/app.py _ensure_push_key -> frontend/src/ImpostazioniNotifiche.tsx Elenco: diversa perche' apre il database all'avvio e fa la chiave delle notifiche; le altre leggono o scrivono la sezione
+backend/astrolog/api/app.py _ensure_push_key -> backend/astrolog/api/notifications.py _section: diversa perche' apre il database all'avvio e fa la chiave delle notifiche; le altre leggono o scrivono la sezione
+backend/astrolog/api/app.py _ensure_push_key -> backend/astrolog/api/notifications.py try_notifications: diversa perche' apre il database all'avvio e fa la chiave delle notifiche; le altre leggono o scrivono la sezione
+backend/astrolog/api/notifications.py PushDevice -> backend/astrolog/notify/devices.py Device: diversa perche' un dispositivo come lo vede la pagina, senza indirizzo ne' chiavi; le altre sono la riga intera o chi la scrive
+backend/astrolog/api/notifications.py PushDevice -> backend/astrolog/notify/devices.py Device.endpoint_end: diversa perche' un dispositivo come lo vede la pagina, senza indirizzo ne' chiavi; le altre sono la riga intera o chi la scrive
+backend/astrolog/api/notifications.py PushDevice -> backend/astrolog/api/notifications.py add_push_device: diversa perche' un dispositivo come lo vede la pagina, senza indirizzo ne' chiavi; le altre sono la riga intera o chi la scrive
+backend/astrolog/api/notifications.py PushDevice -> backend/astrolog/api/notifications.py NotificationsOut: diversa perche' un dispositivo come lo vede la pagina, senza indirizzo ne' chiavi; le altre sono la riga intera o chi la scrive
+backend/astrolog/api/notifications.py PushDevice -> frontend/src/ImpostazioniNotifiche.tsx Dispositivo: diversa perche' un dispositivo come lo vede la pagina, senza indirizzo ne' chiavi; le altre sono la riga intera o chi la scrive
+backend/astrolog/api/notifications.py NotificationsOut -> backend/astrolog/api/notifications.py _section: diversa perche' la risposta della sezione Notifiche; le altre la leggono, la compongono o ne sono un pezzo
+backend/astrolog/api/notifications.py NotificationsOut -> backend/astrolog/api/notifications.py notifications: diversa perche' la risposta della sezione Notifiche; le altre la leggono, la compongono o ne sono un pezzo
+backend/astrolog/api/notifications.py NotificationsOut -> backend/astrolog/api/notifications.py PushDevice: diversa perche' la risposta della sezione Notifiche; le altre la leggono, la compongono o ne sono un pezzo
+backend/astrolog/api/notifications.py NotificationsOut -> backend/astrolog/notify/devices.py Device: diversa perche' la risposta della sezione Notifiche; le altre la leggono, la compongono o ne sono un pezzo
+backend/astrolog/api/notifications.py NotificationsOut -> backend/astrolog/notify/devices.py public_key: diversa perche' la risposta della sezione Notifiche; le altre la leggono, la compongono o ne sono un pezzo
+backend/astrolog/api/notifications.py DeviceIn -> frontend/src/notificheDelBrowser.ts iscrivi: diversa perche' cio' che un browser manda iscrivendosi; le altre lo producono, lo tengono o lo scrivono
+backend/astrolog/api/notifications.py DeviceIn -> backend/astrolog/notify/devices.py Device: diversa perche' cio' che un browser manda iscrivendosi; le altre lo producono, lo tengono o lo scrivono
+backend/astrolog/api/notifications.py DeviceIn -> backend/astrolog/api/notifications.py PushDevice: diversa perche' cio' che un browser manda iscrivendosi; le altre lo producono, lo tengono o lo scrivono
+backend/astrolog/api/notifications.py DeviceIn -> backend/astrolog/spine/research_moving.py _known: diversa perche' cio' che un browser manda iscrivendosi; le altre lo producono, lo tengono o lo scrivono
+backend/astrolog/api/notifications.py DeviceIn -> backend/astrolog/notify/devices.py add: diversa perche' cio' che un browser manda iscrivendosi; le altre lo producono, lo tengono o lo scrivono
+backend/astrolog/api/notifications.py DeviceIn -> frontend/src/notificheDelBrowser.ts Iscrizione: diversa perche' cio' che un browser manda iscrivendosi; le altre lo producono, lo tengono o lo scrivono
+backend/astrolog/api/notifications.py Tried -> backend/astrolog/notify/push.py Outcome: diversa perche' l'esito di un dispositivo nella risposta della prova; le altre sono l'esito, l'elenco o chi manda
+backend/astrolog/api/notifications.py Tried -> backend/astrolog/api/notifications.py try_notifications: diversa perche' l'esito di un dispositivo nella risposta della prova; le altre sono l'esito, l'elenco o chi manda
+backend/astrolog/api/notifications.py Tried -> frontend/src/ImpostazioniNotifiche.tsx Prova: diversa perche' l'esito di un dispositivo nella risposta della prova; le altre sono l'esito, l'elenco o chi manda
+backend/astrolog/api/notifications.py Tried -> backend/astrolog/api/notifications.py TryOut: diversa perche' l'esito di un dispositivo nella risposta della prova; le altre sono l'esito, l'elenco o chi manda
+backend/astrolog/api/notifications.py Tried -> backend/astrolog/notify/push.py send: diversa perche' l'esito di un dispositivo nella risposta della prova; le altre sono l'esito, l'elenco o chi manda
+backend/astrolog/api/notifications.py TryOut -> backend/astrolog/api/notifications.py try_notifications: diversa perche' la risposta della prova; le altre ne sono un pezzo o altri lavori
+backend/astrolog/api/notifications.py TryOut -> backend/astrolog/api/notifications.py Tried: diversa perche' la risposta della prova; le altre ne sono un pezzo o altri lavori
+backend/astrolog/api/notifications.py TryOut -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' la risposta della prova; le altre ne sono un pezzo o altri lavori
+backend/astrolog/api/notifications.py TryOut -> backend/astrolog/pipeline/solve.py _Flock._land: diversa perche' la risposta della prova; le altre ne sono un pezzo o altri lavori
+backend/astrolog/api/notifications.py TryOut -> backend/astrolog/pipeline/solve.py _write: diversa perche' la risposta della prova; le altre ne sono un pezzo o altri lavori
+backend/astrolog/api/notifications.py _section -> backend/astrolog/api/notifications.py NotificationsOut: diversa perche' compone la sezione dopo una lettura o una scrittura; le altre ne sono la forma, la rotta o un dato
+backend/astrolog/api/notifications.py _section -> backend/astrolog/api/notifications.py notifications: diversa perche' compone la sezione dopo una lettura o una scrittura; le altre ne sono la forma, la rotta o un dato
+backend/astrolog/api/notifications.py _section -> backend/astrolog/notify/devices.py Device: diversa perche' compone la sezione dopo una lettura o una scrittura; le altre ne sono la forma, la rotta o un dato
+backend/astrolog/api/notifications.py _section -> backend/astrolog/api/notifications.py PushDevice: diversa perche' compone la sezione dopo una lettura o una scrittura; le altre ne sono la forma, la rotta o un dato
+backend/astrolog/api/notifications.py _section -> backend/astrolog/notify/devices.py public_key: diversa perche' compone la sezione dopo una lettura o una scrittura; le altre ne sono la forma, la rotta o un dato
+backend/astrolog/api/notifications.py notifications -> frontend/src/ImpostazioniNotifiche.tsx Elenco: diversa perche' la rotta che legge; le altre compongono, disegnano o scrivono
+backend/astrolog/api/notifications.py notifications -> backend/astrolog/api/notifications.py _section: diversa perche' la rotta che legge; le altre compongono, disegnano o scrivono
+backend/astrolog/api/notifications.py notifications -> backend/astrolog/api/notifications.py NotificationsOut: diversa perche' la rotta che legge; le altre compongono, disegnano o scrivono
+backend/astrolog/api/notifications.py notifications -> frontend/src/ImpostazioniNotifiche.tsx Dispositivi: diversa perche' la rotta che legge; le altre compongono, disegnano o scrivono
+backend/astrolog/api/notifications.py notifications -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' la rotta che legge; le altre compongono, disegnano o scrivono
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/notify/devices.py add: diversa perche' la rotta con i suoi codici di errore; devices.add scrive la riga, le altre tolgono o leggono
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' la rotta con i suoi codici di errore; devices.add scrive la riga, le altre tolgono o leggono
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/api/notifications.py PushDevice: diversa perche' la rotta con i suoi codici di errore; devices.add scrive la riga, le altre tolgono o leggono
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/notify/devices.py remove: diversa perche' la rotta con i suoi codici di errore; devices.add scrive la riga, le altre tolgono o leggono
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/notify/devices.py Device: diversa perche' la rotta con i suoi codici di errore; devices.add scrive la riga, le altre tolgono o leggono
+backend/astrolog/api/notifications.py remove_push_device -> backend/astrolog/notify/devices.py remove: diversa perche' la rotta col suo 404; devices.remove toglie la riga, le altre leggono o aggiungono
+backend/astrolog/api/notifications.py remove_push_device -> backend/astrolog/notify/devices.py every: diversa perche' la rotta col suo 404; devices.remove toglie la riga, le altre leggono o aggiungono
+backend/astrolog/api/notifications.py remove_push_device -> backend/astrolog/api/notifications.py add_push_device: diversa perche' la rotta col suo 404; devices.remove toglie la riga, le altre leggono o aggiungono
+backend/astrolog/api/notifications.py remove_push_device -> backend/astrolog/api/notifications.py try_notifications: diversa perche' la rotta col suo 404; devices.remove toglie la riga, le altre leggono o aggiungono
+backend/astrolog/api/notifications.py remove_push_device -> backend/astrolog/notify/devices.py Device: diversa perche' la rotta col suo 404; devices.remove toglie la riga, le altre leggono o aggiungono
+backend/astrolog/api/notifications.py try_notifications -> backend/astrolog/api/notifications.py TryOut: diversa perche' la prova a tutti, che toglie chi non c'e' piu'; push.send manda a uno solo
+backend/astrolog/api/notifications.py try_notifications -> backend/astrolog/notify/push.py send: diversa perche' la prova a tutti, che toglie chi non c'e' piu'; push.send manda a uno solo
+backend/astrolog/api/notifications.py try_notifications -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' la prova a tutti, che toglie chi non c'e' piu'; push.send manda a uno solo
+backend/astrolog/api/notifications.py try_notifications -> backend/astrolog/notify/devices.py remove: diversa perche' la prova a tutti, che toglie chi non c'e' piu'; push.send manda a uno solo
+backend/astrolog/api/notifications.py try_notifications -> backend/astrolog/api/notifications.py Tried: diversa perche' la prova a tutti, che toglie chi non c'e' piu'; push.send manda a uno solo
+backend/astrolog/api/page.py mount -> backend/astrolog/api/access.py _is_open: diversa perche' monta la pagina e i suoi file all'avvio; le altre dicono chi entra o servono un file
+backend/astrolog/api/page.py mount -> backend/astrolog/api/page.py mount_fallback: diversa perche' monta la pagina e i suoi file all'avvio; le altre dicono chi entra o servono un file
+backend/astrolog/api/page.py mount -> backend/astrolog/api/app.py create_app: diversa perche' monta la pagina e i suoi file all'avvio; le altre dicono chi entra o servono un file
+backend/astrolog/api/page.py mount -> backend/astrolog/api/page.py Assets.get_response: diversa perche' monta la pagina e i suoi file all'avvio; le altre dicono chi entra o servono un file
+backend/astrolog/api/page.py mount -> backend/astrolog/api/page.py _root_file: diversa perche' monta la pagina e i suoi file all'avvio; le altre dicono chi entra o servono un file
+backend/astrolog/api/page.py _root_file -> backend/astrolog/api/research_register.py delete_file: diversa perche' serve un file della pagina chiesto alla radice; le altre toccano altri file
+backend/astrolog/api/page.py _root_file -> backend/astrolog/api/models.py FileNotRead: diversa perche' serve un file della pagina chiesto alla radice; le altre toccano altri file
+backend/astrolog/api/page.py _root_file -> frontend/src/api/registro.ts FileLetto: diversa perche' serve un file della pagina chiesto alla radice; le altre toccano altri file
+backend/astrolog/api/page.py _root_file -> backend/astrolog/spine/backup.py path_for: diversa perche' serve un file della pagina chiesto alla radice; le altre toccano altri file
+backend/astrolog/api/page.py _root_file -> frontend/src/api/registro.ts manda: diversa perche' serve un file della pagina chiesto alla radice; le altre toccano altri file
+backend/astrolog/notify/devices.py UnknownServiceError -> backend/astrolog/api/notifications.py add_push_device: diversa perche' l'indirizzo di un servizio push sconosciuto; le altre sono altri errori o chi lo alza
+backend/astrolog/notify/devices.py UnknownServiceError -> backend/astrolog/research/others.py _FailedError: diversa perche' l'indirizzo di un servizio push sconosciuto; le altre sono altri errori o chi lo alza
+backend/astrolog/notify/devices.py UnknownServiceError -> backend/astrolog/weather/openmeteo.py BadAnswerError: diversa perche' l'indirizzo di un servizio push sconosciuto; le altre sono altri errori o chi lo alza
+backend/astrolog/notify/devices.py UnknownServiceError -> backend/astrolog/notify/devices.py known_service: diversa perche' l'indirizzo di un servizio push sconosciuto; le altre sono altri errori o chi lo alza
+backend/astrolog/notify/devices.py UnknownServiceError -> backend/astrolog/home_net.py _address: diversa perche' l'indirizzo di un servizio push sconosciuto; le altre sono altri errori o chi lo alza
+backend/astrolog/notify/devices.py Device -> backend/astrolog/api/notifications.py PushDevice: diversa perche' la riga intera di un dispositivo, con indirizzo e chiavi; le altre sono la forma pubblica o chi la usa
+backend/astrolog/notify/devices.py Device -> backend/astrolog/api/notifications.py add_push_device: diversa perche' la riga intera di un dispositivo, con indirizzo e chiavi; le altre sono la forma pubblica o chi la usa
+backend/astrolog/notify/devices.py Device -> backend/astrolog/api/notifications.py _section: diversa perche' la riga intera di un dispositivo, con indirizzo e chiavi; le altre sono la forma pubblica o chi la usa
+backend/astrolog/notify/devices.py Device -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' la riga intera di un dispositivo, con indirizzo e chiavi; le altre sono la forma pubblica o chi la usa
+backend/astrolog/notify/devices.py Device -> backend/astrolog/notify/devices.py add: diversa perche' la riga intera di un dispositivo, con indirizzo e chiavi; le altre sono la forma pubblica o chi la usa
+backend/astrolog/notify/devices.py Device.endpoint_end -> backend/astrolog/api/notifications.py PushDevice: diversa perche' la fine dell'indirizzo, che esce; le altre tengono o scrivono l'indirizzo intero
+backend/astrolog/notify/devices.py Device.endpoint_end -> backend/astrolog/notify/devices.py add: diversa perche' la fine dell'indirizzo, che esce; le altre tengono o scrivono l'indirizzo intero
+backend/astrolog/notify/devices.py Device.endpoint_end -> backend/astrolog/notify/devices.py Device: diversa perche' la fine dell'indirizzo, che esce; le altre tengono o scrivono l'indirizzo intero
+backend/astrolog/notify/devices.py Device.endpoint_end -> backend/astrolog/api/notifications.py _section: diversa perche' la fine dell'indirizzo, che esce; le altre tengono o scrivono l'indirizzo intero
+backend/astrolog/notify/devices.py Device.endpoint_end -> frontend/src/notificheDelBrowser.ts Iscrizione: diversa perche' la fine dell'indirizzo, che esce; le altre tengono o scrivono l'indirizzo intero
+backend/astrolog/notify/devices.py _text -> backend/astrolog/research/report_template.py _bytes: diversa perche' byte in base64url senza riempimento, per gli header push; le altre leggono o scrivono altri formati
+backend/astrolog/notify/devices.py _text -> backend/astrolog/pipeline/frame_row.py values_of: diversa perche' byte in base64url senza riempimento, per gli header push; le altre leggono o scrivono altri formati
+backend/astrolog/notify/devices.py _text -> backend/astrolog/spine/unnamed.py _written: diversa perche' byte in base64url senza riempimento, per gli header push; le altre leggono o scrivono altri formati
+backend/astrolog/notify/devices.py _text -> backend/astrolog/vocab/sensors.py _row: diversa perche' byte in base64url senza riempimento, per gli header push; le altre leggono o scrivono altri formati
+backend/astrolog/notify/devices.py _text -> backend/astrolog/pipeline/star_catalogue.py decode: diversa perche' byte in base64url senza riempimento, per gli header push; le altre leggono o scrivono altri formati
+backend/astrolog/notify/devices.py ensure_key -> backend/astrolog/notify/devices.py public_key: diversa perche' fa la coppia di chiavi se manca; le altre la leggono
+backend/astrolog/notify/devices.py ensure_key -> backend/astrolog/notify/devices.py private_key: diversa perche' fa la coppia di chiavi se manca; le altre la leggono
+backend/astrolog/notify/devices.py ensure_key -> backend/astrolog/api/notifications.py _section: diversa perche' fa la coppia di chiavi se manca; le altre la leggono
+backend/astrolog/notify/devices.py ensure_key -> backend/astrolog/spine/project_offers.py meet: diversa perche' fa la coppia di chiavi se manca; le altre la leggono
+backend/astrolog/notify/devices.py ensure_key -> backend/astrolog/db/config.py read: diversa perche' fa la coppia di chiavi se manca; le altre la leggono
+backend/astrolog/notify/devices.py public_key -> backend/astrolog/notify/devices.py ensure_key: diversa perche' legge la chiave pubblica; le altre la fanno, la espongono o leggono altre chiavi
+backend/astrolog/notify/devices.py public_key -> backend/astrolog/api/notifications.py _section: diversa perche' legge la chiave pubblica; le altre la fanno, la espongono o leggono altre chiavi
+backend/astrolog/notify/devices.py public_key -> backend/astrolog/api/notifications.py NotificationsOut: diversa perche' legge la chiave pubblica; le altre la fanno, la espongono o leggono altre chiavi
+backend/astrolog/notify/devices.py public_key -> backend/astrolog/api/sites.py _sky_key: diversa perche' legge la chiave pubblica; le altre la fanno, la espongono o leggono altre chiavi
+backend/astrolog/notify/devices.py public_key -> backend/astrolog/research/campaigns.py _asked: diversa perche' legge la chiave pubblica; le altre la fanno, la espongono o leggono altre chiavi
+backend/astrolog/notify/devices.py private_key -> backend/astrolog/notify/devices.py ensure_key: diversa perche' legge la chiave che firma, solo per chi manda; le altre sono altro
+backend/astrolog/notify/devices.py private_key -> backend/astrolog/spine/live_picture.py is_jpeg: diversa perche' legge la chiave che firma, solo per chi manda; le altre sono altro
+backend/astrolog/notify/devices.py private_key -> frontend/src/disegnoDelTreno.ts Quaderno.pt: diversa perche' legge la chiave che firma, solo per chi manda; le altre sono altro
+backend/astrolog/notify/devices.py private_key -> frontend/src/disegnoDelTreno.ts Quaderno.anello: diversa perche' legge la chiave che firma, solo per chi manda; le altre sono altro
+backend/astrolog/notify/devices.py private_key -> backend/astrolog/selection/formula.py _check_depth: diversa perche' legge la chiave che firma, solo per chi manda; le altre sono altro
+backend/astrolog/notify/devices.py every -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/notify/devices.py every -> backend/astrolog/notify/devices.py remove: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/notify/devices.py every -> backend/astrolog/api/notifications.py try_notifications: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/notify/devices.py every -> backend/astrolog/spine/nina_computers.py every: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/notify/devices.py every -> backend/astrolog/notify/push.py send: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/notify/devices.py add -> backend/astrolog/api/notifications.py add_push_device: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/notify/devices.py add -> backend/astrolog/notify/devices.py Device.endpoint_end: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/notify/devices.py add -> backend/astrolog/notify/devices.py _named: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/notify/devices.py add -> backend/astrolog/notify/devices.py Device: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/notify/devices.py add -> frontend/src/notificheDelBrowser.ts Iscrizione: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/notify/devices.py remove -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+backend/astrolog/notify/devices.py remove -> backend/astrolog/notify/devices.py every: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+backend/astrolog/notify/devices.py remove -> backend/astrolog/api/notifications.py try_notifications: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+backend/astrolog/notify/devices.py remove -> backend/astrolog/api/notifications.py add_push_device: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+backend/astrolog/notify/devices.py remove -> backend/astrolog/notify/devices.py Device: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+backend/astrolog/notify/devices.py known_service -> backend/astrolog/notify/devices.py UnknownServiceError: diversa perche' dice se un indirizzo e' di un servizio push noto; le altre leggono altre chiavi o lo usano
+backend/astrolog/notify/devices.py known_service -> backend/astrolog/__main__.py main: diversa perche' dice se un indirizzo e' di un servizio push noto; le altre leggono altre chiavi o lo usano
+backend/astrolog/notify/devices.py known_service -> backend/astrolog/spine/signature.py key_of: diversa perche' dice se un indirizzo e' di un servizio push noto; le altre leggono altre chiavi o lo usano
+backend/astrolog/notify/devices.py known_service -> backend/astrolog/notify/devices.py add: diversa perche' dice se un indirizzo e' di un servizio push noto; le altre leggono altre chiavi o lo usano
+backend/astrolog/notify/devices.py known_service -> backend/astrolog/spine/declarations.py rig_key_parts: diversa perche' dice se un indirizzo e' di un servizio push noto; le altre leggono altre chiavi o lo usano
+backend/astrolog/notify/devices.py _named -> backend/astrolog/notify/devices.py add: diversa perche' il nome che uno user agent dichiara; le altre cercano o scrivono altro
+backend/astrolog/notify/devices.py _named -> backend/astrolog/api/notifications.py add_push_device: diversa perche' il nome che uno user agent dichiara; le altre cercano o scrivono altro
+backend/astrolog/notify/devices.py _named -> backend/astrolog/net.py fetch: diversa perche' il nome che uno user agent dichiara; le altre cercano o scrivono altro
+backend/astrolog/notify/devices.py _named -> backend/astrolog/spine/planner_search.py Found: diversa perche' il nome che uno user agent dichiara; le altre cercano o scrivono altro
+backend/astrolog/notify/devices.py _named -> backend/astrolog/spine/search.py _sites: diversa perche' il nome che uno user agent dichiara; le altre cercano o scrivono altro
+backend/astrolog/notify/push.py Outcome -> backend/astrolog/api/notifications.py Tried: diversa perche' com'e' andato l'invio di una notifica; le altre sono esiti di altri servizi
+backend/astrolog/notify/push.py Outcome -> backend/astrolog/research/published.py _sent_then: diversa perche' com'e' andato l'invio di una notifica; le altre sono esiti di altri servizi
+backend/astrolog/notify/push.py Outcome -> backend/astrolog/notify/push.py _outcome: diversa perche' com'e' andato l'invio di una notifica; le altre sono esiti di altri servizi
+backend/astrolog/notify/push.py Outcome -> backend/astrolog/research/published.py _matched: diversa perche' com'e' andato l'invio di una notifica; le altre sono esiti di altri servizi
+backend/astrolog/notify/push.py Outcome -> backend/astrolog/research/sent.py Sending: diversa perche' com'e' andato l'invio di una notifica; le altre sono esiti di altri servizi
+backend/astrolog/notify/push.py Message -> backend/astrolog/notify/push.py send: diversa perche' cosa mostra una notifica e quanto dura; le altre la mandano o tengono i dispositivi
+backend/astrolog/notify/push.py Message -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' cosa mostra una notifica e quanto dura; le altre la mandano o tengono i dispositivi
+backend/astrolog/notify/push.py Message -> backend/astrolog/api/notifications.py try_notifications: diversa perche' cosa mostra una notifica e quanto dura; le altre la mandano o tengono i dispositivi
+backend/astrolog/notify/push.py Message -> backend/astrolog/notify/devices.py every: diversa perche' cosa mostra una notifica e quanto dura; le altre la mandano o tengono i dispositivi
+backend/astrolog/notify/push.py Message -> backend/astrolog/notify/devices.py remove: diversa perche' cosa mostra una notifica e quanto dura; le altre la mandano o tengono i dispositivi
+backend/astrolog/notify/push.py _fetch -> backend/astrolog/notify/push.py send: diversa perche' la chiamata al servizio push con la libreria; send ne legge l'esito, le altre non escono in rete
+backend/astrolog/notify/push.py _fetch -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' la chiamata al servizio push con la libreria; send ne legge l'esito, le altre non escono in rete
+backend/astrolog/notify/push.py _fetch -> backend/astrolog/spine/group_store.py set_frame_group: diversa perche' la chiamata al servizio push con la libreria; send ne legge l'esito, le altre non escono in rete
+backend/astrolog/notify/push.py _fetch -> backend/astrolog/spine/group.py _session: diversa perche' la chiamata al servizio push con la libreria; send ne legge l'esito, le altre non escono in rete
+backend/astrolog/notify/push.py _fetch -> backend/astrolog/api/notifications.py add_push_device: diversa perche' la chiamata al servizio push con la libreria; send ne legge l'esito, le altre non escono in rete
+backend/astrolog/notify/push.py send -> backend/astrolog/api/notifications.py try_notifications: diversa perche' un tentativo a un dispositivo, col suo esito; le altre ne sono un pezzo o lo chiamano
+backend/astrolog/notify/push.py send -> backend/astrolog/notify/push.py _outcome: diversa perche' un tentativo a un dispositivo, col suo esito; le altre ne sono un pezzo o lo chiamano
+backend/astrolog/notify/push.py send -> backend/astrolog/notify/push.py _fetch: diversa perche' un tentativo a un dispositivo, col suo esito; le altre ne sono un pezzo o lo chiamano
+backend/astrolog/notify/push.py send -> backend/astrolog/notify/push.py Message: diversa perche' un tentativo a un dispositivo, col suo esito; le altre ne sono un pezzo o lo chiamano
+backend/astrolog/notify/push.py send -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' un tentativo a un dispositivo, col suo esito; le altre ne sono un pezzo o lo chiamano
+backend/astrolog/notify/push.py _outcome -> backend/astrolog/pipeline/scan_history.py _outcome: diversa perche' cosa vuol dire lo stato HTTP di un servizio push; le altre sono esiti di scansioni o scaricamenti
+backend/astrolog/notify/push.py _outcome -> backend/astrolog/research/lists.py refresh: diversa perche' cosa vuol dire lo stato HTTP di un servizio push; le altre sono esiti di scansioni o scaricamenti
+backend/astrolog/notify/push.py _outcome -> backend/astrolog/notify/push.py send: diversa perche' cosa vuol dire lo stato HTTP di un servizio push; le altre sono esiti di scansioni o scaricamenti
+backend/astrolog/notify/push.py _outcome -> backend/astrolog/research/moving.py refresh: diversa perche' cosa vuol dire lo stato HTTP di un servizio push; le altre sono esiti di scansioni o scaricamenti
+backend/astrolog/notify/push.py _outcome -> backend/astrolog/api/weather.py _same_key_status: diversa perche' cosa vuol dire lo stato HTTP di un servizio push; le altre sono esiti di scansioni o scaricamenti
+backend/astrolog/notify/words.py trial -> frontend/src/api/planner.ts TrialIn: diversa perche' le parole della prova di notifica; le altre sono prove del Planner o altri nomi
+backend/astrolog/notify/words.py trial -> backend/astrolog/api/models_planner_create.py CreateIn._one_setup: diversa perche' le parole della prova di notifica; le altre sono prove del Planner o altri nomi
+backend/astrolog/notify/words.py trial -> backend/astrolog/spine/planner_create.py _reason: diversa perche' le parole della prova di notifica; le altre sono prove del Planner o altri nomi
+backend/astrolog/notify/words.py trial -> frontend/src/PlannerInquadraStato.ts Pop: diversa perche' le parole della prova di notifica; le altre sono prove del Planner o altri nomi
+backend/astrolog/notify/words.py trial -> backend/astrolog/spine/body_names.py name_now: diversa perche' le parole della prova di notifica; le altre sono prove del Planner o altri nomi
+backend/astrolog/spine/backup.py collect -> backend/astrolog/spine/backup.py _stays_out: diversa perche' raccoglie il file delle risposte; _stays_out decide cosa non torna
+backend/astrolog/spine/backup.py _stays_out -> backend/astrolog/pipeline/timeouts.py limits: diversa perche' dice quali sezioni non tornano su questa macchina; le altre scrivono o riportano
+backend/astrolog/spine/backup.py _stays_out -> backend/astrolog/spine/backup.py collect: diversa perche' dice quali sezioni non tornano su questa macchina; le altre scrivono o riportano
+backend/astrolog/spine/backup.py _stays_out -> backend/astrolog/spine/backup.py restore: diversa perche' dice quali sezioni non tornano su questa macchina; le altre scrivono o riportano
+backend/astrolog/spine/backup.py _stays_out -> backend/astrolog/spine/backup.py _restore_config: diversa perche' dice quali sezioni non tornano su questa macchina; le altre scrivono o riportano
+backend/astrolog/spine/backup.py _stays_out -> backend/astrolog/spine/backup.py _restore_answers: diversa perche' dice quali sezioni non tornano su questa macchina; le altre scrivono o riportano
+frontend/src/Impostazioni.tsx Notifiche -> frontend/src/ImpostazioniNotifiche.tsx Notifiche: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/Impostazioni.tsx Notifiche -> frontend/src/ImpostazioniNotifiche.tsx Scrivi: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/Impostazioni.tsx Notifiche -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/Impostazioni.tsx Notifiche -> frontend/src/Impostazioni.tsx Meteo: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/Impostazioni.tsx Notifiche -> frontend/src/Impostazioni.tsx Planner: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/ImpostazioniNotifiche.tsx Elenco -> backend/astrolog/api/notifications.py notifications: diversa perche' il tipo della risposta delle notifiche; le altre la compongono o sono altri elenchi
+frontend/src/ImpostazioniNotifiche.tsx Elenco -> frontend/src/ImpostazioniNotifiche.tsx Dispositivi: diversa perche' il tipo della risposta delle notifiche; le altre la compongono o sono altri elenchi
+frontend/src/ImpostazioniNotifiche.tsx Elenco -> backend/astrolog/api/notifications.py _section: diversa perche' il tipo della risposta delle notifiche; le altre la compongono o sono altri elenchi
+frontend/src/ImpostazioniNotifiche.tsx Elenco -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' il tipo della risposta delle notifiche; le altre la compongono o sono altri elenchi
+frontend/src/ImpostazioniNotifiche.tsx Elenco -> frontend/src/ImpostazioniNinaNotte.tsx Elenco: diversa perche' il tipo della risposta delle notifiche; le altre la compongono o sono altri elenchi
+frontend/src/ImpostazioniNotifiche.tsx Dispositivo -> backend/astrolog/notify/devices.py Device: diversa perche' il tipo di un dispositivo, dallo schema generato; le altre sono la riga nel backend o altro
+frontend/src/ImpostazioniNotifiche.tsx Dispositivo -> backend/astrolog/api/notifications.py PushDevice: diversa perche' il tipo di un dispositivo, dallo schema generato; le altre sono la riga nel backend o altro
+frontend/src/ImpostazioniNotifiche.tsx Dispositivo -> frontend/src/TorreDati.ts colSuo: diversa perche' il tipo di un dispositivo, dallo schema generato; le altre sono la riga nel backend o altro
+frontend/src/ImpostazioniNotifiche.tsx Dispositivo -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' il tipo di un dispositivo, dallo schema generato; le altre sono la riga nel backend o altro
+frontend/src/ImpostazioniNotifiche.tsx Dispositivo -> backend/astrolog/api/notifications.py add_push_device: diversa perche' il tipo di un dispositivo, dallo schema generato; le altre sono la riga nel backend o altro
+frontend/src/ImpostazioniNotifiche.tsx Prova -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' il tipo dell'esito di una prova, dallo schema generato; le altre sono altre prove
+frontend/src/ImpostazioniNotifiche.tsx Prova -> backend/astrolog/api/notifications.py Tried: diversa perche' il tipo dell'esito di una prova, dallo schema generato; le altre sono altre prove
+frontend/src/ImpostazioniNotifiche.tsx Prova -> frontend/src/PlannerInquadra.tsx Popover: diversa perche' il tipo dell'esito di una prova, dallo schema generato; le altre sono altre prove
+frontend/src/ImpostazioniNotifiche.tsx Prova -> frontend/src/ImpostazioniServizi.tsx dopoLaPillola: diversa perche' il tipo dell'esito di una prova, dallo schema generato; le altre sono altre prove
+frontend/src/ImpostazioniNotifiche.tsx Prova -> frontend/src/ImpostazioniNotifiche.tsx Dispositivi: diversa perche' il tipo dell'esito di una prova, dallo schema generato; le altre sono altre prove
+frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche -> frontend/src/ImpostazioniNinaComputer.tsx useScriviComputer: diversa perche' scrive le notifiche, col browser di mezzo; le altre scrivono altre sezioni
+frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche -> frontend/src/api/progetti.ts useDomandaDeiFiniti: diversa perche' scrive le notifiche, col browser di mezzo; le altre scrivono altre sezioni
+frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche -> frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni: diversa perche' scrive le notifiche, col browser di mezzo; le altre scrivono altre sezioni
+frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche -> frontend/src/api/planner.ts useAggiungi: diversa perche' scrive le notifiche, col browser di mezzo; le altre scrivono altre sezioni
+frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche -> frontend/src/ProgettiAzioni.ts useSchedaDelProgetto: diversa perche' scrive le notifiche, col browser di mezzo; le altre scrivono altre sezioni
+frontend/src/ImpostazioniNotifiche.tsx Notifiche -> frontend/src/Impostazioni.tsx Notifiche: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/ImpostazioniNotifiche.tsx Notifiche -> frontend/src/ImpostazioniNotifiche.tsx Scrivi: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/ImpostazioniNotifiche.tsx Notifiche -> frontend/src/ImpostazioniNotifiche.tsx QuestoDispositivo: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/ImpostazioniNotifiche.tsx Notifiche -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/ImpostazioniNotifiche.tsx Notifiche -> frontend/src/ImpostazioniNotifiche.tsx Dispositivi: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/ImpostazioniNotifiche.tsx Scrivi -> frontend/src/ImpostazioniGenerale.tsx useScriviModo: diversa perche' il tipo di cio' che scrive le notifiche; le altre scrivono altro
+frontend/src/ImpostazioniNotifiche.tsx Scrivi -> frontend/src/ImpostazioniNotifiche.tsx Notifiche: diversa perche' il tipo di cio' che scrive le notifiche; le altre scrivono altro
+frontend/src/ImpostazioniNotifiche.tsx Scrivi -> frontend/src/ImpostazioniSitiBordi.tsx useScriviOrizzonte: diversa perche' il tipo di cio' che scrive le notifiche; le altre scrivono altro
+frontend/src/ImpostazioniNotifiche.tsx Scrivi -> frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni: diversa perche' il tipo di cio' che scrive le notifiche; le altre scrivono altro
+frontend/src/ImpostazioniNotifiche.tsx Scrivi -> frontend/src/ImpostazioniPlanner.tsx Scrivi: diversa perche' il tipo di cio' che scrive le notifiche; le altre scrivono altro
+frontend/src/ImpostazioniNotifiche.tsx QuestoDispositivo -> frontend/src/ImpostazioniNotifiche.tsx Dispositivi: diversa perche' la carta di questo browser; le altre sono l'elenco, la riga o un'altra sezione
+frontend/src/ImpostazioniNotifiche.tsx QuestoDispositivo -> frontend/src/ImpostazioniNotifiche.tsx Notifiche: diversa perche' la carta di questo browser; le altre sono l'elenco, la riga o un'altra sezione
+frontend/src/ImpostazioniNotifiche.tsx QuestoDispositivo -> frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo: diversa perche' la carta di questo browser; le altre sono l'elenco, la riga o un'altra sezione
+frontend/src/ImpostazioniNotifiche.tsx QuestoDispositivo -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' la carta di questo browser; le altre sono l'elenco, la riga o un'altra sezione
+frontend/src/ImpostazioniNotifiche.tsx QuestoDispositivo -> frontend/src/ImpostazioniNinaComputer.tsx CartaComputer: diversa perche' la carta di questo browser; le altre sono l'elenco, la riga o un'altra sezione
+frontend/src/ImpostazioniNotifiche.tsx Dispositivi -> frontend/src/ImpostazioniNotifiche.tsx QuestoDispositivo: diversa perche' la carta dell'elenco con la prova; le altre sono la riga, i tipi o l'altra carta
+frontend/src/ImpostazioniNotifiche.tsx Dispositivi -> frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo: diversa perche' la carta dell'elenco con la prova; le altre sono la riga, i tipi o l'altra carta
+frontend/src/ImpostazioniNotifiche.tsx Dispositivi -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' la carta dell'elenco con la prova; le altre sono la riga, i tipi o l'altra carta
+frontend/src/ImpostazioniNotifiche.tsx Dispositivi -> frontend/src/ImpostazioniNotifiche.tsx Elenco: diversa perche' la carta dell'elenco con la prova; le altre sono la riga, i tipi o l'altra carta
+frontend/src/ImpostazioniNotifiche.tsx Dispositivi -> frontend/src/ImpostazioniNotifiche.tsx Prova: diversa perche' la carta dell'elenco con la prova; le altre sono la riga, i tipi o l'altra carta
+frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' la riga di un dispositivo col suo esito e Togli; le altre righe hanno altri campi
+frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' la riga di un dispositivo col suo esito e Togli; le altre righe hanno altri campi
+frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' la riga di un dispositivo col suo esito e Togli; le altre righe hanno altri campi
+frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' la riga di un dispositivo col suo esito e Togli; le altre righe hanno altri campi
+frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo -> frontend/src/ImpostazioniNotifiche.tsx Dispositivi: diversa perche' la riga di un dispositivo col suo esito e Togli; le altre righe hanno altri campi
+frontend/src/notificheDelBrowser.ts Possibilita -> frontend/src/notificheDelBrowser.ts possibilita: diversa perche' se un browser puo' ricevere notifiche e perche' no; le altre lo usano o tengono i dispositivi
+frontend/src/notificheDelBrowser.ts Possibilita -> backend/astrolog/notify/devices.py Device: diversa perche' se un browser puo' ricevere notifiche e perche' no; le altre lo usano o tengono i dispositivi
+frontend/src/notificheDelBrowser.ts Possibilita -> backend/astrolog/api/notifications.py PushDevice: diversa perche' se un browser puo' ricevere notifiche e perche' no; le altre lo usano o tengono i dispositivi
+frontend/src/notificheDelBrowser.ts Possibilita -> frontend/src/ImpostazioniNotifiche.tsx Dispositivo: diversa perche' se un browser puo' ricevere notifiche e perche' no; le altre lo usano o tengono i dispositivi
+frontend/src/notificheDelBrowser.ts Possibilita -> frontend/src/notificheDelBrowser.ts iscrizione: diversa perche' se un browser puo' ricevere notifiche e perche' no; le altre lo usano o tengono i dispositivi
+frontend/src/notificheDelBrowser.ts possibilita -> frontend/src/notificheDelBrowser.ts Possibilita: diversa perche' guarda cosa sa fare il browser; le altre iscrivono o sono il tipo
+frontend/src/notificheDelBrowser.ts possibilita -> frontend/src/notificheDelBrowser.ts iscrizione: diversa perche' guarda cosa sa fare il browser; le altre iscrivono o sono il tipo
+frontend/src/notificheDelBrowser.ts possibilita -> frontend/src/notificheDelBrowser.ts iscrivi: diversa perche' guarda cosa sa fare il browser; le altre iscrivono o sono il tipo
+frontend/src/notificheDelBrowser.ts possibilita -> backend/astrolog/ephemeris/target.py Night: diversa perche' guarda cosa sa fare il browser; le altre iscrivono o sono il tipo
+frontend/src/notificheDelBrowser.ts possibilita -> backend/astrolog/api/notifications.py DeviceIn: diversa perche' guarda cosa sa fare il browser; le altre iscrivono o sono il tipo
+frontend/src/notificheDelBrowser.ts iscrizione -> frontend/src/notificheDelBrowser.ts iscrivi: diversa perche' legge l'iscrizione che c'e' gia'; iscrivi ne fa una
+frontend/src/notificheDelBrowser.ts iscrizione -> frontend/src/notificheDelBrowser.ts possibilita: diversa perche' legge l'iscrizione che c'e' gia'; iscrivi ne fa una
+frontend/src/notificheDelBrowser.ts iscrizione -> frontend/src/notificheDelBrowser.ts Iscrizione: diversa perche' legge l'iscrizione che c'e' gia'; iscrivi ne fa una
+frontend/src/notificheDelBrowser.ts iscrizione -> backend/astrolog/notify/devices.py UnknownServiceError: diversa perche' legge l'iscrizione che c'e' gia'; iscrivi ne fa una
+frontend/src/notificheDelBrowser.ts iscrizione -> backend/astrolog/api/notifications.py add_push_device: diversa perche' legge l'iscrizione che c'e' gia'; iscrivi ne fa una
+frontend/src/notificheDelBrowser.ts inByte -> frontend/src/RicercaReportDati.ts daBase64: diversa perche' base64url in byte per la Push API; daBase64 legge un file caricato, le altre sono misure
+frontend/src/notificheDelBrowser.ts inByte -> frontend/src/Backup.tsx kb: diversa perche' base64url in byte per la Push API; daBase64 legge un file caricato, le altre sono misure
+frontend/src/notificheDelBrowser.ts inByte -> backend/astrolog/selection/trash.py _StatFs: diversa perche' base64url in byte per la Push API; daBase64 legge un file caricato, le altre sono misure
+frontend/src/notificheDelBrowser.ts inByte -> backend/astrolog/pipeline/capacity.py _MemoryStatus: diversa perche' base64url in byte per la Push API; daBase64 legge un file caricato, le altre sono misure
+frontend/src/notificheDelBrowser.ts inByte -> frontend/src/i18n/index.ts peso: diversa perche' base64url in byte per la Push API; daBase64 legge un file caricato, le altre sono misure
+frontend/src/notificheDelBrowser.ts Iscrizione -> backend/astrolog/notify/devices.py add: diversa perche' cio' che serve ad AstroLog per scrivere a un browser; le altre lo producono o lo tengono
+frontend/src/notificheDelBrowser.ts Iscrizione -> backend/astrolog/notify/devices.py Device: diversa perche' cio' che serve ad AstroLog per scrivere a un browser; le altre lo producono o lo tengono
+frontend/src/notificheDelBrowser.ts Iscrizione -> frontend/src/notificheDelBrowser.ts iscrivi: diversa perche' cio' che serve ad AstroLog per scrivere a un browser; le altre lo producono o lo tengono
+frontend/src/notificheDelBrowser.ts Iscrizione -> backend/astrolog/notify/devices.py Device.endpoint_end: diversa perche' cio' che serve ad AstroLog per scrivere a un browser; le altre lo producono o lo tengono
+frontend/src/notificheDelBrowser.ts Iscrizione -> frontend/src/notificheDelBrowser.ts iscrizione: diversa perche' cio' che serve ad AstroLog per scrivere a un browser; le altre lo producono o lo tengono
+frontend/src/notificheDelBrowser.ts Iscrizione -> backend/astrolog/api/notifications.py DeviceIn: diversa perche' cio' che serve ad AstroLog per scrivere a un browser; le altre lo producono o lo tengono
+frontend/src/notificheDelBrowser.ts iscrivi -> frontend/src/notificheDelBrowser.ts iscrizione: diversa perche' chiede il permesso e iscrive; iscrizione legge soltanto
+frontend/src/notificheDelBrowser.ts iscrivi -> backend/astrolog/api/notifications.py DeviceIn: diversa perche' chiede il permesso e iscrive; iscrizione legge soltanto
+frontend/src/notificheDelBrowser.ts iscrivi -> frontend/src/notificheDelBrowser.ts Iscrizione: diversa perche' chiede il permesso e iscrive; iscrizione legge soltanto
+frontend/src/notificheDelBrowser.ts iscrivi -> backend/astrolog/notify/devices.py add: diversa perche' chiede il permesso e iscrive; iscrizione legge soltanto
+frontend/src/notificheDelBrowser.ts iscrivi -> frontend/src/notificheDelBrowser.ts possibilita: diversa perche' chiede il permesso e iscrive; iscrizione legge soltanto
+frontend/src/ImpostazioniNotifiche.tsx DopoLaProva -> frontend/src/ImpostazioniNotifiche.tsx Dispositivi: diversa perche' cosa si dice sotto l'elenco dopo una prova; le altre sono le carte, le righe o i tipi
+frontend/src/ImpostazioniNotifiche.tsx DopoLaProva -> frontend/src/Domanda.tsx Prova: diversa perche' cosa si dice sotto l'elenco dopo una prova; le altre sono le carte, le righe o i tipi
+frontend/src/ImpostazioniNotifiche.tsx DopoLaProva -> frontend/src/ImpostazioniServizi.tsx dopoLaPillola: diversa perche' cosa si dice sotto l'elenco dopo una prova; le altre sono le carte, le righe o i tipi
+frontend/src/ImpostazioniNotifiche.tsx DopoLaProva -> frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo: diversa perche' cosa si dice sotto l'elenco dopo una prova; le altre sono le carte, le righe o i tipi
+frontend/src/ImpostazioniNotifiche.tsx DopoLaProva -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' cosa si dice sotto l'elenco dopo una prova; le altre sono le carte, le righe o i tipi
+frontend/src/ImpostazioniNotifiche.tsx Dispositivi -> frontend/src/ImpostazioniNotifiche.tsx DopoLaProva: diversa perche' la carta dell'elenco con la prova; le altre sono la riga, i tipi o l'altra carta
+frontend/src/ImpostazioniNotifiche.tsx Dispositivi -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' la carta dell'elenco con la prova; le altre sono la riga, i tipi o l'altra carta
+frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' la riga di un dispositivo col suo esito e Togli; le altre righe hanno altri campi
+frontend/src/notificheDelBrowser.ts Iscrizione -> frontend/src/ImpostazioniNotifiche.tsx Dispositivo: diversa perche' cio' che serve ad AstroLog per scrivere a un browser; le altre lo producono o lo tengono
+frontend/src/notificheDelBrowser.ts Iscrizione -> backend/astrolog/spine/live_status.py is_setup: diversa perche' cio' che serve ad AstroLog per scrivere a un browser; le altre lo producono o lo tengono
+frontend/src/notificheDelBrowser.ts Iscrizione -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' cio' che serve ad AstroLog per scrivere a un browser; le altre lo producono o lo tengono
+frontend/src/notificheDelBrowser.ts iscrivi -> backend/astrolog/api/notifications.py add_push_device: diversa perche' chiede il permesso e iscrive; la rotta scrive l'iscrizione
+backend/astrolog/api/notifications.py notifications -> backend/astrolog/api/app.py _ensure_push_key: diversa perche' la rotta che legge; le altre compongono, disegnano o scrivono
+backend/astrolog/notify/devices.py Device.endpoint_end -> backend/astrolog/api/notifications.py DeviceIn: diversa perche' la fine dell'indirizzo, che esce; le altre tengono o scrivono l'indirizzo intero
+backend/astrolog/notify/devices.py add -> backend/astrolog/api/notifications.py DeviceIn: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+frontend/src/ImpostazioniNotifiche.tsx Elenco -> frontend/src/api/ricerca.ts ElencoIntero: diversa perche' il tipo della risposta delle notifiche; le altre la compongono o sono altri elenchi
+backend/astrolog/notify/devices.py add -> backend/astrolog/notify/devices.py known_service: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/notify/devices.py known_service -> backend/astrolog/home_net.py _address: diversa perche' dice se un indirizzo e' di un servizio push noto; le altre leggono altre chiavi o lo usano
+backend/astrolog/notify/devices.py known_service -> backend/astrolog/api/notifications.py add_push_device: diversa perche' dice se un indirizzo e' di un servizio push noto; le altre leggono altre chiavi o lo usano
+backend/astrolog/notify/devices.py known_service -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' dice se un indirizzo e' di un servizio push noto; le altre leggono altre chiavi o lo usano
+backend/astrolog/notify/devices.py _named -> frontend/src/notificheDelBrowser.ts diApple: diversa perche' il nome che uno user agent dichiara; le altre cercano o scrivono altro
+frontend/src/notificheDelBrowser.ts diApple -> backend/astrolog/notify/devices.py _named: diversa perche' riconosce iPhone e iPad dal browser; le altre leggono altri dati
+frontend/src/notificheDelBrowser.ts diApple -> backend/astrolog/pipeline/walk.py _apple_double: diversa perche' riconosce iPhone e iPad dal browser; le altre leggono altri dati
+frontend/src/notificheDelBrowser.ts diApple -> backend/astrolog/notify/devices.py add: diversa perche' riconosce iPhone e iPad dal browser; le altre leggono altri dati
+frontend/src/notificheDelBrowser.ts diApple -> backend/astrolog/api/notifications.py add_push_device: diversa perche' riconosce iPhone e iPad dal browser; le altre leggono altri dati
+frontend/src/notificheDelBrowser.ts diApple -> backend/astrolog/net.py fetch: diversa perche' riconosce iPhone e iPad dal browser; le altre leggono altri dati
+frontend/src/notificheDelBrowser.ts iscrizione -> backend/astrolog/notify/devices.py known_service: diversa perche' legge l'iscrizione che c'e' gia'; iscrivi ne fa una

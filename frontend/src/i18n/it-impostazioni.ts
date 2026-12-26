@@ -172,6 +172,44 @@ export const itImpostazioni = {
     "Una chiave per ogni PC con N.I.N.A.; l\u{2019}indirizzo \u{00e8} lo stesso per tutti. Se Windows chiede il permesso di rete per AstroLog, consenti le reti private.",
   "settings.nina.pc.note.nas":
     "Qui la chiave non serve: nel plugin puoi lasciarla vuota. Con una chiave vedi quando quel PC si \u{00e8} fatto sentire.",
+  "settings.notifications": "Notifiche",
+  "settings.notifications.sub": "cosa ti arriva ad app chiusa, e dove",
+  "settings.notifications.unavailable": "Notifiche non disponibili",
+  "settings.notifications.here": "Questo dispositivo",
+  "settings.notifications.here.on": "Le notifiche arrivano qui, anche ad app chiusa.",
+  "settings.notifications.here.off": "Qui le notifiche sono spente.",
+  "settings.notifications.on": "Attiva le notifiche",
+  "settings.notifications.off": "Spegni su questo dispositivo",
+  "settings.notifications.running":
+    "Partono da AstroLog: finch\u{00e9} \u{00e8} spento non arriva niente.",
+  "settings.notifications.insecure":
+    "Da questo indirizzo il browser non le permette: serve un indirizzo https, oppure AstroLog aperto sul suo stesso PC.",
+  "settings.notifications.iphone":
+    "Su iPhone e iPad arrivano solo all\u{2019}app nella schermata Home: in Safari tocca Condividi, poi Aggiungi alla schermata Home, e apri AstroLog da l\u{00ec}.",
+  "settings.notifications.absent": "Questo browser non riceve notifiche.",
+  "settings.notifications.denied":
+    "Questo browser le blocca per AstroLog: riattivale nelle impostazioni del sito, accanto all\u{2019}indirizzo.",
+  "settings.notifications.failed.subscribe":
+    "Il browser non \u{00e8} riuscito ad attivarle: controlla la connessione e riprova.",
+  "settings.notifications.unknown":
+    "AstroLog non conosce il servizio di notifiche di questo browser: prova con Chrome, Edge, Firefox o Safari.",
+  "settings.notifications.devices": "Dispositivi",
+  "settings.notifications.none": "Nessun dispositivo riceve notifiche.",
+  "settings.notifications.device": "{b} su {s}",
+  "settings.notifications.device.unknown": "Browser non riconosciuto",
+  "settings.notifications.since": "dal {d}",
+  "settings.notifications.remove": "Togli",
+  "settings.notifications.remove.aria": "Togli {n}",
+  "settings.notifications.try": "Manda una prova",
+  "settings.notifications.try.going": "Mando\u{2026}",
+  "settings.notifications.try.failed": "Prova non mandata: AstroLog non risponde, riprova.",
+  "settings.notifications.try.sent": "prova mandata",
+  "settings.notifications.try.refused": "prova rifiutata: toglilo, poi riattivalo da l\u{00ec}",
+  "settings.notifications.try.unreachable": "prova non partita: servizio non raggiunto",
+  "settings.notifications.try.gone": "{n} dispositivi non ricevevano pi\u{00f9}: tolti dall\u{2019}elenco.",
+  "settings.notifications.try.gone.one": "Un dispositivo non riceveva pi\u{00f9}: tolto dall\u{2019}elenco.",
+  "settings.notifications.try.where":
+    "Mandata ma non la vedi? Il sistema pu\u{00f2} nasconderla: su Windows guarda in Impostazioni, Sistema, Notifiche; su Mac in Impostazioni di Sistema, Notifiche; sul telefono nelle notifiche del browser o dell\u{2019}app.",
   "settings.nina.failed": "Le camere non si caricano",
   "settings.nina.failed.why":
     "AstroLog non risponde: il binning resta quello salvato, il Planner lo usa lo stesso.",

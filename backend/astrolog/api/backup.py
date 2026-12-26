@@ -30,7 +30,7 @@ router = APIRouter(prefix="/api/v1", tags=["settings"])
 # refresh and the probe are left out. A rule, not a list of routes, as `access._is_open`.
 _USER_WRITES = re.compile(
     r"^/api/v1/(review/apply|gear/.+|settings|settings/wizard-done|settings/nina/cameras"
-    r"|settings/nina/computers(/\d+(/key)?)?"
+    r"|settings/nina/computers(/\d+(/key)?)?|notifications/devices(/\d+)?"
     r"|weather/meteoblue-key"
     r"|services/sky-key"
     r"|research/campaigns-key|research/register/objects/\d+/words"

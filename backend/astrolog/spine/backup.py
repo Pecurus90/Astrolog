@@ -120,7 +120,7 @@ def collect(
         **{
             table: rows(f"SELECT {', '.join(columns)} FROM {table} ORDER BY {', '.join(columns)}")  # noqa: S608
             for table, columns in _SELECTION
-            if this_machine or table != "nina_computers"  # keys, as the services': they stay here
+            if this_machine or table not in _KEYED  # keys, as the services': they stay here
         },
         "projects": _projects(conn),
         # the file beside the database names each photo, the export carries it
@@ -223,7 +223,7 @@ _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
     "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night", "rig_filters",
-    "register_notes", "report_template", "report_issues",
+    "register_notes", "report_template", "report_issues", "push_devices",
 )  # fmt: skip
 
 
@@ -231,7 +231,7 @@ _ANSWERS: Final = (
 _COUNTED: Final = (
     "declarations", "header_aliases", "camera_biases", "selection_rules", "selection_formulas",
     "projects", "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night",
-    "rig_filters", "register_notes", "report_template", "report_issues",
+    "rig_filters", "register_notes", "report_template", "report_issues", "push_devices",
 )  # fmt: skip
 
 
@@ -314,8 +314,8 @@ def _restore_answers(
             (b["camera"], b["offset"], b["bias_adu"]),
         )
     for table, columns in _SELECTION:  # the selection's rows, keyed by setup, filter and group
-        if table == "nina_computers" and not this_machine:
-            continue  # another machine's keys do not open this one
+        if _stays_out(conn, table, this_machine=this_machine):
+            continue
         if table in ("report_template", "report_issues"):
             continue  # checked field by field, below: it may be someone else's
         marks = ", ".join("?" * len(columns))  # segnaposto-ok: the columns, not the rows
@@ -333,6 +333,14 @@ def _restore_answers(
     for row in data.get("report_issues", []):
         report_issue.restore(conn, row)
     _restore_projects(conn, data.get("projects", []))
+
+
+def _stays_out(conn: sqlite3.Connection, table: str, *, this_machine: bool) -> bool:
+    """Another machine's keys do not open this one; and browsers that said yes to this machine's
+    key would fall silent with the file's."""
+    if not this_machine:
+        return table in _KEYED
+    return table in _PUSH and conn.execute("SELECT 1 FROM push_devices").fetchone() is not None
 
 
 # A project's columns in the file, keyed by object and setup.
@@ -407,7 +415,14 @@ _SELECTION: Final = (
     ("report_issues", ("from_night", "to_night", "station", "words", "stars")),
     # Ricerca > Oggetti: what the user wrote on an object, by its name (ricerca-registro.md)
     ("register_notes", ("key", "note", "names", "watched", "priority", "archived", "uncounted")),
+    # the notifications' key, then who said yes to it (notifiche.md): one without the other is dead
+    ("push_key", ("id", "private_key", "public_key")),
+    ("push_devices", ("endpoint", "p256dh", "auth", "browser", "system", "added_at")),
 )  # fmt: skip
+# The notifications' two sections: they come back together or not at all.
+_PUSH: Final = frozenset({"push_key", "push_devices"})
+# Keys that open this machine alone: out of the export, and never taken from another's.
+_KEYED: Final = _PUSH | {"nina_computers"}
 
 
 class _Table(NamedTuple):

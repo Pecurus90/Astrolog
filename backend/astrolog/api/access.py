@@ -31,7 +31,8 @@ PLUGIN_ROUTES = frozenset(
 def _is_open(path: str) -> bool:
     """Docs, pages and the page's files are public artefacts, not data."""
     # The trailing slash keeps `/assets-other/x.js` closed while `/assets/x.js` is open.
-    return path.startswith((*OPEN_PATHS, page.ASSETS_PATH + "/")) or page.is_page(path)
+    ours = path.startswith((*OPEN_PATHS, page.ASSETS_PATH + "/")) or path in page.ROOT_FILES
+    return ours or page.is_page(path)
 
 
 def _peer(scope: Scope) -> str | None:

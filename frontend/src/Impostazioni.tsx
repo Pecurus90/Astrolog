@@ -26,6 +26,8 @@ const Luna = pigra(() => import("./ImpostazioniLuna"), "Luna")
 const Planner = pigra(() => import("./ImpostazioniPlanner"), "Planner")
 // N.I.N.A. settings section, loaded when opened.
 const Nina = pigra(() => import("./ImpostazioniNina"), "Nina")
+// Notifications settings section, loaded when opened.
+const Notifiche = pigra(() => import("./ImpostazioniNotifiche"), "Notifiche")
 // Weather settings section, loaded when opened.
 const Meteo = pigra(() => import("./ImpostazioniMeteo"), "Meteo")
 // Plate solver settings section, loaded when opened.
@@ -106,6 +108,12 @@ export const SEZIONI: readonly Sezione[] = [
     chiave: "settings.nina",
     sotto: "settings.nina.sub",
     elemento: <Nina />,
+  },
+  {
+    a: "/impostazioni/notifiche",
+    chiave: "settings.notifications",
+    sotto: "settings.notifications.sub",
+    elemento: <Notifiche />,
   },
   {
     a: "/impostazioni/servizi",

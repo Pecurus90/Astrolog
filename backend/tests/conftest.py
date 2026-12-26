@@ -31,6 +31,7 @@ from astrolog.api.app import create_app
 from astrolog.catalog import bundle, load, sesame
 from astrolog.db.connect import connect, create_database
 from astrolog.db.transaction import transaction
+from astrolog.notify import push
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline import roots
 from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
@@ -168,6 +169,7 @@ def dentro_il_recinto(monkeypatch, tmp_path):
 
     for modulo in SCARICANO:
         monkeypatch.setattr(modulo, porta_di(modulo), niente_scaricamento)
+    monkeypatch.setattr(push, "_fetch", niente_scaricamento)  # le notifiche: non chiedono, mandano
     # Il freno di una ricerca al secondo non rallenta la suite: chi lo prova lo rimette.
     monkeypatch.setattr(place, "SEARCH_MIN_INTERVAL_S", 0)
     monkeypatch.setattr(place, "_last_search", 0.0)

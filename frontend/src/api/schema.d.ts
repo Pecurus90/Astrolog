@@ -3063,6 +3063,87 @@ export interface paths {
         patch: operations["switch_computer"];
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notifications
+         * @description The key to subscribe with and the devices, in order of arrival.
+         */
+        get: operations["notifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Push Device
+         * @description The browser that calls receives the notifications from now on; its name comes from its
+         *     `User-Agent`. The same address again is the same device. 422 `unknown_push_service`.
+         */
+        post: operations["add_push_device"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/devices/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Push Device
+         * @description That device receives no more. 404 `device_not_found`.
+         */
+        delete: operations["remove_push_device"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try Notifications
+         * @description A notification to every device, now. One its service no longer knows is taken off.
+         */
+        post: operations["try_notifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stanotte/setup": {
         parameters: {
             query?: never;
@@ -5288,6 +5369,15 @@ export interface components {
             worst: number | null;
         };
         /**
+         * DeviceIn
+         * @description What `PushManager.subscribe` gives a browser.
+         */
+        DeviceIn: {
+            endpoint: components["schemas"]["Given"];
+            p256dh: components["schemas"]["Given"];
+            auth: components["schemas"]["Given"];
+        };
+        /**
          * DiaryEntry
          * @description A diary line with whose it is.
          */
@@ -6621,6 +6711,7 @@ export interface components {
             /** Run Started */
             run_started: boolean;
         };
+        Given: string;
         /**
          * GoalIn
          * @description Binning not sent keeps what the row had: Modifica sends hours only.
@@ -9617,6 +9708,22 @@ export interface components {
             url: string;
         };
         /**
+         * NotificationsOut
+         * @description The section: what a browser subscribes with, and who already did.
+         */
+        NotificationsOut: {
+            /**
+             * Public Key
+             * @description VAPID's, base64url: `applicationServerKey`.
+             */
+            public_key: string;
+            /**
+             * Devices
+             * @description In order of arrival.
+             */
+            devices: components["schemas"]["PushDevice"][];
+        };
+        /**
          * Number
          * @description A plain number of a rig or piece, such as a focal ratio: its value, or what it lacks.
          */
@@ -10239,6 +10346,13 @@ export interface components {
          * @enum {string}
          */
         Origin: "start" | "setup" | "group" | "draft";
+        /**
+         * Outcome
+         * @description How a sending went. `sent` is the service's word: whether the device shows it, nobody
+         *     says.
+         * @enum {string}
+         */
+        Outcome: "sent" | "gone" | "refused" | "unreachable";
         /**
          * Overlapping
          * @description A registered folder the probed one holds or sits inside, with its present frames.
@@ -12071,6 +12185,31 @@ export interface components {
         PublishedIn: {
             /** Published */
             published: boolean;
+        };
+        /**
+         * PushDevice
+         * @description A browser that receives the notifications.
+         */
+        PushDevice: {
+            /** Id */
+            id: number;
+            /**
+             * Browser
+             * @description Its name, a proper noun; null: not recognised.
+             */
+            browser: string | null;
+            /**
+             * System
+             * @description Windows, Mac, iPhone...; null: not recognised.
+             */
+            system: string | null;
+            /** Added At */
+            added_at: string;
+            /**
+             * Endpoint End
+             * @description The end of its address: how a browser finds itself. The whole never comes out.
+             */
+            endpoint_end: string;
         };
         /**
          * Range
@@ -16238,6 +16377,23 @@ export interface components {
              * @description Null: no focal ratio.
              */
             aperture_mm?: number | null;
+        };
+        /**
+         * Tried
+         * @description How the try went for a device. `sent`: the service took it; nobody says if it is shown.
+         */
+        Tried: {
+            /** Id */
+            id: number;
+            outcome: components["schemas"]["Outcome"];
+        };
+        /**
+         * TryOut
+         * @description One outcome for each device, those that are gone already taken off the list.
+         */
+        TryOut: {
+            /** Tried */
+            tried: components["schemas"]["Tried"][];
         };
         /**
          * TypeGroup
@@ -22309,6 +22465,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    notifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationsOut"];
+                };
+            };
+        };
+    };
+    add_push_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_push_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    try_notifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TryOut"];
                 };
             };
         };

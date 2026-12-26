@@ -851,6 +851,21 @@ che comincia, messe a fuoco, flip, stella di guida persa, errori, pause. Con piu
 uno. Lo ritrovi in *Notti*, in fondo a *Tutto della notte*. Di giorno la pagina mostra l'ultima
 notte di ogni setup.
 
+## Notifiche
+
+AstroLog puo' avvisarti anche ad app chiusa. In *Impostazioni*, *Notifiche*, premi **Attiva le
+notifiche** su ogni dispositivo che deve riceverle: il browser ti chiede il permesso una volta sola.
+La carta *Dispositivi* li elenca tutti; **Togli** ne leva uno anche da lontano.
+
+**Manda una prova** ti dice se il giro funziona. Se accanto al dispositivo leggi *prova mandata* ma a
+schermo non compare niente, la nasconde il sistema: su Windows guarda in *Impostazioni*, *Sistema*,
+*Notifiche*, e controlla che il browser sia acceso.
+
+Le notifiche partono da AstroLog: finche' e' spento non arriva niente. Il browser le permette solo se
+apri AstroLog sul suo stesso PC o da un indirizzo https; su iPhone e iPad arrivano solo all'app
+aggiunta alla schermata Home. Per ora arriva soltanto la prova: gli avvisi veri vengono coi prossimi
+passi.
+
 ## Ricerca
 
 **Per chi misura, non per chi fotografa.** Oggi la pagina fa sei cose. La prima sono i **minimi delle binarie a

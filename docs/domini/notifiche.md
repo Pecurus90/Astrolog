@@ -2,8 +2,8 @@
 
 AstroLog avvisa l'utente ad app chiusa, su PC, Mac, NAS, Android e iPhone. Deciso con Marco il
 26/12/2026 (passo 44.7.1), dopo quattro pareri indipendenti sull'elenco. Cosa manda il plugin sta in
-[`notte-col-plugin.md`](notte-col-plugin.md) par. 8. Niente di qui e' ancora costruito: lo stato e'
-in `docs/piano.json`, passi 44.7.1.x.
+[`notte-col-plugin.md`](notte-col-plugin.md) par. 8. Costruito l'invio (par. 3, passo 44.7.1.2); gli
+avvisi no: lo stato e' in `docs/piano.json`, passi 44.7.1.x.
 
 **Fonti**: [M] Marco · [C] documentazione pubblica · [P] provato · [Ded] deduzione · [T] da tarare.
 
@@ -87,7 +87,16 @@ Web Push, mandata da AstroLog; servizi di Google, Apple e Mozilla in mezzo, senz
   architetture di ADR 0043). `sub` di VAPID senza percorso, scadenza sotto le 24 ore: Apple rifiuta il
   resto.
 - **Iscrizione morta**: 404 e 410 la tolgono.
+- **Chiave** (`push_key`): P-256, l'unica che VAPID ammette (RFC 8292 3.2); una sola, fatta al primo
+  avvio. Con un'altra ogni dispositivo dovrebbe riattivarsi, quindi sta nel backup coi dispositivi
+  (`push_devices`): tornano insieme, e solo dove nessuno si e' ancora iscritto. Mai nell'esportazione.
+- **Solo servizi noti**: Google, Mozilla, Apple, Microsoft (`notify/devices.py`); un altro indirizzo e'
+  un 422, e un rinvio non si segue: chi chiama la rotta non fa chiamare altri host ad AstroLog.
+- **Codice**: `astrolog/notify` (chiave, dispositivi, invio, parole nella lingua dell'app),
+  `api/notifications.py`, `ImpostazioniNotifiche.tsx`, `notificheDelBrowser.ts`, il service worker in `frontend/public/`.
+  L'indirizzo di un dispositivo non esce mai intero: la pagina si riconosce dalla fine.
 
 **Provato il 26/12/2026** [P]: da Python a Chrome 1,2 s, decifrata. A schermo non e' comparsa: Windows
 aveva le notifiche di Chrome spente, e `showNotification` riesce lo stesso. L'app non puo' accorgersene:
-serve «Manda una prova», con scritto dove guardare. Android e iPhone non ancora provati.
+serve «Manda una prova», con scritto dove guardare. Dall'app (passo 44.7.1.2): da Impostazioni a Chrome
+su `localhost` in 0,5 s. Android e iPhone non ancora provati.

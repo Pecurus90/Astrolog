@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 237, tipi 560, regole 5599).
+Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 238, tipi 566, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -34,6 +34,7 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `TOKEN_HEADER` costante: Request header carrying the desktop's access token, or a N.I.N.A. computer's key.
 - `_WEATHER_TICK_S` costante: a site declared now gets its forecast at once, not at the next three-hour round.
 - `_catalog_step` funzione: Seconds of work: in the round only, never at start nor inside a gesture.
+- `_ensure_push_key` funzione: The key the notifications are signed with, before a page asks for it.
 - `_lifespan` funzione: App lifespan: starts the scan, weather and orbit threads as asked; on close stops and joins every job and thread.
 - `_load_catalog` funzione: A catalog that fails to load does not stop the app: the archive still works without names (what is left in place is the contract of GET /api/health).
 - `_readable_id` funzione: The client is generated from these ids: FastAPI's default (`review_api_v1_review_get`) would leak into it, and renaming later breaks its users.
@@ -778,6 +779,21 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `renew_computer_key` funzione: A new key, whole this once: the old one stops at once, a computer turned off is on again. 404 `computer_not_found`.
 - `switch_computer` funzione: Turns its key off, or on again as it was. 404 `computer_not_found`.
 
+## backend/astrolog/api/notifications.py
+
+- `DeviceIn` classe: What `PushManager.subscribe` gives a browser.
+- `NotificationsOut` classe: The section: what a browser subscribes with, and who already did.
+- `PushDevice` classe: A browser that receives the notifications.
+- `Tried` classe: How the try went for a device. `sent`: the service took it; nobody says if it is shown.
+- `TryOut` classe: One outcome for each device, those that are gone already taken off the list.
+- `_LONGEST` costante: the services' addresses are some two hundred characters
+- `_TRY_LASTS_S` costante: whoever pressed the button is watching
+- `_section` funzione: The whole section, after a read or a write.
+- `add_push_device` funzione: The browser that calls receives the notifications from now on; its name comes from its `User-Agent`. The same address again is the same device. 422 `unknown_push_service`.
+- `notifications` funzione: The key to subscribe with and the devices, in order of arrival.
+- `remove_push_device` funzione: That device receives no more. 404 `device_not_found`.
+- `try_notifications` funzione: A notification to every device, now. One its service no longer knows is taken off.
+
 ## backend/astrolog/api/objects.py
 
 - `_PANEL` costante: Query narrowing a mosaic to one of its panels.
@@ -812,8 +828,10 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `FONT_TYPES` costante: Fonts already compressed inside (W3C WOFF2 5.2): never gzipped again. Types per RFC 8081.
 - `PAGE_PATH` costante: where the app's single page is served
 - `PRECOMPRESSED` costante: Copies written by the build (vite.config.ts), best first: brotli is smaller than gzip.
+- `ROOT_FILES` costante: Files a browser asks at the root, without the key: the service worker, whose place is its reach (W3C Service Workers, scope), the manifest (W3C Web App Manifest) and the icons it names.
 - `TOKEN_META` costante: Meta tag that hands the API token to the page, the key filled in.
 - `WEB_DIR` costante: the built frontend, default
+- `_root_file` funzione: The route of one file: no hash in its name, so the browser asks again every time.
 - `_served` funzione: One home for both routes, so they cannot disagree on the key or on the unbuilt page.
 - `accepted` funzione: Codings the browser takes, q=0 excluded (RFC 9110 12.5.3).
 - `is_page` funzione: A rule, not a list: the addresses belong to the frontend router, and a copy here would answer 404 to the next page. Not the API and not a file, so no extra file becomes readable.
@@ -2026,6 +2044,46 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `download` funzione: To a file, in chunks: the MPC's 95 MB of orbits never pass through memory. The timeout is per socket read, not for the whole file.
 - `fetch` funzione: GET, or POST of a `form`, with the app's User-Agent: the body as JSON, or as text when not. `auth`: user and password, never in the address. `payload`: a GET that carries JSON.
 - `service_of` funzione: The query may carry the user's personal key, and the log is the file attached to a report.
+
+## backend/astrolog/notify/devices.py
+
+- `Device` classe: A browser that receives the notifications.
+- `Device.endpoint_end` metodo: How the browser finds itself in the list.
+- `UnknownServiceError` classe: The address belongs to no push service AstroLog knows.
+- `_ADD` costante: A browser said yes: again, its keys may be new.
+- `_ADDRESS` costante: An address whose host reads the same to every parser: no user, port or backslash before the path.
+- `_ALL` costante: Every device in order of arrival.
+- `_BROWSERS` costante: What a user agent says, first match wins: Edge and Opera also say Chrome, Chrome says Safari.
+- `_KEY_BYTES` costante: Bytes of a P-256 private key.
+- `_SERVICES` costante: The only services an address may belong to: AstroLog calls no other host for a browser.
+- `_SHOWN` costante: How many characters of an address tell a browser which row is its own.
+- `_SYSTEMS` costante: The same for the system: Android also says Linux, an iPhone says "like Mac OS X".
+- `_named` funzione: The first name the user agent matches; None: none.
+- `_text` funzione: Base64url without padding, as every push header wants it (RFC 7515, appendix C).
+- `add` funzione: A browser that said yes; the same address again is the same device.
+- `ensure_key` funzione: The key pair, made once: another key and every browser would have to say yes again.
+- `every` funzione: Every device, in order of arrival.
+- `known_service` funzione: An https address of a known push service: the caller of the route chooses it.
+- `private_key` funzione: What signs: never out of here but to the sender.
+- `public_key` funzione: What a browser asks its service with.
+- `remove` funzione: No more notifications there; False: no such device.
+
+## backend/astrolog/notify/push.py
+
+- `Message` classe: What a device shows, and the page a tap opens.
+- `Outcome` classe: How a sending went. `sent` is the service's word: whether the device shows it, nobody says.
+- `_CONTACT` costante: Who sends, as VAPID wants it: a service with a complaint writes there.
+- `_GONE` costante: The subscription is no longer there.
+- `_LATER` costante: Too many: a later try passes.
+- `_SERVER` costante: From here on the service's own trouble.
+- `_fetch` funzione: The service's status. The library comes in here: it is heavy, and most starts never send.
+- `_outcome` funzione: What a service's status means.
+- `send` funzione: One try. The log says the service and the status, never the device's address.
+
+## backend/astrolog/notify/words.py
+
+- `_TRIAL` costante: The try sent from Impostazioni: title and text.
+- `trial` funzione: Title and text of the try.
 
 ## backend/astrolog/optics_limits.py
 
@@ -4727,10 +4785,12 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `_HOME` costante: The home site's id.
 - `_INSTRUMENT` costante: The whole card (ADR 0021), in one home: a field added to the card travels without a second list. A camera's file-told fields are columns the next scan rewrites: the user's word is a declaration.
 - `_KEEP_OUT` costante: Forgets a site's dismissed Bortle class.
+- `_KEYED` costante: Keys that open this machine alone: out of the export, and never taken from another's.
 - `_NONE_MOVES` costante: Clears "no filter" from the other filters: the file's one wins.
 - `_PROJECT` costante: A project's columns in the file, keyed by object and setup.
 - `_PROJECT_COLUMNS` costante: "rows" is a word of SQL
 - `_PROJECT_DEFAULTS` costante: a file written before a column was added: its value as the schema's default
+- `_PUSH` costante: The notifications' two sections: they come back together or not at all.
 - `_REPLACE` costante: How a row of the file meets the one here; the computers with N.I.N.A. alone are left as they are.
 - `_ROOTS` costante: Every scanned folder, retired ones included, with its saved sample.
 - `_SAMPLE` costante: one shot per path: the one on disk, else the last gone (a shot back reuses its older row)
@@ -4752,6 +4812,7 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `_restore_projects` funzione: Same object and rig: the file's framing and goals win, goals it does not name stay.
 - `_restore_site` funzione: The zone is computed again, offline: it follows the coordinates, which are in the file.
 - `_restore_sites` funzione: Home read before the file and after it: the old home may come first in the file (#122).
+- `_stays_out` funzione: Another machine's keys do not open this one; and browsers that said yes to this machine's key would fall silent with the file's.
 - `_upsert` funzione: Row id after inserting, or updating on its key, the columns the row carries.
 - `checked` funzione: The data itself if it is a backup of this version; otherwise raises `BackupError`.
 - `collect` funzione: Declared tables by stable keys; `this_machine=False`: no service keys, no solver path (ADR 0017). `photos`: the previews' folder, for an export carrying the photos themselves.
@@ -8464,6 +8525,7 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `Luna` funzione: Moon settings section, loaded when opened.
 - `Meteo` funzione: Weather settings section, loaded when opened.
 - `Nina` funzione: N.I.N.A. settings section, loaded when opened.
+- `Notifiche` funzione: Notifications settings section, loaded when opened.
 - `PilloleSiti` funzione: Site pills and "Add site" of the Sites section, loaded when opened.
 - `Planner` funzione: Planner settings section, loaded when opened.
 - `Riconoscitore` funzione: Plate solver settings section, loaded when opened.
@@ -8603,6 +8665,23 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 - `limiteDetto` funzione: A number's bounds in words: "da 0 in su", "da -20 a meno di 0".
 - `notaDi` funzione: The help at a number's right: the automatic value and where it comes from, the one a written field goes back to, or the row's own.
 - `useScritto` funzione: A number being written: its text, why it cannot go, and `lascia` that sends it on leaving the field when it changed and fits, then shows the saved value again.
+
+## frontend/src/ImpostazioniNotifiche.tsx
+
+- `Dispositivi` componente: Every device, how the last try went for each, and where to look when nothing shows.
+- `Dispositivo` tipo: A browser that receives them.
+- `DopoLaProva` componente: Under the devices after a try: who was gone, and where to look when nothing shows.
+- `ESITI` costante: How the try went, beside the device; one that is gone has no row left.
+- `Elenco` tipo: Answer of `/notifications`: the key to subscribe with and the devices.
+- `NOTIFICHE` costante: Query key of the section.
+- `Notifiche` componente: Impostazioni > **Notifiche** (notifiche.md par. 3): this browser, the devices that receive them, and a try, since no browser says whether the system then shows them.
+- `PERCHE_NO` costante: Why this browser cannot receive them, in words.
+- `Prova` tipo: How a try went for a device.
+- `QUI` costante: Query key of this browser's own subscription.
+- `QuestoDispositivo` componente: This browser: on, off, or why it cannot.
+- `RigaDispositivo` componente: A device: its browser and system, since when, how the try went, and Togli.
+- `Scrivi` tipo: What the two cards write with.
+- `useScriviNotifiche` funzione: Turns on this browser, takes a device off, sends the try.
 
 ## frontend/src/ImpostazioniPlanner.tsx
 
@@ -11893,6 +11972,16 @@ Voci: 15275 (funzioni 4250, componenti 721, costanti 2856, classi 1052, metodi 2
 ## frontend/src/misureDelSetup.ts
 
 - `coppiaDelSetup` funzione: Optics and camera in full, "ottica non indicata" for the missing one (board `defC`).
+
+## frontend/src/notificheDelBrowser.ts
+
+- `Iscrizione` tipo: What AstroLog needs to write to this browser.
+- `Possibilita` tipo: Why this browser cannot receive them, or that it can.
+- `diApple` funzione: An iPhone or iPad; an iPad says it is a Mac, and no Mac has a screen to touch.
+- `inByte` funzione: Base64url as bytes, the form every browser takes the key in.
+- `iscrivi` funzione: Asks the permission and subscribes; null: the user said no. Called from a tap: iOS asks only then. A subscription made with another key is dead, and is made again.
+- `iscrizione` funzione: The address its maker's service gave this browser; null: it never said yes, or took it back.
+- `possibilita` funzione: What this browser can do now.
 
 ## frontend/src/pagine.tsx
 

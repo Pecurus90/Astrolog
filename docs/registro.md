@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 734; senza fonte: 0.
-Fonti: C norma: 320; U usanza: 16; D metodo: 83; M misura: 26; P decisione: 67; T tecnico: 230.
+Valori: 741; senza fonte: 0.
+Fonti: C norma: 324; U usanza: 16; D metodo: 84; M misura: 26; P decisione: 67; T tecnico: 232.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -182,6 +182,13 @@ Fonti: C norma: 320; U usanza: 16; D metodo: 83; M misura: 26; P decisione: 67; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _NAME_MAX | `60` | D ADR 0055: it fits its row |
+
+### api/notifications.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _LONGEST | `2000` | T |
+| _TRY_LASTS_S | `60` | T |
 
 ### api/orbits.py
 
@@ -578,6 +585,21 @@ Fonti: C norma: 320; U usanza: 16; D metodo: 83; M misura: 26; P decisione: 67; 
 | WATCHED_TIMEOUT_S | `10` | C Nielsen 1993: 10 s attention limit |
 | _REFUSALS | `frozenset({400, 401, 403})` | C RFC 9110 15.5.1-15.5.4 |
 | _LIMIT | `429` | C RFC 6585 4 |
+
+### notify/devices.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _KEY_BYTES | `32` | C RFC 8292 3.2: VAPID signs with ES256, on P-256 |
+| _SHOWN | `16` | D notifiche.md par. 3: enough to be its own, too few to be called |
+
+### notify/push.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _GONE | `frozenset({404, 410})` | C RFC 8030 7.3 |
+| _LATER | `429` | C RFC 8030 8.4 |
+| _SERVER | `500` | C RFC 9110 15.6 |
 
 ### optics_limits.py
 

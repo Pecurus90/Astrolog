@@ -2146,6 +2146,26 @@ CREATE TABLE nina_computers (
   site_id    INTEGER REFERENCES sites (id) ON DELETE SET NULL
 ) STRICT;
 
+-- RILEVATO. La chiave che firma le notifiche (notifiche.md par. 3), una sola, base64url: la
+-- privata non esce dall'API ne' dall'esportazione, il backup la tiene.
+CREATE TABLE push_key (
+  id          INTEGER PRIMARY KEY CHECK (id = 1),
+  private_key TEXT NOT NULL,
+  public_key  TEXT NOT NULL
+) STRICT;
+
+-- DICHIARATO. I browser che hanno detto si' alle notifiche: l'indirizzo dato dal servizio di chi
+-- lo fa e le due chiavi con cui si cifra per lui (RFC 8291). Vale solo con `push_key`.
+CREATE TABLE push_devices (
+  id       INTEGER PRIMARY KEY,
+  endpoint TEXT NOT NULL UNIQUE,
+  p256dh   TEXT NOT NULL,
+  auth     TEXT NOT NULL,
+  browser  TEXT,           -- "Chrome"; NULL: non riconosciuto
+  system   TEXT,           -- "Windows", "iPhone"
+  added_at TEXT NOT NULL
+) STRICT;
+
 -- DICHIARATO. Impostazioni > Setup, la notte del setup (piano-della-notte.md, "Impostazioni >
 -- Planner e setup"; notte-col-plugin.md par. 5): avvio e fine, tempi, flip, flat. NULL: non scritto.
 CREATE TABLE rig_night (

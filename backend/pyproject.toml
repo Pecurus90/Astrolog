@@ -42,6 +42,10 @@ dependencies = [
                              #         piu' veloce di astropy, Python puro; porta jplephem e sgp4 (MIT)
   "skyfield-data>=7.0.0",      # MIT   - la DE421 del JPL dentro la ruota (17 MB, 1899-2053):
                              #         nessun download, mai
+  "pywebpush>=2.5.0",          # MPL-2.0 - le notifiche ad app chiusa (passo 44.7.1): cifra e firma la
+                             #         Web Push (RFC 8291, 8292); porta requests e aiohttp (Apache-2.0)
+  "cryptography>=49.0.0",      # Apache-2.0 o BSD-3 - la chiave che firma le notifiche; gia' sotto
+                             #         pywebpush, ruote per le quattro
   "send2trash>=2.2.0",         # BSD-3 - Elimina della Selezione nel cestino di Windows, Mac e
                              #         Linux (spec freedesktop; passo 40.1); Python puro
 ]
@@ -159,6 +163,8 @@ show_missing = true
 #                    Sole (casella 3+). Puro e offline.
 #   astrolog.weather il meteo: chiede ai servizi e scrive le notti col loro riassunto. Accanto
 #                    alla spina, e i due non si conoscono (docs/domini/meteo.md).
+#   astrolog.notify  le notifiche ad app chiusa: chiave, dispositivi, invio. Sopra la spina, di cui
+#                    racconta i fatti (docs/domini/notifiche.md).
 
 [tool.importlinter]
 root_package = "astrolog"
@@ -173,6 +179,7 @@ type = "layers"
 # spina e sopra il fondo: legge i siti con `place`, che porta `db.row`.
 layers = [
   "astrolog.api",
+  "astrolog.notify",
   "astrolog.spine | astrolog.weather | astrolog.orbits",
   "astrolog.site_of",
   "astrolog.fits | astrolog.vocab | astrolog.db | astrolog.catalog | astrolog.ephemeris",
