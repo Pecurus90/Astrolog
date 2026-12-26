@@ -24,9 +24,7 @@ import {
   secondi,
 } from "./RicercaOggettiDati"
 import { Registro } from "./RicercaRegistro"
-
-// [T] rows shown at first, and at each "Mostra altri": two screens
-export const RIGHE = 50
+import { Sfoglia } from "./RicercaSfoglia"
 
 // The columns of the list, each a way to sort it.
 const COLONNE: readonly { k: Colonna; l: Chiave }[] = [
@@ -47,7 +45,9 @@ const COLONNE: readonly { k: Colonna; l: Chiave }[] = [
 export function RicercaOggetti() {
   return (
     <Registro vuoto={{ titolo: t("register.none"), testo: t("register.none.why") }}>
-      {({ oggetti, apri, importa }) => <Elenco oggetti={oggetti} apri={apri} importa={importa} />}
+      {({ oggetti, stazione, apri, importa }) => (
+        <Elenco oggetti={oggetti} stazione={stazione} apri={apri} importa={importa} />
+      )}
     </Registro>
   )
 }
@@ -55,20 +55,18 @@ export function RicercaOggetti() {
 // The card of the list: how many, the search, the pills, the table and its export.
 function Elenco({
   oggetti,
+  stazione,
   apri,
   importa,
 }: {
   oggetti: readonly OggettoMisurato[]
+  stazione: string | null
   apri: (id: number) => void
   importa: () => void
 }) {
   const [criteri, setCriteri] = useState<Criteri>(NESSUN_CRITERIO)
   const [ordine, setOrdine] = useState<Ordine>({ colonna: "last", giu: true })
-  const [righe, setRighe] = useState(RIGHE)
-  const cerca = (c: Partial<Criteri>) => {
-    setCriteri((prima) => ({ ...prima, ...c }))
-    setRighe(RIGHE)
-  }
+  const cerca = (c: Partial<Criteri>) => setCriteri((prima) => ({ ...prima, ...c }))
   const visti = ordinati(filtrati(oggetti, criteri), ordine)
   const quanti = (c: Partial<Criteri>) =>
     numero(filtrati(oggetti, { ...NESSUN_CRITERIO, archiviati: criteri.archiviati, ...c }).length)
@@ -162,18 +160,10 @@ function Elenco({
           }
         />
       ) : (
-        <>
-          <Tabella oggetti={visti.slice(0, righe)} ordine={ordine} ordina={setOrdine} apri={apri} />
-          <div className="al-riga al-a-capo al-spazio-3">
-            {visti.length > righe && (
-              <button
-                type="button"
-                onClick={() => setRighe(righe + RIGHE)}
-                className="al-bottone al-bottone--contorno"
-              >
-                {t("archive.more", { n: numero(visti.slice(righe, righe + RIGHE).length) })}
-              </button>
-            )}
+        <Sfoglia
+          righe={visti}
+          scelta={JSON.stringify([stazione, criteri, ordine])}
+          accanto={
             <button
               type="button"
               onClick={() => scarica(t("register.csv.name"), inCsv(visti))}
@@ -181,8 +171,12 @@ function Elenco({
             >
               {t("register.csv")}
             </button>
-          </div>
-        </>
+          }
+        >
+          {(visibili) => (
+            <Tabella oggetti={visibili} ordine={ordine} ordina={setOrdine} apri={apri} />
+          )}
+        </Sfoglia>
       )}
     </Carta>
   )

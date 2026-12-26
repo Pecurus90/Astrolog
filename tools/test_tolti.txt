@@ -1245,3 +1245,5 @@ test_only_the_filters_that_fit_the_setup_s_minutes_and_always_one - i tempi sono
 test_a_part_of_one_written_minute_is_drawn - i tempi sono in secondi: test_a_part_of_one_written_second_is_drawn
 test_an_observer_s_name_lasts_a_month - il nome vale una notte o un file, non un mese: test_an_observer_s_name_lasts_a_night
 un modello ha i suoi cinque campi, ognuno com'e' ammesso - i campi sono sei con le parti tolte: un modello ha i suoi campi e basta, ognuno com'e' ammesso
+cinquanta alla volta, e tutte nel CSV - ora a pagine di venti: venti per pagina, e tutte nel CSV
+cinquanta righe alla volta - ora a pagine di venti: venti righe per pagina; un altro ordine o una ricerca tornano alla prima

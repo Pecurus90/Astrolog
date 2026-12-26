@@ -11,6 +11,7 @@ import { Avviso } from "./componenti/Avviso"
 import { Finestra } from "./componenti/Finestra"
 import { gesto } from "./componenti/gesto"
 import { giorno, numero, t } from "./i18n"
+import { Sfoglia } from "./RicercaSfoglia"
 
 /** The import window (board `Ricerca`, `I`): the files chosen, how each went, and those already in,
  *  each to be taken out. */
@@ -116,27 +117,31 @@ export function FileImportati() {
       <h3 className="al-ric__blocco-t al-testo al-testo--nota al-testo--forte al-testo--tenue">
         {t("register.files")}
       </h3>
-      <table className="al-ric__tabella al-testo al-testo--piccolo">
-        <tbody>
-          {files.map((f) => (
-            <tr key={f.id}>
-              <td>{f.name}</td>
-              <td>{giorno(f.imported_at)}</td>
-              <td>{t("register.measures", { n: numero(f.measures) })}</td>
-              <td>
-                <a
-                  href="#"
-                  role="button"
-                  aria-label={t("register.files.remove", { nome: f.name })}
-                  onClick={gesto(() => setScelto(f))}
-                >
-                  {t("action.remove")}
-                </a>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Sfoglia righe={files}>
+        {(visibili) => (
+          <table className="al-ric__tabella al-testo al-testo--piccolo">
+            <tbody>
+              {visibili.map((f) => (
+                <tr key={f.id}>
+                  <td>{f.name}</td>
+                  <td>{giorno(f.imported_at)}</td>
+                  <td>{t("register.measures", { n: numero(f.measures) })}</td>
+                  <td>
+                    <a
+                      href="#"
+                      role="button"
+                      aria-label={t("register.files.remove", { nome: f.name })}
+                      onClick={gesto(() => setScelto(f))}
+                    >
+                      {t("action.remove")}
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Sfoglia>
       {scelto && (
         <div className="al-riga al-a-capo al-spazio-3" aria-live="polite">
           <span className="al-testo al-testo--piccolo al-flessibile">

@@ -204,16 +204,43 @@ describe("la Ricerca, Oggetti", () => {
     expect(nomi()).toEqual(["C/2026 X99", "AR LAC", "2026 XA912"])
   })
 
-  it("cinquanta righe alla volta", async () => {
-    const tanti = Array.from({ length: 70 }, (_, i) => ({ ...NEO, id: i + 1, name: `X99 ${i}` }))
+  it("un'altra stazione, anche gia' letta, torna alla prima pagina", async () => {
+    const tanti = Array.from({ length: 45 }, (_, i) => ({ ...NEO, id: i + 1, name: `X99 ${i}` }))
     await apri({
       [`GET ${REGISTRO}/objects`]: { stato: 200, corpo: { objects: tanti, stations: STAZIONI } },
     })
-    const altri = await screen.findByRole("button", { name: "Mostra altri 20" })
-    expect(nomi()).toHaveLength(50)
-    fireEvent.click(altri)
-    expect(nomi()).toHaveLength(70)
-    expect(screen.queryByRole("button", { name: /Mostra altri/ })).toBeNull()
+    const scegli = async (value: string) =>
+      fireEvent.change(await screen.findByRole("combobox", { name: "Stazione" }), {
+        target: { value },
+      })
+    await scegli("X99")
+    await waitFor(() => expect(window.location.search).toContain("X99"))
+    await screen.findByText("1–20 di 45")
+    fireEvent.click(screen.getByRole("button", { name: "Avanti ›" }))
+    expect(screen.getByText("21–40 di 45")).toBeDefined()
+    await scegli("")
+    expect(await screen.findByText("1–20 di 45")).toBeDefined()
+  })
+
+  it("venti righe per pagina; un altro ordine o una ricerca tornano alla prima", async () => {
+    const tanti = Array.from({ length: 45 }, (_, i) => ({ ...NEO, id: i + 1, name: `X99 ${i}` }))
+    await apri({
+      [`GET ${REGISTRO}/objects`]: { stato: 200, corpo: { objects: tanti, stations: STAZIONI } },
+    })
+    const avanti = () => fireEvent.click(screen.getByRole("button", { name: "Avanti \u203a" }))
+    await screen.findByText("1\u201320 di 45")
+    expect(nomi()).toHaveLength(20)
+    avanti()
+    avanti()
+    expect(nomi()).toHaveLength(5)
+    fireEvent.click(screen.getByRole("link", { name: "Oggetto" }))
+    expect(screen.getByText("1\u201320 di 45")).toBeDefined()
+    avanti()
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "X99 4" } })
+    expect(nomi()).toHaveLength(6)
+    expect(screen.queryByRole("button", { name: "Avanti \u203a" })).toBeNull()
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } })
+    expect(screen.getByText("1\u201320 di 45")).toBeDefined()
   })
 
   it("la stazione sta nell'indirizzo, e le linguette portano a Stanotte", async () => {

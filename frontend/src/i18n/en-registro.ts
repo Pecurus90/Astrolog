@@ -294,6 +294,9 @@ export const enRegistro = {
   "research.report.star.some.rejected.one": "1 rejected",
   "research.report.star.some.rejected": "{n} rejected",
   "research.report.month": "A month",
+  "research.pages.back": "\u2039 Back",
+  "research.pages.on": "Next \u203a",
+  "research.pages.which": "{da}\u2013{a} of {n}",
   "research.rank": "Your place among the others",
   "research.rank.what": "MPECs of {anno} that name the station’s code", // glifo-ok: text
   "research.rank.where": "Where",

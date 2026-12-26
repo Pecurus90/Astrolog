@@ -950,6 +950,9 @@ AstroLog chiede le orbite da solo, un po' alla volta; *Chiedi ora* lo fa subito,
 massimo una volta al giorno. Al JPL arrivano il nome ufficiale dell'oggetto, il codice della stazione e le
 ore delle misure. Serve il codice MPC della stazione, che si scrive nel sito, in *Impostazioni*.
 
+Gli elenchi della Ricerca mostrano venti righe per pagina: *Avanti* e *Indietro* le sfogliano. Dove c'e'
+*Esporta in CSV*, il file ha le righe di tutte le pagine.
+
 In *Curve di luce* c'e' una riga per ogni notte e filtro, con quanti punti hai e il loro errore tipico. In
 *I file importati* trovi da dove vengono le misure, e puoi togliere un file.
 

@@ -160,7 +160,8 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
 - **Generi**: Astrometria, Curve di luce, File importati (`?genere=`); oggetto `?misurato=`, anno `?anno=`, stazione `?stazione=`.
 - **Bersaglio**: i residui giudicati, cerchi a 0,5 e 1 secondo d'arco; oltre 1 in rosso, oltre 1,6 fermi al bordo.
 - **Giudicati**: non i rifiutati dall'MPC, ne' quelli con l'orbita incerta; nella tabella ci sono tutti.
-- **Serie di luce**: una per oggetto, notte e filtro, con l'errore mediano. Le ultime 5000 posizioni; CSV di cio' che si vede.
+- **Serie di luce**: una per oggetto, notte e filtro, con l'errore mediano. Le ultime 5000 posizioni; CSV di tutte.
+- **Pagine**: gli elenchi della Ricerca vanno a pagine di 20 (Marco 26/12, `RicercaSfoglia.tsx`).
 
 ### Residui
 

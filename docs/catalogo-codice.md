@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14891 (funzioni 4087, componenti 702, costanti 2750, classi 998, metodi 208, tipi 547, regole 5599).
+Voci: 14891 (funzioni 4087, componenti 703, costanti 2749, classi 998, metodi 208, tipi 547, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -9623,7 +9623,7 @@ Voci: 14891 (funzioni 4087, componenti 702, costanti 2750, classi 998, metodi 20
 - `Attesa` componente: What a tab of the register says while it reads and when it does not.
 - `Curve` componente: The brightness measured, a row a series.
 - `Domanda` componente: When the orbits were asked, and the asking again.
-- `Elenco` componente: A list a page at a time, with how to see more of it and how to take it away.
+- `Elenco` componente: A list a page at a time, and how to take it away.
 - `Giudizio` componente: The target and what its dots say together.
 - `Luoghi` componente: The places measured, the newest first.
 - `Misure` componente: The bar of the genres with its filters, and the genre open.
@@ -9664,7 +9664,6 @@ Voci: 14891 (funzioni 4087, componenti 702, costanti 2750, classi 998, metodi 20
 
 - `COLONNE` costante: The columns of the list, each a way to sort it.
 - `Elenco` componente: The card of the list: how many, the search, the pills, the table and its export.
-- `RIGHE` costante: rows shown at first, and at each "Mostra altri": two screens
 - `RicercaOggetti` componente: The tab **Oggetti** of Ricerca (board `Ricerca`, `ogg`): who was measured, how many times and when, and what became of it. Station and open object live in the address (`?stazione=&oggetto=`).
 - `Tabella` componente: The table: a click on a heading sorts by it, again the other way.
 
@@ -9841,6 +9840,10 @@ Voci: 14891 (funzioni 4087, componenti 702, costanti 2750, classi 998, metodi 20
 - `Primo` componente: An object worth a page: its drawing, and its story in words.
 - `QuantoPrecisi` componente: How sure the places are: the target, and by magnitude and altitude.
 - `Riquadro` componente: A drawing with its small title over it.
+
+## frontend/src/RicercaSfoglia.tsx
+
+- `Sfoglia` componente: A list of Ricerca a page at a time, with where one is in it.
 
 ## frontend/src/RicercaStatistiche.tsx
 

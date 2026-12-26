@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react"
+import type { ReactNode } from "react"
 import { useSearchParams } from "react-router"
 
 import {
@@ -32,9 +32,9 @@ import {
   righeDelleMedie,
   serieInCsv,
 } from "./RicercaMisureDati"
-import { RIGHE } from "./RicercaOggetti"
 import { ESITO_DELLO_STATO, magnitudine, secondi } from "./RicercaOggettiDati"
 import { Registro, type RegistroAperto, useSparito } from "./RicercaRegistro"
+import { Sfoglia } from "./RicercaSfoglia"
 
 // The name of each genre in the bar.
 const NOMI: Record<Genere, Chiave> = {
@@ -208,7 +208,7 @@ function Astrometria({ quali, registro }: { quali: QualiMisure; registro: Regist
   return (
     <>
       <Residui letti={letti.data} mia={registro.stazioni.some((s) => s.site !== null)} />
-      <Luoghi luoghi={letti.data.places} apri={registro.apri} />
+      <Luoghi quali={quali} luoghi={letti.data.places} apri={registro.apri} />
     </>
   )
 }
@@ -300,14 +300,16 @@ function Domanda({ letti }: { letti: LuoghiMisurati["check"] }) {
   )
 }
 
-// A list a page at a time, with how to see more of it and how to take it away.
+// A list a page at a time, and how to take it away.
 function Elenco<T>({
+  quali,
   righe,
   testa,
   riga,
   nome,
   inCsv,
 }: {
+  quali: QualiMisure
   righe: readonly T[]
   testa: readonly Chiave[]
   riga: (r: T) => ReactNode
@@ -315,7 +317,6 @@ function Elenco<T>({
   nome: string
   inCsv: (righe: readonly T[]) => Blob
 }) {
-  const [quante, setQuante] = useState(RIGHE)
   if (righe.length === 0)
     return (
       <span className="al-testo al-testo--testo al-testo--tenue">
@@ -323,29 +324,10 @@ function Elenco<T>({
       </span>
     )
   return (
-    <>
-      <table className="al-ric__tabella al-testo al-testo--piccolo">
-        <thead>
-          <tr>
-            {testa.map((k) => (
-              <th key={k} scope="col">
-                {t(k)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{righe.slice(0, quante).map(riga)}</tbody>
-      </table>
-      <div className="al-riga al-a-capo al-spazio-3">
-        {righe.length > quante && (
-          <button
-            type="button"
-            onClick={() => setQuante(quante + RIGHE)}
-            className="al-bottone al-bottone--contorno"
-          >
-            {t("archive.more", { n: numero(righe.slice(quante, quante + RIGHE).length) })}
-          </button>
-        )}
+    <Sfoglia
+      righe={righe}
+      scelta={JSON.stringify(quali)}
+      accanto={
         <button
           type="button"
           onClick={() => scarica(nome, inCsv(righe))}
@@ -353,8 +335,23 @@ function Elenco<T>({
         >
           {t("register.csv")}
         </button>
-      </div>
-    </>
+      }
+    >
+      {(visibili) => (
+        <table className="al-ric__tabella al-testo al-testo--piccolo">
+          <thead>
+            <tr>
+              {testa.map((k) => (
+                <th key={k} scope="col">
+                  {t(k)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>{visibili.map(riga)}</tbody>
+        </table>
+      )}
+    </Sfoglia>
   )
 }
 
@@ -378,9 +375,11 @@ export const Stato = ({ stato }: { stato: LuogoMisurato["state"] }) => (
 
 // The places measured, the newest first.
 function Luoghi({
+  quali,
   luoghi,
   apri,
 }: {
+  quali: QualiMisure
   luoghi: readonly LuogoMisurato[]
   apri: (id: number) => void
 }) {
@@ -388,6 +387,7 @@ function Luoghi({
     <Carta colonne={7} gap="s-4" etichetta={t("research.measures.places")}>
       <h2 className="al-testo al-testo--grande al-testo--forte">{t("research.measures.places")}</h2>
       <Elenco
+        quali={quali}
         righe={luoghi}
         nome={t("research.measures.places.file")}
         inCsv={luoghiInCsv}
@@ -446,6 +446,7 @@ function Curve({ quali, apri }: { quali: QualiMisure; apri: (id: number) => void
         </span>
       </span>
       <Elenco
+        quali={quali}
         righe={letti.data.series}
         nome={t("research.measures.series.file")}
         inCsv={serieInCsv}

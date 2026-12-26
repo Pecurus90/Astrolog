@@ -20,6 +20,7 @@ import { Attesa, Stato } from "./RicercaMisure"
 import { istante } from "./RicercaMisureDati"
 import { nomiInBreve } from "./RicercaOggettiDati"
 import { Registro } from "./RicercaRegistro"
+import { Sfoglia } from "./RicercaSfoglia"
 
 // The agencies' names, not translated.
 const NOMI: Record<Invio["agency"] | Ente["agency"], string> = {
@@ -186,58 +187,62 @@ function Inviate({ letti, stazione }: { letti: Invii; stazione: string | null })
           {t("research.sent.nothing")}
         </span>
       ) : (
-        <table className="al-ric__tabella al-testo al-testo--piccolo">
-          <thead>
-            <tr>
-              <th scope="col">{t("research.sent.when")}</th>
-              <th scope="col">{t("research.sent.agency")}</th>
-              <th scope="col">{t("research.tab.objects")}</th>
-              <th scope="col">{t("register.state.confirmed.many")}</th>
-              <th scope="col">{t("register.data.published")}</th>
-              <th scope="col">{t("register.state")}</th>
-              <th scope="col">
-                <span className="al-solo-voce">{t("research.sent.mark")}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {sendings.map((i) => (
-              <tr key={`${i.agency}.${i.key}`}>
-                <td>
-                  {i.agency === "mpc" ? (
-                    <a href="#" aria-haspopup="dialog" onClick={gesto(() => setAperto(i))}>
-                      <b>{quando(i)}</b>
-                    </a>
-                  ) : (
-                    <span>{i.file}</span>
-                  )}
-                </td>
-                <td>{NOMI[i.agency]}</td>
-                <td>{nomiInBreve(i.objects)}</td>
-                <td>{quante(i)}</td>
-                <td>{i.published_in.join(", ") || "\u2014"}</td>
-                <td>
-                  <EsitoDellInvio invio={i} />
-                </td>
-                <td>
-                  {i.agency === "aavso" && (
-                    <a
-                      href="#"
-                      role="button"
-                      aria-label={t(
-                        i.by_hand ? "research.sent.unmark.file" : "research.sent.mark.file",
-                        { file: i.file ?? "" },
+        <Sfoglia righe={sendings} scelta={stazione ?? ""}>
+          {(visibili) => (
+            <table className="al-ric__tabella al-testo al-testo--piccolo">
+              <thead>
+                <tr>
+                  <th scope="col">{t("research.sent.when")}</th>
+                  <th scope="col">{t("research.sent.agency")}</th>
+                  <th scope="col">{t("research.tab.objects")}</th>
+                  <th scope="col">{t("register.state.confirmed.many")}</th>
+                  <th scope="col">{t("register.data.published")}</th>
+                  <th scope="col">{t("register.state")}</th>
+                  <th scope="col">
+                    <span className="al-solo-voce">{t("research.sent.mark")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibili.map((i) => (
+                  <tr key={`${i.agency}.${i.key}`}>
+                    <td>
+                      {i.agency === "mpc" ? (
+                        <a href="#" aria-haspopup="dialog" onClick={gesto(() => setAperto(i))}>
+                          <b>{quando(i)}</b>
+                        </a>
+                      ) : (
+                        <span>{i.file}</span>
                       )}
-                      onClick={gesto(() => segna.mutate({ id: Number(i.key), si: !i.by_hand }))}
-                    >
-                      {t(i.by_hand ? "research.sent.unmark" : "research.sent.mark")}
-                    </a>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                    </td>
+                    <td>{NOMI[i.agency]}</td>
+                    <td>{nomiInBreve(i.objects)}</td>
+                    <td>{quante(i)}</td>
+                    <td>{i.published_in.join(", ") || "\u2014"}</td>
+                    <td>
+                      <EsitoDellInvio invio={i} />
+                    </td>
+                    <td>
+                      {i.agency === "aavso" && (
+                        <a
+                          href="#"
+                          role="button"
+                          aria-label={t(
+                            i.by_hand ? "research.sent.unmark.file" : "research.sent.mark.file",
+                            { file: i.file ?? "" },
+                          )}
+                          onClick={gesto(() => segna.mutate({ id: Number(i.key), si: !i.by_hand }))}
+                        >
+                          {t(i.by_hand ? "research.sent.unmark" : "research.sent.mark")}
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Sfoglia>
       )}
       {aperto && (
         <FinestraInvio invio={aperto} stazione={stazione} onChiudi={() => setAperto(null)} />
@@ -274,28 +279,35 @@ function FinestraInvio({
           <dd>{invio.published_in.join(", ") || "\u2014"}</dd>
         </dl>
         {letti.data ? (
-          <table className="al-ric__tabella al-testo al-testo--piccolo">
-            <tbody>
-              {letti.data.map((m) => (
-                <tr key={m.id}>
-                  <td>
-                    <b>{m.name}</b>
-                  </td>
-                  <td>
-                    {istante(m.at_utc)}
-                    {m.state !== "confirmed" && m.said !== null && (
-                      <span className="al-esteso al-testo al-testo--nota al-testo--tenue" lang="en">
-                        {m.said}
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <Stato stato={m.state} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Sfoglia righe={letti.data}>
+            {(visibili) => (
+              <table className="al-ric__tabella al-testo al-testo--piccolo">
+                <tbody>
+                  {visibili.map((m) => (
+                    <tr key={m.id}>
+                      <td>
+                        <b>{m.name}</b>
+                      </td>
+                      <td>
+                        {istante(m.at_utc)}
+                        {m.state !== "confirmed" && m.said !== null && (
+                          <span
+                            className="al-esteso al-testo al-testo--nota al-testo--tenue"
+                            lang="en"
+                          >
+                            {m.said}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <Stato stato={m.state} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Sfoglia>
         ) : (
           <Attesa fallita={letti.isError} riprova={() => void letti.refetch()} />
         )}

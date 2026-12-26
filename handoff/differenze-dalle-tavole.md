@@ -2397,3 +2397,5 @@ passo 44.3.2.5 (un foglio solo); fino ad allora vale l'elenco qui sotto, voce pe
   della ruota (Posto · N.I.N.A. · Filtro) con «Modifica», l'anello sotto.
 - **Impostazioni, Piano della notte.** Tavola: nessun pannello flat. App: «Pannello flat» si' o no
   sotto «Flat a fine notte» (44.4.2.4).
+- **Ricerca, elenchi.** Tavola: righe tutte in fila. App: venti per pagina, con «Indietro», «Avanti» e
+  «21–40 di 505» in fondo (Marco 26/12/2026).

@@ -13370,3 +13370,22 @@ frontend/src/RicercaStatistiche.tsx BarrePerTipo -> frontend/src/DashboardProget
 frontend/src/RicercaStatistiche.tsx PerTipo -> frontend/src/RicercaStatistiche.tsx BarrePerTipo: diversa perche' misure per tipo di oggetto
 frontend/src/RicercaStatistiche.tsx PerTipo -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' misure per tipo di oggetto
 frontend/src/RicercaStatistiche.tsx PerTipo -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' misure per tipo di oggetto
+frontend/src/RicercaImporta.tsx FileImportati -> frontend/src/RicercaReport.tsx Periodo: diversa perche' file del registro con Togli; il Backup ne ha uno solo
+frontend/src/RicercaMisure.tsx Astrometria -> frontend/src/RicercaInvii.tsx Contenuto: diversa perche' residui accanto ai posti
+frontend/src/RicercaMisure.tsx Astrometria -> frontend/src/RicercaStatistiche.tsx Contenuto: diversa perche' residui accanto ai posti
+frontend/src/RicercaMisure.tsx Elenco -> frontend/src/RicercaReport.tsx Tabella: diversa perche' tabella a pagine col suo CSV; quello di Oggetti ha ricerca, pillole e ordine
+frontend/src/RicercaMisure.tsx Elenco -> frontend/src/RicercaSfoglia.tsx Sfoglia: diversa perche' tabella a pagine col suo CSV; quello di Oggetti ha ricerca, pillole e ordine
+frontend/src/RicercaMisure.tsx Elenco -> frontend/src/RicercaMisure.tsx Luoghi: diversa perche' tabella a pagine col suo CSV; quello di Oggetti ha ricerca, pillole e ordine
+frontend/src/RicercaMisure.tsx Elenco -> frontend/src/RicercaMisure.tsx Curve: diversa perche' tabella a pagine col suo CSV; quello di Oggetti ha ricerca, pillole e ordine
+frontend/src/RicercaMisure.tsx Luoghi -> frontend/src/RicercaMisure.tsx Astrometria: diversa perche' tabella dei posti
+frontend/src/RicercaMisure.tsx Luoghi -> frontend/src/RicercaMisure.tsx Anni: diversa perche' tabella dei posti
+frontend/src/RicercaMisure.tsx Curve -> frontend/src/api/registro.ts useSerieDiLuce: diversa perche' tabella delle serie di luce
+frontend/src/RicercaOggetti.tsx RicercaOggetti -> frontend/src/RicercaPanoramica.tsx RicercaPanoramica: diversa perche' la scheda intera
+frontend/src/RicercaOggetti.tsx RicercaOggetti -> frontend/src/RicercaStatistiche.tsx RicercaStatistiche: diversa perche' la scheda intera
+frontend/src/RicercaOggetti.tsx RicercaOggetti -> frontend/src/RicercaInvii.tsx RicercaInvii: diversa perche' la scheda intera
+frontend/src/RicercaOggetti.tsx Elenco -> frontend/src/CieloCriteri.tsx CieloCriteri: diversa perche' carta della scheda; l'Archivio elenca oggetti ripresi, con le sue anteprime
+frontend/src/RicercaSfoglia.tsx Sfoglia -> frontend/src/RicercaMisure.tsx Elenco: diversa perche' una pagina alla volta di una lista gia' letta, con avanti e indietro; le altre liste crescono
+frontend/src/RicercaSfoglia.tsx Sfoglia -> frontend/src/Notti.tsx righeDiStato: diversa perche' una pagina alla volta di una lista gia' letta, con avanti e indietro; le altre liste crescono
+frontend/src/RicercaSfoglia.tsx Sfoglia -> frontend/src/RicercaProposte.tsx Elenco: diversa perche' una pagina alla volta di una lista gia' letta, con avanti e indietro; le altre liste crescono
+frontend/src/RicercaSfoglia.tsx Sfoglia -> frontend/src/Notti.tsx Righe: diversa perche' una pagina alla volta di una lista gia' letta, con avanti e indietro; le altre liste crescono
+frontend/src/RicercaSfoglia.tsx Sfoglia -> frontend/src/ImpostazioniCartelle.tsx Sfoglia: diversa perche' una pagina alla volta di una lista gia' letta, con avanti e indietro; le altre liste crescono
