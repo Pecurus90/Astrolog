@@ -527,6 +527,25 @@ def test_a_series_is_shot_in_the_best_filter_asked(db, filtri, usato):
     assert c.campaign.bands == (usato,)
 
 
+def test_a_series_is_exposed_by_what_the_setup_measured(db, monkeypatch):
+    """Coi frame misurati oltre il minuto, e lo si dice; senza scaricamento non si toglie niente."""
+    _, key = _setup(db, *RUOTA)
+    _elenco(db, _riga(obs_cadence=0.1))
+    (c,) = _notte(db, key).candidates
+    assert (c.campaign.exposure_s, c.campaign.most_s, c.campaign.computed) == (60, 174, False)
+    luce = events.research_exposure.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=3.0)
+    monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
+    (c,) = _notte(db, key).candidates
+    assert (c.campaign.exposure_s, c.campaign.computed) == (120, True)
+
+
+def test_three_rounds_ask_for_their_frames_alone(db):
+    _, key = _setup(db, *RUOTA)
+    _elenco(db, _riga(), _riga(filtro="B"))
+    (c,) = _notte(db, key).candidates
+    assert [x.to_shoot_s for x in c.lines] == [180, 180]
+
+
 def test_a_series_out_of_reach_or_too_long_for_the_night_stays_out(db):
     _, key = _setup(db, *RUOTA)
     _elenco(db, _riga(obs_cadence=0.1, max_mag=4.0, min_mag=5.0))

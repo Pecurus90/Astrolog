@@ -128,7 +128,7 @@ def _campaign(a: _Asked, found: Rounds, mine: str | None, now: dt.datetime) -> C
     """What it asks tonight, with its block."""
     r = a.row
     late = max(min(LATEST, _days(a.last[b], now) / r["cadence_d"]) for b in found.bands)
-    lately = max((at for at in a.last.values() if at), default=None)
+    lately = max(at for at in a.last.values() if at)  # one alive has one
     return Campaign(
         r["type"], (r["mag_max"], r["mag_min"]), r["cadence_d"], bool(r["priority"]), late, lately,
         mine, found.bands, found.exposure_s, found.most_s, found.length, found.computed, r["note"],

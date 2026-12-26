@@ -90,7 +90,9 @@ def longest_exposure(series_s: float) -> float:
 def points(length_s: float, cycle_s: float | None) -> int:
     """The frames a series has at least: so many a cycle, and enough for one maximum. `cycle_s`
     None: the star repeats nothing known."""
-    return max(FRAMES_LEAST, math.ceil(A_CYCLE * length_s / cycle_s) if cycle_s else 0)
+    if cycle_s is None:
+        return FRAMES_LEAST
+    return max(FRAMES_LEAST, math.ceil(A_CYCLE * length_s / cycle_s))
 
 
 def series_exposure(  # noqa: PLR0913
