@@ -13008,3 +13008,5 @@ frontend/src/RicercaReportModello.ts useModelloVivo -> frontend/src/api/registro
 frontend/src/RicercaReportModello.ts useModelloVivo -> frontend/src/ImpostazioniLuna.tsx useRigaMobili: diversa perche' il modello mentre si cambia
 frontend/src/RicercaReportModello.ts useModelloVivo -> frontend/src/WizardSite.tsx useSitoDelPasso: diversa perche' il modello mentre si cambia
 frontend/src/RicercaStatistiche.tsx Contenuto -> frontend/src/RicercaRegistro.tsx Registro: diversa perche' era li', con la carta del report
+frontend/src/RicercaReport.tsx Tasto -> frontend/src/componenti/Tema.tsx Veste: diversa perche' un tasto della finestra
+frontend/src/RicercaReport.tsx Tasto -> frontend/src/componenti/Tema.tsx vesteDa: diversa perche' un tasto della finestra

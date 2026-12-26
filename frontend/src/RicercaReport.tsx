@@ -247,13 +247,12 @@ function Tasto({
   on: () => void
   veste?: "testo" | "contorno" | "pieno"
 }) {
-  const vesti = {
-    testo: "al-bottone al-bottone--testo",
-    contorno: "al-bottone al-bottone--contorno",
-    pieno: "al-bottone al-bottone--pieno",
-  }
   return (
-    <button type="button" onClick={on} className={vesti[veste]}>
+    <button
+      type="button"
+      onClick={on}
+      className={`al-bottone ${veste === "pieno" ? "al-bottone--pieno" : veste === "contorno" ? "al-bottone--contorno" : "al-bottone--testo"}`}
+    >
       {l}
     </button>
   )
