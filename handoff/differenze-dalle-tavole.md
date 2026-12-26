@@ -68,7 +68,9 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 
 - **Per tipo.** App: Asteroidi, Comete, Stelle, coi loro oggetti. Perche': un file AAVSO non dice che stella e'.
 - **Da cosa dipende la qualita'.** App: anche l'altezza; fasce ai valori dell'utente, e la frase solo se la differenza e' sicura.
-- **Il tuo posto, Report.** App: assenti; il primo e' ancora da fare, il secondo e' il 44.6.1.8.
+- **Il tuo posto.** Tavola: anche le variabili, e «Italia». App: solo asteroidi e comete, «Nel tuo paese». Perche': l'AAVSO
+  rifiuta i programmi; il nome del paese la fonte lo da' in inglese.
+- **Report.** App: assente fino al 44.6.1.8.
 
 ## Ricerca, la scheda Invii (passo 44.6.1.5, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
 

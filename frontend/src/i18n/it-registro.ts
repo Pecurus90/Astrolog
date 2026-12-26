@@ -138,6 +138,20 @@ export const itRegistro = {
     "Le misure migliori: {meglio}, {scarto}. Le peggiori: {peggio}, {altro}.",
   "research.stats.noDifference": "Qui non si vede una differenza sicura.",
   "research.stats.tooFew": "Servono più residui: almeno due notti da tre misure, o sedici misure.", // glifo-ok: testo
+  "research.rank": "Il tuo posto fra gli altri",
+  "research.rank.what": "MPEC del {anno} in cui compare il codice della stazione",
+  "research.rank.where": "Dove",
+  "research.rank.country": "Nel tuo paese",
+  "research.rank.world": "Nel mondo",
+  "research.rank.place": "Posto",
+  "research.rank.code": "Codice",
+  "research.rank.station": "Stazione",
+  "research.rank.mpecs": "MPEC",
+  "research.rank.source": "Conteggi di MPEC Watch, aggiornati il {giorno}.",
+  "research.rank.unread":
+    "I conteggi del {anno} non ci sono ancora. AstroLog li legge da solo, un anno all’ora e dal 1993 in poi, se nel sito c’è il codice MPC.", // glifo-ok: testo
+  "research.rank.unknown":
+    "MPEC Watch non conosce questa stazione, o nel sito manca il codice MPC.",
   "research.quality": "Qualità", // glifo-ok: testo
   "research.quality.mine": "Qualità delle tue misure", // glifo-ok: testo
   "research.quality.residuals.value": "scarto quadratico medio {scarto}, su {n} misure",

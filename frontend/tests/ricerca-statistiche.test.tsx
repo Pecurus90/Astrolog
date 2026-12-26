@@ -6,7 +6,13 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import type { Dipendenza, OggettoMisurato, QualitaDeiPosti, Statistiche } from "../src/api/registro"
+import type {
+  Dipendenza,
+  OggettoMisurato,
+  QualitaDeiPosti,
+  Statistiche,
+  StazioneInClassifica,
+} from "../src/api/registro"
 import { type Voce, disegna, pulisci, violazioni } from "./banco"
 import { PIANO, rispondiPiano } from "./piano-banco"
 
@@ -14,6 +20,7 @@ afterEach(pulisci)
 
 const REGISTRO = "/api/v1/research/register"
 const NUMERI = `GET ${REGISTRO}/statistics`
+const CLASSIFICA = `GET ${REGISTRO}/standing`
 
 const fascia = (low: number, high: number, rms: number, share: number) => ({
   low,
@@ -106,6 +113,28 @@ const LENTO: OggettoMisurato = {
 }
 const SENZA: OggettoMisurato = { ...NEO, id: 9, name: "2026 XC914", quality: null }
 
+const riga = (
+  place: number | null,
+  code: string,
+  mpecs: number,
+  altro: Partial<StazioneInClassifica> = {},
+): StazioneInClassifica => ({
+  place,
+  code,
+  name: `Stazione ${code}`,
+  mpecs,
+  mine: false,
+  after_gap: false,
+  ...altro,
+})
+const MIA = riga(12, "X99", 3, { mine: true })
+const POSTO = {
+  year: 2026,
+  updated_at: "2026-12-25T05:23:23Z",
+  country: [riga(1, "QB2", 212), riga(11, "QD1", 5, { after_gap: true }), MIA],
+  world: [riga(1, "QX0", 9480), { ...MIA, place: 242, after_gap: true }],
+}
+
 async function apri(
   porte: Record<string, Voce> = {},
   dove = "?scheda=statistiche",
@@ -114,6 +143,7 @@ async function apri(
   window.history.pushState({}, "", `/ricerca${dove}`)
   rispondiPiano(PIANO, {
     [NUMERI]: { stato: 200, corpo: LETTI },
+    [CLASSIFICA]: { stato: 200, corpo: POSTO },
     ...Object.fromEntries(
       oggetti.map((o) => [
         `GET ${REGISTRO}/objects/${o.id}`,
@@ -181,6 +211,44 @@ describe("la Ricerca, Statistiche", () => {
     await apri({ [NUMERI]: { stato: 200, corpo: { ...LETTI, quality: [] } } })
     expect(await screen.findByText(/^Servono più residui/)).toBeDefined()
     expect(carta("Da cosa dipende la qualità").queryByRole("tab", { name: "Altezza" })).toBeNull()
+  })
+
+  it("il posto fra gli altri, nel paese e nel mondo", async () => {
+    await apri()
+    const nome = "Il tuo posto fra gli altri"
+    await screen.findByText("Stazione X99")
+    const righe = () =>
+      [...carta(nome).getByRole("table").querySelectorAll("tbody tr")].map((r) => r.textContent)
+    expect(righe()).toEqual([
+      "1QB2Stazione QB2212",
+      "\u2026",
+      "11QD1Stazione QD15",
+      "12X99Stazione X993",
+    ])
+    expect(carta(nome).getByText("Stazione X99").tagName).toBe("B")
+    expect(carta(nome).getByText("Stazione QB2").tagName).toBe("TD")
+    expect(carta(nome).getByText(/^Conteggi di MPEC Watch, aggiornati il 25 /)).toBeDefined()
+    fireEvent.click(carta(nome).getByRole("tab", { name: "Nel mondo" }))
+    expect(righe()).toEqual(["1QX0Stazione QX09480", "\u2026", "242X99Stazione X993"])
+  })
+
+  it("senza paese resta il mondo; una stazione senza MPEC non ha posto", async () => {
+    const corpo = { ...POSTO, country: [], world: [riga(null, "X99", 0, { mine: true })] }
+    await apri({ [CLASSIFICA]: { stato: 200, corpo } })
+    expect((await screen.findByText("Stazione X99")).closest("tr")?.textContent).toBe(
+      "\u2014X99Stazione X990",
+    )
+    expect(screen.queryByRole("tab", { name: "Nel mondo" })).toBeNull()
+  })
+
+  it("se l'anno non e' letto, o la stazione non si conosce, lo dice", async () => {
+    const niente = { ...POSTO, country: [], world: [] }
+    await apri({ [CLASSIFICA]: { stato: 200, corpo: { ...niente, updated_at: null } } })
+    expect(await screen.findByText(/^I conteggi del 2026 non ci sono ancora/)).toBeDefined()
+    expect(screen.queryByText(/^Conteggi di MPEC Watch/)).toBeNull()
+    pulisci()
+    await apri({ [CLASSIFICA]: { stato: 200, corpo: niente } })
+    expect(await screen.findByText(/^MPEC Watch non conosce questa stazione/)).toBeDefined()
   })
 
   it("se il servizio non risponde, lo dice e si riprova", async () => {

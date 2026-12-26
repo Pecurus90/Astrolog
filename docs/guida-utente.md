@@ -971,6 +971,11 @@ sull'orizzonte, velocità dell'oggetto e notte. AstroLog divide le tue misure in
 dice quale va meglio e quale peggio, ma solo quando la differenza è più grande del caso. Se le misure sono
 ancora poche, te lo dice. Un oggetto *fuori dalle statistiche* qui non conta.
 
+*Il tuo posto fra gli altri* dice in quante circolari del Minor Planet Center (MPEC) compare la tua stazione
+in quell'anno, e a che posto sei nel tuo paese e nel mondo. I conteggi li fa MPEC Watch, che li aggiorna ogni
+notte. AstroLog scarica l'elenco di tutte le stazioni: il tuo codice non esce dal computer. Per le stelle
+variabili un elenco leggibile non c'è.
+
 ## Meteo
 
 **Com'e' il cielo nelle prossime notti del tuo sito predefinito, e quante ore ci riprendi.** In

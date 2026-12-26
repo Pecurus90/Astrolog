@@ -4,6 +4,7 @@ import sqlite3
 
 from fastapi import APIRouter, Depends, Query
 
+from ..research.ranking import Standing, standing
 from ..research.statistics import RegisterStatistics, statistics
 from .deps import get_db
 
@@ -20,3 +21,15 @@ def read_statistics(
     measures by month beside those of the year before, by kind, and how the residuals go with the
     magnitude, the altitude, the speed and the night. An object out of the counts is in none."""
     return statistics(conn, station, year)
+
+
+@router.get("/standing", response_model=Standing)
+def read_standing(
+    year: int = Query(ge=1, le=9999),  # [C ISO 8601: a year is four figures]
+    station: str | None = None,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> Standing:
+    """Where a station, or all the user's, stand among those of their country and of the world, by
+    the circulars that name them in a year: the first ones and who is next to them. A null
+    `updated_at`: that year is not read yet."""
+    return standing(conn, year, station)

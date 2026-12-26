@@ -1693,6 +1693,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/register/standing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Standing
+         * @description Where a station, or all the user's, stand among those of their country and of the world, by
+         *     the circulars that name them in a year: the first ones and who is next to them. A null
+         *     `updated_at`: that year is not read yet.
+         */
+        get: operations["read_standing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scan": {
         parameters: {
             query?: never;
@@ -11374,6 +11396,24 @@ export interface components {
             /** Max */
             max: number;
         };
+        /**
+         * RankedStation
+         * @description A row of the table.
+         */
+        RankedStation: {
+            /** Place */
+            place: number | null;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Mpecs */
+            mpecs: number;
+            /** Mine */
+            mine: boolean;
+            /** After Gap */
+            after_gap: boolean;
+        };
         Reason: components["schemas"]["Failure"] | components["schemas"]["Refusal"];
         /**
          * Refusal
@@ -14110,6 +14150,20 @@ export interface components {
              * @description Whole months from `since` to today: 'fermo da'.
              */
             for_months: number;
+        };
+        /**
+         * Standing
+         * @description Where the user's stations stand in a year.
+         */
+        Standing: {
+            /** Year */
+            year: number;
+            /** Updated At */
+            updated_at: string | null;
+            /** Country */
+            country: components["schemas"]["RankedStation"][];
+            /** World */
+            world: components["schemas"]["RankedStation"][];
         };
         /**
          * StarFound
@@ -18768,6 +18822,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RegisterStatistics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_standing: {
+        parameters: {
+            query: {
+                year: number;
+                station?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Standing"];
                 };
             };
             /** @description Validation Error */

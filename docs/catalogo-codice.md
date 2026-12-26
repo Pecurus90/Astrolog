@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 14604 (funzioni 3978, componenti 671, costanti 2664, classi 969, metodi 208, tipi 530, regole 5584).
+Voci: 14644 (funzioni 3987, componenti 674, costanti 2687, classi 972, metodi 208, tipi 532, regole 5584).
 
 ## backend/astrolog/__main__.py
 
@@ -977,6 +977,7 @@ Voci: 14604 (funzioni 3978, componenti 671, costanti 2664, classi 969, metodi 20
 
 ## backend/astrolog/api/research_statistics.py
 
+- `read_standing` funzione: Where a station, or all the user's, stand among those of their country and of the world, by the circulars that name them in a year: the first ones and who is next to them. A null `updated_at`: that year is not read yet.
 - `read_statistics` funzione: The numbers of a year, the last measured if none is asked, from a station or from all: the measures by month beside those of the year before, by kind, and how the residuals go with the magnitude, the altitude, the speed and the night. An object out of the counts is in none.
 
 ## backend/astrolog/api/review.py
@@ -3544,6 +3545,42 @@ Voci: 14604 (funzioni 3978, componenti 671, costanti 2664, classi 969, metodi 20
 - `_word` funzione: One record of the answer.
 - `check` funzione: One round: 'ok', or why it stopped; what it learned before stays.
 - `reached` funzione: When a sending reached the Center, from its name: '2026-12-09T09:00:00.001_0000Abcd'.
+- `step` funzione: The round when it is due and a station is the user's; None: not now.
+
+## backend/astrolog/research/ranking.py
+
+- `AGAIN` costante: The counts are made again at midnight in New York.
+- `AGENCY` costante: its row in `register_checks`
+- `AROUND` costante: How many of the first are shown, and how many before and after each of the user's.
+- `BACK_OFF` costante: after a refusal
+- `Counted` classe: A station in a year.
+- `FIRST_SHOWN` costante: How many of the first are shown, and how many before and after each of the user's.
+- `FIRST_YEAR` costante: The first year it counts.
+- `LEAST_ROWS` costante: fewer than that are not the list: the Center knows 2745 stations
+- `MORE` costante: another year: two pages of three megabytes are not asked together
+- `RankedStation` classe: A row of the table.
+- `SETTLED` costante: the page is a day behind at most
+- `Standing` classe: Where the user's stations stand in a year.
+- `_ASKED` costante: When each year was asked, and read.
+- `_CELL` costante: A cell of a row.
+- `_CLEAR` costante: Empties a year.
+- `_COLUMNS` costante: The first columns: another table, or these in another order, is not the list.
+- `_FIELD` costante: The name of a column.
+- `_MINE` costante: The user's stations of a year, the most named first: what is known of each.
+- `_NAMED` costante: Those named at least once, the most named first.
+- `_PAGE` costante: A year's page, a row for every station the Center knows.
+- `_ROW` costante: A row of the page.
+- `_STATION` costante: Writes a station of a year.
+- `_TAG` costante: What a cell carries beside its text.
+- `_TRIED` costante: Writes when a year was asked in vain.
+- `_UPDATED` costante: When the counts were made.
+- `_YEAR` costante: Writes when a year was counted and read.
+- `_keep` funzione: The stations of a page become the year's. Caller's transaction.
+- `_shown` funzione: The first, and each of the user's with who is next to it; those nobody named at the end.
+- `_wanted` funzione: The years to ask, those never asked first, then the longest ago: one that does not read leaves its turn to the others. A past one is read until it is settled.
+- `read` funzione: When the counts of a page were made, and its stations. ValueError: not the list.
+- `refresh` funzione: One page: 'ok', or why it stopped with the copy left as it was. None: nothing to ask.
+- `standing` funzione: Where a station, or all the user's, stand in a year. The country is that of the most named.
 - `step` funzione: The round when it is due and a station is the user's; None: not now.
 
 ## backend/astrolog/research/register.py
@@ -9515,6 +9552,12 @@ Voci: 14604 (funzioni 3978, componenti 671, costanti 2664, classi 969, metodi 20
 - `UltimeNotti` componente: The last nights measured, a row a station.
 - `cosa` funzione: "5 misure confermate, MPEC 2026-Y914", "1 misura rifiutata".
 
+## frontend/src/RicercaPosto.tsx
+
+- `Classifica` componente: The stations, the user's in bold; a row of dots where others stand between.
+- `Contenuto` componente: The table and when it was counted; or why there is none.
+- `IlTuoPosto` componente: The card **Il tuo posto fra gli altri** (board `Ricerca`, `stat`): the user's stations among those of their country and of the world, by the circulars that name them in a year.
+
 ## frontend/src/RicercaProposte.tsx
 
 - `AggiungiOggetto` componente: "Aggiungi oggetto": tonight's NEO or comet, else a star by name, goes into the plan at once when it can; else the answer says why, and a star already done waits for a second click.
@@ -10161,6 +10204,7 @@ Voci: 14604 (funzioni 3978, componenti 671, costanti 2664, classi 969, metodi 20
 ## frontend/src/api/registro.ts
 
 - `Bersaglio` tipo: A residual on the target.
+- `Classificati` tipo: Where the user's stations stand in a year.
 - `Curva` tipo: The magnitudes of an object in a band, placed on their drawing.
 - `Dipendenza` tipo: How the residuals go with a factor.
 - `Domanda` tipo: What the page may ask of the measures.
@@ -10186,6 +10230,7 @@ Voci: 14604 (funzioni 3978, componenti 671, costanti 2664, classi 969, metodi 20
 - `Statistiche` tipo: The register of a year by numbers.
 - `StatoMisura` tipo: What became of a measure.
 - `Stazione` tipo: A station measured from.
+- `StazioneInClassifica` tipo: A station and its place among the others.
 - `domanda` funzione: The question without what it leaves open.
 - `manda` funzione: One file sent whole; one that is no report says so, and the others go on.
 - `useChiediResidui` funzione: Asks JPL Horizons now for the residuals still missing.
@@ -10198,6 +10243,7 @@ Voci: 14604 (funzioni 3978, componenti 671, costanti 2664, classi 969, metodi 20
 - `useOggettiMisurati` funzione: The objects measured, from a station or from all, and the stations.
 - `useOggettoMisurato` funzione: An object with its measures; `null`: no longer there.
 - `usePanoramica` funzione: The register at a glance: from a station, or from all.
+- `usePosto` funzione: Where a station, or all the user's, stand in a year.
 - `useRileggi` funzione: Reads the whole register again after a change.
 - `useScriviParole` funzione: Writes the user's note, names and marks on an object, one writing after the other.
 - `useSegnaLette` funzione: The user has seen the news shown: up to when, and of which station.

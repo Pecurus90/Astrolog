@@ -78,6 +78,19 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
 - **Qualita' di un oggetto**, in elenco e finestra, da 3 residui: buona fino a 0,5 secondi d'arco, discreta fino a 1, i due cerchi del
   bersaglio. L'orologio e' fuori da mezzo secondo in su, e oltre 2 sigma.
 
+### Il tuo posto fra gli altri
+
+`RicercaPosto.tsx`; `research/ranking.py`; `GET /research/register/standing`; tabelle `mpec_years`, `mpec_stations`. Prove:
+`backend/tests/test_research_ranking.py`. Regole scelte da Claude il 26/12/2026.
+
+- **Fonte**: MPEC Watch, `obs-<anno>.html` (Universita' del Maryland; nessun robots.txt, letta il 26/12): una riga per stazione,
+  con paese e numero di MPEC che la nominano. La pagina si scarica intera: il codice dell'utente non esce.
+- **Quando**: solo se un sito ha il codice MPC. L'anno in corso una volta al giorno; ogni anno con misure nel registro una volta, e
+  ancora fino al 7 gennaio dopo. Una pagina all'ora; se una non si legge, 6 ore, poi tocca prima agli altri anni.
+- **Cosa si vede**: i primi due, e ogni stazione dell'utente con chi le sta accanto; a pari MPEC lo stesso posto; senza MPEC,
+  nessun posto. Il paese e' quello della stazione piu' nominata.
+- **Variabili**: niente. I totali dell'AAVSO stanno su un sito che rifiuta i programmi.
+
 ## Oggetti (passo 44.6.1.3)
 
 `RicercaOggetti.tsx`, `RicercaOggetto.tsx`, `RicercaCurva.tsx`, `RicercaImporta.tsx`; `research/objects.py`;

@@ -867,12 +867,30 @@ CREATE TABLE register_orbit_asks (
 
 -- RILEVATO. L'ultimo controllo di ogni ente sulle misure del registro.
 CREATE TABLE register_checks (
-  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc', 'jpl')),
+  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc', 'jpl', 'mpecwatch')),
   attempted_at TEXT NOT NULL,
   status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
   succeeded_at TEXT,
   changed      INTEGER NOT NULL,                    -- misure confermate o rifiutate nell'ultimo giro
   next_at      TEXT NOT NULL
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. Gli anni letti da MPEC Watch (`astrolog.research.ranking`, ricerca-registro.md).
+CREATE TABLE mpec_years (
+  year       INTEGER PRIMARY KEY,
+  updated_at TEXT,                                  -- quando la fonte ha contato; NULL: mai letto
+  read_at    TEXT,
+  tried_at   TEXT NOT NULL                          -- l'ultima domanda, andata bene o no
+) STRICT;
+
+-- RILEVATO. In quante MPEC compare ogni stazione in un anno, come le conta MPEC Watch.
+CREATE TABLE mpec_stations (
+  year    INTEGER NOT NULL REFERENCES mpec_years (year) ON DELETE CASCADE,
+  code    TEXT NOT NULL,
+  name    TEXT NOT NULL,
+  country TEXT,                                     -- in inglese, come la fonte; NULL: non detto
+  mpecs   INTEGER NOT NULL,
+  PRIMARY KEY (year, code)
 ) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. NEO e comete delle prossime notti di un sito (`astrolog.research.moving`, ricerca.md), col

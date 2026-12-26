@@ -12324,3 +12324,89 @@ frontend/src/RicercaStatistiche.tsx Qualita -> frontend/src/RicercaStatistiche.t
 frontend/src/RicercaStatistiche.tsx Qualita -> frontend/src/SelezioneProgetto.tsx TendinaProgetti: diversa perche' da cosa dipendono i residui
 frontend/src/RicercaStatistiche.tsx Qualita -> frontend/src/ImpostazioniCartelle.tsx CartaCartelle: diversa perche' da cosa dipendono i residui
 frontend/src/RicercaStatistiche.tsx Qualita -> frontend/src/RicevutaScansione.tsx RicevutaDellaScansione: diversa perche' da cosa dipendono i residui
+backend/astrolog/api/orbits.py round_once -> backend/astrolog/research/ranking.py step: diversa perche' e' il giro orario che chiama tutti gli scarichi; le altre sono uno di quelli o altro
+backend/astrolog/api/research_statistics.py read_standing -> backend/astrolog/research/ranking.py Standing: diversa perche' la rotta del posto fra le stazioni
+backend/astrolog/api/research_statistics.py read_standing -> backend/astrolog/research/ranking.py standing: diversa perche' la rotta del posto fra le stazioni
+backend/astrolog/api/research_statistics.py read_standing -> frontend/src/api/registro.ts usePosto: diversa perche' la rotta del posto fra le stazioni
+backend/astrolog/api/research_statistics.py read_standing -> backend/astrolog/research/by_measure.py Asked.row: diversa perche' la rotta del posto fra le stazioni
+backend/astrolog/api/research_statistics.py read_standing -> backend/astrolog/api/research_statistics.py read_statistics: diversa perche' la rotta del posto fra le stazioni
+backend/astrolog/research/ranking.py Counted -> backend/astrolog/research/by_measure.py Asked.row: diversa perche' una stazione e le sue MPEC in un anno
+backend/astrolog/research/ranking.py Counted -> backend/astrolog/research/ranking.py standing: diversa perche' una stazione e le sue MPEC in un anno
+backend/astrolog/research/ranking.py Counted -> backend/astrolog/research/ranking.py Standing: diversa perche' una stazione e le sue MPEC in un anno
+backend/astrolog/research/ranking.py Counted -> backend/astrolog/research/ranking.py _keep: diversa perche' una stazione e le sue MPEC in un anno
+backend/astrolog/research/ranking.py Counted -> backend/astrolog/research/overview.py MeasuredNight: diversa perche' una stazione e le sue MPEC in un anno
+backend/astrolog/research/ranking.py RankedStation -> backend/astrolog/research/ranking.py _shown: diversa perche' una riga della classifica
+backend/astrolog/research/ranking.py RankedStation -> backend/astrolog/research/ranking.py Counted: diversa perche' una riga della classifica
+backend/astrolog/research/ranking.py RankedStation -> backend/astrolog/research/ranking.py Standing: diversa perche' una riga della classifica
+backend/astrolog/research/ranking.py RankedStation -> frontend/src/api/registro.ts StazioneInClassifica: diversa perche' una riga della classifica
+backend/astrolog/research/ranking.py RankedStation -> backend/astrolog/measure_read.py _rows: diversa perche' una riga della classifica
+backend/astrolog/research/ranking.py Standing -> backend/astrolog/api/research_statistics.py read_standing: diversa perche' la classifica di un anno, paese e mondo
+backend/astrolog/research/ranking.py Standing -> backend/astrolog/research/ranking.py standing: diversa perche' la classifica di un anno, paese e mondo
+backend/astrolog/research/ranking.py Standing -> backend/astrolog/research/ranking.py _keep: diversa perche' la classifica di un anno, paese e mondo
+backend/astrolog/research/ranking.py Standing -> backend/astrolog/research/ranking.py Counted: diversa perche' la classifica di un anno, paese e mondo
+backend/astrolog/research/ranking.py Standing -> frontend/src/api/registro.ts usePosto: diversa perche' la classifica di un anno, paese e mondo
+backend/astrolog/research/ranking.py read -> backend/astrolog/research/mpc_pages.py ephemerides: diversa perche' legge la pagina di MPEC Watch
+backend/astrolog/research/ranking.py read -> backend/astrolog/pipeline/preview_stage.py made_safely: diversa perche' legge la pagina di MPEC Watch
+backend/astrolog/research/ranking.py read -> backend/astrolog/research/supernovae.py _rows: diversa perche' legge la pagina di MPEC Watch
+backend/astrolog/research/ranking.py read -> backend/astrolog/research/supernovae.py supernovae: diversa perche' legge la pagina di MPEC Watch
+backend/astrolog/research/ranking.py read -> backend/astrolog/research/supernovae.py _cells: diversa perche' legge la pagina di MPEC Watch
+backend/astrolog/research/ranking.py _wanted -> backend/astrolog/research/statistics.py statistics: diversa perche' quali anni chiedere a MPEC Watch
+backend/astrolog/research/ranking.py _wanted -> backend/astrolog/research/by_measure.py Asked.row: diversa perche' quali anni chiedere a MPEC Watch
+backend/astrolog/research/ranking.py _wanted -> frontend/src/AnnoTelefono.tsx Anno: diversa perche' quali anni chiedere a MPEC Watch
+backend/astrolog/research/ranking.py _wanted -> backend/astrolog/research/ranking.py _keep: diversa perche' quali anni chiedere a MPEC Watch
+backend/astrolog/research/ranking.py _wanted -> backend/astrolog/api/year.py this_year: diversa perche' quali anni chiedere a MPEC Watch
+backend/astrolog/research/ranking.py refresh -> backend/astrolog/research/lists.py refresh: diversa perche' un giro di MPEC Watch, un anno alla volta
+backend/astrolog/research/ranking.py refresh -> backend/astrolog/research/moving.py refresh: diversa perche' un giro di MPEC Watch, un anno alla volta
+backend/astrolog/research/ranking.py refresh -> backend/astrolog/research/ranking.py _keep: diversa perche' un giro di MPEC Watch, un anno alla volta
+backend/astrolog/research/ranking.py refresh -> backend/astrolog/research/residuals.py _ask: diversa perche' un giro di MPEC Watch, un anno alla volta
+backend/astrolog/research/ranking.py refresh -> backend/astrolog/research/published.py check: diversa perche' un giro di MPEC Watch, un anno alla volta
+backend/astrolog/research/ranking.py _keep -> backend/astrolog/research/ranking.py Standing: diversa perche' scrive le stazioni di un anno
+backend/astrolog/research/ranking.py _keep -> backend/astrolog/research/by_measure.py Asked.row: diversa perche' scrive le stazioni di un anno
+backend/astrolog/research/ranking.py _keep -> backend/astrolog/research/statistics.py statistics: diversa perche' scrive le stazioni di un anno
+backend/astrolog/research/ranking.py _keep -> backend/astrolog/research/ranking.py Counted: diversa perche' scrive le stazioni di un anno
+backend/astrolog/research/ranking.py _keep -> frontend/src/AnnoTelefono.tsx Anno: diversa perche' scrive le stazioni di un anno
+backend/astrolog/research/ranking.py step -> backend/astrolog/research/published.py step: diversa perche' il giro di MPEC Watch quando tocca, stessa forma degli altri enti
+backend/astrolog/research/ranking.py step -> backend/astrolog/research/residuals.py step: diversa perche' il giro di MPEC Watch quando tocca, stessa forma degli altri enti
+backend/astrolog/research/ranking.py step -> backend/astrolog/research/lists.py step: diversa perche' il giro di MPEC Watch quando tocca, stessa forma degli altri enti
+backend/astrolog/research/ranking.py step -> backend/astrolog/orbits/fetch.py step: diversa perche' il giro di MPEC Watch quando tocca, stessa forma degli altri enti
+backend/astrolog/research/ranking.py step -> backend/astrolog/research/moving.py step: diversa perche' il giro di MPEC Watch quando tocca, stessa forma degli altri enti
+backend/astrolog/research/ranking.py _shown -> backend/astrolog/research/ranking.py RankedStation: diversa perche' i primi e i vicini delle stazioni dell'utente
+backend/astrolog/research/ranking.py _shown -> backend/astrolog/research/ranking.py Counted: diversa perche' i primi e i vicini delle stazioni dell'utente
+backend/astrolog/research/ranking.py _shown -> backend/astrolog/selection/view.py _count: diversa perche' i primi e i vicini delle stazioni dell'utente
+backend/astrolog/research/ranking.py _shown -> backend/astrolog/api/research_register.py RegisterStation: diversa perche' i primi e i vicini delle stazioni dell'utente
+backend/astrolog/research/ranking.py _shown -> backend/astrolog/research/campaigns.py _stars: diversa perche' i primi e i vicini delle stazioni dell'utente
+backend/astrolog/research/ranking.py standing -> backend/astrolog/research/ranking.py Standing: diversa perche' la classifica di un anno dalla copia
+backend/astrolog/research/ranking.py standing -> backend/astrolog/api/research_statistics.py read_standing: diversa perche' la classifica di un anno dalla copia
+backend/astrolog/research/ranking.py standing -> backend/astrolog/research/ranking.py Counted: diversa perche' la classifica di un anno dalla copia
+backend/astrolog/research/ranking.py standing -> backend/astrolog/research/statistics.py statistics: diversa perche' la classifica di un anno dalla copia
+backend/astrolog/research/ranking.py standing -> frontend/src/api/registro.ts usePosto: diversa perche' la classifica di un anno dalla copia
+frontend/src/api/registro.ts Classificati -> backend/astrolog/research/ranking.py Standing: diversa perche' alias dell'API
+frontend/src/api/registro.ts Classificati -> backend/astrolog/api/research_statistics.py read_standing: diversa perche' alias dell'API
+frontend/src/api/registro.ts Classificati -> backend/astrolog/research/ranking.py _keep: diversa perche' alias dell'API
+frontend/src/api/registro.ts Classificati -> backend/astrolog/research/ranking.py standing: diversa perche' alias dell'API
+frontend/src/api/registro.ts Classificati -> backend/astrolog/research/objects.py stations: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneInClassifica -> frontend/src/api/registro.ts Stazione: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneInClassifica -> frontend/src/RicercaPosto.tsx Classifica: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneInClassifica -> frontend/src/RicercaRegistro.tsx useRegistro: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneInClassifica -> backend/astrolog/research/ranking.py RankedStation: diversa perche' alias dell'API
+frontend/src/api/registro.ts StazioneInClassifica -> backend/astrolog/research/residuals.py _NoStationError: diversa perche' alias dell'API
+frontend/src/api/registro.ts usePosto -> frontend/src/api/registro.ts useStatistiche: diversa perche' legge la classifica di un anno
+frontend/src/api/registro.ts usePosto -> frontend/src/api/registro.ts usePanoramica: diversa perche' legge la classifica di un anno
+frontend/src/api/registro.ts usePosto -> frontend/src/api/registro.ts useOggettiMisurati: diversa perche' legge la classifica di un anno
+frontend/src/api/registro.ts usePosto -> frontend/src/api/registro.ts useInvii: diversa perche' legge la classifica di un anno
+frontend/src/api/registro.ts usePosto -> frontend/src/AnnoTelefono.tsx useAnno: diversa perche' legge la classifica di un anno
+frontend/src/RicercaPosto.tsx IlTuoPosto -> frontend/src/RicercaPosto.tsx Contenuto: diversa perche' la carta del posto fra gli altri
+frontend/src/RicercaPosto.tsx IlTuoPosto -> backend/astrolog/research/ranking.py standing: diversa perche' la carta del posto fra gli altri
+frontend/src/RicercaPosto.tsx IlTuoPosto -> backend/astrolog/research/ranking.py Standing: diversa perche' la carta del posto fra gli altri
+frontend/src/RicercaPosto.tsx IlTuoPosto -> frontend/src/Anno.tsx Desktop: diversa perche' la carta del posto fra gli altri
+frontend/src/RicercaPosto.tsx IlTuoPosto -> backend/astrolog/api/research_statistics.py read_standing: diversa perche' la carta del posto fra gli altri
+frontend/src/RicercaPosto.tsx Contenuto -> frontend/src/RicercaPosto.tsx IlTuoPosto: diversa perche' la tabella o perche' manca, e la fonte
+frontend/src/RicercaPosto.tsx Contenuto -> frontend/src/RicercaPosto.tsx Classifica: diversa perche' la tabella o perche' manca, e la fonte
+frontend/src/RicercaPosto.tsx Contenuto -> frontend/src/RicercaImporta.tsx Esiti: diversa perche' la tabella o perche' manca, e la fonte
+frontend/src/RicercaPosto.tsx Contenuto -> frontend/src/componenti/Modulo.tsx Righe: diversa perche' la tabella o perche' manca, e la fonte
+frontend/src/RicercaPosto.tsx Contenuto -> frontend/src/NottiCarte.tsx Riga: diversa perche' la tabella o perche' manca, e la fonte
+frontend/src/RicercaPosto.tsx Classifica -> frontend/src/RicercaPanoramica.tsx UltimeNotti: diversa perche' la tabella della classifica
+frontend/src/RicercaPosto.tsx Classifica -> frontend/src/RicercaPosto.tsx Contenuto: diversa perche' la tabella della classifica
+frontend/src/RicercaPosto.tsx Classifica -> frontend/src/api/registro.ts StazioneInClassifica: diversa perche' la tabella della classifica
+frontend/src/RicercaPosto.tsx Classifica -> frontend/src/RicercaInvii.tsx Inviate: diversa perche' la tabella della classifica
+frontend/src/RicercaPosto.tsx Classifica -> frontend/src/RicercaInvii.tsx Enti: diversa perche' la tabella della classifica

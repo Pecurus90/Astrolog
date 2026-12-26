@@ -9,6 +9,7 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { decimali, mesiBrevi, mesiIniziali, notte, numero, t } from "./i18n"
 import { Attesa } from "./RicercaMisure"
 import { conSegno, secondi } from "./RicercaOggettiDati"
+import { IlTuoPosto } from "./RicercaPosto"
 import { Registro } from "./RicercaRegistro"
 
 /** The tab **Statistiche** of Ricerca (board `Ricerca`, `stat`): the measures of a year by month and
@@ -39,6 +40,7 @@ function Contenuto({ stazione }: { stazione: string | null }) {
       <PerMese s={letti.data} scegli={scegli} />
       <PerTipo s={letti.data} />
       <Qualita dipendenze={letti.data.quality} />
+      {letti.data.year !== null && <IlTuoPosto stazione={stazione} anno={letti.data.year} />}
     </div>
   )
 }

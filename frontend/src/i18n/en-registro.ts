@@ -140,6 +140,19 @@ export const enRegistro = {
   "research.stats.noDifference": "No sure difference shows here.",
   "research.stats.tooFew":
     "More residuals are needed: at least two nights of three measures, or sixteen measures.",
+  "research.rank": "Your place among the others",
+  "research.rank.what": "MPECs of {anno} that name the station’s code", // glifo-ok: text
+  "research.rank.where": "Where",
+  "research.rank.country": "In your country",
+  "research.rank.world": "In the world",
+  "research.rank.place": "Place",
+  "research.rank.code": "Code",
+  "research.rank.station": "Station",
+  "research.rank.mpecs": "MPECs",
+  "research.rank.source": "Counts by MPEC Watch, updated on {giorno}.",
+  "research.rank.unread":
+    "The counts of {anno} are not here yet. AstroLog reads them by itself, a year an hour and from 1993 on, if the site has its MPC code.",
+  "research.rank.unknown": "MPEC Watch does not know this station, or the site has no MPC code.",
   "research.quality": "Quality",
   "research.quality.mine": "Quality of your measures",
   "research.quality.residuals.value": "root mean square {scarto}, over {n} measures",

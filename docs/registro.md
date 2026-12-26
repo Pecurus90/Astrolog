@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 670; senza fonte: 0.
-Fonti: C norma: 304; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 201.
+Valori: 677; senza fonte: 0.
+Fonti: C norma: 306; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 58; T tecnico: 205.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -249,6 +249,7 @@ Fonti: C norma: 304; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | read_statistics(year=) | `Query(None, ge=1, le=9999)` | C ISO 8601: a year is four figures |
+| read_standing(year=) | `Query(ge=1, le=9999)` | C ISO 8601: a year is four figures |
 
 ### api/review.py
 
@@ -1065,6 +1066,17 @@ Fonti: C norma: 304; U usanza: 14; D metodo: 76; M misura: 25; P decisione: 57; 
 | AT_A_TIME | `2000` | T |
 | _NAME_MOST | `60` | C MPC OpticalObs: columns 1-12 may be blank |
 | SENT_WITHIN | `timedelta(days=7)` | T |
+
+### research/ranking.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FIRST_YEAR | `1993` | C MPEC Watch: its first page |
+| BACK_OFF | `timedelta(hours=6)` | T |
+| SETTLED | `timedelta(days=7)` | T |
+| LEAST_ROWS | `1000` | T |
+| (FIRST_SHOWN, AROUND) | `2, 1` | P ricerca-registro.md, the board's |
+| _fetch | `partial(net.fetch, timeout_s=60)` | T |
 
 ### research/register.py
 

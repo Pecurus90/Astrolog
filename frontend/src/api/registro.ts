@@ -43,6 +43,10 @@ export type Segni = OggettoMisurato["marks"]
 export type Statistiche = components["schemas"]["RegisterStatistics"]
 /** How the residuals go with a factor. */
 export type Dipendenza = Statistiche["quality"][number]
+/** Where the user's stations stand in a year. */
+export type Classificati = components["schemas"]["Standing"]
+/** A station and its place among the others. */
+export type StazioneInClassifica = components["schemas"]["RankedStation"]
 /** How good the places of an object are. */
 export type QualitaDeiPosti = NonNullable<OggettoMisurato["quality"]>
 /** What was sent, and the agencies asked of it. */
@@ -152,6 +156,21 @@ export function usePanoramica(station: string | null) {
       if (error) throw new Error(t("state.serviceFailed"))
       return data
     },
+  })
+}
+
+/** Where a station, or all the user's, stand in a year. */
+export function usePosto(station: string | null, year: number) {
+  return useQuery({
+    queryKey: [...REGISTRO, "standing", station, year],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/register/standing", {
+        params: { query: { year, ...(station === null ? {} : { station }) } },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    placeholderData: keepPreviousData,
   })
 }
 
