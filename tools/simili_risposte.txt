@@ -14338,3 +14338,7 @@ backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/spine/tower_ch
 backend/astrolog/spine/tower_charts.py _hours -> backend/astrolog/spine/tower_charts.py _Axis.inside: diversa perche' le ore dispari dell'orologio sull'asse
 backend/astrolog/spine/tower_charts.py charts -> backend/astrolog/spine/tower.py Frame: diversa perche' raccoglie i grafici di una scheda
 backend/astrolog/spine/tower_charts.py charts -> backend/astrolog/api/tower.py _frame: diversa perche' raccoglie i grafici di una scheda
+backend/astrolog/spine/asked_plan.py _block -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' congela un blocco con conto, flip e altezza; le altre lo rendono al plugin o alla pagina
+backend/astrolog/spine/tower.py _state -> backend/astrolog/spine/tower.py State: diversa perche' decide lo stato della notte da frame, eventi e piano
+backend/astrolog/spine/tower.py _silent -> backend/astrolog/spine/nina_computers.py _date: diversa perche' se il setup tace da troppo
+backend/astrolog/spine/tower_charts.py _shown -> backend/astrolog/api/tower.py _local: diversa perche' un istante con l'orologio della zona a quell'ora

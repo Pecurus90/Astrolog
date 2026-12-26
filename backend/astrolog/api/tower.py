@@ -1,10 +1,11 @@
 """The control tower (notte-col-plugin.md par. 8): a card per setup and the night's diary."""
 
+import datetime as dt
 import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from ..clock import local_iso, night_date, now_iso, parse_iso, seconds_between
+from ..clock import local_iso, night_date, now_iso, parse_iso
 from ..site_of import home_timezone
 from ..spine import tower, tower_charts
 from ..spine.tower import Card, Entry, Frame, State
@@ -29,7 +30,7 @@ def _cards(conn: sqlite3.Connection, now_said: str, home: str | None) -> list[Ca
     """The cards at this instant."""
     now = parse_iso(now_said)
     assert now is not None  # `now_iso` writes a valid instant
-    return tower.cards(conn, now, night_date(now_said, home) or "")
+    return tower.cards(conn, now, str(night_date(now_said, home)))
 
 
 def _zone(c: Card, home: str | None) -> str | None:
@@ -117,7 +118,7 @@ def _card(c: Card, home: str | None) -> TowerCard:
         state=c.state,
         since=local_iso(c.since, zone),
         heard_at=local_iso(c.heard_at, zone),
-        silent_min=int(seconds_between(heard, c.now) // 60) if heard and silent else None,
+        silent_min=(c.now - heard) // dt.timedelta(minutes=1) if heard and silent else None,
         kind=block.kind if block else None,
         object=c.object_name,
         plan=_plan(c, zone),

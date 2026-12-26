@@ -201,9 +201,9 @@ def test_a_filter_the_plan_does_not_name_keeps_its_own_band():
     assert api_tower._frame(c, c.frames[0], ROMA).passband == "G"
 
 
-@pytest.mark.parametrize(("fatti", "percento"), [(0, 0), (12, 100)])
+@pytest.mark.parametrize(("fatti", "percento"), [(0, 0), (99, 99), (120, 100)])
 def test_the_block_s_percent_stays_between_nothing_and_all(fatti, percento):
-    solo = replace(PIANO, blocks=(replace(BLOCCO, rows=(AskedRow("Lum", "L", 300.0, 10),)),))
+    solo = replace(PIANO, blocks=(replace(BLOCCO, rows=(AskedRow("Lum", "L", 300.0, 100),)),))
     piano = api_tower._plan(_carta(_t(21), [_posa(_t(20, 30))] * fatti, plan=solo), ROMA)
     assert piano is not None and piano.percent == percento
 
@@ -279,6 +279,31 @@ def test_without_a_plan_the_axis_runs_from_hour_to_hour_inside_the_night():
     assert (asse.start, asse.span) == (_t(19), dt.timedelta(hours=3))
 
 
+def test_the_charts_read_the_night_in_the_site_s_zone():
+    """Le 11:30 UTC sono dopo mezzogiorno a Roma: un frame di questa notte."""
+    c = _carta(_t(22), [_posa(_t(11, 30), hfr_px=2.0), _posa(_t(12), hfr_px=3.0)], plan=None)
+    g = tower_charts.charts(c, ROMA)
+    assert g.hfr is not None and [p.x for p in g.hfr.points] == [0.25, 0.5]
+
+
+def test_one_axis_alone_leaves_the_total_out():
+    c = _carta(_t(21, 6), [_posa(_t(21), guide_rms_arcsec=0.5, guide_ra_arcsec=0.4)])
+    g = tower_charts.charts(c, ROMA)
+    assert (g.guide, g.guide_dec) == (None, None) and g.guide_ra is not None
+
+
+def test_when_the_last_block_ends_the_night_closes():
+    pose = [_posa(_t(22, 50))]
+    assert _carta(_t(22, 59, 59), pose).state == State.SHOOTING
+    assert _carta(_t(23), pose).state == State.CLOSING
+
+
+def test_the_diary_dates_an_object_from_its_first_frame():
+    pose = [_posa(_t(20)), _posa(_t(21)), _posa(_t(22), object_name=None)]
+    prima = Entry(pose[0].at, pose[0].arrived_at, tower.OBJECT, object_name="M 31")
+    assert tower._diary(pose, []) == [prima]
+
+
 def test_a_night_without_frames_is_drawn_from_noon_to_noon():
     asse = tower_charts._axis(_carta(_t(22), plan=None), ROMA)
     assert (asse.start, asse.span) == (_t(11), dt.timedelta(hours=24))
@@ -345,6 +370,7 @@ def test_the_plan_kept_is_the_night_s_own(notte):
     (b,) = piano.blocks
     assert (b.curve[0][0], b.curve[-1][0]) == piano.axis
     assert all(round(gradi, 1) == gradi for _, gradi in b.curve)
+    assert any(gradi % 1 for _, gradi in b.curve)
     assert [r.passband for r in b.rows] == ["L", "HA"]
     # senza minuti dopo il meridiano il flip e' al transito
     (c,) = n.candidates

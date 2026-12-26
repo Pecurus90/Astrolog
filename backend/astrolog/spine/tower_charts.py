@@ -147,7 +147,7 @@ def _altitude(axis: _Axis, b: AskedBlock) -> TowerChart:
 
 def _shown(moment: dt.datetime, zone: str | None) -> dt.datetime:
     """The instant with the zone's clock at that hour."""
-    return dt.datetime.fromisoformat(local_iso(iso_z(moment), zone) or iso_z(moment))
+    return dt.datetime.fromisoformat(str(local_iso(iso_z(moment), zone)))
 
 
 def _hours(axis: _Axis, zone: str | None) -> tuple[TowerHour, ...]:

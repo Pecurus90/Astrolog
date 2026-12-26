@@ -102,12 +102,13 @@ def _block(
     curve = []
     if c.alt is not None and axis is not None:
         curve = [
-            (iso_z(t), round(float(alt), 1))
-            for t, alt in zip(n.sky.instants, c.alt, strict=True)
+            (iso_z(t), round(float(c.alt[i]), 1))
+            for i, t in enumerate(n.sky.instants)
             if axis[0] <= t <= axis[1]
         ]
     flip = None
-    if c.transit is not None and c.transits_in(b.start, b.end):
+    if c.transits_in(b.start, b.end):
+        assert c.transit is not None  # it crosses the meridian
         flip = iso_z(c.transit + dt.timedelta(minutes=n.setup.flip_after_min or 0))
     # as the plugin is told: a transit's change is before its `inizio`
     change = 0.0 if b.kind == TRANSIT else n.timing.change_s

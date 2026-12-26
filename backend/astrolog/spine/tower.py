@@ -304,7 +304,7 @@ def _state(
         return State.PAUSED, safety[-1].at
     blocks = plan.blocks if plan else ()
     if blocks and not any(_in(b, now) for b in blocks):
-        to_come = any(_at(b.start) > now for b in blocks)
+        to_come = now < max(_at(b.end) for b in blocks)
         return State.WAITING if to_come else State.CLOSING, None
     return State.SILENT if _silent(frames, events, now) else State.SHOOTING, None
 
@@ -312,8 +312,8 @@ def _state(
 def _silent(frames: Sequence[Frame], events: Sequence[Entry], now: dt.datetime) -> bool:
     """Nothing for `_MISSED` exposures, and never less than `_QUIET_S`."""
     heard = max(x.arrived_at for x in (*frames, *events))
-    exposure = frames[-1].exposure_s or 0 if frames else 0
-    return seconds_between(_at(heard), now) > max(_QUIET_S, _MISSED * exposure)
+    missed = [_MISSED * f.exposure_s for f in frames[-1:] if f.exposure_s]
+    return seconds_between(_at(heard), now) > max([_QUIET_S, *missed])
 
 
 def _diary(frames: Sequence[Frame], events: Sequence[Entry]) -> list[Entry]:
