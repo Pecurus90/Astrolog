@@ -3,7 +3,7 @@ and the words the user writes on it. The words outlive the files: they are kept 
 
 import sqlite3
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Container, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -11,8 +11,9 @@ from typing import Any
 from ..clock import night_date
 from ..site_of import home_timezone
 from . import register
+from .published import State
 
-# How many measures of an object are read at most, the newest.
+# How many measures are read at most, the newest.
 MEASURES_MOST = 5000  # [T] a point a pixel, on a screen of five thousand
 # A curve is never drawn on fewer magnitudes than these.
 SCALE_LEAST = 0.2  # [T] ten times a good error, or the noise would look like a change
@@ -60,6 +61,11 @@ class Words:
     names: str
 
 
+def state_of(states: Container[str]) -> State:
+    """The state of some measures together: waiting if one is, else confirmed if one is."""
+    return next(s for s in (State.PROVISIONAL, State.CONFIRMED, State.REJECTED) if s in states)
+
+
 @dataclass(frozen=True, slots=True)
 class Seen:
     """An object with what its measures add up to."""
@@ -79,9 +85,9 @@ class Seen:
     band: str | None
 
     @property
-    def state(self) -> str:
-        """What is left to know: waiting if a measure is, else confirmed if one is."""
-        return next(s for s in ("provisional", "confirmed", "rejected") if self.states.get(s))
+    def state(self) -> State:
+        """What is left to know of it."""
+        return state_of(self.states)
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,21 +135,21 @@ def _words(keys: Iterable[str], written: Mapping[str, Words]) -> Words:
     )
 
 
-def _zones(conn: sqlite3.Connection) -> tuple[dict[str, str | None], str | None]:
+def zones(conn: sqlite3.Connection) -> tuple[dict[str, str | None], str | None]:
     """The time zone of each station of the user's, and home's for the others."""
     return {r["mpc_code"]: r["timezone"] for r in conn.execute(_ZONES)}, home_timezone(conn)
 
 
-def _night(r: sqlite3.Row, zones: Mapping[str, str | None], home: str | None) -> str | None:
+def night(r: sqlite3.Row, where: Mapping[str, str | None], home: str | None) -> str | None:
     """The night of a measure, noon to noon at its station; None: out of the calendar."""
-    return night_date(r["at_utc"], zones.get(r["station"], home))
+    return night_date(r["at_utc"], where.get(r["station"], home))
 
 
 def _nights(
-    rows: Iterable[sqlite3.Row], zones: Mapping[str, str | None], home: str | None
+    rows: Iterable[sqlite3.Row], where: Mapping[str, str | None], home: str | None
 ) -> list[str]:
     """The nights of some measures, in order."""
-    said = {_night(r, zones, home) for r in rows}
+    said = {night(r, where, home) for r in rows}
     return sorted(n for n in said if n is not None)
 
 
@@ -169,13 +175,13 @@ def listed(
         names[r["object_id"]].append(r["written"])
     keys = _keys(conn, object_id)
     written = {r["key"]: Words(r["note"], r["names"]) for r in conn.execute(_WORDS)}
-    zones, home = _zones(conn)
+    where, home = zones(conn)
     out = []
     for o in conn.execute("SELECT id, kind, name FROM register_objects"):
         its = rows.get(o["id"])
         if not its:
             continue
-        nights = _nights(its, zones, home)
+        nights = _nights(its, where, home)
         out.append(
             Seen(
                 o["id"], o["kind"], o["name"], [n for n in names[o["id"]] if n != o["name"]],
@@ -195,8 +201,8 @@ def one(conn: sqlite3.Connection, object_id: int) -> Seen | None:
 def measures(conn: sqlite3.Connection, object_id: int) -> list[dict[str, Any]]:
     """Its measures by their instant with their night, the newest `MEASURES_MOST`."""
     rows = conn.execute(_SEEN, {"station": None, "object": object_id}).fetchall()
-    where = _zones(conn)
-    return [dict(r) | {"night": _night(r, *where)} for r in rows[-MEASURES_MOST:]]
+    where = zones(conn)
+    return [dict(r) | {"night": night(r, *where)} for r in rows[-MEASURES_MOST:]]
 
 
 def curves(rows: Iterable[Mapping[str, Any]]) -> list[LightCurve]:

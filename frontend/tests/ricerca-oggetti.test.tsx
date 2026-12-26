@@ -17,7 +17,7 @@ import {
   ordinati,
   rigaDellOggetto,
 } from "../src/RicercaOggettiDati"
-import { type Voce, adesso, cambia, disegna, pulisci, scritture, violazioni } from "./banco"
+import { type Voce, adesso, cambia, disegna, letto, pulisci, scritture, violazioni } from "./banco"
 import { PIANO, rispondiPiano } from "./piano-banco"
 
 afterEach(pulisci)
@@ -225,7 +225,7 @@ describe("la Ricerca, Oggetti", () => {
     scrivi(stazioni, "XYZ")
     await waitFor(() => expect(window.location.search).toContain("stazione=XYZ"))
     fireEvent.click(await screen.findByText("Stanotte", { selector: ".al-scelta__voce" }))
-    await waitFor(() => expect(window.location.search).toBe(""))
+    await waitFor(() => expect(window.location.search).toBe("?stazione=XYZ"))
     fireEvent.click(screen.getByText("Oggetti", { selector: ".al-scelta__voce" }))
     expect(await screen.findByRole("link", { name: "2026 XA912" })).toBeDefined()
   })
@@ -547,14 +547,6 @@ describe("l'importazione", () => {
     await waitFor(() => expect(scritture()).toHaveLength(1))
   })
 })
-
-// jsdom's Blob has no text()
-const letto = (b: Blob) =>
-  new Promise<string>((ok) => {
-    const r = new FileReader()
-    r.onload = () => ok(String(r.result))
-    r.readAsText(b)
-  })
 
 describe("le parole", () => {
   it("una notte, piu' notti, nessuna", () => {

@@ -675,3 +675,11 @@ export async function violazioni(nodo: Element) {
   const esito = await axe.run(nodo, { resultTypes: ["violations"] })
   return esito.violations.map((v) => `${v.id}: ${v.help}`)
 }
+
+/** What a file made by the page says: jsdom's Blob has no text(). */
+export const letto = (b: Blob) =>
+  new Promise<string>((ok) => {
+    const r = new FileReader()
+    r.onload = () => ok(String(r.result))
+    r.readAsText(b)
+  })

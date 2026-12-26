@@ -1349,6 +1349,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/register/measures/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Places
+         * @description The places measured with their distance from the orbit of JPL Horizons, and what those
+         *     distances say together: how much they spread, where they lean, how late the clock is.
+         */
+        get: operations["read_places"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/register/measures/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Series
+         * @description The brightness measured, a series for each object, night and band.
+         */
+        get: operations["read_series"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/register/measures/residuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Residuals
+         * @description Asks JPL Horizons now for the measures without a residual, those of an object not asked of
+         *     in the last day: 200 also when it does not answer, `status` says why. Nothing is asked while
+         *     another round goes on, nor for six hours after a refusal.
+         */
+        post: operations["ask_residuals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/register/files": {
         parameters: {
             query?: never;
@@ -6510,6 +6573,29 @@ export interface components {
             points: components["schemas"]["CurvePoint"][];
         };
         /**
+         * LightSeries
+         * @description The brightnesses of an object in a night, in a band.
+         */
+        LightSeries: {
+            /** Object Id */
+            object_id: number;
+            /** Name */
+            name: string;
+            /** Night */
+            night: string | null;
+            /** Band */
+            band: string | null;
+            /** Count */
+            count: number;
+            /** Mag Err */
+            mag_err: number | null;
+            /** Brightest */
+            brightest: number | null;
+            /** Faintest */
+            faintest: number | null;
+            state: components["schemas"]["State"];
+        };
+        /**
          * ListName
          * @description Which planner list to show: the best tonight, the projects, or the objects shot.
          * @enum {string}
@@ -6917,6 +7003,101 @@ export interface components {
             frames: number;
             /** Pending */
             pending: number;
+        };
+        /**
+         * MeasuredPlace
+         * @description A place measured, and how far it is from where the orbit puts the object.
+         */
+        MeasuredPlace: {
+            /** Id */
+            id: number;
+            /** Object Id */
+            object_id: number;
+            /** Name */
+            name: string;
+            /** Station */
+            station: string;
+            /** At Utc */
+            at_utc: string;
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /** Mag */
+            mag: number | null;
+            /** Band */
+            band: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "provisional" | "confirmed" | "rejected";
+            /** Published In */
+            published_in: string | null;
+            /**
+             * Residual Arcsec
+             * @description null: the orbit was not asked yet.
+             */
+            residual_arcsec: number | null;
+            /**
+             * Residual Ra
+             * @description Its part in right ascension, along the sky.
+             */
+            residual_ra: number | null;
+            /** Residual Dec */
+            residual_dec: number | null;
+            /**
+             * Far
+             * @description Farther than an arcsecond.
+             */
+            far: boolean;
+        };
+        /**
+         * MeasuredPlaces
+         * @description The places of a station, an object, a year.
+         */
+        MeasuredPlaces: {
+            /**
+             * Years
+             * @description All those measured, the newest first.
+             */
+            years: number[];
+            /**
+             * Places
+             * @description The newest first, five thousand at most.
+             */
+            places: components["schemas"]["MeasuredPlace"][];
+            /**
+             * Dots
+             * @description Those judged, on the target, in arcseconds.
+             */
+            dots: components["schemas"]["TargetDot"][];
+            /**
+             * Shown Arcsec
+             * @description From the centre of the target to its edge.
+             */
+            shown_arcsec: number;
+            /** @description null: fewer than three to judge. */
+            summary: components["schemas"]["ResidualsSummary"] | null;
+            /**
+             * Unsure
+             * @description Left out: the orbit itself is not sure to an arcsecond.
+             */
+            unsure: number;
+            check: components["schemas"]["ResidualsCheck"];
+        };
+        /**
+         * MeasuredSeries
+         * @description The brightness of a station, an object, a year, by night and band.
+         */
+        MeasuredSeries: {
+            /** Years */
+            years: number[];
+            /**
+             * Series
+             * @description The newest night first.
+             */
+            series: components["schemas"]["LightSeries"][];
         };
         /**
          * MeteoblueKeyIn
@@ -11489,6 +11670,37 @@ export interface components {
             supernovae_dropped: number;
         };
         /**
+         * ResidualsCheck
+         * @description The last question to JPL Horizons.
+         */
+        ResidualsCheck: {
+            /**
+             * Attempted At
+             * @description null: never asked.
+             */
+            attempted_at: string | null;
+            /** Status */
+            status: ("ok" | "refused" | "limited" | "unreachable" | "bad_answer") | null;
+        };
+        /**
+         * ResidualsSummary
+         * @description What some residuals say together.
+         */
+        ResidualsSummary: {
+            /** Count */
+            count: number;
+            /** Rms */
+            rms: number;
+            /** Ra */
+            ra: number;
+            /** Dec */
+            dec: number;
+            /** Clock S */
+            clock_s: number | null;
+            /** Clock Unsure S */
+            clock_unsure_s: number | null;
+        };
+        /**
          * Resolver
          * @description The Sesame service that answered a name: SIMBAD, NED or VizieR.
          * @enum {string}
@@ -13666,6 +13878,12 @@ export interface components {
             n: number;
         };
         /**
+         * State
+         * @description Where a measure is, for who it was sent to.
+         * @enum {string}
+         */
+        State: "provisional" | "confirmed" | "rejected";
+        /**
          * Subject
          * @description An object the sky found in the frames of a group, and in how many.
          */
@@ -13970,6 +14188,20 @@ export interface components {
              * @description False: this id had already arrived, nothing changed.
              */
             new: boolean;
+        };
+        /**
+         * TargetDot
+         * @description A residual on the target, in arcseconds: those past the edge stay on it.
+         */
+        TargetDot: {
+            /** Id */
+            id: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Far */
+            far: boolean;
         };
         /**
          * ThemeNowOut
@@ -17522,6 +17754,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_places: {
+        parameters: {
+            query?: {
+                station?: string | null;
+                object_id?: number | null;
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasuredPlaces"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_series: {
+        parameters: {
+            query?: {
+                station?: string | null;
+                object_id?: number | null;
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasuredSeries"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_residuals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResidualsCheck"];
                 };
             };
         };

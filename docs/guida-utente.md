@@ -915,6 +915,22 @@ sigle** con cui lo conosci, che restano anche se togli i file e tornano col back
 dell'elenco sono lo stesso, scegli l'altro in *È lo stesso oggetto di…* e uniscili: tiene tutti e due i
 nomi, e non si torna indietro.
 
+### Misure
+
+**Le stesse misure una per una, e quanto sono buone.** In *Astrometria* ogni posizione ha il suo
+**residuo**: quanto dista, in secondi d'arco, da dove l'orbita calcolata dal JPL mette l'oggetto in
+quell'istante. Il bersaglio li mostra tutti insieme: piu' sono vicini al centro, meglio e'. Se il gruppo sta
+tutto da una parte lo dicono le medie. Il **ritardo dell'orologio** dice se l'ora scritta nei file e' avanti o
+indietro: un valore positivo vuol dire che l'orologio del computer era in ritardo. Si misura solo con
+oggetti abbastanza veloci.
+
+AstroLog chiede le orbite da solo, un po' alla volta; *Chiedi ora* lo fa subito, ma dello stesso oggetto al
+massimo una volta al giorno. Al JPL arrivano il nome ufficiale dell'oggetto, il codice della stazione e le
+ore delle misure. Serve il codice MPC della stazione, che si scrive nel sito, in *Impostazioni*.
+
+In *Curve di luce* c'e' una riga per ogni notte e filtro, con quanti punti hai e il loro errore tipico. In
+*I file importati* trovi da dove vengono le misure, e puoi togliere un file.
+
 ## Meteo
 
 **Com'e' il cielo nelle prossime notti del tuo sito predefinito, e quante ore ci riprendi.** In

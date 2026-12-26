@@ -105,8 +105,8 @@ function Esiti({ esiti }: { esiti: readonly Importato[] }) {
   )
 }
 
-// The files the register is made of; taking one out asks first.
-function FileImportati() {
+/** The files the register is made of; taking one out asks first. */
+export function FileImportati() {
   const files = useFileLetti().data ?? []
   const togli = useTogliFile()
   const [scelto, setScelto] = useState<FileLetto | null>(null)

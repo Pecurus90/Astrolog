@@ -128,6 +128,20 @@ export function cieloSecondi(ra: number, dec: number): { ra: string; dec: string
   return { ra: ascensione, dec: declinazione }
 }
 
+/** Un posto come lo scrive un'osservazione: ascensione retta al centesimo di secondo, declinazione al
+ *  decimo (MPC, 80 colonne), a coppie di cifre: *03 12 40,07* e *+19 44 08,3*. */
+export function cieloFine(ra: number, dec: number): { ra: string; dec: string } {
+  // whole hundredths and tenths first: 59.996 seconds are the next minute, never 60.00
+  const cs = Math.round(ra * 24_000) % 8_640_000
+  const ds = Math.round(Math.abs(dec) * 36_000)
+  const terna = (n: number, unita: number, d: number) => {
+    const intero = Math.floor(n / unita)
+    const resto = decimali((n % (60 * unita)) / unita, d).padStart(3 + d, "0")
+    return `${dueCifre(Math.floor(intero / 3600))} ${dueCifre(Math.floor(intero / 60) % 60)} ${resto}`
+  }
+  return { ra: terna(cs, 100, 2), dec: (dec < 0 && ds > 0 ? MENO : "+") + terna(ds, 10, 1) }
+}
+
 // Spazio sottile non separabile (U+202F): la cifra non va a capo a meta'.
 const SPAZIO_SOTTILE = "\u202F"
 // Il meno vero (U+2212), come la tavola (`AL.virg`): il trattino e' piu' corto della cifra.

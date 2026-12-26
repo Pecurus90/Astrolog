@@ -11319,3 +11319,403 @@ backend/astrolog/spine/research_visits.py tonight -> backend/astrolog/spine/rese
 backend/astrolog/spine/research_visits.py tonight -> frontend/src/RicercaOggettiDati.ts magnitudini: diversa perche' intervallo dalla fase e dai cicli passati; le altre leggono la magnitudine dagli elenchi
 backend/astrolog/spine/research_visits.py tonight -> backend/astrolog/research/objects.py CurvePoint: diversa perche' intervallo dalla fase e dai cicli passati; le altre leggono la magnitudine dagli elenchi
 backend/astrolog/spine/research_visits.py tonight -> frontend/src/RicercaDati.ts rigaDellaCampagna: diversa perche' intervallo dalla fase e dai cicli passati; le altre leggono la magnitudine dagli elenchi
+backend/astrolog/api/research_measures.py MeasuredPlace -> backend/astrolog/api/research_measures.py _place: diversa perche' posto misurato col residuo; RegisterMeasure e' la misura di un oggetto aperto, senza residuo
+backend/astrolog/api/research_measures.py MeasuredPlace -> backend/astrolog/research/residuals.py Residual: diversa perche' posto misurato col residuo; RegisterMeasure e' la misura di un oggetto aperto, senza residuo
+backend/astrolog/api/research_measures.py MeasuredPlace -> backend/astrolog/research/residuals.py Residual.size: diversa perche' posto misurato col residuo; RegisterMeasure e' la misura di un oggetto aperto, senza residuo
+backend/astrolog/api/research_measures.py MeasuredPlace -> backend/astrolog/research/residuals.py Place: diversa perche' posto misurato col residuo; RegisterMeasure e' la misura di un oggetto aperto, senza residuo
+backend/astrolog/api/research_measures.py MeasuredPlace -> backend/astrolog/research/by_measure.py far: diversa perche' posto misurato col residuo; RegisterMeasure e' la misura di un oggetto aperto, senza residuo
+backend/astrolog/api/research_measures.py ResidualsCheck -> backend/astrolog/api/research_measures.py ask_residuals: diversa perche' ultima domanda a Horizons; RegisterCheck dice anche quante misure ha cambiato l'MPC
+backend/astrolog/api/research_measures.py ResidualsCheck -> backend/astrolog/api/research_register.py RegisterCheck: diversa perche' ultima domanda a Horizons; RegisterCheck dice anche quante misure ha cambiato l'MPC
+backend/astrolog/api/research_measures.py ResidualsCheck -> backend/astrolog/api/research_measures.py read_places: diversa perche' ultima domanda a Horizons; RegisterCheck dice anche quante misure ha cambiato l'MPC
+backend/astrolog/api/research_measures.py ResidualsCheck -> backend/astrolog/api/research_register.py read_check: diversa perche' ultima domanda a Horizons; RegisterCheck dice anche quante misure ha cambiato l'MPC
+backend/astrolog/api/research_measures.py ResidualsCheck -> backend/astrolog/place.py SkyKeyCheck: diversa perche' ultima domanda a Horizons; RegisterCheck dice anche quante misure ha cambiato l'MPC
+backend/astrolog/api/research_measures.py MeasuredPlaces -> backend/astrolog/api/research_measures.py read_places: diversa perche' posti, bersaglio e medie per la scheda Misure
+backend/astrolog/api/research_measures.py MeasuredPlaces -> backend/astrolog/research/by_measure.py places: diversa perche' posti, bersaglio e medie per la scheda Misure
+backend/astrolog/api/research_measures.py MeasuredPlaces -> backend/astrolog/api/research_register.py RegisterObject: diversa perche' posti, bersaglio e medie per la scheda Misure
+backend/astrolog/api/research_measures.py MeasuredPlaces -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' posti, bersaglio e medie per la scheda Misure
+backend/astrolog/api/research_measures.py MeasuredPlaces -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' posti, bersaglio e medie per la scheda Misure
+backend/astrolog/api/research_measures.py MeasuredSeries -> backend/astrolog/api/research_measures.py read_series: diversa perche' serie di luce con gli anni misurati
+backend/astrolog/api/research_measures.py MeasuredSeries -> backend/astrolog/research/by_measure.py series: diversa perche' serie di luce con gli anni misurati
+backend/astrolog/api/research_measures.py MeasuredSeries -> frontend/src/api/registro.ts SerieDiLuce: diversa perche' serie di luce con gli anni misurati
+backend/astrolog/api/research_measures.py MeasuredSeries -> backend/astrolog/research/by_measure.py _series: diversa perche' serie di luce con gli anni misurati
+backend/astrolog/api/research_measures.py MeasuredSeries -> backend/astrolog/research/by_measure.py LightSeries: diversa perche' serie di luce con gli anni misurati
+backend/astrolog/api/research_measures.py asked -> backend/astrolog/research/by_measure.py Asked: diversa perche' i filtri della scheda dalla domanda
+backend/astrolog/api/research_measures.py asked -> backend/astrolog/research/by_measure.py Asked.row: diversa perche' i filtri della scheda dalla domanda
+backend/astrolog/api/research_measures.py asked -> backend/astrolog/selection/view.py chosen: diversa perche' i filtri della scheda dalla domanda
+backend/astrolog/api/research_measures.py asked -> backend/astrolog/research/residuals.py _due: diversa perche' i filtri della scheda dalla domanda
+backend/astrolog/api/research_measures.py asked -> frontend/src/AnnoTelefono.tsx useAnno: diversa perche' i filtri della scheda dalla domanda
+backend/astrolog/api/research_measures.py _place -> backend/astrolog/research/residuals.py Residual.size: diversa perche' traduce riga e residuo nella risposta
+backend/astrolog/api/research_measures.py _place -> backend/astrolog/api/research_measures.py MeasuredPlace: diversa perche' traduce riga e residuo nella risposta
+backend/astrolog/api/research_measures.py _place -> backend/astrolog/research/by_measure.py far: diversa perche' traduce riga e residuo nella risposta
+backend/astrolog/api/research_measures.py _place -> backend/astrolog/research/residuals.py of: diversa perche' traduce riga e residuo nella risposta
+backend/astrolog/api/research_measures.py _place -> backend/astrolog/research/register.py _around: diversa perche' traduce riga e residuo nella risposta
+backend/astrolog/api/research_measures.py read_places -> backend/astrolog/api/research_measures.py MeasuredPlaces: diversa perche' rotta dei posti
+backend/astrolog/api/research_measures.py read_places -> backend/astrolog/research/residuals.py summary: diversa perche' rotta dei posti
+backend/astrolog/api/research_measures.py read_places -> backend/astrolog/research/by_measure.py places: diversa perche' rotta dei posti
+backend/astrolog/api/research_measures.py read_places -> backend/astrolog/research/residuals.py ResidualsSummary: diversa perche' rotta dei posti
+backend/astrolog/api/research_measures.py read_places -> backend/astrolog/research/residuals.py _keep: diversa perche' rotta dei posti
+backend/astrolog/api/research_measures.py read_series -> backend/astrolog/api/research_measures.py MeasuredSeries: diversa perche' rotta delle serie
+backend/astrolog/api/research_measures.py read_series -> backend/astrolog/research/by_measure.py series: diversa perche' rotta delle serie
+backend/astrolog/api/research_measures.py read_series -> frontend/src/api/registro.ts SerieDiLuce: diversa perche' rotta delle serie
+backend/astrolog/api/research_measures.py read_series -> backend/astrolog/research/by_measure.py _series: diversa perche' rotta delle serie
+backend/astrolog/api/research_measures.py read_series -> frontend/src/api/ricerca.ts Serie: diversa perche' rotta delle serie
+backend/astrolog/api/research_measures.py ask_residuals -> backend/astrolog/api/research_measures.py ResidualsCheck: diversa perche' rotta che chiede i residui; check_now chiede all'MPC
+backend/astrolog/api/research_measures.py ask_residuals -> backend/astrolog/research/residuals.py ask_now: diversa perche' rotta che chiede i residui; check_now chiede all'MPC
+backend/astrolog/api/research_measures.py ask_residuals -> backend/astrolog/api/research_register.py check_now: diversa perche' rotta che chiede i residui; check_now chiede all'MPC
+backend/astrolog/api/research_measures.py ask_residuals -> backend/astrolog/research/by_measure.py judged: diversa perche' rotta che chiede i residui; check_now chiede all'MPC
+backend/astrolog/api/research_measures.py ask_residuals -> backend/astrolog/research/residuals.py ResidualsSummary: diversa perche' rotta che chiede i residui; check_now chiede all'MPC
+backend/astrolog/research/by_measure.py Asked -> backend/astrolog/api/research_measures.py asked: diversa perche' quali misure: stazione, oggetto, anno
+backend/astrolog/research/by_measure.py Asked -> backend/astrolog/research/by_measure.py Asked.row: diversa perche' quali misure: stazione, oggetto, anno
+backend/astrolog/research/by_measure.py Asked -> frontend/src/MisureDati.ts Misure: diversa perche' quali misure: stazione, oggetto, anno
+backend/astrolog/research/by_measure.py Asked -> backend/astrolog/research/objects.py measures: diversa perche' quali misure: stazione, oggetto, anno
+backend/astrolog/research/by_measure.py Asked -> backend/astrolog/spine/night_plan.py Ask: diversa perche' quali misure: stazione, oggetto, anno
+backend/astrolog/research/by_measure.py Asked.row -> frontend/src/AnnoTelefono.tsx Anno: diversa perche' i filtri come parametri delle query
+backend/astrolog/research/by_measure.py Asked.row -> backend/astrolog/api/year.py this_year: diversa perche' i filtri come parametri delle query
+backend/astrolog/research/by_measure.py Asked.row -> backend/astrolog/api/research_measures.py asked: diversa perche' i filtri come parametri delle query
+backend/astrolog/research/by_measure.py Asked.row -> backend/astrolog/api/models_year.py YearOut: diversa perche' i filtri come parametri delle query
+backend/astrolog/research/by_measure.py Asked.row -> frontend/src/AnnoTelefono.tsx useAnno: diversa perche' i filtri come parametri delle query
+backend/astrolog/research/by_measure.py TargetDot -> backend/astrolog/research/by_measure.py target: diversa perche' punto del bersaglio in secondi d'arco; CurvePoint sta fra 0 e 1
+backend/astrolog/research/by_measure.py TargetDot -> backend/astrolog/spine/object_answer.py shown_targets: diversa perche' punto del bersaglio in secondi d'arco; CurvePoint sta fra 0 e 1
+backend/astrolog/research/by_measure.py TargetDot -> backend/astrolog/research/residuals.py Residual: diversa perche' punto del bersaglio in secondi d'arco; CurvePoint sta fra 0 e 1
+backend/astrolog/research/by_measure.py TargetDot -> backend/astrolog/research/by_measure.py _edge: diversa perche' punto del bersaglio in secondi d'arco; CurvePoint sta fra 0 e 1
+backend/astrolog/research/by_measure.py TargetDot -> backend/astrolog/spine/unnamed.py named_by_group: diversa perche' punto del bersaglio in secondi d'arco; CurvePoint sta fra 0 e 1
+backend/astrolog/research/by_measure.py TargetDot -> frontend/src/disegnoDelTreno.ts Asse: diversa perche' punto del bersaglio in secondi d'arco; CurvePoint sta fra 0 e 1
+backend/astrolog/research/by_measure.py LightSeries -> backend/astrolog/research/by_measure.py _series: diversa perche' serie per notte e filtro; LightCurve e' il disegno di tutte le magnitudini
+backend/astrolog/research/by_measure.py LightSeries -> backend/astrolog/research/by_measure.py series: diversa perche' serie per notte e filtro; LightCurve e' il disegno di tutte le magnitudini
+backend/astrolog/research/by_measure.py LightSeries -> backend/astrolog/research/objects.py _magnitudes: diversa perche' serie per notte e filtro; LightCurve e' il disegno di tutte le magnitudini
+backend/astrolog/research/by_measure.py LightSeries -> backend/astrolog/research/objects.py LightCurve: diversa perche' serie per notte e filtro; LightCurve e' il disegno di tutte le magnitudini
+backend/astrolog/research/by_measure.py LightSeries -> backend/astrolog/api/research_measures.py MeasuredSeries: diversa perche' serie per notte e filtro; LightCurve e' il disegno di tutte le magnitudini
+backend/astrolog/research/by_measure.py years -> backend/astrolog/research/supernovae.py _may_be: diversa perche' anni misurati; quelli dell'archivio sono delle notti riprese
+backend/astrolog/research/by_measure.py years -> backend/astrolog/api/models_night_detail.py Distance: diversa perche' anni misurati; quelli dell'archivio sono delle notti riprese
+backend/astrolog/research/by_measure.py years -> backend/astrolog/spine/counts.py Scope: diversa perche' anni misurati; quelli dell'archivio sono delle notti riprese
+backend/astrolog/research/by_measure.py years -> backend/astrolog/api/research_measures.py read_series: diversa perche' anni misurati; quelli dell'archivio sono delle notti riprese
+backend/astrolog/research/by_measure.py years -> backend/astrolog/api/research_measures.py MeasuredSeries: diversa perche' anni misurati; quelli dell'archivio sono delle notti riprese
+backend/astrolog/research/by_measure.py places -> backend/astrolog/api/research_measures.py MeasuredPlaces: diversa perche' posti con residuo; objects.measures sono di un oggetto, senza
+backend/astrolog/research/by_measure.py places -> backend/astrolog/api/research_measures.py read_places: diversa perche' posti con residuo; objects.measures sono di un oggetto, senza
+backend/astrolog/research/by_measure.py places -> backend/astrolog/spine/night_answer.py confirm_places: diversa perche' posti con residuo; objects.measures sono di un oggetto, senza
+backend/astrolog/research/by_measure.py places -> backend/astrolog/spine/rig_wheel.py PlacesError: diversa perche' posti con residuo; objects.measures sono di un oggetto, senza
+backend/astrolog/research/by_measure.py places -> backend/astrolog/spine/rig_filters.py by_hand: diversa perche' posti con residuo; objects.measures sono di un oggetto, senza
+backend/astrolog/research/by_measure.py judged -> backend/astrolog/research/residuals.py summary: diversa perche' i residui che dicono qualcosa della misura
+backend/astrolog/research/by_measure.py judged -> backend/astrolog/api/research_measures.py ask_residuals: diversa perche' i residui che dicono qualcosa della misura
+backend/astrolog/research/by_measure.py judged -> backend/astrolog/api/research_measures.py read_places: diversa perche' i residui che dicono qualcosa della misura
+backend/astrolog/research/by_measure.py judged -> backend/astrolog/research/residuals.py ResidualsSummary: diversa perche' i residui che dicono qualcosa della misura
+backend/astrolog/research/by_measure.py judged -> backend/astrolog/api/research_measures.py MeasuredPlaces: diversa perche' i residui che dicono qualcosa della misura
+backend/astrolog/research/by_measure.py far -> backend/astrolog/api/research_measures.py _place: diversa perche' oltre un secondo d'arco
+backend/astrolog/research/by_measure.py far -> backend/astrolog/research/register.py _around: diversa perche' oltre un secondo d'arco
+backend/astrolog/research/by_measure.py far -> backend/astrolog/research/residuals.py Residual.size: diversa perche' oltre un secondo d'arco
+backend/astrolog/research/by_measure.py far -> backend/astrolog/api/research_measures.py MeasuredPlace: diversa perche' oltre un secondo d'arco
+backend/astrolog/research/by_measure.py far -> backend/astrolog/ephemeris/minor.py _apparition: diversa perche' oltre un secondo d'arco
+backend/astrolog/research/by_measure.py _edge -> backend/astrolog/spine/object_answer.py shown_targets: diversa perche' tiene un punto dentro il bersaglio
+backend/astrolog/research/by_measure.py _edge -> backend/astrolog/spine/unnamed.py _shown: diversa perche' tiene un punto dentro il bersaglio
+backend/astrolog/research/by_measure.py _edge -> backend/astrolog/research/by_measure.py target: diversa perche' tiene un punto dentro il bersaglio
+backend/astrolog/research/by_measure.py _edge -> backend/astrolog/spine/night_answer.py _edge: diversa perche' tiene un punto dentro il bersaglio
+backend/astrolog/research/by_measure.py _edge -> backend/astrolog/spine/planner_list.py _limits_ok: diversa perche' tiene un punto dentro il bersaglio
+backend/astrolog/research/by_measure.py target -> backend/astrolog/research/by_measure.py TargetDot: diversa perche' residui come punti del bersaglio
+backend/astrolog/research/by_measure.py target -> backend/astrolog/spine/object_answer.py shown_targets: diversa perche' residui come punti del bersaglio
+backend/astrolog/research/by_measure.py target -> backend/astrolog/spine/unnamed.py named_by_group: diversa perche' residui come punti del bersaglio
+backend/astrolog/research/by_measure.py target -> backend/astrolog/research/by_measure.py _edge: diversa perche' residui come punti del bersaglio
+backend/astrolog/research/by_measure.py target -> backend/astrolog/spine/object_answer.py read_target: diversa perche' residui come punti del bersaglio
+backend/astrolog/research/by_measure.py series -> backend/astrolog/research/by_measure.py _series: diversa perche' serie di luce; objects.curves disegna i punti
+backend/astrolog/research/by_measure.py series -> backend/astrolog/api/research_measures.py read_series: diversa perche' serie di luce; objects.curves disegna i punti
+backend/astrolog/research/by_measure.py series -> backend/astrolog/api/research_measures.py MeasuredSeries: diversa perche' serie di luce; objects.curves disegna i punti
+backend/astrolog/research/by_measure.py series -> backend/astrolog/research/by_measure.py LightSeries: diversa perche' serie di luce; objects.curves disegna i punti
+backend/astrolog/research/by_measure.py series -> backend/astrolog/spine/night_measures_read.py night_measures: diversa perche' serie di luce; objects.curves disegna i punti
+backend/astrolog/research/by_measure.py _series -> backend/astrolog/research/by_measure.py series: diversa perche' conti di una serie
+backend/astrolog/research/by_measure.py _series -> backend/astrolog/research/by_measure.py LightSeries: diversa perche' conti di una serie
+backend/astrolog/research/by_measure.py _series -> backend/astrolog/api/research_measures.py read_series: diversa perche' conti di una serie
+backend/astrolog/research/by_measure.py _series -> backend/astrolog/api/research_measures.py MeasuredSeries: diversa perche' conti di una serie
+backend/astrolog/research/by_measure.py _series -> backend/astrolog/spine/object_measures_read.py _series: diversa perche' conti di una serie
+backend/astrolog/research/objects.py state_of -> backend/astrolog/api/research_register.py RegisterStates: diversa perche' stato di piu' misure insieme; published da' quello di una
+backend/astrolog/research/objects.py state_of -> backend/astrolog/research/objects.py Seen.state: diversa perche' stato di piu' misure insieme; published da' quello di una
+backend/astrolog/research/objects.py state_of -> backend/astrolog/pipeline/board.py Board._set_stage_state: diversa perche' stato di piu' misure insieme; published da' quello di una
+backend/astrolog/research/objects.py state_of -> backend/astrolog/api/pipeline.py _state_of: diversa perche' stato di piu' misure insieme; published da' quello di una
+backend/astrolog/research/objects.py state_of -> backend/astrolog/research/published.py State: diversa perche' stato di piu' misure insieme; published da' quello di una
+backend/astrolog/research/objects.py Seen.state -> backend/astrolog/research/objects.py state_of: diversa perche' stato di un oggetto dai conti; published da' quello di una misura
+backend/astrolog/research/objects.py Seen.state -> backend/astrolog/pipeline/board.py Board._set_stage_state: diversa perche' stato di un oggetto dai conti; published da' quello di una misura
+backend/astrolog/research/objects.py Seen.state -> backend/astrolog/api/pipeline.py _state_of: diversa perche' stato di un oggetto dai conti; published da' quello di una misura
+backend/astrolog/research/objects.py Seen.state -> backend/astrolog/api/scan_history.py _live: diversa perche' stato di un oggetto dai conti; published da' quello di una misura
+backend/astrolog/research/objects.py zones -> backend/astrolog/api/backup.py _home_zone: diversa perche' fusi di tutte le stazioni in una lettura
+backend/astrolog/research/objects.py zones -> backend/astrolog/place.py timezone_of_frame: diversa perche' fusi di tutte le stazioni in una lettura
+backend/astrolog/research/objects.py zones -> backend/astrolog/research/by_measure.py series: diversa perche' fusi di tutte le stazioni in una lettura
+backend/astrolog/research/objects.py zones -> backend/astrolog/place.py valid_timezone: diversa perche' fusi di tutte le stazioni in una lettura
+backend/astrolog/research/objects.py zones -> backend/astrolog/site_of.py home_timezone: diversa perche' fusi di tutte le stazioni in una lettura
+backend/astrolog/research/objects.py night -> backend/astrolog/site_of.py night_said: diversa perche' notte di una misura nel fuso della sua stazione; site_of parte dal sito
+backend/astrolog/research/objects.py night -> backend/astrolog/clock.py night_date: diversa perche' notte di una misura nel fuso della sua stazione; site_of parte dal sito
+backend/astrolog/research/objects.py night -> backend/astrolog/site_of.py home_tonight: diversa perche' notte di una misura nel fuso della sua stazione; site_of parte dal sito
+backend/astrolog/research/objects.py night -> backend/astrolog/clock.py night_span: diversa perche' notte di una misura nel fuso della sua stazione; site_of parte dal sito
+backend/astrolog/research/objects.py night -> backend/astrolog/weather/history.py asked_from: diversa perche' notte di una misura nel fuso della sua stazione; site_of parte dal sito
+backend/astrolog/research/objects.py _nights -> backend/astrolog/spine/home_nights.py follow_home: diversa perche' le notti distinte di piu' misure, con _night
+backend/astrolog/research/objects.py _nights -> backend/astrolog/spine/night_timeline.py nights: diversa perche' le notti distinte di piu' misure, con _night
+backend/astrolog/research/objects.py _nights -> backend/astrolog/spine/project_read.py not_found: diversa perche' le notti distinte di piu' misure, con _night
+backend/astrolog/research/objects.py _nights -> backend/astrolog/api/weather.py weather: diversa perche' le notti distinte di piu' misure, con _night
+backend/astrolog/research/objects.py listed -> backend/astrolog/api/research_register.py _object: diversa perche' conti per oggetto; register.measures elenca le misure
+backend/astrolog/research/residuals.py _Round -> backend/astrolog/research/checks.py Round: diversa perche' giro in corso con cio' che gli resta; checks.Round e' il suo esito
+backend/astrolog/research/residuals.py _Round -> backend/astrolog/pipeline/scan_history.py Gesture: diversa perche' giro in corso con cio' che gli resta; checks.Round e' il suo esito
+backend/astrolog/research/residuals.py _Round -> backend/astrolog/api/models_night_plan.py Row: diversa perche' giro in corso con cio' che gli resta; checks.Round e' il suo esito
+backend/astrolog/research/residuals.py _Round -> backend/astrolog/orbits/fetch.py _record: diversa perche' giro in corso con cio' che gli resta; checks.Round e' il suo esito
+backend/astrolog/research/residuals.py _Round -> backend/astrolog/spine/night_block.py Band: diversa perche' giro in corso con cio' che gli resta; checks.Round e' il suo esito
+backend/astrolog/research/residuals.py check -> backend/astrolog/research/residuals.py _check: diversa perche' giro dei residui; quello di published chiede gli stati
+backend/astrolog/research/residuals.py check -> backend/astrolog/research/residuals.py _object: diversa perche' giro dei residui; quello di published chiede gli stati
+backend/astrolog/research/residuals.py check -> backend/astrolog/api/research_register.py check_now: diversa perche' giro dei residui; quello di published chiede gli stati
+backend/astrolog/research/residuals.py check -> backend/astrolog/research/residuals.py ask_now: diversa perche' giro dei residui; quello di published chiede gli stati
+backend/astrolog/research/residuals.py _check -> backend/astrolog/research/residuals.py _object: diversa perche' il giro, gia' solo
+backend/astrolog/research/residuals.py _check -> backend/astrolog/research/residuals.py check: diversa perche' il giro, gia' solo
+backend/astrolog/research/residuals.py _check -> backend/astrolog/research/published.py step: diversa perche' il giro, gia' solo
+backend/astrolog/research/residuals.py _check -> backend/astrolog/research/residuals.py step: diversa perche' il giro, gia' solo
+backend/astrolog/research/residuals.py _check -> backend/astrolog/research/objects.py listed: diversa perche' il giro, gia' solo
+backend/astrolog/research/residuals.py _object -> backend/astrolog/research/residuals.py _check: diversa perche' domande per un oggetto dentro un giro
+backend/astrolog/research/residuals.py _object -> backend/astrolog/research/residuals.py check: diversa perche' domande per un oggetto dentro un giro
+backend/astrolog/research/residuals.py _object -> backend/astrolog/research/residuals.py _ask: diversa perche' domande per un oggetto dentro un giro
+backend/astrolog/research/residuals.py _object -> backend/astrolog/research/residuals.py _Round: diversa perche' domande per un oggetto dentro un giro
+backend/astrolog/research/residuals.py _object -> backend/astrolog/research/residuals.py _requests: diversa perche' domande per un oggetto dentro un giro
+backend/astrolog/research/residuals.py ask_now -> backend/astrolog/research/published.py step: diversa perche' il giro a richiesta, che rispetta la pausa; step aspetta l'ora
+backend/astrolog/research/residuals.py ask_now -> backend/astrolog/research/residuals.py step: diversa perche' il giro a richiesta, che rispetta la pausa; step aspetta l'ora
+backend/astrolog/research/residuals.py ask_now -> backend/astrolog/api/research_measures.py ask_residuals: diversa perche' il giro a richiesta, che rispetta la pausa; step aspetta l'ora
+backend/astrolog/research/residuals.py ask_now -> backend/astrolog/api/research_register.py check_now: diversa perche' il giro a richiesta, che rispetta la pausa; step aspetta l'ora
+backend/astrolog/research/residuals.py ask_now -> backend/astrolog/research/lists.py step: diversa perche' il giro a richiesta, che rispetta la pausa; step aspetta l'ora
+backend/astrolog/research/residuals.py ResidualsSummary -> backend/astrolog/research/residuals.py summary: diversa perche' medie dei residui
+backend/astrolog/research/residuals.py ResidualsSummary -> backend/astrolog/api/research_measures.py read_places: diversa perche' medie dei residui
+backend/astrolog/research/residuals.py ResidualsSummary -> frontend/src/api/registro.ts Medie: diversa perche' medie dei residui
+backend/astrolog/research/residuals.py ResidualsSummary -> backend/astrolog/research/by_measure.py judged: diversa perche' medie dei residui
+backend/astrolog/research/residuals.py ResidualsSummary -> frontend/src/RicercaMisureDati.ts righeDelleMedie: diversa perche' medie dei residui
+backend/astrolog/research/residuals.py summary -> backend/astrolog/research/residuals.py ResidualsSummary: diversa perche' medie dei residui con l'orbita sicura
+backend/astrolog/research/residuals.py summary -> backend/astrolog/research/by_measure.py judged: diversa perche' medie dei residui con l'orbita sicura
+backend/astrolog/research/residuals.py summary -> backend/astrolog/api/research_measures.py read_places: diversa perche' medie dei residui con l'orbita sicura
+frontend/src/api/registro.ts LuogoMisurato -> frontend/src/MisureDati.ts FrameMisurato: diversa perche' alias dell'API
+frontend/src/api/registro.ts LuogoMisurato -> frontend/src/api/registro.ts OggettoMisurato: diversa perche' alias dell'API
+frontend/src/api/registro.ts LuogoMisurato -> backend/astrolog/api/research_measures.py _place: diversa perche' alias dell'API
+frontend/src/api/registro.ts LuogoMisurato -> backend/astrolog/research/residuals.py of: diversa perche' alias dell'API
+frontend/src/api/registro.ts LuogoMisurato -> backend/astrolog/api/research_measures.py MeasuredPlace: diversa perche' alias dell'API
+frontend/src/api/registro.ts LuoghiMisurati -> frontend/src/api/registro.ts useLuoghiMisurati: diversa perche' alias dell'API
+frontend/src/api/registro.ts LuoghiMisurati -> frontend/src/api/registro.ts Medie: diversa perche' alias dell'API
+frontend/src/api/registro.ts LuoghiMisurati -> frontend/src/RicercaMisure.tsx Luoghi: diversa perche' alias dell'API
+frontend/src/api/registro.ts LuoghiMisurati -> frontend/src/api/registro.ts Bersaglio: diversa perche' alias dell'API
+frontend/src/api/registro.ts LuoghiMisurati -> backend/astrolog/api/research_measures.py read_places: diversa perche' alias dell'API
+frontend/src/api/registro.ts Bersaglio -> frontend/src/api/registro.ts LuoghiMisurati: diversa perche' alias dell'API
+frontend/src/api/registro.ts Bersaglio -> frontend/src/RicercaMisureDati.ts luoghiInCsv: diversa perche' alias dell'API
+frontend/src/api/registro.ts Bersaglio -> frontend/src/RicercaMisure.tsx Luoghi: diversa perche' alias dell'API
+frontend/src/api/registro.ts Bersaglio -> frontend/src/RicercaMisure.tsx Giudizio: diversa perche' alias dell'API
+frontend/src/api/registro.ts Bersaglio -> frontend/src/api/registro.ts Medie: diversa perche' alias dell'API
+frontend/src/api/registro.ts Medie -> frontend/src/RicercaMisure.tsx Giudizio: diversa perche' alias dell'API
+frontend/src/api/registro.ts Medie -> frontend/src/api/registro.ts LuoghiMisurati: diversa perche' alias dell'API
+frontend/src/api/registro.ts Medie -> backend/astrolog/research/residuals.py ResidualsSummary: diversa perche' alias dell'API
+frontend/src/api/registro.ts Medie -> frontend/src/RicercaMisureDati.ts righeDelleMedie: diversa perche' alias dell'API
+frontend/src/api/registro.ts Medie -> frontend/src/api/registro.ts useLuoghiMisurati: diversa perche' alias dell'API
+frontend/src/api/registro.ts SerieDiLuce -> frontend/src/api/ricerca.ts Serie: diversa perche' alias dell'API
+frontend/src/api/registro.ts SerieDiLuce -> backend/astrolog/api/research_measures.py read_series: diversa perche' alias dell'API
+frontend/src/api/registro.ts SerieDiLuce -> backend/astrolog/api/research_measures.py MeasuredSeries: diversa perche' alias dell'API
+frontend/src/api/registro.ts SerieDiLuce -> frontend/src/api/registro.ts useSerieDiLuce: diversa perche' alias dell'API
+frontend/src/api/registro.ts SerieDiLuce -> frontend/src/RicercaMisureDati.ts serieInCsv: diversa perche' alias dell'API
+frontend/src/api/registro.ts Domanda -> frontend/src/api/planner.ts ListQuery: diversa perche' alias della domanda dell'API
+frontend/src/api/registro.ts Domanda -> frontend/src/api/pianoDellaNotte.ts DomandaPiano: diversa perche' alias della domanda dell'API
+frontend/src/api/registro.ts Domanda -> frontend/src/api/registro.ts QualiMisure: diversa perche' alias della domanda dell'API
+frontend/src/api/registro.ts Domanda -> frontend/src/api/ricerca.ts DomandaRicerca: diversa perche' alias della domanda dell'API
+frontend/src/api/registro.ts Domanda -> frontend/src/SelezioneDati.ts domanda: diversa perche' alias della domanda dell'API
+frontend/src/api/registro.ts QualiMisure -> frontend/src/api/registro.ts domanda: diversa perche' la domanda dell'API con null per tutto
+frontend/src/api/registro.ts QualiMisure -> frontend/src/RicercaMisure.tsx Anni: diversa perche' la domanda dell'API con null per tutto
+frontend/src/api/registro.ts QualiMisure -> frontend/src/api/registro.ts Domanda: diversa perche' la domanda dell'API con null per tutto
+frontend/src/api/registro.ts QualiMisure -> frontend/src/RicercaMisure.tsx Misure: diversa perche' la domanda dell'API con null per tutto
+frontend/src/api/registro.ts QualiMisure -> frontend/src/TuttoDellOggetto.tsx Domanda: diversa perche' la domanda dell'API con null per tutto
+frontend/src/api/registro.ts domanda -> frontend/src/api/registro.ts QualiMisure: diversa perche' toglie i null dalla domanda
+frontend/src/api/registro.ts domanda -> backend/astrolog/spine/planner_list.py entries: diversa perche' toglie i null dalla domanda
+frontend/src/api/registro.ts domanda -> frontend/src/api/pianoDellaNotte.ts DomandaPiano: diversa perche' toglie i null dalla domanda
+frontend/src/api/registro.ts domanda -> frontend/src/TuttoDellOggetto.tsx Domanda: diversa perche' toglie i null dalla domanda
+frontend/src/api/registro.ts domanda -> frontend/src/api/ricerca.ts DomandaRicerca: diversa perche' toglie i null dalla domanda
+frontend/src/api/registro.ts useLuoghiMisurati -> frontend/src/api/registro.ts useSerieDiLuce: diversa perche' legge i posti
+frontend/src/api/registro.ts useLuoghiMisurati -> frontend/src/api/planner.ts useListaPlanner: diversa perche' legge i posti
+frontend/src/api/registro.ts useLuoghiMisurati -> frontend/src/api/registro.ts LuoghiMisurati: diversa perche' legge i posti
+frontend/src/api/registro.ts useLuoghiMisurati -> frontend/src/api/progetti.ts useProgetti: diversa perche' legge i posti
+frontend/src/api/registro.ts useLuoghiMisurati -> frontend/src/api/planner.ts useCreaPlanner: diversa perche' legge i posti
+frontend/src/api/registro.ts useSerieDiLuce -> frontend/src/api/registro.ts useLuoghiMisurati: diversa perche' legge le serie
+frontend/src/api/registro.ts useSerieDiLuce -> frontend/src/api/planner.ts useListaPlanner: diversa perche' legge le serie
+frontend/src/api/registro.ts useSerieDiLuce -> frontend/src/api/progetti.ts useProgetti: diversa perche' legge le serie
+frontend/src/api/registro.ts useSerieDiLuce -> frontend/src/api/planner.ts useCreaPlanner: diversa perche' legge le serie
+frontend/src/api/registro.ts useSerieDiLuce -> frontend/src/api/registro.ts SerieDiLuce: diversa perche' legge le serie
+frontend/src/api/registro.ts useChiediResidui -> frontend/src/api/registro.ts useTogliFile: diversa perche' chiede i residui
+frontend/src/api/registro.ts useChiediResidui -> frontend/src/api/registro.ts useUnisci: diversa perche' chiede i residui
+frontend/src/api/registro.ts useChiediResidui -> frontend/src/api/registro.ts useScriviParole: diversa perche' chiede i residui
+frontend/src/api/registro.ts useChiediResidui -> frontend/src/api/previsione.ts useAggiorna: diversa perche' chiede i residui
+frontend/src/api/registro.ts useChiediResidui -> frontend/src/api/registro.ts useImportaFile: diversa perche' chiede i residui
+frontend/src/csv.ts campo -> frontend/src/SelezioneSoglie.tsx CampoDellaFormula: diversa perche' un campo di CSV
+frontend/src/csv.ts campo -> frontend/src/SezioneAttrezzatura.tsx campoDa: diversa perche' un campo di CSV
+frontend/src/csv.ts campo -> frontend/src/PlannerInquadraSetup.tsx sottoDelSetup: diversa perche' un campo di CSV
+frontend/src/csv.ts campo -> frontend/src/ModuloDelPezzo.tsx valore: diversa perche' un campo di CSV
+frontend/src/csv.ts campo -> backend/astrolog/pipeline/scanner.py _quoted: diversa perche' un campo di CSV
+frontend/src/csv.ts csv -> frontend/src/RicercaOggettiDati.ts inCsv: diversa perche' tabella come CSV, la sola casa del formato
+frontend/src/csv.ts csv -> frontend/src/RicercaMisureDati.ts serieInCsv: diversa perche' tabella come CSV, la sola casa del formato
+frontend/src/csv.ts csv -> frontend/src/RicercaMisure.tsx Elenco: diversa perche' tabella come CSV, la sola casa del formato
+frontend/src/csv.ts csv -> frontend/src/RicercaMisureDati.ts luoghiInCsv: diversa perche' tabella come CSV, la sola casa del formato
+frontend/src/csv.ts csv -> frontend/src/csv.ts campo: diversa perche' tabella come CSV, la sola casa del formato
+frontend/src/i18n/index.ts cieloFine -> frontend/src/i18n/index.ts cieloSecondi: diversa perche' AR al centesimo e Dec al decimo come un'osservazione; cieloSecondi va al secondo, per N.I.N.A.
+frontend/src/i18n/index.ts cieloFine -> frontend/src/i18n/index.ts cieloOre: diversa perche' AR al centesimo e Dec al decimo come un'osservazione; cieloSecondi va al secondo, per N.I.N.A.
+frontend/src/i18n/index.ts cieloFine -> backend/astrolog/spine/project_panels.py shift: diversa perche' AR al centesimo e Dec al decimo come un'osservazione; cieloSecondi va al secondo, per N.I.N.A.
+frontend/src/i18n/index.ts cieloFine -> frontend/src/MeteoDati.ts conUnita: diversa perche' AR al centesimo e Dec al decimo come un'osservazione; cieloSecondi va al secondo, per N.I.N.A.
+frontend/src/i18n/index.ts cieloFine -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' AR al centesimo e Dec al decimo come un'osservazione; cieloSecondi va al secondo, per N.I.N.A.
+frontend/src/PaginaRicerca.tsx Schede -> frontend/src/SezioneOggetti.tsx RigaOggetti: diversa perche' linguette della Ricerca nell'indirizzo
+frontend/src/PaginaRicerca.tsx Schede -> frontend/src/ProgettiDati.ts Scheda: diversa perche' linguette della Ricerca nell'indirizzo
+frontend/src/PaginaRicerca.tsx Schede -> frontend/src/TelaioTelefono.tsx nomeDellaScheda: diversa perche' linguette della Ricerca nell'indirizzo
+frontend/src/PaginaRicerca.tsx Schede -> frontend/src/ProgettiAzioni.ts conStelle: diversa perche' linguette della Ricerca nell'indirizzo
+frontend/src/RicercaBersaglio.tsx Bersaglio -> frontend/src/componenti/IconaATratto.tsx IconaATratto: diversa perche' residui attorno al centro; gli altri grafici sono nel tempo
+frontend/src/RicercaBersaglio.tsx Bersaglio -> frontend/src/MisureSezioni.tsx Casella: diversa perche' residui attorno al centro; gli altri grafici sono nel tempo
+frontend/src/RicercaBersaglio.tsx Bersaglio -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' residui attorno al centro; gli altri grafici sono nel tempo
+frontend/src/RicercaBersaglio.tsx Bersaglio -> frontend/src/PlannerInquadraSalva.tsx IconaSalva: diversa perche' residui attorno al centro; gli altri grafici sono nel tempo
+frontend/src/RicercaBersaglio.tsx Bersaglio -> frontend/src/MeteoCielo.tsx LineeDelCielo: diversa perche' residui attorno al centro; gli altri grafici sono nel tempo
+frontend/src/RicercaCurva.tsx VoceDiLegenda -> frontend/src/componenti/CalendarioDelProgettoTelefono.tsx VoceLegenda: diversa perche' voce di legenda col pallino della classe comune
+frontend/src/RicercaCurva.tsx VoceDiLegenda -> frontend/src/MeteoNotte.tsx VoceDellaLegenda: diversa perche' voce di legenda col pallino della classe comune
+frontend/src/RicercaCurva.tsx VoceDiLegenda -> frontend/src/RicercaNotte.tsx LegendaDellaRicerca: diversa perche' voce di legenda col pallino della classe comune
+frontend/src/RicercaCurva.tsx VoceDiLegenda -> frontend/src/ImpostazioniRiconoscitore.tsx Voce: diversa perche' voce di legenda col pallino della classe comune
+frontend/src/RicercaCurva.tsx VoceDiLegenda -> frontend/src/componenti/PallinoDelFiltro.tsx PallinoDelFiltro: diversa perche' voce di legenda col pallino della classe comune
+frontend/src/RicercaCurva.tsx CurvaDiLuce -> frontend/src/RicercaMisure.tsx Curve: diversa perche' punti di magnitudine nel tempo; gli altri grafici sono barre o altezze
+frontend/src/RicercaImporta.tsx FileImportati -> frontend/src/ProgettiScheda.tsx ProgettiScheda: diversa perche' file del registro con Togli; il Backup ne ha uno solo
+frontend/src/RicercaMisure.tsx RicercaMisure -> frontend/src/RicercaMisure.tsx Misure: diversa perche' la scheda intera
+frontend/src/RicercaMisure.tsx RicercaMisure -> frontend/src/api/ricerca.ts PianoRicerca: diversa perche' la scheda intera
+frontend/src/RicercaMisure.tsx RicercaMisure -> frontend/src/pagine.tsx PaginaRicerca: diversa perche' la scheda intera
+frontend/src/RicercaMisure.tsx RicercaMisure -> frontend/src/RicercaOggetti.tsx RicercaOggetti: diversa perche' la scheda intera
+frontend/src/RicercaMisure.tsx RicercaMisure -> frontend/src/PaginaRicerca.tsx PaginaRicerca: diversa perche' la scheda intera
+frontend/src/RicercaMisure.tsx Misure -> frontend/src/RicercaMisure.tsx Anni: diversa perche' barra dei generi coi filtri
+frontend/src/RicercaMisure.tsx Misure -> frontend/src/RicercaMisure.tsx Astrometria: diversa perche' barra dei generi coi filtri
+frontend/src/RicercaMisure.tsx Misure -> frontend/src/RicercaMisureDati.ts Genere: diversa perche' barra dei generi coi filtri
+frontend/src/RicercaMisure.tsx Misure -> frontend/src/RicercaMisure.tsx RicercaMisure: diversa perche' barra dei generi coi filtri
+frontend/src/RicercaMisure.tsx Misure -> frontend/src/RicercaMisureDati.ts genereDetto: diversa perche' barra dei generi coi filtri
+frontend/src/RicercaMisure.tsx Tendina -> frontend/src/PaginaRicerca.tsx Filtro: diversa perche' filtro tondo con la voce tutti; quelle di Stanotte non ce l'hanno
+frontend/src/RicercaMisure.tsx Tendina -> frontend/src/SelezioneSoglie.tsx Confronto: diversa perche' filtro tondo con la voce tutti; quelle di Stanotte non ce l'hanno
+frontend/src/RicercaMisure.tsx Tendina -> frontend/src/componenti/Modulo.tsx TendinaDelModulo: diversa perche' filtro tondo con la voce tutti; quelle di Stanotte non ce l'hanno
+frontend/src/RicercaMisure.tsx Tendina -> frontend/src/RicercaRegistro.tsx Stazioni: diversa perche' filtro tondo con la voce tutti; quelle di Stanotte non ce l'hanno
+frontend/src/RicercaMisure.tsx Tendina -> frontend/src/componenti/CampoIntero.tsx SceltaBinning: diversa perche' filtro tondo con la voce tutti; quelle di Stanotte non ce l'hanno
+frontend/src/RicercaMisure.tsx Anni -> frontend/src/RicercaMisure.tsx Misure: diversa perche' tendina degli anni misurati
+frontend/src/RicercaMisure.tsx Anni -> frontend/src/api/registro.ts QualiMisure: diversa perche' tendina degli anni misurati
+frontend/src/RicercaMisure.tsx Anni -> frontend/src/RicercaMisureDati.ts Genere: diversa perche' tendina degli anni misurati
+frontend/src/RicercaMisure.tsx Anni -> frontend/src/RicercaMisure.tsx Astrometria: diversa perche' tendina degli anni misurati
+frontend/src/RicercaMisure.tsx Anni -> frontend/src/RicercaMisureDati.ts genereDetto: diversa perche' tendina degli anni misurati
+frontend/src/RicercaMisure.tsx Attesa -> frontend/src/ProgettiPezzi.tsx ErroreDeiProgetti: diversa perche' attesa o errore di una lettura della scheda
+frontend/src/RicercaMisure.tsx Attesa -> frontend/src/componenti/Avviso.tsx NonDisponibile: diversa perche' attesa o errore di una lettura della scheda
+frontend/src/RicercaMisure.tsx Attesa -> frontend/src/PianoDellaNotteTesta.tsx PianoNonLetto: diversa perche' attesa o errore di una lettura della scheda
+frontend/src/RicercaMisure.tsx Attesa -> frontend/src/PrimoAvvioCornice.tsx AvvioNonRisponde: diversa perche' attesa o errore di una lettura della scheda
+frontend/src/RicercaMisure.tsx Attesa -> frontend/src/PrimoAvvioCornice.tsx AvvisoDiAvvio: diversa perche' attesa o errore di una lettura della scheda
+frontend/src/RicercaMisure.tsx Astrometria -> frontend/src/RicercaMisure.tsx Residui: diversa perche' residui accanto ai posti
+frontend/src/RicercaMisure.tsx Astrometria -> frontend/src/RicercaMisure.tsx Misure: diversa perche' residui accanto ai posti
+frontend/src/RicercaMisure.tsx Astrometria -> frontend/src/RicercaMisureDati.ts fonteDeiResidui: diversa perche' residui accanto ai posti
+frontend/src/RicercaMisure.tsx Astrometria -> frontend/src/api/registro.ts useFileLetti: diversa perche' residui accanto ai posti
+frontend/src/RicercaMisure.tsx Astrometria -> frontend/src/RicercaMisure.tsx Curve: diversa perche' residui accanto ai posti
+frontend/src/RicercaMisure.tsx Residui -> frontend/src/RicercaMisureDati.ts fonteDeiResidui: diversa perche' carta dei residui
+frontend/src/RicercaMisure.tsx Residui -> frontend/src/RicercaMisure.tsx Astrometria: diversa perche' carta dei residui
+frontend/src/RicercaMisure.tsx Residui -> frontend/src/RicercaMisure.tsx Domanda: diversa perche' carta dei residui
+frontend/src/RicercaMisure.tsx Residui -> frontend/src/RicercaMisure.tsx Curve: diversa perche' carta dei residui
+frontend/src/RicercaMisure.tsx Residui -> frontend/src/RicercaMisure.tsx Giudizio: diversa perche' carta dei residui
+frontend/src/RicercaMisure.tsx Giudizio -> frontend/src/api/registro.ts Medie: diversa perche' bersaglio e medie
+frontend/src/RicercaMisure.tsx Giudizio -> frontend/src/RicercaMisure.tsx Residui: diversa perche' bersaglio e medie
+frontend/src/RicercaMisure.tsx Giudizio -> frontend/src/RicercaMisureDati.ts righeDelleMedie: diversa perche' bersaglio e medie
+frontend/src/RicercaMisure.tsx Giudizio -> frontend/src/RicercaCurva.tsx VoceDiLegenda: diversa perche' bersaglio e medie
+frontend/src/RicercaMisure.tsx Giudizio -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' bersaglio e medie
+frontend/src/RicercaMisure.tsx Domanda -> frontend/src/RicercaMisure.tsx Residui: diversa perche' quando si sono chieste le orbite, e Chiedi ora
+frontend/src/RicercaMisure.tsx Domanda -> frontend/src/RicercaMisureDati.ts fonteDeiResidui: diversa perche' quando si sono chieste le orbite, e Chiedi ora
+frontend/src/RicercaMisure.tsx Domanda -> frontend/src/ProgettiAzioni.ts scrittiDelModulo: diversa perche' quando si sono chieste le orbite, e Chiedi ora
+frontend/src/RicercaMisure.tsx Domanda -> frontend/src/api/ricerca.ts chiedi: diversa perche' quando si sono chieste le orbite, e Chiedi ora
+frontend/src/RicercaMisure.tsx Domanda -> frontend/src/api/registro.ts useChiediResidui: diversa perche' quando si sono chieste le orbite, e Chiedi ora
+frontend/src/RicercaMisure.tsx Elenco -> frontend/src/RicercaProposte.tsx Elenco: diversa perche' tabella a pagine col suo CSV; quello di Oggetti ha ricerca, pillole e ordine
+frontend/src/RicercaMisure.tsx Elenco -> frontend/src/RicercaOggetti.tsx Elenco: diversa perche' tabella a pagine col suo CSV; quello di Oggetti ha ricerca, pillole e ordine
+frontend/src/RicercaMisure.tsx Elenco -> frontend/src/csv.ts csv: diversa perche' tabella a pagine col suo CSV; quello di Oggetti ha ricerca, pillole e ordine
+frontend/src/RicercaMisure.tsx Elenco -> frontend/src/Notti.tsx Righe: diversa perche' tabella a pagine col suo CSV; quello di Oggetti ha ricerca, pillole e ordine
+frontend/src/RicercaMisure.tsx Elenco -> frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco: diversa perche' tabella a pagine col suo CSV; quello di Oggetti ha ricerca, pillole e ordine
+frontend/src/RicercaMisure.tsx Nome -> frontend/src/apriOggetto.ts ApriOggetto: diversa perche' nome che apre la finestra di un oggetto misurato
+frontend/src/RicercaMisure.tsx Nome -> frontend/src/ProgettiDati.ts nomeDi: diversa perche' nome che apre la finestra di un oggetto misurato
+frontend/src/RicercaMisure.tsx Nome -> frontend/src/MisureDati.ts nomeDi: diversa perche' nome che apre la finestra di un oggetto misurato
+frontend/src/RicercaMisure.tsx Nome -> frontend/src/ImpostazioniNinaComputer.tsx NomeNuovo: diversa perche' nome che apre la finestra di un oggetto misurato
+frontend/src/RicercaMisure.tsx Nome -> frontend/src/FiltriDelSetup.tsx Nome: diversa perche' nome che apre la finestra di un oggetto misurato
+frontend/src/RicercaMisure.tsx Stato -> frontend/src/ConfermareGuscio.tsx PillolaDi: diversa perche' pillola dello stato di una misura
+frontend/src/RicercaMisure.tsx Stato -> frontend/src/ConfermareGuscio.tsx PillolaDelloStato: diversa perche' pillola dello stato di una misura
+frontend/src/RicercaMisure.tsx Stato -> frontend/src/api/registro.ts StatoMisura: diversa perche' pillola dello stato di una misura
+frontend/src/RicercaMisure.tsx Stato -> frontend/src/MeteoMisure.tsx Stato: diversa perche' pillola dello stato di una misura
+frontend/src/RicercaMisure.tsx Stato -> frontend/src/Scansiona.tsx useStato: diversa perche' pillola dello stato di una misura
+frontend/src/RicercaMisure.tsx Luoghi -> frontend/src/RicercaMisureDati.ts luoghiInCsv: diversa perche' tabella dei posti
+frontend/src/RicercaMisure.tsx Luoghi -> frontend/src/RicercaMisure.tsx Curve: diversa perche' tabella dei posti
+frontend/src/RicercaMisure.tsx Luoghi -> frontend/src/api/registro.ts LuoghiMisurati: diversa perche' tabella dei posti
+frontend/src/RicercaMisure.tsx Luoghi -> frontend/src/RicercaMisure.tsx Residui: diversa perche' tabella dei posti
+frontend/src/RicercaMisure.tsx Luoghi -> frontend/src/api/registro.ts useLuoghiMisurati: diversa perche' tabella dei posti
+frontend/src/RicercaMisure.tsx Curve -> frontend/src/RicercaMisure.tsx Luoghi: diversa perche' tabella delle serie di luce
+frontend/src/RicercaMisure.tsx Curve -> frontend/src/RicercaMisure.tsx Residui: diversa perche' tabella delle serie di luce
+frontend/src/RicercaMisure.tsx Curve -> frontend/src/RicercaMisureDati.ts serieInCsv: diversa perche' tabella delle serie di luce
+frontend/src/RicercaMisure.tsx Curve -> frontend/src/RicercaMisure.tsx Astrometria: diversa perche' tabella delle serie di luce
+frontend/src/RicercaMisure.tsx Curve -> frontend/src/RicercaCurva.tsx CurvaDiLuce: diversa perche' tabella delle serie di luce
+frontend/src/RicercaMisureDati.ts Genere -> frontend/src/RicercaMisureDati.ts genereDetto: diversa perche' genere aperto nella scheda
+frontend/src/RicercaMisureDati.ts Genere -> frontend/src/PartiDelSetup.tsx Aggiungine: diversa perche' genere aperto nella scheda
+frontend/src/RicercaMisureDati.ts Genere -> frontend/src/PartiDelSetup.tsx Genere: diversa perche' genere aperto nella scheda
+frontend/src/RicercaMisureDati.ts Genere -> frontend/src/RicercaMisure.tsx Misure: diversa perche' genere aperto nella scheda
+frontend/src/RicercaMisureDati.ts Genere -> frontend/src/RicercaMisure.tsx Anni: diversa perche' genere aperto nella scheda
+frontend/src/RicercaMisureDati.ts genereDetto -> frontend/src/RicercaMisureDati.ts Genere: diversa perche' genere dall'indirizzo
+frontend/src/RicercaMisureDati.ts genereDetto -> frontend/src/PartiDelSetup.tsx Aggiungine: diversa perche' genere dall'indirizzo
+frontend/src/RicercaMisureDati.ts genereDetto -> frontend/src/PartiDelSetup.tsx Genere: diversa perche' genere dall'indirizzo
+frontend/src/RicercaMisureDati.ts genereDetto -> frontend/src/RicercaMisure.tsx Misure: diversa perche' genere dall'indirizzo
+frontend/src/RicercaMisureDati.ts genereDetto -> frontend/src/PartiDelSetup.tsx vociDi: diversa perche' genere dall'indirizzo
+frontend/src/RicercaMisureDati.ts secondi -> frontend/src/i18n/index.ts minutiOOre: diversa perche' secondi d'arco a due decimali
+frontend/src/RicercaMisureDati.ts secondi -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' secondi d'arco a due decimali
+frontend/src/RicercaMisureDati.ts secondi -> frontend/src/DashboardDati.ts orePosa: diversa perche' secondi d'arco a due decimali
+frontend/src/RicercaMisureDati.ts secondi -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' secondi d'arco a due decimali
+frontend/src/RicercaMisureDati.ts secondi -> frontend/src/NottiDati.ts sommaDelMese: diversa perche' secondi d'arco a due decimali
+frontend/src/RicercaMisureDati.ts conSegno -> frontend/src/MisureDati.ts conSegno: diversa perche' scrive anche il piu'; nessun'altra media lo vuole
+frontend/src/RicercaMisureDati.ts conSegno -> frontend/src/scritto.ts numeroScritto: diversa perche' scrive anche il piu'; nessun'altra media lo vuole
+frontend/src/RicercaMisureDati.ts conSegno -> frontend/src/SelezioneDati.ts valore: diversa perche' scrive anche il piu'; nessun'altra media lo vuole
+frontend/src/RicercaMisureDati.ts conSegno -> frontend/src/ImpostazioniNinaNotte.tsx useScritto: diversa perche' scrive anche il piu'; nessun'altra media lo vuole
+frontend/src/RicercaMisureDati.ts conSegno -> frontend/src/NottiDati.ts segnoDi: diversa perche' scrive anche il piu'; nessun'altra media lo vuole
+frontend/src/RicercaMisureDati.ts istante -> frontend/src/i18n/index.ts giornoIso: diversa perche' data e ora UTC al secondo; le altre ore sono al minuto o del sito
+frontend/src/RicercaMisureDati.ts istante -> frontend/src/i18n/index.ts meseIso: diversa perche' data e ora UTC al secondo; le altre ore sono al minuto o del sito
+frontend/src/RicercaMisureDati.ts istante -> frontend/src/i18n/index.ts annoIso: diversa perche' data e ora UTC al secondo; le altre ore sono al minuto o del sito
+frontend/src/RicercaMisureDati.ts istante -> frontend/src/ImpostazioniServizi.tsx quando: diversa perche' data e ora UTC al secondo; le altre ore sono al minuto o del sito
+frontend/src/RicercaMisureDati.ts istante -> frontend/src/i18n/index.ts numeroDelGiorno: diversa perche' data e ora UTC al secondo; le altre ore sono al minuto o del sito
+frontend/src/RicercaMisureDati.ts righeDelleMedie -> frontend/src/RicercaMisure.tsx Giudizio: diversa perche' righe delle medie e dell'orologio
+frontend/src/RicercaMisureDati.ts righeDelleMedie -> backend/astrolog/research/residuals.py ResidualsSummary: diversa perche' righe delle medie e dell'orologio
+frontend/src/RicercaMisureDati.ts righeDelleMedie -> frontend/src/api/registro.ts Medie: diversa perche' righe delle medie e dell'orologio
+frontend/src/RicercaMisureDati.ts righeDelleMedie -> frontend/src/RicercaMisure.tsx Luoghi: diversa perche' righe delle medie e dell'orologio
+frontend/src/RicercaMisureDati.ts righeDelleMedie -> frontend/src/RicercaMisure.tsx Residui: diversa perche' righe delle medie e dell'orologio
+frontend/src/RicercaMisureDati.ts luoghiInCsv -> frontend/src/RicercaMisure.tsx Luoghi: diversa perche' CSV dei posti
+frontend/src/RicercaMisureDati.ts luoghiInCsv -> frontend/src/RicercaOggettiDati.ts inCsv: diversa perche' CSV dei posti
+frontend/src/RicercaMisureDati.ts luoghiInCsv -> frontend/src/RicercaMisureDati.ts serieInCsv: diversa perche' CSV dei posti
+frontend/src/RicercaMisureDati.ts luoghiInCsv -> backend/astrolog/api/research_measures.py _place: diversa perche' CSV dei posti
+frontend/src/RicercaMisureDati.ts luoghiInCsv -> frontend/src/csv.ts csv: diversa perche' CSV dei posti
+frontend/src/RicercaMisureDati.ts serieInCsv -> frontend/src/RicercaOggettiDati.ts inCsv: diversa perche' CSV delle serie
+frontend/src/RicercaMisureDati.ts serieInCsv -> frontend/src/api/registro.ts SerieDiLuce: diversa perche' CSV delle serie
+frontend/src/RicercaMisureDati.ts serieInCsv -> frontend/src/csv.ts csv: diversa perche' CSV delle serie
+frontend/src/RicercaMisureDati.ts serieInCsv -> frontend/src/RicercaMisure.tsx Curve: diversa perche' CSV delle serie
+frontend/src/RicercaMisureDati.ts serieInCsv -> frontend/src/api/ricerca.ts Serie: diversa perche' CSV delle serie
+frontend/src/RicercaMisureDati.ts quanteGiudicate -> frontend/src/RicercaMisure.tsx Giudizio: diversa perche' quante misure fanno la media
+frontend/src/RicercaMisureDati.ts quanteGiudicate -> frontend/src/RicercaMisureDati.ts righeDelleMedie: diversa perche' quante misure fanno la media
+frontend/src/RicercaMisureDati.ts quanteGiudicate -> frontend/src/RicercaMisure.tsx Elenco: diversa perche' quante misure fanno la media
+frontend/src/RicercaMisureDati.ts quanteGiudicate -> frontend/src/MisureDati.ts Misure: diversa perche' quante misure fanno la media
+frontend/src/RicercaMisureDati.ts quanteGiudicate -> frontend/src/RicercaProposte.tsx Elenco: diversa perche' quante misure fanno la media
+frontend/src/RicercaMisureDati.ts fonteDeiResidui -> frontend/src/RicercaMisure.tsx Residui: diversa perche' frase della fonte e del giorno
+frontend/src/RicercaMisureDati.ts fonteDeiResidui -> frontend/src/RicercaMisure.tsx Domanda: diversa perche' frase della fonte e del giorno
+frontend/src/RicercaMisureDati.ts fonteDeiResidui -> frontend/src/RicercaMisure.tsx Astrometria: diversa perche' frase della fonte e del giorno
+frontend/src/RicercaMisureDati.ts fonteDeiResidui -> frontend/src/RicercaMisure.tsx Curve: diversa perche' frase della fonte e del giorno
+frontend/src/RicercaMisureDati.ts fonteDeiResidui -> frontend/src/Scansiona.tsx letti: diversa perche' frase della fonte e del giorno
+frontend/src/RicercaOggetti.tsx RicercaOggetti -> frontend/src/RicercaRegistro.tsx Registro: diversa perche' la scheda intera
+frontend/src/RicercaOggetti.tsx RicercaOggetti -> frontend/src/RicercaRegistro.tsx RegistroAperto: diversa perche' la scheda intera
+frontend/src/RicercaOggetti.tsx RicercaOggetti -> frontend/src/NottiDati.ts oggettiInFila: diversa perche' la scheda intera
+frontend/src/RicercaOggetti.tsx RicercaOggetti -> frontend/src/RicercaMisure.tsx RicercaMisure: diversa perche' la scheda intera
+frontend/src/RicercaOggettiDati.ts inCsv -> frontend/src/RicercaMisureDati.ts serieInCsv: diversa perche' CSV dell'elenco, il solo dell'app
+frontend/src/RicercaOggettiDati.ts inCsv -> frontend/src/csv.ts csv: diversa perche' CSV dell'elenco, il solo dell'app
+frontend/src/RicercaOggettiDati.ts inCsv -> frontend/src/RicercaMisureDati.ts luoghiInCsv: diversa perche' CSV dell'elenco, il solo dell'app
+frontend/src/RicercaRegistro.tsx RegistroAperto -> frontend/src/RicercaRegistro.tsx Registro: diversa perche' cosa riceve una scheda dalla cornice
+frontend/src/RicercaRegistro.tsx RegistroAperto -> frontend/src/RicercaOggetti.tsx RicercaOggetti: diversa perche' cosa riceve una scheda dalla cornice
+frontend/src/RicercaRegistro.tsx RegistroAperto -> frontend/src/RicercaRegistro.tsx useRegistro: diversa perche' cosa riceve una scheda dalla cornice
+frontend/src/RicercaRegistro.tsx RegistroAperto -> frontend/src/api/registro.ts Stazione: diversa perche' cosa riceve una scheda dalla cornice
+frontend/src/RicercaRegistro.tsx RegistroAperto -> frontend/src/RicercaMisure.tsx Misure: diversa perche' cosa riceve una scheda dalla cornice
+frontend/src/RicercaRegistro.tsx useSparito -> frontend/src/RicercaRegistro.tsx useRegistro: diversa perche' toglie dall'indirizzo un filtro che non vale piu'
+frontend/src/RicercaRegistro.tsx useSparito -> backend/astrolog/vocab/sensors.py _in: diversa perche' toglie dall'indirizzo un filtro che non vale piu'
+frontend/src/RicercaRegistro.tsx useSparito -> frontend/src/api/registro.ts useTogliFile: diversa perche' toglie dall'indirizzo un filtro che non vale piu'
+frontend/src/RicercaRegistro.tsx useSparito -> frontend/src/PlannerInquadraSetup.tsx Use: diversa perche' toglie dall'indirizzo un filtro che non vale piu'
+frontend/src/RicercaRegistro.tsx useSparito -> frontend/src/componenti/formato.ts usePaginaNellIndirizzo: diversa perche' toglie dall'indirizzo un filtro che non vale piu'
+frontend/src/RicercaRegistro.tsx useRegistro -> frontend/src/api/registro.ts Stazione: diversa perche' registro della stazione nell'indirizzo
+frontend/src/RicercaRegistro.tsx useRegistro -> frontend/src/RicercaRegistro.tsx Registro: diversa perche' registro della stazione nell'indirizzo
+frontend/src/RicercaRegistro.tsx useRegistro -> frontend/src/RicercaRegistro.tsx RegistroAperto: diversa perche' registro della stazione nell'indirizzo
+frontend/src/RicercaRegistro.tsx useRegistro -> frontend/src/RicercaMisure.tsx Astrometria: diversa perche' registro della stazione nell'indirizzo
+frontend/src/RicercaRegistro.tsx useRegistro -> frontend/src/componenti/formato.ts usePaginaNellIndirizzo: diversa perche' registro della stazione nell'indirizzo
+frontend/src/RicercaRegistro.tsx Registro -> frontend/src/RicercaRegistro.tsx useRegistro: diversa perche' cornice comune delle schede del registro
+frontend/src/RicercaRegistro.tsx Registro -> frontend/src/RicercaRegistro.tsx RegistroAperto: diversa perche' cornice comune delle schede del registro
+frontend/src/RicercaRegistro.tsx Registro -> frontend/src/RicercaOggetti.tsx RicercaOggetti: diversa perche' cornice comune delle schede del registro
+frontend/src/RicercaRegistro.tsx Registro -> frontend/src/RicercaImporta.tsx FinestraImporta: diversa perche' cornice comune delle schede del registro
+frontend/src/RicercaRegistro.tsx Registro -> frontend/src/RicercaMisure.tsx Astrometria: diversa perche' cornice comune delle schede del registro
+frontend/src/RicercaRegistro.tsx Stazioni -> frontend/src/RicercaMisure.tsx Tendina: diversa perche' tendina delle stazioni misurate
+frontend/src/RicercaRegistro.tsx Stazioni -> backend/astrolog/api/research_register.py RegisterStation: diversa perche' tendina delle stazioni misurate
+frontend/src/RicercaRegistro.tsx Stazioni -> frontend/src/SelezioneSoglie.tsx Confronto: diversa perche' tendina delle stazioni misurate
+frontend/src/RicercaRegistro.tsx Stazioni -> frontend/src/api/registro.ts Stazione: diversa perche' tendina delle stazioni misurate
+frontend/src/RicercaRegistro.tsx Stazioni -> frontend/src/PaginaRicerca.tsx Filtro: diversa perche' tendina delle stazioni misurate

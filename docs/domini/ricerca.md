@@ -118,7 +118,8 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
 `GET /research/register/objects`, `/{id}`, `PUT /{id}/words`, `POST /{id}/join`; tabella `register_notes`. Prove:
 `backend/tests/test_research_objects.py`, `frontend/tests/ricerca-oggetti.test.tsx`. Regole scelte da Claude il 26/12/2026.
 
-- **Schede**: `?scheda=oggetti`; una scheda compare quando c'e'. La stazione in `?stazione=`, l'oggetto aperto in `?oggetto=`.
+- **Schede**: `?scheda=oggetti`; una scheda compare quando c'e'. Cambiando scheda la stazione resta; oggetto e anno spariti
+  escono dall'indirizzo da soli. La stazione in `?stazione=`, l'oggetto aperto in `?oggetto=`.
 - **Notte** di una misura: da mezzogiorno a mezzogiorno nel fuso del sito con quel codice MPC, se no di casa.
 - **Stato di un oggetto**: provvisorio finche' una misura lo e'; se no confermato se una lo e'; se no rifiutato.
 - **Magnitudine**: la piu' chiara e la piu' debole nel filtro dell'ultima misura che l'ha visto; «piu' debole di» non conta.
@@ -131,7 +132,18 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
 - **Curva**: una per filtro, le ultime 5000 misure; la scala mai sotto 0,2 magnitudini.
 - **Provato** con 60.000 misure inventate: l'elenco in 0,4 s, la finestra in 0,03 s.
 
-## Residui (passo 44.6.1.4)
+## Misure (passo 44.6.1.4)
+
+`RicercaMisure.tsx`, `RicercaBersaglio.tsx`, `RicercaRegistro.tsx` (cornice comune con Oggetti); `research/by_measure.py`;
+`GET /research/register/measures/places`, `/series`, `POST /measures/residuals`. Prove:
+`backend/tests/test_research_by_measure.py`, `frontend/tests/ricerca-misure.test.tsx`. Regole scelte da Claude il 26/12/2026.
+
+- **Generi**: Astrometria, Curve di luce, File importati (`?genere=`); oggetto `?misurato=`, anno `?anno=`, stazione `?stazione=`.
+- **Bersaglio**: i residui giudicati, cerchi a 0,5 e 1 secondo d'arco; oltre 1 in rosso, oltre 1,6 fermi al bordo.
+- **Giudicati**: non i rifiutati dall'MPC, ne' quelli con l'orbita incerta; nella tabella ci sono tutti.
+- **Serie di luce**: una per oggetto, notte e filtro, con l'errore mediano. Le ultime 5000 posizioni; CSV di cio' che si vede.
+
+### Residui
 
 `research/residuals.py`, `research/checks.py`; tabelle `register_orbits`, `register_orbit_asks`; prove
 `backend/tests/test_research_residuals.py`. Regole scelte da Claude il 26/12/2026.
@@ -140,8 +152,9 @@ colonne `state`, `published_in`, `said` di `register_measures`; prove `backend/t
   sul cielo (l'ascensione retta per il coseno della declinazione). Il posto dell'orbita sta accanto alla misura.
 - **Parte** verso il JPL: numero o sigla ufficiale, codice MPC della stazione, istanti. Solo per le stazioni dell'utente. Un nome
   dato dall'osservatore non parte mai: puo' essere un oggetto da confermare.
-- **Quando**: nel giro orario, una domanda alla volta, al piu' 40 per giro e 200 istanti l'una; un oggetto al piu' una volta al
-  giorno; se il JPL non risponde, sei ore di pausa (Fair Use del JPL). Un'orbita giovane si rilegge ogni 30 giorni, fino a 90
+- **Quando**: nel giro orario e a richiesta, mai due giri insieme, una domanda alla volta, al piu' 40 per giro e 200 istanti
+  l'una; un oggetto al piu' una volta al giorno, salvo finire quello che non sta in un giro; se il JPL non risponde, o due
+  risposte di fila non si leggono, sei ore di pausa anche per il pulsante (Fair Use del JPL). Un'orbita giovane si rilegge ogni 30 giorni, fino a 90
   giorni dalla misura.
 - **Medie**: scarto quadratico medio delle distanze, medie in AR e Dec, da 3 misure in su. Fuori dove l'orbita e' incerta di
   piu' di 1 secondo d'arco (3 sigma): li' il residuo parla dell'orbita, non della misura.

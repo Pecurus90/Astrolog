@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 657; senza fonte: 0.
-Fonti: C norma: 298; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 195.
+Valori: 659; senza fonte: 0.
+Fonti: C norma: 299; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; T tecnico: 196.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -213,6 +213,12 @@ Fonti: C norma: 298; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | search_binary(name=) | `Query(min_length=1, max_length=40)` | T |
+
+### api/research_measures.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| asked(year=) | `Query(None, ge=1, le=9999)` | C ISO 8601: a year is four figures |
 
 ### api/research_register.py
 
@@ -971,6 +977,12 @@ Fonti: C norma: 298; U usanza: 13; D metodo: 76; M misura: 25; P decisione: 57; 
 | simbolo | valore | fonte |
 |---|---|---|
 | LEAST_STARS | `1000` | T |
+
+### research/by_measure.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| SHOWN | `1.6` | T |
 
 ### research/campaigns.py
 

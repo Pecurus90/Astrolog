@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { t } from "../i18n"
 import { api } from "./client"
 import { codiceDi } from "./motivo"
-import type { components } from "./schema"
+import type { components, operations } from "./schema"
 
 /** An object of the register, with what its measures add up to. */
 export type OggettoMisurato = components["schemas"]["RegisterObject"]
@@ -17,6 +17,20 @@ export type Curva = components["schemas"]["LightCurve"]
 export type Stazione = components["schemas"]["RegisterStation"]
 /** A file of the register. */
 export type FileLetto = components["schemas"]["RegisterFile"]
+/** A place measured, with its residual. */
+export type LuogoMisurato = components["schemas"]["MeasuredPlace"]
+/** The places with what their residuals say together. */
+export type LuoghiMisurati = components["schemas"]["MeasuredPlaces"]
+/** A residual on the target. */
+export type Bersaglio = LuoghiMisurati["dots"][number]
+/** What some residuals say together. */
+export type Medie = NonNullable<LuoghiMisurati["summary"]>
+/** The brightness of an object in a night, in a band. */
+export type SerieDiLuce = components["schemas"]["MeasuredSeries"]["series"][number]
+// What the page may ask of the measures.
+type Domanda = NonNullable<operations["read_places"]["parameters"]["query"]>
+/** Which measures: a null, all. */
+export type QualiMisure = { [K in keyof Domanda]-?: NonNullable<Domanda[K]> | null }
 /** What became of a measure. */
 export type StatoMisura = OggettoMisurato["state"]
 /** How the import of one file went: what it brought; null: nothing in it reads. */
@@ -55,6 +69,55 @@ export function useOggettoMisurato(object_id: number) {
       return data
     },
     retry: false,
+  })
+}
+
+// The question without what it leaves open.
+const domanda = (q: QualiMisure) =>
+  Object.fromEntries(Object.entries(q).filter(([, v]) => v !== null))
+
+/** The places measured with their residuals. `attiva` false: only what was read already. */
+export function useLuoghiMisurati(q: QualiMisure, attiva = true) {
+  return useQuery({
+    queryKey: [...REGISTRO, "places", q],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/register/measures/places", {
+        params: { query: domanda(q) },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    placeholderData: keepPreviousData,
+    enabled: attiva,
+  })
+}
+
+/** The brightness measured, by series. `attiva` false: only what was read already. */
+export function useSerieDiLuce(q: QualiMisure, attiva = true) {
+  return useQuery({
+    queryKey: [...REGISTRO, "series", q],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/research/register/measures/series", {
+        params: { query: domanda(q) },
+      })
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    placeholderData: keepPreviousData,
+    enabled: attiva,
+  })
+}
+
+/** Asks JPL Horizons now for the residuals still missing. */
+export function useChiediResidui() {
+  const rileggi = useRileggi()
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await api.POST("/api/v1/research/register/measures/residuals")
+      if (error) throw new Error(t("state.serviceFailed"))
+      return data
+    },
+    onSettled: rileggi,
   })
 }
 

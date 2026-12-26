@@ -4,6 +4,7 @@
  */
 import type { OggettoAperto, OggettoMisurato, StatoMisura } from "./api/registro"
 import type { Esito } from "./componenti/Pillola"
+import { csv } from "./csv"
 import { type Chiave, decimali, notte, numero, t } from "./i18n"
 
 /** What an object is, in the order of the pills. */
@@ -96,22 +97,23 @@ export function ordinati(oggetti: readonly OggettoMisurato[], { colonna, giu }: 
   })
 }
 
-// A mark that could begin a formula, whatever a spreadsheet splits at: any that does not follow a
-// letter or a figure. A file may come from anybody.
-const FORMULA = /(?<![\p{L}\p{N}] *)[=+\-@]/gu
-
-// A field of CSV: words with no formula in them, quoted when they hold a mark. [C RFC 4180]
-const campo = (v: string | number | null) => {
-  const s = typeof v === "string" ? v.replace(FORMULA, "'$&") : String(v ?? "")
-  return /[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-}
-
-/** The objects as CSV: dates and numbers bare, for another program to read. */
-export function inCsv(oggetti: readonly OggettoMisurato[]): Blob {
-  const testa =
-    "name,other_names,kind,measures,first_night,last_night,mag_min,mag_max,band,state,note"
-  const righe = oggetti.map((o) =>
+/** The objects as CSV. */
+export const inCsv = (oggetti: readonly OggettoMisurato[]): Blob =>
+  csv(
     [
+      "name",
+      "other_names",
+      "kind",
+      "measures",
+      "first_night",
+      "last_night",
+      "mag_min",
+      "mag_max",
+      "band",
+      "state",
+      "note",
+    ],
+    oggetti.map((o) => [
       o.name,
       [...o.names, o.own_names].filter(Boolean).join("; "),
       o.kind,
@@ -123,15 +125,8 @@ export function inCsv(oggetti: readonly OggettoMisurato[]): Blob {
       o.band,
       o.state,
       o.note,
-    ]
-      .map(campo)
-      .join(","),
+    ]),
   )
-  // the mark at the start tells a spreadsheet the letters are UTF-8
-  return new Blob(["\ufeff", [testa, ...righe, ""].join("\r\n")], {
-    type: "text/csv;charset=utf-8",
-  })
-}
 
 /** The rows of the window's data, those with something to say. */
 export function datiDellOggetto({

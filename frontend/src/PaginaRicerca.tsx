@@ -22,18 +22,19 @@ import {
 } from "./PianoDellaNotteTesta"
 import { type Famiglia, famiglieDette, TUTTE } from "./RicercaDati"
 import { MancanoInMoto, MancaUnElenco } from "./RicercaMancanze"
+import { RicercaMisure } from "./RicercaMisure"
 import { RicercaNotte, RicercaPerNina } from "./RicercaNotte"
 import { RicercaOggetti } from "./RicercaOggetti"
 import { RicercaProposte } from "./RicercaProposte"
 
 /**
  * The **Ricerca** section (board `Ricerca` of 24/12, contract `ricerca.md`), a tab per fact:
- * Oggetti (`?scheda=oggetti`), and Stanotte, a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and
+ * Oggetti (`?scheda=oggetti`), Misure (`?scheda=misure`), and Stanotte, a setup's night of eclipsing binaries, exoplanets, pulsating variables, AAVSO campaigns, supernovae, NEOs and
  * comets, and its plan.
  *
  * - **Station, setup, night and kinds live in the address** (`?sito=&setup=&notte=&tipi=`): the
  *   section's one filter, that the other tabs will keep.
- * - **Out until their step**: the other four tabs (44.6.1.4-44.6.1.6), the phone (48).
+ * - **Out until their step**: the other three tabs (44.6.1.5-44.6.1.6), the phone (48).
  */
 export function PaginaRicerca() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.research" /> : <RicercaDesktop />
@@ -52,10 +53,19 @@ function RicercaDesktop() {
   )
 }
 
-// The tabs of the section, the open one in the address; what belongs to the other stays behind.
+// What in the address belongs to one tab: station, site, setup and night are the section's.
+const SUOI = ["scheda", "oggetto", "misurato", "anno", "genere"]
+
+// The tabs of the section, the open one in the address; the section's filters go along.
 function Schede() {
   const [indirizzo, cambia] = useSearchParams()
-  const oggetti = indirizzo.get("scheda") === "oggetti"
+  const scheda = indirizzo.get("scheda")
+  const vai = (nuova: string | null) =>
+    cambia((p) => {
+      for (const k of SUOI) p.delete(k)
+      if (nuova) p.set("scheda", nuova)
+      return p
+    })
   return (
     <>
       <PillolaScelta
@@ -63,15 +73,30 @@ function Schede() {
         classe="al-plan--inizio"
         etichetta={t("nav.research")}
         opzioni={[
-          { l: t("research.tab.tonight"), sel: !oggetti, on: () => cambia({}) },
+          {
+            l: t("research.tab.tonight"),
+            sel: scheda !== "oggetti" && scheda !== "misure",
+            on: () => vai(null),
+          },
           {
             l: t("research.tab.objects"),
-            sel: oggetti,
-            on: () => cambia({ scheda: "oggetti" }),
+            sel: scheda === "oggetti",
+            on: () => vai("oggetti"),
+          },
+          {
+            l: t("research.tab.measures"),
+            sel: scheda === "misure",
+            on: () => vai("misure"),
           },
         ]}
       />
-      {oggetti ? <RicercaOggetti /> : <Stanotte />}
+      {scheda === "oggetti" ? (
+        <RicercaOggetti />
+      ) : scheda === "misure" ? (
+        <RicercaMisure />
+      ) : (
+        <Stanotte />
+      )}
     </>
   )
 }

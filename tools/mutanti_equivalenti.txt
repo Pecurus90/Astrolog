@@ -198,8 +198,8 @@ astrolog.research.published.x__matched__mutmut_16 807e0d6067 nothing asked is si
 astrolog.research.published.x__hear__mutmut_20 9f2d10ab5b of two words with the same state either will do
 astrolog.research.register.x_near__mutmut_8 22fc5dcdef computed degrees never meet the limit to the last bit
 astrolog.research.register.x_near__mutmut_13 22fc5dcdef computed degrees never meet the limit to the last bit
-astrolog.research.objects.x_listed__mutmut_29 20cbf4484f every object's names instead of one's: slower, the same answer
-astrolog.research.objects.x_listed__mutmut_31 20cbf4484f None is the default
+astrolog.research.objects.x_listed__mutmut_29 1283639521 every object's names instead of one's: slower, the same answer
+astrolog.research.objects.x_listed__mutmut_31 1283639521 None is the default
 astrolog.research.objects.x__curve__mutmut_69 d9388b1823 the instants are made one a row: never of another length
 astrolog.research.objects.x__curve__mutmut_72 d9388b1823 the instants are made one a row: never of another length
 astrolog.research.objects.x__curve__mutmut_73 d9388b1823 the instants are made one a row: never of another length
@@ -219,6 +219,6 @@ astrolog.research.objects.x_take_out__mutmut_19 66b8230888 writes again what was
 astrolog.research.residuals.x__keep__mutmut_24 0c82f7720f read has counted them already
 astrolog.research.residuals.x__keep__mutmut_27 0c82f7720f read has counted them already
 astrolog.research.residuals.x__keep__mutmut_29 0c82f7720f read has counted them already
-astrolog.research.residuals.x_check__mutmut_13 730b01d69a None is as false
 astrolog.research.residuals.x_of__mutmut_4 53aa599376 half a turn less is half a turn more
 astrolog.research.residuals.x__clock__mutmut_25 d2cf8a12ad a computed error never is one second to the last bit
+astrolog.research.residuals.x_check__mutmut_2 5e82a7ed65 None is as false

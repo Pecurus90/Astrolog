@@ -64,8 +64,8 @@ function Scritta({
   )
 }
 
-// A dot of the legend with its word.
-function Voce({ colore, children }: { colore: string; children: string }) {
+/** A dot of the legend with its word. */
+export function VoceDiLegenda({ colore, children }: { colore: string; children: string }) {
   return (
     <span className="al-legenda__voce">
       <i
@@ -162,9 +162,9 @@ export function CurvaDiLuce({
         </svg>
       </div>
       <span className="al-legenda">
-        <Voce colore="var(--accento)">{t("register.curve.seen")}</Voce>
+        <VoceDiLegenda colore="var(--accento)">{t("register.curve.seen")}</VoceDiLegenda>
         {points.some((p) => p.fainter) && (
-          <Voce colore="var(--tenue)">{t("register.curve.notSeen")}</Voce>
+          <VoceDiLegenda colore="var(--tenue)">{t("register.curve.notSeen")}</VoceDiLegenda>
         )}
       </span>
     </Carta>

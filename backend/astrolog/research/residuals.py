@@ -5,10 +5,11 @@ import logging
 import math
 import re
 import sqlite3
+import threading
 import urllib.parse
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -19,6 +20,7 @@ from ..orbits.fetch import Outcome
 from ..units import ARCSEC_PER_DEG, SECONDS_PER_HOUR
 from . import checks
 from .checks import Round
+from .register import PLACE
 
 log = logging.getLogger(__name__)
 
@@ -36,6 +38,8 @@ AGAIN = timedelta(days=1)  # [C JPL Fair Use: no repetitive requests]
 MORE = timedelta(0)
 # After a refusal it is left alone.
 BACK_OFF = timedelta(hours=6)  # [C JPL Fair Use: back off]
+# How many answers in a row may not read before Horizons itself is taken as out of order.
+UNREAD_MOST = 1  # [T] one may be an object's own
 # A young orbit still moves: its places are read again so often, until so long after the measure.
 YOUNG, SETTLED = timedelta(days=30), timedelta(days=90)  # [T] a month, one season
 # "(3202)". Horizons is given these forms of a name, nothing else.
@@ -49,17 +53,17 @@ _ROWS = re.compile(r"\$\$SOE\n(.*?)\$\$EOE", re.DOTALL)
 
 # The places of the user's stations with no orbit's place at that instant yet, or a young one to
 # read again, whose object was not asked of from there lately.
-_DUE = """
+_DUE = f"""
 SELECT m.id, m.object_id, m.station, m.at_utc
 FROM register_measures m
 LEFT JOIN register_orbits p ON p.measure_id = m.id AND p.at_utc = m.at_utc
 LEFT JOIN register_orbit_asks a ON a.object_id = m.object_id AND a.station = m.station
-WHERE m.what = 'place' AND m.station IN (SELECT mpc_code FROM sites)
+WHERE {PLACE} AND m.station IN (SELECT mpc_code FROM sites)
   AND (a.asked_at IS NULL OR a.asked_at <= :lately)
   AND (p.measure_id IS NULL OR (p.read_at <= :young
        AND julianday(p.read_at) - julianday(m.at_utc) < :settled))
 ORDER BY m.at_utc DESC, m.id
-"""
+"""  # noqa: S608 - constant text
 # The official names of the objects.
 _NAMES = "SELECT object_id, written FROM register_names WHERE official = 1 ORDER BY key"
 # The orbit's place for a measure still there.
@@ -76,6 +80,8 @@ SELECT :object, :station, :now WHERE EXISTS (SELECT 1 FROM register_objects WHER
 """
 
 _fetch = net.fetch
+# One round at a time: the hourly one, and each page's own.
+_ASKING = threading.Lock()  # [C JPL Fair Use: no simultaneous requests]
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,49 +214,94 @@ def _ask(url: str, count: int) -> tuple[list[Place], str | None]:
         return [], str(Outcome.BAD_ANSWER)
 
 
-def check(conn: sqlite3.Connection, now: datetime) -> str:
-    """One round, a request at a time: 'ok', or why it stopped; what it learned before stays."""
+@dataclass(slots=True)
+class _Round:
+    """A round as it goes."""
+
+    now: datetime
+    left: int  # requests
+    changed: int = 0
+    status: str = str(Outcome.OK)
+    more: bool = False  # something is left for the next one
+    unknown: set[str] = field(default_factory=set)  # stations
+    unread: int = 0  # answers in a row
+
+
+def check(conn: sqlite3.Connection, now: datetime) -> str | None:
+    """One round, a request at a time: 'ok', or why it stopped; what it learned before stays. None:
+    another is going on."""
+    if not _ASKING.acquire(blocking=False):
+        return None
+    try:
+        return _check(conn, now)
+    finally:
+        _ASKING.release()
+
+
+def _check(conn: sqlite3.Connection, now: datetime) -> str:
+    """`check`, alone."""
     names: dict[int, list[str]] = defaultdict(list)
     for r in conn.execute(_NAMES):
         names[r["object_id"]].append(r["written"])
-    left, changed, status = ROUND_MOST, 0, str(Outcome.OK)
-    unknown = set()  # stations
-    more = False
+    going = _Round(now, ROUND_MOST)
     for (object_id, station), instants in _due(conn, now).items():
         name = asked_as(names[object_id])
-        if name is None or station in unknown:
+        if name is None or station in going.unknown:
             continue
-        requests = _requests(name, station, instants)
-        if len(requests) > left:
-            more = True
+        if going.left == 0:
+            going.more = True
+        else:
+            _object(conn, going, (object_id, station), _requests(name, station, instants))
+        if going.more or going.status != Outcome.OK:
             break
-        left -= len(requests)
-        failure = None
-        for url, ids in requests:
-            try:
-                places, failure = _ask(url, len(ids))
-            except _NoStationError:
-                unknown.add(station)
-                break
-            if not places:
-                break
-            with transaction(conn):
-                _keep(conn, ids, places, now)
-            changed += sum(map(len, ids.values()))
-        if failure is not None:
-            status = failure
+    failed = going.status != Outcome.OK
+    again = BACK_OFF if failed else MORE if going.more else AGAIN
+    with transaction(conn):
+        checks.record(conn, AGENCY, now, Round(going.status, going.changed, again))
+    return going.status
+
+
+def _object(
+    conn: sqlite3.Connection, going: _Round, target: tuple[int, str],
+    requests: Sequence[tuple[str, dict[datetime, list[int]]]],
+) -> None:  # fmt: skip
+    """The requests for an object from a station, as many as the round has left."""
+    turn = requests[: going.left]
+    failure = None
+    for url, ids in turn:
+        going.left -= 1
+        try:
+            places, failure = _ask(url, len(ids))
+        except _NoStationError:
+            going.unknown.add(target[1])
+            break
+        if not places:
             break
         with transaction(conn):
-            conn.execute(_ASKED, {"object": object_id, "station": station, "now": iso_z(now)})
-    again = BACK_OFF if status != Outcome.OK else MORE if more else AGAIN
-    with transaction(conn):
-        checks.record(conn, AGENCY, now, Round(status, changed, again))
-    return status
+            _keep(conn, ids, places, going.now)
+        going.changed += sum(map(len, ids.values()))
+    else:  # all answered: only then what did not fit is worth going on with
+        going.more = len(turn) < len(requests)
+    # one that does not read may be that object's alone: the others are asked all the same
+    going.unread = going.unread + 1 if failure == Outcome.BAD_ANSWER else 0
+    if failure is not None and (going.unread == 0 or going.unread > UNREAD_MOST):
+        going.status = failure
+    if not going.more and going.status in (Outcome.OK, Outcome.BAD_ANSWER):
+        asked = {"object": target[0], "station": target[1], "now": iso_z(going.now)}
+        with transaction(conn):
+            conn.execute(_ASKED, asked)
 
 
 def step(conn: sqlite3.Connection, now: datetime) -> str | None:
     """The round when it is due and a station is the user's; None: not now."""
     return check(conn, now) if checks.due(conn, AGENCY, now) else None
+
+
+def ask_now(conn: sqlite3.Connection, now: datetime) -> str | None:
+    """The round before its time, for who asks; not while Horizons is left alone after a refusal."""
+    if checks.state(conn, AGENCY)["status"] not in (None, Outcome.OK):
+        return step(conn, now)
+    return check(conn, now)
 
 
 @dataclass(frozen=True, slots=True)
@@ -289,7 +340,7 @@ CLOCK_UNSURE_S = 1.0  # [T] seconds: what a clock set by hand is off
 
 
 @dataclass(frozen=True, slots=True)
-class Summary:
+class ResidualsSummary:
     """What some residuals say together."""
 
     count: int
@@ -300,7 +351,7 @@ class Summary:
     clock_unsure_s: float | None
 
 
-def summary(residuals: Sequence[Residual]) -> Summary | None:
+def summary(residuals: Sequence[Residual]) -> ResidualsSummary | None:
     """The averages of those whose orbit is sure; None: too few."""
     good = [r for r in residuals if r.unsure <= UNSURE]
     n = len(good)
@@ -308,7 +359,7 @@ def summary(residuals: Sequence[Residual]) -> Summary | None:
         return None
     rms = math.sqrt(sum(r.size**2 for r in good) / n)
     late, unsure = _clock(good)
-    return Summary(
+    return ResidualsSummary(
         n, rms, sum(r.ra for r in good) / n, sum(r.dec for r in good) / n, late, unsure,
     )  # fmt: skip
 

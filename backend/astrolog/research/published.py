@@ -16,7 +16,7 @@ from ..db.transaction import transaction
 from ..orbits.fetch import Outcome
 from . import checks, reports
 from .checks import Round
-from .register import A_NIGHT, SAME, near
+from .register import A_NIGHT, PLACE, SAME, near
 from .reports import Measure
 
 log = logging.getLogger(__name__)
@@ -55,16 +55,16 @@ SENT_WITHIN = timedelta(days=7)  # [T] later, a night nobody imported may be the
 
 # The measures of the user's own stations, where the newest file puts them, with what each file
 # wrote.
-_MINE = """
+_MINE = f"""
 SELECT m.id, m.station, m.at_utc, m.state, n.ra_deg, n.dec_deg, s.ra_deg AS said_ra,
        s.dec_deg AS said_dec, s.raw
 FROM register_measures m
 JOIN register_sources n ON n.measure_id = m.id
   AND n.file_id = (SELECT MAX(file_id) FROM register_sources WHERE measure_id = m.id)
 JOIN register_sources s ON s.measure_id = m.id
-WHERE m.what = 'place' AND m.station IN (SELECT mpc_code FROM sites)
+WHERE {PLACE} AND m.station IN (SELECT mpc_code FROM sites)
 ORDER BY m.id
-"""
+"""  # noqa: S608 - constant text
 # What the Center says of a measure, and of which place; not if a file changed it meanwhile.
 _SAID = """
 UPDATE register_measures

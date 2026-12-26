@@ -34,6 +34,8 @@ _COMET = re.compile(r"\d+[PDI]\b|[CPDXAI]/")
 # "(3202)", "12P": a number, given once the orbit is sure. [C MPC DesDoc]
 _NUMBERED = re.compile(r"\(\d+\)|\d+[PDI]\b")
 
+# In SQL, whether a measure `m` is of a place: the others are of a brightness.
+PLACE = "m.what = 'place'"
 # What a file says of a measure: right ascension, declination, magnitude.
 type Says = tuple[float | None, float | None, float | None]
 

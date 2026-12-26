@@ -2,6 +2,47 @@
 export const itRegistro = {
   "research.tab.tonight": "Stanotte",
   "research.tab.objects": "Oggetti",
+  "research.tab.measures": "Misure",
+  "research.measures.none": "Nessuna misura, ancora.",
+  "research.measures.none.why": "Misuri col tuo programma, poi importi qui il file.",
+  "research.measures.genre": "Genere di misura",
+  "research.measures.places": "Astrometria",
+  "research.measures.places.file": "astrometria.csv",
+  "research.measures.series": "Curve di luce",
+  "research.measures.series.file": "curve-di-luce.csv",
+  "research.measures.series.what": "una riga per notte e filtro; la curva si apre dall’oggetto", // glifo-ok: testo
+  "research.measures.object.all": "Tutti gli oggetti",
+  "research.measures.year": "Anno",
+  "research.measures.year.all": "Ogni anno",
+  "research.measures.when": "Data UTC",
+  "research.measures.night": "Notte",
+  "research.measures.ra": "AR",
+  "research.measures.dec": "Dec",
+  "research.measures.residual": "Residuo",
+  "research.measures.points": "Punti",
+  "research.measures.error": "Errore tipico",
+  "research.measures.nothing": "Nessuna misura con questi criteri.",
+  "research.measures.residuals": "Residui",
+  "research.measures.residuals.what": "posizione misurata meno orbita, in secondi d’arco", // glifo-ok: testo
+  "research.measures.rms.of": "scarto quadratico medio di {n} misure",
+  "research.measures.unsure.one": "1 fuori, con l’orbita incerta", // glifo-ok: testo
+  "research.measures.unsure": "{n} fuori, con l’orbita incerta", // glifo-ok: testo
+  "research.measures.target.aria": "Residui di {n} misure in ascensione retta e declinazione",
+  "research.measures.near": "entro un secondo d’arco", // glifo-ok: testo
+  "research.measures.far": "oltre",
+  "research.measures.mean.ra": "Media in AR",
+  "research.measures.mean.dec": "Media in Dec",
+  "research.measures.clock": "Ritardo dell’orologio", // glifo-ok: testo
+  "research.measures.clock.value": "{ritardo} ± {errore} s", // glifo-ok: testo
+  "research.measures.clock.slow": "non si misura: oggetti troppo lenti o poche misure",
+  "research.measures.source": "Orbite di JPL Horizons, chieste il {giorno}.",
+  "research.measures.source.never": "Orbite di JPL Horizons, non ancora chieste.",
+  "research.measures.ask": "Chiedi ora",
+  "research.measures.asking": "Chiedo…", // glifo-ok: testo
+  "research.measures.askFailed": "JPL Horizons non ha risposto. AstroLog riprova da solo.",
+  "research.measures.noCode": "Per i residui serve il codice MPC della stazione.",
+  "research.measures.noCode.why": "Dice da dove hai misurato. Si scrive nel sito, in Impostazioni.",
+  "research.measures.noCode.go": "Apri i siti",
   "register.none": "Nessun oggetto di ricerca, ancora.",
   "register.none.why": "Un oggetto compare qui con la prima misura importata.",
   "register.import": "Importa",

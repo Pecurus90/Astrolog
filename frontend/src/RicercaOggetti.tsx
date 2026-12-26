@@ -1,16 +1,13 @@
-import { useEffect, useEffectEvent, useState } from "react"
-import { useSearchParams } from "react-router"
+import { useState } from "react"
 
-import { type OggettoMisurato, type Stazione, useOggettiMisurati } from "./api/registro"
+import type { OggettoMisurato } from "./api/registro"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { scarica } from "./componenti/scarica"
-import { Scheletro } from "./componenti/Scheletro"
 import { type Chiave, notte, numero, t } from "./i18n"
-import { FinestraImporta } from "./RicercaImporta"
 import {
   type Colonna,
   type Criteri,
@@ -24,10 +21,10 @@ import {
   STATI,
   TIPI,
 } from "./RicercaOggettiDati"
-import { FinestraOggetto } from "./RicercaOggetto"
+import { Registro } from "./RicercaRegistro"
 
 // [T] rows shown at first, and at each "Mostra altri": two screens
-const RIGHE = 50
+export const RIGHE = 50
 
 // The columns of the list, each a way to sort it.
 const COLONNE: readonly { k: Colonna; l: Chiave }[] = [
@@ -40,114 +37,15 @@ const COLONNE: readonly { k: Colonna; l: Chiave }[] = [
   { k: "state", l: "register.state" },
 ]
 
-// The register of the station in the address, and how the address changes. A station whose last file
-// was taken out is no longer there to choose: it leaves the address.
-function useRegistro() {
-  const [indirizzo, cambia] = useSearchParams()
-  const stazione = indirizzo.get("stazione")
-  const letti = useOggettiMisurati(stazione)
-  const scrivi = (k: string, v: string | null) =>
-    cambia(
-      (p) => {
-        if (v === null) p.delete(k)
-        else p.set(k, v)
-        return p
-      },
-      { replace: true },
-    )
-  const sparita =
-    stazione !== null &&
-    !letti.isFetching &&
-    letti.data?.stations.every((s) => s.code !== stazione) === true
-  const togliStazione = useEffectEvent(() => scrivi("stazione", null))
-  useEffect(() => {
-    if (sparita) togliStazione()
-  }, [sparita])
-  const oggetto = Number(indirizzo.get("oggetto")) || null
-  return { letti, attesa: letti.isPending || sparita, stazione, oggetto, scrivi }
-}
-
 /**
  * The tab **Oggetti** of Ricerca (board `Ricerca`, `ogg`): who was measured, how many times and
  * when, and what became of it. Station and open object live in the address (`?stazione=&oggetto=`).
  */
 export function RicercaOggetti() {
-  const { letti, attesa, stazione, oggetto, scrivi } = useRegistro()
-  const [importa, setImporta] = useState(false)
-  if (attesa) return <Scheletro testo={t("register.loading")} />
-  if (!letti.data)
-    return (
-      <Avviso
-        tipo="pagina"
-        titolo={t("register.failed")}
-        azione={t("action.retry")}
-        onAzione={() => void letti.refetch()}
-      />
-    )
-  const { objects, stations } = letti.data
   return (
-    <>
-      {(stations.length > 1 || stazione !== null) && (
-        <Stazioni stazioni={stations} scelta={stazione} scegli={(s) => scrivi("stazione", s)} />
-      )}
-      {stations.length === 0 ? (
-        <Carta etichetta={t("register.none")}>
-          <Avviso
-            tipo="vuoto"
-            titolo={t("register.none")}
-            testo={t("register.none.why")}
-            azione={t("register.import")}
-            onAzione={() => setImporta(true)}
-          />
-        </Carta>
-      ) : (
-        <Elenco
-          oggetti={objects}
-          apri={(id) => scrivi("oggetto", String(id))}
-          importa={() => setImporta(true)}
-        />
-      )}
-      {oggetto !== null && (
-        <FinestraOggetto
-          key={oggetto}
-          id={oggetto}
-          altri={objects}
-          apri={(id) => scrivi("oggetto", id === null ? null : String(id))}
-        />
-      )}
-      {importa && <FinestraImporta onChiudi={() => setImporta(false)} />}
-    </>
-  )
-}
-
-// The station whose measures alone count; a site's name beside its code.
-function Stazioni({
-  stazioni,
-  scelta,
-  scegli,
-}: {
-  stazioni: readonly Stazione[]
-  scelta: string | null
-  scegli: (codice: string | null) => void
-}) {
-  return (
-    <div className="al-riga">
-      <select
-        value={scelta ?? ""}
-        onChange={(e) => scegli(e.target.value || null)}
-        aria-label={t("register.station")}
-        className="al-tendina al-tendina--tondo"
-      >
-        <option value="">{t("register.station.all")}</option>
-        {stazioni.map((s) => (
-          <option key={s.code} value={s.code}>
-            {s.site === null
-              ? s.code
-              : t("register.station.with", { codice: s.code, sito: s.site })}
-          </option>
-        ))}
-      </select>
-    </div>
+    <Registro vuoto={{ titolo: t("register.none"), testo: t("register.none.why") }}>
+      {({ oggetti, apri, importa }) => <Elenco oggetti={oggetti} apri={apri} importa={importa} />}
+    </Registro>
   )
 }
 

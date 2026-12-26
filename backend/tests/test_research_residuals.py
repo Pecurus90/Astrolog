@@ -213,35 +213,121 @@ def test_a_station_it_does_not_know_is_asked_once_a_round(db, jpl):
     assert residuals.check(db, ORA) == "ok"
     assert [(n, c) for n, c, _ in jpl["chiesti"]] == [("1;", "X99@399"), ("3;", "Y88@399")]
     assert len(_messi(db)) == 1
+    residuals.check(db, ORA)  # chi si e' chiesto oggi non si richiede
+    assert [n for n, *_ in jpl["chiesti"]] == ["1;", "3;", "2;"]
 
 
-@pytest.mark.parametrize(
-    "dice, detto",
-    [
-        ({"result": "Horizons e' in manutenzione"}, "bad_answer"),
-        ({"altro": 1}, "bad_answer"),
-        ("una pagina", "bad_answer"),
-        ({"result": _testo([1, 2, 3])}, "bad_answer"),
-        ({"result": "$$SOE\n a,b\n$$EOE"}, "bad_answer"),
-        (429, "limited"),
-        (503, "unreachable"),
-    ],
-)
-def test_when_it_does_not_answer_the_round_stops_and_waits(db, jpl, dice, detto):
-    register.put(db, "a", _ades("1 | |", "02:00:00", giorno=12))
-    register.put(db, "b", _ades("2 | |", "02:00:00", giorno=11))
-
+def _risponde(dice):
     def risponde(q, istanti):
         if isinstance(dice, int):
             raise _http(dice)
         return dice
 
-    jpl["dice"] = risponde
+    return risponde
+
+
+@pytest.mark.parametrize("dice, detto", [(429, "limited"), (503, "unreachable"), (400, "refused")])
+def test_when_it_does_not_answer_the_round_stops_and_waits(db, jpl, dice, detto):
+    register.put(db, "a", _ades("1 | |", "02:00:00", giorno=12))
+    register.put(db, "b", _ades("2 | |", "02:00:00", giorno=11))
+    jpl["dice"] = _risponde(dice)
     assert residuals.check(db, ORA) == detto
     assert len(jpl["chiesti"]) == 1 and _messi(db) == []
     stato = checks.state(db, "jpl")
     assert (stato["next_at"], stato["succeeded_at"]) == ("2026-12-20T13:00:00.000Z", None)
     assert db.execute("SELECT COUNT(*) FROM register_orbit_asks").fetchone()[0] == 0
+    # chi preme il pulsante aspetta anche lui
+    for ore in (0, 5):
+        assert residuals.ask_now(db, ORA + dt.timedelta(hours=ore)) is None
+    assert len(jpl["chiesti"]) == 1
+    assert residuals.ask_now(db, ORA + dt.timedelta(hours=6)) == detto
+
+
+@pytest.mark.parametrize(
+    "dice",
+    [
+        {"result": "Horizons e' in manutenzione"},
+        {"altro": 1},
+        "una pagina",
+        {"result": _testo([1, 2, 3])},
+        {"result": "$$SOE\n a,b\n$$EOE"},
+    ],
+)
+def test_two_answers_that_do_not_read_stop_the_round(db, jpl, dice):
+    for k in range(1, 5):
+        register.put(db, str(k), _ades(f"{k} | |", "02:00:00", giorno=20 - k))
+    jpl["dice"] = _risponde(dice)
+    assert residuals.check(db, ORA) == "bad_answer"
+    assert [n for n, *_ in jpl["chiesti"]] == ["1;", "2;"]
+    assert checks.state(db, "jpl")["next_at"] == "2026-12-20T13:00:00.000Z"
+
+
+def test_an_object_whose_answer_does_not_read_does_not_stop_the_others(db, jpl):
+    for k in range(1, 5):
+        register.put(db, str(k), _ades(f"{k} | |", "02:00:00", giorno=20 - k))
+    vero = jpl["dice"]
+    jpl["dice"] = lambda q, i: {"result": "?"} if q["COMMAND"] in ("1;", "3;") else vero(q, i)
+    assert residuals.check(db, ORA) == "ok"
+    assert len(jpl["chiesti"]) == 4 and len(_messi(db)) == 2
+    residuals.check(db, ORA + dt.timedelta(hours=1))
+    assert len(jpl["chiesti"]) == 4  # nemmeno lui, fino a domani
+
+
+def test_who_presses_asks_what_is_new_once(db, jpl):
+    register.put(db, "a", _ades("1 | |", "02:00:00"))
+    assert [residuals.ask_now(db, ORA) for _ in range(3)] == ["ok"] * 3
+    assert len(jpl["chiesti"]) == 1
+    register.put(db, "b", _ades("2 | |", "02:00:00"))
+    residuals.ask_now(db, ORA)
+    assert [n for n, *_ in jpl["chiesti"]] == ["1;", "2;"]
+
+
+def test_two_rounds_never_go_together(db, jpl):
+    register.put(db, "a", _ades("1 | |", "02:00:00"))
+    vero, dentro = jpl["dice"], []
+
+    def risponde(q, istanti):
+        dentro.append(residuals.check(db, ORA))
+        return vero(q, istanti)
+
+    jpl["dice"] = risponde
+    assert residuals.check(db, ORA) == "ok"
+    assert dentro == [None] and len(jpl["chiesti"]) == 1
+    assert residuals.check(db, ORA) == "ok"  # finito uno, l'altro puo'
+
+
+@pytest.mark.parametrize("dice", [NON_TROVATO, "?", "No site matches"])
+def test_one_too_big_and_not_answered_does_not_stop_the_others(db, jpl, monkeypatch, dice):
+    """Piu' grande di un giro, ma il JPL non la conosce: una volta al giorno anche lei."""
+    db.execute(
+        "INSERT INTO sites (name, latitude, longitude, coords_source, timezone, mpc_code,"
+        " created_at) VALUES ('due', 45, 11, 'declared', 'UTC', 'Y88', '2026-01-01')"
+    )
+    monkeypatch.setattr(residuals, "AT_A_TIME", 1)
+    monkeypatch.setattr(residuals, "ROUND_MOST", 2)
+    register.put(db, "a", _ades("1 | |", "02:00:00", "03:00:00", "04:00:00"))
+    register.put(db, "b", _ades("2 | |", "02:00:00", giorno=8, stazione="Y88"))
+    vero = jpl["dice"]
+    jpl["dice"] = lambda q, i: {"result": dice} if q["COMMAND"] == "1;" else vero(q, i)
+    for ora in range(5):
+        residuals.step(db, ORA + dt.timedelta(hours=ora))
+    assert [n for n, *_ in jpl["chiesti"]] == ["1;", "2;"] and len(_messi(db)) == 1
+
+
+def test_one_with_more_than_a_round_goes_on_in_the_next(db, jpl, monkeypatch):
+    monkeypatch.setattr(residuals, "AT_A_TIME", 1)
+    register.put(
+        db, "a", _ades("1 | |", *(f"{h:02}:00:00" for h in range(residuals.ROUND_MOST // 2)))
+    )
+    register.put(
+        db, "c", _ades("1 | |", *(f"{h:02}:30:00" for h in range(residuals.ROUND_MOST // 2 + 1)))
+    )
+    register.put(db, "b", _ades("2 | |", "02:00:00", giorno=8))
+    residuals.step(db, ORA)
+    assert len(jpl["chiesti"]) == residuals.ROUND_MOST == len(_messi(db))
+    residuals.step(db, ORA)
+    assert [n for n, *_ in jpl["chiesti"][residuals.ROUND_MOST :]] == ["1;", "2;"]
+    assert checks.state(db, "jpl")["next_at"] == "2026-12-21T07:00:00.000Z"
 
 
 def test_a_measure_gone_while_it_answers_writes_nothing(db, jpl):
