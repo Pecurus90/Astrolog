@@ -399,10 +399,10 @@ _SELECTION: Final = (
     ("rig_profile", ("rig_key", *night_setup.PROFILE_FIELDS)),
     # the filters of the setup's wheel (attrezzatura.md)
     ("rig_filters", rig_filters.COLUMNS),
-    # Ricerca > Oggetti: what the user wrote on an object, by its name (ricerca-registro.md)
-    ("register_notes", ("key", "note", "names", "watched", "priority", "archived", "uncounted")),
     # Ricerca > Statistiche: how the user's report looks
     ("report_template", ("id", "title", "heading", "accent", "letters", "logo")),
+    # Ricerca > Oggetti: what the user wrote on an object, by its name (ricerca-registro.md)
+    ("register_notes", ("key", "note", "names", "watched", "priority", "archived", "uncounted")),
 )  # fmt: skip
 
 

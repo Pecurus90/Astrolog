@@ -280,6 +280,19 @@ def test_a_backup_s_logo_that_is_no_picture_stays_out(db, logo):
     )
 
 
+def test_what_comes_after_the_template_in_a_backup_comes_back_too(db):
+    register.put(db, "a", _ades("3202 | |", "2026-12-09T21:00"))
+    objects.write(db, 1, Words("una nota"))
+    report_template.write(db, ReportTemplate("Gruppo"))
+    db.commit()
+    dati = backup.collect(db, this_machine=False)
+    db.execute("DELETE FROM register_notes")
+    db.commit()
+    backup.restore(db, dati, this_machine=False)
+    visto = objects.one(db, 1)
+    assert visto is not None and visto.words.note == "una nota"
+
+
 def test_a_backup_s_huge_logo_is_made_small(db):
     riga = {"id": 1, "title": "", "heading": "#112233", "accent": "#445566", "letters": "outfit",
             "logo": _testo(_png((1800, 100)))}  # fmt: skip
