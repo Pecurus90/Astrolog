@@ -96,13 +96,13 @@ export function ordinati(oggetti: readonly OggettoMisurato[], { colonna, giu }: 
   })
 }
 
-// Where a spreadsheet may start a cell, whatever it splits at, and read a formula: a file may come
-// from anybody.
-const FORMULA = /(^|[;,\t\r\n])(\s*)(?=[=+\-@])/g
+// A mark that could begin a formula, whatever a spreadsheet splits at: any that does not follow a
+// letter or a figure. A file may come from anybody.
+const FORMULA = /(?<![\p{L}\p{N}] *)[=+\-@]/gu
 
 // A field of CSV: words with no formula in them, quoted when they hold a mark. [C RFC 4180]
 const campo = (v: string | number | null) => {
-  const s = typeof v === "string" ? v.replace(FORMULA, "$1$2'") : String(v ?? "")
+  const s = typeof v === "string" ? v.replace(FORMULA, "'$&") : String(v ?? "")
   return /[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

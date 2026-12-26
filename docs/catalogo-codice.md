@@ -9238,7 +9238,7 @@ Voci: 14346 (funzioni 3881, componenti 637, costanti 2594, classi 933, metodi 20
 - `Colonna` tipo: The columns that sort the list.
 - `Criteri` tipo: What the list is looked at by: words, kind and state; null: any.
 - `ESITO_DELLO_STATO` costante: The look of each state's pill.
-- `FORMULA` costante: Where a spreadsheet may start a cell, whatever it splits at, and read a formula: a file may come from anybody.
+- `FORMULA` costante: A mark that could begin a formula, whatever a spreadsheet splits at: any that does not follow a letter or a figure. A file may come from anybody.
 - `NESSUN_CRITERIO` costante: No criterion at all.
 - `Ordine` tipo: The column that sorts, and which way.
 - `STATI` costante: What became of its measures, in the order of the pills.
