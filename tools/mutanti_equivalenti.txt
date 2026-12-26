@@ -247,3 +247,23 @@ astrolog.research.report_template.x_small__mutmut_13 9fa2596d4a Pillow reads the
 astrolog.research.report_template.x_small__mutmut_15 9fa2596d4a Pillow reads the name of a format whatever its capitals
 astrolog.research.report_template.x_small__mutmut_25 9fa2596d4a Pillow reads the name of a format whatever its capitals
 astrolog.research.report_pages.x__star__mutmut_16 dd684a463e with no object the query reads those of all, and only the ids of this one are kept
+astrolog.research.others.x_observed__mutmut_19 be2565c5dc a line of eighty columns has both or neither
+astrolog.research.others.x__keep__mutmut_32 483ce8b4d6 the two are made one from the other: the same length
+astrolog.research.others.x__keep__mutmut_35 483ce8b4d6 the two are made one from the other: the same length
+astrolog.research.others.x__keep__mutmut_36 483ce8b4d6 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_30 797bbb4309 only the first three columns are read
+astrolog.research.others.x__against__mutmut_33 797bbb4309 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_36 797bbb4309 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_37 797bbb4309 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_55 797bbb4309 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_58 797bbb4309 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_59 797bbb4309 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_64 797bbb4309 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_67 797bbb4309 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_68 797bbb4309 the two are made one from the other: the same length
+astrolog.research.others.x__against__mutmut_77 797bbb4309 not strict is what zip does unasked
+astrolog.research.others.x__against__mutmut_80 797bbb4309 not strict is what zip does unasked
+astrolog.ephemeris.stations.x_seen_from__mutmut_37 4acaff75f0 numpy takes any letter for an axis
+astrolog.research.residuals.x_along_sky__mutmut_4 a1601ea49d half a turn one way or the other is the same place
+astrolog.research.by_measure.x_places__mutmut_6 5f69db2871 any number below zero is no limit
+astrolog.spine.research_moving.x__order__mutmut_8 e9122755d0 who sets first has the last usable cell first, and the one before it too

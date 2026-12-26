@@ -42,7 +42,7 @@ def _riga(stazione, giorno, ar=30.0, dec=0.0):
 
 def _codici(*codici):
     dove = {"longitude": "11.5", "rhocosphi": "0.7", "rhosinphi": "0.71"}
-    return {c: dove | {"name": c} for c in codici} | {"C57": {"longitude": None}}
+    return {"C57": {"longitude": None}} | {c: dove | {"name": c} for c in codici}
 
 
 @pytest.fixture
@@ -66,6 +66,7 @@ def enti(monkeypatch):
     def risponde(url, *, payload=None, timeout_s=15):
         base, _, resto = url.partition("?")
         stato["chiesti"].append((base.rsplit("/", 1)[1], payload))
+        assert timeout_s == (15 if base == residuals.URL else 60)  # Eros: due megabyte, 9 s
         if base == others.PLACES_URL:
             risposta = stato["codici"]
         elif base == others.OBSERVED_URL:
@@ -121,7 +122,7 @@ def test_an_orbit_that_is_off_puts_everybody_off_and_the_measure_is_good(db, ent
     assert (ar, misure, stazioni) == (pytest.approx(0.1, abs=0.02), 3, 2)
     ((r, x),) = by_measure.places(db, by_measure.Asked())
     assert by_measure.from_orbit(r).size == pytest.approx(2.1, abs=0.01)
-    assert x.size == pytest.approx(0.1, abs=0.02) and x.others == 3
+    assert x.size == pytest.approx(0.1, abs=0.02) and (x.others, x.unsure) == (3, 0)
     assert not by_measure.far(x)
 
 
@@ -311,6 +312,7 @@ def test_the_list_of_the_stations_lasts_a_month_and_the_old_one_does_meanwhile(d
     enti["guasto"] = {"obscodes": _http(503)}
     assert others.step(db, ORA + 30 * GIORNO) == "ok"
     assert [x[1:] for x in _scritti(db)] == [(3, 3)]
+    assert [c for c, _ in enti["chiesti"]].count("obscodes") == 2
     enti["guasto"] = {}
     others.step(db, ORA + 37 * GIORNO)
     assert _scritti(db) == [(None, 0, 0)]
@@ -416,6 +418,90 @@ def test_without_a_network_it_is_not_the_object_s_fault(db, enti):
     enti["guasto"] = {"get-obs": urllib.error.URLError("spenta")}
     assert others.step(db, ORA) == "unreachable"
     assert db.execute("SELECT COUNT(*) FROM register_other_asks").fetchone()[0] == 0
+
+
+def test_a_round_says_how_many_it_compared_and_waits_its_time(db, enti, monkeypatch):
+    monkeypatch.setattr(others, "MINE_MOST", 2)
+    _mie(db, "02", "03", "04")
+    _mie(db, "02", giorno=5, tre="3203")
+    enti["righe"] = [_riga(s, 9.1) for s in ("A11", "B22", "C33")]
+    assert others.step(db, ORA) == "ok"
+    stato = checks.state(db, "others")
+    assert (stato["changed"], stato["next_at"]) == (3, "2026-12-21T07:00:00.000Z")
+    chiesti = db.execute("SELECT object_id FROM register_other_asks ORDER BY 1").fetchall()
+    assert [r[0] for r in chiesti] == [1, 2]
+    assert others.step(db, ORA + GIORNO - dt.timedelta(seconds=1)) is None
+
+
+def test_one_that_reads_between_two_that_do_not_keeps_the_round_going(db, enti, monkeypatch):
+    for giorno, tre in ((9, "3202"), (8, "3203"), (7, "3204")):
+        _mie(db, "02", giorno=giorno, tre=tre)
+    risposte = iter([ValueError, [], ValueError])
+
+    def risponde(*_):
+        cosa = next(risposte)
+        if cosa is ValueError:
+            raise ValueError
+        return cosa
+
+    monkeypatch.setattr(others, "_everybody", risponde)
+    assert others.step(db, ORA) == "ok"
+    assert len(_scritti(db)) == 1
+
+
+def _viste(stazione, *ore):
+    return [Seen(stazione, ORA + dt.timedelta(hours=h), h, 0) for h in ore]
+
+
+def test_of_each_the_nearest_to_the_night_from_its_edges():
+    """Dentro la notte sono tutte alla stessa distanza, in ordine; due giorni dal bordo sono in."""
+    notte = _viste("X99", 5, 0)
+    dentro = _viste("A11", 1, 4, 2, 3)
+    assert others._near(notte, dentro) == dentro[:3]
+    fuori = _viste("B22", -48, 53, 53.001)
+    assert others._near(notte, fuori) == fuori[:2]
+    tanti = [o for k in range(13) for o in _viste(f"A{k:02}", 6 + k / 10)]
+    assert [o.station for o in others._near(notte, tanti)] == [f"A{k:02}" for k in range(12)]
+
+
+def test_a_question_carries_the_nights_that_fit_and_no_more(monkeypatch):
+    monkeypatch.setattr(others, "MINE_MOST", 4)
+    monkeypatch.setattr(others, "OTHERS_MOST", 6)
+    notti = [m for g in range(3) for m in _viste("X99", -200 * g, -200 * g - 1)]
+    loro = [o for g in range(3) for o in _viste("A11", *(-200 * g - k / 10 for k in range(3)))]
+    assert [len(x) for x in others.batch(notti, loro)] == [4, 6]  # le misure proprie, al limite
+    monkeypatch.setattr(others, "MINE_MOST", 6)
+    assert [len(x) for x in others.batch(notti, loro)] == [4, 6]  # quelle degli altri, al limite
+    monkeypatch.setattr(others, "OTHERS_MOST", 5)
+    assert [len(x) for x in others.batch(notti, loro)] == [2, 3]
+    monkeypatch.setattr(others, "OTHERS_MOST", 2)
+    assert [len(x) for x in others.batch(notti, loro)] == [2, 3]  # una notte almeno
+    assert others.batch([], loro) == ([], [])
+
+
+def test_the_parallax_turns_with_the_longitude_and_the_ascension_goes_round():
+    """Due punti dell'equatore a sessanta gradi distano un raggio: visti da li', l'oggetto si
+    sposta di quell'angolo; oltre i 180 gradi l'ascensione resta fra 0 e 360."""
+    centro = np.array([[300.0, 90.0, 0.01]] * 2)  # dal polo del cielo si vedono di faccia
+    a, b = seen_from(centro, [ORA] * 2, [Observatory(x, 1.0, 0.0) for x in (60.0, 120.0)])
+    lontani = [
+        np.array([math.cos(math.radians(r)), math.sin(math.radians(r))]) * math.radians(90 - d)
+        for r, d in (a, b)
+    ]
+    raggio = 6378.137 / 149_597_870.7 / 0.01
+    assert math.dist(*lontani) == pytest.approx(raggio, rel=0.001)
+    ((ar, _),) = seen_from(np.array([[300.0, 0.0, 1000.0]]), [ORA], [Observatory(0.0, 1.0, 0.0)])
+    assert ar == pytest.approx(300, abs=1e-5)
+
+
+def test_an_object_not_finished_goes_on_in_the_next_round(db, enti, monkeypatch):
+    monkeypatch.setattr(others, "MINE_MOST", 2)
+    monkeypatch.setattr(others, "QUESTIONS_MOST", 1)
+    _mie(db, "02", "03", "04")
+    others.step(db, ORA)
+    assert (len(_scritti(db)), checks.state(db, "others")["next_at"]) == (2, iso_z(ORA))
+    others.step(db, ORA)
+    assert len(_scritti(db)) == 3
 
 
 def test_the_hourly_round_compares_too(db, db_path, monkeypatch):

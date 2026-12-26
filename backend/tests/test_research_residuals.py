@@ -408,6 +408,12 @@ def test_how_good_they_are_by_the_rings(scarto, voto):
     assert s is not None and s.grade == voto
 
 
+def test_the_averages_count_who_is_told_by_the_others():
+    r = Residual(0.1, 0.1, 0, 0, 0)
+    s = residuals.summary([r, r, Residual(0.1, 0.1, 0, 0, 0, 1), Residual(0.1, 0.1, 0, 0, 0, 9)])
+    assert (s.count, s.others) == (4, 2)
+
+
 @pytest.mark.parametrize("detto", [NON_TROVATO, TANTI])
 def test_an_object_not_known_or_not_one_has_no_places(detto):
     assert residuals.read({"result": detto}, 1) == []

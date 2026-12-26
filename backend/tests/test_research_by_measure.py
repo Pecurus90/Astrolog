@@ -55,6 +55,7 @@ def test_the_places_the_newest_first_with_their_residual(db, monkeypatch):
     assert [righe[0][1], righe[2][1]] == [None, None]
     monkeypatch.setattr(by_measure.objects, "MEASURES_MOST", 2)
     assert _ore(by_measure.places(db, Asked())) == ["04", "03"]
+    assert len(by_measure.places(db, Asked(), every=True)) == 3
 
 
 def test_the_place_of_the_orbit_at_another_instant_is_not_looked_at(db):
