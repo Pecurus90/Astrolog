@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
+from astrolog.api.sky_objects import SkyQuery
 from astrolog.catalog import load
 from astrolog.catalog.sky_labels import SkyGroup
 from astrolog.clock import now_iso
@@ -179,6 +180,17 @@ def test_the_small_ones_go_the_large_ones_stay_with_their_panels(app, client):
 def test_fits_without_a_field_keeps_everything(client):
     assert _vista(client, fits=True)["objects"] == _vista(client)["objects"]
     assert _vista(client, fits=True, width_deg=4)["objects"] == _vista(client)["objects"]
+
+
+@pytest.mark.parametrize(("lati", "campo"), [
+    ({"width_deg": 4, "height_deg": 3}, Field(4, 3)),
+    ({"width_deg": 4}, None),
+    ({"height_deg": 3}, None),
+    ({}, None),
+])  # fmt: skip
+def test_a_field_needs_both_its_sides(lati, campo):
+    w = SkyQuery(ra_deg=0, dec_deg=0, group=[SkyGroup.IC], never=True, **lati).wanted()
+    assert (w.field, w.groups, w.never_shot, w.fits_field) == (campo, {SkyGroup.IC}, True, False)
 
 
 def test_the_panels_are_columns_by_rows(client):
