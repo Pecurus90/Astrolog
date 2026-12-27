@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 756; senza fonte: 0.
-Fonti: C norma: 324; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; T tecnico: 245.
+Valori: 758; senza fonte: 0.
+Fonti: C norma: 325; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; T tecnico: 246.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -608,6 +608,8 @@ Fonti: C norma: 324; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | _TIDY_S | `15 * _MINUTE_S` | T |
 | _SEVERAL | `2` | D tavola Torre di controllo v93 |
 | (_SOON_S, _LONG_S) | `2 * _HOUR_S, 8 * _HOUR_S` | T |
+| (_TITLE_MOST, _BODY_MOST) | `120, 400` | C RFC 8030 7.2: 4096 bytes a service must take |
+| _PRINT | `16` | T |
 
 ### notify/push.py
 

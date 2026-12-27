@@ -41,7 +41,11 @@ def round_once(db_path: str | Path, now: dt.datetime, up_since: dt.datetime) -> 
     """Tells what is new and sends what is due; how many alerts were told."""
     conn = connect(db_path)
     try:
-        told = _nina(conn, now, up_since)
+        told = 0
+        try:  # a look that falls does not hold back what already waits to leave
+            told = _nina(conn, now, up_since)
+        except Exception:
+            log.exception("notifiche: gli avvisi di N.I.N.A. non si sono letti")
         if told:  # what was told outlives the database
             backup.write_quietly(conn, db_path)
         register.deliver(conn, now)

@@ -46,6 +46,8 @@ della Torre e il registro dice cosa e' nuovo; la richiesta del plugin non aspett
 - **Fuori linea** non conta il tempo in cui AstroLog era spento o il suo PC dormiva; e nei primi 2 minuti
   [T] dal risveglio non si dice niente: la coda del plugin (ogni 30 s) e il suo stato devono arrivare.
 - `live_status` tiene da quando `phase`, `roof` e `safe` sono come sono: l'ultimo stato da solo non lo dice.
+- Titolo e testo si tagliano a 120 e 400 caratteri: le parole del plugin possono essere lunghe, e un servizio
+  push prende 4096 byte (RFC 8030 7.2).
 - **Vale come notizia** 2 ore [T], il riepilogo di fine sequenza 8: dopo si annota e basta. Chi non passa si
   riprova dopo 30 secondi, poi il doppio, al piu' ogni quarto d'ora [T], finche' vale.
 - L'interruttore parte acceso: il si' lo da' gia' il dispositivo. Spento, gli episodi si annotano lo

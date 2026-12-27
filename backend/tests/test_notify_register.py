@@ -122,6 +122,28 @@ def test_no_longer_news_it_leaves_the_queue(conn, notte, quando_s, provati):
     assert conn.execute("SELECT COUNT(*) FROM push_queue").fetchone()[0] == 0
 
 
+def test_the_same_episode_twice_in_a_round_is_one(conn, notte):
+    assert _di(conn, _avviso(), _avviso()) == 1
+    assert _di(conn, _avviso(), now=_dopo(1)) == 0
+
+
+def test_a_clock_ahead_does_not_make_it_last_longer(conn, notte):
+    assert _di(conn, _avviso(at=_dopo(86400))) == 1
+    register.deliver(conn, ORA)
+    assert notte.ultima.lasts_s == 600
+
+
+def test_what_waits_leaves_even_when_the_look_falls(conn, notte, monkeypatch, caplog):
+    _di(conn, _avviso())
+
+    def cade(*_):
+        raise RuntimeError("scheda che non si legge")
+
+    monkeypatch.setattr(rounds.nina_alerts, "found", cade)
+    assert notte.giro(ORA) == ["k e"]
+    assert "avvisi di N.I.N.A." in caplog.text
+
+
 def test_one_that_cannot_go_does_not_stop_the_ones_after_it(conn, notte):
     _di(conn, _avviso("corto", dura_s=10), _avviso("lungo"))
     assert _consegna(conn, notte, _dopo(20)) == ["k lungo"]

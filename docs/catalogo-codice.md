@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15428 (funzioni 4316, componenti 727, costanti 2916, classi 1064, metodi 239, tipi 567, regole 5599).
+Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 239, tipi 567, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -2073,6 +2073,7 @@ Voci: 15428 (funzioni 4316, componenti 727, costanti 2916, classi 1064, metodi 2
 
 - `ALERT` costante: the one switch
 - `Kind` classe: What an alert tells.
+- `_BODY_MOST` costante: The longest title and text: with what goes around them they stay well under a push's 4096 bytes.
 - `_BROKEN` costante: the roof, as the plugin writes it
 - `_CALM` costante: Nobody is woken for these.
 - `_CLOSING_S` costante: an observatory's roof takes a minute or two
@@ -2087,6 +2088,7 @@ Voci: 15428 (funzioni 4316, componenti 727, costanti 2916, classi 1064, metodi 2
 - `_ONE_PLACE` costante: One trouble that lights several: the later takes the earlier's place on the device.
 - `_OPEN` costante: the roof, as the plugin writes it
 - `_PARKED` costante: the mount's
+- `_PRINT` costante: How much of an episode's print tells two apart on a device.
 - `_QUIET_S` costante: No frame for this many exposures, and never sooner than a flip, a centring and a focus take.
 - `_REARM_S` costante: After guiding this long, or safe this long, the next time is another episode.
 - `_RESTART_S` costante: A sequence stopped and started again within this was never stopped.
@@ -2095,6 +2097,7 @@ Voci: 15428 (funzioni 4316, componenti 727, costanti 2916, classi 1064, metodi 2
 - `_SHUT` costante: the roof, as the plugin writes it
 - `_SOON_S` costante: a trouble; the night's summary
 - `_TIDY_S` costante: Parking and closing at the night's end take their time: warming, flats.
+- `_TITLE_MOST` costante: The longest title and text: with what goes around them they stay well under a push's 4096 bytes.
 - `_TOLD_APART` costante: Events at the plugin's error level that have an alert of their own.
 - `_Teller` classe: Makes the notices of a card, in the app's language.
 - `_Teller.__call__` metodo: A notice of this setup's night; `episode` tells it from the night's others, `said` is what its words need.
@@ -2133,6 +2136,7 @@ Voci: 15428 (funzioni 4316, componenti 727, costanti 2916, classi 1064, metodi 2
 - `_SERVER` costante: From here on the service's own trouble.
 - `_fetch` funzione: The service's status. The library comes in here: it is heavy, and most starts never send.
 - `_outcome` funzione: What a service's status means.
+- `payload` funzione: What the service worker reads, letters as they are: escaped they would weigh three times.
 - `send` funzione: One try. The log says the service and the status, never the device's address.
 
 ## backend/astrolog/notify/register.py
@@ -2148,7 +2152,7 @@ Voci: 15428 (funzioni 4316, componenti 727, costanti 2916, classi 1064, metodi 2
 - `_followed` funzione: The episode this one closes; None: nothing was told that it could close.
 - `_resting` funzione: One of its kind went out a moment ago.
 - `deliver` funzione: Every message whose try is due. One the service did not take waits, longer each time, until it is no longer news.
-- `new` funzione: The ones not written yet, each with its episode.
+- `new` funzione: The ones not written yet, each with its episode; two of the same episode are one.
 - `tell` funzione: Caller's transaction. Writes them down and queues those still news for every device; returns how many. With the switch off none leaves, or turning it on would tell the past.
 
 ## backend/astrolog/notify/rounds.py
@@ -2170,6 +2174,7 @@ Voci: 15428 (funzioni 4316, componenti 727, costanti 2916, classi 1064, metodi 2
 - `_made` funzione: The parts of a text that are more than a value.
 - `_total` funzione: The night in a line: frames, hours of exposure, errors if any.
 - `nina` funzione: Title, without the setup's name, and text of an alert of N.I.N.A.
+- `short` funzione: The text, cut with an ellipsis past `most` characters.
 - `trial` funzione: Title and text of the try.
 
 ## backend/astrolog/optics_limits.py

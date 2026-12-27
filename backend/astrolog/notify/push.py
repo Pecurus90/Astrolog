@@ -71,13 +71,16 @@ def _fetch(device: Device, data: str, key: str, message: Message) -> int:
     return answer.status_code  # pyright: ignore[reportAttributeAccessIssue] - str only for curl
 
 
+def payload(message: Message) -> str:
+    """What the service worker reads, letters as they are: escaped they would weigh three times."""
+    said = {"title": message.title, "body": message.body, "path": message.path, "tag": message.tag}
+    return json.dumps(said, ensure_ascii=False)
+
+
 def send(device: Device, key: str, message: Message) -> Outcome:
     """One try. The log says the service and the status, never the device's address."""
-    data = json.dumps(
-        {"title": message.title, "body": message.body, "path": message.path, "tag": message.tag}
-    )
     try:
-        status = _fetch(device, data, key, message)
+        status = _fetch(device, payload(message), key, message)
     except Exception as e:  # noqa: BLE001 - no network, a broken key: this device alone
         log.info("notifiche: invio non riuscito", extra={"error": type(e).__name__})
         return Outcome.UNREACHABLE

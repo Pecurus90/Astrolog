@@ -2,6 +2,7 @@
 arrived, and what silence says. The register keeps what was already told."""
 
 import datetime as dt
+import hashlib
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -45,6 +46,11 @@ _TIDY_S = 15 * _MINUTE_S  # [T]
 _SEVERAL = 2  # [D tavola Torre di controllo v93]
 # How long each is news: past it a phone turned on would tell an old fact.
 _SOON_S, _LONG_S = 2 * _HOUR_S, 8 * _HOUR_S  # [T] a trouble; the night's summary
+
+# The longest title and text: with what goes around them they stay well under a push's 4096 bytes.
+_TITLE_MOST, _BODY_MOST = 120, 400  # [C RFC 8030 7.2: 4096 bytes a service must take]
+# How much of an episode's print tells two apart on a device.
+_PRINT = 16  # [T]
 
 _OPEN, _SHUT, _BROKEN = "aperto", "chiuso", "errore"  # the roof, as the plugin writes it
 _PARKED = "parcheggiata"  # the mount's
@@ -100,7 +106,9 @@ class _Teller:
         """A notice of this setup's night; `episode` tells it from the night's others, `said` is
         what its words need."""
         c = self.card
-        place = "state" if kind in _ONE_PLACE else f"{kind}-{episode}"
+        # the episode may be the plugin's own words, however long: its print tells it as well
+        told_by = hashlib.sha256(episode.encode()).hexdigest()[:_PRINT]
+        place = "state" if kind in _ONE_PLACE else f"{kind}-{told_by}"
         title, body = words.nina(self.language, kind, said)
         return Notice(
             alert=ALERT,
@@ -109,8 +117,8 @@ class _Teller:
             episode=f"{c.night} {episode}",
             at=at,
             message=Message(
-                title=f"{c.name}: {title}",
-                body=body,
+                title=words.short(f"{c.name}: {title}", _TITLE_MOST),
+                body=words.short(body, _BODY_MOST),
                 path="/torre-di-controllo",
                 tag=f"nina-{c.setup_id}-{place}",
                 lasts_s=_LONG_S if kind in (Kind.COMPLETE, Kind.STOPPED) else _SOON_S,
@@ -333,14 +341,17 @@ def _no_frames(c: Card, tell: _Teller) -> Iterator[Notice]:
     live = c.current
     news = (tower.STARTED, tower.SAFE, OBJECT, tower.FOCUS, GUIDE_BACK)
     said = [x.arrived_at for x in (*c.frames, *(e for e in c.events if e.kind in news))]
-    if live is None or not said or not _shooting(c) or c.star_lost_at is not None:
+    if live is None or not _shooting(c) or c.star_lost_at is not None:
         return  # a guide star lost explains it, and is told
+    if not said:
+        return
     # a wait just over, the roof or the conditions just turned good are news too
     turned = (live.phase_since, live.roof_since, live.safe_since)
     quiet_s = _since_s(c, max([*said, *(x for x in turned if x)]))
     exposures = [live.exposure_s, *(f.exposure_s for f in c.frames[-1:])]
     if quiet_s > max([_QUIET_S, *(_MISSED * x for x in exposures if x)]):
-        yield tell(Kind.NO_FRAMES, c.now, max(said), {"minutes": int(quiet_s // _MINUTE_S)})
+        minutes = dt.timedelta(seconds=quiet_s) // dt.timedelta(minutes=1)
+        yield tell(Kind.NO_FRAMES, c.now, max(said), {"minutes": minutes})
 
 
 def _disk(c: Card, tell: _Teller) -> Iterator[Notice]:

@@ -60,15 +60,16 @@ class Notice:
 
 
 def new(conn: sqlite3.Connection, found: Iterable[Notice]) -> list[tuple[Notice, str]]:
-    """The ones not written yet, each with its episode."""
-    out = []
+    """The ones not written yet, each with its episode; two of the same episode are one."""
+    out: dict[tuple[str, ...], tuple[Notice, str]] = {}
     for n in found:
         episode = n.episode if n.after is None else _followed(conn, n)
         if episode is None:
             continue
-        if conn.execute(_KNOWN, (n.alert, n.subject, n.kind, episode)).fetchone() is None:
-            out.append((n, episode))
-    return out
+        key = (n.alert, n.subject, n.kind, episode)
+        if conn.execute(_KNOWN, key).fetchone() is None:
+            out.setdefault(key, (n, episode))
+    return list(out.values())
 
 
 def _followed(conn: sqlite3.Connection, n: Notice) -> str | None:
@@ -84,7 +85,8 @@ def tell(
     how many. With the switch off none leaves, or turning it on would tell the past."""
     receivers, told = devices.every(conn), 0
     for n, episode in fresh:
-        left_s = n.message.lasts_s - seconds_between(n.at, now)
+        # a clock ahead of ours says it is still to come: it is news from now
+        left_s = n.message.lasts_s - max(0.0, seconds_between(n.at, now))
         loud = on and not n.quiet and left_s > 0 and not _resting(conn, n, now)
         conn.execute(_WRITE, (n.alert, n.subject, n.kind, episode, loud, iso_z(now)))
         if loud:

@@ -127,6 +127,11 @@ _DEVICES = {
 }
 
 
+def short(text: str, most: int) -> str:
+    """The text, cut with an ellipsis past `most` characters."""
+    return text if len(text) <= most else text[: most - 1] + "\u2026"
+
+
 def trial(language: str) -> tuple[str, str]:
     """Title and text of the try."""
     return _TRIAL[language]

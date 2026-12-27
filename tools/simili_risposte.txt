@@ -15577,3 +15577,16 @@ backend/astrolog/spine/live_status.py _followed -> backend/astrolog/spine/tower_
 backend/astrolog/spine/live_status.py _followed -> backend/astrolog/spine/live_status.py arrive: diversa perche' se due fatti si seguono: qui due stati del plugin, nel registro un avviso che ne chiude un altro
 backend/astrolog/spine/live_status.py _followed -> backend/astrolog/spine/live_status.py _since: diversa perche' se due fatti si seguono: qui due stati del plugin, nel registro un avviso che ne chiude un altro
 backend/astrolog/spine/tower_live.py fresh -> backend/astrolog/spine/live_status.py _followed: diversa perche' se lo stato e' recente rispetto a ora; _gap confronta due stati
+backend/astrolog/notify/push.py payload -> backend/astrolog/notify/push.py Message: diversa perche' il corpo che legge il service worker; le altre lo mandano o lo scrivono
+backend/astrolog/notify/push.py payload -> backend/astrolog/notify/push.py send: diversa perche' il corpo che legge il service worker; le altre lo mandano o lo scrivono
+backend/astrolog/notify/push.py payload -> backend/astrolog/notify/register.py deliver: diversa perche' il corpo che legge il service worker; le altre lo mandano o lo scrivono
+backend/astrolog/notify/push.py payload -> backend/astrolog/spine/archive.py like_escaped: diversa perche' il corpo che legge il service worker; le altre lo mandano o lo scrivono
+backend/astrolog/notify/push.py payload -> backend/astrolog/spine/backup.py json_text: diversa perche' il corpo che legge il service worker; le altre lo mandano o lo scrivono
+backend/astrolog/notify/push.py send -> backend/astrolog/notify/register.py deliver: diversa perche' un tentativo a un dispositivo, col suo esito; le altre ne sono un pezzo o lo chiamano
+backend/astrolog/notify/register.py new -> backend/astrolog/api/models_research.py Notice: diversa perche' gli avvisi non ancora scritti nel registro; tell li scrive e li accoda
+backend/astrolog/notify/register.py tell -> backend/astrolog/research/checks.py record: diversa perche' scrive nel registro e accoda per i dispositivi; deliver manda
+backend/astrolog/notify/words.py short -> backend/astrolog/catalog/sesame.py _number: diversa perche' taglia un testo per una notifica; le altre scrivono o leggono altri testi
+backend/astrolog/notify/words.py short -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' taglia un testo per una notifica; le altre scrivono o leggono altri testi
+backend/astrolog/notify/words.py short -> backend/astrolog/research/statistics.py part: diversa perche' taglia un testo per una notifica; le altre scrivono o leggono altri testi
+backend/astrolog/notify/words.py short -> backend/astrolog/ephemeris/mpc.py _number: diversa perche' taglia un testo per una notifica; le altre scrivono o leggono altri testi
+backend/astrolog/notify/words.py short -> backend/astrolog/spine/signature.py _text: diversa perche' taglia un testo per una notifica; le altre scrivono o leggono altri testi

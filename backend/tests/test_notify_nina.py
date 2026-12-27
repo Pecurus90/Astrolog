@@ -180,6 +180,24 @@ def test_a_trouble_repeated_after_every_frame_is_told_once_a_device_and_an_instr
     assert len({m.tag for _, m in notte.arrivate}) == 3  # nessuno prende il posto di un altro
 
 
+def test_two_events_at_the_same_instant_do_not_stop_the_round(notte, corre):
+    corre.evento(ora(21, 1), "non_sicuro")
+    corre.evento(ora(21, 1), "non_sicuro")
+    assert notte.giro(ora(21, 1)) == ["FRA400: condizioni non sicure"]
+    assert notte.giro(ora(21, 2)) == []
+
+
+def test_a_long_word_of_the_plugin_still_fits_a_push(notte, corre):
+    """Un servizio push prende 4096 byte (RFC 8030 7.2), cifratura compresa."""
+    lungo = "\U0001f52d" * 5000
+    corre.evento(ora(21, 1), "istruzione_fallita", level="errore", instruction=lungo, reason=lungo)
+    notte.giro(ora(21, 1))
+    m = notte.ultima
+    assert (len(m.title), len(m.body)) == (120, 400)
+    assert m.title.endswith("\u2026")
+    assert len(push.payload(m).encode()) < 3000
+
+
 def test_what_fails_after_the_end_is_someone_packing_up(notte, corre):
     corre.evento(ora(21, 10), FINE, outcome="completata")
     corre.evento(ora(21, 12), "dispositivo_scollegato", level="errore", device="camera")
@@ -575,7 +593,6 @@ def test_a_trouble_of_the_second_sequence_is_told(notte, corre):
         "FRA400: istruzione fallita: Center", "FRA400: errore",
     ]  # fmt: skip
     assert notte.ultima.body == ""
-    assert notte.ultima.tag == f"nina-{corre.id}-error-"
 
 
 def test_a_trouble_at_the_very_end_still_counts(notte, corre):
