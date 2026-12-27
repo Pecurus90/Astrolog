@@ -1594,6 +1594,8 @@ quattro soglie, Luna per oggetto e il crepuscolo; partenze, misure e scelte dal 
   15», le misure del backend. A Design.
 - **Ore in ore, salvate in minuti.** Durata minima e ore del 15 si scrivono in ore come la tavola
   (0,25-12 h) e partono in minuti, arrotondati al minuto (1,33 h sono 80 minuti).
+- **Adatti al mio setup** (45.0.1.1). Tavola: niente. App: la riga «Adatti al mio setup: grandi almeno, sul
+  lato corto del campo», di partenza 10 %. Perche': e' la soglia del filtro di «Cosa c'e' qui» (`carta.md`).
 - **Valore lasciando il campo**: si salva uscendo dal campo o con Invio (la tavola a ogni tasto).
 
 ## Da confermare, Dashboard, Progetti -- Progetti dall'archivio (passo 44.1, tavola v72, 6/12)
@@ -1724,10 +1726,14 @@ ora al telefono «Pianifica» non cambia la pagina. La carta `Pose`, Salva, avvi
 Archivio: C6c2.
 - **Immagine di Aladin** (fatta sul computer, passo 45.0.1). Tavola: ritagli di hips2fits, senza logo e
   senza crediti (stanno nei Crediti). App: Aladin Lite, col suo logo in basso a
-  sinistra, sopra il righello, e il credito della mappa in basso a destra (a finestra stretta va su nove
-  righe: dalla stessa parte coprirebbe il logo). Perche': lo chiedono gli autori (`carta.md`); la cache serve anche spostandosi. La tavola
+  sinistra, sopra il righello, e il credito della mappa in basso a destra (a finestra stretta sale sopra il
+  righello). Perche': lo chiedono gli autori (`carta.md`); la cache serve anche spostandosi. La tavola
   distingue «Senza rete» da «Aladin non risponde»: l'app dice solo la seconda, perche' la rete e' del
   server, non della pagina.
+- **Cosa c'e' qui** (passo 45.0.1.1). Tavola: niente. App: gli oggetti del catalogo sopra la foto, il pulsante
+  «Oggetti» con la legenda che fa da filtro e il cursore «Quanti oggetti», il riquadro «Cosa c'e' qui» al tocco (`carta.md`). Perche': Marco, 27/12.
+  Nel foglio: gli otto colori `--oggetti-*`, il pezzo nuovo `al-cursore`, le sigle col bordo nero, i due riquadri, il bordo nero al credito, che nelle finestre strette sale
+  sopra il righello. Zoom fino a 90° di cielo, dove la tavola si ferma a 4 volte il campo.
 - **Spostare il centro** (fatto sul computer, 45.0.1). Tavola: «Adatta» rimette anche il centro
   sull'oggetto. App: solo la scala; il centro torna con «Rimetti al centro». Perche': il campo sta gia'
   sempre in mezzo, e un tasto dello zoom non deve perdere il centro di un progetto. Il pinch manca:

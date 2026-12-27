@@ -276,3 +276,32 @@ astrolog.api.page.x__root_file__mutmut_18 d51a4696cb a header's name ignores cas
 astrolog.api.page.x__root_file__mutmut_19 d51a4696cb a header's name ignores case
 astrolog.api.page.x__root_file__mutmut_25 d51a4696cb a header's name ignores case
 astrolog.api.page.x__root_file__mutmut_26 d51a4696cb a header's name ignores case
+astrolog.spine.sky_objects.x__near__mutmut_17 b1a63b74ea only the cone's centre is read, not its radius
+astrolog.spine.sky_objects.x__near__mutmut_37 b1a63b74ea a measured angle is never exactly the limit: the two comparisons agree
+astrolog.spine.sky_objects.x__near__mutmut_39 b1a63b74ea a wider box only reads more rows: the last line drops them by their own size
+astrolog.spine.sky_objects.x__near__mutmut_77 b1a63b74ea a measured angle is never exactly the limit: the two comparisons agree
+astrolog.spine.sky_objects.x__tonight__mutmut_3 606a86d649 tonight_sky reads only the altitude and the Moon of the criteria, not the duration
+astrolog.spine.sky_objects.x__holds__mutmut_7 d45fd20f58 axes_deg reads only the sizes and the angle, not the place
+astrolog.spine.sky_objects.x__holds__mutmut_8 d45fd20f58 axes_deg reads only the sizes and the angle, not the place
+astrolog.spine.sky_objects.x__holds__mutmut_25 d45fd20f58 unshift reads only the framing's centre and rotation, never its panels or overlap
+astrolog.spine.sky_objects.x__holds__mutmut_26 d45fd20f58 unshift reads only the framing's centre and rotation, never its panels or overlap
+astrolog.spine.sky_objects.x__holds__mutmut_27 d45fd20f58 unshift reads only the framing's centre and rotation, never its panels or overlap
+astrolog.spine.sky_objects.x__holds__mutmut_34 d45fd20f58 unshift reads only the framing's centre and rotation, never its panels or overlap
+astrolog.spine.sky_objects.x__holds__mutmut_35 d45fd20f58 unshift reads only the framing's centre and rotation, never its panels or overlap
+astrolog.spine.sky_objects.x__holds__mutmut_36 d45fd20f58 unshift reads only the framing's centre and rotation, never its panels or overlap
+astrolog.spine.sky_objects.x__holds__mutmut_50 d45fd20f58 a measured angle is never exactly the limit: the two comparisons agree
+astrolog.spine.sky_objects.x_under__mutmut_25 1d057430e5 a measured angle is never exactly the limit: the two comparisons agree
+astrolog.spine.sky_objects.x_under__mutmut_45 1d057430e5 with nothing found no entry is looked up: the same empty list, only slower
+astrolog.catalog.sky_labels.x__below__mutmut_7 925cbf55df left is numpy's own default side
+astrolog.catalog.sky_labels.x__spacing__mutmut_40 94c99f805b a cosine is under -1 only by rounding: two objects exactly opposite, one in the group
+astrolog.catalog.sky_labels.x_labels__mutmut_13 40201a52e4 the two lists come from the same entries, always as long: strict never speaks
+astrolog.catalog.sky_labels.x_labels__mutmut_16 40201a52e4 the two lists come from the same entries, always as long: strict never speaks
+astrolog.catalog.sky_labels.x_labels__mutmut_17 40201a52e4 the two lists come from the same entries, always as long: strict never speaks
+astrolog.catalog.lookup.xǁConeǁbox__mutmut_3 5382063937 a wider box only reads more rows: separation_deg drops them
+astrolog.catalog.lookup.xǁConeǁseparation_deg__mutmut_6 d55489061f both are unit vectors of three numbers: strict never speaks
+astrolog.catalog.lookup.xǁConeǁseparation_deg__mutmut_9 d55489061f both are unit vectors of three numbers: strict never speaks
+astrolog.catalog.lookup.xǁConeǁseparation_deg__mutmut_10 d55489061f both are unit vectors of three numbers: strict never speaks
+astrolog.catalog.lookup.xǁConeǁseparation_deg__mutmut_11 d55489061f a measured angle is never exactly the limit: the two comparisons agree
+astrolog.catalog.load.x_load_catalog__mutmut_71 126b5d81c3 the two lists come from the same entries, always as long: strict never speaks
+astrolog.catalog.load.x_load_catalog__mutmut_74 126b5d81c3 the two lists come from the same entries, always as long: strict never speaks
+astrolog.catalog.load.x_load_catalog__mutmut_75 126b5d81c3 the two lists come from the same entries, always as long: strict never speaks

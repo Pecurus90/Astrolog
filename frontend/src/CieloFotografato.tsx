@@ -58,11 +58,18 @@ export function SceltaDellaMappa({ cielo }: { cielo: Cielo }) {
 
 /** The sky's bottom right (tavola v139 Planner 165): why DSS2 took the place of the map chosen and,
  *  once the photo is there, Aladin's link with the map's author and licence. */
-export function CreditoDelCielo({ cielo }: { cielo: Cielo }) {
+export function CreditoDelCielo({
+  cielo,
+  stretto = false,
+}: {
+  cielo: Cielo
+  /** No room beside the ruler: over it. */
+  stretto?: boolean
+}) {
   const arrivata = cielo.stato === "arrivata"
   if (cielo.stato === "senza" || (!arrivata && !cielo.copre)) return null
   return (
-    <span className="al-plan__strato-39">
+    <span className="al-plan__strato-39" data-stretto={stretto}>
       <span className="al-cliccabile">
         {cielo.copre && <span role="status">{cielo.copre}</span>}
         {arrivata && (

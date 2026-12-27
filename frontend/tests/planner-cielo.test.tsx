@@ -4,25 +4,14 @@
  * si legge cosa le chiede la pagina e si risponde al suo posto. Lo schema finche' l'immagine non c'e',
  * i gesti che spostano il centro, le mappe e la loro copertura, il centro che finisce nel progetto.
  */
-import { QueryClientProvider } from "@tanstack/react-query"
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { MemoryRouter } from "react-router"
+import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { PlannerObject } from "../src/api/planner"
-import type { Domanda, Risposta } from "../src/cielo/messaggi"
-import { nuoviDati } from "../src/dati"
-import { type Voce, pulisci, rispondi, scritture } from "./banco"
-import { CAMPO, RIG, crea, oggetto } from "./banco-planner"
+import { pulisci, scritture } from "./banco"
+import { apri, arriva, centro, chieste, cielo, DSS2, pronti, risponde, ultima } from "./banco-cielo"
+import { oggetto } from "./banco-planner"
 
-const mappa = (key: string, covered = true) => ({
-  key,
-  url: `/api/v1/sky/hips/${key}`,
-  format: "jpeg",
-  covered,
-  credit: `Autore di ${key}`,
-})
-const MAPPE = [mappa("dss2"), mappa("ha"), mappa("ha_south", false), mappa("panstarrs", false)]
 const TROVATO = {
   rig_id: 3,
   rig_key: "rifrattore",
@@ -35,92 +24,11 @@ const TROVATO = {
   framing: { ra_deg: 10.7, dec_deg: 41.3, rotation_deg: 0, cols: 1, rows: 1, overlap_pct: 20 },
 }
 
-let chieste: Domanda[] = []
-let risposti = 0
-
-beforeEach(() => {
-  localStorage.clear()
-  chieste = []
-  risposti = 0
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      constructor(private cb: ResizeObserverCallback) {}
-      observe() {
-        const voce = { contentRect: { width: 800, height: 600 } } as ResizeObserverEntry
-        this.cb([voce], this as unknown as ResizeObserver)
-      }
-      disconnect() {}
-    },
-  )
-})
+beforeEach(pronti)
 afterEach(pulisci)
 
-async function apri(o: PlannerObject = oggetto(), risposte: Record<string, Voce> = {}) {
-  rispondi({
-    "/api/v1/gear": { stato: 200, corpo: { rigs: [RIG] } },
-    "POST /api/v1/planner/object/m-31/frame": { stato: 200, corpo: CAMPO },
-    "POST /api/v1/planner/object/m-31/create": { stato: 200, corpo: crea() },
-    "/api/v1/planner/sensors": { stato: 200, corpo: { groups: [] } },
-    "/api/v1/sky/maps": { stato: 200, corpo: { maps: MAPPE } },
-    ...risposte,
-  })
-  vi.resetModules()
-  const { PlannerInquadra } = await import("../src/PlannerInquadra")
-  render(
-    <QueryClientProvider client={nuoviDati({ retry: false })}>
-      <MemoryRouter>
-        <PlannerInquadra
-          oggetto={o}
-          setupIniziale={null}
-          notte={undefined}
-          sito="Casa"
-          oreMese={3}
-          onTorna={() => {}}
-        />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  )
-  const cornice = await screen.findByTitle<HTMLIFrameElement>("Il cielo fotografato")
-  const finestra = cornice.contentWindow as Window
-  vi.spyOn(finestra, "postMessage").mockImplementation((d: unknown) => {
-    chieste.push(d as Domanda)
-  })
-  await screen.findByRole("combobox", { name: "Immagine di Aladin" })
-  await screen.findByRole("region", { name: "Pose" })
-  return cornice
-}
-
-/** Aladin's answer, from its own window unless said. */
-function risponde(r: Risposta, da: { source?: Window | null; origin?: string } = {}) {
-  const cornice = screen.getByTitle<HTMLIFrameElement>("Il cielo fotografato")
-  if (r.tipo === "centro") risposti += 1
-  act(() => {
-    window.dispatchEvent(
-      new MessageEvent("message", {
-        data: r,
-        source: da.source === undefined ? cornice.contentWindow : da.source,
-        origin: da.origin ?? window.location.origin,
-      }),
-    )
-  })
-}
-
-const centro = (ra: number, dec: number): Risposta => ({
-  tipo: "centro",
-  centro: { ra, dec },
-  oggetto: { x: 40, y: -20 },
-})
-/** Aladin answers every view and push still waiting, all with this centre. */
-function arriva(ra: number, dec: number) {
-  const attese = () => chieste.filter((d) => d.tipo !== "mappa").length - risposti
-  while (attese() > 0) risponde(centro(ra, dec))
-}
-const ultima = (tipo: Domanda["tipo"]) => chieste.filter((d) => d.tipo === tipo).at(-1)
-const cielo = () => screen.getByRole("application")
 const opaca = () =>
   screen.getByTitle("Il cielo fotografato").style.getPropertyValue("--opacita") === "1"
-const DSS2 = "/api/v1/sky/hips/dss2"
 
 describe("l'immagine arriva", () => {
   it("niente si chiede finche' Aladin non e' pronto; poi la mappa e la vista del campo", async () => {

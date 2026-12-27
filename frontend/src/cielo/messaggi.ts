@@ -21,8 +21,18 @@ export interface Vista extends Posto {
   logo: number
 }
 
-/** From the Planner to the frame. */
+/** An object of the catalogue on the sky: its px, and how a degree toward North goes from there
+ *  (its length is the scale at that place). */
+export interface Segno extends Scarto {
+  nord: Scarto
+}
+
+/** From the Planner to the frame; `vista`, `sposta` and `oggetti` are answered by a `centro`. */
 export type Domanda =
+  /** The objects to follow from now on, by key. */
+  | { tipo: "oggetti"; posti: readonly (Posto & { key: string })[] }
+  /** Which place of the sky is under these px from the centre. */
+  | { tipo: "tocco"; x: number; y: number }
   | ({ tipo: "vista" } & Vista)
   /** Which map, by its HiPS folder on our server; asked again, it starts over. */
   | { tipo: "mappa"; url: string; formato: string }
@@ -37,8 +47,11 @@ export type Risposta =
   /** The map's first tile is there, or the map does not answer. */
   | { tipo: "arrivata"; url: string }
   | { tipo: "muta"; url: string }
-  /** The centre now, and the object's px from it; null: it is not on this side of the sky. */
-  | { tipo: "centro"; centro: Posto; oggetto: Scarto | null }
+  /** The centre now, and the object's px from it; null: it is not on this side of the sky. Of the
+   *  objects followed, the ones on this side. */
+  | { tipo: "centro"; centro: Posto; oggetto: Scarto | null; segni: Record<string, Segno> }
+  /** What `tocco` asked; null: off the sky. */
+  | { tipo: "punto"; posto: Posto | null }
 
 /**
  * The view's width in degrees, for `k` px per arcmin on the backend's plane: stereographic, as
@@ -48,4 +61,10 @@ export type Risposta =
 export function campoVisivo(larghezza: number, k: number): number {
   const mezzo = ((larghezza / 2 / k / 60) * Math.PI) / 180
   return (4 * Math.atan(mezzo / 2) * 180) / Math.PI
+}
+
+/** The other way: the px per arcmin that make a view of `larghezza` px this many degrees wide. */
+export function scalaDelCampo(larghezza: number, gradi: number): number {
+  const mezzo = 2 * Math.tan((gradi * Math.PI) / 180 / 4)
+  return larghezza / 2 / (((mezzo * 180) / Math.PI) * 60)
 }

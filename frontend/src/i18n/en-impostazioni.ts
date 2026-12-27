@@ -95,6 +95,7 @@ export const enImpostazioni = {
   "settings.planner.new.broad": "New project: broadband exposure",
   "settings.planner.new.narrow": "New project: narrowband exposure",
   "settings.planner.new.frame.source": "no convention: depends on sky and camera",
+  "settings.planner.small": "Suited to my setup: at least this large, on the field's short side",
   "settings.planner.margin": "Margin for rejects, on each filter",
   "settings.planner.margin.source": "Target Scheduler: Exposure Throttle 125%",
   "settings.planner.start": "default {v} · {fonte}", // glifo-ok: testo della tavola

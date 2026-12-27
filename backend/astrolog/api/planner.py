@@ -128,7 +128,7 @@ def _criteria(conn: sqlite3.Connection, q: ListQuery) -> planner_list.Criteria:
     )
 
 
-def _list_row(r: planner_list.Row) -> ListRow:
+def list_row(r: planner_list.Row) -> ListRow:
     """A Planner list row for the API: the catalogue entry, tonight's visibility, shot, project."""
     e = r.entry
     return ListRow(
@@ -164,7 +164,7 @@ def planner_list_rows(
         altitudes=found.altitudes,
         archive_empty=found.archive_empty,
         total=len(found.rows),
-        rows=[_list_row(r) for r in found.rows[: q.limit]],
+        rows=[list_row(r) for r in found.rows[: q.limit]],
     )
 
 
@@ -192,7 +192,7 @@ def planner_object_card(
     return PlannerObject(
         state=c.state,
         night=c.night,
-        row=_list_row(row),
+        row=list_row(row),
         size_minor_arcmin=c.entry.size_minor,
         angle_deg=c.entry.angle_deg,
         altitude_deg=c.altitude_deg,

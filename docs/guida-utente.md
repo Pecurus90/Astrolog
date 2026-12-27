@@ -668,6 +668,21 @@ volta che guardi una zona, poi restano sul tuo computer (al massimo 2 GB, escono
 CDS non risponde resta lo schema: l'ellisse dell'oggetto e il campo, alla scala vera, con *Riprova
 l'immagine*.
 
+**Cosa c'e' qui.** Sopra la foto vedi gli oggetti del catalogo, come i nomi su una mappa stradale: da
+lontano i piu' grandi e luminosi, avvicinandoti (rotella, o + e −) anche gli altri. La forma e' solo
+indicativa: un'ellisse o un cerchio grandi quanto dice il catalogo, un puntino se la dimensione non si
+sa. Puoi allontanarti fino a vedere piu' costellazioni insieme. **Tocca una sigla** per la scheda
+dell'oggetto: quanto e' grande, quanto sale stanotte, se l'hai gia' ripreso, quanti pannelli chiede col
+tuo setup, e **Inquadra questo** per passare a lui. **Tocca un punto qualsiasi** per l'elenco di tutto
+cio' che c'e' li', dal piu' grande.
+
+Il pulsante **Oggetti** apre la legenda: ogni gruppo di cataloghi ha il suo colore, e toccandolo lo
+spegni o lo riaccendi; un interruttore li toglie tutti. Il cursore **Quanti oggetti** decide quanti se ne
+vedono: scendendo restano i piu' grandi e luminosi di ogni zona, al 100% ci sono tutti quelli che ci stanno. Sotto ci sono tre filtri: **Mai ripresi**,
+**Buoni stanotte** (gli altri restano, attenuati) e **Adatti al mio setup**, che toglie gli oggetti
+troppo piccoli per il tuo campo e scrive accanto a quelli grandi i pannelli del mosaico. Quanto piccolo e'
+«troppo» lo decidi in *Impostazioni*, *Planner* (per partenza il 10% del lato corto).
+
 **Ore e frame.** Nella carta *Pose* scegli lo **schema dei filtri** -- SHO, HOO, LRGB, Multibanda o <!-- glossario-ok: titolo della carta (Marco, 8/12/2026) -->
 Nessun filtro, con quello adatto al tipo dell'oggetto in testa -- e per ogni filtro le **ore**
 (a mezz'ore, coi pulsanti − e +), la **posa** di ogni frame e, sotto, quante ore e quanti

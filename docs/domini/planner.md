@@ -290,6 +290,7 @@ di partenza e la fonte accanto; dove il Planner la usa, una riga dice «da Impos
 | Progetto nuovo: ore in tutto, divise fra i filtri | 10 h | nessuna convenzione: scegli tu |
 | Progetto nuovo: posa in banda larga / stretta | 120 s / 300 s | nessuna convenzione: dipende da cielo e camera |
 | Altezza minima di pianeti, Luna e Sole | 30° | massa d'aria 2 |
+| Adatti al mio setup, dal lato corto del campo | 10% | nessuna convenzione: scegli tu ([`carta.md`](carta.md)) |
 | ADC sotto | 35° | BAA, Lewis 2021 |
 | Macchia Rossa | 91° (Sistema II) al 1/6/2026, 1.75° al mese | Sky & Telescope, JUPOS |
 

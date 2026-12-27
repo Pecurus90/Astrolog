@@ -19,7 +19,7 @@ disegna mappe fotografate, non una cupola con un orizzonte.
   resta chiusa com'era. La cornice tiene fuori anche il suo foglio di stile. E' della stessa origine: isola le
   regole, non e' una sandbox contro Aladin, che resta una dipendenza fissata come le altre.
 - **Le due pagine si parlano per messaggi** (`frontend/src/cielo/messaggi.ts`): la vista e la mappa in un verso,
-  il centro raggiunto e lo stato della mappa nell'altro. I pixel li converte in cielo Aladin, e nessun altro.
+  il centro raggiunto, il posto degli oggetti del catalogo e lo stato della mappa nell'altro. I pixel li converte in cielo Aladin, e nessun altro.
 - **Stessa proiezione del backend**, stereografica (`STG`), come il Framing Assistant di N.I.N.A.: la foto e il
   campo hanno la stessa scala. Misurato: l'oggetto a 7 gradi dal centro cade sull'ellisse del backend entro 0,1 px.
 - **Le tessere passano dal nostro server** (`sky_maps.py`), che le chiede al CDS e le tiene su disco (ADR 0006).

@@ -123,6 +123,7 @@ describe("Impostazioni, il Planner", () => {
               planner_broad_s: 120,
               planner_narrow_s: 300,
               planner_margin_pct: 25,
+              planner_small_pct: 10,
             },
           },
         }),

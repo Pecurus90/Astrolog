@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent as EventoPuntatore } from "react"
+import type { CSSProperties, PointerEvent as EventoPuntatore, ReactNode } from "react"
 import { useRef } from "react"
 
 import type { PlannerFrame, SetupFrame } from "./api/planner"
@@ -160,12 +160,15 @@ export function PlannerInquadraSchema({
   onRotazione,
   etichetta,
   centro,
+  sotto,
   segno,
   conImmagine,
   ritirati,
 }: {
   /** Null on the phone (tavola v84 348-357 has none). */
   centro: Centro | null
+  /** Drawn on the sky under the field: the catalogue's objects. */
+  sotto?: ReactNode
   /** Where Aladin says the object is; null: where the backend drew it. */
   segno: Scarto | null
   /** The photographed sky is there, under the field. */
@@ -189,6 +192,7 @@ export function PlannerInquadraSchema({
     <>
       <svg aria-hidden="true" width={larghezza} height={altezza} className="al-plan__strato-25">
         {!conImmagine && <CieloDisegnato contorno={contorno} d={d} segno={segno} />}
+        {sotto}
         {campo.panels.map((pp, i) => (
           <polygon
             key={i}

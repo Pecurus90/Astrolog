@@ -118,6 +118,13 @@ describe("le soglie", () => {
         "%",
         "partenza 25 % · Target Scheduler: Exposure Throttle 125%",
       ],
+      [
+        "Adatti al mio setup: grandi almeno, sul lato corto del campo",
+        "10",
+        "10",
+        "%",
+        "partenza 10 % · nessuna convenzione: scegli tu",
+      ],
     ])
     const alt = campo(carta, ALT)
     expect(alt.className).toBe("al-campo al-campo--numero al-imp__blocco-19")
@@ -345,7 +352,7 @@ describe("sul telefono", () => {
     expect(carta.querySelector(".al-testo--titolo")?.textContent).toBe("Planner")
     expect(carta.querySelector(".al-imp__riga-9")).toBeNull()
     const righe = [...carta.querySelectorAll(".al-riga.al-tra.al-separato")]
-    expect(righe).toHaveLength(8)
+    expect(righe).toHaveLength(9)
     expect(righe[0]?.querySelector(".al-colonna > .al-testo--testo")?.textContent).toBe(ALT)
     expect(righe[0]?.querySelector(".al-colonna > .al-testo--nota")?.textContent).toBe(
       "partenza 30° · massa d'aria 2",

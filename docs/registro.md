@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 797; senza fonte: 0.
-Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; T tecnico: 275.
+Valori: 802; senza fonte: 0.
+Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; T tecnico: 280.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -361,6 +361,15 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 | sky_map_list(dec_deg=) | `Query(..., ge=-90, le=90)` | T |
 | sky_map_file@router.get | `responses={200: {"content": {"image/jpeg": {}, "image/png": {}}}},` | C RFC 9110 15.3.1: 200 OK |
 
+### api/sky_objects.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| SkyQuery.ra_deg | `Field(ge=0, le=360)` | T |
+| SkyQuery.dec_deg | `Field(ge=-90, le=90)` | T |
+| SkyViewQuery.radius_deg | `Field(gt=0, le=180, description="From the centre to the view's corn...` | T |
+| SkyPointQuery.tolerance_deg | `Field(ge=0, le=10)` | T |
+
 ### api/weather.py
 
 | simbolo | valore | fonte |
@@ -388,6 +397,12 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 | PARSEC_STEP | `10` | D tavola v76, Riepilogo:156 |
 | NO_PARSECS | `1_000_000` | D tavola v76, Riepilogo:156 |
 
+### catalog/sky_labels.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| WHOLE_SKY_DEG | `180.0` | T |
+
 ### clock.py
 
 | simbolo | valore | fonte |
@@ -412,6 +427,7 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 | KEYS | `"planner_sho_sii": Key(int, 3, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"planner_stars_frames": Key(int, 20, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"planner_stars_s": Key(int, 30, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_small_pct": Key(int, 10, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"moon_broad_deg": Key(int, 120, "ACP e Telescopius"),` | U ACP, Telescopius; C Target Scheduler GetMoonAvoidanceLorentzianSeparation |
 | KEYS | `"moon_broad_days": Key(int, 10, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
 | KEYS | `"moon_oiii_deg": Key(int, 90, "Telescopius"),` | U Telescopius |
@@ -433,6 +449,7 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 | RANGES | `"planner_stars_frames": (1, 1000),` | T |
 | RANGES | `"planner_stars_s": (1, 1800),` | T |
 | RANGES | `"planner_margin_pct": (0, 100),` | T |
+| RANGES | `"planner_small_pct": (1, 100),` | T |
 | RANGES | `"moon_broad_deg": (0, 180),` | T |
 | RANGES | `"moon_broad_days": (1, 15),` | T |
 | RANGES | `"moon_oiii_deg": (0, 180),` | T |

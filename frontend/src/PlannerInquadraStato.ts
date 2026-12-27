@@ -14,19 +14,23 @@ import {
 import type { FilterRowIn as RigaChiesta, RigOnPage as Rig } from "./api/tipi"
 import { type Salvataggio, obiettivoDi } from "./api/salvataggio"
 import type { SegnoAvviso } from "./componenti/Avviso"
-import type { Posto } from "./cielo/messaggi"
+import { type Posto, scalaDelCampo } from "./cielo/messaggi"
 import { cieloSecondi, gradi, nomeDelMese, numero, oreEMinuti, t, maiuscola } from "./i18n"
 import { campoScritto, misuraAngolare, puntoDiAdesso } from "./PlannerDati"
 import { useCielo } from "./PlannerInquadraCielo"
 import { GIRO } from "./PlannerInquadraComandi"
+import { LARGO, STRETTO } from "./PlannerInquadraOggetti"
 import { type Priorita, type Schema, SCHEMI } from "./PlannerInquadraPose"
 import { type Foglio, disponi } from "./PlannerInquadraSchema"
 import { type Prova, type RigaSetup, frameDelSetup } from "./PlannerInquadraSetup"
 
 // The framing moved by hand: centre, rotation, mosaic grid, overlap; unset keeps the saved framing's.
 type Cambi = { centro?: Posto; rot?: number; cols?: number; rows?: number; ov?: number }
-// Which popover is open: Setup, the trial setup, the mosaic, or none.
-export type Pop = null | "setup" | "trial" | "mos"
+// Which popover is open: Setup, the trial setup, the mosaic, the sky's objects, or none.
+export type Pop = null | "setup" | "trial" | "mos" | "oggetti"
+
+// a trial setup nobody wrote yet
+const PROVA_VUOTA: Prova = { focale: "", fattore: 1, sensore: null, camera: "mono" }
 
 // [T] Planner v84 539: zoom bounds of the plane, here around the fitted scale
 const ZOOM = { min: 0.25, max: 8, passo: 1.25 }
@@ -60,12 +64,15 @@ const haCampo = (r: Rig) => r.numbers?.field.width != null && r.numbers.field.he
 export function useInquadra({
   oggetto,
   setupIniziale,
+  provaIniziale = null,
   sito,
   onTorna,
   foglio = null,
 }: {
   oggetto: PlannerObject
   setupIniziale: number | null
+  /** The trial setup the object before was framed with; null: none. */
+  provaIniziale?: Prova | null
   sito: string
   onTorna: () => void
   /** The phone's sheet, where the field sits; null on the desktop. */
@@ -75,8 +82,8 @@ export function useInquadra({
   const gear = useSetupDellAttrezzatura()
   const rigs = gear.data?.rigs ?? []
   const [rigScelto, setRigScelto] = useState<number | null>(setupIniziale)
-  const [prova, setProva] = useState(false)
-  const [dati, setDati] = useState<Prova>({ focale: "", fattore: 1, sensore: null, camera: "mono" })
+  const [prova, setProva] = useState(provaIniziale !== null)
+  const [dati, setDati] = useState<Prova>(provaIniziale ?? PROVA_VUOTA)
   const [confronto, setConfronto] = useState<number | null>(null)
   const [cambi, setCambi] = useState<Cambi>({})
   const [inqOk, setInqOk] = useState(false)
@@ -312,7 +319,14 @@ export function useInquadra({
   // the field alone sets the scale (tavola v139 `scalaFit`): the sky moved, the object may be far
   const punti = [...(s0?.panels.flat() ?? []), ...(paragone.data?.setups[0]?.panels.flat() ?? [])]
   // tavola v84 1083: with Mosaico open the phone's field goes above its card, the sheet closed
-  const d = disponi(box.w, box.h, punti, zoom, foglio && pop === "mos" ? "mos" : foglio)
+  const intero = disponi(box.w, box.h, punti, 1, foglio && pop === "mos" ? "mos" : foglio)
+  // over the photo the view goes in degrees, from several constellations to the smallest objects
+  const suFoto = foglio === null && box.w > 0
+  const minimo = suFoto ? Math.min(1, scalaDelCampo(box.w, LARGO) / intero.k) : ZOOM.min
+  const massimo = suFoto ? Math.max(ZOOM.max, scalaDelCampo(box.w, STRETTO) / intero.k) : ZOOM.max
+  // also where it is used: a zoom kept from another setup may be past this one's bounds
+  const neiLimiti = (z: number) => Math.min(massimo, Math.max(minimo, z))
+  const d = { ...intero, k: intero.k * neiLimiti(zoom) }
   const adesso = puntoDiAdesso(oggetto.track)
   const senzaSito = oggetto.state === "no_site"
   const oraL = senzaSito ? t("state.noSite.word") : adesso ? gradi(adesso.altitude_deg) : "\u{2014}"
@@ -357,6 +371,7 @@ export function useInquadra({
     attivo: foglio === null,
     centro: { ra, dec },
     oggetto: sede,
+    campo: s0,
     d,
     box,
     onCentro: muoviCentro,
@@ -515,15 +530,18 @@ export function useInquadra({
     : ""
 
   const adatta = () => setZoom(1)
+  const ingrandisci = (per: number) => setZoom((z) => neiLimiti(neiLimiti(z) * per))
   const tasto = (e: KeyboardEvent<HTMLDivElement>) => {
     const azione: Record<string, () => void> = {
       "[": () => ruota(rot - 1),
       "]": () => ruota(rot + 1),
-      "+": () => setZoom(Math.min(ZOOM.max, zoom * ZOOM.passo)),
-      "=": () => setZoom(Math.min(ZOOM.max, zoom * ZOOM.passo)),
-      "-": () => setZoom(Math.max(ZOOM.min, zoom / ZOOM.passo)),
+      "+": () => ingrandisci(ZOOM.passo),
+      "=": () => ingrandisci(ZOOM.passo),
+      "-": () => ingrandisci(1 / ZOOM.passo),
       a: adatta,
       A: adatta,
+      // a button inside the sky keeps its own Enter
+      ...(e.target === e.currentTarget && { Enter: cielo.guardaAlCentro }),
     }
     const freccia = FRECCE[e.key]
     const passo = Math.min(box.w, box.h) * (e.shiftKey ? PASSO_FRECCIA.lungo : PASSO_FRECCIA.lento)
@@ -534,16 +552,27 @@ export function useInquadra({
     }
   }
 
-  // Esc on document (tavola `_esc`): closes the open popover, else back to the sky
+  // Esc on document (tavola `_esc`): closes what is here, then the open popover, else back
+  const { qui, chiudi } = cielo.oggetti
+  const chiudiQui = () => {
+    chiudi()
+    if (qui?.tasti) tela.current?.focus()
+  }
+  const ultimo = useRef(chiudiQui)
+  useEffect(() => {
+    ultimo.current = chiudiQui
+  })
+  const quiAperto = qui !== null
   useEffect(() => {
     const esc = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Escape") return
-      if (pop) setPop(null)
+      if (quiAperto) ultimo.current()
+      else if (pop) setPop(null)
       else onTorna()
     }
     document.addEventListener("keydown", esc)
     return () => document.removeEventListener("keydown", esc)
-  }, [pop, onTorna])
+  }, [quiAperto, pop, onTorna])
 
   // ---- the popovers' gestures
   const apriProva = () => {
@@ -582,9 +611,11 @@ export function useInquadra({
     tasto,
     adatta,
     /** A wheel's turn over the sky (tavola v139: the wheel zooms). */
-    rotella: (e: WheelEvent<HTMLDivElement>) =>
-      setZoom((z) => Math.min(ZOOM.max, Math.max(ZOOM.min, z * 1.0015 ** -e.deltaY))),
+    rotella: (e: WheelEvent<HTMLDivElement>) => ingrandisci(1.0015 ** -e.deltaY),
     cielo,
+    chiudiQui,
+    /** What "Inquadra questo" keeps: the rig, or the trial setup. */
+    setupInUso: { rig, prova: prova ? dati : null },
     /** "Rimetti al centro", when the field's centre is not on the object; else null. */
     ricentra: lontani({ ra, dec }, sede) ? () => muoviCentro(sede) : null,
     nota,

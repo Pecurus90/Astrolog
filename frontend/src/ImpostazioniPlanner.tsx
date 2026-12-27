@@ -83,6 +83,13 @@ const SOGLIE: readonly Soglia[] = [
     u: "settings.planner.pct",
     scala: 1,
   },
+  {
+    k: "planner_small_pct",
+    l: "settings.planner.small",
+    fonte: "ui.noConvention",
+    u: "settings.planner.pct",
+    scala: 1,
+  },
 ]
 
 // The board's `luna.bersaglio` rows, one per `vocab.filters.MoonBand`.

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 250, tipi 579, regole 5599).
+Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 257, tipi 594, regole 5612).
 
 ## backend/astrolog/__main__.py
 
@@ -922,13 +922,13 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `_create_row` funzione: A Crea filter row for the API: goal over all panels, percent done, reached, seconds left.
 - `_criteria` funzione: The Planner list's criteria from the query, settings filling altitude and duration; 409 `no_field` for a rig whose field is unknown.
 - `_known` funzione: Key of the object Sesame named, if the catalogue or the added objects hold it already.
-- `_list_row` funzione: A Planner list row for the API: the catalogue entry, tonight's visibility, shot, project.
 - `_not_found` funzione: The nights whose announced frames no scan found; none without a project.
 - `_panels` funzione: Not sent: the panels held, as the hours done count every one.
 - `_setup_frame` funzione: One setup's framing of the object: field and mosaic size in degrees, scale, fit, panels and sampling for the seeing.
 - `_setups` funzione: The setups to frame with: the trial setup first if sent, then each rig asked; 404 `no_rig`, 409 `no_field`.
 - `_star_frames` funzione: The page moves the star rows together: the first one's frames per panel.
 - `create_setup` funzione: The setup, this object's project with it, the rig's title, and the panels the project or the frames without one hold (a confirmed mosaic's grid).
+- `list_row` funzione: A Planner list row for the API: the catalogue entry, tonight's visibility, shot, project.
 - `planner_add_found` funzione: Fly there: the object Sesame found for `name` joins the added objects.
 - `planner_list_rows` funzione: A list of the Planner tonight at home, read from what the sky round wrote.
 - `planner_object_card` funzione: One object's card tonight at home and over the year, read from what the sky round wrote: its curve every 15 minutes with the site's horizon under it, the stretches above the altitude in the dark, highest and culmination with their direction, which bands the Moon is near, the 12 months with the good ones and the season. The dark and the Moon: `/tonight`.
@@ -1334,6 +1334,21 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `sky_map_file` funzione: A file of the map's HiPS (IVOA HiPS 1.0): a tile, its description, its coverage. Read from this server's disk, or brought from the CDS the first time. Asked by Aladin Lite, without the key: public pictures, from a fixed host.
 - `sky_map_list` funzione: The maps to choose from, each with whether it covers this declination: outside, a map is black, and the page says it and shows DSS2, that covers the whole sky.
 
+## backend/astrolog/api/sky_objects.py
+
+- `Mosaic` classe: The fewest panels that hold an object, columns by rows; 1 x 1: it fits the field.
+- `SkyObjectOut` classe: An object to draw: its label, its group in the legend, its ellipse.
+- `SkyObjects` classe: Answer of `GET /sky/objects`.
+- `SkyPointQuery` classe: A point of the sky, with the reach of a finger or of the mouse.
+- `SkyQuery` classe: A place on the sky and what the page's filters keep there.
+- `SkyQuery.wanted` metodo: The filters, as the domain takes them.
+- `SkyUnder` classe: Answer of `GET /sky/objects/at`.
+- `SkyUnderOut` classe: An object under a point, with its row of the Planner's lists.
+- `SkyViewQuery` classe: A view of the sky, by its centre.
+- `_out` funzione: The fields of `SkyObjectOut`.
+- `sky_objects_at` funzione: Everything under a point of the sky: the objects whose ellipse holds it or whose centre is within `tolerance_deg`, also the ones the view has no room to name.
+- `sky_objects_in_view` funzione: The catalogue's objects over a view of the sky, as a road map names its towns: an object is there when the nearest one of its group that comes before it, larger and brighter, is at least `spacing_deg` away. Coming closer only adds. One whose centre is outside is there too if it enters the view; the objects added by name always are.
+
 ## backend/astrolog/api/tonight.py
 
 - `_HERE` costante: Only the rows written for where the site is now: a moved site has none until the round rewrites.
@@ -1521,6 +1536,11 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 
 ## backend/astrolog/catalog/lookup.py
 
+- `Cone` classe: A circle on the sky: its centre's unit vector, and the angle of its edge.
+- `Cone.around` metodo: Beyond half the sky the cone is the whole sky.
+- `Cone.box` metodo: The values of `IN_BOX`: the chord subtending the angle, each side of the centre.
+- `Cone.separation_deg` metodo: Degrees from the centre; None in the box's corners, outside the circle.
+- `IN_BOX` costante: The box a cone narrows to, on the indexed unit vector; its values are `Cone.box`.
 - `_FIELDS` costante: columns read into a CatalogEntry
 - `_columns` funzione: SELECT list of the entry columns, each with an optional table prefix.
 - `by_designation` funzione: Also `is_primary`, whether the name searched is the entry's own: `NGC 224` and `M 31` are one object, and identify tells `exact_name` from `historic_name` by it.
@@ -1540,6 +1560,17 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `_resolver_of` funzione: By containment: a CDS cache hit says `Sca=Simbad (CfA, via client/server)`.
 - `resolve` funzione: `None`: Sesame answered and nobody knows the name. An empty name never goes out.
 - `type_code_of` funzione: The catalog's type code of a SIMBAD object type; None when unknown or absent.
+
+## backend/astrolog/catalog/sky_labels.py
+
+- `SkyGroup` classe: The legend's groups, in the order that decides for an object of many catalogues.
+- `WHOLE_SKY_DEG` costante: the sphere
+- `_CODES` costante: Each group's catalogue codes, the one that gives the label first.
+- `_below` funzione: Share of the known values under each one, 0 to 1.
+- `_order` funzione: Indexes, first the largest and brightest: the mean of the two shares. Without a magnitude the size alone; a common name breaks a tie.
+- `_spacing` funzione: Degrees from each entry to the nearest one that comes before it.
+- `label_of` funzione: A file entry's group and its designation there; in none, its main name.
+- `labels` funzione: Group, label and spacing in degrees of every entry: an object shows where the screen gives that many degrees the room of a label, so zooming in only adds.
 
 ## backend/astrolog/clock.py
 
@@ -6659,6 +6690,10 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `Direction` classe: Sectors of 45 degrees from north, in `catalog_sky`'s order.
 - `Entry` classe: A catalogue object as the planner lists it: names, type, position, size, magnitude, catalogues.
 - `Entry.known` metodo: A common name or Messier, as the search's order.
+- `Extent` classe: How large an object is: its axes in arcmin and their angle.
+- `Extent.angle_deg` metodo: The major axis from North through East; None: a circle.
+- `Extent.size_major` metodo: The major axis; None: nobody knows.
+- `Extent.size_minor` metodo: The minor axis; None: a circle.
 - `ListName` classe: Which planner list to show: the best tonight, the projects, or the objects shot.
 - `Listing` classe: A planner list as the page gets it: sky state, night, written altitudes, empty archive, rows.
 - `Order` classe: The tavola's seven (Planner v84:857-859); hours first.
@@ -6682,7 +6717,6 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `_minutes` funzione: Visible minutes per object for the choice; chosen sectors add up, each sample in one. Altitude off the written grid (Impostazioni just changed): the nearest written one.
 - `_projects` funzione: In corso as the Progetti page; hours at the Criteri's altitude and Moon, any direction.
 - `_ra_within` funzione: Circular: from 300 to 30 goes through 0, as the tavola (Planner v84:845).
-- `_row` funzione: A list row: the entry with tonight's minutes and point, its shots and its project.
 - `_shot_rows` funzione: Objects of the archive in the catalogue (a comet moves: none), longest exposure first.
 - `_tie` funzione: Tie-break of the lists: well-known objects first, then brighter, then by designation.
 - `_within` funzione: Whether a value lies in the bounds, each optional; a missing value fails any bound.
@@ -6691,6 +6725,7 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `fits` funzione: An angle exists that holds the ellipse (planner.md, "I giudizi"): its box at any angle has sides^2 between b^2 and a^2, summing to a^2+b^2. No angle or minor axis: major, short side.
 - `listing` funzione: Every row, in `order`; projects and shots keep their own.
 - `rig_field` funzione: The field `gear_numbers` wrote, of the mosaic when asked; None: the rig lacks a datum.
+- `row_of` funzione: A list row: the entry with tonight's minutes and point, its shots and its project.
 - `shots` funzione: What the Archive holds of each catalog object, by slug: frames, seconds, productions.
 - `tonight_sky` funzione: Tonight's written sky for the Criteri: state, altitudes, visible minutes and points.
 - `type_group` funzione: None: stars and the rest, in no kind of the Criteri.
@@ -7584,6 +7619,26 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `adopt_nights` funzione: The app's guesses follow the new home; declared nights are answers and stay. So does a date the new site already has: failing the move would be worse, and that night moves by hand.
 - `requeue_nights_of` funzione: The nights the app gave that site: moved, their coordinates may no longer fall there. With a new zone also the declared ones, cut again with it (#16).
 - `requeue_waiting` funzione: Frames stopped on their place: near a touched point, answered with a renamed site, waiting for a home, and always those of a site without a zone, which a moved site may give one.
+
+## backend/astrolog/spine/sky_objects.py
+
+- `Field` classe: The setup's field, one panel, sides in degrees.
+- `Seen` classe: An object with what tonight and the setup say of it; None: not known.
+- `Sight` classe: A circle of sky, and the degrees a label's room takes on it.
+- `SkyObject` classe: An object as the sky draws it: label, group, place, ellipse (arcmin, angle from North through East).
+- `View` classe: The objects of a view with tonight's state; `archive_empty`: nothing was ever shot.
+- `Wanted` classe: What the page's filters keep: the groups lit, only what was never shot, and with a field only what is not lost in it.
+- `_ADDED` costante: Objects added by name: no size and no catalogue.
+- `_IN_VIEW` costante: The catalogue's objects in a box, as their labels have room; `IN_BOX` before the spacing.
+- `_WIDEST` costante: Half of the catalogue's widest object: how far outside a view one that enters it can be.
+- `_holds` funzione: Whether the object's ellipse holds the point, on the plane at its centre.
+- `_kept` funzione: Whether the filters keep it. A size nobody knows is not a small one.
+- `_near` funzione: Objects whose circle enters the one asked, with their distance: the added ones, always, and the catalogue's whose label has room.
+- `_seen` funzione: An object with tonight's word and its panels in the field.
+- `_tonight` funzione: Tonight as "Migliori di stanotte" starts: the Impostazioni's altitude, broadband's Moon.
+- `least_mosaic` funzione: The fewest panels, columns by rows, whose whole field holds the object at some angle, at the starting overlap; None without a size, or past the largest mosaic.
+- `under` funzione: Every object whose ellipse holds the point, or whose centre is within the tolerance, drawn or not; the largest first, the ones without a size last.
+- `view` funzione: The objects to draw over a view, the ones that come first in front.
 
 ## backend/astrolog/spine/stage_run.py
 
@@ -9919,6 +9974,7 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 ## frontend/src/PlannerInquadra.tsx
 
 - `BottoneAdatta` componente: "Adatta": the whole field back in the middle.
+- `BottoneOggetti` componente: "Oggetti": the legend of what is on the sky, and its filters; only over the photo.
 - `BottoneSetup` componente: "Setup {nome}" with its caret, the Setup popover's opener; lit by a trial setup.
 - `CartaPose` componente: The `Pose` card, its skeleton or its error.
 - `DaInquadrare` tipo: What the Inquadratura reads, on desktop and phone.
@@ -9928,6 +9984,8 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `PlannerInquadra` componente: **Planner > Inquadratura** (tavola v84 143-249), desktop: the object in the field of a setup over the photographed sky (carta.md), or the schema without it. State and names: `useInquadra`.
 - `Popover` componente: Setup, Setup virtuale and Mosaico, whichever is open.
 - `STATI` costante: What the Schema card says while there is no image (tavola v139 Planner, `schL`).
+- `SetupInUso` tipo: The setup in use: a rig, or the trial one.
+- `SopraLaFoto` componente: The photo's credit, the legend of its objects and what is under a tap.
 
 ## frontend/src/PlannerInquadraCielo.ts
 
@@ -9939,7 +9997,7 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `TOCCO` costante: Planner v139 `su`: under 3 px a press is a tap, not a drag
 - `ZONE` costante: The part of the sky a map covers, when it is not the northern one.
 - `useCielo` funzione: The photographed sky under the field (carta.md): which map, Aladin's frame and what it says, the drag of the sky. The field stays put, the sky moves; the centre comes from Aladin.
-- `useCornice` funzione: Aladin's frame: what it says of itself, and the way to ask it. `onCentro`: a centre reached, `ultimo` when no other answer is on its way.
+- `useCornice` funzione: Aladin's frame: what it says of itself, and the way to ask it. `onCentro`: a centre reached, `ultimo` when no other answer is on its way; `onPunto`: the place a tap asked.
 - `useMappa` funzione: The map chosen and the one shown: outside its sky a map is black, so DSS2, the list's first, takes its place and it is said.
 
 ## frontend/src/PlannerInquadraColonna.tsx
@@ -9958,6 +10016,29 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `RigaDellaRotazione` componente: **Rotazione e mosaico** (tavola v139 Planner 157-164): the ruler, by drag or keys, and the mosaic tile that opens its card.
 - `TASTI` costante: Planner v139 `P.righello.tasti`: arrows a degree, page keys ten
 - `useRighello` funzione: The ruler's gestures, drag and keys, and where its ticks sit; `onFine` when a drag ends.
+
+## frontend/src/PlannerInquadraOggetti.ts
+
+- `Campo` tipo: The setup's field, one panel.
+- `DITO` costante: px around a tap where a dot answers
+- `GRUPPI` costante: The legend's groups, in the order that gives an object of many catalogues its colour.
+- `LARGO` costante: Degrees across the widest view: several constellations.
+- `NIENTE` costante: the same empty list every time: a new one would tell the frame again
+- `Oggetti` tipo: What is on the sky, as the page draws it.
+- `PARTENZA` costante: as a road map: everything lit, no filter, half of the objects that fit
+- `POSTO` costante: px a label keeps free from the ones of its group, at 50%
+- `Qui` tipo: Where the user asked "what is here": a place, and the object when it was its label.
+- `RICORDA` costante: Where the browser keeps them.
+- `STRETTO` costante: Degrees across the closest view: the smallest objects apart.
+- `Scelte` tipo: The switches of "Cosa c'e' qui", as this browser remembers them.
+- `Tenuti` tipo: What the switches and the setup's field ask the backend to keep.
+- `lette` funzione: The switches as the browser kept them; unreadable or none: the start.
+- `tenutiDa` funzione: What to keep, from the switches and the field of the setup, if there is one.
+- `useInVista` funzione: The objects of the view, with tonight's state; none while everything is off.
+- `useOggetti` funzione: "Cosa c'e' qui" (carta.md): which objects of the catalogue go over the photo, where, and what is under a tap. The switches are the browser's; what they keep is the backend's.
+- `useScelte` funzione: The switches with the browser's memory, and how to change some.
+- `useSotto` funzione: What is under the place asked, and which of them is the card.
+- `vistaDa` funzione: The view to ask, by steps of the zoom: turning the wheel does not ask at every notch.
 
 ## frontend/src/PlannerInquadraPose.tsx
 
@@ -9982,6 +10063,27 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `OLTRE` costante: Planner v84 1087: the handle 34 px past the field's edge
 - `SOTTO` costante: Planner v139 `ly`: the label 14 px under the field
 - `postiDelCampo` funzione: Where the rotation handle and the field's label sit, px from the field's centre. A field zoomed past the box keeps its label above the ruler.
+
+## frontend/src/PlannerInquadraQui.tsx
+
+- `CosaCeQui` componente: "Cosa c'e' qui": what is under the point tapped, one card or the list; nothing until asked.
+- `DaMostrare` tipo: What is found, and what its cards need.
+- `Elenco` componente: The list of what is under the point, the largest first: each opens its card.
+- `LegendaDegliOggetti` componente: The legend, that is the filter too: everything on or off, a group each, and the three "Mostra solo".
+- `OggettiSulCielo` componente: The catalogue's objects over the photo, under the field (carta.md, "Cosa c'e' qui"): regions only indicative, dark nebulae dashed.
+- `Oggetto` componente: One object: its region or its dot, and its label.
+- `Quanti` componente: How many objects on the sky: from few and large to all that fit.
+- `Scheda` componente: One object's card: what it is, tonight, the archive, the field, and the way to frame it.
+- `SetupDelCielo` tipo: The setup in use: its name, and the largest mosaic a side.
+- `Testa` componente: The head: the way back to the list, when the card came from one, and the close button.
+- `Trovati` componente: What is under the point: the error, one card, the list, or nothing and it says so.
+- `altezzaDiStanotte` funzione: The night's highest: "45 deg alle 23:10", under the horizon, or why it is not known.
+- `conStanotte` funzione: tonight's sky is written, for home
+- `filtriAccesi` funzione: How many switches are off their start: the button's count.
+- `nelCampo` funzione: How it sits in the setup's field: "entra", "mosaico 2 x 3", "oltre 6 x 6 pannelli".
+- `note` funzione: Why a switch of "Mostra solo" is off or what it does, a line each.
+- `senzaStanotte` funzione: What stands for a number of tonight that is not there: why, when it is known.
+- `tinta` funzione: Each group's colour, for its shapes, labels and legend.
 
 ## frontend/src/PlannerInquadraSalva.tsx
 
@@ -10021,6 +10123,24 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `passoInArcmin` funzione: the grid's step at this scale, arcmin
 - `poligono` funzione: SVG polygon points of plane outline points, placed on the box by the layout
 - `spostato` funzione: Where the ellipse goes when the sky has been moved under it: from its own middle to the object's px from the field's centre.
+
+## frontend/src/PlannerInquadraSegni.ts
+
+- `Disegnato` tipo: An object as the page draws it, px of the sky's box.
+- `FONDO` costante: px at the sky's bottom without labels: the ruler, and the credit beside it or over it
+- `LETTERA` costante: px of a letter of a label and of its line, for the room it takes
+- `PUNTO` costante: px of a dot, and the least half axis an ellipse is drawn with
+- `RIGA` costante: px of a label's line
+- `SOPRA` costante: px between a shape and its label
+- `altezza` funzione: How far a shape goes above its centre.
+- `disegnati` funzione: Where every object goes on the sky's box, the first in front: a label that would cover one before it is not written, its shape stays. Layout only: which objects, and their order, are the route's.
+- `eStretto` funzione: Whether the sky's box has no room for the credit beside the ruler, and for one row of commands.
+- `entra` funzione: Whether a shape `r` px wide around x, y touches the box.
+- `foglioDelleSigle` funzione: The labels written so far: gives an object's place to its own, or null where there is none.
+- `forma` funzione: The ellipse on the screen: the scale at its place, North turned by its angle toward East.
+- `mezza` funzione: Half the px a label takes along its line.
+- `siglaSotto` funzione: The object whose label is under a point of the box, or null.
+- `testo` funzione: What a label says: with "Adatti al mio setup", the panels a large object takes.
 
 ## frontend/src/PlannerInquadraSetup.tsx
 
@@ -10069,7 +10189,8 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `FRECCE` costante: Which way each arrow moves the sky, x and y on the screen: opposite to the field.
 - `Inquadra` tipo: Inquadratura's state and gestures, handed to the desktop page and the phone sheet alike.
 - `PASSO_FRECCIA` costante: Planner v139 `A.tasto`: an arrow moves the sky by 4% of the box's short side, 20% with Shift
-- `Pop` tipo: Which popover is open: Setup, the trial setup, the mosaic, or none.
+- `PROVA_VUOTA` costante: a trial setup nobody wrote yet
+- `Pop` tipo: Which popover is open: Setup, the trial setup, the mosaic, the sky's objects, or none.
 - `ZOOM` costante: Planner v84 539: zoom bounds of the plane, here around the fitted scale
 - `giro` funzione: a framing rotation rounded to whole degrees and wrapped into one half turn
 - `haCampo` funzione: the field the backend writes from focal and sensor, not the one measured on solved frames
@@ -11307,8 +11428,15 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 
 ## frontend/src/api/cielo.ts
 
+- `GruppoDelCielo` tipo: One of the legend's groups.
 - `MappaDelCielo` tipo: A map of the photographed sky: its tiles on our server, whether it covers the place, credit.
+- `OggettoSotto` tipo: An object under a point, with its row of the Planner's lists.
+- `OggettoSulCielo` tipo: An object to draw over the sky: label, group of the legend, ellipse, tonight, panels.
+- `PuntoDelCielo` tipo: A point of the sky with its reach, same filters (`GET /sky/objects/at`).
+- `VistaDelCielo` tipo: A view of the sky and what the page's filters keep of it (`GET /sky/objects`).
 - `useMappeDelCielo` funzione: The maps to put under the field, each judged at this declination (`GET /sky/maps`).
+- `useOggettiDelCielo` funzione: The objects to draw over a view; null: none is asked. The ones there stay while others come.
+- `useOggettiSotto` funzione: Everything under a point of the sky, the largest first; null: no point.
 
 ## frontend/src/api/client.ts
 
@@ -11609,16 +11737,19 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 
 ## frontend/src/cielo/messaggi.ts
 
-- `Domanda` tipo: From the Planner to the frame.
+- `Domanda` tipo: From the Planner to the frame; `vista`, `sposta` and `oggetti` are answered by a `centro`.
 - `Posto` tipo: A place on the sky, J2000 degrees.
 - `Risposta` tipo: From the frame to the Planner.
 - `Scarto` tipo: Px from the field's centre, x to the right and y down.
+- `Segno` tipo: An object of the catalogue on the sky: its px, and how a degree toward North goes from there (its length is the scale at that place).
 - `Vista` tipo: The view to draw: field's centre, width in degrees, the object to point at, the logo's height. Asked again with the same centre, the sky stays where a push left it.
 - `campoVisivo` funzione: The view's width in degrees, for `k` px per arcmin on the backend's plane: stereographic, as N.I.N.A.'s Framing Assistant (planner.md, "Il mosaico"), r = 2 tan(angle / 2) radians (Calabretta & Greisen 2002, eq. 54-56).
+- `scalaDelCampo` funzione: The other way: the px per arcmin that make a view of `larghezza` px this many degrees wide.
 
 ## frontend/src/cielo/visore.ts
 
 - `Attorno` tipo: What the viewer needs from outside: Aladin, the network, the voice towards the Planner.
+- `PASSO` costante: degrees of the step that tells where North is: over a px on the widest view
 - `TESSERA` costante: a tile of a map, among the files Aladin asks (IVOA HiPS 1.0, 4.1)
 - `visore` funzione: Aladin Lite as the Planner drives it: a view, a map, a push of the sky. It answers with the centre it reached, and tells a map that arrives from one that stays silent by its tiles.
 
@@ -13285,6 +13416,7 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `.al-cupola__tu-nome @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__tu-punto @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__tu-punto, .al-meteo__blocco-3, .al-piano__blocco-24, .al-piano__blocco-25, .al-plan__tondo-12, .al-torre__blocco-4, .al-torre__tondo-1, .al-sel__filtri .al-scelta__tinta @layer pagine` regola: (di Design, senza commento)
+- `.al-cursore @layer pagine` regola: Slider · the standard piece · the browser's own, in the accent
 - `.al-curva @layer pezzi` regola: (di Design, senza commento)
 - `.al-curva, .al-icona @layer pezzi` regola: (di Design, senza commento)
 - `.al-curva, .al-icona, .al-ripresa__contorno @layer pezzi` regola: (di Design, senza commento)
@@ -13663,7 +13795,17 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `.al-plan__grafico-3, .al-plan__strato-13, .al-plan__strato-39, .al-plan__strato-5 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__grafico-3, .al-plan__strato-45 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__griglia-4 @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__legenda-cielo @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__legenda-cielo, .al-plan__qui @layer pagine` regola: Planner · objects over the photo · legend on the right, what is under a tap on the left
+- `.al-plan__legenda-cielo[data-stretto="true"], .al-plan__qui[data-stretto="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__mostra-pannello @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__oggetto > ellipse @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__oggetto > text @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__oggetto @layer pagine` regola: Planner · objects over the photo · region, dot and label, haloed in black
+- `.al-plan__oggetto-punto @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__oggetto[data-gruppo="dark"] > ellipse @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__oggetto[data-scelto="true"] > ellipse @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__qui @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__riga-28 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__riga-47, .al-plan__testo-63 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__senza-griglia, .al-stat__centro-14 @layer pagine` regola: (di Design, senza commento)
@@ -13686,6 +13828,7 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `.al-plan__strato-31 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__strato-36, .al-plan__strato-47 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__strato-39 @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__strato-39[data-stretto="true"] @layer pagine` regola: Planner · credit over the ruler where it has no room beside it
 - `.al-plan__strato-41, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="z-280"] @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__strato-42 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__strato-43, .al-plan__strato-44 @layer pagine` regola: (di Design, senza commento)
@@ -14027,6 +14170,7 @@ Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 2
 - `:is(.al-riquadro__blocco-1, .al-scelta__blocco-1)[data-allinea="fine"] @layer ritocchi` regola: (di Design, senza commento)
 - `:is(.al-riquadro__blocco-1, .al-scelta__blocco-1)[data-allinea="inizio"] @layer ritocchi` regola: (di Design, senza commento)
 - `:is([data-serie="segno"], [data-serie="legenda"]), .al-treno__tratto, .al-riempi--nessuno @layer pagine` regola: Frame selection · tick · default
+- `:root @layer pagine` regola: Planner · objects over the photo · a colour each group, on every map
 - `:root @layer pezzi` regola: global · theme tokens · default
 - `:where(.al-interno) @layer pezzi` regola: (di Design, senza commento)
 - `:where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-selected="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-selected="true"] @layer pezzi` regola: (di Design, senza commento)

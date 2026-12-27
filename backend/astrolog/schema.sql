@@ -1350,6 +1350,17 @@ CREATE INDEX catalog_names_slug ON catalog_names (slug);
 CREATE UNIQUE INDEX catalog_names_key ON catalog_names (key);
 CREATE UNIQUE INDEX catalog_names_one_primary ON catalog_names (slug) WHERE is_primary = 1;
 
+-- RILEVATO. Come una voce si scrive sulla foto del cielo (carta.md, "Cosa c'e' qui"; `catalog/sky_labels.py`):
+-- il gruppo della legenda, la sigla di quel gruppo, e quanti gradi la separano dalla piu' vicina dello
+-- stesso gruppo che le sta davanti per grandezza e luce. Si vede quando quei gradi bastano a una scritta.
+CREATE TABLE catalog_labels (
+  slug        TEXT PRIMARY KEY REFERENCES catalog_entries (slug) ON DELETE CASCADE,
+  sky_group   TEXT NOT NULL CHECK (sky_group IN
+              ('messier', 'ngc', 'ic', 'sharpless', 'lbn', 'vdb', 'dark', 'other')),
+  label       TEXT NOT NULL,
+  spacing_deg REAL NOT NULL CHECK (spacing_deg BETWEEN 0 AND 180)
+) STRICT;
+
 -- RILEVATO. Quale catalogo e' caricato adesso. Una riga sola: serve a sapere se il file impacchettato
 -- e' cambiato (aggiornamento dell'app) e le tabelle vanno rifatte.
 CREATE TABLE catalog_version (

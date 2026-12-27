@@ -5,7 +5,7 @@ import json
 import math
 import sqlite3
 from collections.abc import Collection
-from dataclasses import fields
+from dataclasses import dataclass, fields
 
 from .. import units
 from . import CatalogEntry, NamedEntry, NearEntry, designation
@@ -53,26 +53,48 @@ def by_slug(conn: sqlite3.Connection, slug: str) -> CatalogEntry | None:
     return CatalogEntry(**dict(row)) if row else None
 
 
+# The box a cone narrows to, on the indexed unit vector; its values are `Cone.box`.
+IN_BOX = "x BETWEEN ? AND ? AND y BETWEEN ? AND ? AND z BETWEEN ? AND ?"
+
+
+@dataclass(frozen=True, slots=True)
+class Cone:
+    """A circle on the sky: its centre's unit vector, and the angle of its edge."""
+
+    centre: tuple[float, float, float]
+    radius_deg: float
+
+    @classmethod
+    def around(cls, ra_deg: float, dec_deg: float, radius_deg: float) -> "Cone":
+        """Beyond half the sky the cone is the whole sky."""
+        return cls(unit_vector(ra_deg, dec_deg), min(max(radius_deg, 0.0), 180.0))
+
+    def box(self) -> tuple[float, ...]:
+        """The values of `IN_BOX`: the chord subtending the angle, each side of the centre."""
+        chord = 2 * math.sin(math.radians(self.radius_deg) / 2)
+        return tuple(c + side for c in self.centre for side in (-chord, chord))
+
+    def separation_deg(self, at: tuple[float, float, float]) -> float | None:
+        """Degrees from the centre; None in the box's corners, outside the circle."""
+        cos_sep = sum(a * b for a, b in zip(at, self.centre, strict=True))
+        if cos_sep < math.cos(math.radians(self.radius_deg)):
+            return None
+        return units.separation_deg_from_cosine(cos_sep)
+
+
 def in_cone(
     conn: sqlite3.Connection, ra_deg: float, dec_deg: float, radius_deg: float
 ) -> list[NearEntry]:
     """Nearest first, each with its `sep_deg`: choosing the subject needs the offset, not only the
     list."""
-    radius_deg = min(max(radius_deg, 0.0), 180.0)  # beyond half the sky the cone is the whole sky
-    cx, cy, cz = unit_vector(ra_deg, dec_deg)
-    # The chord subtending the angle: the side of the box that narrows the search.
-    chord = 2 * math.sin(math.radians(radius_deg) / 2)
-    min_cos = math.cos(math.radians(radius_deg))
-
+    circle = Cone.around(ra_deg, dec_deg, radius_deg)
     out = []
     for row in conn.execute(
-        f"SELECT {_columns()}, x, y, z FROM catalog_entries"  # noqa: S608 - constant columns
-        " WHERE x BETWEEN ? AND ? AND y BETWEEN ? AND ? AND z BETWEEN ? AND ?",
-        (cx - chord, cx + chord, cy - chord, cy + chord, cz - chord, cz + chord),
+        f"SELECT {_columns()}, x, y, z FROM catalog_entries WHERE {IN_BOX}",  # noqa: S608 - constant columns
+        circle.box(),
     ):
         entry = dict(row)
-        cos_sep = entry.pop("x") * cx + entry.pop("y") * cy + entry.pop("z") * cz
-        if cos_sep < min_cos:
-            continue  # inside the box but outside the circle: the corners of the square
-        out.append(NearEntry(**entry, sep_deg=units.separation_deg_from_cosine(cos_sep)))
+        sep = circle.separation_deg((entry.pop("x"), entry.pop("y"), entry.pop("z")))
+        if sep is not None:
+            out.append(NearEntry(**entry, sep_deg=sep))
     return sorted(out, key=lambda e: e.sep_deg)

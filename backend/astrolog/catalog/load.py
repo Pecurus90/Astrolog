@@ -10,7 +10,7 @@ from typing import Any
 
 from ..clock import now_iso
 from ..units import ARCMIN_PER_DEG, MOON_DIAMETER_DEG
-from . import bundle, designation
+from . import bundle, designation, sky_labels
 
 log = logging.getLogger(__name__)
 
@@ -130,10 +130,12 @@ def load_catalog(conn: sqlite3.Connection, file: str | Path | None = None) -> in
         return 0
 
     names = _name_rows(entries)
+    labels = sky_labels.labels(entries)
     now = now_iso()
     # By hand, not `db.transaction`: the layers in `backend/pyproject.toml` keep `db` out of reach.
     conn.execute("BEGIN")
     try:
+        conn.execute("DELETE FROM catalog_labels")
         conn.execute("DELETE FROM catalog_names")
         conn.execute("DELETE FROM catalog_entries")
         conn.executemany(
@@ -150,6 +152,10 @@ def load_catalog(conn: sqlite3.Connection, file: str | Path | None = None) -> in
             "INSERT INTO catalog_names(catalog, designation, key, slug, is_primary)"
             " VALUES(?, ?, ?, ?, ?)",
             names,
+        )
+        conn.executemany(
+            "INSERT INTO catalog_labels(slug, sky_group, label, spacing_deg) VALUES(?, ?, ?, ?)",
+            [(e["slug"], *on_sky) for e, on_sky in zip(entries, labels, strict=True)],
         )
         conn.execute(
             "INSERT INTO catalog_version(id, version, entries, loaded_at) VALUES(1, ?, ?, ?)"

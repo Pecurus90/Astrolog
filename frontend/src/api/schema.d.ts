@@ -2912,6 +2912,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sky/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sky Objects In View
+         * @description The catalogue's objects over a view of the sky, as a road map names its towns: an object is
+         *     there when the nearest one of its group that comes before it, larger and brighter, is at least
+         *     `spacing_deg` away. Coming closer only adds. One whose centre is outside is there too if it
+         *     enters the view; the objects added by name always are.
+         */
+        get: operations["sky_objects_in_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sky/objects/at": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sky Objects At
+         * @description Everything under a point of the sky: the objects whose ellipse holds it or whose centre is
+         *     within `tolerance_deg`, also the ones the view has no room to name.
+         */
+        get: operations["sky_objects_at"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings": {
         parameters: {
             query?: never;
@@ -8500,6 +8544,16 @@ export interface components {
              * @enum {string}
              */
             lit_side: "left" | "right";
+        };
+        /**
+         * Mosaic
+         * @description The fewest panels that hold an object, columns by rows; 1 x 1: it fits the field.
+         */
+        Mosaic: {
+            /** Cols */
+            cols: number;
+            /** Rows */
+            rows: number;
         };
         /**
          * MosaicCandidate
@@ -15159,6 +15213,12 @@ export interface components {
             judged: boolean;
         };
         /**
+         * SkyGroup
+         * @description The legend's groups, in the order that decides for an object of many catalogues.
+         * @enum {string}
+         */
+        SkyGroup: "messier" | "ngc" | "ic" | "sharpless" | "lbn" | "vdb" | "dark" | "other";
+        /**
          * SkyKeyIn
          * @description Request with the light-pollution map service key to try and save; empty removes it.
          */
@@ -15250,6 +15310,67 @@ export interface components {
             measured: boolean;
         };
         /**
+         * SkyObjectOut
+         * @description An object to draw: its label, its group in the legend, its ellipse.
+         */
+        SkyObjectOut: {
+            /**
+             * Key
+             * @description The catalogue slug, or `added:` and the key of an added object.
+             */
+            key: string;
+            /**
+             * Label
+             * @description Its designation in the group's catalogue.
+             */
+            label: string;
+            /** @description The first of the legend's groups it belongs to. */
+            group: components["schemas"]["SkyGroup"];
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /**
+             * Size Major Arcmin
+             * @description Null: nobody knows, a dot.
+             */
+            size_major_arcmin: number | null;
+            /**
+             * Size Minor Arcmin
+             * @description Null, or without an angle: a circle.
+             */
+            size_minor_arcmin: number | null;
+            /**
+             * Angle Deg
+             * @description Major axis from North through East.
+             */
+            angle_deg: number | null;
+            /**
+             * Good Tonight
+             * @description Visible for the Impostazioni's duration above their altitude, broadband's Moon, as `/planner/list`; null: tonight is not written.
+             */
+            good_tonight: boolean | null;
+            /** @description At the starting overlap, at some angle. Null: no field or no size, or it takes more than the largest mosaic. */
+            mosaic: components["schemas"]["Mosaic"] | null;
+        };
+        /**
+         * SkyObjects
+         * @description Answer of `GET /sky/objects`.
+         */
+        SkyObjects: {
+            state: components["schemas"]["SkyState"];
+            /**
+             * Archive Empty
+             * @description No frame in the archive: `never` changes nothing.
+             */
+            archive_empty: boolean;
+            /**
+             * Objects
+             * @description The ones that come first in front.
+             */
+            objects: components["schemas"]["SkyObjectOut"][];
+        };
+        /**
          * SkyPointOut
          * @description An instant of the night and how high the Moon was, in degrees above the horizon.
          *
@@ -15285,6 +15406,62 @@ export interface components {
              * @description The site's horizon under it; null: none drawn.
              */
             horizon_deg: number | null;
+        };
+        /**
+         * SkyUnder
+         * @description Answer of `GET /sky/objects/at`.
+         */
+        SkyUnder: {
+            /**
+             * Objects
+             * @description The largest first; without a size, last.
+             */
+            objects: components["schemas"]["SkyUnderOut"][];
+        };
+        /**
+         * SkyUnderOut
+         * @description An object under a point, with its row of the Planner's lists.
+         */
+        SkyUnderOut: {
+            /**
+             * Key
+             * @description The catalogue slug, or `added:` and the key of an added object.
+             */
+            key: string;
+            /**
+             * Label
+             * @description Its designation in the group's catalogue.
+             */
+            label: string;
+            /** @description The first of the legend's groups it belongs to. */
+            group: components["schemas"]["SkyGroup"];
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /**
+             * Size Major Arcmin
+             * @description Null: nobody knows, a dot.
+             */
+            size_major_arcmin: number | null;
+            /**
+             * Size Minor Arcmin
+             * @description Null, or without an angle: a circle.
+             */
+            size_minor_arcmin: number | null;
+            /**
+             * Angle Deg
+             * @description Major axis from North through East.
+             */
+            angle_deg: number | null;
+            /**
+             * Good Tonight
+             * @description Visible for the Impostazioni's duration above their altitude, broadband's Moon, as `/planner/list`; null: tonight is not written.
+             */
+            good_tonight: boolean | null;
+            /** @description At the starting overlap, at some angle. Null: no field or no size, or it takes more than the largest mosaic. */
+            mosaic: components["schemas"]["Mosaic"] | null;
+            row: components["schemas"]["ListRow"];
         };
         /**
          * SkyWhere
@@ -22504,6 +22681,93 @@ export interface operations {
                 content: {
                     "image/jpeg": unknown;
                     "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sky_objects_in_view: {
+        parameters: {
+            query: {
+                ra_deg: number;
+                dec_deg: number;
+                /** @description The groups lit in the legend; none: no object. */
+                group?: components["schemas"]["SkyGroup"][];
+                /** @description Only what the archive never shot. */
+                never?: boolean;
+                /** @description The setup's field, one panel. */
+                width_deg?: number | null;
+                height_deg?: number | null;
+                /** @description Without what is lost in the field: under `planner_small_pct` of its short side. What is larger stays, with its panels. Without a field it does not count. */
+                fits?: boolean;
+                /** @description From the centre to the view's corner. */
+                radius_deg: number;
+                /** @description The degrees a label's room takes on the screen. */
+                spacing_deg: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkyObjects"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sky_objects_at: {
+        parameters: {
+            query: {
+                ra_deg: number;
+                dec_deg: number;
+                /** @description The groups lit in the legend; none: no object. */
+                group?: components["schemas"]["SkyGroup"][];
+                /** @description Only what the archive never shot. */
+                never?: boolean;
+                /** @description The setup's field, one panel. */
+                width_deg?: number | null;
+                height_deg?: number | null;
+                /** @description Without what is lost in the field: under `planner_small_pct` of its short side. What is larger stays, with its panels. Without a field it does not count. */
+                fits?: boolean;
+                tolerance_deg: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkyUnder"];
                 };
             };
             /** @description Validation Error */

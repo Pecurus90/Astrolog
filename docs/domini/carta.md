@@ -12,6 +12,8 @@ Aladin Lite sotto il campo per inquadrare. Lo schema che resta senza la foto sta
 | Scelgo fra sette mappe; dove una non arriva me lo dice | *le mappe*; `test_sky_maps.py` |
 | Cio' che ho gia' guardato resta, anche senza rete, entro un tetto | `test_sky_maps.py` |
 | La pagina che porta la chiave resta chiusa | `test_api_page.py` (*aladin_s_page*), `test_sky_maps.py` |
+| Vedo cosa c'e' in ogni pezzo di cielo, e avvicinandomi ne vedo di piu' | `test_sky_labels.py`, `test_api_sky_objects.py`, *planner-oggetti* |
+| Tocco un punto, so cosa c'e' e lo inquadro col mio setup | `test_api_sky_objects.py`, *planner-oggetti*, *planner-inquadra-questo* |
 | La cupola: ora, orizzonte del sito, cosa e' alto, le mie riprese | passi 45.0.2 e 45.0.3 |
 
 ## Il cielo fotografato
@@ -21,7 +23,7 @@ Aladin Lite sotto il campo per inquadrare. Lo schema che resta senza la foto sta
   Stellarium Web Engine (nessuna release; l'AGPL sarebbe compatibile), d3-celestial (fermo dal 2020), <!-- software-ok -->
   VirtualSky (non open source).
 - **Logo di Aladin visibile** («please leave the Aladin logo and link intact») e credito «CDS Aladin Sky Atlas,
-  Unistra/CNRS · {mappa}», col link: logo a sinistra e credito a destra, che non si coprano; con NSNS anche «Northern Sky Narrowband Survey, S. Ziegenbalg, CC BY-NC-SA».
+  Unistra/CNRS · {mappa}», col link: logo a sinistra e credito a destra, che non si coprano (sotto i 960 px di cielo il credito sale sopra il righello); con NSNS anche «Northern Sky Narrowband Survey, S. Ziegenbalg, CC BY-NC-SA».
 - **Mappe a scelta** (Marco), dal registro HiPS del CDS (MocServer e `properties`, 27/12/2026). Il browser ricorda
   l'ultima scelta:
 
@@ -51,6 +53,38 @@ Aladin Lite sotto il campo per inquadrare. Lo schema che resta senza la foto sta
   corto, 20% con Maiuscolo); la rotella avvicina, anche mentre
   si trascina; «Rimetti al centro» torna all'oggetto. Il centro nuovo lo
   calcola Aladin e finisce nel progetto salvato. La carta occupa la maggior parte della pagina (Marco).
+
+## Cosa c'e' qui
+
+Gli oggetti del catalogo sopra la foto (Marco, 27/12/2026), come i nomi su una mappa stradale. Solo con la foto;
+sul telefono dal passo 44.3.2.11. La cupola usera' gli stessi gruppi, colori e regola (45.0.3).
+
+- **Gruppi e colori**, nell'ordine che decide per un oggetto di piu' cataloghi: Messier fucsia, NGC giallo (Marco), IC
+  verde, Sharpless e RCW azzurro, LBN corallo, vdB e Cederblad blu, LDN e Barnard bianco tratteggiato, gli altri
+  viola (token `--oggetti-*`). La sigla e' quella del gruppo; se la principale e' un'altra la scheda la dice.
+- **Quando uno compare** (`catalog/sky_labels.py`, scritto al caricamento in `catalog_labels`): in ogni gruppo gli
+  oggetti si mettono in fila per la media di due posti, quanti sono piu' piccoli e quanti meno luminosi (senza
+  magnitudine conta la dimensione, a pari chi ha un nome). Ognuno ha un posto largo quanto la distanza dal piu' vicino
+  che gli sta davanti, e si vede quando quel posto misura almeno 150 px. «Quanti oggetti» (cursore 10-100%, Marco
+  27/12) cambia quel posto: 50% e' la partenza, 100% ne fa stare circa il doppio, scendendo escono prima i meno importanti. Avvicinarsi aggiunge e basta, spostarsi non
+  cambia niente; sul catalogo vero 60-130 oggetti da 30° in su, meno da vicino (10-70 a 8°, 1-11 a 1°). Alla vista piu' stretta (0,5°) ci sono tutti. Gli oggetti
+  aggiunti per nome ci sono sempre.
+- **La regione e' indicativa**: ellisse del catalogo, cerchio senza angolo o asse minore, puntino senza dimensione o
+  sotto 3 px. Un oggetto col centro fuori vista si disegna se la sua regione entra. Due sigle non si coprono: resta
+  quella davanti.
+- **«Oggetti»**: la legenda e' il filtro, un gruppo spento sparisce dalla carta e dall'elenco; un interruttore spegne
+  tutto. «Mai ripresi» (spento con l'archivio vuoto). «Buoni stanotte»: gli altri attenuati; e' la regola di «Migliori di
+  stanotte» con le Impostazioni e la Luna in banda larga, spento senza sito. «Adatti al mio setup»: via chi e' sotto il 10% del lato
+  corto (`planner_small_pct`, Impostazioni; chi non ha dimensione resta), i grandi dicono la griglia piu' piccola che li
+  contiene a un angolo qualunque, sovrapposizione 20%, fino a 6 × 6. Il browser ricorda le scelte; si parte da tutto
+  acceso e nessun filtro.
+- **Il tocco**: sulla sigla la scheda di quell'oggetto; altrove tutto cio' la cui regione contiene il punto, o il cui
+  centro e' entro 12 px allo zoom del tocco, anche non ancora comparso, dal piu' grande. Uno solo e' la scheda, piu' d'uno l'elenco. Invio
+  guarda al centro. Scheda: tipo, nome, dimensione, piu' alto stanotte, ore visibili, ore gia' riprese, come sta nel
+  campo, «Inquadra questo» (tiene il setup in uso, anche di prova). Senza sito, o col cielo di stanotte in
+  preparazione, altezza e ore lo dicono. Se gli oggetti non arrivano la carta lo dice, con «Riprova».
+- **Zoom**: da 0,5° a 90° di larghezza; un campo che da solo ne chiede di piu' si allontana fino a starci intero. Oltre i bordi di una mappa parziale il cielo e' nero: la copertura si giudica
+  al centro.
 
 ## La cupola
 

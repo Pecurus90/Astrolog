@@ -3,9 +3,10 @@ import type { CSSProperties } from "react"
 import type { PlannerObject } from "./api/planner"
 import type { TonightOut as Notte } from "./api/tipi"
 import { Avviso } from "./componenti/Avviso"
+import { Filtri } from "./componenti/Filtri"
 import { Icona } from "./componenti/Icona"
 import { Scheletro } from "./componenti/Scheletro"
-import { gradi, t } from "./i18n"
+import { gradi, maiuscola, t } from "./i18n"
 import { campoScritto } from "./PlannerDati"
 import { CieloFotografato, CreditoDelCielo, SceltaDellaMappa } from "./CieloFotografato"
 import type { StatoDelCielo } from "./PlannerInquadraCielo"
@@ -14,20 +15,33 @@ import { CartaDellePose } from "./PlannerInquadraPose"
 import { CartaDelSalva } from "./PlannerInquadraSalva"
 import { type Centro, PlannerInquadraSchema, passoDellaGriglia } from "./PlannerInquadraSchema"
 import { CartaDelloSchema, RigaDellaRotazione } from "./PlannerInquadraComandi"
+import { CosaCeQui, filtriAccesi, LegendaDegliOggetti, OggettiSulCielo } from "./PlannerInquadraQui"
 import {
+  type Prova,
   SceltaDelMosaico,
   SceltaDelSetup,
   SetupVirtuale,
   notaDelSeeing,
 } from "./PlannerInquadraSetup"
+import { eStretto } from "./PlannerInquadraSegni"
 import { type Inquadra, useInquadra } from "./PlannerInquadraStato"
 import { SezioneStanotte } from "./PlannerInquadraStanotte"
+
+/** The setup in use: a rig, or the trial one. */
+export interface SetupInUso {
+  rig: number | null
+  prova: Prova | null
+}
 
 /** What the Inquadratura reads, on desktop and phone. */
 export interface DaInquadrare {
   oggetto: PlannerObject
   /** The rig the entry asks (`?setup=`, Progetti, Archivio); null: the project's, the frames'. */
   setupIniziale: number | null
+  /** The trial setup the object before was framed with; null: none. */
+  provaIniziale?: Prova | null
+  /** "Inquadra questo": another object, in the setup in use. */
+  onInquadra?: (key: string, uso: SetupInUso) => void
   notte: Notte | undefined
   sito: string
   oreMese: number
@@ -41,12 +55,14 @@ export interface DaInquadrare {
 export function PlannerInquadra({
   oggetto,
   setupIniziale,
+  provaIniziale = null,
+  onInquadra,
   notte,
   sito,
   oreMese,
   onTorna,
 }: DaInquadrare) {
-  const q = useInquadra({ oggetto, setupIniziale, sito, onTorna })
+  const q = useInquadra({ oggetto, setupIniziale, provaIniziale, sito, onTorna })
   const { r, s0, pop, setPop } = q
 
   return (
@@ -89,6 +105,7 @@ export function PlannerInquadra({
             <PillolaDeiFrame q={q} />
           </div>
           <div className="al-riga al-spazio-3 al-fisso al-a-destra al-cliccabile">
+            <BottoneOggetti q={q} />
             <SceltaDellaMappa cielo={q.cielo} />
             <BottoneAdatta q={q} />
           </div>
@@ -101,7 +118,7 @@ export function PlannerInquadra({
           mosaicoAperto={pop === "mos"}
           onMosaico={() => setPop(pop === "mos" ? null : "mos")}
         />
-        <CreditoDelCielo cielo={q.cielo} />
+        <SopraLaFoto q={q} onInquadra={onInquadra} />
         {q.cielo.stato !== "arrivata" && (
           <CartaDelloSchema
             campo={s0}
@@ -144,6 +161,33 @@ export function PlannerInquadra({
   )
 }
 
+// The photo's credit, the legend of its objects and what is under a tap.
+function SopraLaFoto({
+  q,
+  onInquadra,
+}: {
+  q: Inquadra
+  onInquadra: DaInquadrare["onInquadra"] | undefined
+}) {
+  const { oggetti } = q.cielo
+  const stretto = eStretto(q.box)
+  const massimo = q.s0 && q.campo.data?.mosaic_max
+  return (
+    <>
+      <CreditoDelCielo cielo={q.cielo} stretto={stretto} />
+      {q.pop === "oggetti" && <LegendaDegliOggetti o={oggetti} stretto={stretto} />}
+      <CosaCeQui
+        o={oggetti}
+        setup={massimo ? { nome: q.nomeSetup, massimo } : null}
+        inquadrato={q.r.key}
+        stretto={stretto}
+        onChiudi={q.chiudiQui}
+        onInquadra={onInquadra && ((key) => onInquadra(key, q.setupInUso))}
+      />
+    </>
+  )
+}
+
 // What the Schema card says while there is no image (tavola v139 Planner, `schL`).
 const STATI: Record<Exclude<StatoDelCielo, "arrivata">, string> = {
   carico: t("planner.sky.loading"),
@@ -181,6 +225,7 @@ export function Disegno({
             campo: telefono ? gradi(q.rot) : campoScritto(s0.width_deg, s0.height_deg),
           })}
           centro={centro}
+          sotto={<OggettiSulCielo o={q.cielo.oggetti} />}
           segno={q.cielo.segno}
           conImmagine={q.cielo.stato === "arrivata"}
           ritirati={telefono?.ritirati ?? false}
@@ -254,6 +299,22 @@ export function BottoneSetup({ q }: { q: Inquadra }) {
         {"\u{25be}"}
       </span>
     </button>
+  )
+}
+
+/** "Oggetti": the legend of what is on the sky, and its filters; only over the photo. */
+function BottoneOggetti({ q }: { q: Inquadra }) {
+  const { pop, setPop } = q
+  const o = q.cielo.oggetti
+  if (!o.attivo) return null
+  return (
+    <Filtri
+      parte="bottone"
+      etichetta={maiuscola(t("ui.word.objects"))}
+      attivi={filtriAccesi(o.scelte)}
+      aperto={pop === "oggetti"}
+      onApri={() => setPop(pop === "oggetti" ? null : "oggetti")}
+    />
   )
 }
 

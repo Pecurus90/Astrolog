@@ -117,15 +117,15 @@ Per questo l'arricchimento chiede **tre campi e basta**, e nessun'altra fonte e'
 
 ## Nel database: le due domande
 
-Il catalogo sta **anche** in tre tabelle, e non solo nel file, perche' `identify` deve poter
+Il catalogo sta **anche** in quattro tabelle, e non solo nel file, perche' `identify` deve poter
 chiedere "cosa c'e' in questo pezzo di cielo" con una query -- non leggendo l'intero catalogo per
 ogni frame. Le tabelle sono **derivate al 100%**: si rifanno da capo quando la versione del
 file cambia, e non si toccano se e' la stessa: il caricamento sta sotto il secondo, ma non ha
 senso rifarlo a ogni avvio. La misura vive in `backend/tests/perf_baseline.json`, che e' la sua
 casa: un numero che una macchina conta non si congela in un doc.
 
-**Le domande sono due, e non ne servono altre**: *che oggetto e' questa sigla* e *cosa c'e' in
-questo pezzo di cielo*. La prima non guarda la grafia -- `M31`, `M 31`, `m  31`, `M 031` e
+**Le domande sono due**: *che oggetto e' questa sigla* e *cosa c'e' in
+questo pezzo di cielo*. La foto del cielo fa la seconda con `catalog_labels`, che dice chi si vede da lontano ([`carta.md`](carta.md)). La prima non guarda la grafia -- `M31`, `M 31`, `m  31`, `M 031` e
 `Messier 31` sono lo stesso oggetto, perche' negli header un nome e' scritto in mille modi e
 nessuno di quei modi e' piu' giusto degli altri. La seconda torna gli oggetti **col loro scarto
 in gradi**: chi scegliera' il soggetto ha bisogno di quello, non solo dell'elenco.

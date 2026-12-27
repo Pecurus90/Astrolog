@@ -6,7 +6,7 @@
 import type { Aladin } from "aladin-lite"
 import { describe, expect, it, vi } from "vitest"
 
-import { campoVisivo, type Risposta } from "../src/cielo/messaggi"
+import { campoVisivo, type Risposta, scalaDelCampo } from "../src/cielo/messaggi"
 import { visore } from "../src/cielo/visore"
 
 const MAPPA = "/api/v1/sky/hips/dss2"
@@ -51,7 +51,7 @@ describe("la vista", () => {
     expect(b.qui).toEqual({ ra: 10, dec: 40, fov: 5 })
     expect(b.logo).toHaveBeenCalledWith(66)
     expect(b.detto).toEqual([
-      { tipo: "centro", centro: { ra: 10, dec: 40 }, oggetto: { x: -100, y: -100 } },
+      { tipo: "centro", centro: { ra: 10, dec: 40 }, oggetto: { x: -100, y: -100 }, segni: {} },
     ])
   })
 
@@ -84,6 +84,7 @@ describe("il cielo si sposta sotto il campo", () => {
       tipo: "centro",
       centro: { ra: b.qui.ra, dec: b.qui.dec },
       oggetto: { x: expect.closeTo(-50), y: expect.closeTo(-80) },
+      segni: {},
     })
   })
 
@@ -110,6 +111,49 @@ describe("il cielo si sposta sotto il campo", () => {
     expect(b.qui.ra).toBe(10)
     expect(b.detto).toHaveLength(2)
     expect(b.detto[1]).toEqual(b.detto[0])
+  })
+})
+
+describe("gli oggetti del catalogo", () => {
+  const OGGETTI = [
+    { key: "a", ra: 11, dec: 41 },
+    { key: "polo", ra: 10, dec: 89.95 },
+    { key: "dietro", ra: 0, dec: -85 },
+  ]
+
+  it("dice dove stanno e da che parte e' il nord, a ogni domanda dopo; quelli dietro no", () => {
+    const b = banco()
+    b.v.ricevi({ tipo: "vista", ...VISTA })
+    b.v.ricevi({ tipo: "oggetti", posti: OGGETTI })
+    const segni = (b.detto[1] as Extract<Risposta, { tipo: "centro" }>).segni
+    expect(Object.keys(segni)).toEqual(["a", "polo"])
+    expect(segni["a"]).toMatchObject({ x: -100, y: -100 })
+    // 100 px a degree, toward the top
+    expect(segni["a"]?.nord.x).toBeCloseTo(0)
+    expect(segni["a"]?.nord.y).toBeCloseTo(-100)
+    b.v.ricevi({ tipo: "sposta", dx: 50, dy: 0 })
+    expect(b.detto[2]).toMatchObject({ segni: { a: { x: expect.closeTo(-50) as number } } })
+  })
+
+  it("al polo il passo va a sud e si gira: mai una declinazione oltre 90", () => {
+    const b = banco()
+    const chieste = vi.spyOn(b.aladin, "world2pix")
+    b.v.ricevi({ tipo: "vista", ...VISTA })
+    b.v.ricevi({ tipo: "oggetti", posti: OGGETTI })
+    expect(Math.max(...chieste.mock.calls.map(([, dec]) => dec))).toBeLessThanOrEqual(90)
+    const segni = (b.detto[1] as Extract<Risposta, { tipo: "centro" }>).segni
+    expect(segni["polo"]?.nord.y).toBeCloseTo(-100)
+  })
+
+  it("un tocco dice il posto del cielo; fuori dal cielo, nessuno", () => {
+    const b = banco()
+    b.v.ricevi({ tipo: "vista", ...VISTA })
+    b.v.ricevi({ tipo: "tocco", x: -100, y: -50 })
+    b.v.ricevi({ tipo: "tocco", x: -900, y: 0 })
+    expect(b.detto.slice(1)).toEqual([
+      { tipo: "punto", posto: { ra: 11, dec: 40.5 } },
+      { tipo: "punto", posto: null },
+    ])
   })
 })
 
@@ -184,5 +228,9 @@ describe("la larghezza in gradi per una scala in px al primo", () => {
     // Aladin al centro: 16,28 px al grado = 0,2713 px al primo (27/12/2026)
     expect(campoVisivo(1000, 16.284 / 60)).toBeCloseTo(60, 1)
     expect(campoVisivo(1000, 333.31 / 60)).toBeCloseTo(3, 2)
+  })
+
+  it.each([0.5, 3, 60, 90])("e al contrario: la scala di una vista di %s gradi", (gradi) => {
+    expect(campoVisivo(1200, scalaDelCampo(1200, gradi))).toBeCloseTo(gradi, 6)
   })
 })

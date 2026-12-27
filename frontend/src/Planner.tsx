@@ -21,7 +21,8 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Tema } from "./componenti/Tema"
 import { type Chiave, oreEMinuti, t, maiuscola } from "./i18n"
 import { PlannerCerca } from "./PlannerCerca"
-import { PlannerInquadra } from "./PlannerInquadra"
+import { PlannerInquadra, type SetupInUso } from "./PlannerInquadra"
+import type { Prova } from "./PlannerInquadraSetup"
 import { PlannerInquadraTelefono } from "./PlannerInquadraTelefono"
 import { CRITERI_DI_PARTENZA, type Criteri, domanda, riassunto } from "./PlannerDati"
 import { PlannerScheda } from "./PlannerScheda"
@@ -109,13 +110,16 @@ export function Planner() {
   const stato = migliori.data?.state
   const senzaSito = stato === "no_site"
 
-  // Keep other params (formato=telefono); touch only sel and piano, and drop the entry's setup.
-  const segna = (sel: string | null, piano: string | null) => {
+  // the trial setup "Inquadra questo" carries to the next object: it has no address
+  const [prova, setProva] = useState<Prova | null>(null)
+  // Keep other params (formato=telefono); touch only sel, piano and setup, dropped unless said.
+  const segna = (sel: string | null, piano: string | null, setup: number | null = null) => {
+    setProva(null)
     const dopo = new URLSearchParams(indirizzo)
     for (const [k, v] of [
       ["sel", sel],
       ["piano", piano],
-      ["setup", null],
+      ["setup", setup === null ? null : String(setup)],
     ] as const) {
       if (v) dopo.set(k, v)
       else dopo.delete(k)
@@ -254,13 +258,19 @@ export function Planner() {
     oggetto.data && {
       oggetto: oggetto.data,
       setupIniziale,
+      provaIniziale: prova,
+      onInquadra: (key: string, uso: SetupInUso) => {
+        segna(key, key, uso.rig)
+        setProva(uso.prova)
+      },
       notte: stanotte,
       sito,
       oreMese,
       onTorna: () => segna(scelto, null),
     }
   if (daInquadrare) {
-    dentro = <PlannerInquadra key={piano} {...daInquadrare} />
+    // a new object takes the place of the one before when its data is here
+    dentro = <PlannerInquadra key={daInquadrare.oggetto.row.key} {...daInquadrare} />
   } else if (tel) {
     dentro = (
       <>

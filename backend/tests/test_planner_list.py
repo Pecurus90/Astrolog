@@ -184,6 +184,18 @@ def test_the_ellipse_fits_at_some_angle():
     assert not planner_list.fits(_voce(100, 70, 30), 1.5, 1.0)  # il minore non entra
     assert not planner_list.fits(_voce(110, 50, 30), 1.5, 1.0)  # a² + b² > w² + h²
     assert not planner_list.fits(_voce(), 5, 5)  # senza dimensione il criterio la esclude
+    assert planner_list.fits(_voce(60, 60, 0), 1.0, 1.0)  # sul filo, tutti e due i limiti
+    assert not planner_list.fits(_voce(150, 30, 0), 1.0, 2.0)  # 2,5² + 0,5² > 1² + 2²
+
+
+def test_the_best_carry_their_shots_and_need_written_minutes():
+    e = _voce(60)
+    ripreso = planner_list.Shot(40, 7200, 0, 1)
+    cielo = planner_list.TonightSky(SkyState.READY, "2026-12-15", [30], {e.key: 60}, {})
+    (riga,) = planner_list._best({e.key: e}, cielo, {e.key: ripreso}, _criteri())
+    assert riga.shot == ripreso and riga.visible_min == 60
+    vuoto = planner_list.TonightSky(SkyState.READY, "2026-12-15", [30], {}, {})
+    assert planner_list._best({e.key: e}, vuoto, {}, _criteri(duration_min=1)) == []
 
 
 def test_every_field_must_hold_it(cielo):

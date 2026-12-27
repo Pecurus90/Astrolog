@@ -1,6 +1,6 @@
 import type { Aladin, HiPS } from "aladin-lite"
 
-import type { Domanda, Risposta, Vista } from "./messaggi"
+import type { Domanda, Posto, Risposta, Scarto, Segno, Vista } from "./messaggi"
 
 /** What the viewer needs from outside: Aladin, the network, the voice towards the Planner. */
 export interface Attorno {
@@ -14,6 +14,8 @@ export interface Attorno {
 
 // a tile of a map, among the files Aladin asks (IVOA HiPS 1.0, 4.1)
 const TESSERA = /\/Norder\d+\//
+// degrees of the step that tells where North is: over a px on the widest view
+const PASSO = 0.1
 
 /**
  * Aladin Lite as the Planner drives it: a view, a map, a push of the sky. It answers with the
@@ -21,6 +23,7 @@ const TESSERA = /\/Norder\d+\//
  */
 export function visore({ aladin, mappa, fetch, di, logo }: Attorno) {
   let vista: Vista | null = null
+  let posti: Extract<Domanda, { tipo: "oggetti" }>["posti"] = []
   // the map asked last: the answers of the one before no longer count
   let attuale = ""
   let detto = false
@@ -31,14 +34,37 @@ export function visore({ aladin, mappa, fetch, di, logo }: Attorno) {
     di({ tipo, url: attuale })
   }
 
-  // the centre Aladin is on now, and the object from it
+  // a place's px from the middle of the frame; null: not on this side of the sky
+  const scarto = (ra: number, dec: number): Scarto | null => {
+    const [w, h] = aladin.getSize()
+    const p = aladin.world2pix(ra, dec)
+    return p && { x: p[0] - w / 2, y: p[1] - h / 2 }
+  }
+
+  // an object's place and its North, from a step toward the equator: never past a pole
+  const segno = ({ ra, dec }: Posto): Segno | null => {
+    const passo = dec > 0 ? -PASSO : PASSO
+    const [qui, su] = [scarto(ra, dec), scarto(ra, dec + passo)]
+    return qui && su && { ...qui, nord: { x: (su.x - qui.x) / passo, y: (su.y - qui.y) / passo } }
+  }
+
+  // the centre Aladin is on now, the object and the ones followed from it
   const rispondi = () => {
     if (!vista) return
     const [ra, dec] = aladin.getRaDec()
+    const segni: Record<string, Segno> = {}
+    for (const p of posti) {
+      const s = segno(p)
+      if (s) segni[p.key] = s
+    }
+    const oggetto = scarto(vista.oggetto.ra, vista.oggetto.dec)
+    di({ tipo: "centro", centro: { ra, dec }, oggetto, segni })
+  }
+
+  const tocca = (x: number, y: number) => {
     const [w, h] = aladin.getSize()
-    const p = aladin.world2pix(vista.oggetto.ra, vista.oggetto.dec)
-    const oggetto = p && { x: p[0] - w / 2, y: p[1] - h / 2 }
-    di({ tipo: "centro", centro: { ra, dec }, oggetto })
+    const p = aladin.pix2world(w / 2 + x, h / 2 + y)
+    di({ tipo: "punto", posto: p && { ra: p[0], dec: p[1] } })
   }
 
   const mostra = (v: Vista) => {
@@ -73,7 +99,11 @@ export function visore({ aladin, mappa, fetch, di, logo }: Attorno) {
     ricevi: (d: Domanda) => {
       if (d.tipo === "vista") mostra(d)
       else if (d.tipo === "sposta") sposta(d.dx, d.dy)
-      else void cambia(d.url, d.formato)
+      else if (d.tipo === "tocco") tocca(d.x, d.y)
+      else if (d.tipo === "oggetti") {
+        posti = d.posti
+        rispondi()
+      } else void cambia(d.url, d.formato)
     },
     /** The frame changed size: Aladin keeps its px per degree, the width in degrees is ours. */
     misura: () => {

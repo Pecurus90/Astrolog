@@ -115,6 +115,8 @@ KEYS: dict[str, Key] = {
     "planner_stars_s": Key(int, 30, _YOURS),  # [P docs/domini/planner.md]
     # Margine per gli scarti (notte-col-plugin.md par. 2): hours to shoot = missing x (1 + it).
     "planner_margin_pct": Key(int, _MARGIN_PCT, "Target Scheduler, Exposure Throttle"),
+    # Adatti al mio setup (carta.md): under this share of the short side an object is lost in it.
+    "planner_small_pct": Key(int, 10, _YOURS),  # [P docs/domini/planner.md]
     # The Moon per object (planner.md, "Luna per oggetto"): distance at full Moon, half of it
     # so many days away from full. [C Target Scheduler GetMoonAvoidanceLorentzianSeparation]
     "moon_broad_deg": Key(int, 120, "ACP e Telescopius"),  # [U ACP, Telescopius]
@@ -205,6 +207,7 @@ class Preferences:
     planner_stars_frames: int
     planner_stars_s: int
     planner_margin_pct: int
+    planner_small_pct: int
     moon_broad_deg: int
     moon_broad_days: int
     moon_oiii_deg: int
@@ -292,6 +295,7 @@ RANGES = {
     "planner_stars_frames": (1, 1000),
     "planner_stars_s": (1, 1800),
     "planner_margin_pct": (0, 100),
+    "planner_small_pct": (1, 100),
     "moon_broad_deg": (0, 180),
     "moon_broad_days": (1, 15),
     "moon_oiii_deg": (0, 180),

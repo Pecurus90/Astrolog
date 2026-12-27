@@ -98,6 +98,7 @@ export const itImpostazioni = {
   "settings.planner.new.broad": "Progetto nuovo: posa in banda larga",
   "settings.planner.new.narrow": "Progetto nuovo: posa in banda stretta",
   "settings.planner.new.frame.source": "nessuna convenzione: dipende da cielo e camera",
+  "settings.planner.small": "Adatti al mio setup: grandi almeno, sul lato corto del campo",
   "settings.planner.margin": "Margine per gli scarti, su ogni filtro",
   "settings.planner.margin.source": "Target Scheduler: Exposure Throttle 125%",
   "settings.planner.start": "partenza {v} · {fonte}", // glifo-ok: testo della tavola

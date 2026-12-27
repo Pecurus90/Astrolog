@@ -7,6 +7,7 @@ import sqlite3
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from typing import Protocol
 
 import numpy as np
 
@@ -152,6 +153,22 @@ class Criteria:
     constellation: str | None = None
 
 
+class Extent(Protocol):
+    """How large an object is: its axes in arcmin and their angle."""
+
+    @property
+    def size_major(self) -> float | None:
+        """The major axis; None: nobody knows."""
+
+    @property
+    def size_minor(self) -> float | None:
+        """The minor axis; None: a circle."""
+
+    @property
+    def angle_deg(self) -> float | None:
+        """The major axis from North through East; None: a circle."""
+
+
 @dataclass(frozen=True, slots=True)
 class Entry:
     """A catalogue object as the planner lists it: names, type, position, size, magnitude,
@@ -258,7 +275,7 @@ def shots(conn: sqlite3.Connection) -> dict[str, Shot]:
     return {r[0]: Shot(int(r[1]), float(r[2]), int(r[3]), int(r[4])) for r in conn.execute(_SHOTS)}
 
 
-def fits(entry: Entry, width_deg: float, height_deg: float) -> bool:
+def fits(entry: Extent, width_deg: float, height_deg: float) -> bool:
     """An angle exists that holds the ellipse (planner.md, "I giudizi"): its box at any angle has
     sides^2 between b^2 and a^2, summing to a^2+b^2. No angle or minor axis: major, short side."""
     if entry.size_major is None:
@@ -400,7 +417,7 @@ def tonight_sky(conn: sqlite3.Connection, c: Criteria, night: dt.date) -> Tonigh
     )
 
 
-def _row(e: Entry, sky: TonightSky, shot: Shot | None, project: dict | None = None) -> Row:
+def row_of(e: Entry, sky: TonightSky, shot: Shot | None, project: dict | None = None) -> Row:
     """A list row: the entry with tonight's minutes and point, its shots and its project."""
     point = sky.points.get(e.key, (None, None, None, None))
     minutes = None if sky.minutes is None else sky.minutes.get(e.key)
@@ -418,7 +435,7 @@ def _best(
         if sky.minutes.get(key, 0) < c.duration_min:
             continue
         if _catalogue_ok(e, c, key in shot) and _limits_ok(e, c):
-            out.append(_row(e, sky, shot.get(key)))
+            out.append(row_of(e, sky, shot.get(key)))
     return out
 
 
@@ -428,13 +445,13 @@ def _projects(conn: sqlite3.Connection, entries_: dict[str, Entry], sky: Tonight
     for p in project_read.rows(conn):
         e = entries_.get(p["catalog_slug"])
         if p["group"] == "running" and e is not None:
-            out.append(_row(e, sky, None, p))
+            out.append(row_of(e, sky, None, p))
     return sorted(out, key=_ORDERS[Order.HOURS])
 
 
 def _shot_rows(entries_: dict[str, Entry], sky: TonightSky, shot: dict[str, Shot]) -> list[Row]:
     """Objects of the archive in the catalogue (a comet moves: none), longest exposure first."""
-    out = [_row(entries_[k], sky, s) for k, s in shot.items() if k in entries_]
+    out = [row_of(entries_[k], sky, s) for k, s in shot.items() if k in entries_]
     return sorted(out, key=lambda r: (-(r.shot.integration_s if r.shot else 0), _tie(r)))
 
 
