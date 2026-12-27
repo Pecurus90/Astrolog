@@ -580,9 +580,11 @@ def test_every_alert_has_its_switch_and_its_words():
     assert all(config.CHOICES[k] == (0, 1) for k in campi if k.startswith("notify_"))
     detto = {"new": 1, "asks": 1, "folder": "D:/A", "night": "2026-12-12", "frames": 1,
              "clarity": 80, "project": "M 31", "before": 82, "name": "M 31", "done_s": 3600,
-             "names": ["M 31"], "service": "X", "free_gb": 1.0}  # fmt: skip
+             "names": ["M 31"], "service": "X", "free_gb": 1.0, "objects": [(None, "X")],
+             "transito": 1, "minimo": 0, "at": ORA, "type": "Ia", "confirmed": 1, "rejected": 0,
+             "number": "2026-Y1", "mine": False}  # fmt: skip
     for lingua in config.LANGUAGES:
-        assert set(words._APP[lingua]) == {*app_alerts.Alert, "folder", "worsened"}
+        assert set(words._APP[lingua]) == {*app_alerts.Alert, "folder", "worsened", "ended"}
         for kind in words._APP[lingua]:
             titolo, testo = words.app(lingua, kind, detto)
             assert titolo and testo

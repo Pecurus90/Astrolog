@@ -16233,3 +16233,154 @@ backend/astrolog/api/folders.py is_away -> backend/astrolog/pipeline/roots.py Ro
 backend/astrolog/notify/app_alerts.py Now -> backend/astrolog/notify/app_alerts.py _folders_away: diversa perche' cio' che ogni sguardo legge in un giro; Host e' cio' che l'app presta
 backend/astrolog/notify/app_alerts.py _folders_away -> backend/astrolog/api/folders.py is_away: diversa perche' le cartelle assenti da dire, richieste adesso; le altre leggono o scrivono i guasti
 backend/astrolog/notify/rounds.py Host -> backend/astrolog/research/lists.py Listed: diversa perche' cio' che l'app presta ai giri; Now e' cio' che vale in un giro
+backend/astrolog/db/config.py Preferences -> backend/astrolog/notify/app_alerts.py Alert: diversa perche' un campo per ogni preferenza; le altre ne mostrano qualcuna
+backend/astrolog/notify/app_alerts.py Alert -> backend/astrolog/notify/research_alerts.py _followed: diversa perche' gli interruttori degli avvisi dell'app; le altre sono gli avvisi o le preferenze
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/notify/research_alerts.py _sky: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/notify/research_alerts.py _waiting: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/notify/app_alerts.py Now.seen: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/notify/research_alerts.py _may_shoot: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _goals -> backend/astrolog/selection/project.py progress: diversa perche' l'avviso dell'obiettivo raggiunto; le altre scrivono o mostrano l'obiettivo
+backend/astrolog/notify/research_alerts.py _followed -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' se due fatti si seguono: qui due stati del plugin, nel registro un avviso che ne chiude un altro
+backend/astrolog/notify/research_alerts.py _followed -> backend/astrolog/spine/research_visits.py automatic: diversa perche' se due fatti si seguono: qui due stati del plugin, nel registro un avviso che ne chiude un altro
+backend/astrolog/notify/research_alerts.py _followed -> backend/astrolog/notify/research_alerts.py _waiting: diversa perche' se due fatti si seguono: qui due stati del plugin, nel registro un avviso che ne chiude un altro
+backend/astrolog/notify/research_alerts.py _followed -> backend/astrolog/notify/research_alerts.py _circulars: diversa perche' se due fatti si seguono: qui due stati del plugin, nel registro un avviso che ne chiude un altro
+backend/astrolog/notify/research_alerts.py _followed -> backend/astrolog/notify/research_alerts.py _new_ones: diversa perche' se due fatti si seguono: qui due stati del plugin, nel registro un avviso che ne chiude un altro
+backend/astrolog/notify/words.py _app_parts -> backend/astrolog/notify/words.py _said_parts: diversa perche' le parti composte degli avvisi dell'app; _made quelle di N.I.N.A.
+backend/astrolog/research/campaigns.py forget -> backend/astrolog/research/newcomers.py forget: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/research/newcomers.py forget -> backend/astrolog/research/campaigns.py forget: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/research/newcomers.py forget -> backend/astrolog/pipeline/solve.py forget: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/research/newcomers.py forget -> backend/astrolog/research/newcomers.py meet: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/research/newcomers.py forget -> backend/astrolog/spine/declarations.py forget_filter: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/research/newcomers.py forget -> backend/astrolog/spine/site_horizon.py remove: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/notify/app_alerts.py Now.seen -> backend/astrolog/notify/register.py Notice: diversa perche' cio' che il registro tiene e nessuno sente; notice fa l'avviso da dire
+backend/astrolog/notify/app_alerts.py Now.seen -> backend/astrolog/notify/register.py last: diversa perche' cio' che il registro tiene e nessuno sente; notice fa l'avviso da dire
+backend/astrolog/notify/app_alerts.py Now.seen -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' cio' che il registro tiene e nessuno sente; notice fa l'avviso da dire
+backend/astrolog/notify/app_alerts.py Now.seen -> backend/astrolog/notify/app_alerts.py _night: diversa perche' cio' che il registro tiene e nessuno sente; notice fa l'avviso da dire
+backend/astrolog/notify/app_alerts.py Now.seen -> backend/astrolog/notify/register.py new: diversa perche' cio' che il registro tiene e nessuno sente; notice fa l'avviso da dire
+backend/astrolog/notify/app_alerts.py is_evening -> backend/astrolog/notify/research_alerts.py _may_shoot: diversa perche' dalle 17 della notte in corso; le altre sono gli avvisi che la chiedono
+backend/astrolog/notify/app_alerts.py is_evening -> backend/astrolog/notify/research_alerts.py _sky: diversa perche' dalle 17 della notte in corso; le altre sono gli avvisi che la chiedono
+backend/astrolog/notify/app_alerts.py is_evening -> backend/astrolog/notify/research_alerts.py _events: diversa perche' dalle 17 della notte in corso; le altre sono gli avvisi che la chiedono
+backend/astrolog/notify/app_alerts.py is_evening -> backend/astrolog/notify/app_alerts.py _night: diversa perche' dalle 17 della notte in corso; le altre sono gli avvisi che la chiedono
+backend/astrolog/notify/app_alerts.py is_evening -> backend/astrolog/selection/view.py nights: diversa perche' dalle 17 della notte in corso; le altre sono gli avvisi che la chiedono
+backend/astrolog/notify/app_alerts.py clarity -> backend/astrolog/notify/app_alerts.py _night: diversa perche' la trasparenza di stanotte gia' scritta; le altre la calcolano o ne avvisano
+backend/astrolog/notify/app_alerts.py clarity -> backend/astrolog/api/weather.py summary_of: diversa perche' la trasparenza di stanotte gia' scritta; le altre la calcolano o ne avvisano
+backend/astrolog/notify/app_alerts.py clarity -> backend/astrolog/weather/setups.py step: diversa perche' la trasparenza di stanotte gia' scritta; le altre la calcolano o ne avvisano
+backend/astrolog/notify/app_alerts.py clarity -> backend/astrolog/notify/research_alerts.py _sky: diversa perche' la trasparenza di stanotte gia' scritta; le altre la calcolano o ne avvisano
+backend/astrolog/notify/app_alerts.py clarity -> backend/astrolog/notify/research_alerts.py _may_shoot: diversa perche' la trasparenza di stanotte gia' scritta; le altre la calcolano o ne avvisano
+backend/astrolog/notify/research_alerts.py _sky -> backend/astrolog/notify/research_alerts.py _waiting: diversa perche' lo sguardo della sera sul cielo della Ricerca; le altre ne sono un pezzo o altri avvisi
+backend/astrolog/notify/research_alerts.py _sky -> backend/astrolog/notify/app_alerts.py _night: diversa perche' lo sguardo della sera sul cielo della Ricerca; le altre ne sono un pezzo o altri avvisi
+backend/astrolog/notify/research_alerts.py _sky -> backend/astrolog/notify/research_alerts.py _events: diversa perche' lo sguardo della sera sul cielo della Ricerca; le altre ne sono un pezzo o altri avvisi
+backend/astrolog/notify/research_alerts.py _sky -> backend/astrolog/notify/app_alerts.py is_evening: diversa perche' lo sguardo della sera sul cielo della Ricerca; le altre ne sono un pezzo o altri avvisi
+backend/astrolog/notify/research_alerts.py _sky -> backend/astrolog/site_of.py home_tonight: diversa perche' lo sguardo della sera sul cielo della Ricerca; le altre ne sono un pezzo o altri avvisi
+backend/astrolog/notify/research_alerts.py _still -> backend/astrolog/spine/research_view.py _event: diversa perche' se si riprende ancora da adesso; le altre sono tipi o arrivi di frame
+backend/astrolog/notify/research_alerts.py _still -> backend/astrolog/spine/night_sky.py Event: diversa perche' se si riprende ancora da adesso; le altre sono tipi o arrivi di frame
+backend/astrolog/notify/research_alerts.py _still -> backend/astrolog/spine/night_events.py arrive: diversa perche' se si riprende ancora da adesso; le altre sono tipi o arrivi di frame
+backend/astrolog/notify/research_alerts.py _still -> backend/astrolog/spine/night_frame.py Edge: diversa perche' se si riprende ancora da adesso; le altre sono tipi o arrivi di frame
+backend/astrolog/notify/research_alerts.py _still -> backend/astrolog/spine/announced_arrival.py arrive: diversa perche' se si riprende ancora da adesso; le altre sono tipi o arrivi di frame
+backend/astrolog/notify/research_alerts.py _listed_as -> frontend/src/api/ricerca.ts Supernova: diversa perche' il nome di un candidato nel suo elenco; le altre sono righe o parole a schermo
+backend/astrolog/notify/research_alerts.py _listed_as -> backend/astrolog/spine/research_words.py _no_supernova: diversa perche' il nome di un candidato nel suo elenco; le altre sono righe o parole a schermo
+backend/astrolog/notify/research_alerts.py _listed_as -> frontend/src/api/ricerca.ts SupernovaDaFare: diversa perche' il nome di un candidato nel suo elenco; le altre sono righe o parole a schermo
+backend/astrolog/notify/research_alerts.py _listed_as -> backend/astrolog/spine/research_view.py _supernova_block: diversa perche' il nome di un candidato nel suo elenco; le altre sono righe o parole a schermo
+backend/astrolog/notify/research_alerts.py _listed_as -> frontend/src/RicercaInMoto.tsx RigaSupernova: diversa perche' il nome di un candidato nel suo elenco; le altre sono righe o parole a schermo
+backend/astrolog/notify/research_alerts.py _may_shoot -> backend/astrolog/notify/app_alerts.py is_evening: diversa perche' se la sera vale un avviso della Ricerca; le altre ne sono le parti
+backend/astrolog/notify/research_alerts.py _may_shoot -> backend/astrolog/notify/app_alerts.py _night: diversa perche' se la sera vale un avviso della Ricerca; le altre ne sono le parti
+backend/astrolog/notify/research_alerts.py _may_shoot -> backend/astrolog/notify/app_alerts.py clarity: diversa perche' se la sera vale un avviso della Ricerca; le altre ne sono le parti
+backend/astrolog/notify/research_alerts.py _may_shoot -> backend/astrolog/notify/research_alerts.py _sky: diversa perche' se la sera vale un avviso della Ricerca; le altre ne sono le parti
+backend/astrolog/notify/research_alerts.py _may_shoot -> backend/astrolog/weather/score.py assess: diversa perche' se la sera vale un avviso della Ricerca; le altre ne sono le parti
+backend/astrolog/notify/research_alerts.py _waiting -> backend/astrolog/notify/research_alerts.py _sky: diversa perche' chi e' nuovo e non ancora detto; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _waiting -> backend/astrolog/notify/research_alerts.py _new_ones: diversa perche' chi e' nuovo e non ancora detto; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _waiting -> backend/astrolog/notify/register.py last_at: diversa perche' chi e' nuovo e non ancora detto; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _waiting -> backend/astrolog/notify/app_alerts.py _night: diversa perche' chi e' nuovo e non ancora detto; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _waiting -> backend/astrolog/notify/research_alerts.py _measures: diversa perche' chi e' nuovo e non ancora detto; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _is_young -> backend/astrolog/spine/signature.py as_page: diversa perche' se la sigla e' recente; le altre parlano di altro
+backend/astrolog/notify/research_alerts.py _is_young -> backend/astrolog/spine/planner_create.py _Ctx.row: diversa perche' se la sigla e' recente; le altre parlano di altro
+backend/astrolog/notify/research_alerts.py _is_young -> frontend/src/WizardChiusura.tsx Riga: diversa perche' se la sigla e' recente; le altre parlano di altro
+backend/astrolog/notify/research_alerts.py _is_young -> backend/astrolog/spine/normalize_rig.py Given: diversa perche' se la sigla e' recente; le altre parlano di altro
+backend/astrolog/notify/research_alerts.py _is_young -> backend/astrolog/spine/rigs.py NotOfKindError: diversa perche' se la sigla e' recente; le altre parlano di altro
+backend/astrolog/notify/research_alerts.py _half_month -> backend/astrolog/spine/moon_calendar.py nights_of: diversa perche' il mezzo mese di una sigla MPC; le altre sono mesi di calendario
+backend/astrolog/notify/research_alerts.py _half_month -> backend/astrolog/research/report_pages.py _slot: diversa perche' il mezzo mese di una sigla MPC; le altre sono mesi di calendario
+backend/astrolog/notify/research_alerts.py _half_month -> backend/astrolog/research/period_report.py MeasuredMonth: diversa perche' il mezzo mese di una sigla MPC; le altre sono mesi di calendario
+backend/astrolog/notify/research_alerts.py _half_month -> backend/astrolog/api/nights.py night_month: diversa perche' il mezzo mese di una sigla MPC; le altre sono mesi di calendario
+backend/astrolog/notify/research_alerts.py _half_month -> backend/astrolog/api/models_year.py YearMonthOut: diversa perche' il mezzo mese di una sigla MPC; le altre sono mesi di calendario
+backend/astrolog/notify/research_alerts.py _new_ones -> backend/astrolog/notify/research_alerts.py _waiting: diversa perche' l'avviso di chi e' nuovo; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _new_ones -> backend/astrolog/notify/register.py last_at: diversa perche' l'avviso di chi e' nuovo; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _new_ones -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' l'avviso di chi e' nuovo; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _new_ones -> backend/astrolog/notify/research_alerts.py _events: diversa perche' l'avviso di chi e' nuovo; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _new_ones -> backend/astrolog/notify/research_alerts.py _measures: diversa perche' l'avviso di chi e' nuovo; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _magnitude -> backend/astrolog/spine/research_words.py _no_campaign: diversa perche' la luminosita' da dire di un nuovo; le altre sono parole o blocchi
+backend/astrolog/notify/research_alerts.py _magnitude -> backend/astrolog/spine/research_words.py _no_supernova: diversa perche' la luminosita' da dire di un nuovo; le altre sono parole o blocchi
+backend/astrolog/notify/research_alerts.py _magnitude -> backend/astrolog/spine/research_view.py _of_campaign: diversa perche' la luminosita' da dire di un nuovo; le altre sono parole o blocchi
+backend/astrolog/notify/research_alerts.py _magnitude -> backend/astrolog/research/moving.py _bright_comets: diversa perche' la luminosita' da dire di un nuovo; le altre sono parole o blocchi
+backend/astrolog/notify/research_alerts.py _magnitude -> backend/astrolog/spine/night_sky.py Candidate.free: diversa perche' la luminosita' da dire di un nuovo; le altre sono parole o blocchi
+backend/astrolog/notify/research_alerts.py _events -> backend/astrolog/notify/research_alerts.py _sky: diversa perche' il riassunto di transiti e minimi; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _events -> backend/astrolog/notify/app_alerts.py is_evening: diversa perche' il riassunto di transiti e minimi; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _events -> backend/astrolog/notify/research_alerts.py _new_ones: diversa perche' il riassunto di transiti e minimi; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _events -> backend/astrolog/notify/research_alerts.py _measures: diversa perche' il riassunto di transiti e minimi; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _events -> backend/astrolog/notify/research_alerts.py _waiting: diversa perche' il riassunto di transiti e minimi; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _measures -> backend/astrolog/notify/research_alerts.py _waiting: diversa perche' l'avviso sulle misure; le altre sono altri avvisi o il controllo
+backend/astrolog/notify/research_alerts.py _measures -> backend/astrolog/notify/research_alerts.py _new_ones: diversa perche' l'avviso sulle misure; le altre sono altri avvisi o il controllo
+backend/astrolog/notify/research_alerts.py _measures -> backend/astrolog/notify/research_alerts.py _circulars: diversa perche' l'avviso sulle misure; le altre sono altri avvisi o il controllo
+backend/astrolog/notify/research_alerts.py _measures -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' l'avviso sulle misure; le altre sono altri avvisi o il controllo
+backend/astrolog/notify/research_alerts.py _measures -> backend/astrolog/api/research_register.py check_now: diversa perche' l'avviso sulle misure; le altre sono altri avvisi o il controllo
+backend/astrolog/notify/research_alerts.py _circulars -> backend/astrolog/notify/research_alerts.py _measures: diversa perche' l'avviso sulle MPEC; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _circulars -> backend/astrolog/notify/research_alerts.py _followed: diversa perche' l'avviso sulle MPEC; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _circulars -> backend/astrolog/notify/app_alerts.py _scans_failed: diversa perche' l'avviso sulle MPEC; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _circulars -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' l'avviso sulle MPEC; le altre sono altri avvisi
+backend/astrolog/notify/research_alerts.py _circulars -> backend/astrolog/notify/app_alerts.py _scans: diversa perche' l'avviso sulle MPEC; le altre sono altri avvisi
+backend/astrolog/notify/words.py _new_parts -> backend/astrolog/notify/words.py _made: diversa perche' le parti dell'avviso di chi e' nuovo; le altre di altri avvisi
+backend/astrolog/notify/words.py _new_parts -> backend/astrolog/notify/words.py _app_parts: diversa perche' le parti dell'avviso di chi e' nuovo; le altre di altri avvisi
+backend/astrolog/notify/words.py _new_parts -> backend/astrolog/notify/words.py _total: diversa perche' le parti dell'avviso di chi e' nuovo; le altre di altri avvisi
+backend/astrolog/notify/words.py _new_parts -> backend/astrolog/notify/words.py _said_parts: diversa perche' le parti dell'avviso di chi e' nuovo; le altre di altri avvisi
+backend/astrolog/notify/words.py _new_parts -> backend/astrolog/notify/research_alerts.py _new_ones: diversa perche' le parti dell'avviso di chi e' nuovo; le altre di altri avvisi
+backend/astrolog/notify/words.py _said_parts -> backend/astrolog/notify/words.py _app_parts: diversa perche' le parti del riassunto e delle risposte degli enti; le altre di altri avvisi
+backend/astrolog/notify/words.py _said_parts -> backend/astrolog/notify/words.py _made: diversa perche' le parti del riassunto e delle risposte degli enti; le altre di altri avvisi
+backend/astrolog/notify/words.py _said_parts -> backend/astrolog/notify/words.py _error: diversa perche' le parti del riassunto e delle risposte degli enti; le altre di altri avvisi
+backend/astrolog/notify/words.py _said_parts -> backend/astrolog/notify/words.py app: diversa perche' le parti del riassunto e delle risposte degli enti; le altre di altri avvisi
+backend/astrolog/notify/words.py _said_parts -> backend/astrolog/notify/words.py nina: diversa perche' le parti del riassunto e delle risposte degli enti; le altre di altri avvisi
+backend/astrolog/research/campaigns.py write -> backend/astrolog/research/circulars.py _write: diversa perche' scrive il suo elenco; ogni elenco ha la sua tabella
+backend/astrolog/research/circulars.py Circular -> backend/astrolog/research/overview.py is_circular: diversa perche' una circolare della pagina; le altre leggono date, misure o altre pagine
+backend/astrolog/research/circulars.py Circular -> backend/astrolog/research/supernovae.py _day: diversa perche' una circolare della pagina; le altre leggono date, misure o altre pagine
+backend/astrolog/research/circulars.py Circular -> backend/astrolog/research/circulars.py read: diversa perche' una circolare della pagina; le altre leggono date, misure o altre pagine
+backend/astrolog/research/circulars.py Circular -> backend/astrolog/research/report_pages.py StarReason: diversa perche' una circolare della pagina; le altre leggono date, misure o altre pagine
+backend/astrolog/research/circulars.py Circular -> frontend/src/i18n/index.ts giornoIso: diversa perche' una circolare della pagina; le altre leggono date, misure o altre pagine
+backend/astrolog/research/circulars.py read -> backend/astrolog/research/supernovae.py supernovae: diversa perche' legge la pagina delle MPEC; ogni pagina ha la sua forma
+backend/astrolog/research/circulars.py read -> backend/astrolog/clock.py _day_of: diversa perche' legge la pagina delle MPEC; ogni pagina ha la sua forma
+backend/astrolog/research/circulars.py read -> backend/astrolog/research/ranking.py read: diversa perche' legge la pagina delle MPEC; ogni pagina ha la sua forma
+backend/astrolog/research/circulars.py read -> backend/astrolog/research/mpc_pages.py ephemerides: diversa perche' legge la pagina delle MPEC; ogni pagina ha la sua forma
+backend/astrolog/research/circulars.py read -> backend/astrolog/research/circulars.py _write: diversa perche' legge la pagina delle MPEC; ogni pagina ha la sua forma
+backend/astrolog/research/circulars.py step -> backend/astrolog/research/ranking.py refresh: diversa perche' il giro delle MPEC; gli altri giri chiedono altri enti
+backend/astrolog/research/circulars.py step -> backend/astrolog/research/lists.py refresh: diversa perche' il giro delle MPEC; gli altri giri chiedono altri enti
+backend/astrolog/research/circulars.py step -> backend/astrolog/research/others.py step: diversa perche' il giro delle MPEC; gli altri giri chiedono altri enti
+backend/astrolog/research/circulars.py step -> backend/astrolog/research/published.py step: diversa perche' il giro delle MPEC; gli altri giri chiedono altri enti
+backend/astrolog/research/circulars.py step -> backend/astrolog/research/residuals.py step: diversa perche' il giro delle MPEC; gli altri giri chiedono altri enti
+backend/astrolog/research/circulars.py _write -> backend/astrolog/research/supernovae.py write: diversa perche' la copia delle circolari; le altre scrivono altre tabelle
+backend/astrolog/research/circulars.py _write -> backend/astrolog/research/campaigns.py write: diversa perche' la copia delle circolari; le altre scrivono altre tabelle
+backend/astrolog/research/circulars.py _write -> backend/astrolog/research/circulars.py read: diversa perche' la copia delle circolari; le altre scrivono altre tabelle
+backend/astrolog/research/circulars.py _write -> backend/astrolog/spine/gear_usage.py write: diversa perche' la copia delle circolari; le altre scrivono altre tabelle
+backend/astrolog/research/circulars.py _write -> backend/astrolog/spine/site_horizon.py remove: diversa perche' la copia delle circolari; le altre scrivono altre tabelle
+backend/astrolog/research/moving.py _Found -> backend/astrolog/api/research.py _list: diversa perche' cio' che un giro dell'MPC trova; le altre sono letture di altri elenchi
+backend/astrolog/research/moving.py _Found -> backend/astrolog/research/moving.py _round: diversa perche' cio' che un giro dell'MPC trova; le altre sono letture di altri elenchi
+backend/astrolog/research/moving.py _Found -> backend/astrolog/research/binaries.py _read: diversa perche' cio' che un giro dell'MPC trova; le altre sono letture di altri elenchi
+backend/astrolog/research/moving.py _Found -> backend/astrolog/research/residuals.py official_names: diversa perche' cio' che un giro dell'MPC trova; le altre sono letture di altri elenchi
+backend/astrolog/research/moving.py _Found -> backend/astrolog/selection/project.py nights: diversa perche' cio' che un giro dell'MPC trova; le altre sono letture di altri elenchi
+backend/astrolog/research/moving.py refresh -> backend/astrolog/research/ranking.py refresh: diversa perche' il giro dei NEO e delle comete; gli altri chiedono altri enti
+backend/astrolog/research/moving.py refresh -> backend/astrolog/research/circulars.py step: diversa perche' il giro dei NEO e delle comete; gli altri chiedono altri enti
+backend/astrolog/research/newcomers.py meet -> backend/astrolog/research/supernovae.py write: diversa perche' annota chi c'e' in un elenco e da quando; le altre lo leggono o scrivono gli elenchi
+backend/astrolog/research/newcomers.py meet -> backend/astrolog/notify/research_alerts.py _waiting: diversa perche' annota chi c'e' in un elenco e da quando; le altre lo leggono o scrivono gli elenchi
+backend/astrolog/research/newcomers.py meet -> backend/astrolog/research/moving.py refresh: diversa perche' annota chi c'e' in un elenco e da quando; le altre lo leggono o scrivono gli elenchi
+backend/astrolog/research/newcomers.py meet -> backend/astrolog/research/newcomers.py forget: diversa perche' annota chi c'e' in un elenco e da quando; le altre lo leggono o scrivono gli elenchi
+backend/astrolog/research/newcomers.py meet -> backend/astrolog/spine/live_status.py _event: diversa perche' annota chi c'e' in un elenco e da quando; le altre lo leggono o scrivono gli elenchi
+backend/astrolog/research/newcomers.py since -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' i nomi arrivati da un istante; le altre misurano tempi
+backend/astrolog/research/newcomers.py since -> backend/astrolog/notify/nina_alerts.py _since_s: diversa perche' i nomi arrivati da un istante; le altre misurano tempi
+backend/astrolog/research/newcomers.py since -> backend/astrolog/spine/night_sky.py NightSky.at: diversa perche' i nomi arrivati da un istante; le altre misurano tempi
+backend/astrolog/research/newcomers.py since -> backend/astrolog/research/newcomers.py meet: diversa perche' i nomi arrivati da un istante; le altre misurano tempi
+backend/astrolog/research/newcomers.py since -> backend/astrolog/weather/nights.py hours: diversa perche' i nomi arrivati da un istante; le altre misurano tempi
+backend/astrolog/research/supernovae.py write -> backend/astrolog/research/circulars.py _write: diversa perche' scrive il suo elenco; ogni elenco ha la sua tabella
+backend/astrolog/research/supernovae.py write -> backend/astrolog/research/newcomers.py meet: diversa perche' scrive il suo elenco; ogni elenco ha la sua tabella
+backend/astrolog/research/supernovae.py write -> backend/astrolog/research/moving.py refresh: diversa perche' scrive il suo elenco; ogni elenco ha la sua tabella
+backend/astrolog/notify/research_alerts.py _followed -> backend/astrolog/notify/research_alerts.py _measures: diversa perche' se due fatti si seguono: qui due stati del plugin, nel registro un avviso che ne chiude un altro
+backend/astrolog/notify/research_alerts.py _measures -> backend/astrolog/notify/register.py last_at: diversa perche' l'avviso sulle misure; le altre sono altri avvisi o il controllo
+backend/astrolog/notify/research_alerts.py _circulars -> backend/astrolog/spine/research_campaigns.py _again: diversa perche' l'avviso sulle MPEC; le altre sono altri avvisi
+backend/astrolog/research/circulars.py Circular -> backend/astrolog/research/report_pages.py _proposed: diversa perche' una circolare della pagina; le altre leggono date, misure o altre pagine
+backend/astrolog/notify/research_alerts.py _sky -> backend/astrolog/notify/research_alerts.py _new_ones: diversa perche' lo sguardo della sera sul cielo della Ricerca; le altre ne sono un pezzo o altri avvisi
+backend/astrolog/notify/research_alerts.py _still -> backend/astrolog/spine/night_plan.py _why_not: diversa perche' se si riprende ancora da adesso; le altre sono tipi o arrivi di frame

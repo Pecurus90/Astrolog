@@ -250,6 +250,16 @@ describe("Impostazioni, Notifiche", () => {
     expect(di("Archivio")).toEqual(["Scansione finita", "Scansione fallita", "Frame mai trovati"])
     expect(di("Meteo")).toEqual(["Stanotte è buona"])
     expect(di("Progetti")).toEqual(["Obiettivo raggiunto", "Mesi buoni"])
+    expect(di("Ricerca")).toEqual([
+      "Transiti e minimi",
+      "NEO nuovo",
+      "Cometa nuova",
+      "Supernova nuova",
+      "Campagna AAVSO nuova",
+      "Oggetti che segui",
+      "Esito delle misure",
+      "Circolari MPEC",
+    ])
     expect(di("Sistema")).toEqual(["Backup fallito", "Chiave rifiutata", "Disco quasi pieno"])
     fireEvent.click(c.getByRole("switch", { name: "Mesi buoni" }))
     await waitFor(() =>

@@ -84,6 +84,15 @@ class Alert(StrEnum):
     BACKUP = "backup"
     KEY = "key"
     DISK = "disk"
+    # the Ricerca's (`research_alerts`)
+    NEO = "neo"
+    COMET = "comet"
+    SUPERNOVA = "supernova"
+    CAMPAIGN = "campaign"
+    TONIGHT = "tonight"
+    FOLLOWED = "followed"
+    MEASURES = "measures"
+    MPEC = "mpec"
 
 
 # Kinds where a switch has more than one.
@@ -148,6 +157,10 @@ class Now:
             quiet=quiet,
         )
 
+    def seen(self, alert: Alert, kind: str, episode: str, subject: str = "") -> Notice:
+        """Something the register keeps and nobody is told."""
+        return self.notice(alert, episode, kind=kind, subject=subject, path="", quiet=True)
+
 
 def _scans(now: Now) -> Iterator[Notice]:
     """New frames in the archive since the last time it was told, one for a whole round of folders
@@ -202,17 +215,17 @@ def _lost(now: Now) -> Iterator[Notice]:
 
 def _night(now: Now) -> Iterator[Notice]:
     """From the evening: tonight is good, once; then, if it is, that it got worse."""
-    if now.home is None or not _is_evening(now):
+    if now.home is None or not is_evening(now):
         return
-    clarity = _clarity(now, now.home)
-    if clarity is None:
+    known = clarity(now, now.home)
+    if known is None:
         return
     # another site or model is another forecast: its clarity is not compared with this one's
     subject = f"{now.home.id} {now.prefs.weather_model}"
-    shown = shown_clarity(clarity)
+    shown = shown_clarity(known)
     before = register.last(now.conn, Alert.NIGHT, subject, Alert.NIGHT)
     if before is None or not before.episode.startswith(now.tonight):
-        if verdict_of(clarity) == "go":
+        if verdict_of(known) == "go":
             said = {"clarity": shown, "project": _to_resume(now)}
             episode = f"{now.tonight} {shown}"
             yield now.notice(Alert.NIGHT, episode, said, subject=subject, path="/meteo")
@@ -225,7 +238,7 @@ def _night(now: Now) -> Iterator[Notice]:
         )
 
 
-def _is_evening(now: Now) -> bool:
+def is_evening(now: Now) -> bool:
     """From the evening of tonight's date on, past midnight too."""
     if now.local is None:
         return False
@@ -233,7 +246,7 @@ def _is_evening(now: Now) -> bool:
     return now.local >= dt.datetime.combine(night, dt.time(_EVENING_H), now.local.tzinfo)
 
 
-def _clarity(now: Now, home: Site) -> float | None:
+def clarity(now: Now, home: Site) -> float | None:
     """Tonight's Transparency at home, 0-100, as the Meteo wrote it; None: not known, or the hours
     it was judged on are over."""
     ask = (home.id, now.tonight, now.prefs.weather_model)
@@ -276,9 +289,7 @@ def _goals(now: Now) -> Iterator[Notice]:
         said = {"name": _name(r), "done_s": r["done_s"]}
         goal = f"{r['goal_s']:.0f}"
         if not r["goal_reached"]:
-            yield now.notice(
-                Alert.GOAL, goal, kind=_OPEN, subject=subject, path="/progetti", quiet=True
-            )
+            yield now.seen(Alert.GOAL, _OPEN, goal, subject)
             continue
         short_once = register.last(now.conn, Alert.GOAL, subject, _OPEN) is not None
         yield now.notice(

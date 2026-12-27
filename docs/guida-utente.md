@@ -917,6 +917,12 @@ previsione perde piu' di 5 punti, te lo dice una volta.
 
 Dei **Progetti**: l'obiettivo raggiunto; il primo del mese, i progetti che cominciano i loro mesi buoni.
 
+Della **Ricerca**, se la usi, dalle 17 a mezzanotte e solo se stanotte non e' da nuvole: quanti transiti e minimi
+riprendi; il NEO da confermare, la cometa, la supernova o la campagna AAVSO appena arrivati che uno dei tuoi
+setup puo' riprendere. Del NEO non trovi la sigla: l'MPC chiede di non divulgarla. A qualunque ora: una supernova
+che riprendi viene classificata, una campagna che segui finisce, l'MPC conferma o rifiuta le tue misure,
+esce una circolare (MPEC) su un oggetto che hai misurato o con le tue misure.
+
 Del **Sistema**: il backup delle risposte che non si scrive, la chiave di Meteoblue o dell'AAVSO che il
 servizio non accetta piu', meno di 2 GB liberi sul disco di AstroLog.
 

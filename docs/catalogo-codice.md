@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 243, tipi 569, regole 5599).
+Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 244, tipi 569, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -2101,6 +2101,7 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `Now` classe: What every look needs.
 - `Now.local` metodo: The hour at home; None without a home or its zone.
 - `Now.notice` metodo: A notice in the app's language; `at`: when it happened, now if not said.
+- `Now.seen` metodo: Something the register keeps and nobody is told.
 - `Now.since` metodo: The instant so many seconds ago, as the database writes it.
 - `_AWAY_S` costante: A folder that does not answer for less is a NAS waking up.
 - `_DAY_S` costante: units
@@ -2123,10 +2124,8 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `_TROUBLE_LASTS_S` costante: How long a scan, a lost frame, a trouble are news.
 - `_WORSE` costante: The night is worse when it loses more than this of the clarity told, out of 100.
 - `_WORSENED` costante: of NIGHT
-- `_clarity` funzione: Tonight's Transparency at home, 0-100, as the Meteo wrote it; None: not known, or the hours it was judged on are over.
 - `_folders_away` funzione: The folders away for long and still so: asked again, since only a scan would find one that came back.
 - `_goals` funzione: A project that reaches its goal, if it was ever seen short of one: those found full at the first look are no news.
-- `_is_evening` funzione: From the evening of tonight's date on, past midnight too.
 - `_lost` funzione: Frames N.I.N.A. announced that no scan found: one a night.
 - `_name` funzione: The project's name, else its object's.
 - `_night` funzione: From the evening: tonight is good, once; then, if it is, that it got worse.
@@ -2136,6 +2135,8 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `_system` funzione: AstroLog's own: the answers' file not written, a key refused, its disk almost full.
 - `_to_resume` funzione: The first running project, by priority, that tonight gives some exposure to.
 - `_unfinished` funzione: The projects not declared finished, by priority.
+- `clarity` funzione: Tonight's Transparency at home, 0-100, as the Meteo wrote it; None: not known, or the hours it was judged on are over.
+- `is_evening` funzione: From the evening of tonight's date on, past midnight too.
 
 ## backend/astrolog/notify/devices.py
 
@@ -2252,6 +2253,51 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `print_of` funzione: A text's print, short and always the same: it tells two episodes apart on a device.
 - `tell` funzione: Caller's transaction. Writes them down and queues those still news for every device; returns how many. With its switch off one stays silent, or turning it on would tell the past.
 
+## backend/astrolog/notify/research_alerts.py
+
+- `LOOKS` costante: Every look of the Ricerca, each on its own; none while its page is off.
+- `_ANY_LIST` costante: Whether the user ever asked the Ricerca for something of the sky.
+- `_ASKED` costante: its opposite, never told
+- `_BEGUN` costante: the first answer of an agency, which is no news
+- `_CAMPAIGNS` costante: The campaigns the user shot lately, and whether the AAVSO still asks for them.
+- `_CIRCULARS` costante: The new circulars from a day on, and whether they carry the user's measures.
+- `_CIRCULAR_S` costante: the page says the day alone
+- `_COMET` costante: A comet's own designation, with its year and its half month.
+- `_DAY_S` costante: Seconds of a day.
+- `_DOWNLOADS` costante: When home's paths and the lists were last read.
+- `_ENDED` costante: of FOLLOWED: the campaign is over
+- `_EVENING_LASTS_S` costante: How long an evening's alert is news, and an agency's.
+- `_FIRST_FILE` costante: When the first of the user's files was imported.
+- `_FOLLOWED_DAYS` costante: a supernova's light lasts some months
+- `_HALVES` costante: The half months of a year by their letter.
+- `_LOOKED` costante: tonight nothing more for these names
+- `_MEASURES` costante: What became of the user's measures at the Center, a row a check; the stars are the AAVSO's.
+- `_MET` costante: a newcomer said
+- `_NAMED` costante: A name given longer ago than this is one that came back, not a new object.
+- `_NEWCOMERS` costante: The switch of each kind of newcomer, by the kind of its blocks.
+- `_NEW_S` costante: a week of clouds
+- `_PAGE` costante: The page they open.
+- `_PATHS_READ` costante: Whether home's NEOs and comets were read from an instant on.
+- `_PATHS_S` costante: two of its rounds
+- `_SAID` costante: The newcomers already said.
+- `_SAID_LASTS_S` costante: How long an evening's alert is news, and an agency's.
+- `_STEP` costante: of the night's grid
+- `_SUPERNOVA` costante: A supernova's year.
+- `_SUPERNOVAE` costante: The supernovae the user shot lately, with what they are now.
+- `_circulars` funzione: An MPEC of an object the user measured, or with the user's own measures.
+- `_events` funzione: Tonight's transits and minima in one, with the first of the page's order; one an evening.
+- `_followed` funzione: A supernova the user shoots gets its type, or another; a campaign the user shoots ends.
+- `_half_month` funzione: The end of a designation's half month: A is the first of January.
+- `_is_young` funzione: Its name was given lately: a list also takes back who was gone, and renames who is old.
+- `_listed_as` funzione: A candidate's name in its list: a supernova's stays when it gets a type.
+- `_magnitude` funzione: How bright a newcomer is, None when nobody says.
+- `_may_shoot` funzione: The Ricerca was asked for something, it is evening, not midnight yet, and the forecast, if any, is not of clouds.
+- `_measures` funzione: What the Center said of the user's measures, one alert a check, not one a measure. What the first check says is old news.
+- `_new_ones` funzione: One alert an evening, the brightest first, and each of them written down as said, by its print: an object still to confirm is never named, the MPC asks not to.
+- `_sky` funzione: The evening's: who is new and can be shot tonight, and tonight's transits and minima.
+- `_still` funzione: It can still be shot from now on: an event whole and not shot already, the others for the length of their block. `instants`: the night's.
+- `_waiting` funzione: The newcomers of a kind not said yet; none once the evening had its alert of that kind, nor from a page of the MPC of days ago.
+
 ## backend/astrolog/notify/rounds.py
 
 - `Host` classe: What the rounds ask of the app that runs them.
@@ -2266,8 +2312,10 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 
 - `_APP` costante: The app's own alerts by kind: title and text.
 - `_APP_COUNTS` costante: The counts in them, one and many.
-- `_APP_PIECES` costante: The optional part of one of them.
+- `_APP_PIECES` costante: The smaller parts of them.
 - `_DEVICES` costante: The devices as the plugin names them; an unknown one stays as it is written.
+- `_NAMED_MOST` costante: How many of them are named.
+- `_NEW` costante: The alerts of who is new in the Ricerca.
 - `_NINA` costante: N.I.N.A.'s alerts by `nina_alerts.Kind`: title, after the setup's name, and text.
 - `_PIECES` costante: The pieces the texts are made of.
 - `_TRIAL` costante: The try sent from Impostazioni: title and text.
@@ -2276,6 +2324,8 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `_decimal` funzione: One decimal, with the language's sign.
 - `_error` funzione: What failed, and why in N.I.N.A.'s own words.
 - `_made` funzione: The parts of a text that are more than a value.
+- `_new_parts` funzione: How many are new, and the first of them each with its magnitude; a NEO still to confirm has no name.
+- `_said_parts` funzione: The parts of the evening's summary and of what the agencies say.
 - `_total` funzione: The night in a line: frames, hours of exposure, errors if any.
 - `app` funzione: Title and text of an alert of the app's own (`app_alerts`).
 - `nina` funzione: Title, without the setup's name, and text of an alert of N.I.N.A.
@@ -3710,6 +3760,23 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `record` funzione: Writes how a round went. Caller's transaction.
 - `state` funzione: How the last round went and when the next is; every field null when never asked.
 
+## backend/astrolog/research/circulars.py
+
+- `AGENCY` costante: its row in `register_checks`
+- `Circular` classe: One circular of the page.
+- `EVERY` costante: some five circulars a day
+- `LEAST_ROWS` costante: a fifth of the page: fewer are not the list
+- `RECENT_URL` costante: The last hundred.
+- `RETRY` costante: some five circulars a day
+- `_DROP` costante: Takes out those gone from the page.
+- `_KEEP` costante: Writes one circular, once; `fresh` 0: it was in the first page ever read.
+- `_MINE` costante: The user's own asteroids and comets.
+- `_NAMED` costante: What follows the designation: "C/2026 X5 (Wright)".
+- `_ROW` costante: A circular of the page: its number, its day, and what it is of.
+- `_write` funzione: The copy becomes the page. Caller's transaction.
+- `read` funzione: The circulars of the page. ValueError: not the list.
+- `step` funzione: The round, when it is due and the user has measured something that may have a circular; 'ok', or why it stopped with the copy left as it was. None: not now.
+
 ## backend/astrolog/research/designations.py
 
 - `_CENTURIES` costante: The century of a packed year.
@@ -3807,6 +3874,7 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 
 ## backend/astrolog/research/moving.py
 
+- `COMET` costante: the blocks' kinds, the plugin's words for them
 - `CONFIRM_PATH_URL` costante: one object a request
 - `EVERY_H` costante: the confirmation page changes by the hour
 - `FAINTEST` costante: The faintest object followed.
@@ -3814,6 +3882,7 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `MOST_COMETS` costante: some ten requests a round
 - `MOST_NEOS` costante: some ten requests a round
 - `MOST_TO_CONFIRM` costante: some ten requests a round
+- `NEO` costante: the blocks' kinds, the plugin's words for them
 - `PATHS_URL` costante: many a request
 - `RETRY_H` costante: the confirmation page changes by the hour
 - `SOURCE` costante: the credit
@@ -3824,6 +3893,7 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `_CONFIRM_FORM` costante: What each page's form always says; the site, the date and the names are added to it.
 - `_DROP` costante: Takes out who the new round no longer has: confirmed elsewhere, faded, or gone down.
 - `_DUE` costante: The sites whose round is due.
+- `_Found` classe: A round: who to follow, and the names of the whole lists they were chosen from.
 - `_LOST` costante: A comet gone or lost, its elements still listed: "3D/Biela", "3D-A/Biela", "D/1884 O1 (Barnard)".
 - `_PATHS_FORM` costante: Hourly rows, by night and over the horizon alone.
 - `_RECORD` costante: How the last round went, and when the next is due.
@@ -3837,7 +3907,7 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `_paths` funzione: The paths of all the names in one request, asked again without a name the MPC does not know: for one of them it answers nothing at all.
 - `_place` funzione: Where the site is, to two decimals: a kilometre, as NEOCP Helper sends it.
 - `_rises` funzione: It passes over the lowest altitude at the site.
-- `_round` funzione: Everyone to follow with a path over the site's nights; nobody without one.
+- `_round` funzione: Everyone to follow with a path over the site's nights; nobody without one. And the whole lists they come from.
 - `_row` funzione: A target as its row: the path as instants, degrees, magnitude, motion and uncertainty.
 - `refresh` funzione: One round for a site, written and recorded: 'ok', or why it failed.
 - `step` funzione: The rounds due, of the sites whose user once asked for them.
@@ -3873,6 +3943,15 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `to_confirm` funzione: The NEO Confirmation Page's list. `ValueError` when its shape is not the known one: a changed service must not read as an empty page.
 - `unknown` funzione: The name the MPC does not know, for which it refused the whole list; None: none.
 - `wanted` funzione: The planning aid's objects in the page's order. `ValueError` when the page does not say how many: a script's error answers 200 too.
+
+## backend/astrolog/research/newcomers.py
+
+- `_MEET` costante: Writes the names of a list; one known keeps its first day.
+- `_NEW` costante: Those of a kind that came after its first list, from an instant on.
+- `_REMEMBERED` costante: How long one gone from its list is remembered: back within it, it is not new again.
+- `forget` funzione: The user no longer wants that list: the next one is a first again. Caller's transaction.
+- `meet` funzione: A whole list as just read. Caller's transaction.
+- `since` funzione: The names of a kind that came from an instant on.
 
 ## backend/astrolog/research/objects.py
 

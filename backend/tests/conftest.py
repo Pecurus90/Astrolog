@@ -38,6 +38,7 @@ from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
 from astrolog.research import (
     binaries,
     campaigns,
+    circulars,
     elements,
     exoplanets,
     moving,
@@ -83,6 +84,7 @@ SCARICANO = (
     moving,
     ranking,
     elements,
+    circulars,
 )
 
 

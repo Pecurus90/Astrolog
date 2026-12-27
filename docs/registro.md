@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 774; senza fonte: 0.
-Fonti: C norma: 329; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; T tecnico: 258.
+Valori: 785; senza fonte: 0.
+Fonti: C norma: 330; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; T tecnico: 268.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -648,6 +648,18 @@ Fonti: C norma: 329; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | (TITLE_MOST, BODY_MOST) | `120, 400` | C RFC 8030 7.2: 4096 bytes a service must take |
 | _PRINT | `16` | T |
 
+### notify/research_alerts.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
+| (_EVENING_LASTS_S, _SAID_LASTS_S) | `4 * SECONDS_PER_HOUR, _DAY_S` | T |
+| _NEW_S | `7 * _DAY_S` | T |
+| _PATHS_S | `12 * SECONDS_PER_HOUR` | T |
+| _CIRCULAR_S | `2 * _DAY_S` | T |
+| _NAMED | `dt.timedelta(days=60)` | T |
+| _FOLLOWED_DAYS | `90` | T |
+
 ### notify/rounds.py
 
 | simbolo | valore | fonte |
@@ -655,6 +667,12 @@ Fonti: C norma: 329; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | _TICK_S | `60 / 3` | T |
 | _SLOW_S | `5 * 60` | T |
 | _SLEPT_S | `3 * 60` | T |
+
+### notify/words.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _NAMED_MOST | `3` | T |
 
 ### optics_limits.py
 
@@ -1126,6 +1144,13 @@ Fonti: C norma: 329; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 |---|---|---|
 | LEAST_STARS | `80` | T |
 
+### research/circulars.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (EVERY, RETRY) | `timedelta(hours=6), timedelta(hours=1)` | T |
+| LEAST_ROWS | `100 // 5` | T |
+
 ### research/designations.py
 
 | simbolo | valore | fonte |
@@ -1170,6 +1195,12 @@ Fonti: C norma: 329; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _SHORTEST | `3` | D notte-col-plugin.md: the block's name has at least three characters |
+
+### research/newcomers.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _REMEMBERED | `timedelta(days=60)` | T |
 
 ### research/objects.py
 

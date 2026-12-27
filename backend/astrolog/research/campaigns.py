@@ -12,7 +12,7 @@ from .. import net
 from ..clock import iso_z
 from ..db import config, troubles
 from ..db.troubles import What
-from . import lists
+from . import lists, newcomers
 
 KIND = "campagna"  # the blocks' kind, the plugin's word for it
 # Who the list comes from.
@@ -219,6 +219,7 @@ def write(conn: sqlite3.Connection, found: Sequence[Campaign]) -> None:
          c.period_d, c.priority, c.note, c.notice, c.notice_url)
         for c in found
     ]  # fmt: skip
+    newcomers.meet(conn, KIND, [c.name for c in found], datetime.now(UTC))
     conn.executemany(_UPSERT, rows)
     conn.execute(_DROP, (json.dumps([c.name for c in found]),))
     conn.execute("DELETE FROM campaign_filters")
@@ -228,6 +229,7 @@ def write(conn: sqlite3.Connection, found: Sequence[Campaign]) -> None:
 def forget(conn: sqlite3.Connection) -> None:
     """Without a key the list goes too: nobody would read it again. Caller's transaction."""
     conn.execute("DELETE FROM campaigns")
+    newcomers.forget(conn, KIND)
     conn.execute("DELETE FROM research_lists WHERE key = ?", (LIST.key,))
     troubles.over(conn, What.KEY, NAME)
 

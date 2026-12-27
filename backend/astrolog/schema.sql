@@ -920,7 +920,7 @@ CREATE TABLE register_elements (
 
 -- RILEVATO. L'ultimo controllo di ogni ente sulle misure del registro.
 CREATE TABLE register_checks (
-  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc', 'jpl', 'mpecwatch', 'sbdb', 'others')),
+  agency       TEXT PRIMARY KEY CHECK (agency IN ('mpc', 'jpl', 'mpecwatch', 'sbdb', 'others', 'mpec')),
   attempted_at TEXT NOT NULL,
   status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
   succeeded_at TEXT,
@@ -2184,7 +2184,7 @@ CREATE INDEX push_devices_phone ON push_devices (phone_id);  -- DELETE di un tel
 CREATE TABLE notices_said (
   alert   TEXT NOT NULL,     -- l'interruttore: 'nina', 'scan'; preferenza `notify_<alert>`
   subject TEXT NOT NULL,     -- di chi: il setup, o 'network'
-  kind    TEXT NOT NULL,     -- `notify.nina_alerts.Kind`, `notify.app_alerts.Alert`
+  kind    TEXT NOT NULL,     -- `notify.nina_alerts.Kind`, `notify.app_alerts.Alert`, `notify.research_alerts`
   episode TEXT NOT NULL,     -- la notte e cio' che lo distingue
   told    INTEGER NOT NULL CHECK (told IN (0, 1)),  -- 0: spento, vecchio o detto da un altro
   said_at TEXT NOT NULL,
@@ -2373,6 +2373,26 @@ CREATE TABLE announced_frames (
   arrived_at       TEXT NOT NULL
 ) STRICT;
 CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELETE di un progetto
+
+-- RILEVATO. Chi c'e' negli elenchi interi della Ricerca, prima di ogni taglio, e da quando
+-- (`astrolog.research.newcomers`): gli avvisi dicono chi e' nuovo.
+CREATE TABLE research_newcomers (
+  kind    TEXT NOT NULL CHECK (kind IN ('neo', 'cometa', 'supernova', 'campagna')),  -- il `tipo` del blocco
+  name    TEXT NOT NULL,
+  since   TEXT NOT NULL,               -- '' : era gia' nel primo elenco letto
+  seen_at TEXT NOT NULL,               -- l'ultimo elenco che lo aveva
+  PRIMARY KEY (kind, name)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. Le ultime circolari dell'MPC (`astrolog.research.circulars`), tutte: quali parlano degli
+-- oggetti dell'utente lo guardano gli avvisi.
+CREATE TABLE research_circulars (
+  number TEXT PRIMARY KEY,             -- "2026-Y123"
+  day    TEXT NOT NULL,                -- il giorno che porta
+  title  TEXT NOT NULL,                -- "C/2026 X5 (Wright)"
+  key    TEXT NOT NULL,                -- l'oggetto, `register.key_of`
+  fresh  INTEGER NOT NULL CHECK (fresh IN (0, 1))  -- 0: era gia' nella prima pagina letta
+) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. Eventi e oggetti di Ricerca ripresi per intero (`spine/research_done.py`; ricerca.md,
 -- «Gia' fatta»): la stella di un minimo esce dalle proposte di ogni setup, gli altri vanno in fondo.

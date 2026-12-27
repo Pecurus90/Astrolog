@@ -186,6 +186,51 @@ const INTERRUTTORI: readonly { sezione: Chiave; voci: readonly Interruttore[] }[
     ],
   },
   {
+    sezione: "nav.research",
+    voci: [
+      {
+        impostazione: "notify_tonight",
+        nome: "settings.notifications.tonight",
+        cosa: "settings.notifications.tonight.what",
+      },
+      {
+        impostazione: "notify_neo",
+        nome: "settings.notifications.neo",
+        cosa: "settings.notifications.neo.what",
+      },
+      {
+        impostazione: "notify_comet",
+        nome: "settings.notifications.comet",
+        cosa: "settings.notifications.comet.what",
+      },
+      {
+        impostazione: "notify_supernova",
+        nome: "settings.notifications.supernova",
+        cosa: "settings.notifications.supernova.what",
+      },
+      {
+        impostazione: "notify_campaign",
+        nome: "settings.notifications.campaign",
+        cosa: "settings.notifications.campaign.what",
+      },
+      {
+        impostazione: "notify_followed",
+        nome: "settings.notifications.followed",
+        cosa: "settings.notifications.followed.what",
+      },
+      {
+        impostazione: "notify_measures",
+        nome: "settings.notifications.measures",
+        cosa: "settings.notifications.measures.what",
+      },
+      {
+        impostazione: "notify_mpec",
+        nome: "settings.notifications.mpec",
+        cosa: "settings.notifications.mpec.what",
+      },
+    ],
+  },
+  {
     sezione: "settings.notifications.system",
     voci: [
       {

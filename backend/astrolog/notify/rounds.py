@@ -16,7 +16,7 @@ from ..db.connect import connect
 from ..db.transaction import transaction
 from ..site_of import home_site
 from ..spine import backup, tower
-from . import app_alerts, nina_alerts, register
+from . import app_alerts, nina_alerts, register, research_alerts
 from .register import Notice
 
 log = logging.getLogger(__name__)
@@ -66,6 +66,7 @@ def round_once(host: Host, now: dt.datetime, up_since: dt.datetime, *, slow: boo
             lambda: nina_alerts.found(tower.cards(conn, now, tonight), up_since, prefs.language)
         ]
         if slow:
+            research = research_alerts.LOOKS if prefs.research_on else ()
             seen = app_alerts.Now(
                 conn=conn,
                 at=now,
@@ -77,7 +78,7 @@ def round_once(host: Host, now: dt.datetime, up_since: dt.datetime, *, slow: boo
                 is_away=host.is_away,
                 to_confirm=host.to_confirm,
             )
-            looks += [partial(look, seen) for look in app_alerts.LOOKS]
+            looks += [partial(look, seen) for look in (*app_alerts.LOOKS, *research)]
         told = sum(_tell(conn, look, now, prefs) for look in looks)
         if told:  # what was told outlives the database
             backup.write_quietly(conn, host.db_path)

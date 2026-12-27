@@ -16,7 +16,7 @@ from ..db.transaction import transaction
 from ..ephemeris import minor, mpc
 from ..orbits.fetch import COMETS_URL, Outcome
 from ..site_of import Site, sites
-from . import lists, mpc_pages
+from . import lists, mpc_pages, newcomers
 from .mpc_pages import Path
 
 log = logging.getLogger(__name__)
@@ -45,6 +45,7 @@ HOURS = 8 * 24  # [D piano-della-notte.md: the strip's seven nights, whole]
 # Hours to the next round, after a success and after a failure.
 EVERY_H, RETRY_H = 6, 1  # [T] the confirmation page changes by the hour
 SOURCE = "Minor Planet Center"  # the credit
+NEO, COMET = "neo", "cometa"  # the blocks' kinds, the plugin's words for them
 
 # What each page's form always says; the site, the date and the names are added to it.
 # [C MPC, the three query forms, as a browser sends them; motions in "/min]
@@ -86,6 +87,15 @@ class _Target:
     sigma_arcsec: float | None
 
 
+@dataclass(frozen=True, slots=True)
+class _Found:
+    """A round: who to follow, and the names of the whole lists they were chosen from."""
+
+    targets: list[_Target]
+    to_confirm: list[str]
+    comets: list[str]
+
+
 # One target of a site, found again by its name: the saved plan names it by `id`.
 _UPSERT = """
 INSERT INTO moving_targets (site_id, kind, source, name, title, sigma_arcsec, wanted, path_json)
@@ -123,8 +133,10 @@ def refresh(conn: sqlite3.Connection, site: Site, now: datetime) -> str:
         status = Outcome.BAD_ANSWER
     else:
         with transaction(conn):
-            conn.executemany(_UPSERT, [_row(site.id, t) for t in found])
-            conn.execute(_DROP, (site.id, json.dumps([t.path.name for t in found])))
+            newcomers.meet(conn, NEO, found.to_confirm, now)
+            newcomers.meet(conn, COMET, found.comets, now)
+            conn.executemany(_UPSERT, [_row(site.id, t) for t in found.targets])
+            conn.execute(_DROP, (site.id, json.dumps([t.path.name for t in found.targets])))
     ok = status == Outcome.OK
     with transaction(conn):
         conn.execute(
@@ -153,13 +165,11 @@ def _ask(url: str, form: Mapping[str, str] | None = None) -> Any:
     return lists.ask(lambda u: _fetch(u, form), url)
 
 
-def _round(site: Site, now: datetime) -> list[_Target]:
-    """Everyone to follow with a path over the site's nights; nobody without one."""
-    listed = [
-        o
-        for o in mpc_pages.to_confirm(_ask(TO_CONFIRM_URL))
-        if o.mag <= FAINTEST and _rises(o.dec_deg, site)
-    ]
+def _round(site: Site, now: datetime) -> _Found:
+    """Everyone to follow with a path over the site's nights; nobody without one. And the whole
+    lists they come from."""
+    to_confirm = mpc_pages.to_confirm(_ask(TO_CONFIRM_URL))
+    listed = [o for o in to_confirm if o.mag <= FAINTEST and _rises(o.dec_deg, site)]
     listed.sort(key=lambda o: o.mag)
     neos = {
         w.name: w.sigma_arcsec
@@ -167,15 +177,20 @@ def _round(site: Site, now: datetime) -> list[_Target]:
         if _rises(w.dec_deg, site)
     }
     neos = dict(list(neos.items())[:MOST_NEOS])
-    comets = _bright_comets(mpc_pages.comets(_ask(COMETS_URL)), now, site)
+    orbits = mpc_pages.comets(_ask(COMETS_URL))
+    comets = _bright_comets(orbits, now, site)
     place, out = _place(site), []
     for path in _paths([*neos, *comets], place):
-        kind = "cometa" if path.name in comets else "neo"
+        kind = COMET if path.name in comets else NEO
         out.append(_Target(kind, "mpc", path, neos.get(path.name)))
     for o in listed[:MOST_TO_CONFIRM]:
         page = str(_ask(CONFIRM_PATH_URL, _CONFIRM_FORM | place | {"obj": o.name}))
-        out += [_Target("neo", "neocp", path, None) for path in mpc_pages.ephemerides(page)]
-    return [t for t in out if t.path.spots]
+        out += [_Target(NEO, "neocp", path, None) for path in mpc_pages.ephemerides(page)]
+    return _Found(
+        [t for t in out if t.path.spots],
+        [o.name for o in to_confirm],
+        [mpc_pages.short_name(o.name) for o in orbits],
+    )
 
 
 def _paths(names: list[str], place: dict[str, str]) -> list[mpc_pages.Path]:

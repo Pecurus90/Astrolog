@@ -32,6 +32,7 @@ ENGLISH = frozenset(
         "astro",
         "auto",
         "beta",
+        "neo",
         "camera",
         "criteria",
         "crota",

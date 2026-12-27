@@ -129,6 +129,15 @@ _APP = {
             "Il servizio non accetta pi\u00f9 la tua chiave: controllala nelle Impostazioni.",
         ),
         "disk": ("Disco quasi pieno", "Sul disco di AstroLog restano {free} GB."),
+        "neo": ("{new}", "Da riprendere stanotte{names}."),
+        "comet": ("{new}", "Da riprendere stanotte{names}."),
+        "supernova": ("{new}", "Da riprendere stanotte{names}."),
+        "campaign": ("{new}", "Da riprendere stanotte{names}."),
+        "tonight": ("{counts} stanotte", "Il primo dell'elenco: {name}, alle {hour}."),
+        "followed": ("{name} classificata", "\u00c8 di tipo {type}."),
+        "ended": ("Campagna finita: {name}", "L'AAVSO non la chiede pi\u00f9."),
+        "measures": ("Le tue misure", "L'MPC risponde: {counts}."),
+        "mpec": ("MPEC {number}", "{what}"),
     },
     "en": {
         "scan": ("Scan finished", "{frames} {to_confirm}"),
@@ -148,6 +157,15 @@ _APP = {
             "The service no longer accepts your key: check it in Settings.",
         ),
         "disk": ("Disk almost full", "{free} GB left on AstroLog's disk."),
+        "neo": ("{new}", "To shoot tonight{names}."),
+        "comet": ("{new}", "To shoot tonight{names}."),
+        "supernova": ("{new}", "To shoot tonight{names}."),
+        "campaign": ("{new}", "To shoot tonight{names}."),
+        "tonight": ("{counts} tonight", "The first of the list: {name}, at {hour}."),
+        "followed": ("{name} classified", "It is of type {type}."),
+        "ended": ("Campaign over: {name}", "The AAVSO no longer asks for it."),
+        "measures": ("Your measures", "The MPC answers: {counts}."),
+        "mpec": ("MPEC {number}", "{what}"),
     },
 }
 # The counts in them, one and many.
@@ -156,17 +174,51 @@ _APP_COUNTS = {
         "new": ("1 frame nuovo.", "{n} frame nuovi."),
         "asks": ("1 domanda in Da confermare.", "{n} domande in Da confermare."),
         "lost": ("N.I.N.A. ne ha annunciato 1", "N.I.N.A. ne ha annunciati {n}"),
+        "neo": ("Un NEO nuovo da confermare", "{n} NEO nuovi da confermare"),
+        "comet": ("Una cometa nuova", "{n} comete nuove"),
+        "supernova": ("Una supernova nuova", "{n} supernove nuove"),
+        "campaign": ("Una campagna AAVSO nuova", "{n} campagne AAVSO nuove"),
+        "transito": ("1 transito", "{n} transiti"),
+        "minimo": ("1 minimo", "{n} minimi"),
+        "confirmed": ("1 confermata", "{n} confermate"),
+        "rejected": ("1 rifiutata", "{n} rifiutate"),
     },
     "en": {
         "new": ("1 new frame.", "{n} new frames."),
         "asks": ("1 question to confirm.", "{n} questions to confirm."),
         "lost": ("N.I.N.A. announced 1", "N.I.N.A. announced {n}"),
+        "neo": ("A new NEO to confirm", "{n} new NEOs to confirm"),
+        "comet": ("A new comet", "{n} new comets"),
+        "supernova": ("A new supernova", "{n} new supernovae"),
+        "campaign": ("A new AAVSO campaign", "{n} new AAVSO campaigns"),
+        "transito": ("1 transit", "{n} transits"),
+        "minimo": ("1 minimum", "{n} minima"),
+        "confirmed": ("1 confirmed", "{n} confirmed"),
+        "rejected": ("1 rejected", "{n} rejected"),
     },
 }
-# The optional part of one of them.
+# The alerts of who is new in the Ricerca.
+_NEW = frozenset({"neo", "comet", "supernova", "campaign"})
+# How many of them are named.
+_NAMED_MOST = 3  # [T]
+# The smaller parts of them.
 _APP_PIECES = {
-    "it": {"resume": "Da riprendere: {project}."},
-    "en": {"resume": "To resume: {project}."},
+    "it": {
+        "resume": "Da riprendere: {project}.",
+        "mag": "mag {mag}",
+        "more": "+{n}",
+        "and": " e ",
+        "mine": "Ci sono le tue misure: {name}.",
+        "measured": "Un oggetto che hai misurato: {name}.",
+    },
+    "en": {
+        "resume": "To resume: {project}.",
+        "mag": "mag {mag}",
+        "more": "+{n}",
+        "and": " and ",
+        "mine": "Your measures are in it: {name}.",
+        "measured": "An object you measured: {name}.",
+    },
 }
 # The devices as the plugin names them; an unknown one stays as it is written.
 _DEVICES = {
@@ -236,6 +288,40 @@ def _app_parts(language: str, kind: str, said: Mapping[str, Any]) -> dict[str, s
         return {"names": ", ".join(said["names"])}
     if kind == "disk":
         return {"free": _decimal(language, said["free_gb"])}
+    if kind in _NEW:
+        return _new_parts(language, kind, said)
+    return _said_parts(language, kind, said)
+
+
+def _new_parts(language: str, kind: str, said: Mapping[str, Any]) -> dict[str, str]:
+    """How many are new, and the first of them each with its magnitude; a NEO still to confirm has
+    no name."""
+    pieces, listed = _APP_PIECES[language], said["objects"]
+    shown = []
+    for mag, name in listed[:_NAMED_MOST]:
+        bright = pieces["mag"].format(mag=_decimal(language, mag)) if mag is not None else ""
+        shown.append(" ".join(x for x in ("" if kind == "neo" else name, bright) if x))
+    if len(listed) > len(shown):
+        shown.append(pieces["more"].format(n=len(listed) - len(shown)))
+    names = "; ".join(x for x in shown if x)
+    return {
+        "new": _count(language, kind, len(listed)),
+        "names": f": {names}" if names else "",
+    }
+
+
+def _said_parts(language: str, kind: str, said: Mapping[str, Any]) -> dict[str, str]:
+    """The parts of the evening's summary and of what the agencies say."""
+    if kind == "tonight":
+        counts = [_count(language, k, said[k]) for k in ("transito", "minimo") if said[k]]
+        joined = _APP_PIECES[language]["and"].join(counts)
+        return {"counts": joined, "hour": f"{said['at']:%H:%M}"}
+    if kind == "measures":
+        counts = [_count(language, k, said[k]) for k in ("confirmed", "rejected") if said[k]]
+        return {"counts": ", ".join(counts)}
+    if kind == "mpec":
+        what = _APP_PIECES[language]["mine" if said["mine"] else "measured"]
+        return {"what": what.format(name=said["name"])}
     return {}
 
 

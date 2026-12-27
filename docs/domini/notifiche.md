@@ -63,14 +63,14 @@ della Torre e il registro dice cosa e' nuovo; la richiesta del plugin non aspett
 | Meteo | Stanotte e' buona, e se poi peggiora | dalle 17 al sito [T] alla fine del buio, una per notte, sito e modello; peggiora = oltre 5 punti [T] sotto il verdetto detto. Nel testo il progetto da riprendere |
 | Progetti | Obiettivo raggiunto | una per progetto e obiettivo; chi e' gia' pieno al primo sguardo non e' notizia |
 | | Un progetto entra nei suoi mesi buoni | il primo del mese dalle 9 [T], tutti in uno; mai toccando soglie o sito |
-| Ricerca | NEO nuovo che puoi riprendere | sigla NEOCP mai nel testo: l'MPC chiede di non divulgarla |
-| | Un oggetto che segui ha cambiato stato | |
-| | MPEC sui tuoi oggetti o sulla tua stazione | |
+| Ricerca | NEO nuovo che puoi riprendere | solo da confermare; sigla NEOCP mai nel testo ne' nel registro: l'MPC chiede di non divulgarla |
+| | Un oggetto che segui ha cambiato stato | ripreso negli ultimi 90 giorni [T]: supernova classificata, campagna finita |
+| | MPEC sui tuoi oggetti o sulla tua stazione | dalla pagina intera delle ultime cento, ogni 6 ore [T] (`research/circulars.py`); vale 2 giorni [T] dalla sua data |
 | | Tue misure confermate o rifiutate | un avviso per controllo, non per misura |
 | | Supernova nuova che puoi riprendere | |
 | | Cometa nuova che puoi riprendere | nuova = sigla recente, non «entrata fra le 20 piu' luminose» |
 | | Campagna AAVSO nuova che puoi seguire | |
-| | Transiti e minimi di stanotte | un riassunto la sera |
+| | Transiti e minimi di stanotte | un riassunto la sera, col primo dell'elenco |
 | Sistema | Backup fallito | |
 | | Chiave di un servizio rifiutata | solo 401 e 403 |
 | | Disco di AstroLog quasi pieno | sotto 2 GB, finito sopra 3 [T] |
@@ -79,8 +79,12 @@ della Torre e il registro dice cosa e' nuovo; la richiesta del plugin non aspett
 Archivio, meteo, progetti e sistema si guardano ogni 5 minuti [T] (`notify/app_alerts.py`). I guasti in
 corso stanno in `troubles`: li scrive chi li trova, e chi passa li toglie.
 
-«Che puoi riprendere» = magnitudine e altezza dal sito, col buio. Senza filtro sarebbero circa 17 NEO
-(MPC, 2024), 12 MPEC (MPEC Watch, 2025) e 74 supernove (Bright Supernova, 2025) al giorno.
+«Che puoi riprendere» = sta fra le proposte di stanotte di uno dei setup (`spine/night_plan.research`): magnitudine,
+altezza, buio e filtri. Si guarda dalle 17 a mezzanotte, mai con stanotte da nuvole; chi e' nuovo aspetta una notte
+buona per 7 giorni [T]. «Nuovo» si legge sull'elenco intero (`research_newcomers`), prima del taglio ai piu' luminosi:
+il primo elenco e' muto, i percorsi dell'MPC valgono 12 ore [T], e cometa e supernova devono avere anche una sigla recente. Un avviso per tipo e per sera. Senza filtro sarebbero circa 17 NEO
+(MPC, 2024), 12 MPEC (MPEC Watch, 2025) e 74 supernove (Bright Supernova, 2025) al giorno. Contati su elenchi veri del 27/12/2026, un rifrattore da 550 mm
+in Italia e sette sere: 219 supernove nuove e 9 NEO ancora in elenco fanno 1 avviso ciascuno, piu' un riassunto per sera.
 
 **Fuori**, con la scelta di Marco: oggetto nuovo, flip e guida ritrovata (restano nel diario della
 Torre), altri avvisi del plugin (non ne manda), frame non risolti, orbite aggiornate.

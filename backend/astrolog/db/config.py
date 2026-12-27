@@ -150,6 +150,14 @@ KEYS: dict[str, Key] = {
             ("backup", "backup fallito"),
             ("key", "chiave di un servizio rifiutata"),
             ("disk", "disco di AstroLog quasi pieno"),
+            ("neo", "NEO nuovo da confermare che si riprende stanotte"),
+            ("comet", "cometa nuova che si riprende stanotte"),
+            ("supernova", "supernova nuova che si riprende stanotte"),
+            ("campaign", "campagna AAVSO nuova che si riprende stanotte"),
+            ("tonight", "transiti e minimi di stanotte, la sera"),
+            ("followed", "supernova seguita classificata, campagna seguita finita"),
+            ("measures", "misure confermate o rifiutate"),
+            ("mpec", "MPEC su un oggetto misurato o con le proprie misure"),
         )
     },
     "research_moon_deg": Key(
@@ -216,6 +224,14 @@ class Preferences:
     notify_backup: int
     notify_key: int
     notify_disk: int
+    notify_neo: int
+    notify_comet: int
+    notify_supernova: int
+    notify_campaign: int
+    notify_tonight: int
+    notify_followed: int
+    notify_measures: int
+    notify_mpec: int
     research_moon_deg: int
     theme_mode: str
     theme_accent: str

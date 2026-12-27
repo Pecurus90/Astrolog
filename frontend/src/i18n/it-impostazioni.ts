@@ -235,6 +235,26 @@ export const itImpostazioni = {
   "settings.notifications.goal.what": "Un progetto arriva alle ore che gli hai dato.",
   "settings.notifications.season": "Mesi buoni",
   "settings.notifications.season.what": "Il primo del mese: i progetti che cominciano i loro mesi buoni.",
+  "settings.notifications.tonight": "Transiti e minimi",
+  "settings.notifications.tonight.what":
+    "Dalle 17, uno per sera: quanti ne riprendi stanotte, e il primo dell\u{2019}elenco.",
+  "settings.notifications.neo": "NEO nuovo",
+  "settings.notifications.neo.what":
+    "Da confermare e alla tua portata stanotte. La sigla non si dice: lo chiede l\u{2019}MPC.",
+  "settings.notifications.comet": "Cometa nuova",
+  "settings.notifications.comet.what": "Scoperta da poco e alla tua portata stanotte.",
+  "settings.notifications.supernova": "Supernova nuova",
+  "settings.notifications.supernova.what": "Appena entrata in elenco e alla tua portata stanotte.",
+  "settings.notifications.campaign": "Campagna AAVSO nuova",
+  "settings.notifications.campaign.what": "Una stella appena chiesta, che puoi seguire stanotte.",
+  "settings.notifications.followed": "Oggetti che segui",
+  "settings.notifications.followed.what":
+    "Una supernova che riprendi viene classificata, o una campagna che segui finisce.",
+  "settings.notifications.measures": "Esito delle misure",
+  "settings.notifications.measures.what":
+    "Confermate o rifiutate dall\u{2019}MPC, un avviso per controllo.",
+  "settings.notifications.mpec": "Circolari MPEC",
+  "settings.notifications.mpec.what": "Su un oggetto che hai misurato, o con le tue misure.",
   "settings.notifications.system": "Sistema",
   "settings.notifications.backup": "Backup fallito",
   "settings.notifications.backup.what": "Le tue risposte non si scrivono nel file di riserva.",

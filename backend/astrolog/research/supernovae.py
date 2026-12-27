@@ -7,10 +7,10 @@ import re
 import sqlite3
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, fields
-from datetime import date
+from datetime import UTC, date, datetime
 
 from .. import net
-from . import lists
+from . import lists, newcomers
 
 KIND = "supernova"  # the blocks' kind, the plugin's word for it
 # Who the list comes from.
@@ -162,6 +162,7 @@ _RENAME = (
 
 def write(conn: sqlite3.Connection, found: Sequence[Supernova]) -> None:
     """The copy becomes the list. Caller's transaction."""
+    newcomers.meet(conn, KIND, [s.designation for s in found], datetime.now(UTC))
     conn.executemany(_UPSERT, [asdict(s) for s in found])
     conn.execute(_DROP, (json.dumps([s.designation for s in found]),))
     conn.execute(_RENAME)
