@@ -611,6 +611,9 @@ def test_the_quick_round_does_not_look_at_the_rest(conn, banco, monkeypatch):
     banco.lento(ORA)
     assert (len(guardati), len(nina)) == (1, 1)  # il giro lento guarda anche N.I.N.A.
     assert guardati[0].data_dir == banco.app.db_path.parent
+    # la notte comincia a mezzogiorno di casa: alle 11:30 UTC a Roma e' gia' quella di oggi
+    banco.lento(ora(11, 30))
+    assert guardati[1].tonight == "2026-12-12"
 
 
 def test_one_look_that_falls_does_not_stop_the_others(conn, banco, adesso, monkeypatch, caplog):

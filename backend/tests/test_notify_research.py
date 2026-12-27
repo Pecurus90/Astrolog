@@ -407,20 +407,20 @@ def test_the_sky_is_told_from_the_evening_to_midnight(conn, banco, ora, detti):
 
 
 def test_with_the_ricerca_off_or_never_asked_nothing_is_computed(conn, banco, monkeypatch):
-    def mai(*_):
-        raise AssertionError
-
+    fatti, vero = [], night_plan.research
+    monkeypatch.setattr(night_plan, "research", lambda *a: fatti.append(1) or vero(*a))
     _setup(conn, *FILTRI)
-    monkeypatch.setattr(night_plan, "research", mai)
     _gia_visti(conn)
     _nuovi(conn, "supernova", "2026ahvu")
-    assert banco.lento() == []  # nessun elenco mai chiesto
-    assert conn.execute("SELECT COUNT(*) FROM notices_said").fetchone()[0] == 0
+    assert (banco.lento(), fatti) == ([], [])  # nessun elenco mai chiesto
     _supernove(conn, _supernova("2026ahvu"))
     with transaction(conn):
         config.write(conn, "research_on", 0)
-    assert banco.lento() == []
-    assert conn.execute("SELECT COUNT(*) FROM notices_said").fetchone()[0] == 0
+    assert (banco.lento(), fatti) == ([], [])
+    with transaction(conn):
+        config.write(conn, "research_on", 1)
+    banco.lento()
+    assert fatti == [1]
 
 
 def test_the_night_is_computed_once_until_somebody_new_comes(conn, banco, monkeypatch):
