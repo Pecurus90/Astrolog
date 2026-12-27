@@ -41,13 +41,16 @@ _SYSTEMS = (
     ("Linux", re.compile(r"\bLinux\b")),
 )
 # Every device in order of arrival.
-_ALL = "SELECT id, endpoint, p256dh, auth, browser, system, added_at FROM push_devices ORDER BY id"
+_ALL = (
+    "SELECT id, endpoint, p256dh, auth, browser, system, added_at, phone_id"
+    " FROM push_devices ORDER BY id"
+)
 # A browser said yes: again, its keys may be new.
 _ADD = """
-INSERT INTO push_devices (endpoint, p256dh, auth, browser, system, added_at)
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO push_devices (endpoint, p256dh, auth, browser, system, phone_id, added_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth,
-  browser = excluded.browser, system = excluded.system
+  browser = excluded.browser, system = excluded.system, phone_id = excluded.phone_id
 """
 
 
@@ -66,6 +69,7 @@ class Device:
     browser: str | None
     system: str | None
     added_at: str
+    phone_id: int | None = None  # a paired phone; None: a browser of the computer's, or of the NAS
 
     @property
     def endpoint_end(self) -> str:
@@ -106,18 +110,29 @@ def every(conn: sqlite3.Connection) -> list[Device]:
     return [Device(**dict(r)) for r in conn.execute(_ALL)]
 
 
-def add(conn: sqlite3.Connection, endpoint: str, p256dh: str, auth: str, agent: str) -> None:
-    """A browser that said yes; the same address again is the same device."""
+def add(  # noqa: PLR0913
+    conn: sqlite3.Connection,
+    endpoint: str,
+    p256dh: str,
+    auth: str,
+    agent: str,
+    phone_id: int | None = None,
+) -> None:
+    """A browser that said yes; the same address again is the same device. `phone_id`: a paired
+    phone's, that goes with it."""
     if not known_service(endpoint):
         raise UnknownServiceError(endpoint)
-    conn.execute(
-        _ADD, (endpoint, p256dh, auth, _named(_BROWSERS, agent), _named(_SYSTEMS, agent), now_iso())
-    )
+    conn.execute(_ADD, (endpoint, p256dh, auth, *named(agent), phone_id, now_iso()))
 
 
 def remove(conn: sqlite3.Connection, device_id: int) -> bool:
     """No more notifications there; False: no such device."""
     return conn.execute("DELETE FROM push_devices WHERE id = ?", (device_id,)).rowcount > 0
+
+
+def named(agent: str) -> tuple[str | None, str | None]:
+    """The browser and the system a user agent says; None: not recognised."""
+    return _named(_BROWSERS, agent), _named(_SYSTEMS, agent)
 
 
 def known_service(endpoint: str) -> bool:

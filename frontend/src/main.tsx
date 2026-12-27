@@ -1,9 +1,11 @@
 import { QueryClientProvider } from "@tanstack/react-query"
-import { StrictMode } from "react"
+import { StrictMode, Suspense } from "react"
 import { createRoot } from "react-dom/client"
 
 import { App } from "./App"
+import { suTelefono } from "./chiaveDelTelefono"
 import { nuoviDati } from "./dati"
+import { pigra } from "./pigra"
 // delivery's sheet, all in layers
 import "./stili/consegna/astrolog.css"
 import "./stili/consegna/caratteri.css"
@@ -12,6 +14,9 @@ import "./stili/consegna/icone.js"
 // the phone until step 48: the v58 copy, unlayered and scoped to the phone's frame, and its rules
 import "./stili/vecchio/consegna.css"
 import "./stili/vecchio/telefono.css"
+
+// only a paired phone opens it: out of every other download
+const AppDelTelefono = pigra(() => import("./AppDelTelefono"), "AppDelTelefono")
 
 // La casa dei dati che arrivano dall'API: una sola, e le pagine ci chiedono dentro. Senza,
 // ogni schermo si porterebbe il suo stato di caricamento e le sue copie -- e due parti della
@@ -38,7 +43,13 @@ if (!radice) {
 createRoot(radice).render(
   <StrictMode>
     <QueryClientProvider client={dati}>
-      <App />
+      {suTelefono() ? (
+        <Suspense>
+          <AppDelTelefono />
+        </Suspense>
+      ) : (
+        <App />
+      )}
     </QueryClientProvider>
   </StrictMode>,
 )

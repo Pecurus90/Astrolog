@@ -8,6 +8,8 @@ import { useFormato } from "./componenti/formato"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { Sezione, Testa } from "./ImpostazioniScansioni"
+import { CartaTelefoni, nomeDelBrowser } from "./ImpostazioniTelefoni"
+import { suTelefono } from "./chiaveDelTelefono"
 import { type Chiave, giorno, t } from "./i18n"
 import { type Possibilita, iscrivi, iscrizione, possibilita } from "./notificheDelBrowser"
 import { usePreferenze } from "./preferenze"
@@ -113,7 +115,12 @@ export function Notifiche() {
     <Sezione>
       <QuestoDispositivo mio={mio} scrivi={scrivi} />
       <Dispositivi n={letto.data} mio={mio} scrivi={scrivi} />
-      <Avvisi />
+      {!suTelefono() && (
+        <>
+          <CartaTelefoni />
+          <Avvisi />
+        </>
+      )}
     </Sezione>
   )
 }
@@ -270,11 +277,7 @@ function RigaDispositivo(p: {
   esito: Prova["outcome"] | undefined
   onTogli: () => void
 }) {
-  const { browser, system } = p.d
-  const nome =
-    browser && system
-      ? t("settings.notifications.device", { b: browser, s: system })
-      : (browser ?? system ?? t("settings.notifications.device.unknown"))
+  const nome = nomeDelBrowser(p.d)
   const da = t("settings.notifications.since", { d: giorno(p.d.added_at) })
   return (
     <div className="al-imp-riga al-separato al-testo al-testo--testo al-imp__nina-blocco-1">

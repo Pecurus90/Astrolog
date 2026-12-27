@@ -8,7 +8,7 @@ from html import escape
 from pathlib import Path
 
 from anyio import to_thread
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import Headers
@@ -39,6 +39,8 @@ ROOT_FILES = {
 }
 # Meta tag that hands the API token to the page, the key filled in.
 TOKEN_META = '<meta name="astrolog-token" content="{key}">'  # noqa: S105 - template, not a key
+# Tells the page it is on a phone, that pairs and sees the tower alone (ADR 0056).
+PHONE_META = '<meta name="astrolog-phone" content="1">'
 API_PATH = "/api/"  # URL prefix of the API: paths under it never get the page.
 # The page carries the key: only the backend's own files load and run, nothing inline (MDN, CSP).
 # blob: for the previews, read with the key and shown from memory: an <img> sends no header.
@@ -47,6 +49,9 @@ CSP = (
     " font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none';"
     " form-action 'self'; frame-ancestors 'none'"
 )
+
+# The page carries the key: kept out of the browser's disk cache.
+_PAGE_HEADERS = {"Cache-Control": "no-store", "Content-Security-Policy": CSP}
 
 
 def is_page(path: str) -> bool:
@@ -58,12 +63,14 @@ def is_page(path: str) -> bool:
     return "." not in path.rpartition("/")[2]
 
 
-def with_key(html: str, token: str | None) -> str:
+def with_key(html: str, token: str) -> str:
     """Injected per request, never written into the built file: the key is born with each start,
     and a file on disk would be a secret in a distributed package."""
-    if not token:
-        return html
-    meta = TOKEN_META.format(key=escape(token, quote=True))
+    return _with_meta(html, TOKEN_META.format(key=escape(token, quote=True)))
+
+
+def _with_meta(html: str, meta: str) -> str:
+    """The page with one more tag at the head's start."""
     return html.replace("<head>", "<head>" + meta, 1) if "<head>" in html else meta + html
 
 
@@ -71,10 +78,10 @@ def mount(app: FastAPI) -> None:
     """Assets are mounted only if the folder exists: a missing one would crash the start."""
 
     @app.get(PAGE_PATH, include_in_schema=False, response_class=HTMLResponse)
-    def page() -> HTMLResponse:
+    def page(request: Request) -> HTMLResponse:
         """Outside the OpenAPI: the frontend types are generated from it, and an HTML page there
         would be a type describing nothing."""
-        return _served(app)
+        return _served(app, request)
 
     for path, mime in ROOT_FILES.items():
         app.add_api_route(path, _root_file(app, path, mime), include_in_schema=False)
@@ -152,19 +159,23 @@ def mount_fallback(app: FastAPI) -> None:
     It makes reload, bookmarks and cold-opened addresses work."""
 
     @app.get("/{page_path:path}", include_in_schema=False, response_class=HTMLResponse)
-    def router_page(page_path: str) -> HTMLResponse:
+    def router_page(page_path: str, request: Request) -> HTMLResponse:
         if not is_page("/" + page_path):
             raise HTTPException(status_code=404, detail={"code": "not_found"})
-        return _served(app)
+        return _served(app, request)
 
 
-def _served(app: FastAPI) -> HTMLResponse:
-    """One home for both routes, so they cannot disagree on the key or on the unbuilt page."""
+def _served(app: FastAPI, request: Request) -> HTMLResponse:
+    """One home for both routes, so they cannot disagree on the key or on the unbuilt page. A phone
+    gets a page that says so, never the start-up key."""
     index = app.state.web_dir / "index.html"
     if not index.is_file():
         raise HTTPException(status_code=404, detail={"code": "page_not_built"})
+    html = index.read_bytes().decode()
+    if app.state.token:  # the start-up key only to whom `access` knows is this machine
+        here = request.state.is_here
+        html = with_key(html, app.state.token) if here else _with_meta(html, PHONE_META)
     return HTMLResponse(
-        with_key(index.read_text(encoding="utf-8"), app.state.token),
-        # The page carries the key: kept out of the browser's disk cache.
-        headers={"Cache-Control": "no-store", "Content-Security-Policy": CSP},
+        html,
+        headers=_PAGE_HEADERS,
     )

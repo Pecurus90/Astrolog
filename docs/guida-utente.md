@@ -865,6 +865,37 @@ Le notifiche partono da AstroLog: finche' e' spento non arriva niente. Il browse
 apri AstroLog sul suo stesso PC o da un indirizzo https; su iPhone e iPad arrivano solo all'app
 aggiunta alla schermata Home.
 
+### Sul telefono
+
+Serve un indirizzo **https**: senza, nessun browser permette le notifiche. Il modo piu' semplice e'
+**Tailscale**, gratuito per uso personale: collega i tuoi dispositivi in una rete privata, anche fuori casa.
+
+1. Installa Tailscale sul computer (o sul NAS) dove gira AstroLog e sul telefono, con lo stesso account.
+2. Nel pannello di Tailscale, alla pagina **DNS**, accendi **MagicDNS** e **HTTPS Certificates**. Il nome del
+   computer finisce in un elenco pubblico di certificati: se dice qualcosa di te, prima cambialo.
+3. Sul computer apri un terminale e scrivi `tailscale serve --bg 8765`. Ti risponde con l'indirizzo, del tipo
+   `https://computer.nome-rete.ts.net`. Resta acceso anche dopo un riavvio; `tailscale serve reset` lo spegne.
+4. Apri quell'indirizzo sul telefono, con Tailscale acceso. **Su iPhone e iPad** (iOS 16.4 o dopo) in Safari
+   tocca *Condividi*, *Aggiungi alla schermata Home*, e apri AstroLog da li'. **Su Android** basta Chrome o
+   Firefox.
+5. Se AstroLog gira su un PC o un Mac, il telefono chiede un **codice**: sul computer apri *Impostazioni*,
+   *Notifiche*, *Telefoni*, premi **Abbina un telefono** e scrivi sul telefono le sei cifre. Valgono dieci
+   minuti e una volta sola. Su un NAS non serve: li' il telefono apre tutta l'app.
+6. Sul telefono, in *Notifiche*, premi **Attiva le notifiche**, poi **Manda una prova**.
+
+Un telefono abbinato vede la Torre di controllo e le sue notifiche; l'archivio e le impostazioni restano sul
+computer. Se lo perdi, **Togli** nella carta *Telefoni* lo spegne subito. Suono e importanza li decidi nelle
+impostazioni del telefono, alla voce del browser o dell'app.
+
+**Non usare Tailscale Funnel** e non aprire la porta sul router: mettono AstroLog su Internet. Su PC e Mac chi
+arriva da li' viene respinto; un NAS invece non ha chiave, e chiunque entrerebbe.
+
+**Con un proxy tuo** (Caddy, nginx), sullo stesso computer di AstroLog: fagli passare il nome chiesto
+(`Host`) e `X-Forwarded-For`, e scrivi quel nome in `ASTROLOG_HOSTS`. nginx da solo non lo fa: senza quelle
+due righe AstroLog crede che ogni chiamata venga dal suo PC, e chi passa dal proxy apre tutto l'archivio.
+
+### Gli avvisi
+
 **Cosa ti dice.** Per ora N.I.N.A., con un interruttore solo, acceso di partenza:
 
 - la sequenza avviata, finita (con frame, ore ed errori della notte), fermata prima della fine o mai

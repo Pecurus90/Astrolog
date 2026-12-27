@@ -1,6 +1,6 @@
 # 0055 -- La strada del plugin: la rete di casa, una chiave per computer
 
-**Stato:** in vigore; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5). Corregge ADR 0002 sul
+**Stato:** in vigore; il telefono lo corregge ADR 0056; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5). Corregge ADR 0002 sul
 desktop; il NAS e la pagina restano come li'. Contratto: `notte-col-plugin.md` par. 5, 6, 8.
 
 ## Contesto

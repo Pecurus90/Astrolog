@@ -3072,7 +3072,7 @@ export interface paths {
         };
         /**
          * Notifications
-         * @description The key to subscribe with and the devices, in order of arrival.
+         * @description The key to subscribe with and the devices, in order of arrival; to a phone, its own.
          */
         get: operations["notifications"];
         put?: never;
@@ -3116,7 +3116,7 @@ export interface paths {
         post?: never;
         /**
          * Remove Push Device
-         * @description That device receives no more. 404 `device_not_found`.
+         * @description That device receives no more. 404 `device_not_found`: for a phone, another's too.
          */
         delete: operations["remove_push_device"];
         options?: never;
@@ -3135,9 +3135,110 @@ export interface paths {
         put?: never;
         /**
          * Try Notifications
-         * @description A notification to every device, now. One its service no longer knows is taken off.
+         * @description A notification to every device of `GET /notifications`, now. One its service no longer knows
+         *     is taken off.
          */
         post: operations["try_notifications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Paired Phones
+         * @description The phones, in order of arrival, and whether pairing is needed here.
+         */
+        get: operations["paired_phones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/phones/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Pairing Code
+         * @description A code for one phone, good ten minutes; kept in memory alone.
+         */
+        post: operations["new_pairing_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/phones/{phone_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Phone
+         * @description Its key stops at once, and so do its notifications. 404 `phone_not_found`.
+         */
+        delete: operations["remove_phone"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/phones/pair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pair Phone
+         * @description The phone's key for the code it types. 403 `wrong_code`: another, used, worn or expired.
+         */
+        post: operations["pair_phone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/phones/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Phone Home
+         * @description The app's language and accent, for a phone that may not read the settings.
+         */
+        get: operations["phone_home"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10547,6 +10648,24 @@ export interface components {
             idle: ("no_dark" | "no_hours" | "none_high" | "covered" | "too_short") | null;
         };
         /**
+         * PairIn
+         * @description What the phone types.
+         */
+        PairIn: {
+            /** Code */
+            code: string;
+        };
+        /**
+         * PairingCode
+         * @description The code to type on the phone; a new one cancels the one before.
+         */
+        PairingCode: {
+            /** Code */
+            code: string;
+            /** Expires At */
+            expires_at: string;
+        };
+        /**
          * PanelHours
          * @description One mosaic panel's hours of a project, all filters: done, frames, goal, percent done.
          */
@@ -10668,6 +10787,65 @@ export interface components {
             /** Circulars */
             circulars: string[];
             pages: components["schemas"]["ReportPages"];
+        };
+        /**
+         * Phone
+         * @description A paired phone.
+         */
+        Phone: {
+            /** Id */
+            id: number;
+            /**
+             * Browser
+             * @description Its browser's name; null: not recognised.
+             */
+            browser: string | null;
+            /**
+             * System
+             * @description iPhone, Android...; null: not recognised.
+             */
+            system: string | null;
+            /** Added At */
+            added_at: string;
+            /**
+             * Heard At
+             * @description Its last call, to the minute; null: none yet.
+             */
+            heard_at: string | null;
+        };
+        /**
+         * PhoneHome
+         * @description What a paired phone dresses with.
+         */
+        PhoneHome: {
+            /** Language */
+            language: string;
+            /** Theme Accent */
+            theme_accent: string;
+        };
+        /**
+         * PhoneKey
+         * @description A phone's key: whole this once.
+         */
+        PhoneKey: {
+            /** Key */
+            key: string;
+        };
+        /**
+         * PhonesOut
+         * @description The card "Telefoni".
+         */
+        PhonesOut: {
+            /**
+             * Pairs
+             * @description False on the NAS: there a phone opens the whole app.
+             */
+            pairs: boolean;
+            /**
+             * Phones
+             * @description In order of arrival.
+             */
+            phones: components["schemas"]["Phone"][];
         };
         /**
          * PieceInRig
@@ -22569,6 +22747,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TryOut"];
+                };
+            };
+        };
+    };
+    paired_phones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhonesOut"];
+                };
+            };
+        };
+    };
+    new_pairing_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairingCode"];
+                };
+            };
+        };
+    };
+    remove_phone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                phone_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhonesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pair_phone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PairIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneKey"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    phone_home: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneHome"];
                 };
             };
         };

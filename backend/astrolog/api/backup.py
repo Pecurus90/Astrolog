@@ -31,6 +31,7 @@ router = APIRouter(prefix="/api/v1", tags=["settings"])
 _USER_WRITES = re.compile(
     r"^/api/v1/(review/apply|gear/.+|settings|settings/wizard-done|settings/nina/cameras"
     r"|settings/nina/computers(/\d+(/key)?)?|notifications/devices(/\d+)?"
+    r"|settings/phones/\d+|phones/pair"
     r"|weather/meteoblue-key"
     r"|services/sky-key"
     r"|research/campaigns-key|research/register/objects/\d+/words"

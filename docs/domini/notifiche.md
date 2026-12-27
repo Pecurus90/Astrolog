@@ -105,9 +105,10 @@ Web Push, mandata da AstroLog; servizi di Google, Apple e Mozilla in mezzo, senz
 - **iPhone**: iOS 16.4, app aggiunta alla schermata Home, manifest `standalone`, permesso chiesto dopo
   un tocco (webkit.org/blog/13878). Una push senza notifica visibile fa revocare il permesso.
 - **Android**: Chrome e Firefox. Suono e importanza li comanda il telefono.
-- **Telefono con AstroLog su PC o Mac**: oggi ADR 0055 lo chiude fuori. Si abbina una volta con un
-  codice e ha una chiave sua, che si spegne; apre la Torre e le notifiche, non l'archivio [Ded]: ADR
-  0055 da aggiornare.
+- **Telefono con AstroLog su PC o Mac**: si abbina una volta con un codice e ha una chiave sua, che si
+  spegne; apre la Torre e le notifiche, non l'archivio (ADR 0056; `api/access.py`, `api/phones.py`,
+  `spine/phones.py`, `AppDelTelefono.tsx`, `ImpostazioniTelefoni.tsx`). Provato [P] il 27/12/2026 con Chrome a
+  misura di telefono e un nome `ts.net` finto: codice, Torre, prova e avviso di N.I.N.A. arrivati.
 - **Libreria**: `pywebpush` 2.5.0 (MPL-2.0), con `cryptography` (Apache-2.0 o BSD, ruote per le quattro
   architetture di ADR 0043). `sub` di VAPID senza percorso, scadenza sotto le 24 ore: Apple rifiuta il
   resto.

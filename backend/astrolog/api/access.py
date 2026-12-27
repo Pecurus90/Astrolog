@@ -1,17 +1,23 @@
-"""Who enters (ADR 0002, 0055). On the desktop this machine enters with the start-up key; another
-PC only on the plugin's routes, from home, with its computer's key. On the NAS there is no key."""
+"""Who enters (ADR 0002, 0055, 0056): this machine with the start-up key, another PC on the plugin's
+routes, a phone through https on its own. On the NAS there is no key."""
 
+import re
 import secrets
+import sqlite3
+from collections.abc import Callable
+from enum import StrEnum
 
 from fastapi import Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
+from starlette.datastructures import Headers
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import Receive, Scope, Send
 
 from .. import home_net
 from ..db.connect import connect
-from ..spine import nina_computers
+from ..spine import nina_computers, phones
+from ..startup import LOCAL_HOSTS
 from . import page
 
 OPEN_PATHS = ("/docs", "/redoc", "/openapi.json")  # API docs paths served without the token
@@ -26,6 +32,44 @@ PLUGIN_ROUTES = frozenset(
         ("POST", "/api/v1/stanotte/miniatura"),
     }
 )
+
+
+# All a phone's key opens: the tower, only to look at, and its own notifications (ADR 0056).
+PHONE_ROUTES = (
+    ("GET", re.compile(r"/api/v1/tower(/head|/\d+/(charts|picture))?")),
+    ("GET", re.compile(r"/api/v1/(notifications|phones/home)")),
+    ("POST", re.compile(r"/api/v1/notifications/(devices|test)")),
+    ("DELETE", re.compile(r"/api/v1/notifications/devices/\d+")),
+)
+# Where a phone without a key asks for one, with the code.
+PAIR_ROUTE = ("POST", "/api/v1/phones/pair")
+
+
+class Caller(StrEnum):
+    """From where a request comes, on the desktop."""
+
+    HERE = "here"  # this machine's own browser
+    PHONE = "phone"  # through the https proxy of this machine, whoever is behind it
+    HOME = "home"  # another PC, straight
+    OUTSIDE = "outside"
+
+
+def caller(scope: Scope) -> Caller:
+    """Who calls. The server gives the address a proxy of this machine says it calls for."""
+    peer, headers = _peer(scope), Headers(scope=scope)
+    if home_net.is_this_machine(peer):
+        proxied = home_net.is_proxied(headers, LOCAL_HOSTS)
+        return Caller.PHONE if proxied else Caller.HERE
+    # a proxy elsewhere at home (a container): the server does not read for whom it calls
+    behind = [a.strip() for v in headers.getlist("x-forwarded-for") for a in v.split(",")]
+    if not all(home_net.is_home(a) for a in (peer, *behind)):
+        return Caller.OUTSIDE
+    return Caller.PHONE if behind else Caller.HOME
+
+
+def _is_phones(method: str, path: str) -> bool:
+    """A route a phone's key opens."""
+    return any(method == m and p.fullmatch(path) for m, p in PHONE_ROUTES)
 
 
 def _is_open(path: str) -> bool:
@@ -47,21 +91,19 @@ def _refused(status: int, code: str) -> JSONResponse:
 
 
 async def refusal(request: Request, given: str) -> JSONResponse | None:
-    """Why a request with the key `given` does not enter, or None; a plugin's computer is left in
-    `request.state.computer_id`. 401 `token_required`; 403 `outside_home`, `plugin_only`."""
-    token = request.app.state.token
+    """Why a request with the key `given` does not enter, or None: 401 `token_required`, 403 for the
+    rest. Whose it is stays in `request.state`: `computer_id`, `phone_id`, `is_here`."""
     path = request.scope["path"]  # what the router matches; `request.url` drops tabs, trusts Host
     plugin = (request.method, path) in PLUGIN_ROUTES
-    peer = _peer(request.scope)
-    if not token:
-        if not (plugin and given):  # no key needed on the NAS, but a wrong one is said
-            return None
-    elif home_net.is_this_machine(peer):
-        if _is_open(path) or secrets.compare_digest(given.encode(), token.encode()):
-            return None
-    elif not home_net.is_home(peer):
+    origin = caller(request.scope) if request.app.state.token else None
+    request.state.is_here = origin == Caller.HERE  # its page may carry the start-up key
+    if _is_free(request, path, given, plugin=plugin):
+        return None
+    if origin == Caller.OUTSIDE:
         return _refused(403, "outside_home")
-    elif not plugin:  # not even the page: it carries the start-up key
+    if origin == Caller.PHONE and not plugin:
+        return await _phone_refusal(request, path, given)
+    if origin == Caller.HOME and not plugin:  # not even the page: it carries the start-up key
         return _refused(403, "plugin_only")
     if given:
         computer = await run_in_threadpool(_computer, request, given)
@@ -73,12 +115,47 @@ async def refusal(request: Request, given: str) -> JSONResponse | None:
     return _refused(401, "token_required")
 
 
+def _is_free(request: Request, path: str, given: str, *, plugin: bool) -> bool:
+    """No key to look up: this machine with the start-up key or on what is open; the NAS, but a
+    plugin's key given there is looked up, or a wrong one would not be said."""
+    token = request.app.state.token
+    if not token:
+        return not (plugin and given)
+    if not request.state.is_here:
+        return False
+    return _is_open(path) or secrets.compare_digest(given.encode(), token.encode())
+
+
+async def _phone_refusal(request: Request, path: str, given: str) -> JSONResponse | None:
+    """Why a phone does not enter, or None. The page it gets has no key: it asks for the code."""
+    shown = path not in OPEN_PATHS and _is_open(path)  # the API's docs are not for a phone
+    if shown or (request.method, path) == PAIR_ROUTE:
+        return None
+    if not _is_phones(request.method, path):
+        return _refused(403, "phone_only")
+    phone = await run_in_threadpool(_phone, request, given)
+    request.state.phone_id = phone
+    return _refused(401, "token_required") if phone is None else None
+
+
 def _computer(request: Request, key: str) -> int | None:
-    """The living computer of a key, on a connection of its own: the route has not opened one."""
+    """The living computer of a key."""
+    return _looked_up(request, key, nina_computers.of_key)
+
+
+def _phone(request: Request, key: str) -> int | None:
+    """The paired phone of a key."""
+    return _looked_up(request, key, phones.of_key)
+
+
+def _looked_up(
+    request: Request, key: str, of_key: Callable[[sqlite3.Connection, str], int | None]
+) -> int | None:
+    """On a connection of its own: the route has not opened one."""
     conn = connect(request.app.state.db_path)
     conn.execute("PRAGMA busy_timeout = 200")  # a scan writing: the date of the call is let go
     try:
-        return nina_computers.of_key(conn, key)
+        return of_key(conn, key)
     finally:
         conn.close()
 

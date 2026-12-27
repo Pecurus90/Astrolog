@@ -15590,3 +15590,285 @@ backend/astrolog/notify/words.py short -> frontend/src/RicercaDati.ts massimoDel
 backend/astrolog/notify/words.py short -> backend/astrolog/research/statistics.py part: diversa perche' taglia un testo per una notifica; le altre scrivono o leggono altri testi
 backend/astrolog/notify/words.py short -> backend/astrolog/ephemeris/mpc.py _number: diversa perche' taglia un testo per una notifica; le altre scrivono o leggono altri testi
 backend/astrolog/notify/words.py short -> backend/astrolog/spine/signature.py _text: diversa perche' taglia un testo per una notifica; le altre scrivono o leggono altri testi
+backend/astrolog/api/notifications.py _section -> frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser: diversa perche' compone la sezione dopo una lettura o una scrittura; le altre ne sono la forma, la rotta o un dato
+backend/astrolog/api/notifications.py _section -> backend/astrolog/api/notifications.py add_push_device: diversa perche' compone la sezione dopo una lettura o una scrittura; le altre ne sono la forma, la rotta o un dato
+backend/astrolog/api/notifications.py notifications -> backend/astrolog/api/notifications.py _devices: diversa perche' la rotta che legge; le altre compongono, disegnano o scrivono
+backend/astrolog/api/notifications.py notifications -> backend/astrolog/api/phones.py remove_phone: diversa perche' la rotta che legge; le altre compongono, disegnano o scrivono
+backend/astrolog/api/notifications.py notifications -> backend/astrolog/spine/phones.py every: diversa perche' la rotta che legge; le altre compongono, disegnano o scrivono
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/api/notifications.py try_notifications: diversa perche' la rotta con i suoi codici di errore; devices.add scrive la riga, le altre tolgono o leggono
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/notify/devices.py named: diversa perche' la rotta con i suoi codici di errore; devices.add scrive la riga, le altre tolgono o leggono
+backend/astrolog/api/notifications.py remove_push_device -> backend/astrolog/api/notifications.py _devices: diversa perche' la rotta col suo 404; devices.remove toglie la riga, le altre leggono o aggiungono
+backend/astrolog/api/notifications.py try_notifications -> backend/astrolog/notify/register.py deliver: diversa perche' la prova a tutti, che toglie chi non c'e' piu'; push.send manda a uno solo
+backend/astrolog/notify/devices.py Device -> frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser: diversa perche' la riga intera di un dispositivo, con indirizzo e chiavi; le altre sono la forma pubblica o chi la usa
+backend/astrolog/notify/devices.py Device -> backend/astrolog/spine/phones.py add: diversa perche' la riga intera di un dispositivo, con indirizzo e chiavi; le altre sono la forma pubblica o chi la usa
+backend/astrolog/notify/devices.py Device -> backend/astrolog/api/phones.py Phone: diversa perche' la riga intera di un dispositivo, con indirizzo e chiavi; le altre sono la forma pubblica o chi la usa
+backend/astrolog/notify/devices.py add -> backend/astrolog/api/phones.py Phone: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/notify/devices.py add -> backend/astrolog/api/notifications.py _phone_of: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/spine/backup.py _stays_out -> backend/astrolog/home_net.py is_proxied: diversa perche' dice quali sezioni non tornano su questa macchina; le altre scrivono o riportano
+backend/astrolog/spine/nina_computers.py add -> backend/astrolog/spine/phones.py add: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/spine/phones.py every -> backend/astrolog/notify/devices.py every: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/spine/phones.py every -> backend/astrolog/spine/nina_computers.py every: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/spine/phones.py every -> backend/astrolog/api/notifications.py notifications: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/spine/phones.py every -> backend/astrolog/api/notifications.py _devices: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/spine/phones.py every -> backend/astrolog/api/nina_link.py nina_link: diversa perche' i dispositivi delle notifiche; nina_computers.every i computer col plugin, le altre li usano
+backend/astrolog/spine/phones.py add -> backend/astrolog/spine/nina_computers.py add: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/spine/phones.py add -> frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/spine/phones.py add -> backend/astrolog/api/phones.py Phone: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/spine/phones.py add -> backend/astrolog/api/access.py _phone: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/spine/phones.py add -> backend/astrolog/notify/devices.py Device: diversa perche' scrive la riga di un dispositivo; le altre sono la rotta o la forma
+backend/astrolog/spine/phones.py remove -> backend/astrolog/api/phones.py remove_phone: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+backend/astrolog/spine/phones.py remove -> backend/astrolog/notify/devices.py remove: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+backend/astrolog/spine/phones.py remove -> backend/astrolog/api/phones.py PhoneKey: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+backend/astrolog/spine/phones.py remove -> backend/astrolog/api/access.py _phone: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+backend/astrolog/spine/phones.py remove -> backend/astrolog/api/notifications.py notifications: diversa perche' toglie la riga di un dispositivo; le altre sono la rotta o leggono
+frontend/src/ImpostazioniNotifiche.tsx Notifiche -> frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni: diversa perche' la sezione Notifiche; le altre sono altre sezioni o le sue carte
+frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo -> frontend/src/ImpostazioniTelefoni.tsx Righe: diversa perche' la riga di un dispositivo col suo esito e Togli; le altre righe hanno altri campi
+backend/astrolog/api/access.py Caller -> backend/astrolog/api/access.py caller: diversa perche' da dove viene una richiesta sul desktop; le altre lo decidono o descrivono reti
+backend/astrolog/api/access.py Caller -> backend/astrolog/home_net.py is_proxied: diversa perche' da dove viene una richiesta sul desktop; le altre lo decidono o descrivono reti
+backend/astrolog/api/access.py Caller -> backend/astrolog/api/access.py refusal: diversa perche' da dove viene una richiesta sul desktop; le altre lo decidono o descrivono reti
+backend/astrolog/api/access.py Caller -> backend/astrolog/api/backup.py _home_zone: diversa perche' da dove viene una richiesta sul desktop; le altre lo decidono o descrivono reti
+backend/astrolog/api/access.py Caller -> backend/astrolog/api/nina_link.py Network: diversa perche' da dove viene una richiesta sul desktop; le altre lo decidono o descrivono reti
+backend/astrolog/api/access.py caller -> backend/astrolog/home_net.py is_home: diversa perche' decide da dove viene una richiesta; le altre guardano un indirizzo o un'intestazione
+backend/astrolog/api/access.py caller -> backend/astrolog/api/access.py _peer: diversa perche' decide da dove viene una richiesta; le altre guardano un indirizzo o un'intestazione
+backend/astrolog/api/access.py caller -> backend/astrolog/home_net.py is_proxied: diversa perche' decide da dove viene una richiesta; le altre guardano un indirizzo o un'intestazione
+backend/astrolog/api/access.py caller -> backend/astrolog/home_net.py is_this_machine: diversa perche' decide da dove viene una richiesta; le altre guardano un indirizzo o un'intestazione
+backend/astrolog/api/access.py caller -> backend/astrolog/api/access.py Caller: diversa perche' decide da dove viene una richiesta; le altre guardano un indirizzo o un'intestazione
+backend/astrolog/api/access.py _is_phones -> backend/astrolog/api/access.py _phone_refusal: diversa perche' se una rotta e' fra quelle di un telefono; le altre rispondono o cercano la chiave
+backend/astrolog/api/access.py _is_phones -> backend/astrolog/api/phones.py PhonesOut: diversa perche' se una rotta e' fra quelle di un telefono; le altre rispondono o cercano la chiave
+backend/astrolog/api/access.py _is_phones -> backend/astrolog/api/access.py _phone: diversa perche' se una rotta e' fra quelle di un telefono; le altre rispondono o cercano la chiave
+backend/astrolog/api/access.py _is_phones -> backend/astrolog/api/phones.py PhoneKey: diversa perche' se una rotta e' fra quelle di un telefono; le altre rispondono o cercano la chiave
+backend/astrolog/api/access.py _is_phones -> backend/astrolog/api/phones.py _card: diversa perche' se una rotta e' fra quelle di un telefono; le altre rispondono o cercano la chiave
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/access.py _phone_refusal: diversa perche' decide per tutti chi entra; le altre ne sono un caso
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/access.py _is_free: diversa perche' decide per tutti chi entra; le altre ne sono un caso
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/access.py _phone: diversa perche' decide per tutti chi entra; le altre ne sono un caso
+backend/astrolog/api/access.py _is_free -> backend/astrolog/api/access.py refusal: diversa perche' se si entra senza cercare la chiave nel database; le altre la cercano o la fanno
+backend/astrolog/api/access.py _is_free -> backend/astrolog/startup.py token_for: diversa perche' se si entra senza cercare la chiave nel database; le altre la cercano o la fanno
+backend/astrolog/api/access.py _is_free -> backend/astrolog/selection/formula.py _Parser._atom: diversa perche' se si entra senza cercare la chiave nel database; le altre la cercano o la fanno
+backend/astrolog/api/access.py _is_free -> backend/astrolog/api/access.py _phone_refusal: diversa perche' se si entra senza cercare la chiave nel database; le altre la cercano o la fanno
+backend/astrolog/api/access.py _is_free -> backend/astrolog/spine/signature.py as_page: diversa perche' se si entra senza cercare la chiave nel database; le altre la cercano o la fanno
+backend/astrolog/api/access.py _phone_refusal -> backend/astrolog/api/access.py _phone: diversa perche' perche' un telefono non entra; le altre cercano la chiave o sono rotte
+backend/astrolog/api/access.py _phone_refusal -> backend/astrolog/api/access.py refusal: diversa perche' perche' un telefono non entra; le altre cercano la chiave o sono rotte
+backend/astrolog/api/access.py _phone_refusal -> backend/astrolog/api/notifications.py _phone_of: diversa perche' perche' un telefono non entra; le altre cercano la chiave o sono rotte
+backend/astrolog/api/access.py _phone_refusal -> backend/astrolog/api/phones.py remove_phone: diversa perche' perche' un telefono non entra; le altre cercano la chiave o sono rotte
+backend/astrolog/api/access.py _phone_refusal -> backend/astrolog/api/phones.py PhoneKey: diversa perche' perche' un telefono non entra; le altre cercano la chiave o sono rotte
+backend/astrolog/api/access.py _phone -> backend/astrolog/api/notifications.py _phone_of: diversa perche' il telefono di una chiave; le altre lo leggono dalla richiesta o ne sono la forma
+backend/astrolog/api/access.py _phone -> backend/astrolog/api/phones.py PhoneKey: diversa perche' il telefono di una chiave; le altre lo leggono dalla richiesta o ne sono la forma
+backend/astrolog/api/access.py _phone -> backend/astrolog/api/access.py _phone_refusal: diversa perche' il telefono di una chiave; le altre lo leggono dalla richiesta o ne sono la forma
+backend/astrolog/api/access.py _phone -> backend/astrolog/api/notifications.py _devices: diversa perche' il telefono di una chiave; le altre lo leggono dalla richiesta o ne sono la forma
+backend/astrolog/api/access.py _phone -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' il telefono di una chiave; le altre lo leggono dalla richiesta o ne sono la forma
+backend/astrolog/api/access.py _looked_up -> backend/astrolog/api/deps.py get_db: diversa perche' cerca una chiave su una connessione sua, prima della rotta; le altre aprono per altro
+backend/astrolog/api/access.py _looked_up -> backend/astrolog/api/backup.py rewrite: diversa perche' cerca una chiave su una connessione sua, prima della rotta; le altre aprono per altro
+backend/astrolog/api/access.py _looked_up -> backend/astrolog/api/access.py _phone: diversa perche' cerca una chiave su una connessione sua, prima della rotta; le altre aprono per altro
+backend/astrolog/api/access.py _looked_up -> backend/astrolog/db/connect.py connect: diversa perche' cerca una chiave su una connessione sua, prima della rotta; le altre aprono per altro
+backend/astrolog/api/access.py _looked_up -> backend/astrolog/api/backup.py _home_zone: diversa perche' cerca una chiave su una connessione sua, prima della rotta; le altre aprono per altro
+backend/astrolog/api/notifications.py _devices -> backend/astrolog/api/access.py _phone: diversa perche' i dispositivi che chi chiama puo' vedere; le altre sono rotte o il telefono
+backend/astrolog/api/notifications.py _devices -> backend/astrolog/api/notifications.py _phone_of: diversa perche' i dispositivi che chi chiama puo' vedere; le altre sono rotte o il telefono
+backend/astrolog/api/notifications.py _devices -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' i dispositivi che chi chiama puo' vedere; le altre sono rotte o il telefono
+backend/astrolog/api/notifications.py _devices -> backend/astrolog/api/notifications.py notifications: diversa perche' i dispositivi che chi chiama puo' vedere; le altre sono rotte o il telefono
+backend/astrolog/api/notifications.py _devices -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' i dispositivi che chi chiama puo' vedere; le altre sono rotte o il telefono
+backend/astrolog/api/notifications.py _phone_of -> backend/astrolog/api/access.py _phone: diversa perche' il telefono che access ha trovato; le altre lo cercano o ne sono la forma
+backend/astrolog/api/notifications.py _phone_of -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' il telefono che access ha trovato; le altre lo cercano o ne sono la forma
+backend/astrolog/api/notifications.py _phone_of -> backend/astrolog/api/notifications.py _devices: diversa perche' il telefono che access ha trovato; le altre lo cercano o ne sono la forma
+backend/astrolog/api/notifications.py _phone_of -> backend/astrolog/api/access.py _phone_refusal: diversa perche' il telefono che access ha trovato; le altre lo cercano o ne sono la forma
+backend/astrolog/api/notifications.py _phone_of -> backend/astrolog/api/phones.py remove_phone: diversa perche' il telefono che access ha trovato; le altre lo cercano o ne sono la forma
+backend/astrolog/api/page.py with_key -> backend/astrolog/startup.py token_for: diversa perche' mette la chiave di avvio nella pagina; le altre la fanno o la controllano
+backend/astrolog/api/page.py with_key -> backend/astrolog/api/page.py _served: diversa perche' mette la chiave di avvio nella pagina; le altre la fanno o la controllano
+backend/astrolog/api/page.py with_key -> backend/astrolog/api/access.py _is_free: diversa perche' mette la chiave di avvio nella pagina; le altre la fanno o la controllano
+backend/astrolog/api/page.py with_key -> backend/astrolog/selection/formula.py _Parser._atom: diversa perche' mette la chiave di avvio nella pagina; le altre la fanno o la controllano
+backend/astrolog/api/page.py with_key -> backend/astrolog/api/page.py _with_meta: diversa perche' mette la chiave di avvio nella pagina; le altre la fanno o la controllano
+backend/astrolog/api/page.py _with_meta -> backend/astrolog/api/page.py _served: diversa perche' aggiunge un'etichetta alla pagina; le altre la usano o scrivono altro
+backend/astrolog/api/page.py _with_meta -> frontend/src/DashboardNotte.tsx testaDellaNotte: diversa perche' aggiunge un'etichetta alla pagina; le altre la usano o scrivono altro
+backend/astrolog/api/page.py _with_meta -> backend/astrolog/api/paths.py _disk_case: diversa perche' aggiunge un'etichetta alla pagina; le altre la usano o scrivono altro
+backend/astrolog/api/page.py _with_meta -> backend/astrolog/api/page.py with_key: diversa perche' aggiunge un'etichetta alla pagina; le altre la usano o scrivono altro
+backend/astrolog/api/page.py _with_meta -> backend/astrolog/selection/view.py _tab_out: diversa perche' aggiunge un'etichetta alla pagina; le altre la usano o scrivono altro
+backend/astrolog/api/page.py mount_fallback -> backend/astrolog/api/page.py _served: diversa perche' la rotta di ogni pagina; le altre montano o servono
+backend/astrolog/api/page.py mount_fallback -> backend/astrolog/api/page.py is_page: diversa perche' la rotta di ogni pagina; le altre montano o servono
+backend/astrolog/api/page.py mount_fallback -> backend/astrolog/api/page.py mount: diversa perche' la rotta di ogni pagina; le altre montano o servono
+backend/astrolog/api/page.py mount_fallback -> backend/astrolog/api/app.py create_app: diversa perche' la rotta di ogni pagina; le altre montano o servono
+backend/astrolog/api/page.py mount_fallback -> backend/astrolog/api/access.py _refused: diversa perche' la rotta di ogni pagina; le altre montano o servono
+backend/astrolog/api/page.py _served -> backend/astrolog/api/page.py mount_fallback: diversa perche' la pagina per chi chiama, con o senza chiave; le altre la montano o la compongono
+backend/astrolog/api/page.py _served -> backend/astrolog/api/page.py _with_meta: diversa perche' la pagina per chi chiama, con o senza chiave; le altre la montano o la compongono
+backend/astrolog/api/page.py _served -> backend/astrolog/api/page.py with_key: diversa perche' la pagina per chi chiama, con o senza chiave; le altre la montano o la compongono
+backend/astrolog/api/page.py _served -> backend/astrolog/api/app.py create_app: diversa perche' la pagina per chi chiama, con o senza chiave; le altre la montano o la compongono
+backend/astrolog/api/page.py _served -> backend/astrolog/api/access.py _phone_refusal: diversa perche' la pagina per chi chiama, con o senza chiave; le altre la montano o la compongono
+backend/astrolog/api/phones.py Phone -> backend/astrolog/api/notifications.py PushDevice: diversa perche' un telefono abbinato come lo vede la pagina; le altre sono altri dati o il tipo del frontend
+backend/astrolog/api/phones.py Phone -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' un telefono abbinato come lo vede la pagina; le altre sono altri dati o il tipo del frontend
+backend/astrolog/api/phones.py Phone -> backend/astrolog/api/access.py _phone: diversa perche' un telefono abbinato come lo vede la pagina; le altre sono altri dati o il tipo del frontend
+backend/astrolog/api/phones.py Phone -> backend/astrolog/api/phones.py PhoneHome: diversa perche' un telefono abbinato come lo vede la pagina; le altre sono altri dati o il tipo del frontend
+backend/astrolog/api/phones.py Phone -> backend/astrolog/api/notifications.py _phone_of: diversa perche' un telefono abbinato come lo vede la pagina; le altre sono altri dati o il tipo del frontend
+backend/astrolog/api/phones.py PhonesOut -> frontend/src/ImpostazioniTelefoni.tsx Telefoni: diversa perche' la risposta della carta Telefoni; le altre la compongono o la leggono
+backend/astrolog/api/phones.py PhonesOut -> backend/astrolog/api/phones.py _card: diversa perche' la risposta della carta Telefoni; le altre la compongono o la leggono
+backend/astrolog/api/phones.py PhonesOut -> backend/astrolog/api/phones.py paired_phones: diversa perche' la risposta della carta Telefoni; le altre la compongono o la leggono
+backend/astrolog/api/phones.py PhonesOut -> frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni: diversa perche' la risposta della carta Telefoni; le altre la compongono o la leggono
+backend/astrolog/api/phones.py PhonesOut -> backend/astrolog/api/access.py _is_phones: diversa perche' la risposta della carta Telefoni; le altre la compongono o la leggono
+backend/astrolog/api/phones.py PairingCode -> backend/astrolog/api/phones.py new_pairing_code: diversa perche' il codice nella risposta; Pairing lo tiene in memoria, le altre lo usano
+backend/astrolog/api/phones.py PairingCode -> backend/astrolog/spine/phones.py new_pairing: diversa perche' il codice nella risposta; Pairing lo tiene in memoria, le altre lo usano
+backend/astrolog/api/phones.py PairingCode -> backend/astrolog/api/phones.py pair_phone: diversa perche' il codice nella risposta; Pairing lo tiene in memoria, le altre lo usano
+backend/astrolog/api/phones.py PairingCode -> frontend/src/MeteoMisure.tsx fattori: diversa perche' il codice nella risposta; Pairing lo tiene in memoria, le altre lo usano
+backend/astrolog/api/phones.py PairingCode -> backend/astrolog/api/access.py _refused: diversa perche' il codice nella risposta; Pairing lo tiene in memoria, le altre lo usano
+backend/astrolog/api/phones.py PairIn -> backend/astrolog/api/phones.py pair_phone: diversa perche' cio' che il telefono scrive; le altre lo usano
+backend/astrolog/api/phones.py PairIn -> frontend/src/AppDelTelefono.tsx Abbina: diversa perche' cio' che il telefono scrive; le altre lo usano
+backend/astrolog/api/phones.py PairIn -> backend/astrolog/spine/project_offers.py meet: diversa perche' cio' che il telefono scrive; le altre lo usano
+backend/astrolog/api/phones.py PairIn -> backend/astrolog/spine/research_words.py asked: diversa perche' cio' che il telefono scrive; le altre lo usano
+backend/astrolog/api/phones.py PairIn -> backend/astrolog/spine/archive_finished.py _pair_nights: diversa perche' cio' che il telefono scrive; le altre lo usano
+backend/astrolog/api/phones.py PhoneKey -> backend/astrolog/api/access.py _phone: diversa perche' la chiave di un telefono, intera una volta; ComputerKey porta anche il nome
+backend/astrolog/api/phones.py PhoneKey -> backend/astrolog/api/phones.py remove_phone: diversa perche' la chiave di un telefono, intera una volta; ComputerKey porta anche il nome
+backend/astrolog/api/phones.py PhoneKey -> backend/astrolog/api/access.py _phone_refusal: diversa perche' la chiave di un telefono, intera una volta; ComputerKey porta anche il nome
+backend/astrolog/api/phones.py PhoneKey -> backend/astrolog/api/nina_link.py ComputerKey: diversa perche' la chiave di un telefono, intera una volta; ComputerKey porta anche il nome
+backend/astrolog/api/phones.py PhoneKey -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' la chiave di un telefono, intera una volta; ComputerKey porta anche il nome
+backend/astrolog/api/phones.py PhoneHome -> backend/astrolog/api/phones.py phone_home: diversa perche' lingua e accento per un telefono; le altre sono altri dati
+backend/astrolog/api/phones.py PhoneHome -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' lingua e accento per un telefono; le altre sono altri dati
+backend/astrolog/api/phones.py PhoneHome -> backend/astrolog/api/access.py _phone: diversa perche' lingua e accento per un telefono; le altre sono altri dati
+backend/astrolog/api/phones.py PhoneHome -> backend/astrolog/api/notifications.py _phone_of: diversa perche' lingua e accento per un telefono; le altre sono altri dati
+backend/astrolog/api/phones.py PhoneHome -> backend/astrolog/api/phones.py Phone: diversa perche' lingua e accento per un telefono; le altre sono altri dati
+backend/astrolog/api/phones.py _card -> backend/astrolog/api/phones.py paired_phones: diversa perche' compone la carta Telefoni; quella di nina_link i computer
+backend/astrolog/api/phones.py _card -> backend/astrolog/api/phones.py PhonesOut: diversa perche' compone la carta Telefoni; quella di nina_link i computer
+backend/astrolog/api/phones.py _card -> frontend/src/ImpostazioniTelefoni.tsx Telefoni: diversa perche' compone la carta Telefoni; quella di nina_link i computer
+backend/astrolog/api/phones.py _card -> backend/astrolog/api/nina_link.py _card: diversa perche' compone la carta Telefoni; quella di nina_link i computer
+backend/astrolog/api/phones.py _card -> backend/astrolog/api/access.py _phone: diversa perche' compone la carta Telefoni; quella di nina_link i computer
+backend/astrolog/api/phones.py paired_phones -> frontend/src/ImpostazioniTelefoni.tsx Telefoni: diversa perche' la rotta che legge i telefoni; le altre compongono o scrivono
+backend/astrolog/api/phones.py paired_phones -> backend/astrolog/api/phones.py _card: diversa perche' la rotta che legge i telefoni; le altre compongono o scrivono
+backend/astrolog/api/phones.py paired_phones -> backend/astrolog/api/phones.py PhonesOut: diversa perche' la rotta che legge i telefoni; le altre compongono o scrivono
+backend/astrolog/api/phones.py paired_phones -> backend/astrolog/api/access.py _phone: diversa perche' la rotta che legge i telefoni; le altre compongono o scrivono
+backend/astrolog/api/phones.py paired_phones -> backend/astrolog/api/phones.py new_pairing_code: diversa perche' la rotta che legge i telefoni; le altre compongono o scrivono
+backend/astrolog/api/phones.py new_pairing_code -> backend/astrolog/spine/phones.py new_pairing: diversa perche' la rotta che crea il codice e lo tiene; new_pairing lo estrae
+backend/astrolog/api/phones.py new_pairing_code -> backend/astrolog/api/phones.py PairingCode: diversa perche' la rotta che crea il codice e lo tiene; new_pairing lo estrae
+backend/astrolog/api/phones.py new_pairing_code -> backend/astrolog/api/phones.py pair_phone: diversa perche' la rotta che crea il codice e lo tiene; new_pairing lo estrae
+backend/astrolog/api/phones.py new_pairing_code -> backend/astrolog/spine/phones.py Pairing: diversa perche' la rotta che crea il codice e lo tiene; new_pairing lo estrae
+backend/astrolog/api/phones.py new_pairing_code -> backend/astrolog/api/phones.py paired_phones: diversa perche' la rotta che crea il codice e lo tiene; new_pairing lo estrae
+backend/astrolog/api/phones.py remove_phone -> backend/astrolog/spine/phones.py remove: diversa perche' la rotta col suo 404; phones.remove toglie la riga
+backend/astrolog/api/phones.py remove_phone -> backend/astrolog/api/access.py _phone: diversa perche' la rotta col suo 404; phones.remove toglie la riga
+backend/astrolog/api/phones.py remove_phone -> backend/astrolog/api/access.py _phone_refusal: diversa perche' la rotta col suo 404; phones.remove toglie la riga
+backend/astrolog/api/phones.py remove_phone -> backend/astrolog/api/phones.py PhoneKey: diversa perche' la rotta col suo 404; phones.remove toglie la riga
+backend/astrolog/api/phones.py remove_phone -> backend/astrolog/api/notifications.py _phone_of: diversa perche' la rotta col suo 404; phones.remove toglie la riga
+backend/astrolog/api/phones.py pair_phone -> backend/astrolog/api/phones.py new_pairing_code: diversa perche' la rotta che scambia il codice con la chiave; le altre fanno il codice
+backend/astrolog/api/phones.py pair_phone -> backend/astrolog/api/phones.py PairingCode: diversa perche' la rotta che scambia il codice con la chiave; le altre fanno il codice
+backend/astrolog/api/phones.py pair_phone -> backend/astrolog/spine/phones.py new_pairing: diversa perche' la rotta che scambia il codice con la chiave; le altre fanno il codice
+backend/astrolog/api/phones.py pair_phone -> backend/astrolog/api/access.py _phone_refusal: diversa perche' la rotta che scambia il codice con la chiave; le altre fanno il codice
+backend/astrolog/api/phones.py pair_phone -> backend/astrolog/api/phones.py remove_phone: diversa perche' la rotta che scambia il codice con la chiave; le altre fanno il codice
+backend/astrolog/api/phones.py phone_home -> backend/astrolog/api/phones.py PhoneHome: diversa perche' la rotta di lingua e accento; le altre sono forme o chiavi
+backend/astrolog/api/phones.py phone_home -> backend/astrolog/spine/body_names.py name_now: diversa perche' la rotta di lingua e accento; le altre sono forme o chiavi
+backend/astrolog/api/phones.py phone_home -> backend/astrolog/api/phones.py PhoneKey: diversa perche' la rotta di lingua e accento; le altre sono forme o chiavi
+backend/astrolog/api/phones.py phone_home -> backend/astrolog/api/access.py _phone_refusal: diversa perche' la rotta di lingua e accento; le altre sono forme o chiavi
+backend/astrolog/api/phones.py phone_home -> backend/astrolog/api/notifications.py _phone_of: diversa perche' la rotta di lingua e accento; le altre sono forme o chiavi
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/api/access.py caller: diversa perche' se una richiesta passa da un proxy di qui; caller decide con quella
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/api/access.py Caller: diversa perche' se una richiesta passa da un proxy di qui; caller decide con quella
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/spine/backup.py _stays_out: diversa perche' se una richiesta passa da un proxy di qui; caller decide con quella
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/pipeline/timeouts.py limits: diversa perche' se una richiesta passa da un proxy di qui; caller decide con quella
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/spine/backup.py restore: diversa perche' se una richiesta passa da un proxy di qui; caller decide con quella
+backend/astrolog/notify/devices.py named -> backend/astrolog/notify/devices.py _named: diversa perche' browser e sistema di uno user agent; _named ne cerca uno
+backend/astrolog/notify/devices.py named -> frontend/src/notificheDelBrowser.ts diApple: diversa perche' browser e sistema di uno user agent; _named ne cerca uno
+backend/astrolog/notify/devices.py named -> backend/astrolog/api/notifications.py add_push_device: diversa perche' browser e sistema di uno user agent; _named ne cerca uno
+backend/astrolog/notify/devices.py named -> frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser: diversa perche' browser e sistema di uno user agent; _named ne cerca uno
+backend/astrolog/notify/devices.py named -> backend/astrolog/notify/devices.py add: diversa perche' browser e sistema di uno user agent; _named ne cerca uno
+backend/astrolog/spine/nina_computers.py hashed -> backend/astrolog/spine/previews.py digest_of: diversa perche' l'impronta di una chiave casuale; le altre di un'immagine o altro
+backend/astrolog/spine/nina_computers.py hashed -> backend/astrolog/frame_previews.py is_fingerprint: diversa perche' l'impronta di una chiave casuale; le altre di un'immagine o altro
+backend/astrolog/spine/nina_computers.py hashed -> backend/astrolog/site_of.py Site.place: diversa perche' l'impronta di una chiave casuale; le altre di un'immagine o altro
+backend/astrolog/spine/nina_computers.py hashed -> backend/astrolog/spine/previews.py restore: diversa perche' l'impronta di una chiave casuale; le altre di un'immagine o altro
+backend/astrolog/spine/nina_computers.py hashed -> backend/astrolog/spine/previews.py in_use: diversa perche' l'impronta di una chiave casuale; le altre di un'immagine o altro
+backend/astrolog/spine/nina_computers.py renew -> backend/astrolog/api/access.py _computer: diversa perche' una chiave nuova per un computer; access la cerca soltanto
+backend/astrolog/spine/nina_computers.py of_key -> backend/astrolog/spine/phones.py of_key: diversa perche' il telefono di una chiave, il computer nell'altro modulo; tabelle diverse
+backend/astrolog/spine/nina_computers.py _date -> backend/astrolog/spine/nina_computers.py is_new_call: diversa perche' scrive l'ultima chiamata di un computer; is_new_call dice se serve
+backend/astrolog/spine/nina_computers.py _date -> backend/astrolog/spine/phones.py of_key: diversa perche' scrive l'ultima chiamata di un computer; is_new_call dice se serve
+backend/astrolog/spine/nina_computers.py _date -> backend/astrolog/api/tower.py _cards: diversa perche' scrive l'ultima chiamata di un computer; is_new_call dice se serve
+backend/astrolog/spine/nina_computers.py is_new_call -> backend/astrolog/spine/nina_computers.py _date: diversa perche' se una chiamata va datata; le altre la scrivono o confrontano altro
+backend/astrolog/spine/nina_computers.py is_new_call -> backend/astrolog/spine/phones.py of_key: diversa perche' se una chiamata va datata; le altre la scrivono o confrontano altro
+backend/astrolog/spine/nina_computers.py is_new_call -> backend/astrolog/pipeline/cores.py side_by_side: diversa perche' se una chiamata va datata; le altre la scrivono o confrontano altro
+backend/astrolog/spine/nina_computers.py is_new_call -> backend/astrolog/spine/tower_live.py offline: diversa perche' se una chiamata va datata; le altre la scrivono o confrontano altro
+backend/astrolog/spine/nina_computers.py is_new_call -> backend/astrolog/api/nina_link.py NinaComputer: diversa perche' se una chiamata va datata; le altre la scrivono o confrontano altro
+backend/astrolog/spine/phones.py Pairing -> backend/astrolog/api/phones.py new_pairing_code: diversa perche' il codice in memoria con scadenza e tentativi; le altre lo creano o lo mostrano
+backend/astrolog/spine/phones.py Pairing -> backend/astrolog/spine/phones.py new_pairing: diversa perche' il codice in memoria con scadenza e tentativi; le altre lo creano o lo mostrano
+backend/astrolog/spine/phones.py Pairing -> backend/astrolog/api/phones.py pair_phone: diversa perche' il codice in memoria con scadenza e tentativi; le altre lo creano o lo mostrano
+backend/astrolog/spine/phones.py Pairing -> backend/astrolog/api/phones.py PairingCode: diversa perche' il codice in memoria con scadenza e tentativi; le altre lo creano o lo mostrano
+backend/astrolog/spine/phones.py Pairing -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' il codice in memoria con scadenza e tentativi; le altre lo creano o lo mostrano
+backend/astrolog/spine/phones.py Pairing.takes -> backend/astrolog/spine/phones.py Pairing: diversa perche' se il codice scritto e' quello, e lo consuma; le altre lo creano
+backend/astrolog/spine/phones.py Pairing.takes -> backend/astrolog/api/phones.py new_pairing_code: diversa perche' se il codice scritto e' quello, e lo consuma; le altre lo creano
+backend/astrolog/spine/phones.py Pairing.takes -> backend/astrolog/spine/phones.py new_pairing: diversa perche' se il codice scritto e' quello, e lo consuma; le altre lo creano
+backend/astrolog/spine/phones.py Pairing.takes -> backend/astrolog/spine/search.py _year: diversa perche' se il codice scritto e' quello, e lo consuma; le altre lo creano
+backend/astrolog/spine/phones.py Pairing.takes -> backend/astrolog/api/phones.py pair_phone: diversa perche' se il codice scritto e' quello, e lo consuma; le altre lo creano
+backend/astrolog/spine/phones.py new_pairing -> backend/astrolog/api/phones.py new_pairing_code: diversa perche' estrae il codice; la rotta lo tiene e lo mostra
+backend/astrolog/spine/phones.py new_pairing -> backend/astrolog/api/phones.py PairingCode: diversa perche' estrae il codice; la rotta lo tiene e lo mostra
+backend/astrolog/spine/phones.py new_pairing -> backend/astrolog/api/phones.py pair_phone: diversa perche' estrae il codice; la rotta lo tiene e lo mostra
+backend/astrolog/spine/phones.py new_pairing -> backend/astrolog/spine/phones.py Pairing: diversa perche' estrae il codice; la rotta lo tiene e lo mostra
+backend/astrolog/spine/phones.py new_pairing -> frontend/src/MeteoMisure.tsx fattori: diversa perche' estrae il codice; la rotta lo tiene e lo mostra
+backend/astrolog/spine/phones.py of_key -> backend/astrolog/spine/nina_computers.py of_key: diversa perche' il telefono di una chiave, il computer nell'altro modulo; tabelle diverse
+backend/astrolog/spine/phones.py of_key -> backend/astrolog/spine/nina_computers.py _date: diversa perche' il telefono di una chiave, il computer nell'altro modulo; tabelle diverse
+backend/astrolog/spine/phones.py of_key -> backend/astrolog/spine/nina_computers.py is_new_call: diversa perche' il telefono di una chiave, il computer nell'altro modulo; tabelle diverse
+backend/astrolog/spine/phones.py of_key -> backend/astrolog/spine/nina_computers.py add: diversa perche' il telefono di una chiave, il computer nell'altro modulo; tabelle diverse
+backend/astrolog/spine/phones.py of_key -> backend/astrolog/db/config.py read: diversa perche' il telefono di una chiave, il computer nell'altro modulo; tabelle diverse
+frontend/src/AppDelTelefono.tsx NonAbbinato -> frontend/src/AppDelTelefono.tsx AppDelTelefono: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppDelTelefono.tsx NonAbbinato -> backend/astrolog/spine/nina_computers.py of_key: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppDelTelefono.tsx NonAbbinato -> frontend/src/TuttoDellaNotte.tsx NonTrovata: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppDelTelefono.tsx NonAbbinato -> frontend/src/TuttoDellOggetto.tsx NonTrovato: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppDelTelefono.tsx NonAbbinato -> frontend/src/AppDelTelefono.tsx Abbina: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/i18n/index.ts linguaDa: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/i18n/index.ts usaLingua: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/RicercaReportPagine.tsx Notti: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/App.tsx App: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/Wizard.tsx sitoDiCasa: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppDelTelefono.tsx LePagine -> frontend/src/Impostazioni.tsx Notifiche: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppDelTelefono.tsx LePagine -> frontend/src/Selezione.tsx Testa: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppDelTelefono.tsx LePagine -> frontend/src/AnnoTelefono.tsx Statistiche: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppDelTelefono.tsx LePagine -> frontend/src/Impostazioni.tsx Impostazioni: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppDelTelefono.tsx LePagine -> backend/astrolog/research/campaigns.py _said: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppDelTelefono.tsx Abbina -> frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/AppDelTelefono.tsx Abbina -> backend/astrolog/api/phones.py PairIn: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/AppDelTelefono.tsx Abbina -> backend/astrolog/spine/project_offers.py meet: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/AppDelTelefono.tsx Abbina -> backend/astrolog/api/phones.py pair_phone: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/AppDelTelefono.tsx Abbina -> frontend/src/api/motivo.ts codiceDi: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/chiaveDelTelefono.ts suTelefono -> frontend/src/api/token.ts tokenFromPage: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/chiaveDelTelefono.ts suTelefono -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/chiaveDelTelefono.ts suTelefono -> frontend/src/chiaveDelTelefono.ts chiaveDelTelefono: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/chiaveDelTelefono.ts suTelefono -> frontend/src/RicercaReport.tsx stampa: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/chiaveDelTelefono.ts suTelefono -> backend/astrolog/api/phones.py PhoneKey: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> frontend/src/chiaveDelTelefono.ts tieniLaChiave: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> backend/astrolog/api/access.py _phone: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> frontend/src/main.tsx AppDelTelefono: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> frontend/src/MisureDeiFrame.tsx ricorda: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/TorreParole.ts chiave: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/MisureDati.ts chiaveDi: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/chiaveDelTelefono.ts chiaveDelTelefono: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/ImpostazioniTelefoni.tsx Telefoni -> backend/astrolog/api/phones.py PhonesOut: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
+frontend/src/ImpostazioniTelefoni.tsx Telefoni -> backend/astrolog/api/phones.py paired_phones: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
+frontend/src/ImpostazioniTelefoni.tsx Telefoni -> frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
+frontend/src/ImpostazioniTelefoni.tsx Telefoni -> backend/astrolog/api/phones.py _card: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
+frontend/src/ImpostazioniTelefoni.tsx Telefoni -> frontend/src/ImpostazioniTelefoni.tsx Righe: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
+frontend/src/ImpostazioniTelefoni.tsx Telefono -> frontend/src/chiaveDelTelefono.ts chiaveDelTelefono: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
+frontend/src/ImpostazioniTelefoni.tsx Telefono -> backend/astrolog/api/access.py _phone: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
+frontend/src/ImpostazioniTelefoni.tsx Telefono -> backend/astrolog/api/notifications.py _phone_of: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
+frontend/src/ImpostazioniTelefoni.tsx Telefono -> backend/astrolog/api/phones.py PhoneHome: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
+frontend/src/ImpostazioniTelefoni.tsx Telefono -> frontend/src/main.tsx AppDelTelefono: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
+frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser -> backend/astrolog/notify/devices.py Device: diversa perche' il nome a schermo di un browser; le altre ne tengono i dati
+frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser -> backend/astrolog/api/notifications.py PushDevice: diversa perche' il nome a schermo di un browser; le altre ne tengono i dati
+frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser -> backend/astrolog/spine/phones.py add: diversa perche' il nome a schermo di un browser; le altre ne tengono i dati
+frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser -> backend/astrolog/api/notifications.py _section: diversa perche' il nome a schermo di un browser; le altre ne tengono i dati
+frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser -> frontend/src/MisureDeiFrame.tsx letta: diversa perche' il nome a schermo di un browser; le altre ne tengono i dati
+frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni -> frontend/src/ImpostazioniTelefoni.tsx Telefoni: diversa perche' la carta Telefoni; le altre sono righe, tipi o altre sezioni
+frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni -> backend/astrolog/api/phones.py PhonesOut: diversa perche' la carta Telefoni; le altre sono righe, tipi o altre sezioni
+frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni -> frontend/src/ImpostazioniTelefoni.tsx Righe: diversa perche' la carta Telefoni; le altre sono righe, tipi o altre sezioni
+frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' la carta Telefoni; le altre sono righe, tipi o altre sezioni
+frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni -> frontend/src/ImpostazioniNotifiche.tsx Notifiche: diversa perche' la carta Telefoni; le altre sono righe, tipi o altre sezioni
+frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo: diversa perche' le righe dei telefoni; le altre righe hanno altri campi
+frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniNinaComputer.tsx RigaComputer: diversa perche' le righe dei telefoni; le altre righe hanno altri campi
+frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' le righe dei telefoni; le altre righe hanno altri campi
+frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' le righe dei telefoni; le altre righe hanno altri campi
+frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera: diversa perche' le righe dei telefoni; le altre righe hanno altri campi
+frontend/src/main.tsx AppDelTelefono -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppDelTelefono -> frontend/src/chiaveDelTelefono.ts chiaveDelTelefono: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppDelTelefono -> backend/astrolog/api/app.py create_app: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppDelTelefono -> backend/astrolog/api/app.py _lifespan: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppDelTelefono -> frontend/src/disegnoDelTreno.ts PILLOLA_PX: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/PrimoAvvioCornice.tsx Fondo -> frontend/src/componenti/Pagina.tsx Pagina: diversa perche' il fondo di una pagina senza telaio; Pagina sta dentro il telaio
+frontend/src/PrimoAvvioCornice.tsx Fondo -> frontend/src/ImpostazioniComune.tsx GrigliaImpostazioni: diversa perche' il fondo di una pagina senza telaio; Pagina sta dentro il telaio
+frontend/src/PrimoAvvioCornice.tsx Fondo -> frontend/src/DashboardTelefono.tsx ColonnaTelefono: diversa perche' il fondo di una pagina senza telaio; Pagina sta dentro il telaio
+frontend/src/PrimoAvvioCornice.tsx Fondo -> frontend/src/ConfermareGuscio.tsx Guscio: diversa perche' il fondo di una pagina senza telaio; Pagina sta dentro il telaio
+frontend/src/PrimoAvvioCornice.tsx Fondo -> frontend/src/PrimoAvvioCornice.tsx CorniceAvvio: diversa perche' il fondo di una pagina senza telaio; Pagina sta dentro il telaio
+frontend/src/Torre.tsx TorreDesktop -> frontend/src/ImpostazioniNinaNotte.tsx Numero: diversa perche' la Torre letta, in attesa o in errore; le altre sono altre carte
+backend/astrolog/api/access.py _is_free -> backend/astrolog/spine/planner_create.py _Ctx.row: diversa perche' se si entra senza cercare la chiave nel database; le altre la cercano o la fanno
+backend/astrolog/api/notifications.py _devices -> backend/astrolog/api/access.py _phone_refusal: diversa perche' i dispositivi che chi chiama puo' vedere; le altre sono rotte o il telefono
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/api/access.py TrustedNames: diversa perche' se una richiesta passa da un proxy di qui; caller decide con quella
+backend/astrolog/spine/backup.py _stays_out -> backend/astrolog/api/access.py Caller: diversa perche' dice quali sezioni non tornano su questa macchina; le altre scrivono o riportano
+frontend/src/AppDelTelefono.tsx Abbina -> backend/astrolog/api/access.py _phone_refusal: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta

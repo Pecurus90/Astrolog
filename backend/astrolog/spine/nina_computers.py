@@ -7,7 +7,7 @@ import secrets
 import sqlite3
 from typing import Any
 
-from ..clock import now_iso, parse_iso, seconds_between
+from ..clock import kept, now_iso, seconds_between
 
 log = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ class NameTakenError(ValueError):
     """Another computer has that name."""
 
 
-def _hash(key: str) -> str:
+def hashed(key: str) -> str:
     """Plain SHA-256: the key is random, there is no word to guess."""
     return hashlib.sha256(key.encode()).hexdigest()
 
@@ -44,7 +44,7 @@ def add(conn: sqlite3.Connection, name: str) -> str:
     try:
         conn.execute(
             "INSERT INTO nina_computers (name, key_hash, key_end, created_at) VALUES (?, ?, ?, ?)",
-            (name, _hash(key), key[-_SHOWN:], now_iso()),
+            (name, hashed(key), key[-_SHOWN:], now_iso()),
         )
     except sqlite3.IntegrityError as e:
         raise NameTakenError from e
@@ -57,7 +57,7 @@ def renew(conn: sqlite3.Connection, computer_id: int) -> tuple[str, str] | None:
     row = conn.execute(
         "UPDATE nina_computers SET key_hash = ?, key_end = ?, off_at = NULL WHERE id = ?"
         " RETURNING name",
-        (_hash(key), key[-_SHOWN:], computer_id),
+        (hashed(key), key[-_SHOWN:], computer_id),
     ).fetchone()
     return None if row is None else (row[0], key)
 
@@ -73,7 +73,7 @@ def turn(conn: sqlite3.Connection, computer_id: int, on: bool) -> bool:
 
 def of_key(conn: sqlite3.Connection, key: str) -> int | None:
     """The computer a key opens for, its call dated; None for a wrong or turned off key."""
-    row = conn.execute(_OF_KEY, (_hash(key),)).fetchone()
+    row = conn.execute(_OF_KEY, (hashed(key),)).fetchone()
     if row is None:
         return None
     try:
@@ -86,10 +86,13 @@ def of_key(conn: sqlite3.Connection, key: str) -> int | None:
 def _date(conn: sqlite3.Connection, computer_id: int, heard_at: str | None) -> None:
     """Writes the call's instant, at most once a minute."""
     now = now_iso()
-    before, after = parse_iso(heard_at), parse_iso(now)
-    if before and after and abs(seconds_between(before, after)) < _EVERY_S:
-        return
-    conn.execute("UPDATE nina_computers SET heard_at = ? WHERE id = ?", (now, computer_id))
+    if is_new_call(heard_at, now):
+        conn.execute("UPDATE nina_computers SET heard_at = ? WHERE id = ?", (now, computer_id))
+
+
+def is_new_call(heard_at: str | None, now: str) -> bool:
+    """Whether a call is worth a write: another minute than the last one's."""
+    return heard_at is None or abs(seconds_between(kept(heard_at), kept(now))) >= _EVERY_S
 
 
 def uses(conn: sqlite3.Connection, computer_id: int, rig_key: str, site_id: int) -> None:

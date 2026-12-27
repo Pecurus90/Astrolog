@@ -175,7 +175,7 @@ function Tappe({ passi, formato }: { passi: readonly Passo[]; formato: Formato }
 }
 
 /** The page of the first run: the board's root, the saved theme, no frame around it. */
-function Fondo({ formato, children }: { formato: Formato; children: ReactNode }) {
+export function Fondo({ formato, children }: { formato: Formato; children: ReactNode }) {
   return (
     <Tema>
       <div

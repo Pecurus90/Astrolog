@@ -3,6 +3,7 @@ Internet."""
 
 import ipaddress
 import socket
+from collections.abc import Iterable, Mapping
 
 # Tailscale's IPv4 addresses. [C tailscale.com/docs/concepts/tailscale-ip-addresses: 100.64.0.0/10]
 TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
@@ -27,6 +28,11 @@ TAILSCALE_NAMES = "*.ts.net"
 # An address to route towards, never sent anything. [C RFC 5737 par. 3: TEST-NET-1, documentation]
 _FAR = ("192.0.2.1", 9)
 
+# What a proxy on this machine adds for whom it calls. [C MDN X-Forwarded-For, -Proto, -Host;
+# RFC 7239 Forwarded; tailscale.com/kb/1312/serve, Tailscale-User-Login]
+_PROXIED = ("x-forwarded-for", "x-forwarded-proto", "x-forwarded-host", "forwarded",
+            "tailscale-user-login")  # fmt: skip
+
 _Address = ipaddress.IPv4Address | ipaddress.IPv6Address
 
 
@@ -49,6 +55,14 @@ def is_home(peer: str | None) -> bool:
     """Whether a caller's address is on the home network or on Tailscale."""
     a = _address(peer)
     return a is not None and any(a in net for net in HOME)
+
+
+def is_proxied(headers: Mapping[str, str], local_names: Iterable[str]) -> bool:
+    """The request came through a proxy on this machine, https in front: it says so, or it was
+    called by a name that is not this machine's own. What it asks for is not asked from here."""
+    host = headers.get("host")
+    ours = host is not None and host.partition(":")[0].lower() in local_names
+    return any(h in headers for h in _PROXIED) or not ours
 
 
 def addresses() -> list[tuple[str, bool]]:

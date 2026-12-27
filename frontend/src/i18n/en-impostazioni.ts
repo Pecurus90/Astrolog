@@ -187,6 +187,29 @@ export const enImpostazioni = {
     "The browser could not turn them on: check the connection and try again.",
   "settings.notifications.unknown":
     "AstroLog does not know this browser\u{2019}s notification service: try Chrome, Edge, Firefox or Safari.",
+  "settings.phones": "Phones",
+  "settings.phones.unavailable": "Phones not available",
+  "settings.phones.pair": "Pair a phone",
+  "settings.phones.again": "Another code",
+  "settings.phones.how":
+    "A paired phone opens the Control tower and receives the notifications; the archive stays here. It takes AstroLog\u{2019}s https address: the guide, under On the phone, says how to get one.",
+  "settings.phones.nas":
+    "Here a phone opens the whole app and needs no pairing. Notifications take the https address: the guide, under On the phone, says how to get one.",
+  "settings.phones.code": "Type it on the phone. It is good once, until {ora}.",
+  "settings.phones.never": "not heard yet",
+  "settings.phones.since": "paired on {d}",
+  "settings.phones.remove.aria": "Remove the phone {n}",
+  "phone.nav": "Pages",
+  "phone.pair": "Pair this phone",
+  "phone.pair.off": "This phone is no longer paired.",
+  "phone.pair.how":
+    "In AstroLog, on the computer, open Settings, Notifications, and press Pair a phone: type here the code that appears.",
+  "phone.pair.home":
+    "First put it among the apps: tap Share, then Add to Home Screen. Open AstroLog from there and type the code.",
+  "phone.pair.code": "Code",
+  "phone.pair.do": "Pair",
+  "phone.pair.going": "Pairing\u{2026}",
+  "phone.pair.wrong": "Wrong or expired code: make another on the computer.",
   "settings.notifications.what": "What it tells you",
   "settings.notifications.nina": "N.I.N.A.",
   "settings.notifications.nina.what":

@@ -62,7 +62,18 @@ class TryOut(BaseModel):
     tried: list[Tried]
 
 
-def _section(conn: sqlite3.Connection) -> NotificationsOut:
+def _devices(request: Request, conn: sqlite3.Connection) -> list[devices.Device]:
+    """Every device; to a paired phone, its own alone."""
+    phone = _phone_of(request)
+    return [d for d in devices.every(conn) if phone in (None, d.phone_id)]
+
+
+def _phone_of(request: Request) -> int | None:
+    """The paired phone that calls, as `access` found it."""
+    return getattr(request.state, "phone_id", None)
+
+
+def _section(request: Request, conn: sqlite3.Connection) -> NotificationsOut:
     """The whole section, after a read or a write."""
     return NotificationsOut(
         public_key=devices.public_key(conn),
@@ -74,15 +85,15 @@ def _section(conn: sqlite3.Connection) -> NotificationsOut:
                 added_at=d.added_at,
                 endpoint_end=d.endpoint_end,
             )
-            for d in devices.every(conn)
+            for d in _devices(request, conn)
         ],
     )
 
 
 @router.get("/notifications", response_model=NotificationsOut)
-def notifications(conn: sqlite3.Connection = Depends(get_db)) -> NotificationsOut:
-    """The key to subscribe with and the devices, in order of arrival."""
-    return _section(conn)
+def notifications(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> NotificationsOut:
+    """The key to subscribe with and the devices, in order of arrival; to a phone, its own."""
+    return _section(request, conn)
 
 
 @router.post("/notifications/devices", response_model=NotificationsOut)
@@ -93,32 +104,33 @@ def add_push_device(
     `User-Agent`. The same address again is the same device. 422 `unknown_push_service`."""
     try:
         with transaction(conn):
-            devices.add(
-                conn, body.endpoint, body.p256dh, body.auth, request.headers.get("user-agent", "")
-            )
+            agent = request.headers.get("user-agent", "")
+            keys = (body.endpoint, body.p256dh, body.auth)
+            devices.add(conn, *keys, agent, _phone_of(request))
     except devices.UnknownServiceError as e:
         raise HTTPException(status_code=422, detail={"code": "unknown_push_service"}) from e
-    return _section(conn)
+    return _section(request, conn)
 
 
 @router.delete("/notifications/devices/{device_id}", response_model=NotificationsOut)
 def remove_push_device(
-    device_id: int, conn: sqlite3.Connection = Depends(get_db)
+    device_id: int, request: Request, conn: sqlite3.Connection = Depends(get_db)
 ) -> NotificationsOut:
-    """That device receives no more. 404 `device_not_found`."""
-    with transaction(conn):
-        found = devices.remove(conn, device_id)
-    if not found:
+    """That device receives no more. 404 `device_not_found`: for a phone, another's too."""
+    if device_id not in {d.id for d in _devices(request, conn)}:
         raise HTTPException(status_code=404, detail={"code": "device_not_found"})
-    return _section(conn)
+    with transaction(conn):
+        devices.remove(conn, device_id)
+    return _section(request, conn)
 
 
 @router.post("/notifications/test", response_model=TryOut)
-def try_notifications(conn: sqlite3.Connection = Depends(get_db)) -> TryOut:
-    """A notification to every device, now. One its service no longer knows is taken off."""
+def try_notifications(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> TryOut:
+    """A notification to every device of `GET /notifications`, now. One its service no longer knows
+    is taken off."""
     key, said = devices.private_key(conn), words.trial(config.read(conn).language)
     message = push.Message(*said, path="/impostazioni/notifiche", tag="try", lasts_s=_TRY_LASTS_S)
-    tried = [(d.id, push.send(d, key, message)) for d in devices.every(conn)]
+    tried = [(d.id, push.send(d, key, message)) for d in _devices(request, conn)]
     with transaction(conn):
         for device_id, outcome in tried:
             if outcome == push.Outcome.GONE:

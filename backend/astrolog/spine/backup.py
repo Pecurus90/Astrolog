@@ -223,7 +223,7 @@ _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
     "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night", "rig_filters",
-    "register_notes", "report_template", "report_issues", "push_devices",
+    "register_notes", "report_template", "report_issues", "push_devices", "phones",
 )  # fmt: skip
 
 
@@ -232,6 +232,7 @@ _COUNTED: Final = (
     "declarations", "header_aliases", "camera_biases", "selection_rules", "selection_formulas",
     "projects", "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night",
     "rig_filters", "register_notes", "report_template", "report_issues", "push_devices",
+    "phones",
 )  # fmt: skip
 
 
@@ -313,8 +314,9 @@ def _restore_answers(
             " VALUES (?, ?, ?)",
             (b["camera"], b["offset"], b["bias_adu"]),
         )
+    stays_out = _stays_out(conn, this_machine=this_machine)
     for table, columns in _SELECTION:  # the selection's rows, keyed by setup, filter and group
-        if _stays_out(conn, table, this_machine=this_machine):
+        if table in stays_out:
             continue
         if table in ("report_template", "report_issues"):
             continue  # checked field by field, below: it may be someone else's
@@ -335,12 +337,13 @@ def _restore_answers(
     _restore_projects(conn, data.get("projects", []))
 
 
-def _stays_out(conn: sqlite3.Connection, table: str, *, this_machine: bool) -> bool:
-    """Another machine's keys do not open this one; and browsers that said yes to this machine's
-    key would fall silent with the file's."""
+def _stays_out(conn: sqlite3.Connection, *, this_machine: bool) -> frozenset[str]:
+    """The sections not taken back. Another machine's keys do not open this one; and browsers that
+    said yes to this machine's key would fall silent with the file's."""
     if not this_machine:
-        return table in _KEYED
-    return table in _PUSH and conn.execute("SELECT 1 FROM push_devices").fetchone() is not None
+        return _KEYED
+    here = "SELECT EXISTS (SELECT 1 FROM push_devices) OR EXISTS (SELECT 1 FROM phones)"
+    return _PUSH if conn.execute(here).fetchone()[0] else frozenset()
 
 
 # A project's columns in the file, keyed by object and setup.
@@ -417,12 +420,14 @@ _SELECTION: Final = (
     ("register_notes", ("key", "note", "names", "watched", "priority", "archived", "uncounted")),
     # the notifications' key, then who said yes to it (notifiche.md): one without the other is dead
     ("push_key", ("id", "private_key", "public_key")),
-    ("push_devices", ("endpoint", "p256dh", "auth", "browser", "system", "added_at")),
+    # the phones first: their devices name them, and here the number is kept with them
+    ("phones", ("id", "browser", "system", "key_hash", "added_at")),
+    ("push_devices", ("endpoint", "p256dh", "auth", "browser", "system", "added_at", "phone_id")),
     # what was already told, no user answer: told again it would be noise
     ("notices_said", ("alert", "subject", "kind", "episode", "told", "said_at")),
 )  # fmt: skip
-# The notifications' two sections: they come back together or not at all.
-_PUSH: Final = frozenset({"push_key", "push_devices"})
+# The notifications' sections and the phones': they come back together or not at all.
+_PUSH: Final = frozenset({"push_key", "phones", "push_devices"})
 # This machine's own, keys and alerts told: out of the export, and never taken from another's.
 _KEYED: Final = _PUSH | {"nina_computers", "notices_said"}
 

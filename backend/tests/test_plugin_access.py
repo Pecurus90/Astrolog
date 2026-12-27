@@ -47,7 +47,7 @@ def test_a_good_key_on_another_route_is_never_a_wrong_key(desktop, da):
     buona una rotta che non e' sua, o non c'e' ancora, e' un 403, e il plugin scarta solo quella."""
     app, c = desktop
     chiave = _nuovo(c)
-    altro = _da(app, da)
+    altro = _da(app, da, "localhost" if da == "127.0.0.1" else "192.168.1.20")
     for rotta in ("/api/v1/stanotte/una-di-domani", "/api/v1/projects"):
         r = altro.post(rotta, json={}, headers={TOKEN_HEADER: chiave})
         assert (r.status_code, r.json()["detail"]["code"]) == (403, "plugin_only")
@@ -136,10 +136,12 @@ def test_another_pc_may_call_this_one_by_any_name(desktop, host):
 def test_on_this_pc_an_unknown_name_stays_refused(desktop):
     """DNS rebinding: una pagina straniera nel browser di questo PC arriva dal loopback."""
     _, c = desktop
-    assert c.get("/api/health", headers={"host": "evil.example"}).status_code == 400
+    chiave = {TOKEN_HEADER: AVVIO, "host": "evil.example"}
+    assert c.get("/api/health", headers=chiave).status_code == 403  # nemmeno con la chiave
     assert c.get("/", headers={"host": "evil.example"}).status_code == 400
-    # Tailscale serve al NAS, che non ha chiave: qui chi arriva di li' e' un altro PC
-    assert c.get("/api/health", headers={"host": "pc.tail1234.ts.net"}).status_code == 400
+    # il nome di Tailscale e' la porta dei telefoni (ADR 0056): la chiave di avvio li' non apre
+    chiave = {TOKEN_HEADER: AVVIO, "host": "pc.tail1234.ts.net"}
+    assert c.get("/api/health", headers=chiave).status_code == 403
 
 
 def test_the_plugin_on_this_pc_enters_with_its_key_on_its_routes_alone(desktop):

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 758; senza fonte: 0.
-Fonti: C norma: 325; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; T tecnico: 246.
+Valori: 762; senza fonte: 0.
+Fonti: C norma: 327; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; T tecnico: 248.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -195,6 +195,12 @@ Fonti: C norma: 325; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | simbolo | valore | fonte |
 |---|---|---|
 | refresh_orbits@router.post | `router.post("/orbits/refresh", response_model=OrbitsOut, status_cod...` | C RFC 9110 15.3.3: 202 Accepted, the work runs after the answer |
+
+### api/phones.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| PairIn.code | `Field(max_length=20)` | T |
 
 ### api/pipeline.py
 
@@ -1525,6 +1531,14 @@ Fonti: C norma: 325; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 |---|---|---|
 | _ROUNDS | `2` | P ADR 0016 |
 
+### spine/phones.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _DIGITS | `6` | C NIST SP 800-63B-4 3.1.3.2: a short secret has at least six decimal digits |
+| CODE_LASTS_S | `10 * 60` | C NIST SP 800-63B-4 3.1.3.2: at most ten minutes |
+| _TRIES | `5` | T |
+
 ### spine/planner_create.py
 
 | simbolo | valore | fonte |
@@ -1972,4 +1986,5 @@ Fonti: C norma: 325; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | 0052 | I progetti dalla prima lettura | in vigore; accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`, |  |
 | 0053 | Il cielo del catalogo, scritto dal giro | in vigore; accettata, 8/12/2026 (passo 44.3, C1-C3). Contratto: `planner.md`, "Trova" e "Stanotte |  |
 | 0054 | Il metodo convenzionale: cancelli come negli studi | in vigore; accettata, 12/12/2026 (Marco: "lavorare come uno studio serio di |  |
-| 0055 | La strada del plugin: la rete di casa, una chiave per computer | in vigore; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5). Corregge ADR 0002 sul |  |
+| 0055 | La strada del plugin: la rete di casa, una chiave per computer | in vigore; il telefono lo corregge ADR 0056; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5). Corregge ADR 0002 sul |  |
+| 0056 | Il telefono entra dalla porta https, si abbina una volta, apre la Torre e le notifiche | in vigore; 27/12/2026 (decisione di Marco del 26/12 in `notifiche.md` par. 3; i dettagli tecnici |  |

@@ -94,6 +94,7 @@ async function sezione(devices: object[], altre: Parameters<typeof rispondi>[0] 
         .filter((k) => !(k in altre))
         .map((k) => [k, { stato: 200, corpo }]),
     ),
+    "/api/v1/settings/phones": { stato: 200, corpo: { pairs: true, phones: [] } },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "/api/v1/review": { stato: 200, corpo: { to_confirm: 0 } },
     "/api/health": { stato: 200, corpo: SALUTE },

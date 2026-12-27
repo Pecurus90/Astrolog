@@ -58,6 +58,7 @@ from . import (
     objects,
     orbits,
     page,
+    phones,
     pipeline,
     planner,
     previews,
@@ -369,6 +370,7 @@ def create_app(  # noqa: PLR0913
     app.state.behind = scan.behind(db_path)
     app.state.board = Board(app.state.behind.submit)  # the user's jobs, on Behind's thread
     app.state.token = token
+    app.state.pairing = None  # the code shown for a phone, `spine.phones.Pairing`
     app.state.port = port
     app.state.alone = alone
     app.state.last_scan = None  # (folder_id, run_id) of the last scan started
@@ -379,12 +381,8 @@ def create_app(  # noqa: PLR0913
 
     app.add_middleware(
         access.TrustedNames,
-        # the NAS alone: on the desktop Tailscale's callers are another PC, their name is not read
-        allowed_hosts=[
-            *LOCAL_HOSTS,
-            *([] if token else [home_net.TAILSCALE_NAMES]),
-            *(h for h in hosts if h),
-        ],
+        # Tailscale's names and the proxy's: `access.caller` keeps what they open apart
+        allowed_hosts=[*LOCAL_HOSTS, home_net.TAILSCALE_NAMES, *(h for h in hosts if h)],
     )
     # the NAS is often watched from a phone; the stylesheet goes from 57.9 kB to 10.4
     # a JPEG does not shrink: compressing the previews would only spend the NAS's CPU
@@ -443,8 +441,8 @@ def create_app(  # noqa: PLR0913
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, site_horizon, settings,
-                   settings_nina, nina_link, notifications, night_setup, night_plan, announced,
-                   night_events, tonight, tower, live, weather,
+                   settings_nina, nina_link, notifications, phones, night_setup, night_plan,
+                   announced, night_events, tonight, tower, live, weather,
                    year):  # fmt: skip
         app.include_router(routes.router)
     page.mount_fallback(app)  # last: `page.mount_fallback` says why

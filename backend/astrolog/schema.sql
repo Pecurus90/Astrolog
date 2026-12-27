@@ -2154,6 +2154,17 @@ CREATE TABLE push_key (
   public_key  TEXT NOT NULL
 ) STRICT;
 
+-- DICHIARATO. I telefoni abbinati al desktop (ADR 0056): una chiave ciascuno, qui solo l'impronta
+-- SHA-256; aprono la Torre e le notifiche. Sul NAS non servono.
+CREATE TABLE phones (
+  id       INTEGER PRIMARY KEY,
+  browser  TEXT,           -- come `push_devices`
+  system   TEXT,
+  key_hash TEXT NOT NULL UNIQUE CHECK (length(key_hash) = 64),
+  added_at TEXT NOT NULL,
+  heard_at TEXT            -- ultima chiamata, al minuto; NULL: nessuna
+) STRICT;
+
 -- DICHIARATO. I browser che hanno detto si' alle notifiche: l'indirizzo dato dal servizio di chi
 -- lo fa e le due chiavi con cui si cifra per lui (RFC 8291). Vale solo con `push_key`.
 CREATE TABLE push_devices (
@@ -2163,8 +2174,10 @@ CREATE TABLE push_devices (
   auth     TEXT NOT NULL,
   browser  TEXT,           -- "Chrome"; NULL: non riconosciuto
   system   TEXT,           -- "Windows", "iPhone"
-  added_at TEXT NOT NULL
+  added_at TEXT NOT NULL,
+  phone_id INTEGER REFERENCES phones (id) ON DELETE CASCADE  -- NULL: non e' un telefono abbinato
 ) STRICT;
+CREATE INDEX push_devices_phone ON push_devices (phone_id);  -- DELETE di un telefono
 
 -- RILEVATO. Gli episodi gia' detti, o annotati in silenzio (notifiche.md par. 2): uno esce una
 -- volta sola. Nel backup: un database rifatto non ripete il passato.

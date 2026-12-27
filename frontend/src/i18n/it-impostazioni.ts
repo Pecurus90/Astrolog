@@ -193,6 +193,29 @@ export const itImpostazioni = {
     "Il browser non \u{00e8} riuscito ad attivarle: controlla la connessione e riprova.",
   "settings.notifications.unknown":
     "AstroLog non conosce il servizio di notifiche di questo browser: prova con Chrome, Edge, Firefox o Safari.",
+  "settings.phones": "Telefoni",
+  "settings.phones.unavailable": "Telefoni non disponibili",
+  "settings.phones.pair": "Abbina un telefono",
+  "settings.phones.again": "Un altro codice",
+  "settings.phones.how":
+    "Un telefono abbinato apre la Torre di controllo e riceve le notifiche; l\u{2019}archivio resta qui. Serve l\u{2019}indirizzo https di AstroLog: la guida, alla voce Sul telefono, dice come averlo.",
+  "settings.phones.nas":
+    "Qui il telefono apre tutta l\u{2019}app e non si abbina. Per le notifiche serve l\u{2019}indirizzo https: la guida, alla voce Sul telefono, dice come averlo.",
+  "settings.phones.code": "Scrivilo sul telefono. Vale una volta sola, fino alle {ora}.",
+  "settings.phones.never": "non si \u{00e8} ancora fatto sentire",
+  "settings.phones.since": "abbinato il {d}",
+  "settings.phones.remove.aria": "Togli il telefono {n}",
+  "phone.nav": "Pagine",
+  "phone.pair": "Abbina questo telefono",
+  "phone.pair.off": "Questo telefono non \u{00e8} pi\u{00f9} abbinato.",
+  "phone.pair.how":
+    "In AstroLog, sul computer, apri Impostazioni, Notifiche, e premi Abbina un telefono: qui scrivi il codice che compare.",
+  "phone.pair.home":
+    "Prima mettila fra le app: tocca Condividi, poi Aggiungi alla schermata Home. Apri AstroLog da l\u{00ec} e scrivi il codice.",
+  "phone.pair.code": "Codice",
+  "phone.pair.do": "Abbina",
+  "phone.pair.going": "Abbino\u{2026}",
+  "phone.pair.wrong": "Codice sbagliato o scaduto: sul computer creane un altro.",
   "settings.notifications.what": "Cosa ti dice",
   "settings.notifications.nina": "N.I.N.A.",
   "settings.notifications.nina.what":

@@ -44,8 +44,8 @@ export function Torre() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.tower" /> : <TorreDesktop />
 }
 
-// The page while it is read, when it does not read, and full.
-function TorreDesktop() {
+/** The page while it is read, when it does not read, and full; the paired phone's too. */
+export function TorreDesktop() {
   const letta = useTorre()
   let corpo: ReactNode
   if (letta.data) corpo = <LaNotte torre={letta.data} />

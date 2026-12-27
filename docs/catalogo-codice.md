@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 239, tipi 567, regole 5599).
+Voci: 15493 (funzioni 4346, componenti 732, costanti 2934, classi 1073, metodi 240, tipi 569, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -15,15 +15,24 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 
 ## backend/astrolog/api/access.py
 
+- `Caller` classe: From where a request comes, on the desktop.
 - `OPEN_PATHS` costante: API docs paths served without the token
+- `PAIR_ROUTE` costante: Where a phone without a key asks for one, with the code.
+- `PHONE_ROUTES` costante: All a phone's key opens: the tower, only to look at, and its own notifications (ADR 0056).
 - `PLUGIN_ROUTES` costante: All a N.I.N.A. computer's key opens (notte-col-plugin.md par. 6, 8).
 - `TrustedNames` classe: The host's name is checked where a foreign page could call through the browser (DNS rebinding): from this machine and on the NAS. Another PC has shown its key already.
 - `TrustedNames.__call__` metodo: Another PC may call this one by any name or address.
-- `_computer` funzione: The living computer of a key, on a connection of its own: the route has not opened one.
+- `_computer` funzione: The living computer of a key.
+- `_is_free` funzione: No key to look up: this machine with the start-up key or on what is open; the NAS, but a plugin's key given there is looked up, or a wrong one would not be said.
 - `_is_open` funzione: Docs, pages and the page's files are public artefacts, not data.
+- `_is_phones` funzione: A route a phone's key opens.
+- `_looked_up` funzione: On a connection of its own: the route has not opened one.
 - `_peer` funzione: The caller's address, None when the server does not know it.
+- `_phone` funzione: The paired phone of a key.
+- `_phone_refusal` funzione: Why a phone does not enter, or None. The page it gets has no key: it asks for the code.
 - `_refused` funzione: A refusal with its code, as every other error of the API.
-- `refusal` funzione: Why a request with the key `given` does not enter, or None; a plugin's computer is left in `request.state.computer_id`. 401 `token_required`; 403 `outside_home`, `plugin_only`.
+- `caller` funzione: Who calls. The server gives the address a proxy of this machine says it calls for.
+- `refusal` funzione: Why a request with the key `given` does not enter, or None: 401 `token_required`, 403 for the rest. Whose it is stays in `request.state`: `computer_id`, `phone_id`, `is_here`.
 
 ## backend/astrolog/api/announced.py
 
@@ -788,11 +797,13 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `TryOut` classe: One outcome for each device, those that are gone already taken off the list.
 - `_LONGEST` costante: the services' addresses are some two hundred characters
 - `_TRY_LASTS_S` costante: whoever pressed the button is watching
+- `_devices` funzione: Every device; to a paired phone, its own alone.
+- `_phone_of` funzione: The paired phone that calls, as `access` found it.
 - `_section` funzione: The whole section, after a read or a write.
 - `add_push_device` funzione: The browser that calls receives the notifications from now on; its name comes from its `User-Agent`. The same address again is the same device. 422 `unknown_push_service`.
-- `notifications` funzione: The key to subscribe with and the devices, in order of arrival.
-- `remove_push_device` funzione: That device receives no more. 404 `device_not_found`.
-- `try_notifications` funzione: A notification to every device, now. One its service no longer knows is taken off.
+- `notifications` funzione: The key to subscribe with and the devices, in order of arrival; to a phone, its own.
+- `remove_push_device` funzione: That device receives no more. 404 `device_not_found`: for a phone, another's too.
+- `try_notifications` funzione: A notification to every device of `GET /notifications`, now. One its service no longer knows is taken off.
 
 ## backend/astrolog/api/objects.py
 
@@ -827,12 +838,15 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `CSP` costante: The page carries the key: only the backend's own files load and run, nothing inline (MDN, CSP). blob: for the previews, read with the key and shown from memory: an <img> sends no header.
 - `FONT_TYPES` costante: Fonts already compressed inside (W3C WOFF2 5.2): never gzipped again. Types per RFC 8081.
 - `PAGE_PATH` costante: where the app's single page is served
+- `PHONE_META` costante: Tells the page it is on a phone, that pairs and sees the tower alone (ADR 0056).
 - `PRECOMPRESSED` costante: Copies written by the build (vite.config.ts), best first: brotli is smaller than gzip.
 - `ROOT_FILES` costante: Files a browser asks at the root, without the key: the service worker, whose place is its reach (W3C Service Workers, scope), the manifest (W3C Web App Manifest) and the icons it names.
 - `TOKEN_META` costante: Meta tag that hands the API token to the page, the key filled in.
 - `WEB_DIR` costante: the built frontend, default
+- `_PAGE_HEADERS` costante: The page carries the key: kept out of the browser's disk cache.
 - `_root_file` funzione: The route of one file: no hash in its name, so the browser asks again every time.
-- `_served` funzione: One home for both routes, so they cannot disagree on the key or on the unbuilt page.
+- `_served` funzione: One home for both routes, so they cannot disagree on the key or on the unbuilt page. A phone gets a page that says so, never the start-up key.
+- `_with_meta` funzione: The page with one more tag at the head's start.
 - `accepted` funzione: Codings the browser takes, q=0 excluded (RFC 9110 12.5.3).
 - `is_page` funzione: A rule, not a list: the addresses belong to the frontend router, and a copy here would answer 404 to the next page. Not the API and not a file, so no extra file becomes readable.
 - `mount` funzione: Assets are mounted only if the folder exists: a missing one would crash the start.
@@ -857,6 +871,21 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `same_folder` funzione: Whether two paths name one folder, under the system's case rules; resolves nothing.
 - `stored_form` funzione: The resolved form, unless resolving changes drive: a mapped network drive resolves to its share (bpo-37993), and the user who chose `Z:` must find `Z:` again.
 - `validate_root` funzione: The path to store, or HTTPException 422 with the reason as a code. Network folders are accepted: why, and their risk, are in the domain contract.
+
+## backend/astrolog/api/phones.py
+
+- `PairIn` classe: What the phone types.
+- `PairingCode` classe: The code to type on the phone; a new one cancels the one before.
+- `Phone` classe: A paired phone.
+- `PhoneHome` classe: What a paired phone dresses with.
+- `PhoneKey` classe: A phone's key: whole this once.
+- `PhonesOut` classe: The card "Telefoni".
+- `_card` funzione: The whole card, after a read or a write.
+- `new_pairing_code` funzione: A code for one phone, good ten minutes; kept in memory alone.
+- `pair_phone` funzione: The phone's key for the code it types. 403 `wrong_code`: another, used, worn or expired.
+- `paired_phones` funzione: The phones, in order of arrival, and whether pairing is needed here.
+- `phone_home` funzione: The app's language and accent, for a phone that may not read the settings.
+- `remove_phone` funzione: Its key stops at once, and so do its notifications. 404 `phone_not_found`.
 
 ## backend/astrolog/api/pipeline.py
 
@@ -1963,11 +1992,13 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `TAILSCALE` costante: Tailscale's IPv4 addresses.
 - `TAILSCALE_NAMES` costante: Names every machine of a tailnet answers to.
 - `_FAR` costante: An address to route towards, never sent anything.
+- `_PROXIED` costante: What a proxy on this machine adds for whom it calls.
 - `_address` funzione: The address, an IPv4 written inside an IPv6 as the IPv4 it is; None when it is none.
 - `_named` funzione: The IPv4 addresses the machine's own name answers with.
 - `_way_out` funzione: The address the system goes out with: a UDP connect picks the route, nothing is sent.
 - `addresses` funzione: This machine's IPv4 addresses to write in the plugin, and whether each is Tailscale's: the one it goes out with first (a VPN may be it: the others stay), then Tailscale's.
 - `is_home` funzione: Whether a caller's address is on the home network or on Tailscale.
+- `is_proxied` funzione: The request came through a proxy on this machine, https in front: it says so, or it was called by a name that is not this machine's own. What it asks for is not asked from here.
 - `is_this_machine` funzione: Whether a caller's address is the loopback.
 
 ## backend/astrolog/levels.py
@@ -2061,10 +2092,11 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `_SYSTEMS` costante: The same for the system: Android also says Linux, an iPhone says "like Mac OS X".
 - `_named` funzione: The first name the user agent matches; None: none.
 - `_text` funzione: Base64url without padding, as every push header wants it (RFC 7515, appendix C).
-- `add` funzione: A browser that said yes; the same address again is the same device.
+- `add` funzione: A browser that said yes; the same address again is the same device. `phone_id`: a paired phone's, that goes with it.
 - `ensure_key` funzione: The key pair, made once: another key and every browser would have to say yes again.
 - `every` funzione: Every device, in order of arrival.
 - `known_service` funzione: An https address of a known push service: the caller of the route chooses it.
+- `named` funzione: The browser and the system a user agent says; None: not recognised.
 - `private_key` funzione: What signs: never out of here but to the sender.
 - `public_key` funzione: What a browser asks its service with.
 - `remove` funzione: No more notifications there; False: no such device.
@@ -4882,7 +4914,7 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `_PROJECT` costante: A project's columns in the file, keyed by object and setup.
 - `_PROJECT_COLUMNS` costante: "rows" is a word of SQL
 - `_PROJECT_DEFAULTS` costante: a file written before a column was added: its value as the schema's default
-- `_PUSH` costante: The notifications' two sections: they come back together or not at all.
+- `_PUSH` costante: The notifications' sections and the phones': they come back together or not at all.
 - `_REPLACE` costante: How a row of the file meets the one here; the computers with N.I.N.A. alone are left as they are.
 - `_ROOTS` costante: Every scanned folder, retired ones included, with its saved sample.
 - `_SAMPLE` costante: one shot per path: the one on disk, else the last gone (a shot back reuses its older row)
@@ -4904,7 +4936,7 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `_restore_projects` funzione: Same object and rig: the file's framing and goals win, goals it does not name stay.
 - `_restore_site` funzione: The zone is computed again, offline: it follows the coordinates, which are in the file.
 - `_restore_sites` funzione: Home read before the file and after it: the old home may come first in the file (#122).
-- `_stays_out` funzione: Another machine's keys do not open this one; and browsers that said yes to this machine's key would fall silent with the file's.
+- `_stays_out` funzione: The sections not taken back. Another machine's keys do not open this one; and browsers that said yes to this machine's key would fall silent with the file's.
 - `_upsert` funzione: Row id after inserting, or updating on its key, the columns the row carries.
 - `checked` funzione: The data itself if it is a backup of this version; otherwise raises `BackupError`.
 - `collect` funzione: Declared tables by stable keys; `this_machine=False`: no service keys, no solver path (ADR 0017). `photos`: the previews' folder, for an export carrying the photos themselves.
@@ -6137,9 +6169,10 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `_OF_KEY` costante: The living computer a key opens for.
 - `_SHOWN` costante: How many characters of a key stay in sight.
 - `_date` funzione: Writes the call's instant, at most once a minute.
-- `_hash` funzione: Plain SHA-256: the key is random, there is no word to guess.
 - `add` funzione: A new computer; its key, told this once.
 - `every` funzione: Every computer for Impostazioni > N.I.N.A.
+- `hashed` funzione: Plain SHA-256: the key is random, there is no word to guess.
+- `is_new_call` funzione: Whether a call is worth a write: another minute than the last one's.
 - `of_key` funzione: The computer a key opens for, its call dated; None for a wrong or turned off key.
 - `renew` funzione: The computer's name and its new key, the old one dead, the computer on; None: no such.
 - `turn` funzione: Its key on or off; False: no such computer.
@@ -6318,6 +6351,20 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `ask` funzione: Every call goes out: the click is the request. A network fault writes nothing.
 - `key_of` funzione: The catalog's key for a designation, else the header's spelling made plain: one home for the cache, the added objects and the page.
 - `read` funzione: Every written Sesame lookup, by its name key.
+
+## backend/astrolog/spine/phones.py
+
+- `CODE_LASTS_S` costante: How long the code is good.
+- `Pairing` classe: A code shown on the computer: good once, for a while, for few wrong tries.
+- `Pairing.takes` metodo: Whether it is this one; each wrong try wears it.
+- `_ALL` costante: Every phone in order of arrival.
+- `_DIGITS` costante: Digits of the code typed on the phone.
+- `_TRIES` costante: NIST asks to limit them (3.2.2); a mistyped digit has room
+- `add` funzione: A phone just paired; its key, told this once.
+- `every` funzione: Every phone, in order of arrival.
+- `new_pairing` funzione: A code just drawn.
+- `of_key` funzione: The phone a key is of, its call dated to the minute; None for a key of none.
+- `remove` funzione: Its key is dead and its notifications stop with it; False: no such phone.
 
 ## backend/astrolog/spine/plan_missing.py
 
@@ -8118,6 +8165,15 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `App` componente: Root of the app: first-start wizard until done, then the routed pages, in the chosen language.
 - `Wizard` funzione: only the first start opens it: out of every other download
 
+## frontend/src/AppDelTelefono.tsx
+
+- `Abbina` componente: The code shown on the computer, typed once. On an iPhone's tab first the Home screen: the app there keeps its own key, and only it receives notifications.
+- `AppDelTelefono` componente: AstroLog on a **paired phone** (ADR 0056), served from the https address of a desktop: the control tower and the notifications, nothing else. Without a key it asks for the code. On the NAS a phone opens the whole app instead.
+- `CASA` costante: Query key of what the phone dresses with.
+- `LePagine` componente: The two pages and the way from one to the other.
+- `NOTIFICHE` costante: Where the notifications' section is, the same address as in the whole app.
+- `NonAbbinato` classe: The call was refused because the key opens nothing: never paired, or turned off.
+
 ## frontend/src/Archivio.tsx
 
 - `Archivio` componente: L'**Archivio** (tavola v139, `docs/domini/archivio.md`): cosa hai ripreso, a carte o in elenco, con la testa di tutto l'archivio, la ricerca e i nove criteri. Qui non si calcola: righe, conte di ogni voce, ordine, totali e frame senza oggetto arrivano dal backend. Cio' che stai guardando sta nell'indirizzo: un archivio ristretto si manda a qualcuno, e il tasto indietro torna alla scelta di prima.
@@ -8958,6 +9014,16 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `fuso` funzione: The zone row, shared with Nuovo sito's preview.
 - `righe` funzione: Lines of the site card: coordinates, elevation, time zone, nights, each with its source.
 - `scarto` funzione: "UTC+1", "UTC+5:30", "UTC-3": the offset the API gives, as the tavola writes it.
+
+## frontend/src/ImpostazioniTelefoni.tsx
+
+- `CartaTelefoni` componente: Impostazioni > Notifiche, **Telefoni** (ADR 0056): the code that pairs one, and the paired ones, each turned off by itself. On the NAS there is nothing to pair.
+- `OGNI_MS` costante: How often the open card reads them: with a code on screen the phone appears by itself.
+- `Righe` componente: A row for each phone: its name, since when, when it was heard, and Togli.
+- `TELEFONI` costante: Query key of the paired phones.
+- `Telefoni` tipo: Answer of `/settings/phones`: whether pairing is needed here, and the phones.
+- `Telefono` tipo: A paired phone.
+- `nomeDelBrowser` funzione: A browser's name as the lists write it: "Safari su iPhone", or what of it is known.
 
 ## frontend/src/Layout.tsx
 
@@ -10791,7 +10857,7 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `LaNotte` componente: Title, cards, diary; without a card, how to connect the plugin.
 - `SchedaDelSetup` componente: A setup's card: its state, the object with its block, the measures with a chart, what comes, the last error and warning.
 - `Torre` componente: The **control tower** (board `Torre di controllo`, contract `notte-col-plugin.md` par. 8): a card per setup, read again every few seconds, and under them the night's diary. It only looks: nothing here commands N.I.N.A. - **Out until its step**: the phone (48).
-- `TorreDesktop` componente: The page while it is read, when it does not read, and full.
+- `TorreDesktop` componente: The page while it is read, when it does not read, and full; the paired phone's too.
 - `alLavoro` funzione: "2 setup al lavoro", or that none is
 
 ## frontend/src/TorreAttrezzatura.ts
@@ -11275,6 +11341,14 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 - `sposta` funzione: La cartella registrata `id` ora sta in `percorso`. Torna il perche' del rifiuto, o niente.
 - `useCartelle` funzione: Le cartelle che l'app legge: chiederle, guardarci dentro, registrarle. Sta in un modulo suo perche' lo fanno in due -- il primo avvio e la sezione Cartelle delle Impostazioni -- e la sostanza e' la stessa. Scritta due volte, i **perche'** qui sotto sarebbero rimasti in una casa sola, e chi tocca l'altra non li vedrebbe. - **Si guarda prima di registrare.** La sonda dice quanti FITS ci sono senza scrivere niente: e' cosi' che si capisce di aver puntato la cartella giusta, invece di scoprirlo a scansione finita. E una cartella che non si raggiunge **non si puo' nemmeno aggiungere**: offrire il tasto sarebbe un invito a sbagliare. - **Si registra il percorso su cui si e' guardato**, non quello che torna dalla sonda: in DB finirebbe la stessa stringa -- `POST /folders` canonicalizza da se' -- ma cosi' la scrittura non dipende da un campo della risposta, che domani potrebbe sparire in silenzio. - **Durante la registrazione il tasto e' bloccato**: un doppio clic manderebbe due richieste, e la seconda tornerebbe 409 -- cioe' un avviso di fallimento su una scrittura riuscita. - **L'elenco arriva dall'API**, non da una lista tenuta qui: due verita' sulle stesse cartelle divergerebbero al primo errore di rete. - **Una cartella spostata non si registra di nuovo**: se la sonda la riconosce, il tasto la sposta, e le risposte date sulle sue cartelle la seguono. Registrata di nuovo, ogni frame avrebbe due posti e le risposte resterebbero sul percorso vecchio.
 - `useSfoglia` funzione: The NAS's folders under `dove` (the data root when `qui` is not given), one try: a failure is the page's to say, with its own words.
+
+## frontend/src/chiaveDelTelefono.ts
+
+- `RICORDA` costante: Where the phone keeps its key.
+- `chiaveDelTelefono` funzione: The phone's key; null: not paired, or not a phone.
+- `inMano` costante: The key of this visit, for a private window that remembers nothing.
+- `suTelefono` funzione: The page says it is on a phone, that pairs and sees the tower alone.
+- `tieniLaChiave` funzione: Keeps the key just given; null forgets it.
 
 ## frontend/src/colonna.ts
 
@@ -12057,6 +12131,7 @@ Voci: 15433 (funzioni 4318, componenti 727, costanti 2919, classi 1064, metodi 2
 
 ## frontend/src/main.tsx
 
+- `AppDelTelefono` funzione: only a paired phone opens it: out of every other download
 - `dati` costante: La casa dei dati che arrivano dall'API: una sola, e le pagine ci chiedono dentro. Senza, ogni schermo si porterebbe il suo stato di caricamento e le sue copie -- e due parti della stessa pagina potrebbero mostrare due versioni dello stesso numero.
 - `radice` costante: the page node the app mounts into
 
