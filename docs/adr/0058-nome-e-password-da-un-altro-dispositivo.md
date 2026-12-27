@@ -62,7 +62,8 @@ l'app da un browser qualunque, senza VPN. L'utente resta uno (ADR 0010).
 - Dietro Docker, dove tutti possono avere lo stesso indirizzo, chi tiene aperte una decina di prove insieme occupa la fila:
   un dispositivo nuovo resta fuori **finche' dura**, chi e' gia' dentro no. Un altro numero di posti sposta solo la soglia.
 - Il nome vero si puo' scoprire con cento errori su quel nome e altri mille nomi: a quel punto l'ingresso e' gia' chiuso.
-- Un dispositivo scaduto da solo (30 giorni senza uso) riceve ancora le notifiche: si toglie dalla carta *Dispositivi* di Notifiche.
+- Un dispositivo scaduto da solo (30 giorni senza uso) riceve ancora le notifiche. Sul NAS le perde con una password nuova o
+  *Scollega gli altri*; sul PC non si distingue dal browser di casa: si toglie dalla carta *Dispositivi* di Notifiche.
 - Una casa con IPv6 pubblico che chiama il NAS a quell'indirizzo passa per Internet: serve la password.
 - Fuori: piu' account, secondo fattore, passkey, avviso a ogni nuovo ingresso.
 

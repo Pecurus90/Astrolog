@@ -267,15 +267,17 @@ def _account_in_force(db_path: str | Path) -> account.Account | None:
     return found
 
 
-# Where a response gives a cookie.
-_COOKIE = "set-cookie"
+# Where a response gives a cookie, and says that any cache may keep it (RFC 9111 5.2.2.9).
+_COOKIE, _CACHE, _PUBLIC = "set-cookie", "cache-control", "public"
 
 
 def _with_cookie(request: Request, response: Response) -> Response:
     """A device in use keeps its cookie as long as its session; one just given or taken back by the
     route stays as it is."""
     entered: sessions.Entered | None = getattr(request.state, "entered", None)
-    if entered and entered.renewed and entered.stays and _COOKIE not in response.headers:
+    shared = _PUBLIC in (response.headers.get(_CACHE) or "")  # a cache may give it to another
+    given = _COOKIE in response.headers
+    if entered and entered.renewed and entered.stays and not given and not shared:
         now: account.Account | None = request.app.state.account
         if now is not None:
             key, https = session_cookie.key_of(request, now)

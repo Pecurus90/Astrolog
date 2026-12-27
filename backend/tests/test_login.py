@@ -413,6 +413,31 @@ def test_the_first_password_on_the_nas_silences_who_came_in_without(nas, pc, db)
     assert devices.every(db) == []
 
 
+def test_a_device_over_loses_its_notifications_with_the_others(nas, db):
+    """Scaduto da solo le tiene, ma chi cambia la password o scollega tutti lo toglie."""
+    c = _da(nas)
+    _imposta(c)
+    for fai in (
+        lambda: c.post(f"{CARTA}/devices/clear"),
+        lambda: c.put(CARTA, json={"user": UTENTE, "password": ALTRA, "current": PASSWORD}),
+    ):
+        with transaction(db):
+            devices.add(db, FCM + "scaduto", "P", "A", "")
+        assert fai().status_code == 200
+        assert devices.every(db) == []
+
+
+def test_a_device_that_waited_while_the_password_was_taken_off_sets_none(nas, db):
+    _imposta(_da(nas))
+    richiesta: Any = SimpleNamespace(
+        app=SimpleNamespace(state=SimpleNamespace(account=None)),
+        state=SimpleNamespace(is_here=False, entered=sessions.Entered(1, True, False)),
+    )
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(login._check_current(richiesta, db, ""))
+    assert (e.value.status_code, e.value.detail) == (401, {"code": "login_required"})
+
+
 def test_the_pc_keeps_its_own_notifications(pc, db):
     qui = _qui(pc)
     qui.post(NOTIFICHE, json={"endpoint": FCM + "pc", "p256dh": "P", "auth": "A"})
@@ -547,6 +572,11 @@ def test_a_device_in_use_keeps_its_cookie(nas, db):
     with transaction(db):
         db.execute("UPDATE login_sessions SET used_at = ?", (ieri,))
     (prima,) = c.cookies.values()
+    fisso = c.get("/assets/a.js")  # una cache condivisa lo darebbe a un altro
+    assert "public" in fisso.headers["cache-control"]
+    assert "set-cookie" not in fisso.headers
+    with transaction(db):
+        db.execute("UPDATE login_sessions SET used_at = ?", (ieri,))
     rinnovato = c.get(IMPOSTAZIONI).headers["set-cookie"]
     assert rinnovato.startswith("__Host-astrolog-")
     assert f"={prima};" in rinnovato

@@ -185,10 +185,10 @@ def _wait(conn: sqlite3.Connection, key: str, now: dt.datetime) -> None:
 async def _check_current(request: Request, conn: sqlite3.Connection, current: str) -> None:
     """The password of now, except at this machine and where none is set. 403 `wrong_password`. In
     turn: one just set by another device is asked too."""
-    if not _asks_current(request):
-        return
     entered, account = _entered(request), request.app.state.account
-    if entered is None:  # an open NAS, closed by another while this one waited
+    if request.state.is_here or (entered is None and account is None):
+        return
+    if entered is None or account is None:  # set, or taken off, by another while this one waited
         raise HTTPException(status_code=401, detail={"code": "login_required"})
     if not await run_in_threadpool(_look_again, conn, account, entered.id, current):
         raise HTTPException(status_code=403, detail={"code": "wrong_password"})
@@ -308,12 +308,11 @@ def _renew(
     state.account = account
     with transaction(conn):
         tries.forget(conn)
-        sessions.remove_others(conn, entered and entered.id)
+        _others_out(request, conn)
         if entered is not None:
             return account, (sessions.rekey(conn, entered.id, account.id), entered.stays)
         if request.state.is_here:
             return account, None
-        devices.remove_loose(conn)  # the NAS: until now nobody had to enter, now they do
         now = kept(now_iso())  # and who sets the first one is in
         key = sessions.enter(conn, account.id, _agent(request), True, now)
         request.state.entered = sessions.of_key(conn, account.id, key, now)
@@ -329,6 +328,15 @@ async def access_off(
     async with _turn_inside(request):
         await _check_current(request, conn, body.current)
         return await run_in_threadpool(_forget, request, conn)
+
+
+def _others_out(request: Request, conn: sqlite3.Connection) -> None:
+    """Every device but the one that asks. On the NAS untied notifications go too: of who came
+    in without a password, or is over; a PC's own browser is untied as well, and keeps them."""
+    entered = _entered(request)
+    sessions.remove_others(conn, entered and entered.id)
+    if not request.app.state.token:
+        devices.remove_loose(conn)
 
 
 def _forget(request: Request, conn: sqlite3.Connection) -> AccessOut:
@@ -358,7 +366,6 @@ def clear_entered_devices(
     request: Request, conn: sqlite3.Connection = Depends(get_db)
 ) -> AccessOut:
     """Every device is out but the one that asks."""
-    entered = _entered(request)
     with transaction(conn):
-        sessions.remove_others(conn, entered and entered.id)
+        _others_out(request, conn)
     return _section(request, conn)

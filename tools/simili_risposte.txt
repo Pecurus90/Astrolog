@@ -17919,3 +17919,11 @@ backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/api/lo
 backend/astrolog/login/sessions.py _is_over -> backend/astrolog/api/login.py _look_again: diversa perche' dice se un ingresso e' scaduto; le altre cercano o elencano
 backend/astrolog/login/tries.py is_closed -> backend/astrolog/api/login.py _renew: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
 frontend/src/CampiAccesso.tsx CampoPassword -> backend/astrolog/api/login.py set_access: diversa perche' un campo che nasconde e mostra; usa `CampoAvvio`, gli altri campi sono in chiaro
+backend/astrolog/api/login.py _check_current -> backend/astrolog/api/login.py _renew: diversa perche' controlla la password di chi e' gia' dentro, col conto suo; le altre fanno entrare o decidono la porta
+backend/astrolog/api/login.py _others_out -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' scollega gli altri e, sul NAS, le notifiche sciolte; le altre tolgono una cosa sola
+backend/astrolog/api/login.py _others_out -> backend/astrolog/api/access.py _entered: diversa perche' scollega gli altri e, sul NAS, le notifiche sciolte; le altre tolgono una cosa sola
+backend/astrolog/api/login.py _others_out -> backend/astrolog/api/login.py _entered: diversa perche' scollega gli altri e, sul NAS, le notifiche sciolte; le altre tolgono una cosa sola
+backend/astrolog/api/login.py _others_out -> backend/astrolog/api/login.py EnteredDevice: diversa perche' scollega gli altri e, sul NAS, le notifiche sciolte; le altre tolgono una cosa sola
+backend/astrolog/api/login.py _others_out -> backend/astrolog/api/login.py remove_entered_device: diversa perche' scollega gli altri e, sul NAS, le notifiche sciolte; le altre tolgono una cosa sola
+backend/astrolog/api/login.py clear_entered_devices -> backend/astrolog/api/login.py _others_out: diversa perche' scollega tutti tranne chi chiede; l'altra ne scollega uno
+backend/astrolog/api/login.py clear_entered_devices -> backend/astrolog/api/login.py remove_entered_device: diversa perche' scollega tutti tranne chi chiede; l'altra ne scollega uno

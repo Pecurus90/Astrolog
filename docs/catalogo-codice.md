@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16017 (funzioni 4544, componenti 771, costanti 3117, classi 1116, metodi 261, tipi 596, regole 5612).
+Voci: 16020 (funzioni 4545, componenti 771, costanti 3119, classi 1116, metodi 261, tipi 596, regole 5612).
 
 ## backend/astrolog/__main__.py
 
@@ -56,7 +56,9 @@ Voci: 16017 (funzioni 4544, componenti 771, costanti 3117, classi 1116, metodi 2
 ## backend/astrolog/api/app.py
 
 - `TOKEN_HEADER` costante: Request header carrying the desktop's access token, or a N.I.N.A. computer's key.
-- `_COOKIE` costante: Where a response gives a cookie.
+- `_CACHE` costante: Where a response gives a cookie, and says that any cache may keep it (RFC 9111 5.2.2.9).
+- `_COOKIE` costante: Where a response gives a cookie, and says that any cache may keep it (RFC 9111 5.2.2.9).
+- `_PUBLIC` costante: Where a response gives a cookie, and says that any cache may keep it (RFC 9111 5.2.2.9).
 - `_WEATHER_TICK_S` costante: a site declared now gets its forecast at once, not at the next three-hour round.
 - `_account_in_force` funzione: The account of the file, and the devices of another out. No file: the password was forgotten on purpose, and the wrong tries with it.
 - `_catalog_step` funzione: Seconds of work: in the round only, never at start nor inside a gesture.
@@ -221,6 +223,7 @@ Voci: 16017 (funzioni 4544, componenti 771, costanti 3117, classi 1116, metodi 2
 - `_home` funzione: What the page that asks needs.
 - `_look` funzione: Whether name and password are right, counted when they are not; the same work for a name that is not there. 429 `too_many_tries` with the seconds to wait, 403 `login_closed`.
 - `_look_again` funzione: The same for the password of now, asked to a device already in: a count of its own.
+- `_others_out` funzione: Every device but the one that asks. On the NAS untied notifications go too: of who came in without a password, or is over; a PC's own browser is untied as well, and keeps them.
 - `_renew` funzione: The new account in force, and the key of the device that made it and whether it stays; None at this machine. The file first: if the rest fails, the old devices are out, never in.
 - `_section` funzione: The whole section, after a read or a write.
 - `_shut` funzione: Too many wrong tries in a row.
