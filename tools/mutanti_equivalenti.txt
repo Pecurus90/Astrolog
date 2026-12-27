@@ -271,3 +271,8 @@ astrolog.orbits.fetch.x_comets__mutmut_7 0df5187b30 codec names ignore case: "AS
 astrolog.pipeline.receipts.x_finish_run__mutmut_46 64ab7d71f4 None is as false
 astrolog.research.supernovae.x_write__mutmut_9 044e006c8c a time without a zone is the local one, and iso_z brings it back to UTC
 astrolog.research.campaigns.x_write__mutmut_10 b717f707c4 a time without a zone is the local one, and iso_z brings it back to UTC
+astrolog.api.page.x__root_file__mutmut_5 d51a4696cb no file asked at the root begins with an X
+astrolog.api.page.x__root_file__mutmut_18 d51a4696cb a header's name ignores case
+astrolog.api.page.x__root_file__mutmut_19 d51a4696cb a header's name ignores case
+astrolog.api.page.x__root_file__mutmut_25 d51a4696cb a header's name ignores case
+astrolog.api.page.x__root_file__mutmut_26 d51a4696cb a header's name ignores case

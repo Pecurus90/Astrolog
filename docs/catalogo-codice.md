@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15721 (funzioni 4417, componenti 742, costanti 3048, classi 1087, metodi 249, tipi 579, regole 5599).
+Voci: 15723 (funzioni 4417, componenti 742, costanti 3049, classi 1087, metodi 250, tipi 579, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -4879,6 +4879,7 @@ Voci: 15721 (funzioni 4417, componenti 742, costanti 3048, classi 1087, metodi 2
 - `Tiles` classe: The maps' files on disk, brought the first time they are asked.
 - `Tiles.__init__` metodo: Nothing is read or made until the first file.
 - `Tiles._bring` metodo: From the CDS to the disk. In the silence after a failure only the map's card asks.
+- `Tiles._files` metodo: What is kept, with size and last look; a file still coming is another request's.
 - `Tiles._keep_the_ceiling` metodo: Counted once, then by what is written; past the ceiling the oldest seen go.
 - `Tiles.read` metodo: A file of the map, from the disk or from the CDS, or why there is none.
 - `_BEGINS` costante: How each file begins, or it is a hotel's login page.
@@ -4887,6 +4888,7 @@ Voci: 15721 (funzioni 4417, componenti 742, costanti 3048, classi 1087, metodi 2
 - `_HIPS` costante: the CDS server all the maps are asked from
 - `_NSNS` costante: The narrowband survey's authors and licence, wanted beside the map (carta.md).
 - `_NSNS_SOUTH` costante: ends between -16.9 and -17.5: whole degree inside
+- `_PART` costante: a file still coming from the CDS
 - `_PER_FOLDER` costante: Tiles in one folder.
 - `_ROOM` costante: share kept when the ceiling is passed: not one deletion per tile
 - `_TILE` costante: A tile's path, or the preview of a whole order.

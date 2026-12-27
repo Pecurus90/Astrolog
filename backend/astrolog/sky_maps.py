@@ -1,6 +1,7 @@
 """The photographed sky (carta.md, ADR 0006, 0057): seven HiPS maps of the CDS, whose tiles stay on
 disk only where the user has looked. Hosts fixed here, names only those a HiPS has."""
 
+import contextlib
 import os
 import re
 import threading
@@ -91,6 +92,7 @@ _TILE = re.compile(
 )
 _CARD = "properties"  # the map's own description, the first file Aladin asks
 _COVERAGE = "Moc.fits"  # where the map has sky
+_PART = ".part"  # a file still coming from the CDS
 # How each file begins, or it is a hotel's login page. [C ISO/IEC 10918-1; PNG 3rd ed., 5.2; FITS
 # 4.0, 4.4.1]
 _BEGINS = {".jpg": b"\xff\xd8", ".png": b"\x89PNG\r\n\x1a\n", ".fits": b"SIMPLE"}
@@ -124,11 +126,10 @@ def address(sky_map: SkyMap, path: str) -> str | None:
 
 def _is_whole(file: Path, path: str) -> bool:
     """What arrived is what was asked, by its first bytes."""
-    with file.open("rb") as f:
-        head = f.read(16)
+    content = file.read_bytes()
     if path == _CARD:
-        return bool(head) and not head.lstrip().startswith(b"<")
-    return head.startswith(_BEGINS[Path(path).suffix])
+        return bool(content) and not content.lstrip().startswith(b"<")
+    return content.startswith(_BEGINS[Path(path).suffix])
 
 
 class Tiles:
@@ -159,7 +160,7 @@ class Tiles:
         if path != _CARD and _clock() < self._silent_until:
             return Miss.UNREACHABLE
         file.parent.mkdir(parents=True, exist_ok=True)
-        part = file.with_name(f"{file.name}.{threading.get_ident()}.part")
+        part = file.with_name(f"{file.name}.{threading.get_ident()}{_PART}")
         try:
             brought = net.ask(lambda u: _fetched(u, part, path), url)
             if brought is None:
@@ -169,7 +170,8 @@ class Tiles:
             if not brought:
                 return Miss.NO_TILE
             content = part.read_bytes()
-            part.replace(file)
+            with contextlib.suppress(OSError):  # not kept: asked again the next time
+                part.replace(file)
         finally:
             part.unlink(missing_ok=True)
         self._keep_the_ceiling(len(content))
@@ -182,15 +184,21 @@ class Tiles:
                 self._bytes += added
                 if self._bytes <= CEILING_BYTES:
                     return
-            seen = [(f, f.stat()) for f in self.folder.rglob("*") if f.is_file()]
+            seen = self._files()
             total = sum(s.st_size for _, s in seen)
             if total > CEILING_BYTES:
                 for f, s in sorted(seen, key=lambda x: x[1].st_mtime):
-                    f.unlink(missing_ok=True)
-                    total -= s.st_size
+                    with contextlib.suppress(OSError):  # in use, on Windows: the next one goes
+                        f.unlink()
+                        total -= s.st_size
                     if total <= CEILING_BYTES * _ROOM:
                         break
             self._bytes = total
+
+    def _files(self) -> list[tuple[Path, os.stat_result]]:
+        """What is kept, with size and last look; a file still coming is another request's."""
+        kept = (f for f in self.folder.rglob("*") if f.suffix != _PART and f.is_file())
+        return [(f, f.stat()) for f in kept]
 
 
 def _fetched(url: str, part: Path, path: str) -> bool:
@@ -201,6 +209,6 @@ def _fetched(url: str, part: Path, path: str) -> bool:
         if err.code == 404:
             return False
         raise
-    if not _is_whole(part, path):
-        raise ValueError("not a file of a HiPS")
+    if not _is_whole(part, path):  # a page in its place: as if the CDS did not answer
+        raise ValueError
     return True

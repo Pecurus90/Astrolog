@@ -165,6 +165,15 @@ def test_aladin_s_page_has_its_own_rules_and_no_key(db_path, costruita):
     assert "wasm" not in app.headers["content-security-policy"]
 
 
+def test_the_manifest_says_its_own_type(db_path, costruita, monkeypatch):
+    """Il tipo e' nostro, non quello del registro di Windows, che ogni macchina ha a modo suo."""
+    monkeypatch.setattr("starlette.responses.guess_type", lambda *_: ("text/plain", None))
+    (costruita / "manifest.webmanifest").write_text("{}", encoding="utf-8")
+    with _client(db_path, costruita) as c:
+        tipo = c.get("/manifest.webmanifest").headers["content-type"]
+    assert tipo == "application/manifest+json"
+
+
 def test_only_aladin_s_page_carries_rules_of_its_own(db_path, costruita):
     (costruita / "sw.js").write_text("self.x = 1\n", encoding="utf-8")
     with _client(db_path, costruita) as c:

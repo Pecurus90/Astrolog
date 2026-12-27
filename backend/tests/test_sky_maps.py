@@ -4,11 +4,12 @@ Nessuna prova tocca il CDS: `_download` e' finto, e conta quante volte lo si chi
 
 import os
 import urllib.error
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from astrolog import sky_maps
+from astrolog import net, sky_maps
 from astrolog.api.app import TOKEN_HEADER, create_app
 from astrolog.db.paths import cache_dir
 from astrolog.sky_maps import Miss, SkyMap
@@ -27,9 +28,11 @@ class Cds:
         self.file = {TESSERA: JPEG, "properties": PROPRIETA}
         self.spento = False
         self.chiesti: list[str] = []
+        self.attese: list[float | None] = []
 
-    def __call__(self, url, dest, **_):
+    def __call__(self, url, dest, timeout_s=None):
         self.chiesti.append(url)
+        self.attese.append(timeout_s)
         if self.spento:
             raise urllib.error.URLError("nessuna rete")
         for nome, dati in self.file.items():
@@ -143,6 +146,8 @@ def test_a_login_page_in_place_of_a_tile_is_not_kept(tiles, cds):
     [
         ("properties", PROPRIETA, True),
         ("properties", b"<html>hips</html>", False),
+        ("properties", b"\n  <!DOCTYPE html>", False),
+        ("properties", b"", False),
         ("Moc.fits", b"SIMPLE  =                    T", True),
         ("Moc.fits", b"<html></html>", False),
         ("Norder3/Allsky.png", PNG, True),
@@ -168,6 +173,107 @@ def test_past_the_ceiling_the_tiles_seen_longest_ago_go(tiles, cds, monkeypatch)
     tiles.read(SkyMap.DSS2, nomi[2])
     restano = [n for n in nomi if (tiles.folder / "dss2" / n).exists()]
     assert restano == [nomi[0], nomi[2]]
+
+
+def _riempi(tiles, cds, quante, byte):
+    """`quante` tessere gia' sul disco, da prima della piu' vecchia; la prossima da chiedere."""
+    cartella = tiles.folder / "dss2" / "Norder6" / "Dir0"
+    cartella.mkdir(parents=True)
+    for i in range(1, quante + 1):
+        (cartella / f"Npix{i}.jpg").write_bytes(b"\xff\xd8" + b"x" * (byte - 2))
+        os.utime(cartella / f"Npix{i}.jpg", (1000 + i, 1000 + i))
+    cds.file["Npix99.jpg"] = b"\xff\xd8" + b"x" * (byte - 2)
+    return cartella
+
+
+@pytest.mark.parametrize(
+    ("tetto", "byte", "quante", "restano"),
+    [
+        (400, 100, 3, ["1", "2", "3", "99"]),  # al tetto esatto non esce niente
+        (300, 100, 3, ["3", "99"]),  # oltre, si scende al 90%: due vie, non una
+        (200, 90, 2, ["2", "99"]),  # al 90% esatto ci si ferma
+        (250, 100, 5, ["5", "99"]),  # quante ne servono
+    ],
+)
+def test_past_the_ceiling_it_makes_room_and_no_more(
+    tiles, cds, monkeypatch, tetto, byte, quante, restano
+):
+    monkeypatch.setattr(sky_maps, "CEILING_BYTES", tetto)
+    cartella = _riempi(tiles, cds, quante, byte)
+    tiles.read(SkyMap.DSS2, "Norder6/Dir0/Npix99.jpg")
+    assert sorted(f.stem.removeprefix("Npix") for f in cartella.iterdir()) == restano
+
+
+def test_the_folder_is_counted_again_only_past_the_ceiling(tiles, cds, monkeypatch):
+    """Rileggere migliaia di file a ogni tessera costerebbe piu' della tessera."""
+    monkeypatch.setattr(sky_maps, "CEILING_BYTES", 300)
+    conti = []
+    vero = sky_maps.Tiles._files
+    monkeypatch.setattr(sky_maps.Tiles, "_files", lambda self: conti.append(1) or vero(self))
+    quanti = []
+    for i in range(1, 6):
+        cds.file[f"Npix{i}.jpg"] = b"\xff\xd8" + b"x" * 98
+        tiles.read(SkyMap.DSS2, f"Norder6/Dir0/Npix{i}.jpg")
+        quanti.append(len(conti))
+    # la prima volta, poi solo alla quarta, che passa il tetto; dopo riparte da cio' che resta
+    assert quanti == [1, 1, 1, 2, 2]
+
+
+def test_a_tile_still_coming_is_neither_counted_nor_taken_away(tiles, cds, monkeypatch):
+    """Aladin chiede piu' tessere insieme: la pulizia di una non tocca il file di un'altra."""
+    monkeypatch.setattr(sky_maps, "CEILING_BYTES", 250)
+    cartella = _riempi(tiles, cds, 1, 100)
+    in_arrivo = cartella / "Npix7.jpg.123.part"
+    in_arrivo.write_bytes(b"x" * 500)
+    os.utime(in_arrivo, (1, 1))
+    tiles.read(SkyMap.DSS2, "Norder6/Dir0/Npix99.jpg")
+    assert sorted(f.name for f in cartella.iterdir()) == [
+        "Npix1.jpg",
+        "Npix7.jpg.123.part",
+        "Npix99.jpg",
+    ]
+
+
+def test_a_file_in_use_does_not_lose_the_tile_asked(tiles, cds, monkeypatch):
+    """Su Windows un file aperto non si cancella: esce il prossimo, e la tessera arriva."""
+    monkeypatch.setattr(sky_maps, "CEILING_BYTES", 300)
+    cartella = _riempi(tiles, cds, 3, 100)
+    vero = Path.unlink
+
+    def occupato(self, missing_ok=False):
+        if self.name == "Npix1.jpg":
+            raise PermissionError(13, "in uso")
+        vero(self, missing_ok=missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", occupato)
+    letto = tiles.read(SkyMap.DSS2, "Norder6/Dir0/Npix99.jpg")
+    assert letto == cds.file["Npix99.jpg"]
+    assert sorted(f.stem for f in cartella.iterdir()) == ["Npix1", "Npix99"]
+
+
+def test_a_tile_that_cannot_be_kept_is_given_all_the_same(tiles, cds, monkeypatch):
+    def occupato(self, _):
+        raise PermissionError(13, "in uso")
+
+    monkeypatch.setattr(Path, "replace", occupato)
+    assert tiles.read(SkyMap.DSS2, TESSERA) == JPEG
+    assert [f for f in tiles.folder.rglob("*") if f.is_file()] == []
+
+
+def test_a_tile_someone_watches_does_not_wait_past_ten_seconds(tiles, cds):
+    tiles.read(SkyMap.DSS2, TESSERA)
+    assert cds.attese == [net.WATCHED_TIMEOUT_S]
+
+
+def test_a_fresh_start_and_an_answer_leave_no_silence(tiles, cds, monkeypatch):
+    """L'orologio monotono puo' partire da zero, come appena acceso il computer."""
+    monkeypatch.setattr(sky_maps, "_clock", lambda: 0.0)
+    assert tiles.read(SkyMap.DSS2, TESSERA) == JPEG
+    cds.spento = True
+    assert tiles.read(SkyMap.DSS2, "Norder6/Dir0/Npix1.jpg") is Miss.UNREACHABLE
+    cds.spento = False
+    assert tiles.read(SkyMap.HA, "properties") == PROPRIETA
+    assert tiles.read(SkyMap.DSS2, "Norder6/Dir0/Npix1.jpg") is Miss.NO_TILE
 
 
 @pytest.mark.parametrize(

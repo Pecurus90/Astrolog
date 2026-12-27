@@ -16662,3 +16662,11 @@ frontend/src/PlannerInquadraStato.ts lontani -> backend/astrolog/pipeline/sky.py
 frontend/src/PlannerInquadraStato.ts lontani -> backend/astrolog/spine/project_panels.py unshift: diversa perche' se due centri sono lo stesso, per la pagina; le altre fanno geometria del cielo
 frontend/src/PlannerInquadraStato.ts lontani -> backend/astrolog/catalog/load.py unit_vector: diversa perche' se due centri sono lo stesso, per la pagina; le altre fanno geometria del cielo
 frontend/src/PlannerInquadraStato.ts useInquadra -> frontend/src/PlannerInquadraStato.ts Cambi: diversa perche' lo stato dell'Inquadratura; quello e' il tipo di cio' che si e' mosso a mano
+backend/astrolog/sky_maps.py _is_whole -> backend/astrolog/sky_maps.py Tiles.read: diversa perche' giudica il file appena arrivato; quella da' una tessera dal disco o dal CDS
+backend/astrolog/sky_maps.py Tiles._keep_the_ceiling -> backend/astrolog/spine/live_picture.py is_jpeg: diversa perche' tiene il tetto della cartella; quella riconosce un JPEG
+backend/astrolog/sky_maps.py Tiles._files -> backend/astrolog/selection/view.py _count: diversa perche' elenca le tessere sul disco; quella conta i frame della Selezione
+backend/astrolog/sky_maps.py Tiles._files -> backend/astrolog/selection/view.py _Row.kept: diversa perche' elenca le tessere sul disco; quella dice se un frame resta
+backend/astrolog/sky_maps.py Tiles._files -> backend/astrolog/selection/view.py _progress: diversa perche' elenca le tessere sul disco; quella e' l'avanzamento di un progetto
+backend/astrolog/sky_maps.py Tiles._files -> backend/astrolog/selection/project.py progress: diversa perche' elenca le tessere sul disco; quella e' l'avanzamento di un progetto
+backend/astrolog/sky_maps.py Tiles._files -> backend/astrolog/api/research_register.py delete_file: diversa perche' elenca le tessere sul disco; quella e' la rotta che toglie un file di misure
+backend/astrolog/sky_maps.py _fetched -> backend/astrolog/sky_maps.py Miss: diversa perche' scarica un file; quello dice perche' un file non c'e'
