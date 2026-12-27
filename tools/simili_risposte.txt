@@ -16220,6 +16220,8 @@ backend/astrolog/pipeline/roots.py holder -> backend/astrolog/pipeline/roots.py 
 backend/astrolog/pipeline/roots.py holder -> backend/astrolog/selection/files.py _File.path: diversa perche' la cartella che ne contiene una; active sono tutte quelle in uso
 backend/astrolog/notify/register.py new -> backend/astrolog/notify/register.py last: diversa perche' gli avvisi mai detti; last da' l'ultimo episodio scritto
 backend/astrolog/notify/register.py new -> backend/astrolog/notify/register.py Told: diversa perche' gli avvisi mai detti; Told e' uno gia' scritto
+backend/astrolog/api/scan.py _answers -> backend/astrolog/api/folders.py is_away: diversa perche' prova la cartella e ne annota il guasto; l'altra guarda solo quelle in uso
+backend/astrolog/db/troubles.py every -> backend/astrolog/spine/tower.py Card.going: diversa perche' i guasti di AstroLog; l'altra dice se la sequenza va
 frontend/src/main.tsx AppAbbinata -> backend/astrolog/notify/words.py app: diversa perche' carica una pagina; l'altra scrive avvisi
 backend/astrolog/pipeline/roots.py holder -> backend/astrolog/api/folders.py _overlaps: diversa perche' la cartella che ne contiene una; active sono tutte quelle in uso
 backend/astrolog/spine/backup.py write_quietly -> frontend/src/Backup.tsx useBackup: diversa perche' scrive il backup senza fermare chi lavora; le altre lo leggono o lo chiedono
