@@ -311,7 +311,7 @@ def _lifespan(
             host = rounds.Host(
                 Path(app.state.db_path),
                 app.state.board.is_running,
-                folders.answers,
+                folders.is_away,
                 lambda conn: review.review(conn).to_confirm,
             )
             threading.Thread(

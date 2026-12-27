@@ -49,7 +49,7 @@ def banco(conn, db_path, monkeypatch):
     b.app = rounds.Host(
         b.app.db_path,
         lambda: b.scansiona,
-        lambda p: p in b.risponde,
+        lambda c, p: p not in b.risponde if c else False,
         lambda c: b.domande if c else -1,
     )
     b.libero = 100.0
@@ -165,11 +165,6 @@ def test_a_folder_that_stays_away_is_told_after_ten_minutes(conn, banco, monkeyp
     assert banco.lento(_dopo(10)) == [("Cartella irraggiungibile", "E:/NAS")]
     banco.risponde = {"D:/Astro"}
     assert banco.lento(_dopo(600)) == []
-    troubles.note(conn, What.FOLDER, "F:/tolta", wrong=True)
-    assert banco.lento(_dopo(610)) == []
-    conn.execute("UPDATE pipeline_roots SET retired_at = '2026' WHERE id = 1")
-    troubles.note(conn, What.FOLDER, "D:/Astro", wrong=True)
-    assert banco.lento(_dopo(620)) == []
 
 
 def test_a_folder_that_came_back_is_no_alert(conn, banco, monkeypatch):

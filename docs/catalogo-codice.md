@@ -114,10 +114,10 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `_refuse_overlap` funzione: Inside an active folder: refused. Around some: asked, until the answer names them all.
 - `_register` funzione: Overlap seen only on disk (link, share and letter): refused as the one written is.
 - `_same_folder_at` funzione: The folder's row and the canonical `root_path`, if its files are there; else the refusal.
-- `answers` funzione: One folder can be read now, under the same deadline.
 - `browse` funzione: The subfolders to choose from inside the data root: on a NAS in Docker the user does not know which path the folder has inside the container, and picks it instead of typing it. Without a root (the desktop) nothing is listed: 409 `no_data_root`. No pages: these are the subfolders of a single folder, not the archive.
 - `check_move` funzione: Would `move` take this place? Same answer and refusals as `move`, nothing written: the settings' Verifica, before Usa questo percorso.
 - `create_folder` funzione: Registers a folder; registering a retired one again reactivates it. One holding registered folders replaces them only when `replaces` names exactly those: their frames, files and answers pass to it (`folder_move.absorb`), so a scan reads only the files outside them.
+- `is_away` funzione: One folder of the archive cannot be read now, under the same deadline; one taken off the archive is not away.
 - `list_folders` funzione: The active folders (the retired ones do not appear). All are asked at once whether they answer, under one deadline of `PROBE_SECONDS`: one that has not answered by then is `reachable: false`, so a dead network share cannot hold the list.
 - `move_folder` funzione: The folder's files are now at `root_path`: same folder, so frames, scans and the answers on its folders follow it. Only to a place with the same files (`pipeline/recognise.same_files`); a retired folder comes back (`reactivated`).
 - `path_info` funzione: How paths are shaped on THIS machine, and whether there is a confined data root.
@@ -2124,7 +2124,7 @@ Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 2
 - `_WORSE` costante: The night is worse when it loses more than this of the clarity told, out of 100.
 - `_WORSENED` costante: of NIGHT
 - `_clarity` funzione: Tonight's Transparency at home, 0-100, as the Meteo wrote it; None: not known, or the hours it was judged on are over.
-- `_folders_away` funzione: The folders away for long and still so: asked again, since only a scan would find one that came back. One taken off the archive is no trouble.
+- `_folders_away` funzione: The folders away for long and still so: asked again, since only a scan would find one that came back.
 - `_goals` funzione: A project that reaches its goal, if it was ever seen short of one: those found full at the first look are no news.
 - `_is_evening` funzione: From the evening of tonight's date on, past midnight too.
 - `_lost` funzione: Frames N.I.N.A. announced that no scan found: one a night.

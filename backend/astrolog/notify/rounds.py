@@ -35,7 +35,7 @@ class Host:
 
     db_path: Path
     scanning: Callable[[], bool]
-    answers: Callable[[str], bool]
+    is_away: Callable[[sqlite3.Connection, str], bool]
     to_confirm: Callable[[sqlite3.Connection], int]
 
 
@@ -74,7 +74,7 @@ def round_once(host: Host, now: dt.datetime, up_since: dt.datetime, *, slow: boo
                 tonight=tonight,
                 data_dir=host.db_path.parent,
                 scanning=host.scanning,
-                answers=host.answers,
+                is_away=host.is_away,
                 to_confirm=host.to_confirm,
             )
             looks += [partial(look, seen) for look in app_alerts.LOOKS]

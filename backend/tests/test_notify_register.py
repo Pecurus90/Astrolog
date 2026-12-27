@@ -248,8 +248,17 @@ def test_the_app_runs_the_round_only_when_it_may_go_out(db_path, monkeypatch):
     (host,) = partiti
     assert host.db_path == db_path
     assert host.scanning() is False
-    assert host.answers(str(db_path.parent)) is True
-    assert host.answers(str(db_path.parent / "manca")) is False
     conn = connect(db_path)
+    for n, cartella in enumerate(("qui", "manca", "tolta")):
+        percorso = str(db_path.parent / cartella)
+        conn.execute(
+            "INSERT INTO pipeline_roots (path, written_key, real_key, ancestors, created_at,"
+            " retired_at) VALUES (?, ?, ?, '[]', '2026', ?)",
+            (percorso, percorso, percorso, None if n < 2 else "2026"),
+        )
+    (db_path.parent / "qui").mkdir()
+    assert [
+        host.is_away(conn, str(db_path.parent / c)) for c in ("qui", "manca", "tolta", "ignota")
+    ] == [False, True, False, False]
     assert host.to_confirm(conn) == 0
     conn.close()

@@ -16223,3 +16223,11 @@ backend/astrolog/notify/register.py new -> backend/astrolog/notify/register.py T
 frontend/src/main.tsx AppAbbinata -> backend/astrolog/notify/words.py app: diversa perche' carica una pagina; l'altra scrive avvisi
 backend/astrolog/pipeline/roots.py holder -> backend/astrolog/api/folders.py _overlaps: diversa perche' la cartella che ne contiene una; active sono tutte quelle in uso
 backend/astrolog/spine/backup.py write_quietly -> frontend/src/Backup.tsx useBackup: diversa perche' scrive il backup senza fermare chi lavora; le altre lo leggono o lo chiedono
+backend/astrolog/api/folders.py is_away -> backend/astrolog/notify/app_alerts.py _folders_away: diversa perche' una cartella in uso che non risponde; le altre ne chiedono molte o confrontano file
+backend/astrolog/api/folders.py is_away -> backend/astrolog/api/folders.py _reachable: diversa perche' una cartella in uso che non risponde; le altre ne chiedono molte o confrontano file
+backend/astrolog/api/folders.py is_away -> backend/astrolog/api/folders.py _moved_here: diversa perche' una cartella in uso che non risponde; le altre ne chiedono molte o confrontano file
+backend/astrolog/api/folders.py is_away -> backend/astrolog/selection/view.py _Row.folder: diversa perche' una cartella in uso che non risponde; le altre ne chiedono molte o confrontano file
+backend/astrolog/api/folders.py is_away -> backend/astrolog/pipeline/roots.py RootTakenError: diversa perche' una cartella in uso che non risponde; le altre ne chiedono molte o confrontano file
+backend/astrolog/notify/app_alerts.py Now -> backend/astrolog/notify/app_alerts.py _folders_away: diversa perche' cio' che ogni sguardo legge in un giro; Host e' cio' che l'app presta
+backend/astrolog/notify/app_alerts.py _folders_away -> backend/astrolog/api/folders.py is_away: diversa perche' le cartelle assenti da dire, richieste adesso; le altre leggono o scrivono i guasti
+backend/astrolog/notify/rounds.py Host -> backend/astrolog/research/lists.py Listed: diversa perche' cio' che l'app presta ai giri; Now e' cio' che vale in un giro

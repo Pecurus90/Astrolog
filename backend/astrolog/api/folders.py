@@ -89,9 +89,11 @@ def _reachable(roots: list[str], deadline: float | None = None) -> dict[str, boo
     return {root: None if threads[root].is_alive() else threads[root].answer for root in roots}
 
 
-def answers(root: str) -> bool:
-    """One folder can be read now, under the same deadline."""
-    return _reachable([root])[root] is True
+def is_away(conn: sqlite3.Connection, root: str) -> bool:
+    """One folder of the archive cannot be read now, under the same deadline; one taken off the
+    archive is not away."""
+    in_use = any(r["path"] == root for r in roots.active(conn))
+    return in_use and _reachable([root])[root] is not True
 
 
 def _out(row: sqlite3.Row, *, reactivated: bool = False) -> FolderOut:

@@ -100,7 +100,7 @@ class Notte:
 
     def __init__(self, conn, db_path, monkeypatch):
         self.conn, self.db_path = conn, db_path
-        self.app = rounds.Host(Path(db_path), lambda: False, lambda _: False, lambda _: 0)
+        self.app = rounds.Host(Path(db_path), lambda: False, lambda *_: True, lambda _: 0)
         self.arrivate, self.servizio = [], 201
         with transaction(conn):
             devices.ensure_key(conn)

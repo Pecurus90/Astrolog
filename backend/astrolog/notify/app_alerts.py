@@ -15,7 +15,6 @@ from typing import Final
 from ..clock import in_zone, iso_z, kept, seconds_between
 from ..db import config, troubles
 from ..db.troubles import Trouble, What
-from ..pipeline import roots
 from ..site_of import Site
 from ..spine import project_read
 from ..spine.project_ahead import Group
@@ -104,7 +103,7 @@ class Now:
     tonight: str  # home's
     data_dir: Path
     scanning: Callable[[], bool]
-    answers: Callable[[str], bool]  # a folder, now
+    is_away: Callable[[sqlite3.Connection, str], bool]  # a folder, asked now
     to_confirm: Callable[[sqlite3.Connection], int]
 
     @property
@@ -180,16 +179,15 @@ def _scans_failed(now: Now) -> Iterator[Notice]:
 
 def _folders_away(now: Now) -> list[Trouble]:
     """The folders away for long and still so: asked again, since only a scan would find one that
-    came back. One taken off the archive is no trouble."""
-    active = {r["path"] for r in roots.active(now.conn)}
+    came back."""
     away = []
     for t in troubles.every(now.conn):
         if t.what != What.FOLDER or seconds_between(kept(t.since), now.at) < _AWAY_S:
             continue
-        if t.about not in active or now.answers(t.about):
-            troubles.over(now.conn, What.FOLDER, t.about)
-        else:
+        if now.is_away(now.conn, t.about):
             away.append(t)
+        else:
+            troubles.over(now.conn, What.FOLDER, t.about)
     return away
 
 
