@@ -69,6 +69,10 @@ MATTONI_CHE_PARLANO = {
     "frontend/src/PlannerInquadra.tsx",
     # save toast: board v139 (Planner 223) draws al-plan__strato-47 status with Annulla
     "frontend/src/PlannerInquadraSalva.tsx",
+    # map that stays DSS2: board v139 (Planner 165) draws al-plan__strato-39 in words, no sign
+    "frontend/src/CieloFotografato.tsx",
+    # why no image: board v139 (Planner 168) writes it as a line of the Schema card, no sign
+    "frontend/src/PlannerInquadraComandi.tsx",
     # frames to rework: board v139 (Attrezzatura) draws al-attr__riga-3 status with its rework round
     "frontend/src/Attrezzatura.tsx",
     # goal reached: board v139 (Progetti 52) draws al-prog__riga-11 status with its check round

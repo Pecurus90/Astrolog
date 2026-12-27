@@ -1,0 +1,51 @@
+/**
+ * What the Planner and Aladin's frame say to each other (ADR 0057). The frame draws the
+ * photographed sky and turns pixels into sky; field, handle and words stay the Planner's.
+ */
+
+/** A place on the sky, J2000 degrees. */
+export interface Posto {
+  ra: number
+  dec: number
+}
+
+/** Px from the field's centre, x to the right and y down. */
+export type Scarto = { x: number; y: number }
+
+/** The view to draw: field's centre, width in degrees, the object to point at, the logo's height.
+ *  Asked again with the same centre, the sky stays where a push left it. */
+export interface Vista extends Posto {
+  fov: number
+  oggetto: Posto
+  /** px between the frame's bottom and Aladin's logo */
+  logo: number
+}
+
+/** From the Planner to the frame. */
+export type Domanda =
+  | ({ tipo: "vista" } & Vista)
+  /** Which map, by its HiPS folder on our server; asked again, it starts over. */
+  | { tipo: "mappa"; url: string; formato: string }
+  /** The sky moves by these px under the field. */
+  | { tipo: "sposta"; dx: number; dy: number }
+
+/** From the frame to the Planner. */
+export type Risposta =
+  /** The viewer is up, or this browser cannot draw it (no WebGL 2). */
+  | { tipo: "pronta" }
+  | { tipo: "senza" }
+  /** The map's first tile is there, or the map does not answer. */
+  | { tipo: "arrivata"; url: string }
+  | { tipo: "muta"; url: string }
+  /** The centre now, and the object's px from it; null: it is not on this side of the sky. */
+  | { tipo: "centro"; centro: Posto; oggetto: Scarto | null }
+
+/**
+ * The view's width in degrees, for `k` px per arcmin on the backend's plane: stereographic, as
+ * N.I.N.A.'s Framing Assistant (planner.md, "Il mosaico"), r = 2 tan(angle / 2) radians
+ * (Calabretta & Greisen 2002, eq. 54-56).
+ */
+export function campoVisivo(larghezza: number, k: number): number {
+  const mezzo = ((larghezza / 2 / k / 60) * Math.PI) / 180
+  return (4 * Math.atan(mezzo / 2) * 180) / Math.PI
+}

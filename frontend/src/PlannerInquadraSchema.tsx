@@ -4,8 +4,10 @@ import { useRef } from "react"
 import type { PlannerFrame, SetupFrame } from "./api/planner"
 import { Copia } from "./componenti/Copia"
 import { Icona } from "./componenti/Icona"
+import type { Scarto } from "./cielo/messaggi"
 import { t } from "./i18n"
 import { misuraAngolare } from "./PlannerDati"
+import { postiDelCampo } from "./PlannerInquadraPosti"
 
 // An [x, y] point of the framing plane in arcmin, x toward West, y toward South: outline, panels.
 type Punto = PlannerFrame["outline"][number]
@@ -20,8 +22,11 @@ const LATI = 60
 const PASSI = [6, 15, 30, 60, 120, 300, 600]
 // least px between two framing grid lines
 const PASSO_PX = 70
-// [T] Planner v84 1087: the handle 34 px past the field's edge
-const OLTRE = 34
+// the grid's step at this scale, arcmin
+const passoInArcmin = (d: Disposizione) =>
+  PASSI.find((g) => g * d.k >= PASSO_PX) ?? PASSI[PASSI.length - 1] ?? 600
+// [T] Planner v139 `cY`: the centre's pill 32 px under the label
+const SOTTO = 32
 
 /** A layout of the backend's plane (arcmin, x toward West, y toward South) on the box. */
 export interface Disposizione {
@@ -73,10 +78,76 @@ function poligono(pp: readonly Punto[], d: Disposizione): string {
     .join(" ")
 }
 
+// The middle of the object's ellipse, px from the field's centre; null without an ellipse.
+function mezzo(contorno: readonly Punto[], d: Disposizione): Scarto | null {
+  const [a, b] = [contorno[0], contorno[contorno.length / 2]]
+  return a && b ? { x: ((a[0] + b[0]) / 2) * d.k, y: ((a[1] + b[1]) / 2) * d.k } : null
+}
+
+/** Where the ellipse goes when the sky has been moved under it: from its own middle to the
+ *  object's px from the field's centre. */
+function spostato(contorno: readonly Punto[], d: Disposizione, segno: Scarto | null): string {
+  const m = mezzo(contorno, d)
+  if (!segno || !m) return ""
+  return `translate(${(segno.x - m.x).toFixed(1)} ${(segno.y - m.y).toFixed(1)})`
+}
+
+// The round handle on the field: dragged around its centre, it turns the field.
+function Maniglia({
+  posto,
+  ritirata,
+  onRotazione,
+}: {
+  posto: Scarto
+  ritirata: boolean
+  onRotazione: (gradi: number) => void
+}) {
+  const presa = useRef<boolean>(false)
+  const tira = (e: EventoPuntatore<HTMLButtonElement>) => {
+    if (!presa.current) return
+    const box = e.currentTarget.parentElement?.getBoundingClientRect()
+    if (!box) return
+    const a = Math.atan2(-(e.clientX - box.left), -(e.clientY - box.top))
+    onRotazione((a * 180) / Math.PI)
+  }
+  return (
+    <button
+      type="button"
+      className="al-tocco al-cliccabile al-plan__strato-29 al-plan__blocco-26 al-opacita"
+      data-pieno={ritirata}
+      aria-label={t("planner.frame.rotation.handle")}
+      title={t("planner.frame.rotation.handle.title")}
+      onPointerDown={(e) => {
+        e.stopPropagation()
+        e.currentTarget.setPointerCapture(e.pointerId)
+        presa.current = true
+      }}
+      onPointerMove={tira}
+      onPointerUp={() => (presa.current = false)}
+      onPointerCancel={() => (presa.current = false)}
+      style={
+        {
+          "--plan-left": `${posto.x}px`,
+          "--plan-top": `${posto.y}px`,
+          "--opacita": ritirata ? 0 : 1,
+        } as CSSProperties
+      }
+    >
+      <span
+        aria-hidden="true"
+        className="al-plan__tondo-11 al-alone-scuro al-fondo--cielo-accento al-tinta--cielo-accento-testo al-tondo"
+      >
+        <Icona nome="rotatore" piccola />
+      </span>
+    </button>
+  )
+}
+
 /**
- * **Schema senza carta** (planner.md, "La carta"; tavola v84 147-150): the object's ellipse, the
- * field or the mosaic's panels and the second setup dashed, as the backend drew them on the
- * plane, with a grid and the rotation handle. Nothing is computed: the shapes are the route's.
+ * The field over the sky (planner.md, "La carta"; tavola v84 143-150): the field or the mosaic's
+ * panels and the second setup dashed, as the backend drew them on the plane, with the rotation
+ * handle, and a ring on the object's place. **Without the image**, the schema: a grid and the
+ * object's ellipse too. Nothing is computed: the shapes are the route's.
  */
 export function PlannerInquadraSchema({
   contorno,
@@ -89,11 +160,16 @@ export function PlannerInquadraSchema({
   onRotazione,
   etichetta,
   centro,
-  ritirati = false,
+  segno,
+  conImmagine,
+  ritirati,
 }: {
-  /** The centre's pill: "21h 12m 03s, +59 deg 59' 10", 20 deg" and the text "Copia" writes; null on
-   *  the phone (tavola v84 348-357 has none). */
-  centro: { l: string; copia: string } | null
+  /** Null on the phone (tavola v84 348-357 has none). */
+  centro: Centro | null
+  /** Where Aladin says the object is; null: where the backend drew it. */
+  segno: Scarto | null
+  /** The photographed sky is there, under the field. */
+  conImmagine: boolean
   /** The object's ellipse; empty without a size. */
   contorno: readonly Punto[]
   campo: SetupFrame
@@ -105,55 +181,15 @@ export function PlannerInquadraSchema({
   onRotazione: (gradi: number) => void
   etichetta: string
   /** Handle and label withdrawn (phone, sheet full: tavola v84 1116 `hOp`). */
-  ritirati?: boolean
+  ritirati: boolean
 }) {
-  const presa = useRef<boolean>(false)
-  const via = ritirati ? 0 : 1
-  const passo = PASSI.find((g) => g * d.k >= PASSO_PX) ?? PASSI[PASSI.length - 1] ?? 600
-  const pg = passo * d.k
-  const pannelli = campo.panels
-  const angoli = pannelli.flat()
-  const fondo = Math.max(0, ...angoli.map(([, y]) => y))
-  const raggio = Math.max(0, ...angoli.map(([x, y]) => Math.hypot(x, y)))
-  const r = raggio * d.k + OLTRE
-  const giro = (rotazione * Math.PI) / 180
-  // East left: an angle from North through East turns the field's top toward the left; from
-  // the field's centre, as the board's strato-21 holds handle, label and pill
-  const maniglia = { x: -r * Math.sin(giro), y: -r * Math.cos(giro) }
-
-  const tira = (e: EventoPuntatore<HTMLButtonElement>) => {
-    if (!presa.current) return
-    const box = e.currentTarget.parentElement?.getBoundingClientRect()
-    if (!box) return
-    const a = Math.atan2(-(e.clientX - box.left), -(e.clientY - box.top))
-    onRotazione((a * 180) / Math.PI)
-  }
-
+  const posti = postiDelCampo(campo.panels, d, altezza, rotazione)
+  const anello = segno ?? (conImmagine ? null : mezzo(contorno, d))
   return (
     <>
       <svg aria-hidden="true" width={larghezza} height={altezza} className="al-plan__strato-25">
-        <defs>
-          <pattern
-            id="planner-griglia"
-            width={pg}
-            height={pg}
-            patternUnits="userSpaceOnUse"
-            x={d.cx % pg}
-            y={d.cy % pg}
-          >
-            <path d={`M0 0H${pg}M0 0V${pg}`} stroke="rgba(255,255,255,.08)" strokeWidth={1} />
-          </pattern>
-        </defs>
-        <rect width={larghezza} height={altezza} fill="url(#planner-griglia)" />
-        {contorno.length > 0 && (
-          <polygon
-            points={poligono(contorno, d)}
-            fill="color-mix(in srgb, var(--cielo-testo) 10%, transparent)"
-            stroke="var(--cielo-testo)"
-            strokeWidth={1.5}
-          />
-        )}
-        {pannelli.map((pp, i) => (
+        {!conImmagine && <CieloDisegnato contorno={contorno} d={d} segno={segno} />}
+        {campo.panels.map((pp, i) => (
           <polygon
             key={i}
             points={poligono(pp, d)}
@@ -176,57 +212,96 @@ export function PlannerInquadraSchema({
         className="al-plan__strato-21 al-plan__blocco-18"
         style={{ "--plan-left": `${d.cx}px`, "--plan-top": `${d.cy}px` } as CSSProperties}
       >
-        <button
-          type="button"
-          className="al-tocco al-cliccabile al-plan__strato-29 al-plan__blocco-26 al-opacita"
-          data-pieno={ritirati}
-          aria-label={t("planner.frame.rotation.handle")}
-          title={t("planner.frame.rotation.handle.title")}
-          onPointerDown={(e) => {
-            e.stopPropagation()
-            e.currentTarget.setPointerCapture(e.pointerId)
-            presa.current = true
-          }}
-          onPointerMove={tira}
-          onPointerUp={() => (presa.current = false)}
-          onPointerCancel={() => (presa.current = false)}
-          style={
-            {
-              "--plan-left": `${maniglia.x}px`,
-              "--plan-top": `${maniglia.y}px`,
-              "--opacita": via,
-            } as CSSProperties
-          }
-        >
+        {anello && (
           <span
             aria-hidden="true"
-            className="al-plan__tondo-11 al-alone-scuro al-fondo--cielo-accento al-tinta--cielo-accento-testo al-tondo"
-          >
-            <Icona nome="rotatore" piccola />
-          </span>
-        </button>
+            className="al-plan__tondo-10 al-tondo al-plan__blocco-18"
+            style={
+              { "--plan-left": `${anello.x}px`, "--plan-top": `${anello.y}px` } as CSSProperties
+            }
+          />
+        )}
+        <Maniglia posto={posti.maniglia} ritirata={ritirati} onRotazione={onRotazione} />
         <span
           className="al-plan__strato-30 al-dissolvenza al-legenda--piccola al-fondo--cielo-accento al-tinta--cielo-accento-testo al-peso-600 al-angolo-pillola al-plan__blocco-27 al-opacita"
-          style={{ "--plan-top": `${fondo * d.k + 14}px`, "--opacita": via } as CSSProperties}
+          style={
+            { "--plan-top": `${posti.etichetta}px`, "--opacita": ritirati ? 0 : 1 } as CSSProperties
+          }
         >
           {etichetta}
         </span>
-        {centro && (
-          <div
-            className="al-plan__strato-31 al-filo al-fondo--carta al-angolo-pillola al-testo al-testo--piccolo al-testo--pieno al-plan__blocco-3"
-            style={{ "--plan-top": `${fondo * d.k + 46}px` } as CSSProperties}
-          >
-            <span className="al-comune__testo-72">{centro.l}</span>
-            <Copia testo={centro.copia} aria={t("planner.frame.copy.aria")} />
-          </div>
-        )}
+        {centro && <PillolaDelCentro centro={centro} y={posti.etichetta + SOTTO} />}
       </div>
+    </>
+  )
+}
+
+/** The centre's pill: "21h 12m 03s, +59 deg 59' 10", 20 deg", the text "Copia" writes and, off the
+ *  object, "Rimetti al centro". */
+export type Centro = { l: string; copia: string; ricentra: (() => void) | null }
+
+// The centre's pill under the field's label, `y` px below the field's centre.
+function PillolaDelCentro({ centro, y }: { centro: Centro; y: number }) {
+  return (
+    <div
+      className="al-plan__strato-31 al-filo al-fondo--carta al-angolo-pillola al-testo al-testo--piccolo al-testo--pieno al-plan__blocco-3"
+      style={{ "--plan-top": `${y}px` } as CSSProperties}
+    >
+      <span className="al-comune__testo-72">{centro.l}</span>
+      {centro.ricentra && (
+        <button
+          type="button"
+          className="al-bottone al-bottone--testo al-testo--su-cielo-tenue"
+          onClick={centro.ricentra}
+        >
+          {t("planner.sky.recentre")}
+        </button>
+      )}
+      <Copia testo={centro.copia} aria={t("planner.frame.copy.aria")} />
+    </div>
+  )
+}
+
+// The schema without the image: the grid and the object's ellipse, where the sky has it now.
+function CieloDisegnato({
+  contorno,
+  d,
+  segno,
+}: {
+  contorno: readonly Punto[]
+  d: Disposizione
+  segno: Scarto | null
+}) {
+  const pg = passoInArcmin(d) * d.k
+  return (
+    <>
+      <defs>
+        <pattern
+          id="planner-griglia"
+          width={pg}
+          height={pg}
+          patternUnits="userSpaceOnUse"
+          x={d.cx % pg}
+          y={d.cy % pg}
+        >
+          <path d={`M0 0H${pg}M0 0V${pg}`} stroke="rgba(255,255,255,.08)" strokeWidth={1} />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#planner-griglia)" />
+      {contorno.length > 0 && (
+        <polygon
+          points={poligono(contorno, d)}
+          transform={spostato(contorno, d, segno)}
+          fill="color-mix(in srgb, var(--cielo-testo) 10%, transparent)"
+          stroke="var(--cielo-testo)"
+          strokeWidth={1.5}
+        />
+      )}
     </>
   )
 }
 
 /** The grid's step as the Schema card writes it: "griglia di 30 arcmin". */
 export function passoDellaGriglia(d: Disposizione): string {
-  const passo = PASSI.find((g) => g * d.k >= PASSO_PX) ?? PASSI[PASSI.length - 1] ?? 600
-  return t("planner.frame.schema.grid", { g: misuraAngolare(passo) })
+  return t("planner.frame.schema.grid", { g: misuraAngolare(passoInArcmin(d)) })
 }

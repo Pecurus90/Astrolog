@@ -113,11 +113,17 @@ export function RigaDellaRotazione({
 export function CartaDelloSchema({
   campo,
   griglia,
+  stato,
+  onRiprova,
   oggetto,
   setup,
 }: {
   campo: SetupFrame | null
   griglia: string
+  /** Why there is no image. */
+  stato: string
+  /** "Riprova l'immagine"; null: nothing to try again. */
+  onRiprova: (() => void) | null
   oggetto: string
   setup: string
 }) {
@@ -133,7 +139,9 @@ export function CartaDelloSchema({
           <b className="al-testo al-testo--testo al-testo--forte">{t("planner.frame.schema")}</b>
           <span className="al-testo--su-cielo">{griglia}</span>
         </span>
-        <span className="al-testo al-testo--su-cielo">{t("planner.frame.schema.state")}</span>
+        <span role="status" className="al-testo al-testo--su-cielo">
+          {stato}
+        </span>
         <span className="al-riga al-spazio-3">
           <i aria-hidden="true" className="al-plan__tondo-12 al-segno-oggetto al-tondo" />
           {oggetto}
@@ -144,6 +152,15 @@ export function CartaDelloSchema({
         </span>
         <span className="al-riga al-a-capo al-spazio-3">
           <PillolaDelCampo fit={campo.fit} />
+          {onRiprova && (
+            <button
+              type="button"
+              onClick={onRiprova}
+              className="al-bottone al-bottone--tenue al-a-destra"
+            >
+              {t("planner.sky.retry")}
+            </button>
+          )}
         </span>
       </div>
       <svg

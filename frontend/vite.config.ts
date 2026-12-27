@@ -5,7 +5,7 @@ import { brotliCompressSync, gzipSync, constants as zlibConstants } from "node:z
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 
-import { guardieDelBuild } from "./guardieDelBuild"
+import { CIELO, guardieDelBuild } from "./guardieDelBuild"
 import { vetroNelBuild } from "./vetroNelBuild"
 
 // Il build finisce DENTRO il pacchetto Python, non in `dist/`: dopo un'installazione
@@ -81,9 +81,15 @@ export default defineConfig({
     // nel nome -- si accumulerebbero nel pacchetto per sempre.
     emptyOutDir: true,
     // Libraries in a file of their own: they change less than our code, so a new release
-    // leaves them in the browser's cache (Rolldown, codeSplitting.groups).
+    // leaves them in the browser's cache (Rolldown, codeSplitting.groups). Aladin Lite apart: only
+    // its own page loads its 2.6 MB (ADR 0057).
     rolldownOptions: {
-      output: { codeSplitting: { groups: [{ name: "librerie", test: /[\\/]node_modules[\\/]/ }] } },
+      input: ["index.html", CIELO],
+      output: {
+        codeSplitting: {
+          groups: [{ name: "librerie", test: /[\\/]node_modules[\\/](?!aladin-lite[\\/])/ }],
+        },
+      },
     },
   },
   server: {

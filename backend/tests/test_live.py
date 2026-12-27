@@ -304,6 +304,20 @@ def test_just_closed_nothing_goes_on(banco):
     assert carta["gear"] is not None
 
 
+@pytest.mark.parametrize("detto", [19, 20])
+def test_a_status_said_before_the_closing_but_come_after_does_not_open_nina_again(banco, detto):
+    """Un `/vivo` lento, su un'altra connessione: conta quando e' stato detto (accordo 27/12)."""
+    banco.evento(0, "sequenza_avviata")
+    banco.vivo(10)
+    banco.evento(20, "nina_chiuso")
+    banco.vivo(25, quando_utc=_dopo(detto))
+    carta = banco.scheda(26)
+    assert (carta["state"], carta["live"], _utc(carta["closed_at"])) == ("closed", False, _dopo(20))
+    banco.vivo(40)
+    carta = banco.scheda(41)
+    assert (carta["state"], carta["live"], carta["closed_at"]) == ("shooting", True, None)
+
+
 @pytest.mark.parametrize(("finita", "stato"), [(False, "closed"), (True, "finished")])
 def test_nina_opened_the_day_after_leaves_last_night_as_it_was(banco, finita, stato):
     banco.evento(0, "sequenza_avviata")

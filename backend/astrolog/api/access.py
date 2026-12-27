@@ -19,6 +19,7 @@ from ..db.connect import connect
 from ..spine import nina_computers, phones
 from ..startup import LOCAL_HOSTS
 from . import page
+from .sky import TILES_PATH
 
 OPEN_PATHS = ("/docs", "/redoc", "/openapi.json")  # API docs paths served without the token
 # All a N.I.N.A. computer's key opens (notte-col-plugin.md par. 6, 8).
@@ -126,7 +127,9 @@ def _is_free(request: Request, path: str, given: str, *, plugin: bool) -> bool:
         return not (plugin and given)
     if not request.state.is_here:
         return False
-    return _is_open(path) or secrets.compare_digest(given.encode(), token.encode())
+    # Aladin asks the sky's tiles with no header: public pictures, only to this machine
+    is_open = _is_open(path) or path.startswith(TILES_PATH)
+    return is_open or secrets.compare_digest(given.encode(), token.encode())
 
 
 async def _phone_refusal(request: Request, path: str, given: str) -> JSONResponse | None:

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 244, tipi 569, regole 5599).
+Voci: 15721 (funzioni 4417, componenti 742, costanti 3048, classi 1087, metodi 249, tipi 579, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -842,6 +842,8 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 - `PHONE_META` costante: Tells the page it is on a phone, that pairs and sees the tower alone (ADR 0056).
 - `PRECOMPRESSED` costante: Copies written by the build (vite.config.ts), best first: brotli is smaller than gzip.
 - `ROOT_FILES` costante: Files a browser asks at the root, without the key: the service worker, whose place is its reach (W3C Service Workers, scope), the manifest (W3C Web App Manifest) and the icons it names.
+- `SKY_CSP` costante: Aladin Lite brings its WebAssembly and pictures as data: and writes its own styles: allowed in its page alone, that carries no key and only ours may frame (W3C CSP 3, wasm-unsafe-eval).
+- `SKY_PATH` costante: Aladin Lite's own page, in a frame of the Planner (ADR 0057)
 - `TOKEN_META` costante: Meta tag that hands the API token to the page, the key filled in.
 - `WEB_DIR` costante: the built frontend, default
 - `_PAGE_HEADERS` costante: The page carries the key: kept out of the browser's disk cache.
@@ -1321,6 +1323,16 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 - `site_out` funzione: Bortle is derived here from the brightness and never stored: a convention, not a datum.
 - `site_row` funzione: A site's full row by id; 404 `site_not_found`.
 - `use_measured_sky` funzione: Use Bortle b: the sky measured on the frames becomes the site's, with its nights. Returns the site as it now is.
+
+## backend/astrolog/api/sky.py
+
+- `SkyMapOut` classe: A map to put under the field, its name from the key.
+- `SkyMaps` classe: Answer of `GET /sky/maps`: every map, in the page's order.
+- `TILES_PATH` costante: Where Aladin asks the tiles, one folder per map: open without the key (`access.TILES`).
+- `_STATUS` costante: What a missing file answers.
+- `_TYPES` costante: The type of each file a HiPS has, by its extension; the map's card has none.
+- `sky_map_file` funzione: A file of the map's HiPS (IVOA HiPS 1.0): a tile, its description, its coverage. Read from this server's disk, or brought from the CDS the first time. Asked by Aladin Lite, without the key: public pictures, from a fixed host.
+- `sky_map_list` funzione: The maps to choose from, each with whether it covers this declination: outside, a map is black, and the page says it and shows DSS2, that covers the whole sky.
 
 ## backend/astrolog/api/tonight.py
 
@@ -4853,6 +4865,36 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 - `site_by_name` funzione: By NAME: the user's answer travels on it, because ids are reused.
 - `site_for_coordinates` funzione: Name of the site the user said these coordinates belong to; None without an answer.
 - `sites` funzione: Every declared site.
+
+## backend/astrolog/sky_maps.py
+
+- `CEILING_BYTES` costante: all the maps together: about 10 MB an object looked at closely, so hundreds of them
+- `KEPT_S` costante: a survey is published once and for all; a month in the browser, for good on our disk
+- `Miss` classe: Why a file is not given: the map has none there, or the CDS does not answer.
+- `SILENCE_S` costante: after a failure the other tiles do not wait their own timeout
+- `SOURCES` costante: Where each map is and what it holds, in the page's order.
+- `SkyMap` classe: The maps to choose from, in the page's order (carta.md, "Mappe a scelta").
+- `Source` classe: One map at the CDS: folder, deepest order, tile format, sky covered, credit.
+- `Source.suffix` metodo: The tiles' file extension.
+- `Tiles` classe: The maps' files on disk, brought the first time they are asked.
+- `Tiles.__init__` metodo: Nothing is read or made until the first file.
+- `Tiles._bring` metodo: From the CDS to the disk. In the silence after a failure only the map's card asks.
+- `Tiles._keep_the_ceiling` metodo: Counted once, then by what is written; past the ceiling the oldest seen go.
+- `Tiles.read` metodo: A file of the map, from the disk or from the CDS, or why there is none.
+- `_BEGINS` costante: How each file begins, or it is a hotel's login page.
+- `_CARD` costante: the map's own description, the first file Aladin asks
+- `_COVERAGE` costante: where the map has sky
+- `_HIPS` costante: the CDS server all the maps are asked from
+- `_NSNS` costante: The narrowband survey's authors and licence, wanted beside the map (carta.md).
+- `_NSNS_SOUTH` costante: ends between -16.9 and -17.5: whole degree inside
+- `_PER_FOLDER` costante: Tiles in one folder.
+- `_ROOM` costante: share kept when the ceiling is passed: not one deletion per tile
+- `_TILE` costante: A tile's path, or the preview of a whole order.
+- `_fetched` funzione: Whether the CDS has the file, now in `part`. A 404 is an answer: no sky there.
+- `_is_tile` funzione: A tile of this map: its format, an order it reaches, a cell that order has, its folder.
+- `_is_whole` funzione: What arrived is what was asked, by its first bytes.
+- `address` funzione: Where the CDS keeps this file of the map; None when a HiPS has no such file.
+- `covers` funzione: Whether the map has sky at this declination.
 
 ## backend/astrolog/solver.py
 
@@ -8500,6 +8542,14 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 - `OreDeiConfini` componente: The edges' times over the chart, on two rows so neighbours do not overlap.
 - `ScalaDelCielo` componente: The left scale: top, middle and floor.
 
+## frontend/src/CieloFotografato.tsx
+
+- `ALADIN` costante: Aladin Lite's home, whose link its authors ask to keep beside the logo.
+- `AUTORI` costante: The credit its authors ask, a name in every language.
+- `CieloFotografato` componente: Aladin's frame under the field, its middle on the field's centre (ADR 0057). Hidden until the map's first tile: the schema stays in its place.
+- `CreditoDelCielo` componente: The sky's bottom right (tavola v139 Planner 165): why DSS2 took the place of the map chosen and, once the photo is there, Aladin's link with the map's author and licence.
+- `SceltaDellaMappa` componente: "Immagine di Aladin": the seven maps (tavola v139 Planner 143).
+
 ## frontend/src/CieloLista.tsx
 
 - `Attesa` componente: No list yet (the board's "lista in preparazione"): loading with its rows, or the failure.
@@ -9873,8 +9923,22 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 - `Disegno` componente: The schema with its note, inside the gesture area; the same on the phone.
 - `PillolaDeiFrame` componente: "Inquadratura dai tuoi frame", confirmed or moved (44.3 c), as the board's row notice.
 - `PillolaOggetto` componente: The object's pill: id, common name, altitude now (tavola v139 Planner 141).
-- `PlannerInquadra` componente: **Planner > Inquadratura** (tavola v84 143-249), desktop: the object in the field of a setup without the sky map (planner.md, "Schema senza carta"). State and names: `useInquadra`.
+- `PlannerInquadra` componente: **Planner > Inquadratura** (tavola v84 143-249), desktop: the object in the field of a setup over the photographed sky (carta.md), or the schema without it. State and names: `useInquadra`.
 - `Popover` componente: Setup, Setup virtuale and Mosaico, whichever is open.
+- `STATI` costante: What the Schema card says while there is no image (tavola v139 Planner, `schL`).
+
+## frontend/src/PlannerInquadraCielo.ts
+
+- `Cielo` tipo: The sky's state and gestures, as the page draws them.
+- `LOGO` costante: px from the sky's bottom to Aladin's logo: above the ruler, that a narrow page widens
+- `NOMI` costante: Each map's name (tavola v139 Planner, `SV`).
+- `RICORDA` costante: Where the browser keeps the map chosen last.
+- `StatoDelCielo` tipo: What the sky under the field is doing: on its way, there, silent, or not for this browser.
+- `TOCCO` costante: Planner v139 `su`: under 3 px a press is a tap, not a drag
+- `ZONE` costante: The part of the sky a map covers, when it is not the northern one.
+- `useCielo` funzione: The photographed sky under the field (carta.md): which map, Aladin's frame and what it says, the drag of the sky. The field stays put, the sky moves; the centre comes from Aladin.
+- `useCornice` funzione: Aladin's frame: what it says of itself, and the way to ask it. `onCentro`: a centre reached, `ultimo` when no other answer is on its way.
+- `useMappa` funzione: The map chosen and the one shown: outside its sky a map is black, so DSS2, the list's first, takes its place and it is said.
 
 ## frontend/src/PlannerInquadraColonna.tsx
 
@@ -9910,6 +9974,13 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 - `richiestaDi` funzione: A row as Crea takes it back: Gear's name, or the trial setup's passband.
 - `sottoDi` funzione: The line under a row's name (tavola v139 Planner 741-742): hours done, announced and not found, what is missing, what is shot again with the margin and its frames.
 
+## frontend/src/PlannerInquadraPosti.ts
+
+- `FINO` costante: Planner v139 `geoA`: the label never lower than 172 px from the sky's bottom
+- `OLTRE` costante: Planner v84 1087: the handle 34 px past the field's edge
+- `SOTTO` costante: Planner v139 `ly`: the label 14 px under the field
+- `postiDelCampo` funzione: Where the rotation handle and the field's label sit, px from the field's centre. A field zoomed past the box keeps its label above the ruler.
+
 ## frontend/src/PlannerInquadraSalva.tsx
 
 - `Bottone` tipo: Words of the button: full, short (phone sheet, tavola v84 974-977), aria; `no` disabled.
@@ -9928,19 +9999,26 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 
 - `ALTO` costante: Planner v84 531-532: the free box of the desktop sky, between the controls and the ruler
 - `BASSO` costante: px kept free under the field on the desktop sky, for the ruler
+- `Centro` tipo: The centre's pill: "21h 12m 03s, +59 deg 59' 10", 20 deg", the text "Copia" writes and, off the object, "Rimetti al centro".
+- `CieloDisegnato` componente: The schema without the image: the grid and the object's ellipse, where the sky has it now.
 - `Disposizione` tipo: A layout of the backend's plane (arcmin, x toward West, y toward South) on the box.
 - `Foglio` tipo: The phone's sheet: closed, half, full; `mos` while the Mosaico card is open.
 - `LATI` costante: px kept free each side of the field on the desktop sky
 - `LATI_TEL` costante: px kept free each side of the field on the phone
-- `OLTRE` costante: Planner v84 1087: the handle 34 px past the field's edge
+- `Maniglia` componente: The round handle on the field: dragged around its centre, it turns the field.
 - `PASSI` costante: Planner v84 1091: grid steps in arcmin (6' to 10 deg), the first at least 70 px apart
 - `PASSO_PX` costante: least px between two framing grid lines
-- `PlannerInquadraSchema` componente: **Schema senza carta** (planner.md, "La carta"; tavola v84 147-150): the object's ellipse, the field or the mosaic's panels and the second setup dashed, as the backend drew them on the plane, with a grid and the rotation handle. Nothing is computed: the shapes are the route's.
+- `PillolaDelCentro` componente: The centre's pill under the field's label, `y` px below the field's centre.
+- `PlannerInquadraSchema` componente: The field over the sky (planner.md, "La carta"; tavola v84 143-150): the field or the mosaic's panels and the second setup dashed, as the backend drew them on the plane, with the rotation handle, and a ring on the object's place. **Without the image**, the schema: a grid and the object's ellipse too. Nothing is computed: the shapes are the route's.
 - `Punto` tipo: An [x, y] point of the framing plane in arcmin, x toward West, y toward South: outline, panels.
+- `SOTTO` costante: Planner v139 `cY`: the centre's pill 32 px under the label
 - `TELEFONO` costante: Planner v84 533: on the phone the field follows the sheet: centre y and box height as fractions of the height, then a zoom factor; 30 px a side
 - `disponi` funzione: Where the plane sits: the field's centre in the free box, the whole drawing inside it at any angle (its farthest point as radius), times the zoom. Layout only.
+- `mezzo` funzione: The middle of the object's ellipse, px from the field's centre; null without an ellipse.
 - `passoDellaGriglia` funzione: The grid's step as the Schema card writes it: "griglia di 30 arcmin".
+- `passoInArcmin` funzione: the grid's step at this scale, arcmin
 - `poligono` funzione: SVG polygon points of plane outline points, placed on the box by the layout
+- `spostato` funzione: Where the ellipse goes when the sky has been moved under it: from its own middle to the object's px from the field's centre.
 
 ## frontend/src/PlannerInquadraSetup.tsx
 
@@ -9984,12 +10062,16 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 
 ## frontend/src/PlannerInquadraStato.ts
 
-- `Cambi` tipo: The framing moved by hand: rotation, mosaic grid, overlap; unset keeps the saved framing's.
+- `Cambi` tipo: The framing moved by hand: centre, rotation, mosaic grid, overlap; unset keeps the saved framing's.
+- `FERMO` costante: Planner v139 `spostato`: under 0.005 degrees two centres are the same
+- `FRECCE` costante: Which way each arrow moves the sky, x and y on the screen: opposite to the field.
 - `Inquadra` tipo: Inquadratura's state and gestures, handed to the desktop page and the phone sheet alike.
+- `PASSO_FRECCIA` costante: Planner v139 `A.tasto`: an arrow moves the sky by 4% of the box's short side, 20% with Shift
 - `Pop` tipo: Which popover is open: Setup, the trial setup, the mosaic, or none.
 - `ZOOM` costante: Planner v84 539: zoom bounds of the plane, here around the fitted scale
 - `giro` funzione: a framing rotation rounded to whole degrees and wrapped into one half turn
 - `haCampo` funzione: the field the backend writes from focal and sensor, not the one measured on solved frames
+- `lontani` funzione: whether two centres differ on the sky: RA counts less toward the poles, and wraps at 360
 - `useInquadra` funzione: State and names of Planner > Inquadratura, shared by the desktop page and the phone sheet: shapes, fits, months and Crea come from `/planner/object/{key}`, its `frame` and `create`.
 
 ## frontend/src/PlannerInquadraStelle.tsx
@@ -11221,6 +11303,11 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 - `spicchi` funzione: The filter ring as the common Anello's slices (board v139 `anelloF`): each filter's colours share its piece, then a paper thread `filo` percent wide.
 - `tinte` funzione: I colori del pezzo d'anello (Dashboard v139 `fette`): piu' righe sono una fetta ciascuna, ignoto e senza filtro il grigio tenue.
 
+## frontend/src/api/cielo.ts
+
+- `MappaDelCielo` tipo: A map of the photographed sky: its tiles on our server, whether it covers the place, credit.
+- `useMappeDelCielo` funzione: The maps to put under the field, each judged at this declination (`GET /sky/maps`).
+
 ## frontend/src/api/client.ts
 
 - `CHIAVE_HEADER` costante: Il client dell'API, tipizzato sullo schema **generato** dal backend. `paths` viene da `schema.d.ts`, che nessuno scrive a mano: lo produce `tools/tipi.py` dallo schema OpenAPI, e il cancello si accorge se ha smesso di corrispondere. Chiedere una rotta che non esiste, o leggere un campo che l'API non manda, non compila. Vincolo non ovvio: il nome dell'intestazione e' scritto **anche** nel backend (`astrolog/api/app.py`, `TOKEN_HEADER`) e nessuna macchina tiene insieme le due case -- non viaggia nello schema, quindi non si puo' generare. Se una cambia, l'altra tace.
@@ -11509,6 +11596,29 @@ Voci: 15638 (funzioni 4394, componenti 736, costanti 3015, classi 1081, metodi 2
 - `sposta` funzione: La cartella registrata `id` ora sta in `percorso`. Torna il perche' del rifiuto, o niente.
 - `useCartelle` funzione: Le cartelle che l'app legge: chiederle, guardarci dentro, registrarle. Sta in un modulo suo perche' lo fanno in due -- il primo avvio e la sezione Cartelle delle Impostazioni -- e la sostanza e' la stessa. Scritta due volte, i **perche'** qui sotto sarebbero rimasti in una casa sola, e chi tocca l'altra non li vedrebbe. - **Si guarda prima di registrare.** La sonda dice quanti FITS ci sono senza scrivere niente: e' cosi' che si capisce di aver puntato la cartella giusta, invece di scoprirlo a scansione finita. E una cartella che non si raggiunge **non si puo' nemmeno aggiungere**: offrire il tasto sarebbe un invito a sbagliare. - **Si registra il percorso su cui si e' guardato**, non quello che torna dalla sonda: in DB finirebbe la stessa stringa -- `POST /folders` canonicalizza da se' -- ma cosi' la scrittura non dipende da un campo della risposta, che domani potrebbe sparire in silenzio. - **Durante la registrazione il tasto e' bloccato**: un doppio clic manderebbe due richieste, e la seconda tornerebbe 409 -- cioe' un avviso di fallimento su una scrittura riuscita. - **L'elenco arriva dall'API**, non da una lista tenuta qui: due verita' sulle stesse cartelle divergerebbero al primo errore di rete. - **Una cartella spostata non si registra di nuovo**: se la sonda la riconosce, il tasto la sposta, e le risposte date sulle sue cartelle la seguono. Registrata di nuovo, ogni frame avrebbe due posti e le risposte resterebbero sul percorso vecchio.
 - `useSfoglia` funzione: The NAS's folders under `dove` (the data root when `qui` is not given), one try: a failure is the page's to say, with its own words.
+
+## frontend/src/cielo/cielo.ts
+
+- `SPENTI` funzione: Its own controls, status line and grid: the Planner has them. `log`: no word to the CDS
+- `apri` funzione: Fills the page with Aladin, listens to the Planner, says it is ready.
+- `di` funzione: an answer to the Planner, that shares this page's origin
+- `logo` funzione: Aladin's logo stays visible, as its authors ask: on the left, away from the credit's lines
+- `quadro` funzione: the browser's next frame
+
+## frontend/src/cielo/messaggi.ts
+
+- `Domanda` tipo: From the Planner to the frame.
+- `Posto` tipo: A place on the sky, J2000 degrees.
+- `Risposta` tipo: From the frame to the Planner.
+- `Scarto` tipo: Px from the field's centre, x to the right and y down.
+- `Vista` tipo: The view to draw: field's centre, width in degrees, the object to point at, the logo's height. Asked again with the same centre, the sky stays where a push left it.
+- `campoVisivo` funzione: The view's width in degrees, for `k` px per arcmin on the backend's plane: stereographic, as N.I.N.A.'s Framing Assistant (planner.md, "Il mosaico"), r = 2 tan(angle / 2) radians (Calabretta & Greisen 2002, eq. 54-56).
+
+## frontend/src/cielo/visore.ts
+
+- `Attorno` tipo: What the viewer needs from outside: Aladin, the network, the voice towards the Planner.
+- `TESSERA` costante: a tile of a map, among the files Aladin asks (IVOA HiPS 1.0, 4.1)
+- `visore` funzione: Aladin Lite as the Planner drives it: a view, a map, a push of the sky. It answers with the centre it reached, and tells a map that arrives from one that stays silent by its tiles.
 
 ## frontend/src/colonna.ts
 

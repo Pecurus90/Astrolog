@@ -122,9 +122,30 @@ export const itPlanner = {
   "planner.night.meridian.v": "{ora} \u00b7 {alt} verso {dir}",
   "planner.year.all": "Tutto l'anno",
 
-  // Il modo Inquadratura (tavola v84 143-249), senza la carta del cielo
+  // Il cielo fotografato sotto il campo (carta.md; tavola v139 Planner, `SV` e la fase di Aladin)
+  "planner.sky.loading": "Carico l'immagine di Aladin\u{2026}",
+  "planner.sky.silent": "Aladin non risponde: resta lo schema",
+  "planner.sky.noWebgl": "Questo browser non disegna la carta del cielo: resta lo schema",
+  "planner.sky.retry": "Riprova l'immagine",
+  "planner.sky.frame": "Il cielo fotografato",
+  "planner.sky.choose": "Immagine di Aladin",
+  "planner.sky.map.dss2": "DSS2 colore",
+  "planner.sky.map.panstarrs": "PanSTARRS colore",
+  "planner.sky.map.ha": "H\u{03b1}",
+  "planner.sky.map.oiii": "OIII",
+  "planner.sky.map.sii": "SII",
+  "planner.sky.map.ohs": "OIII \u{00b7} H\u{03b1} \u{00b7} SII",
+  "planner.sky.map.haSouth": "H\u{03b1} sud",
+  "planner.sky.only": "{mappa} copre solo {zona}: resta DSS2",
+  "planner.sky.zone.panstarrs": "il cielo sopra \u221230\u{00b0}",
+  "planner.sky.zone.north": "il cielo del nord",
+  "planner.sky.zone.south": "il cielo del sud",
+  "planner.sky.recentre": "Rimetti al centro",
+
+  // Il modo Inquadratura (tavola v84 143-249)
   "planner.frame.aria": "Inquadratura di {id}",
-  "planner.frame.aria.keys": "Inquadratura di {id}: [ e ] ruotano, + e \u2212 lo zoom, A adatta",
+  "planner.frame.aria.keys":
+    "Inquadratura di {id}: trascina, o usa le frecce, per spostare il campo; [ e ] ruotano, + e \u2212 lo zoom, A adatta",
   "planner.frame.back": "\u{2190} Cielo",
   "planner.frame.back.title": "Torna al cielo e alla ricerca",
   "planner.frame.back.aria": "Torna al cielo",
@@ -241,6 +262,7 @@ export const itPlanner = {
   "planner.framing.ok": "Va bene",
   "planner.framing.moved": "Spostata dai tuoi frame",
   "planner.framing.moved.rotation": "rotazione {a} \u{2192} {b}",
+  "planner.framing.moved.centre": "centro",
   "planner.framing.moved.mosaic": "mosaico {a} \u{2192} {b}",
   "planner.framing.back": "Torna ai frame",
 
@@ -371,6 +393,7 @@ export const itPlanner = {
   "planner.save.ask.text":
     "Hai cambiato {cambi}: {ore} fatte non conterebbero pi\u{00f9}. I frame nuovi non combaciano con quelli fatti senza ritagliare o riallineare.",
   "planner.save.ask.rotation": "la rotazione ({a} \u{2192} {b})",
+  "planner.save.ask.centre": "il centro",
   "planner.save.ask.mosaic": "il mosaico ({a} \u{2192} {b})",
   "planner.save.ask.framing": "l'inquadratura",
   "planner.save.same":

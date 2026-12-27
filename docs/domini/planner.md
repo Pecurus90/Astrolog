@@ -9,7 +9,7 @@ piano), Criteri (mai filtri), pannello (mai tessera), ore visibili (mai ore util
 (mai stagione), Deep sky (mai cielo profondo).
 
 Progetti e' portata (passi 44, 44.1); il Planner Deep sky al passo 44.3, senza Aladin (passo 45).
-Le decisioni vengono da ADR 0005, 0006, 0013, 0023 e dalle tavole di Claude Design (Planner e
+Le decisioni vengono da ADR 0057, 0006, 0013, 0023 e dalle tavole di Claude Design (Planner e
 Progetti v82, DECISIONI v71-v73): la tavola vince sul contratto piu' vecchio (Marco, 27/10), una
 decisione di Marco piu' recente sulla tavola. I testi fra «» sono quelli approvati; le proposte
 non approvate sono dette tali.
@@ -23,7 +23,7 @@ Le prove nascono col porting, una per riga.
 | Cerco un oggetto per nome in tutto il catalogo; se non c'e', online, con la fonte accanto | `test_planner_search.py`, `test_api_planner_search.py` |
 | Restringo con i Criteri e vedo quanto sale stanotte, e se l'ho gia' ripreso | `test_catalog_sky.py`, `test_planner_list.py`, `test_api_planner_list.py` (ADR 0053) |
 | Provo un setup che non ho ancora, solo per guardare | `test_sensors.py`, `test_api_planner_frame.py`, *planner-inquadra* |
-| Inquadro su un cielo fotografato vero: rotazione, mosaico, campo che entra | schema senza carta: `test_planner_frame.py`, *planner-inquadra*; la carta al passo 45 |
+| Inquadro su un cielo fotografato vero: rotazione, mosaico, campo che entra | `test_planner_frame.py`, *planner-inquadra*; la foto in [`carta.md`](carta.md) |
 | Creo un progetto con ore per filtro; un doppione non nasce, mi mostra quello che c'e' | `test_planner_create.py`, `test_api_projects.py` (`project_exists`), *planner-pose* |
 | Il progetto si aggiorna da solo dopo ogni scansione, anche sul NAS | `test_project_frames.py` |
 | Dopo la prima scansione mi chiede una volta quali oggetti ripresi sono finiti; In corso diventa un progetto con le ore fatte, fuori dall'Archivio finche' e' aperto (ADR 0052) | `test_api_project_offers.py`, `test_project_offers.py`, *confermare-progetti-finiti* |
@@ -103,8 +103,7 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
 ### La carta
 
 - Il cielo fotografato (Aladin, mappe, crediti, cache): [`carta.md`](carta.md). **Schema senza
-  carta** (Marco, 6/12/2026): finche' Aladin non c'e' (passo 45), e dopo quando l'immagine non
-  arriva, al centro uno schema: ellisse dell'oggetto in scala col suo angolo, campo o pannelli del
+  carta** (Marco, 6/12/2026): quando l'immagine non arriva, e sul telefono, al centro uno schema: ellisse dell'oggetto in scala col suo angolo, campo o pannelli del
   mosaico, nord in alto ed est a sinistra, maniglia, secondo setup tratteggiato; forme dal backend.
 
 ### La rotazione
@@ -394,5 +393,5 @@ dall'archivio da solo: chiede una volta dopo la prima scansione, poi decide l'ut
 dopo: macchie solari, esposizioni previste col S/N (`ereditato.md` F, parcheggio).
 
 Al porting nascono: le tabelle progetti, pannelli con inquadratura, obiettivi per filtro, oggetti
-aggiunti (`schema.sql`); la dipendenza `aladin-lite` 3.8.1; il file dei sensori, con un test che
+aggiunti (`schema.sql`); la dipendenza `aladin-lite` (ADR 0057); il file dei sensori, con un test che
 lo confronta coi frame veri; le chiavi delle soglie in `db/config.py`.

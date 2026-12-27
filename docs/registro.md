@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 785; senza fonte: 0.
-Fonti: C norma: 330; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; T tecnico: 268.
+Valori: 797; senza fonte: 0.
+Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; T tecnico: 275.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -352,6 +352,14 @@ Fonti: C norma: 330; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | preview_point(longitude=) | `Query(ge=-180, le=180)` | C geographic longitude |
 | list_sites(limit=) | `Query(100, ge=1, le=1000)` | T |
 | create_site@router.post | `router.post("/sites", response_model=SiteOut, status_code=201)` | C RFC 9110 15.3.2: 201 Created |
+
+### api/sky.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _STATUS | `{Miss.NO_TILE: 404, Miss.UNREACHABLE: 504}` | C RFC 9110 15.5.5: 404, 15.6.5: 504 |
+| sky_map_list(dec_deg=) | `Query(..., ge=-90, le=90)` | T |
+| sky_map_file@router.get | `responses={200: {"content": {"image/jpeg": {}, "image/png": {}}}},` | C RFC 9110 15.3.1: 200 OK |
 
 ### api/weather.py
 
@@ -1401,6 +1409,26 @@ Fonti: C norma: 330; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | _StatFs._fields_ | `("f_mntfromname", ctypes.c_char * 1024), ("f_flags_ext", ctypes.c_u...` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
 | _StatFs._fields_ | `("f_reserved", ctypes.c_uint32 * 7)]` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
 
+### sky_maps.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| CEILING_BYTES | `2 * 1024**3` | T |
+| _ROOM | `0.9` | T |
+| SILENCE_S | `15` | T |
+| KEPT_S | `30 * 86400` | T |
+| Source.dec_min | `-90.0` | T |
+| Source.dec_max | `90.0` | T |
+| _NSNS_SOUTH | `-16.0` | M CDS MocServer, four right ascensions |
+| SOURCES | `SkyMap.DSS2: Source("DSS/DSSColor", 9, "jpeg", "Digitized Sky Surve...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
+| SOURCES | `"Pan-STARRS/DR1/color-i-r-g", 11, "jpeg", "Pan-STARRS \u00b7 PS1 Sc...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
+| SOURCES | `SkyMap.HA: Source("simg.de/simg.de_P_NSNS_DR0_2_halpha8", 6, "png",...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
+| SOURCES | `SkyMap.OIII: Source("simg.de/simg.de_P_NSNS_DR0_2_oiii8", 6, "png",...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
+| SOURCES | `SkyMap.SII: Source("simg.de/simg.de_P_NSNS_DR0_2_sii8", 6, "png", _...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
+| SOURCES | `SkyMap.OHS: Source("simg.de/simg.de_P_NSNS_DR0_2_ohs8", 6, "png", _...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
+| SOURCES | `"SHASSA-H3", 4, "jpeg", "SHASSA \u00b7 Swarthmore College", dec_max...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
+| _PER_FOLDER | `10_000` | C IVOA HiPS 1.0, 4.1: NorderK/DirD/NpixN, D = (N / 10000) * 10000 |
+
 ### spine/catalog_sky.py
 
 | simbolo | valore | fonte |
@@ -1984,8 +2012,8 @@ Fonti: C norma: 330; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | 0002 | Nessun login: la rete di casa e' fidata, e ogni avvio ha la sua chiave | in vigore; accettata, 13/9/2026; sul desktop corretta da ADR 0055 (la rete di casa per il plugin); costruito (host ammessi, chiave di avvio, pagina con la |  |
 | 0003 | ASTAP e' impacchettato per tutti, e il suo database si scarica al primo avvio | in vigore; accettata, 9/9/2026; rete e licenze precisate da Marco il 24/10/2026. Il |  |
 | 0004 | Su Windows e Mac l'app e' un'app vera: Tauri 2 col backend come sidecar | in vigore, non costruito; accettata, 4/9/2026. La scelta fra Tauri ed Electron la |  |
-| 0005 | Il motore della carta del cielo e' Aladin Lite v3 | in vigore, non costruito (passo 45); accettata; versione (3.8.1) e mappe precisate da ADR 0023. |  |
-| 0006 | Il cielo fotografico (DSS2) non sta mai nel pacchetto | in vigore, non costruito (passo 45, con ADR 0005); accettata; esteso da ADR 0023 alle altre mappe. |  |
+| 0005 | Il motore della carta del cielo e' Aladin Lite v3 | superato da [0057](0057-la-carta-del-cielo-nel-planner.md) (27/12/2026). |  |
+| 0006 | Il cielo fotografico (DSS2) non sta mai nel pacchetto | in vigore; costruito al passo 45.0.1 (ADR 0057); esteso da ADR 0023 alle altre mappe. |  |
 | 0007 | Le metriche dei frame con `sep` e numpy/scipy, non `photutils` | in vigore in parte; accettata; superata da ADR 0033 (D1: HFD e stelle da `measure`, non da ASTAP). Codice dal passo 25 (`pipeline/stars.py`). |  |
 | 0008 | Una pagina Diagnostica, nessuna telemetria | in vigore; accettata; log costruito (`astrolog/log.py`), pagina Diagnostica no. Il |  |
 | 0009 | Tutto automatico, manuale per eccezione; v1 e' un'app completa | in vigore in parte; accettata. Superato da ADR 0033: lo scarto dei frame lo sceglie |  |
@@ -2036,3 +2064,4 @@ Fonti: C norma: 330; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | 0054 | Il metodo convenzionale: cancelli come negli studi | in vigore; accettata, 12/12/2026 (Marco: "lavorare come uno studio serio di |  |
 | 0055 | La strada del plugin: la rete di casa, una chiave per computer | in vigore; il telefono lo corregge ADR 0056; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5). Corregge ADR 0002 sul |  |
 | 0056 | Il telefono entra dalla porta https, si abbina una volta, apre la Torre e le notifiche | in vigore; 27/12/2026 (decisione di Marco del 26/12 in `notifiche.md` par. 3; i dettagli tecnici |  |
+| 0057 | La carta del cielo nel Planner: cupola nostra per orientarsi, Aladin Lite per inquadrare | in vigore; 27/12/2026 (decisione di Marco del 27/10; dettagli tecnici di Claude; passo 45). Sostituisce |  |

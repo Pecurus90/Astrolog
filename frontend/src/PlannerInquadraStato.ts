@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react"
+import { type KeyboardEvent, type WheelEvent, useEffect, useRef, useState } from "react"
 
 import {
   type ErroreCampo,
@@ -14,21 +14,40 @@ import {
 import type { FilterRowIn as RigaChiesta, RigOnPage as Rig } from "./api/tipi"
 import { type Salvataggio, obiettivoDi } from "./api/salvataggio"
 import type { SegnoAvviso } from "./componenti/Avviso"
+import type { Posto } from "./cielo/messaggi"
 import { cieloSecondi, gradi, nomeDelMese, numero, oreEMinuti, t, maiuscola } from "./i18n"
 import { campoScritto, misuraAngolare, puntoDiAdesso } from "./PlannerDati"
+import { useCielo } from "./PlannerInquadraCielo"
 import { GIRO } from "./PlannerInquadraComandi"
 import { type Priorita, type Schema, SCHEMI } from "./PlannerInquadraPose"
 import { type Foglio, disponi } from "./PlannerInquadraSchema"
 import { type Prova, type RigaSetup, frameDelSetup } from "./PlannerInquadraSetup"
 
-// The framing moved by hand: rotation, mosaic grid, overlap; unset keeps the saved framing's.
-type Cambi = { rot?: number; cols?: number; rows?: number; ov?: number }
+// The framing moved by hand: centre, rotation, mosaic grid, overlap; unset keeps the saved framing's.
+type Cambi = { centro?: Posto; rot?: number; cols?: number; rows?: number; ov?: number }
 // Which popover is open: Setup, the trial setup, the mosaic, or none.
 export type Pop = null | "setup" | "trial" | "mos"
 
 // [T] Planner v84 539: zoom bounds of the plane, here around the fitted scale
 const ZOOM = { min: 0.25, max: 8, passo: 1.25 }
 
+// [T] Planner v139 `spostato`: under 0.005 degrees two centres are the same
+const FERMO = 0.005
+// [T] Planner v139 `A.tasto`: an arrow moves the sky by 4% of the box's short side, 20% with Shift
+const PASSO_FRECCIA = { lento: 0.04, lungo: 0.2 }
+// Which way each arrow moves the sky, x and y on the screen: opposite to the field.
+const FRECCE: Record<string, readonly [number, number]> = {
+  ArrowLeft: [1, 0],
+  ArrowRight: [-1, 0],
+  ArrowUp: [0, 1],
+  ArrowDown: [0, -1],
+}
+
+// whether two centres differ on the sky: RA counts less toward the poles, and wraps at 360
+const lontani = (a: Posto, b: Posto) => {
+  const ra = Math.abs(((a.ra - b.ra + 540) % 360) - 180) * Math.cos((a.dec * Math.PI) / 180)
+  return ra >= FERMO || Math.abs(a.dec - b.dec) >= FERMO
+}
 // a framing rotation rounded to whole degrees and wrapped into one half turn
 const giro = (r: number) => ((Math.round(r) % GIRO) + GIRO) % GIRO
 // the field the backend writes from focal and sensor, not the one measured on solved frames
@@ -97,7 +116,10 @@ export function useInquadra({
   const cols = cambi.cols ?? base?.cols ?? 1
   const rows = cambi.rows ?? base?.rows ?? 1
   const ov = cambi.ov ?? base?.overlap_pct ?? oggetto.overlap_start_pct
-  const centro = { ra_deg: base?.ra_deg ?? null, dec_deg: base?.dec_deg ?? null }
+  const centro = {
+    ra_deg: cambi.centro?.ra ?? base?.ra_deg ?? null,
+    dec_deg: cambi.centro?.dec ?? base?.dec_deg ?? null,
+  }
   const comune = {
     ...centro,
     rotation_deg: rot,
@@ -209,6 +231,8 @@ export function useInquadra({
 
   // ---- the framing from the frames (44.3 c): confirmed or moved
   const B0 = !prova && !progetto ? (trovato?.framing ?? null) : null
+  const centroMosso = (f: { ra_deg: number; dec_deg: number }) =>
+    cambi.centro !== undefined && lontani(cambi.centro, { ra: f.ra_deg, dec: f.dec_deg })
   const mos = (c: number, r: number) =>
     t("planner.frame.mosaic.grid", { c: numero(c), r: numero(r) })
   let inq: {
@@ -225,6 +249,7 @@ export function useInquadra({
       rot !== B0.rotation_deg
         ? t("planner.framing.moved.rotation", { a: gradi(B0.rotation_deg), b: gradi(rot) })
         : "",
+      centroMosso(B0) ? t("planner.framing.moved.centre") : "",
       cols !== B0.cols || rows !== B0.rows || ov !== B0.overlap_pct
         ? t("planner.framing.moved.mosaic", { a: mos(B0.cols, B0.rows), b: mos(cols, rows) })
         : "",
@@ -284,11 +309,8 @@ export function useInquadra({
       ].map((x) => ({ l: x.l, sel: confronto === x.id, on: () => setConfronto(x.id) }))
 
   // ---- the canvas
-  const punti = [
-    ...(s0?.panels.flat() ?? []),
-    ...(campo.data?.outline ?? []),
-    ...(paragone.data?.setups[0]?.panels.flat() ?? []),
-  ]
+  // the field alone sets the scale (tavola v139 `scalaFit`): the sky moved, the object may be far
+  const punti = [...(s0?.panels.flat() ?? []), ...(paragone.data?.setups[0]?.panels.flat() ?? [])]
   // tavola v84 1083: with Mosaico open the phone's field goes above its card, the sheet closed
   const d = disponi(box.w, box.h, punti, zoom, foglio && pop === "mos" ? "mos" : foglio)
   const adesso = puntoDiAdesso(oggetto.track)
@@ -328,8 +350,19 @@ export function useInquadra({
     : ""
   const ra = centro.ra_deg ?? r.ra_deg
   const dec = centro.dec_deg ?? r.dec_deg
+  const sede = { ra: r.ra_deg, dec: r.dec_deg }
+  const muoviCentro = (c: Posto) => setCambi((x) => ({ ...x, centro: c }))
+  const cielo = useCielo({
+    // the phone keeps the schema until its own pass (piano 44.3.2.11)
+    attivo: foglio === null,
+    centro: { ra, dec },
+    oggetto: sede,
+    d,
+    box,
+    onCentro: muoviCentro,
+  })
   // Tavola 1126, 1132: the centre as N.I.N.A. and ASIAIR take it, the angle with its sense
-  const punto = cieloSecondi(ra, dec)
+  const punto = cieloSecondi(cielo.vivo?.ra ?? ra, cielo.vivo?.dec ?? dec)
   const centroL = t("planner.frame.centre", { ...punto, rot: gradi(rot) })
   const copiaL = t("planner.frame.copy.text", { ...punto, rot: gradi(rot) })
 
@@ -386,6 +419,7 @@ export function useInquadra({
         rot !== fr0.rotation_deg
           ? t("planner.save.ask.rotation", { a: gradi(fr0.rotation_deg), b: gradi(rot) })
           : "",
+        centroMosso(fr0) ? t("planner.save.ask.centre") : "",
         cols !== fr0.cols || rows !== fr0.rows
           ? t("planner.save.ask.mosaic", { a: mos(fr0.cols, fr0.rows), b: mos(cols, rows) })
           : "",
@@ -491,7 +525,9 @@ export function useInquadra({
       a: adatta,
       A: adatta,
     }
-    const f = azione[e.key]
+    const freccia = FRECCE[e.key]
+    const passo = Math.min(box.w, box.h) * (e.shiftKey ? PASSO_FRECCIA.lungo : PASSO_FRECCIA.lento)
+    const f = freccia ? () => cielo.spingi(freccia[0] * passo, freccia[1] * passo) : azione[e.key]
     if (f) {
       e.preventDefault()
       f()
@@ -545,6 +581,12 @@ export function useInquadra({
     d,
     tasto,
     adatta,
+    /** A wheel's turn over the sky (tavola v139: the wheel zooms). */
+    rotella: (e: WheelEvent<HTMLDivElement>) =>
+      setZoom((z) => Math.min(ZOOM.max, Math.max(ZOOM.min, z * 1.0015 ** -e.deltaY))),
+    cielo,
+    /** "Rimetti al centro", when the field's centre is not on the object; else null. */
+    ricentra: lontani({ ra, dec }, sede) ? () => muoviCentro(sede) : null,
     nota,
     campo,
     s0,

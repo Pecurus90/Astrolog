@@ -24,15 +24,18 @@ const pezzo = (bundle: Bundle, nome: string): Pezzo | undefined => {
   return p?.type === "chunk" ? p : undefined
 }
 
+/** The build's second page: Aladin's frame, that no page of the app loads at its start. */
+export const CIELO = "cielo.html"
+
 /** Bytes of JS fetched before `pagina` (a source path's tail, `/src/Dashboard.tsx`) draws:
  *  entry and page, with what they import by name, each file once. */
 export function pesoIniziale(bundle: Bundle, pagina: string): number {
   const nomi = Object.keys(bundle)
   const radici = nomi.filter((n) => {
     const p = pezzo(bundle, n)
+    const sorgente = (p?.facadeModuleId ?? "").replaceAll("\\", "/")
     return (
-      p !== undefined &&
-      (p.isEntry || (p.facadeModuleId ?? "").replaceAll("\\", "/").endsWith(pagina))
+      p !== undefined && !sorgente.endsWith("/" + CIELO) && (p.isEntry || sorgente.endsWith(pagina))
     )
   })
   if (!radici.some((n) => !pezzo(bundle, n)?.isEntry))

@@ -7,10 +7,12 @@ import { Icona } from "./componenti/Icona"
 import { Scheletro } from "./componenti/Scheletro"
 import { gradi, t } from "./i18n"
 import { campoScritto } from "./PlannerDati"
+import { CieloFotografato, CreditoDelCielo, SceltaDellaMappa } from "./CieloFotografato"
+import type { StatoDelCielo } from "./PlannerInquadraCielo"
 import { CartaDeiMesi, CartaDelProgetto } from "./PlannerInquadraColonna"
 import { CartaDellePose } from "./PlannerInquadraPose"
 import { CartaDelSalva } from "./PlannerInquadraSalva"
-import { PlannerInquadraSchema, passoDellaGriglia } from "./PlannerInquadraSchema"
+import { type Centro, PlannerInquadraSchema, passoDellaGriglia } from "./PlannerInquadraSchema"
 import { CartaDelloSchema, RigaDellaRotazione } from "./PlannerInquadraComandi"
 import {
   SceltaDelMosaico,
@@ -34,7 +36,7 @@ export interface DaInquadrare {
 
 /**
  * **Planner > Inquadratura** (tavola v84 143-249), desktop: the object in the field of a setup
- * without the sky map (planner.md, "Schema senza carta"). State and names: `useInquadra`.
+ * over the photographed sky (carta.md), or the schema without it. State and names: `useInquadra`.
  */
 export function PlannerInquadra({
   oggetto,
@@ -55,11 +57,17 @@ export function PlannerInquadra({
           role="application"
           tabIndex={0}
           onKeyDown={q.tasto}
+          onWheel={q.rotella}
+          {...q.cielo.gesti}
           aria-label={t("planner.frame.aria.keys", { id: r.name })}
           className="al-plan__strato-20"
         >
+          <CieloFotografato q={q} />
           {/* tavola v84 1126: no centre pill while the Mosaico card is open */}
-          <Disegno q={q} centro={pop === "mos" ? null : { l: q.centroL, copia: q.copiaL }} />
+          <Disegno
+            q={q}
+            centro={pop === "mos" ? null : { l: q.centroL, copia: q.copiaL, ricentra: q.ricentra }}
+          />
         </div>
 
         <div className="al-plan__strato-33">
@@ -81,6 +89,7 @@ export function PlannerInquadra({
             <PillolaDeiFrame q={q} />
           </div>
           <div className="al-riga al-spazio-3 al-fisso al-a-destra al-cliccabile">
+            <SceltaDellaMappa cielo={q.cielo} />
             <BottoneAdatta q={q} />
           </div>
         </div>
@@ -92,12 +101,17 @@ export function PlannerInquadra({
           mosaicoAperto={pop === "mos"}
           onMosaico={() => setPop(pop === "mos" ? null : "mos")}
         />
-        <CartaDelloSchema
-          campo={s0}
-          griglia={passoDellaGriglia(q.d)}
-          oggetto={q.oggettoL}
-          setup={q.campoL}
-        />
+        <CreditoDelCielo cielo={q.cielo} />
+        {q.cielo.stato !== "arrivata" && (
+          <CartaDelloSchema
+            campo={s0}
+            griglia={passoDellaGriglia(q.d)}
+            stato={STATI[q.cielo.stato]}
+            onRiprova={q.cielo.stato === "muta" ? q.cielo.riprova : null}
+            oggetto={q.oggettoL}
+            setup={q.campoL}
+          />
+        )}
         <Popover q={q} sito={sito} />
       </div>
 
@@ -130,6 +144,13 @@ export function PlannerInquadra({
   )
 }
 
+// What the Schema card says while there is no image (tavola v139 Planner, `schL`).
+const STATI: Record<Exclude<StatoDelCielo, "arrivata">, string> = {
+  carico: t("planner.sky.loading"),
+  muta: t("planner.sky.silent"),
+  senza: t("planner.sky.noWebgl"),
+}
+
 /** The schema with its note, inside the gesture area; the same on the phone. */
 export function Disegno({
   q,
@@ -137,7 +158,7 @@ export function Disegno({
   telefono = null,
 }: {
   q: Inquadra
-  centro: { l: string; copia: string } | null
+  centro: Centro | null
   /** Phone: the label carries the angle (tavola v84 1116), handle and label withdrawn under
    *  the full sheet. */
   telefono?: { ritirati: boolean } | null
@@ -160,6 +181,8 @@ export function Disegno({
             campo: telefono ? gradi(q.rot) : campoScritto(s0.width_deg, s0.height_deg),
           })}
           centro={centro}
+          segno={q.cielo.segno}
+          conImmagine={q.cielo.stato === "arrivata"}
           ritirati={telefono?.ritirati ?? false}
         />
       )}

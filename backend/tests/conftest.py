@@ -25,7 +25,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 import porta
-from astrolog import astap, place
+from astrolog import astap, place, sky_maps
 from astrolog.api import scan as api_scan
 from astrolog.api.app import create_app
 from astrolog.catalog import bundle, load, sesame
@@ -85,6 +85,7 @@ SCARICANO = (
     ranking,
     elements,
     circulars,
+    sky_maps,
 )
 
 

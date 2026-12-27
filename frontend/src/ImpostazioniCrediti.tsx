@@ -46,6 +46,30 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         uso: "credits.gaia",
         href: "https://www.cosmos.esa.int/gaia",
       },
+      {
+        nome: "Digitized Sky Survey",
+        chi: "STScI/NASA, colored & healpixed by CDS \u{00b7} ODbL 1.0",
+        uso: "credits.maps",
+        href: "https://alasky.cds.unistra.fr/DSS/DSSColor/",
+      },
+      {
+        nome: "Pan-STARRS DR1",
+        chi: "PS1 Science Consortium \u{00b7} ODbL 1.0",
+        uso: "credits.maps",
+        href: "https://alasky.cds.unistra.fr/Pan-STARRS/DR1/color-i-r-g/",
+      },
+      {
+        nome: "Northern Sky Narrowband Survey",
+        chi: "Stefan Ziegenbalg \u{00b7} CC BY-NC-SA 4.0",
+        uso: "credits.mapsNarrow",
+        href: "http://www.simg.de/nebulae3/dr0_2",
+      },
+      {
+        nome: "SHASSA",
+        chi: "By courtesy of Swarthmore College Incorporated \u{00b7} ODbL 1.0",
+        uso: "credits.mapsNarrow",
+        href: "http://amundsen.astro.swarthmore.edu/SHASSA/",
+      },
     ],
   },
   {
@@ -139,6 +163,12 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         chi: "Brandon Rhodes \u{00b7} MIT",
         uso: "credits.skyfield",
         href: "https://rhodesmill.org/skyfield/",
+      },
+      {
+        nome: "Aladin Lite",
+        chi: "CDS, Unistra/CNRS \u{00b7} LGPL-3.0-or-later",
+        uso: "credits.aladin",
+        href: "https://github.com/cds-astro/aladin-lite",
       },
     ],
   },

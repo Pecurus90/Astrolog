@@ -1,6 +1,6 @@
 # 0005 -- Il motore della carta del cielo e' Aladin Lite v3
 
-**Stato:** in vigore, non costruito (passo 45); accettata; versione (3.8.1) e mappe precisate da ADR 0023.
+**Stato:** superato da [0057](0057-la-carta-del-cielo-nel-planner.md) (27/12/2026).
 
 ## Contesto
 

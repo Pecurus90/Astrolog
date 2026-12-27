@@ -16384,3 +16384,281 @@ backend/astrolog/notify/research_alerts.py _circulars -> backend/astrolog/spine/
 backend/astrolog/research/circulars.py Circular -> backend/astrolog/research/report_pages.py _proposed: diversa perche' una circolare della pagina; le altre leggono date, misure o altre pagine
 backend/astrolog/notify/research_alerts.py _sky -> backend/astrolog/notify/research_alerts.py _new_ones: diversa perche' lo sguardo della sera sul cielo della Ricerca; le altre ne sono un pezzo o altri avvisi
 backend/astrolog/notify/research_alerts.py _still -> backend/astrolog/spine/night_plan.py _why_not: diversa perche' se si riprende ancora da adesso; le altre sono tipi o arrivi di frame
+backend/astrolog/api/page.py _root_file -> backend/astrolog/selection/files.py _File: diversa perche' la rotta di un file della pagina; quella e' il file di un frame da spostare
+backend/astrolog/api/sky.py SkyMapOut -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' una mappa del cielo da scegliere; le altre sono altre risposte o il giudizio che la riempie
+backend/astrolog/api/sky.py SkyMapOut -> backend/astrolog/api/models_research.py SupernovaStar: diversa perche' una mappa del cielo da scegliere; le altre sono altre risposte o il giudizio che la riempie
+backend/astrolog/api/sky.py SkyMapOut -> backend/astrolog/api/models_night_plan.py SharedPlan: diversa perche' una mappa del cielo da scegliere; le altre sono altre risposte o il giudizio che la riempie
+backend/astrolog/api/sky.py SkyMapOut -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' una mappa del cielo da scegliere; le altre sono altre risposte o il giudizio che la riempie
+backend/astrolog/api/sky.py SkyMapOut -> backend/astrolog/sky_maps.py covers: diversa perche' una mappa del cielo da scegliere; le altre sono altre risposte o il giudizio che la riempie
+backend/astrolog/api/sky.py SkyMaps -> backend/astrolog/api/sky.py sky_map_list: diversa perche' la forma della risposta; le altre la compongono, la leggono o tengono i file
+backend/astrolog/api/sky.py SkyMaps -> frontend/src/api/cielo.ts useMappeDelCielo: diversa perche' la forma della risposta; le altre la compongono, la leggono o tengono i file
+backend/astrolog/api/sky.py SkyMaps -> backend/astrolog/sky_maps.py Tiles: diversa perche' la forma della risposta; le altre la compongono, la leggono o tengono i file
+backend/astrolog/api/sky.py SkyMaps -> backend/astrolog/sky_maps.py SkyMap: diversa perche' la forma della risposta; quella e' l'insieme chiuso delle chiavi
+backend/astrolog/api/sky.py SkyMaps -> backend/astrolog/spine/gear.py MergeRefusedError: diversa perche' la forma di una risposta; quella e' un errore dell'attrezzatura
+backend/astrolog/api/sky.py sky_map_list -> backend/astrolog/api/sky.py SkyMaps: diversa perche' la rotta delle mappe; le altre sono forme, il giudizio che chiama o chi la legge
+backend/astrolog/api/sky.py sky_map_list -> backend/astrolog/sky_maps.py covers: diversa perche' la rotta delle mappe; le altre sono forme, il giudizio che chiama o chi la legge
+backend/astrolog/api/sky.py sky_map_list -> frontend/src/api/cielo.ts useMappeDelCielo: diversa perche' la rotta delle mappe; le altre sono forme, il giudizio che chiama o chi la legge
+backend/astrolog/api/sky.py sky_map_list -> backend/astrolog/sky_maps.py SkyMap: diversa perche' la rotta delle mappe; le altre sono forme, il giudizio che chiama o chi la legge
+backend/astrolog/api/sky.py sky_map_list -> frontend/src/api/cielo.ts MappaDelCielo: diversa perche' la rotta delle mappe; le altre sono forme, il giudizio che chiama o chi la legge
+backend/astrolog/api/sky.py sky_map_file -> backend/astrolog/sky_maps.py Tiles.read: diversa perche' la rotta di una tessera, coi codici HTTP; chiama quella, che legge dal disco o dal CDS
+backend/astrolog/api/sky.py sky_map_file -> backend/astrolog/sky_maps.py address: diversa perche' la rotta di una tessera; quella da' l'indirizzo al CDS
+backend/astrolog/api/sky.py sky_map_file -> backend/astrolog/sky_maps.py Miss: diversa perche' la rotta di una tessera; quella e' il motivo che la rotta traduce in codice
+backend/astrolog/api/sky.py sky_map_file -> backend/astrolog/api/page.py _root_file: diversa perche' serve una tessera della cache; quella un file della pagina costruita
+backend/astrolog/api/sky.py sky_map_file -> backend/astrolog/api/sky.py SkyMapOut: diversa perche' serve un file della mappa; quella ne descrive la scheda
+backend/astrolog/sky_maps.py SkyMap -> backend/astrolog/api/sky.py SkyMaps: diversa perche' le chiavi delle sette mappe; le altre le elencano o le leggono
+backend/astrolog/sky_maps.py SkyMap -> backend/astrolog/pipeline/filters.py StandardFilter: diversa perche' le chiavi delle sette mappe del CDS; quella i filtri dei frame
+backend/astrolog/sky_maps.py SkyMap -> backend/astrolog/api/sky.py sky_map_list: diversa perche' le chiavi delle sette mappe; le altre le elencano o le leggono
+backend/astrolog/sky_maps.py SkyMap -> frontend/src/api/cielo.ts useMappeDelCielo: diversa perche' le chiavi delle sette mappe; le altre le elencano o le leggono
+backend/astrolog/sky_maps.py SkyMap -> backend/astrolog/spine/night_sky.py shown: diversa perche' le chiavi delle sette mappe del CDS; quella ordina i filtri
+backend/astrolog/sky_maps.py Miss -> backend/astrolog/sky_maps.py Tiles.read: diversa perche' il motivo per cui un file manca; le altre lo restituiscono o lo traducono
+backend/astrolog/sky_maps.py Miss -> backend/astrolog/sky_maps.py address: diversa perche' il motivo per cui un file manca; quella da' l'indirizzo
+backend/astrolog/sky_maps.py Miss -> backend/astrolog/sky_maps.py Tiles._bring: diversa perche' il motivo per cui un file manca; le altre lo restituiscono o lo traducono
+backend/astrolog/sky_maps.py Miss -> backend/astrolog/api/sky.py sky_map_file: diversa perche' il motivo per cui un file manca; le altre lo restituiscono o lo traducono
+backend/astrolog/sky_maps.py Miss -> backend/astrolog/pipeline/preview.py tile_size: diversa perche' il motivo per cui un file del cielo manca; quella misura le tessere di un'anteprima
+backend/astrolog/sky_maps.py Source -> backend/astrolog/sky_maps.py _is_tile: diversa perche' la scheda di una mappa al CDS; le altre la leggono
+backend/astrolog/sky_maps.py Source -> backend/astrolog/api/sky.py SkyMapOut: diversa perche' la scheda al CDS, con cartella e ordine; quella e' cio' che la pagina riceve
+backend/astrolog/sky_maps.py Source -> backend/astrolog/sky_maps.py address: diversa perche' la scheda di una mappa al CDS; le altre la leggono
+backend/astrolog/sky_maps.py Source -> backend/astrolog/api/sky.py sky_map_list: diversa perche' la scheda di una mappa al CDS; le altre la leggono
+backend/astrolog/sky_maps.py Source -> backend/astrolog/sky_maps.py covers: diversa perche' la scheda di una mappa al CDS; le altre la leggono
+backend/astrolog/sky_maps.py Source.suffix -> backend/astrolog/pipeline/walk.py _extension: diversa perche' l'estensione dal formato della mappa; quella la legge dal nome di un file
+backend/astrolog/sky_maps.py Source.suffix -> backend/astrolog/pipeline/background.py _edges: diversa perche' l'estensione delle tessere di una mappa; le altre sono altro
+backend/astrolog/sky_maps.py Source.suffix -> backend/astrolog/research/reports.py format_of: diversa perche' l'estensione delle tessere di una mappa; quella riconosce il formato di un rapporto
+backend/astrolog/sky_maps.py Source.suffix -> backend/astrolog/api/research_register.py RegisterFile: diversa perche' l'estensione delle tessere di una mappa; le altre sono altro
+backend/astrolog/sky_maps.py Source.suffix -> backend/astrolog/frame_previews.py View: diversa perche' l'estensione delle tessere di una mappa; le altre sono altro
+backend/astrolog/sky_maps.py covers -> backend/astrolog/api/sky.py sky_map_list: diversa perche' se una mappa ha cielo a una declinazione; la rotta la chiama
+backend/astrolog/sky_maps.py covers -> backend/astrolog/sky_maps.py address: diversa perche' se una mappa ha cielo a una declinazione; quella da' l'indirizzo di un file
+backend/astrolog/sky_maps.py covers -> backend/astrolog/pipeline/sky.py _sky: diversa perche' se una mappa ha cielo a una declinazione; le altre controllano o riportano coordinate
+backend/astrolog/sky_maps.py covers -> backend/astrolog/api/sky.py SkyMapOut: diversa perche' se una mappa ha cielo a una declinazione; quella ne porta l'esito alla pagina
+backend/astrolog/sky_maps.py covers -> backend/astrolog/research/reports.py _place: diversa perche' se una mappa ha cielo a una declinazione; le altre controllano o riportano coordinate
+backend/astrolog/sky_maps.py _is_tile -> backend/astrolog/research/reports.py _given: diversa perche' se un nome e' una tessera HiPS della mappa; quella legge una cella di un rapporto
+backend/astrolog/sky_maps.py _is_tile -> backend/astrolog/pipeline/preview.py tile_size: diversa perche' se un nome e' una tessera HiPS della mappa; le tessere di quella sono pezzi di un frame
+backend/astrolog/sky_maps.py _is_tile -> backend/astrolog/sky_maps.py Source: diversa perche' se un nome e' una tessera HiPS; quella e' la scheda che legge
+backend/astrolog/sky_maps.py _is_tile -> backend/astrolog/pipeline/trails.py _background: diversa perche' se un nome e' una tessera HiPS della mappa; le tessere di quella sono pezzi di un frame
+backend/astrolog/sky_maps.py _is_tile -> backend/astrolog/spine/project_offers.py _holds: diversa perche' se un nome e' una tessera HiPS della mappa; quella giudica i pannelli di un mosaico
+backend/astrolog/sky_maps.py address -> backend/astrolog/sky_maps.py Tiles.read: diversa perche' l'indirizzo al CDS di un file; quella lo chiama e legge il file
+backend/astrolog/sky_maps.py address -> backend/astrolog/sky_maps.py covers: diversa perche' l'indirizzo al CDS di un file; quella dice se la mappa ha cielo li'
+backend/astrolog/sky_maps.py address -> backend/astrolog/sky_maps.py Miss: diversa perche' l'indirizzo al CDS di un file; quella e' il motivo quando manca
+backend/astrolog/sky_maps.py address -> backend/astrolog/spine/backup.py path_for: diversa perche' un indirizzo in rete; quella un percorso sul disco
+backend/astrolog/sky_maps.py address -> backend/astrolog/api/sky.py sky_map_file: diversa perche' l'indirizzo al CDS di un file; quella e' la rotta che lo serve
+backend/astrolog/sky_maps.py _is_whole -> backend/astrolog/api/paths.py _disk_case: diversa perche' se un file scaricato e' cio' che si e' chiesto; le altre danno percorsi o leggono foto
+backend/astrolog/sky_maps.py _is_whole -> backend/astrolog/spine/backup.py path_for: diversa perche' se un file scaricato e' cio' che si e' chiesto; le altre danno percorsi o leggono foto
+backend/astrolog/sky_maps.py _is_whole -> backend/astrolog/selection/files.py _File.path: diversa perche' se un file scaricato e' cio' che si e' chiesto; le altre danno percorsi o leggono foto
+backend/astrolog/sky_maps.py _is_whole -> backend/astrolog/spine/previews.py read: diversa perche' se un file scaricato e' cio' che si e' chiesto; le altre danno percorsi o leggono foto
+backend/astrolog/sky_maps.py _is_whole -> backend/astrolog/frame_previews.py read: diversa perche' se un file scaricato e' cio' che si e' chiesto; le altre danno percorsi o leggono foto
+backend/astrolog/sky_maps.py Tiles -> backend/astrolog/api/sky.py SkyMaps: diversa perche' la cache dei file su disco; le altre sono elenchi o la rotta che la usa
+backend/astrolog/sky_maps.py Tiles -> frontend/src/api/cielo.ts useMappeDelCielo: diversa perche' la cache dei file su disco; le altre sono elenchi o la rotta che la usa
+backend/astrolog/sky_maps.py Tiles -> backend/astrolog/api/sky.py sky_map_list: diversa perche' la cache dei file su disco; le altre sono elenchi o la rotta che la usa
+backend/astrolog/sky_maps.py Tiles -> backend/astrolog/api/sky.py sky_map_file: diversa perche' la cache dei file su disco; le altre sono elenchi o la rotta che la usa
+backend/astrolog/sky_maps.py Tiles -> backend/astrolog/pipeline/background.py _edges: diversa perche' la cache delle mappe; le tessere di quella sono pezzi di un frame
+backend/astrolog/sky_maps.py Tiles.__init__ -> backend/astrolog/api/pipeline.py _folder_path: diversa perche' prepara la cache delle mappe; le altre riguardano le cartelle dei frame o le foto
+backend/astrolog/sky_maps.py Tiles.__init__ -> backend/astrolog/pipeline/receipts.py folder_root: diversa perche' prepara la cache delle mappe; le altre riguardano le cartelle dei frame o le foto
+backend/astrolog/sky_maps.py Tiles.__init__ -> backend/astrolog/spine/previews.py folder_of: diversa perche' prepara la cache delle mappe; le altre riguardano le cartelle dei frame o le foto
+backend/astrolog/sky_maps.py Tiles.__init__ -> backend/astrolog/spine/chain.py _scan_one: diversa perche' prepara la cache delle mappe; le altre riguardano le cartelle dei frame o le foto
+backend/astrolog/sky_maps.py Tiles.__init__ -> backend/astrolog/pipeline/preview_stage.py made_safely: diversa perche' prepara la cache delle mappe; le altre riguardano le cartelle dei frame o le foto
+backend/astrolog/sky_maps.py Tiles.read -> backend/astrolog/sky_maps.py address: diversa perche' legge un file della mappa; le altre ne sono un pezzo, il motivo o la rotta
+backend/astrolog/sky_maps.py Tiles.read -> backend/astrolog/sky_maps.py Miss: diversa perche' legge un file della mappa; le altre ne sono un pezzo, il motivo o la rotta
+backend/astrolog/sky_maps.py Tiles.read -> backend/astrolog/sky_maps.py Tiles._bring: diversa perche' legge un file della mappa; le altre ne sono un pezzo, il motivo o la rotta
+backend/astrolog/sky_maps.py Tiles.read -> backend/astrolog/api/sky.py sky_map_file: diversa perche' legge un file della mappa; le altre ne sono un pezzo, il motivo o la rotta
+backend/astrolog/sky_maps.py Tiles.read -> backend/astrolog/spine/backup.py path_for: diversa perche' legge un file della mappa; quella da' il percorso delle risposte salvate
+backend/astrolog/sky_maps.py Tiles._bring -> backend/astrolog/sky_maps.py Tiles.read: diversa perche' porta un file dal CDS al disco; quella guarda prima il disco e la chiama
+backend/astrolog/sky_maps.py Tiles._bring -> backend/astrolog/sky_maps.py _fetched: diversa perche' tiene il silenzio dopo un guasto e il tetto; quella scarica e controlla un file
+backend/astrolog/sky_maps.py Tiles._bring -> backend/astrolog/sky_maps.py Miss: diversa perche' porta un file dal CDS al disco; quella e' il motivo quando non riesce
+backend/astrolog/sky_maps.py Tiles._bring -> backend/astrolog/api/sky.py sky_map_file: diversa perche' porta un file dal CDS al disco; quella e' la rotta che lo serve
+backend/astrolog/sky_maps.py Tiles._bring -> backend/astrolog/spine/planner_object.py _column: diversa perche' porta un file dal CDS al disco; le altre leggono il cielo del catalogo dal database
+backend/astrolog/sky_maps.py Tiles._keep_the_ceiling -> backend/astrolog/site_of.py Site.ceiling_at: diversa perche' il tetto in byte della cache; quello e' il bordo alto dell'orizzonte
+backend/astrolog/sky_maps.py Tiles._keep_the_ceiling -> backend/astrolog/frame_previews.py read: diversa perche' il tetto in byte della cache; le altre leggono dati
+backend/astrolog/sky_maps.py Tiles._keep_the_ceiling -> backend/astrolog/research/report_template.py _bytes: diversa perche' il tetto in byte della cache; le altre leggono dati
+backend/astrolog/sky_maps.py Tiles._keep_the_ceiling -> backend/astrolog/sky_maps.py Tiles.read: diversa perche' il tetto in byte della cache; le altre leggono dati
+backend/astrolog/sky_maps.py Tiles._keep_the_ceiling -> backend/astrolog/selection/trash.py has_trash: diversa perche' il tetto in byte della cache; quella chiede se il cestino di sistema basta
+backend/astrolog/sky_maps.py _fetched -> backend/astrolog/sky_maps.py Tiles._bring: diversa perche' scarica e controlla un file; quella decide se chiedere e lo tiene
+backend/astrolog/sky_maps.py _fetched -> backend/astrolog/sky_maps.py Tiles.read: diversa perche' scarica e controlla un file; quella guarda prima il disco
+backend/astrolog/sky_maps.py _fetched -> backend/astrolog/spine/planner_object.py _column: diversa perche' scarica un file dal CDS; le altre leggono o scrivono il cielo del catalogo nel database
+backend/astrolog/sky_maps.py _fetched -> backend/astrolog/spine/catalog_sky.py read_part: diversa perche' scarica un file dal CDS; le altre leggono o scrivono il cielo del catalogo nel database
+backend/astrolog/sky_maps.py _fetched -> backend/astrolog/spine/catalog_sky.py _write_part: diversa perche' scarica un file dal CDS; le altre leggono o scrivono il cielo del catalogo nel database
+frontend/src/api/cielo.ts MappaDelCielo -> frontend/src/CieloFotografato.tsx SceltaDellaMappa: diversa perche' il tipo di una mappa, dallo schema generato; le altre la disegnano, la compongono o la giudicano
+frontend/src/api/cielo.ts MappaDelCielo -> backend/astrolog/api/sky.py SkyMapOut: diversa perche' il tipo di una mappa nel frontend, preso da quella con lo schema generato
+frontend/src/api/cielo.ts MappaDelCielo -> backend/astrolog/sky_maps.py covers: diversa perche' il tipo di una mappa, dallo schema generato; le altre la disegnano, la compongono o la giudicano
+frontend/src/api/cielo.ts MappaDelCielo -> backend/astrolog/api/sky.py sky_map_list: diversa perche' il tipo di una mappa, dallo schema generato; le altre la disegnano, la compongono o la giudicano
+frontend/src/api/cielo.ts MappaDelCielo -> frontend/src/cielo/messaggi.ts Domanda: diversa perche' il tipo di una mappa, dallo schema generato; quella e' un messaggio alla cornice
+frontend/src/api/cielo.ts useMappeDelCielo -> backend/astrolog/api/sky.py SkyMaps: diversa perche' chiede le mappe dal frontend; quelle le danno nel backend
+frontend/src/api/cielo.ts useMappeDelCielo -> backend/astrolog/api/sky.py sky_map_list: diversa perche' chiede le mappe dal frontend; quelle le danno nel backend
+frontend/src/api/cielo.ts useMappeDelCielo -> frontend/src/api/planner.ts useListaPlanner: diversa perche' chiede le mappe del cielo; le altre chiedono altre rotte
+frontend/src/api/cielo.ts useMappeDelCielo -> frontend/src/api/registro.ts useSerieDiLuce: diversa perche' chiede le mappe del cielo; le altre chiedono altre rotte
+frontend/src/api/cielo.ts useMappeDelCielo -> frontend/src/api/registro.ts useLuoghiMisurati: diversa perche' chiede le mappe del cielo; le altre chiedono altre rotte
+frontend/src/cielo/cielo.ts SPENTI -> backend/astrolog/spine/objects.py identities: diversa perche' le opzioni spente di Aladin Lite; le altre sono altro
+frontend/src/cielo/cielo.ts SPENTI -> backend/astrolog/spine/planner_list.py ListName: diversa perche' le opzioni spente di Aladin Lite; le altre sono altro
+frontend/src/cielo/cielo.ts SPENTI -> frontend/src/ArchivioDati.ts mostra: diversa perche' le opzioni spente di Aladin Lite; le altre sono altro
+frontend/src/cielo/cielo.ts SPENTI -> frontend/src/MeteoDati.ts AvvisoDiPagina: diversa perche' le opzioni spente di Aladin Lite; le altre sono altro
+frontend/src/cielo/cielo.ts SPENTI -> backend/astrolog/units.py hundredths: diversa perche' le opzioni spente di Aladin Lite; le altre sono altro
+frontend/src/cielo/cielo.ts di -> backend/astrolog/spine/project_write.py Origin: diversa perche' manda un messaggio al Planner; origin e' l'indirizzo della pagina, non da dove viene un dato
+frontend/src/cielo/cielo.ts di -> frontend/src/cielo/cielo.ts apri: diversa perche' manda un messaggio al Planner; quella apre la cornice e la usa
+frontend/src/cielo/cielo.ts di -> backend/astrolog/selection/rules.py _origin: diversa perche' manda un messaggio al Planner; origin e' l'indirizzo della pagina, non da dove viene un dato
+frontend/src/cielo/cielo.ts di -> backend/astrolog/spine/project_write.py insert: diversa perche' manda un messaggio al Planner; origin e' l'indirizzo della pagina, non da dove viene un dato
+frontend/src/cielo/cielo.ts di -> backend/astrolog/selection/rules.py Written: diversa perche' manda un messaggio al Planner; origin e' l'indirizzo della pagina, non da dove viene un dato
+frontend/src/cielo/cielo.ts quadro -> frontend/src/componenti/IconaATratto.tsx IconaATratto: diversa perche' aspetta il disegno dopo del browser; le altre disegnano o danno nomi
+frontend/src/cielo/cielo.ts quadro -> frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser: diversa perche' aspetta il disegno dopo del browser; le altre disegnano o danno nomi
+frontend/src/cielo/cielo.ts quadro -> frontend/src/cielo/cielo.ts apri: diversa perche' aspetta il disegno dopo del browser; quella apre la cornice e la usa
+frontend/src/cielo/cielo.ts quadro -> backend/astrolog/notify/devices.py Device: diversa perche' aspetta il disegno dopo del browser; quella e' un browser che riceve le notifiche
+frontend/src/cielo/cielo.ts quadro -> frontend/src/SelezioneAnteprima.tsx Quadro: diversa perche' aspetta il disegno dopo del browser; quella e' il riquadro di una foto
+frontend/src/cielo/cielo.ts logo -> backend/astrolog/research/report_template.py _kept: diversa perche' mette al suo posto il logo di Aladin; le altre sono il logo di un rapporto
+frontend/src/cielo/cielo.ts logo -> frontend/src/cielo/messaggi.ts Vista: diversa perche' mette al suo posto il logo di Aladin; quella ne porta l'altezza fra gli altri dati
+frontend/src/cielo/cielo.ts logo -> frontend/src/cielo/visore.ts Attorno: diversa perche' mette al suo posto il logo di Aladin; quella e' il contratto che la riceve
+frontend/src/cielo/cielo.ts logo -> backend/astrolog/research/report_template.py from_backup: diversa perche' mette al suo posto il logo di Aladin; le altre sono il logo di un rapporto
+frontend/src/cielo/cielo.ts logo -> frontend/src/RicercaReport.tsx Copertina: diversa perche' mette al suo posto il logo di Aladin; le altre sono il logo di un rapporto
+frontend/src/cielo/cielo.ts apri -> frontend/src/cielo/cielo.ts di: diversa perche' apre la pagina della cornice; quella manda un messaggio
+frontend/src/cielo/cielo.ts apri -> frontend/src/cielo/visore.ts Attorno: diversa perche' apre la pagina della cornice; quella e' cio' che da' al visore
+frontend/src/cielo/cielo.ts apri -> frontend/src/RicercaReport.tsx stampa: diversa perche' apre la pagina della cornice; quella apre la stampa di un rapporto
+frontend/src/cielo/cielo.ts apri -> frontend/src/cielo/visore.ts visore: diversa perche' apre la pagina e crea Aladin; quella lo guida, senza browser, e si prova da sola
+frontend/src/cielo/cielo.ts apri -> frontend/src/PlannerInquadraCielo.ts useCornice: diversa perche' sta dentro la cornice; quella la ascolta dal Planner
+frontend/src/cielo/messaggi.ts Posto -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' un posto sul cielo; quello e' un posto della ruota dei filtri
+frontend/src/cielo/messaggi.ts Posto -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' un posto sul cielo; quella chiede il sito di frame ripresi altrove
+frontend/src/cielo/messaggi.ts Posto -> frontend/src/Scansiona.tsx Posto: diversa perche' un posto sul cielo; quello e' lo stato di una fase della scansione
+frontend/src/cielo/messaggi.ts Posto -> backend/astrolog/pipeline/sky.py _sky: diversa perche' il tipo di un posto sul cielo; quella riporta i gradi nei limiti
+frontend/src/cielo/messaggi.ts Posto -> frontend/src/PianoDellaNotteDati.ts posto: diversa perche' un posto sul cielo; quello e' il posto di un blocco sulla notte
+frontend/src/cielo/messaggi.ts Posto -> backend/astrolog/spine/catalog_sky.py Objects: diversa perche' un posto solo, nei messaggi del frontend; quella tiene i vettori del catalogo
+frontend/src/cielo/messaggi.ts Posto -> backend/astrolog/research/others.py Compared: diversa perche' un posto sul cielo; quella e' lo scarto di una misura, in secondi d'arco
+frontend/src/cielo/messaggi.ts Scarto -> frontend/src/PianoDellaNotteDati.ts spostaIso: diversa perche' px dal centro del campo; quella sposta un istante
+frontend/src/cielo/messaggi.ts Scarto -> frontend/src/contiDelSetup.ts SCARTO: diversa perche' px dal centro del campo; quella scrive una differenza di backfocus
+frontend/src/cielo/messaggi.ts Scarto -> frontend/src/AnnoTelefono.tsx scarto: diversa perche' px dal centro del campo; quella scrive una differenza di ore
+frontend/src/cielo/messaggi.ts Scarto -> frontend/src/ImpostazioniSitiSito.tsx fuso: diversa perche' px dal centro del campo; le altre sono righe delle Impostazioni
+frontend/src/cielo/messaggi.ts Scarto -> frontend/src/ImpostazioniNinaNotte.tsx RigaEvento: diversa perche' px dal centro del campo; le altre sono righe delle Impostazioni
+frontend/src/cielo/messaggi.ts Scarto -> frontend/src/disegnoDelTreno.ts Asse: diversa perche' px dal centro del campo; le altre sono posti nel disegno del treno ottico
+frontend/src/cielo/messaggi.ts Scarto -> frontend/src/disegnoDelTreno.ts CameraDellOag: diversa perche' px dal centro del campo; le altre sono posti nel disegno del treno ottico
+frontend/src/cielo/messaggi.ts Scarto -> backend/astrolog/research/by_measure.py TargetDot: diversa perche' px dal centro del campo, nel frontend; le altre sono punti di grafici fatti dal backend
+frontend/src/cielo/messaggi.ts Scarto -> backend/astrolog/spine/tower_charts.py TowerFocusPoint: diversa perche' px dal centro del campo, nel frontend; le altre sono punti di grafici fatti dal backend
+frontend/src/cielo/messaggi.ts Scarto -> backend/astrolog/spine/tower_charts.py TowerPoint: diversa perche' px dal centro del campo, nel frontend; le altre sono punti di grafici fatti dal backend
+frontend/src/cielo/messaggi.ts Vista -> frontend/src/cielo/cielo.ts logo: diversa perche' i dati della vista da disegnare; quella sposta il logo
+frontend/src/cielo/messaggi.ts Vista -> backend/astrolog/research/report_template.py _kept: diversa perche' i dati della vista del cielo; le altre sono il logo di un rapporto
+frontend/src/cielo/messaggi.ts Vista -> backend/astrolog/research/report_template.py from_backup: diversa perche' i dati della vista del cielo; le altre sono il logo di un rapporto
+frontend/src/cielo/messaggi.ts Vista -> frontend/src/cielo/visore.ts visore: diversa perche' i dati della vista da disegnare; quella li riceve e muove Aladin
+frontend/src/cielo/messaggi.ts Vista -> frontend/src/cielo/visore.ts Attorno: diversa perche' i dati della vista da disegnare; quella e' cio' che il visore riceve da fuori
+frontend/src/cielo/messaggi.ts Domanda -> frontend/src/cielo/messaggi.ts Risposta: diversa perche' i messaggi dal Planner alla cornice; quella e' il verso opposto
+frontend/src/cielo/messaggi.ts Domanda -> frontend/src/cielo/visore.ts visore: diversa perche' i messaggi alla cornice; quella li esegue
+frontend/src/cielo/messaggi.ts Domanda -> frontend/src/componenti/Modulo.tsx TipoScelto: diversa perche' i messaggi alla cornice; tipo e' la parola che li distingue, non il tipo di un modulo
+frontend/src/cielo/messaggi.ts Domanda -> frontend/src/ProgettiPezzi.tsx ErroreDeiProgetti: diversa perche' i messaggi alla cornice; quella e' un avviso dei Progetti
+frontend/src/cielo/messaggi.ts Domanda -> frontend/src/api/cielo.ts MappaDelCielo: diversa perche' i messaggi alla cornice; quella e' una mappa come la da' l'API
+frontend/src/cielo/messaggi.ts Risposta -> frontend/src/componenti/Modulo.tsx TipoScelto: diversa perche' i messaggi dalla cornice; tipo e' la parola che li distingue, non il tipo di un modulo
+frontend/src/cielo/messaggi.ts Risposta -> frontend/src/MisureDati.ts Tipo: diversa perche' i messaggi dalla cornice; quello e' cosa si confronta in Misure dei frame
+frontend/src/cielo/messaggi.ts Risposta -> frontend/src/cielo/messaggi.ts Domanda: diversa perche' i messaggi dalla cornice al Planner; quella e' il verso opposto
+frontend/src/cielo/messaggi.ts Risposta -> frontend/src/componenti/Modulo.tsx TipoDelModulo: diversa perche' i messaggi dalla cornice; tipo e' la parola che li distingue, non il tipo di un modulo
+frontend/src/cielo/messaggi.ts Risposta -> frontend/src/PlannerDati.ts tipoECostellazione: diversa perche' i messaggi dalla cornice; quella scrive tipo e costellazione di un oggetto
+frontend/src/cielo/messaggi.ts campoVisivo -> backend/astrolog/pipeline/sky.py deproject: diversa perche' la larghezza in gradi da chiedere ad Aladin per i px della pagina; le altre passano fra cielo e piano
+frontend/src/cielo/messaggi.ts campoVisivo -> backend/astrolog/spine/project_panels.py shift: diversa perche' la larghezza in gradi da chiedere ad Aladin per i px della pagina; le altre passano fra cielo e piano
+frontend/src/cielo/messaggi.ts campoVisivo -> backend/astrolog/pipeline/psf_fit.py folded: diversa perche' la larghezza in gradi da chiedere ad Aladin; quella piega un angolo di stella
+frontend/src/cielo/messaggi.ts campoVisivo -> backend/astrolog/pipeline/sky.py _solve_centre: diversa perche' la larghezza in gradi da chiedere ad Aladin per i px della pagina; le altre passano fra cielo e piano
+frontend/src/cielo/messaggi.ts campoVisivo -> backend/astrolog/spine/project_panels.py unshift: diversa perche' la larghezza in gradi da chiedere ad Aladin per i px della pagina; le altre passano fra cielo e piano
+frontend/src/cielo/visore.ts Attorno -> frontend/src/cielo/visore.ts visore: diversa perche' cio' che il visore riceve da fuori; le altre lo usano o ne sono un pezzo
+frontend/src/cielo/visore.ts Attorno -> frontend/src/cielo/cielo.ts logo: diversa perche' cio' che il visore riceve da fuori; le altre lo usano o ne sono un pezzo
+frontend/src/cielo/visore.ts Attorno -> frontend/src/cielo/messaggi.ts Vista: diversa perche' cio' che il visore riceve da fuori; quella e' la vista che il Planner chiede
+frontend/src/cielo/visore.ts Attorno -> frontend/src/cielo/cielo.ts apri: diversa perche' cio' che il visore riceve da fuori; le altre lo usano o ne sono un pezzo
+frontend/src/cielo/visore.ts Attorno -> backend/astrolog/research/report_template.py _kept: diversa perche' cio' che il visore riceve da fuori; quella e' il logo di un rapporto
+frontend/src/cielo/visore.ts visore -> frontend/src/cielo/visore.ts Attorno: diversa perche' guida Aladin; le altre sono i dati e i messaggi che scambia, o chi lo crea
+frontend/src/cielo/visore.ts visore -> frontend/src/cielo/messaggi.ts Vista: diversa perche' guida Aladin; le altre sono i dati e i messaggi che scambia, o chi lo crea
+frontend/src/cielo/visore.ts visore -> frontend/src/cielo/messaggi.ts Domanda: diversa perche' guida Aladin; le altre sono i dati e i messaggi che scambia, o chi lo crea
+frontend/src/cielo/visore.ts visore -> frontend/src/cielo/cielo.ts apri: diversa perche' guida Aladin; le altre sono i dati e i messaggi che scambia, o chi lo crea
+frontend/src/cielo/visore.ts visore -> frontend/src/cielo/messaggi.ts Risposta: diversa perche' guida Aladin; le altre sono i dati e i messaggi che scambia, o chi lo crea
+frontend/src/CieloFotografato.tsx CieloFotografato -> frontend/src/CieloFotografato.tsx CreditoDelCielo: diversa perche' la cornice di Aladin; le altre sono la tendina, il credito o lo stato
+frontend/src/CieloFotografato.tsx CieloFotografato -> frontend/src/ProgettiScheda.tsx Foto: diversa perche' la cornice di Aladin; quella e' una foto dell'Archivio
+frontend/src/CieloFotografato.tsx CieloFotografato -> frontend/src/CieloFotografato.tsx SceltaDellaMappa: diversa perche' la cornice di Aladin; le altre sono la tendina, il credito o lo stato
+frontend/src/CieloFotografato.tsx CieloFotografato -> frontend/src/PlannerInquadraCielo.ts Cielo: diversa perche' la cornice di Aladin; le altre sono la tendina, il credito o lo stato
+frontend/src/CieloFotografato.tsx CieloFotografato -> frontend/src/componenti/VistaFrame.tsx FotoDelFrame: diversa perche' la cornice di Aladin; quella e' l'immagine di un frame
+frontend/src/CieloFotografato.tsx SceltaDellaMappa -> frontend/src/CieloFotografato.tsx CreditoDelCielo: diversa perche' la tendina delle mappe; le altre sono la cornice, il credito o lo stato
+frontend/src/CieloFotografato.tsx SceltaDellaMappa -> frontend/src/PlannerInquadraCielo.ts Cielo: diversa perche' la tendina delle mappe; le altre sono la cornice, il credito o lo stato
+frontend/src/CieloFotografato.tsx SceltaDellaMappa -> frontend/src/RicercaMisure.tsx Tendina: diversa perche' una mappa e' sempre scelta; quella e' un filtro, con la voce che li prende tutti
+frontend/src/CieloFotografato.tsx SceltaDellaMappa -> frontend/src/CieloFotografato.tsx CieloFotografato: diversa perche' la tendina delle mappe; le altre sono la cornice, il credito o lo stato
+frontend/src/CieloFotografato.tsx SceltaDellaMappa -> frontend/src/WizardSite.tsx SceltaBortle: diversa perche' la tendina delle mappe; quella e' la scala Bortle a nove bottoni
+frontend/src/CieloFotografato.tsx CreditoDelCielo -> frontend/src/CieloFotografato.tsx SceltaDellaMappa: diversa perche' autore e licenza della mappa; le altre sono la cornice, la tendina o lo stato
+frontend/src/CieloFotografato.tsx CreditoDelCielo -> frontend/src/PlannerInquadraCielo.ts Cielo: diversa perche' autore e licenza della mappa; le altre sono la cornice, la tendina o lo stato
+frontend/src/CieloFotografato.tsx CreditoDelCielo -> frontend/src/CieloFotografato.tsx CieloFotografato: diversa perche' autore e licenza della mappa; le altre sono la cornice, la tendina o lo stato
+frontend/src/CieloFotografato.tsx CreditoDelCielo -> frontend/src/PlannerInquadraCielo.ts StatoDelCielo: diversa perche' autore e licenza della mappa; le altre sono la cornice, la tendina o lo stato
+frontend/src/CieloFotografato.tsx CreditoDelCielo -> frontend/src/WizardSite.tsx SceltaBortle: diversa perche' autore e licenza della mappa; quella e' la scala Bortle a nove bottoni
+frontend/src/PlannerInquadra.tsx PlannerInquadra -> frontend/src/PlannerInquadra.tsx Disegno: diversa perche' la pagina intera; Disegno e' lo schema che ci sta dentro
+frontend/src/PlannerInquadra.tsx PlannerInquadra -> frontend/src/PlannerInquadraComandi.tsx RigaDellaRotazione: diversa perche' la pagina intera; quella e' la sua riga di rotazione e mosaico
+frontend/src/PlannerInquadra.tsx Disegno -> frontend/src/PlannerInquadraSchema.tsx PillolaDelCentro: diversa perche' lo schema con la sua nota; quella e' la pillola del centro che ci sta dentro
+frontend/src/PlannerInquadra.tsx Disegno -> frontend/src/PlannerInquadraComandi.tsx CartaDelloSchema: diversa perche' lo schema con la sua nota; quella e' la carta che lo spiega
+frontend/src/PlannerInquadra.tsx Disegno -> frontend/src/PlannerInquadra.tsx PlannerInquadra: diversa perche' lo schema con la sua nota; quella e' la pagina che lo contiene
+frontend/src/PlannerInquadraCielo.ts StatoDelCielo -> frontend/src/CieloFotografato.tsx CreditoDelCielo: diversa perche' cosa fa il cielo sotto il campo; le altre lo disegnano
+frontend/src/PlannerInquadraCielo.ts StatoDelCielo -> frontend/src/ConfermareGuscio.tsx PillolaDi: diversa perche' cosa fa il cielo sotto il campo; le altre sono stati di risposte o di misure
+frontend/src/PlannerInquadraCielo.ts StatoDelCielo -> frontend/src/RicercaMisure.tsx Stato: diversa perche' cosa fa il cielo sotto il campo; le altre sono stati di risposte o di misure
+frontend/src/PlannerInquadraCielo.ts StatoDelCielo -> frontend/src/CieloFotografato.tsx CieloFotografato: diversa perche' cosa fa il cielo sotto il campo; le altre lo disegnano
+frontend/src/PlannerInquadraCielo.ts StatoDelCielo -> frontend/src/ConfermareGuscio.tsx PillolaDelloStato: diversa perche' cosa fa il cielo sotto il campo; le altre sono stati di risposte o di misure
+frontend/src/PlannerInquadraCielo.ts useMappa -> frontend/src/CieloFotografato.tsx SceltaDellaMappa: diversa perche' tiene la mappa scelta e quella mostrata; quella disegna la tendina
+frontend/src/PlannerInquadraCielo.ts useMappa -> backend/astrolog/sky_maps.py SkyMap: diversa perche' tiene la mappa scelta e quella mostrata; le altre sono le mappe che ci sono
+frontend/src/PlannerInquadraCielo.ts useMappa -> frontend/src/api/cielo.ts MappaDelCielo: diversa perche' tiene la mappa scelta e quella mostrata; le altre sono le mappe che ci sono
+frontend/src/PlannerInquadraCielo.ts useMappa -> frontend/src/api/cielo.ts useMappeDelCielo: diversa perche' tiene la mappa scelta e quella mostrata; quella le chiede al backend
+frontend/src/PlannerInquadraCielo.ts useMappa -> frontend/src/MisureDeiFrame.tsx ricorda: diversa perche' tiene la mappa scelta; quella ricorda la misura, con la stessa scrittura di memoriaDelBrowser
+frontend/src/PlannerInquadraCielo.ts useCornice -> frontend/src/PlannerInquadraCielo.ts useCielo: diversa perche' parla con la cornice; quella ci mette sopra mappa, vista e gesti
+frontend/src/PlannerInquadraCielo.ts useCornice -> frontend/src/cielo/cielo.ts apri: diversa perche' parla con la cornice dal Planner; quelle stanno dentro la cornice
+frontend/src/PlannerInquadraCielo.ts useCornice -> frontend/src/cielo/cielo.ts di: diversa perche' parla con la cornice dal Planner; quelle stanno dentro la cornice
+frontend/src/PlannerInquadraCielo.ts useCornice -> frontend/src/PlannerInquadraTelefono.tsx useRighello: diversa perche' parla con la cornice di Aladin; quella piega il righello del telefono
+frontend/src/PlannerInquadraCielo.ts useCornice -> frontend/src/componenti/testoInAttesa.ts useTestoInAttesa: diversa perche' parla con la cornice di Aladin; quella aspetta un testo scritto
+frontend/src/PlannerInquadraCielo.ts useCielo -> frontend/src/PlannerInquadraCielo.ts useCornice: diversa perche' il cielo intero, mappa, vista e gesti; quella parla con la cornice e basta
+frontend/src/PlannerInquadraCielo.ts useCielo -> frontend/src/PlannerInquadraComandi.tsx useRighello: diversa perche' trascina il cielo, in due direzioni; quella gira il campo sul righello
+frontend/src/PlannerInquadraCielo.ts useCielo -> frontend/src/PlannerInquadraSchema.tsx Maniglia: diversa perche' trascina il cielo sotto il campo; quella gira il campo attorno al centro
+frontend/src/PlannerInquadraCielo.ts useCielo -> frontend/src/PlannerInquadraTelefono.tsx Foglio: diversa perche' trascina il cielo sotto il campo; quella e' il foglio del telefono
+frontend/src/PlannerInquadraCielo.ts useCielo -> frontend/src/PianoDellaNotteTrascina.ts useTrascina: diversa perche' trascina il cielo e il centro lo da' Aladin; quella sposta un blocco sulla notte
+frontend/src/PlannerInquadraCielo.ts Cielo -> frontend/src/CieloFotografato.tsx SceltaDellaMappa: diversa perche' stato e gesti del cielo; le altre li disegnano
+frontend/src/PlannerInquadraCielo.ts Cielo -> frontend/src/CieloFotografato.tsx CreditoDelCielo: diversa perche' stato e gesti del cielo; le altre li disegnano
+frontend/src/PlannerInquadraCielo.ts Cielo -> frontend/src/CieloFotografato.tsx CieloFotografato: diversa perche' stato e gesti del cielo; le altre li disegnano
+frontend/src/PlannerInquadraCielo.ts Cielo -> frontend/src/MeteoCielo.tsx MeteoCielo: diversa perche' stato e gesti del cielo fotografato; quella e' il grafico del Meteo
+frontend/src/PlannerInquadraCielo.ts Cielo -> frontend/src/WizardSite.tsx SceltaBortle: diversa perche' stato e gesti del cielo fotografato; quella e' la scala Bortle
+frontend/src/PlannerInquadraComandi.tsx CartaDelloSchema -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' la carta che spiega lo schema; quella e' una riga con un campo da scrivere
+frontend/src/PlannerInquadraPosti.ts postiDelCampo -> backend/astrolog/spine/project_panels.py shift: diversa perche' dove stanno maniglia ed etichetta sullo schermo; le altre fanno geometria del cielo
+frontend/src/PlannerInquadraPosti.ts postiDelCampo -> backend/astrolog/spine/project_panels.py unshift: diversa perche' dove stanno maniglia ed etichetta sullo schermo; le altre fanno geometria del cielo
+frontend/src/PlannerInquadraPosti.ts postiDelCampo -> backend/astrolog/spine/identify_geometry.py in_axes: diversa perche' dove stanno maniglia ed etichetta sullo schermo; le altre fanno geometria del cielo
+frontend/src/PlannerInquadraPosti.ts postiDelCampo -> backend/astrolog/pipeline/footprint.py position_angle: diversa perche' dove stanno maniglia ed etichetta sullo schermo; le altre fanno geometria del cielo
+frontend/src/PlannerInquadraPosti.ts postiDelCampo -> frontend/src/disegnoDelTreno.ts Quaderno.bb: diversa perche' dove stanno maniglia ed etichetta del campo; quella allarga il riquadro del treno ottico
+frontend/src/PlannerInquadraSchema.tsx passoInArcmin -> frontend/src/PlannerInquadraSchema.tsx passoDellaGriglia: diversa perche' il passo della griglia come numero; quella lo scrive in parole e la chiama
+frontend/src/PlannerInquadraSchema.tsx passoInArcmin -> frontend/src/Dashboard.tsx PerCominciare: diversa perche' il passo della griglia del cielo; quelli sono passi da fare
+frontend/src/PlannerInquadraSchema.tsx passoInArcmin -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' sceglie il passo della griglia; quella scrive una misura in gradi o primi
+frontend/src/PlannerInquadraSchema.tsx passoInArcmin -> frontend/src/Wizard.tsx Passo: diversa perche' il passo della griglia del cielo; quelli sono passi da fare
+frontend/src/PlannerInquadraSchema.tsx passoInArcmin -> frontend/src/DashboardTelefono.tsx PerCominciareTelefono: diversa perche' il passo della griglia del cielo; quelli sono passi da fare
+frontend/src/PlannerInquadraSchema.tsx mezzo -> frontend/src/PlannerInquadraSchema.tsx spostato: diversa perche' il centro dell'ellisse; quella ne fa lo spostamento e la chiama
+frontend/src/PlannerInquadraSchema.tsx mezzo -> frontend/src/PlannerInquadraSchema.tsx CieloDisegnato: diversa perche' il centro dell'ellisse; quella disegna griglia ed ellisse
+frontend/src/PlannerInquadraSchema.tsx mezzo -> frontend/src/PlannerInquadraSchema.tsx PlannerInquadraSchema: diversa perche' il centro dell'ellisse; quella disegna il campo e la chiama
+frontend/src/PlannerInquadraSchema.tsx mezzo -> backend/astrolog/ephemeris/kepler.py _start: diversa perche' il centro dell'ellisse disegnata; quella e' la prima stima di un'orbita
+frontend/src/PlannerInquadraSchema.tsx mezzo -> frontend/src/cielo/messaggi.ts Scarto: diversa perche' calcola un posto; quello e' il tipo che restituisce
+frontend/src/PlannerInquadraSchema.tsx spostato -> frontend/src/PlannerInquadraSchema.tsx mezzo: diversa perche' lo spostamento dell'ellisse; quella ne da' il centro
+frontend/src/PlannerInquadraSchema.tsx spostato -> frontend/src/PlannerInquadraSchema.tsx CieloDisegnato: diversa perche' lo spostamento dell'ellisse; quella la disegna e la chiama
+frontend/src/PlannerInquadraSchema.tsx spostato -> frontend/src/NottiDati.ts segnoDi: diversa perche' lo spostamento dell'ellisse; quella e' il segno dell'esito di una notte
+frontend/src/PlannerInquadraSchema.tsx spostato -> frontend/src/cielo/messaggi.ts Scarto: diversa perche' lo spostamento scritto per l'SVG; quello e' il tipo di cio' che legge
+frontend/src/PlannerInquadraSchema.tsx spostato -> frontend/src/PlannerInquadraSchema.tsx poligono: diversa perche' lo spostamento dell'ellisse; quella scrive i punti di un poligono
+frontend/src/PlannerInquadraSchema.tsx Maniglia -> frontend/src/PlannerInquadraComandi.tsx useRighello: diversa perche' gira il campo attorno al suo centro; quella lo gira lungo il righello
+frontend/src/PlannerInquadraSchema.tsx Maniglia -> frontend/src/PlannerInquadraTelefono.tsx BarraDiAccesso: diversa perche' gira il campo; le altre aprono e tengono il foglio del telefono
+frontend/src/PlannerInquadraSchema.tsx Maniglia -> frontend/src/PlannerInquadraCielo.ts useCielo: diversa perche' gira il campo; quella sposta il cielo sotto
+frontend/src/PlannerInquadraSchema.tsx Maniglia -> frontend/src/PlannerInquadraTelefono.tsx Foglio: diversa perche' gira il campo; le altre aprono e tengono il foglio del telefono
+frontend/src/PlannerInquadraSchema.tsx Maniglia -> frontend/src/PianoDellaNotteTrascina.ts Presa: diversa perche' gira il campo; quella dice cosa si tiene di un blocco della notte
+frontend/src/PlannerInquadraSchema.tsx PlannerInquadraSchema -> frontend/src/PlannerInquadraSchema.tsx CieloDisegnato: diversa perche' il campo coi suoi comandi; le altre ne sono un pezzo
+frontend/src/PlannerInquadraSchema.tsx PlannerInquadraSchema -> frontend/src/PlannerInquadraPosti.ts postiDelCampo: diversa perche' il campo coi suoi comandi; le altre ne sono un pezzo
+frontend/src/PlannerInquadraSchema.tsx PlannerInquadraSchema -> frontend/src/PlannerInquadraSchema.tsx Maniglia: diversa perche' il campo coi suoi comandi; le altre ne sono un pezzo
+frontend/src/PlannerInquadraSchema.tsx Centro -> frontend/src/PlannerInquadraSchema.tsx PillolaDelCentro: diversa perche' i dati della pillola; quella la disegna
+frontend/src/PlannerInquadraSchema.tsx Centro -> frontend/src/ProgettiDati.ts ordina: diversa perche' i dati della pillola del centro; le altre ordinano i progetti
+frontend/src/PlannerInquadraSchema.tsx Centro -> frontend/src/componenti/Copia.tsx Copia: diversa perche' i dati della pillola del centro; quella e' il bottone che ne copia il testo
+frontend/src/PlannerInquadraSchema.tsx Centro -> frontend/src/ProgettiDati.ts ordinaStanotte: diversa perche' i dati della pillola del centro; le altre ordinano i progetti
+frontend/src/PlannerInquadraSchema.tsx Centro -> backend/astrolog/research/reports.py _place: diversa perche' i testi del centro gia' scritti; quella legge un posto da un rapporto
+frontend/src/PlannerInquadraSchema.tsx PillolaDelCentro -> frontend/src/PlannerInquadraSchema.tsx Centro: diversa perche' disegna la pillola del centro; quella ne e' i dati
+frontend/src/PlannerInquadraSchema.tsx PillolaDelCentro -> frontend/src/PlannerInquadra.tsx Disegno: diversa perche' la pillola del centro; quella e' lo schema intero che la contiene
+frontend/src/PlannerInquadraSchema.tsx PillolaDelCentro -> frontend/src/PlannerInquadra.tsx PillolaOggetto: diversa perche' il centro, con Copia e Rimetti al centro; quella e' il nome dell'oggetto e la sua altezza
+frontend/src/PlannerInquadraSchema.tsx PillolaDelCentro -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' la pillola del centro; le altre modificano o salvano un progetto
+frontend/src/PlannerInquadraSchema.tsx PillolaDelCentro -> frontend/src/PlannerInquadraSalva.tsx CartaDelSalva: diversa perche' la pillola del centro; le altre modificano o salvano un progetto
+frontend/src/PlannerInquadraSchema.tsx CieloDisegnato -> frontend/src/MeteoCielo.tsx MotivoDelMancante: diversa perche' la griglia del cielo senza immagine; quella e' il tratteggio delle ore senza dati
+frontend/src/PlannerInquadraSchema.tsx CieloDisegnato -> frontend/src/PlannerInquadraSchema.tsx mezzo: diversa perche' disegna griglia ed ellisse; le altre ne danno il centro e lo spostamento
+frontend/src/PlannerInquadraSchema.tsx CieloDisegnato -> frontend/src/PlannerInquadraSchema.tsx spostato: diversa perche' disegna griglia ed ellisse; le altre ne danno il centro e lo spostamento
+frontend/src/PlannerInquadraSchema.tsx CieloDisegnato -> frontend/src/PlannerInquadraSchema.tsx PlannerInquadraSchema: diversa perche' il fondo quando manca l'immagine; quella disegna il campo, con o senza
+frontend/src/PlannerInquadraSchema.tsx CieloDisegnato -> frontend/src/FramePerFrame.tsx Svg: diversa perche' il fondo quando manca l'immagine; quella e' il grafico delle misure
+frontend/src/PlannerInquadraSchema.tsx passoDellaGriglia -> frontend/src/PlannerInquadraSchema.tsx passoInArcmin: diversa perche' scrive il passo in parole; quella lo sceglie, e viene chiamata
+frontend/src/PlannerInquadraSchema.tsx passoDellaGriglia -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' la frase della griglia; quella scrive la misura che ci sta dentro
+frontend/src/PlannerInquadraSchema.tsx passoDellaGriglia -> frontend/src/PlannerInquadraTelefono.tsx NotaDelloSchema: diversa perche' la frase della griglia; quella e' la nota del telefono che la mostra
+frontend/src/PlannerInquadraSchema.tsx passoDellaGriglia -> frontend/src/PianoDellaNotteDati.ts nomeDelPasso: diversa perche' il passo della griglia del cielo; quello e' un passo del piano della notte
+frontend/src/PlannerInquadraSchema.tsx passoDellaGriglia -> frontend/src/componenti/Grafico.tsx passoDaiTasti: diversa perche' il passo della griglia del cielo; quella muove il cursore di un grafico
+frontend/src/PlannerInquadraStato.ts Cambi -> frontend/src/ProgettiDati.ts inquadratura: diversa perche' cio' che si e' mosso a mano, non salvato; quella scrive l'inquadratura in parole
+frontend/src/PlannerInquadraStato.ts Cambi -> backend/astrolog/spine/project_read.py _framing: diversa perche' cio' che si e' mosso a mano, non salvato; le altre leggono o scrivono quella salvata
+frontend/src/PlannerInquadraStato.ts Cambi -> backend/astrolog/api/projects.py _framing_values: diversa perche' cio' che si e' mosso a mano, non salvato; le altre leggono o scrivono quella salvata
+frontend/src/PlannerInquadraStato.ts Cambi -> frontend/src/PlannerInquadraStato.ts useInquadra: diversa perche' il tipo di cio' che si e' mosso a mano; quella lo tiene
+frontend/src/PlannerInquadraStato.ts Cambi -> backend/astrolog/spine/project_frames.py _projects: diversa perche' cio' che si e' mosso a mano, non salvato; le altre leggono o scrivono quella salvata
+frontend/src/PlannerInquadraStato.ts lontani -> backend/astrolog/spine/project_panels.py shift: diversa perche' se due centri sono lo stesso, per la pagina; le altre fanno geometria del cielo
+frontend/src/PlannerInquadraStato.ts lontani -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' se due centri sono lo stesso, per la pagina; le altre fanno geometria del cielo
+frontend/src/PlannerInquadraStato.ts lontani -> backend/astrolog/pipeline/sky.py deproject: diversa perche' se due centri sono lo stesso, per la pagina; le altre fanno geometria del cielo
+frontend/src/PlannerInquadraStato.ts lontani -> backend/astrolog/spine/project_panels.py unshift: diversa perche' se due centri sono lo stesso, per la pagina; le altre fanno geometria del cielo
+frontend/src/PlannerInquadraStato.ts lontani -> backend/astrolog/catalog/load.py unit_vector: diversa perche' se due centri sono lo stesso, per la pagina; le altre fanno geometria del cielo
+frontend/src/PlannerInquadraStato.ts useInquadra -> frontend/src/PlannerInquadraStato.ts Cambi: diversa perche' lo stato dell'Inquadratura; quello e' il tipo di cio' che si e' mosso a mano

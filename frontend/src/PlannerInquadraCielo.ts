@@ -1,0 +1,207 @@
+import { type PointerEvent, useCallback, useEffect, useRef, useState } from "react"
+
+import { type MappaDelCielo, useMappeDelCielo } from "./api/cielo"
+import { campoVisivo, type Domanda, type Posto, type Risposta, type Scarto } from "./cielo/messaggi"
+import { type Chiave, t } from "./i18n"
+import { lettoDalBrowser, scrittoNelBrowser } from "./memoriaDelBrowser"
+import type { Disposizione } from "./PlannerInquadraSchema"
+
+// Where the browser keeps the map chosen last.
+const RICORDA = "astrolog.cielo.mappa"
+// [T] px from the sky's bottom to Aladin's logo: above the ruler, that a narrow page widens
+const LOGO = 92
+// [T] Planner v139 `su`: under 3 px a press is a tap, not a drag
+const TOCCO = 3
+
+/** Each map's name (tavola v139 Planner, `SV`). */
+export const NOMI: Record<MappaDelCielo["key"], Chiave> = {
+  dss2: "planner.sky.map.dss2",
+  panstarrs: "planner.sky.map.panstarrs",
+  ha: "planner.sky.map.ha",
+  oiii: "planner.sky.map.oiii",
+  sii: "planner.sky.map.sii",
+  ohs: "planner.sky.map.ohs",
+  ha_south: "planner.sky.map.haSouth",
+}
+// The part of the sky a map covers, when it is not the northern one.
+const ZONE: Partial<Record<MappaDelCielo["key"], Chiave>> = {
+  panstarrs: "planner.sky.zone.panstarrs",
+  ha_south: "planner.sky.zone.south",
+}
+
+/** What the sky under the field is doing: on its way, there, silent, or not for this browser. */
+export type StatoDelCielo = "carico" | "arrivata" | "muta" | "senza"
+
+/** The map chosen and the one shown: outside its sky a map is black, so DSS2, the list's first,
+ *  takes its place and it is said. */
+function useMappa(dec: number, attivo: boolean) {
+  const [scelta, setScelta] = useState(() => lettoDalBrowser(RICORDA))
+  const mappe = useMappeDelCielo(dec, attivo).data ?? []
+  const voluta = mappe.find((m) => m.key === scelta) ?? mappe[0]
+  const mappa = voluta?.covered ? voluta : mappe[0]
+  const copre =
+    voluta && voluta !== mappa
+      ? t("planner.sky.only", {
+          mappa: t(NOMI[voluta.key]),
+          zona: t(ZONE[voluta.key] ?? "planner.sky.zone.north"),
+        })
+      : null
+  const scegli = (k: string) => {
+    setScelta(k)
+    scrittoNelBrowser(RICORDA, k)
+  }
+  return { mappe, mappa, scelta: voluta?.key ?? null, copre, scegli }
+}
+
+/** Aladin's frame: what it says of itself, and the way to ask it. `onCentro`: a centre reached,
+ *  `ultimo` when no other answer is on its way. */
+function useCornice(attivo: boolean, onCentro: (c: Posto, ultimo: boolean) => void) {
+  const cornice = useRef<HTMLIFrameElement>(null)
+  const [pronta, setPronta] = useState(false)
+  const [stato, setStato] = useState<StatoDelCielo>("carico")
+  const [segno, setSegno] = useState<Scarto | null>(null)
+  // views and pushes still without their centre: Aladin answers each, in order
+  const attese = useRef(0)
+  // the listener below is set once: it reads the page's latest gesture here
+  const centro = useRef(onCentro)
+  useEffect(() => {
+    centro.current = onCentro
+  })
+  useEffect(() => {
+    if (!attivo) return
+    const senti = (e: MessageEvent<Risposta>) => {
+      if (e.source !== cornice.current?.contentWindow || e.origin !== window.location.origin) return
+      const r = e.data
+      if (r.tipo === "pronta") {
+        attese.current = 0
+        setPronta(true)
+      } else if (r.tipo === "centro") {
+        setSegno(r.oggetto)
+        attese.current = Math.max(0, attese.current - 1)
+        centro.current(r.centro, attese.current === 0)
+      } else setStato(r.tipo)
+    }
+    window.addEventListener("message", senti)
+    return () => {
+      window.removeEventListener("message", senti)
+      // the frame goes with it: the next one says when it is ready
+      setPronta(false)
+    }
+  }, [attivo])
+  const chiedi = useCallback((x: Domanda) => {
+    if (x.tipo === "mappa") setStato("carico")
+    else attese.current += 1
+    cornice.current?.contentWindow?.postMessage(x, window.location.origin)
+  }, [])
+  return { cornice, pronta, stato, segno, chiedi }
+}
+
+/**
+ * The photographed sky under the field (carta.md): which map, Aladin's frame and what it says,
+ * the drag of the sky. The field stays put, the sky moves; the centre comes from Aladin.
+ */
+export function useCielo({
+  attivo,
+  centro,
+  oggetto,
+  d,
+  box,
+  onCentro,
+}: {
+  attivo: boolean
+  centro: Posto
+  oggetto: Posto
+  d: Disposizione
+  box: { w: number; h: number }
+  /** The field's new centre, when the sky is let go. */
+  onCentro: (c: Posto) => void
+}) {
+  // the centre while the sky moves; null: the field's own
+  const [vivo, setVivo] = useState<Posto | null>(null)
+  const [giro, setGiro] = useState(0)
+  const presa = useRef<{ x: number; y: number; mossa: boolean } | null>(null)
+  // the sky was pushed: once it is let go, the last centre that comes back is the field's new one
+  const spinta = useRef(false)
+  const { mappa, ...scelta } = useMappa(centro.dec, attivo)
+  const { cornice, pronta, stato, segno, chiedi } = useCornice(attivo, (c, ultimo) => {
+    if (presa.current || (spinta.current && !ultimo)) setVivo(c)
+    else if (spinta.current) {
+      spinta.current = false
+      setVivo(null)
+      onCentro(c)
+    }
+  })
+  const sposta = (dx: number, dy: number) => {
+    spinta.current = true
+    chiedi({ tipo: "sposta", dx, dy })
+  }
+
+  const url = mappa?.url
+  const formato = mappa?.format
+  useEffect(() => {
+    if (pronta && url && formato) chiedi({ tipo: "mappa", url, formato })
+  }, [pronta, url, formato, giro, chiedi])
+
+  // Aladin draws its centre in the middle of its frame: the frame's middle goes on the field's
+  const altezza = 2 * Math.max(d.cy, box.h - d.cy)
+  const fov = box.w > 0 ? campoVisivo(box.w, d.k) : 0
+  const logo = d.cy + altezza / 2 - box.h + LOGO
+  useEffect(() => {
+    if (!pronta || !fov) return
+    chiedi({
+      tipo: "vista",
+      ra: centro.ra,
+      dec: centro.dec,
+      fov,
+      logo,
+      oggetto: { ra: oggetto.ra, dec: oggetto.dec },
+    })
+  }, [pronta, centro.ra, centro.dec, fov, logo, oggetto.ra, oggetto.dec, chiedi])
+
+  const lascia = (e: PointerEvent<HTMLDivElement>) => {
+    presa.current = null
+    delete e.currentTarget.dataset["presa"]
+    // a still push: its answer comes after the drag's last one, and is the centre to keep
+    if (spinta.current) sposta(0, 0)
+    else setVivo(null)
+  }
+
+  return {
+    ...scelta,
+    attivo,
+    cornice,
+    /** The frame's size, px; its middle is the field's centre. */
+    quadro: { w: box.w, h: altezza },
+    stato,
+    segno,
+    vivo,
+    credito: mappa?.credit ?? "",
+    riprova: () => setGiro(giro + 1),
+    spingi: (dx: number, dy: number) => {
+      if (pronta) sposta(dx, dy)
+    },
+    gesti: {
+      onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
+        // a button on the sky keeps its click: the capture would take it
+        if (e.button > 0 || !pronta || (e.target as Element).closest("button")) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        e.currentTarget.dataset["presa"] = "trascina"
+        presa.current = { x: e.clientX, y: e.clientY, mossa: false }
+      },
+      onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
+        const p = presa.current
+        if (!p) return
+        const [dx, dy] = [e.clientX - p.x, e.clientY - p.y]
+        const mossa = p.mossa || Math.hypot(dx, dy) >= TOCCO
+        if (!mossa) return
+        sposta(dx, dy)
+        presa.current = { x: e.clientX, y: e.clientY, mossa }
+      },
+      onPointerUp: lascia,
+      onPointerCancel: lascia,
+    },
+  }
+}
+
+/** The sky's state and gestures, as the page draws them. */
+export type Cielo = ReturnType<typeof useCielo>

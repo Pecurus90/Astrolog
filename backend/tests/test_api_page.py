@@ -146,6 +146,31 @@ def test_the_page_loads_only_from_its_own_origin(db_path, costruita):
     assert not any("unsafe" in v or "*" in v for v in regole.values())
 
 
+def test_aladin_s_page_has_its_own_rules_and_no_key(db_path, costruita):
+    """Aladin vuole WebAssembly e stili suoi: li ha solo la sua pagina, che non porta la chiave e
+    che solo le nostre possono incorniciare. Le regole della pagina dell'app non si allentano."""
+    (costruita / "cielo.html").write_text(PAGINA, encoding="utf-8")
+    with _client(db_path, costruita) as c:
+        cielo, app = c.get("/cielo.html"), c.get("/planner")
+    assert (cielo.status_code, cielo.headers["content-type"]) == (200, "text/html; charset=utf-8")
+    assert CHIAVE not in cielo.text
+    regole = dict(
+        r.strip().split(" ", 1) for r in cielo.headers["content-security-policy"].split(";")
+    )
+    assert regole["default-src"] == "'none'"
+    assert regole["script-src"] == "'self' 'wasm-unsafe-eval'"
+    assert regole["connect-src"] == "'self' data:"
+    assert regole["frame-ancestors"] == "'self'"
+    assert not any("http" in v or "*" in v for v in regole.values())
+    assert "wasm" not in app.headers["content-security-policy"]
+
+
+def test_only_aladin_s_page_carries_rules_of_its_own(db_path, costruita):
+    (costruita / "sw.js").write_text("self.x = 1\n", encoding="utf-8")
+    with _client(db_path, costruita) as c:
+        assert "content-security-policy" not in c.get("/sw.js").headers
+
+
 def test_the_key_is_injected_at_every_request(db_path, costruita):
     """La chiave si mette dentro **a ogni richiesta**, non una volta all'avvio: nasce con
     l'avvio, il file costruito non cambia mai, e una pagina tenuta da parte porterebbe per

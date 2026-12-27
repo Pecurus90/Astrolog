@@ -27,9 +27,11 @@ FONT_TYPES = {".woff2": "font/woff2", ".woff": "font/woff"}
 # Windows mimetypes reads the registry, each machine its own: .js as text/plain blocks the module.
 # JS per RFC 9239, CSS per RFC 2318.
 ASSET_TYPES = {".js": "text/javascript", ".css": "text/css", **FONT_TYPES}
+SKY_PATH = "/cielo.html"  # Aladin Lite's own page, in a frame of the Planner (ADR 0057)
 # Files a browser asks at the root, without the key: the service worker, whose place is its reach
 # (W3C Service Workers, scope), the manifest (W3C Web App Manifest) and the icons it names.
 ROOT_FILES = {
+    SKY_PATH: "text/html",
     "/sw.js": "text/javascript",
     "/manifest.webmanifest": "application/manifest+json",
     "/icona-180.png": "image/png",
@@ -48,6 +50,13 @@ CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:;"
     " font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none';"
     " form-action 'self'; frame-ancestors 'none'"
+)
+# Aladin Lite brings its WebAssembly and pictures as data: and writes its own styles: allowed in
+# its page alone, that carries no key and only ours may frame (W3C CSP 3, wasm-unsafe-eval).
+SKY_CSP = (
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';"
+    " worker-src blob:; img-src 'self' blob: data:; connect-src 'self' data:; base-uri 'none';"
+    " form-action 'none'; frame-ancestors 'self'"
 )
 
 # The page carries the key: kept out of the browser's disk cache.
@@ -99,7 +108,10 @@ def _root_file(app: FastAPI, path: str, mime: str) -> Callable[[], FileResponse]
         file = app.state.web_dir / path.lstrip("/")
         if not file.is_file():
             raise HTTPException(status_code=404, detail={"code": "page_not_built"})
-        return FileResponse(file, media_type=mime, headers={"Cache-Control": "no-cache"})
+        headers = {"Cache-Control": "no-cache"}
+        if path == SKY_PATH:
+            headers["Content-Security-Policy"] = SKY_CSP
+        return FileResponse(file, media_type=mime, headers=headers)
 
     return root_file
 

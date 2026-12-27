@@ -1,6 +1,6 @@
 # 0006 -- Il cielo fotografico (DSS2) non sta mai nel pacchetto
 
-**Stato:** in vigore, non costruito (passo 45, con ADR 0005); accettata; esteso da ADR 0023 alle altre mappe.
+**Stato:** in vigore; costruito al passo 45.0.1 (ADR 0057); esteso da ADR 0023 alle altre mappe.
 
 ## Contesto
 

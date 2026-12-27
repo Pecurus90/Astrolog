@@ -17,10 +17,11 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import State
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES as NOT_GZIPPED
 
-from .. import __version__, home_net
+from .. import __version__, home_net, sky_maps
 from ..catalog import load as catalog_load
 from ..clock import night_date, now_iso
 from ..db.connect import connect, ensure_database
+from ..db.paths import cache_dir
 from ..db.paths import data_root as env_data_root
 from ..db.transaction import transaction
 from ..notify import devices, rounds
@@ -84,6 +85,7 @@ from . import (
     settings_nina,
     site_horizon,
     sites,
+    sky,
     tonight,
     tonight_sky,
     tower,
@@ -386,6 +388,7 @@ def create_app(  # noqa: PLR0913
     app.state.backup_offer = backup.offered_on_start(db_path)
     app.state.orbits_wake = threading.Event()  # the switch turned on: no wait for the hour
     app.state.orbits_forced = threading.Event()  # "download now", without the month
+    app.state.sky_tiles = sky_maps.Tiles(cache_dir() / "hips")
 
     app.add_middleware(
         access.TrustedNames,
@@ -396,7 +399,7 @@ def create_app(  # noqa: PLR0913
     # a JPEG does not shrink: compressing the previews would only spend the NAS's CPU
     app.add_middleware(
         GZipMiddleware,
-        exclude_content_types=(*NOT_GZIPPED, "image/jpeg", *page.FONT_TYPES.values()),
+        exclude_content_types=(*NOT_GZIPPED, "image/jpeg", "image/png", *page.FONT_TYPES.values()),
     )
 
     @app.middleware("http")
@@ -448,7 +451,8 @@ def create_app(  # noqa: PLR0913
                    selection,
                    selection_preview,
                    selection_starts,
-                   services, search, pipeline, review, review_online, sites, site_horizon, settings,
+                   services, search, pipeline, review, review_online, sites, site_horizon, sky,
+                   settings,
                    settings_nina, nina_link, notifications, phones, night_setup, night_plan,
                    announced, night_events, tonight, tower, live, weather,
                    year):  # fmt: skip

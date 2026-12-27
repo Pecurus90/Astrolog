@@ -26,6 +26,8 @@ const BUNDLE = {
   // a richiesta: non conta
   "Notti.js": js(30, { facadeModuleId: "/a/src/Notti.tsx", imports: ["comune.js"] }),
   "index.css": { type: "asset" as const },
+  // la pagina di Aladin, un ingresso a parte: nessuna pagina dell'app la carica all'inizio
+  "cielo.js": js(9000, { isEntry: true, facadeModuleId: "C:\\a\\cielo.html" }),
 }
 
 const contesto = {

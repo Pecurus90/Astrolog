@@ -14,7 +14,7 @@ Tavola: v79 (10/11). Le differenze delle pagine portate prima dell'8/11 sono nel
 Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ricerca.dc.html`.
 - **Altro acceso.** Tavola: solo Pianifica si accende sulle sue pagine. App: anche Altro. Perche':
   con Archivio e Statistiche li' dentro la testa non direbbe dove sei.
-- **Crediti** (`SezioneCrediti.dc.html`). Tavola: anche Aladin, NSNS, d3-celestial, LROC, SDO, GONG,
+- **Crediti** (`SezioneCrediti.dc.html`). Tavola: anche d3-celestial, LROC, SDO, GONG,
   TNS, NOAA, three.js, Leaflet; AAVSO per «variabili e campagne». App: solo cio' che usa gia', con VizieR,
   Stellarium, DE421, Gaia DR3 (come il README), Kreiner (Cracovia), GCVS, ExoClock, NASA Exoplanet Archive e
   Skyfield in piu'; AAVSO per «le variabili pulsanti e le campagne», col VSX e il Target Tool. Perche': un
@@ -1722,12 +1722,16 @@ Tavola `Planner.dc.html` desktop 143-249, script 907-1065. Si entra da «Pianifi
 esce con «← Cielo» o Esc. Telefono (foglio a tre altezze, linguette, «Come si inquadra»): C6c3; per
 ora al telefono «Pianifica» non cambia la pagina. La carta `Pose`, Salva, avvisi e ingressi da Progetti e
 Archivio: C6c2.
-- **Immagine di Aladin, «Immagine ▾», crediti.** App: solo lo schema alla scala vera, con «Senza la
-  carta del cielo: lo schema è alla scala vera.». Perche': Aladin e' il passo 45 (`carta.md`).
-- **Spostare il centro.** Tavola: trascinare il cielo, frecce, «Rimetti al centro», pinch. App: il
-  centro e' quello dei frame (o del progetto) oppure l'oggetto; niente gesto. Perche': serve la
-  conversione piano → RA/Dec, che e' della carta (piano C6). Il suggerimento dice «[ ] ruota · + −
-  zoom · A adatta» senza «Frecce sposta»; la pillola dei frame non dice «trascina per spostarla».
+- **Immagine di Aladin** (fatta sul computer, passo 45.0.1). Tavola: ritagli di hips2fits, senza logo e
+  senza crediti (stanno nei Crediti). App: Aladin Lite, col suo logo in basso a
+  sinistra, sopra il righello, e il credito della mappa in basso a destra (a finestra stretta va su nove
+  righe: dalla stessa parte coprirebbe il logo). Perche': lo chiedono gli autori (`carta.md`); la cache serve anche spostandosi. La tavola
+  distingue «Senza rete» da «Aladin non risponde»: l'app dice solo la seconda, perche' la rete e' del
+  server, non della pagina.
+- **Spostare il centro** (fatto sul computer, 45.0.1). Tavola: «Adatta» rimette anche il centro
+  sull'oggetto. App: solo la scala; il centro torna con «Rimetti al centro». Perche': il campo sta gia'
+  sempre in mezzo, e un tasto dello zoom non deve perdere il centro di un progetto. Il pinch manca:
+  sul telefono la foto arriva col 44.3.2.11, dove resta lo schema senza gesti.
 - **«Copia» centro e rotazione per N.I.N.A. o ASIAIR** (C6c3a). Tavola: «RA … · Dec … · rotazione
   20°». App: «… · rotazione 20° da nord verso est» (Marco, 8/12/2026): N.I.N.A. dalla 3.0 misura
   come AstroLog, il verso di ASIAIR non ha una fonte ZWO. La pillola del centro e' quella della
@@ -1735,10 +1739,10 @@ Archivio: C6c2.
 - **Rotazione 0-179°.** Tavola: 0-359. App: 0-179, il contratto (`planner.md`, «La rotazione»,
   Marco): girato di mezzo giro il campo copre lo stesso cielo. La maniglia salta dall'altra parte
   passando i 180°.
-- **Il segno dell'oggetto e la tacca del lato alto.** Tavola: un anello sul centro dell'oggetto e una
-  tacca accesa sul lato alto del campo. App: solo l'ellisse dell'oggetto (dall'API) e i pannelli.
-- **Zoom.** Tavola: pinch e scala libera. App: + e − da tastiera attorno alla scala che fa stare
-  tutto, «Adatta» la rimette; la scala non cambia ruotando (il raggio del disegno, non il suo
+- **La tacca del lato alto.** Tavola: una tacca accesa sul lato alto del campo. App: non c'e'. Perche':
+  la rotazione va da 0 a 179°, e il campo girato di mezzo giro e' lo stesso.
+- **Zoom.** Tavola: pinch e scala libera. App: rotella, + e − da tastiera attorno alla scala che fa stare
+  il campo, «Adatta» la rimette; la scala non cambia ruotando (il raggio del disegno, non il suo
   ingombro).
 - **Altezza adesso.** Tavola: «52° NE» nella pillola dell'oggetto. App: solo «52°». Perche': i punti
   del `track` hanno l'azimut ma non il settore (`toward`); campo da aggiungere all'API.
@@ -2283,8 +2287,7 @@ salvo quelle che questa cambia. In piu':
     dicono nel suo nome per chi ascolta, come l'`aria` dell'immagine della tavola (942).
   - **Il bottone Setup non porta piu' il campo** (gradi): il campo sta nella pillola sotto il
     riquadro e nella carta Schema, come la tavola.
-  - **Schema ancora disegnato** (SVG a scala vera), senza l'immagine di Aladin e senza la
-    tendina «DSS2 colore»: passo 45.
+  - **Schema in SVG**, a scala vera: resta finche' la foto non arriva (45.0.1).
   - **Avviso dei frame** (rotazione misurata) e' Avviso riga; il segno ◎ diventa «?» (Avviso ha
     un insieme chiuso di segni).
   - **«Stelle»** e' l'etichetta corta della tavola: via «Frame per le stelle» e la riga sotto.
@@ -2333,7 +2336,7 @@ salvo quelle che questa cambia. In piu':
 - **Avvisi sotto il cielo** nella griglia della pagina (`al-comune__griglia-3`), uno per carta
   larga, come `Sito mancante` della tavola.
 - **Fuori, coi passi che li fanno.** Viste, «Cosa colora il cielo», «Mostra», ingrandimento,
-  legenda, barra dell'ora, «Cercalo sulla sfera» e l'immagine di Aladin: passo 45. Sistema solare
+  legenda, barra dell'ora e «Cercalo sulla sfera»: passo 45.0.3. Sistema solare
   ed Eventi (`PlannerSolare2`, `PlannerEventi2`): passo 45.1. Il piano della notte coi progetti:
   44.4.2. Il setup scelto nel plugin: 44.5.
 - **Telefono non rotto** (passo 48): stessa pagina, la lente in alto a sinistra apre la ricerca,

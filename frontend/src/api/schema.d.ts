@@ -2867,6 +2867,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sky/maps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sky Map List
+         * @description The maps to choose from, each with whether it covers this declination: outside, a map is
+         *     black, and the page says it and shows DSS2, that covers the whole sky.
+         */
+        get: operations["sky_map_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sky/hips/{key}/{path}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sky Map File
+         * @description A file of the map's HiPS (IVOA HiPS 1.0): a tile, its description, its coverage. Read from
+         *     this server's disk, or brought from the CDS the first time. Asked by Aladin Lite, without the
+         *     key: public pictures, from a fixed host.
+         *
+         *     404 `no_tile`: no sky of this map there, or not a HiPS file. 504 `map_unreachable`.
+         */
+        get: operations["sky_map_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings": {
         parameters: {
             query?: never;
@@ -15137,6 +15182,47 @@ export interface components {
             hint: string | null;
         };
         /**
+         * SkyMap
+         * @description The maps to choose from, in the page's order (carta.md, "Mappe a scelta").
+         * @enum {string}
+         */
+        SkyMap: "dss2" | "panstarrs" | "ha" | "oiii" | "sii" | "ohs" | "ha_south";
+        /**
+         * SkyMapOut
+         * @description A map to put under the field, its name from the key.
+         */
+        SkyMapOut: {
+            key: components["schemas"]["SkyMap"];
+            /**
+             * Url
+             * @description Its HiPS folder on this server, as Aladin Lite takes it.
+             */
+            url: string;
+            /**
+             * Format
+             * @description Its tiles: `jpeg` or `png`.
+             */
+            format: string;
+            /**
+             * Covered
+             * @description Whether it has sky at the declination asked.
+             */
+            covered: boolean;
+            /**
+             * Credit
+             * @description Author and licence, shown with the map; never translated.
+             */
+            credit: string;
+        };
+        /**
+         * SkyMaps
+         * @description Answer of `GET /sky/maps`: every map, in the page's order.
+         */
+        SkyMaps: {
+            /** Maps */
+            maps: components["schemas"]["SkyMapOut"][];
+        };
+        /**
          * SkyMonth
          * @description A month of the object's sky, the Planner's and a project's: one row (#141).
          */
@@ -22354,6 +22440,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sky_map_list: {
+        parameters: {
+            query: {
+                dec_deg: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkyMaps"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sky_map_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: components["schemas"]["SkyMap"];
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
                 };
             };
             /** @description Validation Error */

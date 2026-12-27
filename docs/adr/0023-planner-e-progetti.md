@@ -40,7 +40,7 @@ Ricerca del 18/10/2026 sul codice di N.I.N.A. (MPL-2.0, branch develop), ASCOM, 
 
 - Nuove tabelle: progetti, pannelli con inquadratura, obiettivi per filtro, oggetti aggiunti
   (ADR 0013). Lo schema si ricrea.
-- Dipendenza frontend nuova: `aladin-lite` 3.8.1.
+- Dipendenza frontend nuova: `aladin-lite` 3.8.1 (dal 27/12/2026 la 3.9.5: ADR 0057).
 - ADR 0006 perde il pulsante "scarica il cielo": solo cache.
 - File nuovo dei sensori, con test che lo confronta coi frame veri.
 - `docs/domini/mosaico.md`: la frase "nessuno documenta un valore predefinito" era falsa per

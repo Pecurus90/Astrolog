@@ -595,8 +595,8 @@ la pagina tace invece di scrivere un numero che nessuno ha misurato.
 inquadri, scrivi le ore per filtro e lo salvi come **progetto**. E' il posto unico dove un progetto
 nasce e si completa: ci arrivi anche da *Progetti* (*Reinquadra* e *Scrivi l'obiettivo*), dalla
 *Dashboard* (*Crea un progetto*) e da un oggetto dell'*Archivio*. Per ora il Planner fa il
-**Cielo profondo**; *Sistema solare* ed *Eventi* sono in testa ma spenti, e al centro non c'e'
-ancora la carta del cielo fotografato (vedi *Cosa non fa ancora*).
+**Cielo profondo**; *Sistema solare* ed *Eventi* sono in testa ma spenti, e mentre cerchi non c'e'
+ancora la cupola col cielo di stanotte (vedi *Cosa non fa ancora*).
 
 **Trovare un oggetto.** Scrivi nella ricerca la sigla in qualunque grafia (*m31*, *Messier 31*,
 *NGC 7000*) o il nome comune come lo scrive il catalogo, per ora in inglese (*Veil*): cerca in **tutto il catalogo** dell'app, non solo fra cio'
@@ -656,6 +656,17 @@ in N.I.N.A. **Copia** mette negli appunti centro e rotazione (*RA … · Dec …
 nord verso est*) da incollare in N.I.N.A. o ASIAIR. Se hai gia' frame risolti dell'oggetto con
 quel setup, l'inquadratura parte da loro (*Inquadratura dai tuoi frame*: centro, rotazione e
 mosaico come li hai ripresi); se la cambi, *Torna ai frame* la rimette.
+
+**La foto del cielo.** Sul computer, sotto il campo c'e' il cielo fotografato, alla stessa scala: vedi
+subito cosa entra. **Trascina** il cielo per spostare il centro, o usa le **frecce** (con Maiuscolo
+vanno piu' lontano); la **rotella** avvicina e allontana, *Rimetti al centro* torna sull'oggetto. Il
+centro che scegli si salva nel progetto. In alto a destra scegli l'**immagine**: *DSS2 colore* copre
+tutto il cielo, *PanSTARRS colore* e' piu' nitida, *Hα*, *OIII*, *SII* e la loro combinazione fanno
+vedere le nebulose del nord, *Hα sud* quelle del sud. Se una mappa non arriva fin li', l'app lo dice e
+lascia DSS2. Le immagini vengono dal CDS di Strasburgo attraverso Aladin Lite: serve la rete la prima
+volta che guardi una zona, poi restano sul tuo computer (al massimo 2 GB, escono le piu' vecchie). Se il
+CDS non risponde resta lo schema: l'ellisse dell'oggetto e il campo, alla scala vera, con *Riprova
+l'immagine*.
 
 **Ore e frame.** Nella carta *Pose* scegli lo **schema dei filtri** -- SHO, HOO, LRGB, Multibanda o <!-- glossario-ok: titolo della carta (Marco, 8/12/2026) -->
 Nessun filtro, con quello adatto al tipo dell'oggetto in testa -- e per ogni filtro le **ore**
@@ -1686,9 +1697,9 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
   un riquadro scuro, finche' non arriva il suo disegno. Il modo non si cambia ancora dalla barra
   in alto: si cambia da *Impostazioni*, *Generale*.
 - **Nella Dashboard** il grafico non ha ancora la vista dei progetti, con le loro curve.
-- **Nel Planner manca la carta del cielo fotografato**: al suo posto lo schema alla scala vera,
-  e il centro dell'inquadratura e' quello dell'oggetto o dei tuoi frame, non si sposta a mano.
-  *Sistema solare* ed *Eventi* non ci sono ancora, e il cielo del catalogo si calcola solo per il
+- **Nel Planner manca la cupola col cielo di stanotte** mentre cerchi un oggetto; e sul telefono
+  l'inquadratura mostra lo schema alla scala vera, senza la foto del cielo e senza spostare il
+  centro. *Sistema solare* ed *Eventi* non ci sono ancora, e il cielo del catalogo si calcola solo per il
   sito di casa.
 - **Gli avvisi dicono com'e' andata anche senza il colore**: ogni messaggio dell'app porta un
   tondo con la sua forma -- con una spunta se e' andata bene, un punto esclamativo se c'e' un
