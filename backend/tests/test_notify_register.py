@@ -40,7 +40,7 @@ def _avviso(episodio="e", kind="k", at=ORA, dura_s=600, **campi):
 
 def _di(conn, *avvisi, now=ORA, on=True):
     with transaction(conn):
-        return register.tell(conn, register.new(conn, avvisi), now, on=on)
+        return register.tell(conn, register.new(conn, avvisi), now, lambda a: on and a == "prova")
 
 
 def _dopo(secondi):
@@ -141,7 +141,7 @@ def test_what_waits_leaves_even_when_the_look_falls(conn, notte, monkeypatch, ca
 
     monkeypatch.setattr(rounds.nina_alerts, "found", cade)
     assert notte.giro(ORA) == ["k e"]
-    assert "avvisi di N.I.N.A." in caplog.text
+    assert "uno sguardo e' caduto" in caplog.text
 
 
 def test_one_that_cannot_go_does_not_stop_the_ones_after_it(conn, notte):
@@ -202,14 +202,16 @@ class _Orologio(dt.datetime):
 def test_the_loop_knows_when_the_machine_slept_and_survives_a_fallen_round(monkeypatch, caplog):
     chiesti = []
 
-    def giro(db_path, now, up_since):
-        assert db_path == "x.db"
-        chiesti.append((now, up_since))
+    def giro(host, now, up_since, *, slow):
+        assert host == "l'app"
+        chiesti.append((now, up_since, slow))
         if len(chiesti) == 1:
             raise RuntimeError("database occupato")
 
     stop = threading.Event()
-    _Orologio.ore = [ora(20), ora(20, 0, 20), ora(20, 3, 20), ora(20, 6, 21)]
+    _Orologio.ore = [
+        ora(20), ora(20, 0, 20), ora(20, 3, 20), ora(20, 5, 19), ora(20, 5, 20), ora(20, 8, 21),
+    ]  # fmt: skip
     attese = []
 
     def attendi(secondi):
@@ -219,10 +221,13 @@ def test_the_loop_knows_when_the_machine_slept_and_survives_a_fallen_round(monke
     monkeypatch.setattr(stop, "wait", attendi)
     monkeypatch.setattr(rounds.dt, "datetime", _Orologio)
     monkeypatch.setattr(rounds, "round_once", giro)
-    rounds.scheduler("x.db", stop)
-    # tre minuti fra un giro e l'altro si reggono; un secondo di piu' e' il PC che dormiva
+    rounds.scheduler("l'app", stop)
+    # tre minuti fra un giro e l'altro si reggono; un secondo di piu' e' il PC che dormiva. Il resto
+    # dell'app si guarda al primo giro e ogni cinque minuti
     assert chiesti == [
-        (ora(20, 0, 20), ora(20)), (ora(20, 3, 20), ora(20)), (ora(20, 6, 21), ora(20, 6, 21)),
+        (ora(20, 0, 20), ora(20), True), (ora(20, 3, 20), ora(20), False),
+        (ora(20, 5, 19), ora(20), False), (ora(20, 5, 20), ora(20), True),
+        (ora(20, 8, 21), ora(20, 8, 21), False),
     ]  # fmt: skip
     assert set(attese) == {20}
     assert "il giro e' caduto" in caplog.text
@@ -232,7 +237,7 @@ def test_the_app_runs_the_round_only_when_it_may_go_out(db_path, monkeypatch):
     partiti = []
     monkeypatch.setattr("astrolog.api.app._weather_scheduler", lambda *_: None)
     monkeypatch.setattr("astrolog.api.orbits.scheduler", lambda *_: None)
-    monkeypatch.setattr(rounds, "scheduler", lambda db, stop: partiti.append(str(db)))
+    monkeypatch.setattr(rounds, "scheduler", lambda host, _: partiti.append(host))
     from fastapi.testclient import TestClient
 
     with TestClient(create_app(db_path), base_url="http://localhost"):
@@ -240,4 +245,11 @@ def test_the_app_runs_the_round_only_when_it_may_go_out(db_path, monkeypatch):
     assert partiti == []
     with TestClient(create_app(db_path, weather_every_s=60), base_url="http://localhost"):
         pass
-    assert partiti == [str(db_path)]
+    (host,) = partiti
+    assert host.db_path == db_path
+    assert host.scanning() is False
+    assert host.answers(str(db_path.parent)) is True
+    assert host.answers(str(db_path.parent / "manca")) is False
+    conn = connect(db_path)
+    assert host.to_confirm(conn) == 0
+    conn.close()

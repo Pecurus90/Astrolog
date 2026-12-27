@@ -268,3 +268,4 @@ astrolog.research.residuals.x_along_sky__mutmut_4 a1601ea49d half a turn one way
 astrolog.research.by_measure.x_places__mutmut_6 5f69db2871 any number below zero is no limit
 astrolog.spine.research_moving.x__order__mutmut_8 e9122755d0 who sets first has the last usable cell first, and the one before it too
 astrolog.orbits.fetch.x_comets__mutmut_7 0df5187b30 codec names ignore case: "ASCII" is "ascii"
+astrolog.pipeline.receipts.x_finish_run__mutmut_46 64ab7d71f4 None is as false

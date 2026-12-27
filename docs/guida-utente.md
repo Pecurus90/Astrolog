@@ -897,7 +897,7 @@ Fagli passare il nome chiesto (`Host`) e `X-Forwarded-For`, e scrivi quel nome i
 
 ### Gli avvisi
 
-**Cosa ti dice.** Per ora N.I.N.A., con un interruttore solo, acceso di partenza:
+**Cosa ti dice.** Ogni avviso ha il suo interruttore, acceso di partenza. Di **N.I.N.A.**, con uno solo:
 
 - la sequenza avviata, finita (con frame, ore ed errori della notte), fermata prima della fine o mai
   partita all'ora del piano;
@@ -907,6 +907,18 @@ Fagli passare il nome chiesto (`Host`) e `X-Forwarded-For`, e scrivi quel nome i
 - un setup fuori linea da cinque minuti, o N.I.N.A. che risponde ma non fa arrivare frame;
 - il disco che non basta per i frame ancora in piano; la montatura non parcheggiata o il tetto aperto un
   quarto d'ora dopo la fine.
+
+Dell'**Archivio**: la scansione finita, solo se ha trovato file nuovi, con quante domande ti aspettano in
+*Da confermare*; la scansione che non arriva in fondo o la cartella che non risponde da dieci minuti; i
+frame che N.I.N.A. ha annunciato e nessuna scansione trova.
+
+Del **Meteo**: dalle 17, se stanotte e' buona, con la trasparenza e il progetto da riprendere. Se poi la
+previsione perde piu' di 5 punti, te lo dice una volta.
+
+Dei **Progetti**: l'obiettivo raggiunto; il primo del mese, i progetti che cominciano i loro mesi buoni.
+
+Del **Sistema**: il backup delle risposte che non si scrive, la chiave di Meteoblue o dell'AAVSO che il
+servizio non accetta piu', meno di 2 GB liberi sul disco di AstroLog.
 
 Ogni cosa la dice una volta sola: un guasto che si ripete a ogni frame e' un avviso, e nuvole che vanno e
 vengono non ne fanno uno al minuto. Se il PC di ripresa era senza rete e manda tutto la mattina dopo,

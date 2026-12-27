@@ -36,6 +36,8 @@ class Failure(StrEnum):
 # What a service answers when the request is not valid, the key first. The rest (a 500, a 503)
 # is the service down, and says nothing about the key.
 _REFUSALS = frozenset({400, 401, 403})  # [C RFC 9110 15.5.1-15.5.4]
+# Of those, the ones that speak of the key alone.
+_KEY_REFUSED = frozenset({401, 403})  # [C RFC 9110 15.5.2, 15.5.4]
 # Too many requests or credits run out: the key holds, a later try may pass.
 _LIMIT = 429  # [C RFC 6585 4]
 
@@ -90,10 +92,15 @@ def download(url: str, dest: Path, *, timeout_s: float = TIMEOUT_S) -> Path:
 
 
 def ask_why(fetch_: Fetch, url: str) -> tuple[Any, Failure | None]:
-    """Of a refusal only the code is logged: the text is the service's, and may repeat the
-    request with the key inside."""
+    """A service's answer, or how it failed."""
+    return ask_told(fetch_, url)[:2]
+
+
+def ask_told(fetch_: Fetch, url: str) -> tuple[Any, Failure | None, bool]:
+    """The same, and whether the key itself was refused: a 400 may be our question's fault. Of a
+    refusal only the code is logged: the service's text may repeat the request, key inside."""
     try:
-        return fetch_(url), None
+        return fetch_(url), None, False
     except urllib.error.HTTPError as err:
         failure = Failure.UNREACHABLE
         if err.code in _REFUSALS:
@@ -101,7 +108,7 @@ def ask_why(fetch_: Fetch, url: str) -> tuple[Any, Failure | None]:
         elif err.code == _LIMIT:
             failure = Failure.LIMITED
         log.info(_SAID[failure], extra={"service": service_of(url), "code": err.code})
-        return None, failure
+        return None, failure, err.code in _KEY_REFUSED
     except Exception as err:  # noqa: BLE001 - any network failure is "unknown"
         # The socket's reason (an unresolved name, an invalid certificate) is the diagnosis
         # needed, and does not carry the request.
@@ -116,7 +123,7 @@ def ask_why(fetch_: Fetch, url: str) -> tuple[Any, Failure | None]:
                 else type(cause).__name__,
             },
         )
-        return None, Failure.UNREACHABLE
+        return None, Failure.UNREACHABLE, False
 
 
 def ask(fetch_: Fetch, url: str) -> Any:

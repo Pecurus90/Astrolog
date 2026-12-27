@@ -2,7 +2,6 @@
 arrived, and what silence says. The register keeps what was already told."""
 
 import datetime as dt
-import hashlib
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -16,7 +15,7 @@ from ..spine.live_status import GUIDE_BACK, OBJECT, STAR_LOST, LiveStatus, Phase
 from ..spine.tower import Card, Entry, State
 from . import words
 from .push import Message
-from .register import Notice
+from .register import BODY_MOST, TITLE_MOST, Notice, print_of
 
 ALERT: Final = "nina"  # the one switch
 
@@ -46,11 +45,6 @@ _TIDY_S = 15 * _MINUTE_S  # [T]
 _SEVERAL = 2  # [D tavola Torre di controllo v93]
 # How long each is news: past it a phone turned on would tell an old fact.
 _SOON_S, _LONG_S = 2 * _HOUR_S, 8 * _HOUR_S  # [T] a trouble; the night's summary
-
-# The longest title and text: with what goes around them they stay well under a push's 4096 bytes.
-_TITLE_MOST, _BODY_MOST = 120, 400  # [C RFC 8030 7.2: 4096 bytes a service must take]
-# How much of an episode's print tells two apart on a device.
-_PRINT = 16  # [T]
 
 _OPEN, _SHUT, _BROKEN = "aperto", "chiuso", "errore"  # the roof, as the plugin writes it
 _PARKED = "parcheggiata"  # the mount's
@@ -107,8 +101,7 @@ class _Teller:
         what its words need."""
         c = self.card
         # the episode may be the plugin's own words, however long: its print tells it as well
-        told_by = hashlib.sha256(episode.encode()).hexdigest()[:_PRINT]
-        place = "state" if kind in _ONE_PLACE else f"{kind}-{told_by}"
+        place = "state" if kind in _ONE_PLACE else f"{kind}-{print_of(episode)}"
         title, body = words.nina(self.language, kind, said)
         return Notice(
             alert=ALERT,
@@ -117,8 +110,8 @@ class _Teller:
             episode=f"{c.night} {episode}",
             at=at,
             message=Message(
-                title=words.short(f"{c.name}: {title}", _TITLE_MOST),
-                body=words.short(body, _BODY_MOST),
+                title=words.short(f"{c.name}: {title}", TITLE_MOST),
+                body=words.short(body, BODY_MOST),
                 path="/torre-di-controllo",
                 tag=f"nina-{c.setup_id}-{place}",
                 lasts_s=_LONG_S if kind in (Kind.COMPLETE, Kind.STOPPED) else _SOON_S,

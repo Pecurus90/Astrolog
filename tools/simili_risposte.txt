@@ -15906,3 +15906,320 @@ frontend/src/ImpostazioniTelefoni.tsx IlCodice -> frontend/src/ImpostazioniNinaC
 frontend/src/ImpostazioniTelefoni.tsx IlCodice -> frontend/src/TiltCurvatura.tsx TiltCurvatura: diversa perche' il codice da scrivere sul telefono; le altre righe mostrano altro
 frontend/src/ImpostazioniTelefoni.tsx IlCodice -> backend/astrolog/api/phones.py PairingCode: diversa perche' il codice da scrivere sul telefono; le altre righe mostrano altro
 frontend/src/ImpostazioniTelefoni.tsx IlCodice -> frontend/src/ImpostazioniSitiCodice.tsx RigaCodice: diversa perche' il codice da scrivere sul telefono; le altre righe mostrano altro
+backend/astrolog/api/app.py _lifespan -> backend/astrolog/pipeline/behind.py Behind.close: diversa perche' accende e ferma tutti i giri di fondo; le altre sono un giro o la costruzione dell'app
+backend/astrolog/db/config.py Preferences -> backend/astrolog/pipeline/scan_history.py _Receipt: diversa perche' un campo per ogni preferenza; le altre ne mostrano qualcuna
+backend/astrolog/notify/nina_alerts.py _Teller.__call__ -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' mette insieme un avviso con episodio e parole; il registro lo confronta, words lo scrive
+backend/astrolog/notify/nina_alerts.py _Teller.__call__ -> backend/astrolog/notify/register.py last: diversa perche' mette insieme un avviso con episodio e parole; il registro lo confronta, words lo scrive
+backend/astrolog/notify/register.py tell -> backend/astrolog/notify/register.py last: diversa perche' scrive nel registro e accoda per i dispositivi; deliver manda
+backend/astrolog/notify/register.py tell -> backend/astrolog/notify/app_alerts.py _scans: diversa perche' scrive nel registro e accoda per i dispositivi; deliver manda
+backend/astrolog/notify/register.py tell -> backend/astrolog/notify/rounds.py _tell: diversa perche' scrive nel registro e accoda per i dispositivi; deliver manda
+backend/astrolog/notify/rounds.py scheduler -> backend/astrolog/spine/research_visits.py slow: diversa perche' il giro delle notifiche, che sa quando il PC dormiva; le altre girano per scansioni o servizi
+backend/astrolog/notify/rounds.py scheduler -> backend/astrolog/api/models_research.py Brightness: diversa perche' il giro delle notifiche, che sa quando il PC dormiva; le altre girano per scansioni o servizi
+backend/astrolog/notify/rounds.py scheduler -> backend/astrolog/notify/rounds.py round_once: diversa perche' il giro delle notifiche, che sa quando il PC dormiva; le altre girano per scansioni o servizi
+backend/astrolog/notify/rounds.py scheduler -> backend/astrolog/spine/research_done.py _visited: diversa perche' il giro delle notifiche, che sa quando il PC dormiva; le altre girano per scansioni o servizi
+backend/astrolog/notify/rounds.py round_once -> backend/astrolog/notify/app_alerts.py Now: diversa perche' un giro delle notifiche; le altre fanno un giro di elenchi o un pezzo della Torre
+backend/astrolog/notify/rounds.py round_once -> backend/astrolog/notify/rounds.py _tell: diversa perche' un giro delle notifiche; le altre fanno un giro di elenchi o un pezzo della Torre
+backend/astrolog/notify/rounds.py round_once -> backend/astrolog/notify/rounds.py Host: diversa perche' un giro delle notifiche; le altre fanno un giro di elenchi o un pezzo della Torre
+backend/astrolog/notify/rounds.py round_once -> backend/astrolog/notify/rounds.py scheduler: diversa perche' un giro delle notifiche; le altre fanno un giro di elenchi o un pezzo della Torre
+backend/astrolog/notify/rounds.py round_once -> backend/astrolog/notify/app_alerts.py _scans: diversa perche' un giro delle notifiche; le altre fanno un giro di elenchi o un pezzo della Torre
+frontend/src/ImpostazioniNotifiche.tsx Avvisi -> frontend/src/ImpostazioniNotifiche.tsx RigaAvviso: diversa perche' la carta di cio' che le notifiche dicono; le altre sono altri interruttori o tipi
+frontend/src/ImpostazioniNotifiche.tsx Avvisi -> frontend/src/ConfermareGuscio.tsx TipiDiDomanda: diversa perche' la carta di cio' che le notifiche dicono; le altre sono altri interruttori o tipi
+frontend/src/ImpostazioniNotifiche.tsx Avvisi -> frontend/src/ImpostazioniServizi.tsx Servizi: diversa perche' la carta di cio' che le notifiche dicono; le altre sono altri interruttori o tipi
+frontend/src/ImpostazioniNotifiche.tsx Avvisi -> frontend/src/ImpostazioniScansioni.tsx Sezione: diversa perche' la carta di cio' che le notifiche dicono; le altre sono altri interruttori o tipi
+backend/astrolog/api/access.py _is_phones -> backend/astrolog/api/phones.py remove_phone: diversa perche' dice se un indirizzo e' del telefono; l'altra ne toglie uno
+backend/astrolog/api/phones.py PairingCode -> frontend/src/ImpostazioniTelefoni.tsx IlCodice: diversa perche' la risposta dell'API; l'altra la mostra
+backend/astrolog/api/phones.py new_pairing_code -> frontend/src/ImpostazioniTelefoni.tsx IlCodice: diversa perche' la rotta che crea il codice; l'altra lo mostra
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/startup.py desktop_sockets: diversa perche' riconosce una richiesta passata da un proxy; l'altra apre le porte
+backend/astrolog/spine/phones.py new_pairing -> frontend/src/ImpostazioniTelefoni.tsx IlCodice: diversa perche' crea il codice; l'altra lo mostra
+frontend/src/ImpostazioniTelefoni.tsx Telefono -> backend/astrolog/api/phones.py Phone: diversa perche' il tipo della pagina, preso dalla risposta dell'API
+backend/astrolog/api/scan.py start_scan -> backend/astrolog/api/scan.py start_scan_all: diversa perche' avvia la scansione di una cartella; le altre avviano tutte, la spostano o sono la risposta
+backend/astrolog/api/scan.py start_scan -> backend/astrolog/api/folders.py _same_folder_at: diversa perche' avvia la scansione di una cartella; le altre avviano tutte, la spostano o sono la risposta
+backend/astrolog/api/scan.py start_scan -> backend/astrolog/api/models.py ScanStarted: diversa perche' avvia la scansione di una cartella; le altre avviano tutte, la spostano o sono la risposta
+backend/astrolog/api/scan.py start_scan -> backend/astrolog/api/folders.py move_folder: diversa perche' avvia la scansione di una cartella; le altre avviano tutte, la spostano o sono la risposta
+backend/astrolog/api/scan.py start_scan -> backend/astrolog/api/scan.py _one_folder_stages: diversa perche' avvia la scansione di una cartella; le altre avviano tutte, la spostano o sono la risposta
+backend/astrolog/api/scan.py _answers -> backend/astrolog/api/paths.py root_readable: diversa perche' prova la cartella e ne annota il guasto; root_readable prova e basta
+backend/astrolog/api/scan.py _answers -> backend/astrolog/api/folders.py _Probe.run: diversa perche' prova la cartella e ne annota il guasto; root_readable prova e basta
+backend/astrolog/api/scan.py _answers -> backend/astrolog/api/folders.py _out: diversa perche' prova la cartella e ne annota il guasto; root_readable prova e basta
+backend/astrolog/api/scan.py _answers -> backend/astrolog/selection/view.py _Row.folder: diversa perche' prova la cartella e ne annota il guasto; root_readable prova e basta
+backend/astrolog/api/scan.py _answers -> backend/astrolog/api/folders.py _overlapping: diversa perche' prova la cartella e ne annota il guasto; root_readable prova e basta
+backend/astrolog/api/scan.py start_scan_all -> backend/astrolog/api/scan.py start_scan: diversa perche' avvia tutte le cartelle insieme; le altre ne avviano o leggono una
+backend/astrolog/api/scan.py start_scan_all -> backend/astrolog/api/scan.py _one_folder_stages: diversa perche' avvia tutte le cartelle insieme; le altre ne avviano o leggono una
+backend/astrolog/api/scan.py start_scan_all -> backend/astrolog/api/models.py ScanStarted: diversa perche' avvia tutte le cartelle insieme; le altre ne avviano o leggono una
+backend/astrolog/api/scan.py start_scan_all -> backend/astrolog/spine/chain.py _scan_one: diversa perche' avvia tutte le cartelle insieme; le altre ne avviano o leggono una
+backend/astrolog/api/scan.py start_scan_all -> backend/astrolog/api/models.py FolderSkipped: diversa perche' avvia tutte le cartelle insieme; le altre ne avviano o leggono una
+backend/astrolog/clock.py night_date -> backend/astrolog/clock.py night_of: diversa perche' la notte di un istante in una zona; le altre partono da un'ora gia' in zona o da altro
+backend/astrolog/clock.py night_date -> backend/astrolog/clock.py night_span: diversa perche' la notte di un istante in una zona; le altre partono da un'ora gia' in zona o da altro
+backend/astrolog/clock.py night_date -> backend/astrolog/research/objects.py night: diversa perche' la notte di un istante in una zona; le altre partono da un'ora gia' in zona o da altro
+backend/astrolog/clock.py night_date -> backend/astrolog/site_of.py night_said: diversa perche' la notte di un istante in una zona; le altre partono da un'ora gia' in zona o da altro
+backend/astrolog/clock.py night_date -> backend/astrolog/clock.py in_zone: diversa perche' la notte di un istante in una zona; le altre partono da un'ora gia' in zona o da altro
+backend/astrolog/clock.py local_iso -> backend/astrolog/clock.py in_zone: diversa perche' il testo con lo scarto; in_zone da' l'ora, gli altri formattano altro
+backend/astrolog/clock.py local_iso -> backend/astrolog/spine/tower_charts.py _shown: diversa perche' il testo con lo scarto; in_zone da' l'ora, gli altri formattano altro
+backend/astrolog/clock.py local_iso -> backend/astrolog/spine/night_view.py at: diversa perche' il testo con lo scarto; in_zone da' l'ora, gli altri formattano altro
+backend/astrolog/clock.py local_iso -> backend/astrolog/api/tower.py _local: diversa perche' il testo con lo scarto; in_zone da' l'ora, gli altri formattano altro
+backend/astrolog/clock.py local_iso -> backend/astrolog/clock.py kept: diversa perche' il testo con lo scarto; in_zone da' l'ora, gli altri formattano altro
+backend/astrolog/clock.py relative_day -> backend/astrolog/spine/year.py _same_day_before: diversa perche' dice oggi o ieri; le altre danno date
+backend/astrolog/clock.py relative_day -> backend/astrolog/spine/tower_charts.py _shown: diversa perche' dice oggi o ieri; le altre danno date
+backend/astrolog/clock.py relative_day -> backend/astrolog/clock.py in_zone: diversa perche' dice oggi o ieri; le altre danno date
+backend/astrolog/clock.py relative_day -> backend/astrolog/clock.py midnight_of: diversa perche' dice oggi o ieri; le altre danno date
+backend/astrolog/clock.py relative_day -> frontend/src/Scansiona.tsx Relativo: diversa perche' dice oggi o ieri; le altre danno date
+backend/astrolog/clock.py in_zone -> backend/astrolog/api/plugin_values.py _instant: diversa perche' l'ora in una zona; le altre ne fanno testo, notte o leggono altro
+backend/astrolog/clock.py in_zone -> backend/astrolog/clock.py local_iso: diversa perche' l'ora in una zona; le altre ne fanno testo, notte o leggono altro
+backend/astrolog/clock.py in_zone -> backend/astrolog/spine/tower_charts.py _shown: diversa perche' l'ora in una zona; le altre ne fanno testo, notte o leggono altro
+backend/astrolog/clock.py in_zone -> backend/astrolog/clock.py kept: diversa perche' l'ora in una zona; le altre ne fanno testo, notte o leggono altro
+backend/astrolog/clock.py in_zone -> backend/astrolog/clock.py night_date: diversa perche' l'ora in una zona; le altre ne fanno testo, notte o leggono altro
+backend/astrolog/db/troubles.py What -> backend/astrolog/notify/app_alerts.py _system: diversa perche' i guasti che AstroLog tiene; le altre leggono cartelle
+backend/astrolog/db/troubles.py What -> backend/astrolog/selection/view.py _Row.folder: diversa perche' i guasti che AstroLog tiene; le altre leggono cartelle
+backend/astrolog/db/troubles.py What -> backend/astrolog/spine/typeless.py row_of: diversa perche' i guasti che AstroLog tiene; le altre leggono cartelle
+backend/astrolog/db/troubles.py What -> backend/astrolog/api/pipeline.py _folder_path: diversa perche' i guasti che AstroLog tiene; le altre leggono cartelle
+backend/astrolog/db/troubles.py What -> backend/astrolog/pipeline/receipts.py folder_root: diversa perche' i guasti che AstroLog tiene; le altre leggono cartelle
+backend/astrolog/db/troubles.py Trouble -> backend/astrolog/db/troubles.py every: diversa perche' la riga di un guasto; le altre la leggono, la scrivono o ne avvisano
+backend/astrolog/db/troubles.py Trouble -> backend/astrolog/spine/tower.py Card.going: diversa perche' la riga di un guasto; le altre la leggono, la scrivono o ne avvisano
+backend/astrolog/db/troubles.py Trouble -> backend/astrolog/notify/app_alerts.py _scans_failed: diversa perche' la riga di un guasto; le altre la leggono, la scrivono o ne avvisano
+backend/astrolog/db/troubles.py Trouble -> backend/astrolog/db/troubles.py note: diversa perche' la riga di un guasto; le altre la leggono, la scrivono o ne avvisano
+backend/astrolog/db/troubles.py Trouble -> backend/astrolog/research/residuals.py _check: diversa perche' la riga di un guasto; le altre la leggono, la scrivono o ne avvisano
+backend/astrolog/db/troubles.py every -> backend/astrolog/db/troubles.py Trouble: diversa perche' legge i guasti in corso; le altre li scrivono o ne avvisano
+backend/astrolog/db/troubles.py every -> backend/astrolog/research/residuals.py _check: diversa perche' legge i guasti in corso; le altre li scrivono o ne avvisano
+backend/astrolog/db/troubles.py every -> backend/astrolog/research/residuals.py _object: diversa perche' legge i guasti in corso; le altre li scrivono o ne avvisano
+backend/astrolog/db/troubles.py every -> backend/astrolog/notify/app_alerts.py _system: diversa perche' legge i guasti in corso; le altre li scrivono o ne avvisano
+backend/astrolog/db/troubles.py every -> backend/astrolog/db/troubles.py note: diversa perche' legge i guasti in corso; le altre li scrivono o ne avvisano
+backend/astrolog/db/troubles.py note -> backend/astrolog/notify/app_alerts.py _system: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/db/troubles.py note -> backend/astrolog/db/troubles.py Trouble: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/db/troubles.py note -> backend/astrolog/db/troubles.py every: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/db/troubles.py note -> backend/astrolog/spine/backup.py write_quietly: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/db/troubles.py note -> backend/astrolog/notify/app_alerts.py _scans_failed: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/net.py ask_why -> backend/astrolog/net.py ask: diversa perche' risposta e fallimento; ask_told, che chiama, dice anche se la chiave e' rifiutata
+backend/astrolog/net.py ask_why -> backend/astrolog/research/lists.py ask: diversa perche' risposta e fallimento; ask_told, che chiama, dice anche se la chiave e' rifiutata
+backend/astrolog/net.py ask_why -> backend/astrolog/place.py _ask: diversa perche' risposta e fallimento; ask_told, che chiama, dice anche se la chiave e' rifiutata
+backend/astrolog/net.py ask_why -> backend/astrolog/research/residuals.py _ask: diversa perche' risposta e fallimento; ask_told, che chiama, dice anche se la chiave e' rifiutata
+backend/astrolog/net.py ask_why -> backend/astrolog/research/campaigns.py check_key: diversa perche' risposta e fallimento; ask_told, che chiama, dice anche se la chiave e' rifiutata
+backend/astrolog/net.py ask_told -> backend/astrolog/api/review_write.py _refusal: diversa perche' dice anche se la chiave e' rifiutata; le altre la chiamano o la avvolgono
+backend/astrolog/net.py ask_told -> backend/astrolog/research/campaigns.py _read: diversa perche' dice anche se la chiave e' rifiutata; le altre la chiamano o la avvolgono
+backend/astrolog/net.py ask_told -> backend/astrolog/research/lists.py ask: diversa perche' dice anche se la chiave e' rifiutata; le altre la chiamano o la avvolgono
+backend/astrolog/net.py ask_told -> backend/astrolog/selection/disk.py DiskError.__init__: diversa perche' dice anche se la chiave e' rifiutata; le altre la chiamano o la avvolgono
+backend/astrolog/net.py ask_told -> backend/astrolog/research/residuals.py _ask: diversa perche' dice anche se la chiave e' rifiutata; le altre la chiamano o la avvolgono
+backend/astrolog/notify/app_alerts.py Alert -> backend/astrolog/notify/register.py last_at: diversa perche' gli interruttori degli avvisi dell'app; le altre sono gli avvisi o le preferenze
+backend/astrolog/notify/app_alerts.py Alert -> backend/astrolog/notify/app_alerts.py _system: diversa perche' gli interruttori degli avvisi dell'app; le altre sono gli avvisi o le preferenze
+backend/astrolog/notify/app_alerts.py Alert -> backend/astrolog/notify/app_alerts.py _lost: diversa perche' gli interruttori degli avvisi dell'app; le altre sono gli avvisi o le preferenze
+backend/astrolog/notify/app_alerts.py Alert -> backend/astrolog/api/scan_history.py scan_unread: diversa perche' gli interruttori degli avvisi dell'app; le altre sono gli avvisi o le preferenze
+backend/astrolog/notify/app_alerts.py Alert -> backend/astrolog/db/config.py Preferences: diversa perche' gli interruttori degli avvisi dell'app; le altre sono gli avvisi o le preferenze
+backend/astrolog/notify/app_alerts.py Now -> backend/astrolog/notify/rounds.py round_once: diversa perche' cio' che ogni sguardo legge in un giro; Host e' cio' che l'app presta
+backend/astrolog/notify/app_alerts.py Now -> backend/astrolog/notify/rounds.py Host: diversa perche' cio' che ogni sguardo legge in un giro; Host e' cio' che l'app presta
+backend/astrolog/notify/app_alerts.py Now -> backend/astrolog/notify/rounds.py _tell: diversa perche' cio' che ogni sguardo legge in un giro; Host e' cio' che l'app presta
+backend/astrolog/notify/app_alerts.py Now -> backend/astrolog/spine/night_sky.py _Where: diversa perche' cio' che ogni sguardo legge in un giro; Host e' cio' che l'app presta
+backend/astrolog/notify/app_alerts.py Now -> backend/astrolog/site_of.py home_tonight: diversa perche' cio' che ogni sguardo legge in un giro; Host e' cio' che l'app presta
+backend/astrolog/notify/app_alerts.py Now.local -> backend/astrolog/api/backup.py _home_zone: diversa perche' l'ora di casa nel giro degli avvisi; le altre danno il fuso o la notte
+backend/astrolog/notify/app_alerts.py Now.local -> backend/astrolog/api/tower.py _zone: diversa perche' l'ora di casa nel giro degli avvisi; le altre danno il fuso o la notte
+backend/astrolog/notify/app_alerts.py Now.local -> backend/astrolog/place.py timezone_of_frame: diversa perche' l'ora di casa nel giro degli avvisi; le altre danno il fuso o la notte
+backend/astrolog/notify/app_alerts.py Now.local -> backend/astrolog/spine/home_nights.py follow_home: diversa perche' l'ora di casa nel giro degli avvisi; le altre danno il fuso o la notte
+backend/astrolog/notify/app_alerts.py Now.local -> backend/astrolog/site_of.py home_tonight: diversa perche' l'ora di casa nel giro degli avvisi; le altre danno il fuso o la notte
+backend/astrolog/notify/app_alerts.py Now.since -> backend/astrolog/notify/nina_alerts.py _since_s: diversa perche' un istante passato come testo del database; le altre danno secondi
+backend/astrolog/notify/app_alerts.py Now.since -> backend/astrolog/ephemeris/many.py _seconds: diversa perche' un istante passato come testo del database; le altre danno secondi
+backend/astrolog/notify/app_alerts.py Now.since -> backend/astrolog/notify/nina_alerts.py _gap_s: diversa perche' un istante passato come testo del database; le altre danno secondi
+backend/astrolog/notify/app_alerts.py Now.since -> backend/astrolog/research/campaigns.py _instant: diversa perche' un istante passato come testo del database; le altre danno secondi
+backend/astrolog/notify/app_alerts.py Now.since -> backend/astrolog/clock.py elapsed_s: diversa perche' un istante passato come testo del database; le altre danno secondi
+backend/astrolog/notify/app_alerts.py Now.notice -> backend/astrolog/notify/nina_alerts.py _Teller.__call__: diversa perche' l'avviso dell'app coi suoi testi; quelli di N.I.N.A. hanno episodi della Torre
+backend/astrolog/notify/app_alerts.py Now.notice -> backend/astrolog/notify/register.py Notice: diversa perche' l'avviso dell'app coi suoi testi; quelli di N.I.N.A. hanno episodi della Torre
+backend/astrolog/notify/app_alerts.py Now.notice -> backend/astrolog/notify/app_alerts.py _goals: diversa perche' l'avviso dell'app coi suoi testi; quelli di N.I.N.A. hanno episodi della Torre
+backend/astrolog/notify/app_alerts.py Now.notice -> backend/astrolog/notify/words.py nina: diversa perche' l'avviso dell'app coi suoi testi; quelli di N.I.N.A. hanno episodi della Torre
+backend/astrolog/notify/app_alerts.py Now.notice -> backend/astrolog/notify/words.py app: diversa perche' l'avviso dell'app coi suoi testi; quelli di N.I.N.A. hanno episodi della Torre
+backend/astrolog/notify/app_alerts.py _scans -> backend/astrolog/notify/app_alerts.py _scans_failed: diversa perche' le scansioni finite; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans -> backend/astrolog/notify/app_alerts.py _lost: diversa perche' le scansioni finite; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans -> backend/astrolog/notify/app_alerts.py _night: diversa perche' le scansioni finite; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' le scansioni finite; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans -> backend/astrolog/api/tower.py _cards: diversa perche' le scansioni finite; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans_failed -> backend/astrolog/notify/app_alerts.py _scans: diversa perche' le scansioni fallite e le cartelle assenti; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans_failed -> backend/astrolog/notify/app_alerts.py _lost: diversa perche' le scansioni fallite e le cartelle assenti; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans_failed -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' le scansioni fallite e le cartelle assenti; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans_failed -> backend/astrolog/db/troubles.py Trouble: diversa perche' le scansioni fallite e le cartelle assenti; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans_failed -> backend/astrolog/notify/app_alerts.py _system: diversa perche' le scansioni fallite e le cartelle assenti; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _lost -> backend/astrolog/spine/live_status.py _was_lost: diversa perche' i frame annunciati e mai trovati; le altre sono la guida o altri avvisi
+backend/astrolog/notify/app_alerts.py _lost -> backend/astrolog/notify/nina_alerts.py _guide: diversa perche' i frame annunciati e mai trovati; le altre sono la guida o altri avvisi
+backend/astrolog/notify/app_alerts.py _lost -> backend/astrolog/notify/app_alerts.py _scans: diversa perche' i frame annunciati e mai trovati; le altre sono la guida o altri avvisi
+backend/astrolog/notify/app_alerts.py _lost -> backend/astrolog/spine/project_read.py not_found: diversa perche' i frame annunciati e mai trovati; le altre sono la guida o altri avvisi
+backend/astrolog/notify/app_alerts.py _lost -> backend/astrolog/spine/tower.py Card.star_lost_at: diversa perche' i frame annunciati e mai trovati; le altre sono la guida o altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/notify/app_alerts.py _clarity: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/weather/score.py assess: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/notify/app_alerts.py _scans: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/spine/live_status.py arrive: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/weather/score.py shown_clarity: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _clarity -> backend/astrolog/notify/app_alerts.py _night: diversa perche' la trasparenza di stanotte gia' scritta; le altre sono avvisi, ore o risposte
+backend/astrolog/notify/app_alerts.py _clarity -> backend/astrolog/site_of.py home_tonight: diversa perche' la trasparenza di stanotte gia' scritta; le altre sono avvisi, ore o risposte
+backend/astrolog/notify/app_alerts.py _clarity -> backend/astrolog/api/tower.py _cards: diversa perche' la trasparenza di stanotte gia' scritta; le altre sono avvisi, ore o risposte
+backend/astrolog/notify/app_alerts.py _clarity -> backend/astrolog/notify/app_alerts.py Now.local: diversa perche' la trasparenza di stanotte gia' scritta; le altre sono avvisi, ore o risposte
+backend/astrolog/notify/app_alerts.py _clarity -> backend/astrolog/api/tonight.py tonight: diversa perche' la trasparenza di stanotte gia' scritta; le altre sono avvisi, ore o risposte
+backend/astrolog/notify/app_alerts.py _to_resume -> backend/astrolog/spine/project_read.py _tonight: diversa perche' il progetto da nominare nell'avviso; le altre danno le notti di tutti
+backend/astrolog/notify/app_alerts.py _to_resume -> frontend/src/api/tipi.ts TonightOut: diversa perche' il progetto da nominare nell'avviso; le altre danno le notti di tutti
+backend/astrolog/notify/app_alerts.py _to_resume -> backend/astrolog/spine/project_sky.py running: diversa perche' il progetto da nominare nell'avviso; le altre danno le notti di tutti
+backend/astrolog/notify/app_alerts.py _to_resume -> backend/astrolog/api/tonight_sky.py _nights: diversa perche' il progetto da nominare nell'avviso; le altre danno le notti di tutti
+backend/astrolog/notify/app_alerts.py _to_resume -> backend/astrolog/notify/app_alerts.py _clarity: diversa perche' il progetto da nominare nell'avviso; le altre danno le notti di tutti
+backend/astrolog/notify/app_alerts.py _unfinished -> backend/astrolog/api/models_archive.py ArchiveRowFinished: diversa perche' i progetti non finiti per gli avvisi; le altre parlano di righe finite
+backend/astrolog/notify/app_alerts.py _unfinished -> backend/astrolog/api/archive.py _row_finished: diversa perche' i progetti non finiti per gli avvisi; le altre parlano di righe finite
+backend/astrolog/notify/app_alerts.py _unfinished -> backend/astrolog/api/models_object_detail.py ObjectRig: diversa perche' i progetti non finiti per gli avvisi; le altre parlano di righe finite
+backend/astrolog/notify/app_alerts.py _unfinished -> frontend/src/ArchivioProgetto.tsx FineDellaRiga: diversa perche' i progetti non finiti per gli avvisi; le altre parlano di righe finite
+backend/astrolog/notify/app_alerts.py _unfinished -> backend/astrolog/spine/archive_finished.py _ends: diversa perche' i progetti non finiti per gli avvisi; le altre parlano di righe finite
+backend/astrolog/notify/app_alerts.py _name -> backend/astrolog/spine/night_sky.py _name: diversa perche' il nome di un progetto in un avviso; le altre nominano altro o sono dello schermo
+backend/astrolog/notify/app_alerts.py _name -> backend/astrolog/api/selection.py _no_project: diversa perche' il nome di un progetto in un avviso; le altre nominano altro o sono dello schermo
+backend/astrolog/notify/app_alerts.py _name -> frontend/src/ProgettiDati.ts nomeDi: diversa perche' il nome di un progetto in un avviso; le altre nominano altro o sono dello schermo
+backend/astrolog/notify/app_alerts.py _name -> backend/astrolog/selection/project.py frame_ids: diversa perche' il nome di un progetto in un avviso; le altre nominano altro o sono dello schermo
+backend/astrolog/notify/app_alerts.py _name -> backend/astrolog/api/projects.py delete_project: diversa perche' il nome di un progetto in un avviso; le altre nominano altro o sono dello schermo
+backend/astrolog/notify/app_alerts.py _goals -> frontend/src/api/tipi.ts GoalIn: diversa perche' l'avviso dell'obiettivo raggiunto; le altre scrivono o mostrano l'obiettivo
+backend/astrolog/notify/app_alerts.py _goals -> backend/astrolog/api/models_selection_view.py ProjectGoalOut: diversa perche' l'avviso dell'obiettivo raggiunto; le altre scrivono o mostrano l'obiettivo
+backend/astrolog/notify/app_alerts.py _goals -> backend/astrolog/api/planner.py _create_row: diversa perche' l'avviso dell'obiettivo raggiunto; le altre scrivono o mostrano l'obiettivo
+backend/astrolog/notify/app_alerts.py _goals -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' l'avviso dell'obiettivo raggiunto; le altre scrivono o mostrano l'obiettivo
+backend/astrolog/notify/app_alerts.py _goals -> backend/astrolog/spine/project_read.py _bar: diversa perche' l'avviso dell'obiettivo raggiunto; le altre scrivono o mostrano l'obiettivo
+backend/astrolog/notify/app_alerts.py _seasons -> backend/astrolog/api/tower.py _local: diversa perche' l'avviso dei mesi buoni; le altre calcolano mesi o stagioni
+backend/astrolog/notify/app_alerts.py _seasons -> backend/astrolog/spine/project_ahead.py back_month: diversa perche' l'avviso dei mesi buoni; le altre calcolano mesi o stagioni
+backend/astrolog/notify/app_alerts.py _seasons -> backend/astrolog/spine/planner_object.py _months: diversa perche' l'avviso dei mesi buoni; le altre calcolano mesi o stagioni
+backend/astrolog/notify/app_alerts.py _seasons -> backend/astrolog/spine/catalog_sky.py _season: diversa perche' l'avviso dei mesi buoni; le altre calcolano mesi o stagioni
+backend/astrolog/notify/app_alerts.py _seasons -> backend/astrolog/notify/app_alerts.py _night: diversa perche' l'avviso dei mesi buoni; le altre calcolano mesi o stagioni
+backend/astrolog/notify/app_alerts.py _system -> backend/astrolog/db/troubles.py What: diversa perche' gli avvisi dei guasti di AstroLog; le altre li scrivono, li leggono o sono di N.I.N.A.
+backend/astrolog/notify/app_alerts.py _system -> backend/astrolog/notify/nina_alerts.py _disk: diversa perche' gli avvisi dei guasti di AstroLog; le altre li scrivono, li leggono o sono di N.I.N.A.
+backend/astrolog/notify/app_alerts.py _system -> backend/astrolog/db/troubles.py every: diversa perche' gli avvisi dei guasti di AstroLog; le altre li scrivono, li leggono o sono di N.I.N.A.
+backend/astrolog/notify/app_alerts.py _system -> backend/astrolog/notify/app_alerts.py _scans_failed: diversa perche' gli avvisi dei guasti di AstroLog; le altre li scrivono, li leggono o sono di N.I.N.A.
+backend/astrolog/notify/app_alerts.py _system -> backend/astrolog/notify/app_alerts.py _scans: diversa perche' gli avvisi dei guasti di AstroLog; le altre li scrivono, li leggono o sono di N.I.N.A.
+backend/astrolog/notify/register.py Told -> backend/astrolog/notify/register.py last: diversa perche' un episodio gia' scritto nel registro; le altre lo cercano o sono un avviso nuovo
+backend/astrolog/notify/register.py Told -> backend/astrolog/notify/register.py _followed: diversa perche' un episodio gia' scritto nel registro; le altre lo cercano o sono un avviso nuovo
+backend/astrolog/notify/register.py Told -> backend/astrolog/notify/register.py Notice: diversa perche' un episodio gia' scritto nel registro; le altre lo cercano o sono un avviso nuovo
+backend/astrolog/notify/register.py Told -> backend/astrolog/notify/register.py new: diversa perche' un episodio gia' scritto nel registro; le altre lo cercano o sono un avviso nuovo
+backend/astrolog/notify/register.py Told -> backend/astrolog/api/tower.py _gear: diversa perche' un episodio gia' scritto nel registro; le altre lo cercano o sono un avviso nuovo
+backend/astrolog/notify/register.py last -> backend/astrolog/notify/register.py Told: diversa perche' l'ultimo episodio di un tipo, detto o no; _followed cerca quello detto da seguire
+backend/astrolog/notify/register.py last -> backend/astrolog/notify/register.py Notice: diversa perche' l'ultimo episodio di un tipo, detto o no; _followed cerca quello detto da seguire
+backend/astrolog/notify/register.py last -> backend/astrolog/notify/register.py _followed: diversa perche' l'ultimo episodio di un tipo, detto o no; _followed cerca quello detto da seguire
+backend/astrolog/notify/register.py last -> backend/astrolog/notify/register.py new: diversa perche' l'ultimo episodio di un tipo, detto o no; _followed cerca quello detto da seguire
+backend/astrolog/notify/register.py last -> backend/astrolog/notify/nina_alerts.py _Teller.__call__: diversa perche' l'ultimo episodio di un tipo, detto o no; _followed cerca quello detto da seguire
+backend/astrolog/notify/register.py last_at -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' quando un avviso e' stato scritto l'ultima volta; last da' l'episodio
+backend/astrolog/notify/register.py last_at -> backend/astrolog/notify/words.py nina: diversa perche' quando un avviso e' stato scritto l'ultima volta; last da' l'episodio
+backend/astrolog/notify/register.py last_at -> backend/astrolog/notify/app_alerts.py Alert: diversa perche' quando un avviso e' stato scritto l'ultima volta; last da' l'episodio
+backend/astrolog/notify/register.py last_at -> backend/astrolog/notify/register.py last: diversa perche' quando un avviso e' stato scritto l'ultima volta; last da' l'episodio
+backend/astrolog/notify/register.py last_at -> backend/astrolog/spine/normalize_store.py camera_cooling: diversa perche' quando un avviso e' stato scritto l'ultima volta; last da' l'episodio
+backend/astrolog/notify/register.py print_of -> frontend/src/RicercaReport.tsx stampa: diversa perche' l'impronta corta di un testo per un'etichetta; le altre sono di chiavi, immagini o tagliano
+backend/astrolog/notify/register.py print_of -> backend/astrolog/spine/nina_computers.py hashed: diversa perche' l'impronta corta di un testo per un'etichetta; le altre sono di chiavi, immagini o tagliano
+backend/astrolog/notify/register.py print_of -> backend/astrolog/catalog/sesame.py _number: diversa perche' l'impronta corta di un testo per un'etichetta; le altre sono di chiavi, immagini o tagliano
+backend/astrolog/notify/register.py print_of -> backend/astrolog/notify/words.py short: diversa perche' l'impronta corta di un testo per un'etichetta; le altre sono di chiavi, immagini o tagliano
+backend/astrolog/notify/register.py print_of -> backend/astrolog/spine/previews.py digest_of: diversa perche' l'impronta corta di un testo per un'etichetta; le altre sono di chiavi, immagini o tagliano
+backend/astrolog/notify/rounds.py Host -> backend/astrolog/notify/app_alerts.py Now: diversa perche' cio' che l'app presta ai giri; Now e' cio' che vale in un giro
+backend/astrolog/notify/rounds.py Host -> backend/astrolog/notify/rounds.py round_once: diversa perche' cio' che l'app presta ai giri; Now e' cio' che vale in un giro
+backend/astrolog/notify/rounds.py Host -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' cio' che l'app presta ai giri; Now e' cio' che vale in un giro
+backend/astrolog/notify/rounds.py Host -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' cio' che l'app presta ai giri; Now e' cio' che vale in un giro
+backend/astrolog/notify/rounds.py Host -> backend/astrolog/spine/project_ahead.py _runs: diversa perche' cio' che l'app presta ai giri; Now e' cio' che vale in un giro
+backend/astrolog/notify/rounds.py _tell -> backend/astrolog/notify/app_alerts.py Now: diversa perche' uno sguardo detto da solo, se cade gli altri vanno avanti; register.tell scrive e accoda
+backend/astrolog/notify/rounds.py _tell -> backend/astrolog/notify/rounds.py round_once: diversa perche' uno sguardo detto da solo, se cade gli altri vanno avanti; register.tell scrive e accoda
+backend/astrolog/notify/rounds.py _tell -> backend/astrolog/notify/register.py tell: diversa perche' uno sguardo detto da solo, se cade gli altri vanno avanti; register.tell scrive e accoda
+backend/astrolog/notify/rounds.py _tell -> backend/astrolog/spine/archive.py _rows: diversa perche' uno sguardo detto da solo, se cade gli altri vanno avanti; register.tell scrive e accoda
+backend/astrolog/notify/rounds.py _tell -> backend/astrolog/notify/nina_alerts.py found: diversa perche' uno sguardo detto da solo, se cade gli altri vanno avanti; register.tell scrive e accoda
+backend/astrolog/notify/words.py app -> backend/astrolog/notify/words.py nina: diversa perche' i testi degli avvisi dell'app; nina quelli di N.I.N.A.
+backend/astrolog/notify/words.py app -> backend/astrolog/spine/body_names.py name_now: diversa perche' i testi degli avvisi dell'app; nina quelli di N.I.N.A.
+backend/astrolog/notify/words.py app -> backend/astrolog/notify/words.py _app_parts: diversa perche' i testi degli avvisi dell'app; nina quelli di N.I.N.A.
+backend/astrolog/notify/words.py app -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' i testi degli avvisi dell'app; nina quelli di N.I.N.A.
+backend/astrolog/notify/words.py app -> backend/astrolog/vocab/bodies.py name_in: diversa perche' i testi degli avvisi dell'app; nina quelli di N.I.N.A.
+backend/astrolog/notify/words.py _app_parts -> backend/astrolog/notify/words.py _made: diversa perche' le parti composte degli avvisi dell'app; _made quelle di N.I.N.A.
+backend/astrolog/notify/words.py _app_parts -> backend/astrolog/notify/words.py app: diversa perche' le parti composte degli avvisi dell'app; _made quelle di N.I.N.A.
+backend/astrolog/notify/words.py _app_parts -> backend/astrolog/notify/words.py nina: diversa perche' le parti composte degli avvisi dell'app; _made quelle di N.I.N.A.
+backend/astrolog/notify/words.py _app_parts -> backend/astrolog/notify/words.py _decimal: diversa perche' le parti composte degli avvisi dell'app; _made quelle di N.I.N.A.
+backend/astrolog/notify/words.py _app_parts -> backend/astrolog/notify/words.py _total: diversa perche' le parti composte degli avvisi dell'app; _made quelle di N.I.N.A.
+backend/astrolog/notify/words.py _count -> backend/astrolog/research/lists.py _rows: diversa perche' un conto con la sua parola; le altre contano righe
+backend/astrolog/notify/words.py _count -> backend/astrolog/api/models_night_plan.py Times: diversa perche' un conto con la sua parola; le altre contano righe
+backend/astrolog/notify/words.py _count -> backend/astrolog/api/models_selection_view.py FilterCountOut: diversa perche' un conto con la sua parola; le altre contano righe
+backend/astrolog/notify/words.py _count -> backend/astrolog/pipeline/scan_history.py count: diversa perche' un conto con la sua parola; le altre contano righe
+backend/astrolog/notify/words.py _count -> backend/astrolog/weather/judge.py Span: diversa perche' un conto con la sua parola; le altre contano righe
+backend/astrolog/research/campaigns.py _read -> backend/astrolog/net.py ask_told: diversa perche' scarica le campagne con la chiave; le altre chiedono altri servizi
+backend/astrolog/research/campaigns.py _read -> backend/astrolog/research/residuals.py _ask: diversa perche' scarica le campagne con la chiave; le altre chiedono altri servizi
+backend/astrolog/research/campaigns.py _read -> backend/astrolog/weather/sky.py _meteoblue: diversa perche' scarica le campagne con la chiave; le altre chiedono altri servizi
+backend/astrolog/research/campaigns.py forget -> backend/astrolog/weather/meteoblue.py forget: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/spine/backup.py write_quietly -> backend/astrolog/spine/backup.py BackupError: diversa perche' scrive il backup senza fermare chi lavora; le altre lo leggono o lo chiedono
+backend/astrolog/spine/backup.py write_quietly -> backend/astrolog/api/scan.py _backup_new_samples: diversa perche' scrive il backup senza fermare chi lavora; le altre lo leggono o lo chiedono
+backend/astrolog/spine/backup.py write_quietly -> backend/astrolog/api/backup.py rewrite: diversa perche' scrive il backup senza fermare chi lavora; le altre lo leggono o lo chiedono
+backend/astrolog/spine/backup.py write_quietly -> backend/astrolog/api/backup.py _status: diversa perche' scrive il backup senza fermare chi lavora; le altre lo leggono o lo chiedono
+backend/astrolog/spine/backup.py write_quietly -> backend/astrolog/spine/backup.py load: diversa perche' scrive il backup senza fermare chi lavora; le altre lo leggono o lo chiedono
+backend/astrolog/weather/meteoblue.py forget -> backend/astrolog/api/weather.py _seeing: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/weather/meteoblue.py forget -> backend/astrolog/weather/meteoblue.py drop_seeing: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/weather/meteoblue.py forget -> backend/astrolog/weather/climate.py _due: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/weather/meteoblue.py forget -> backend/astrolog/weather/meteoblue.py last_attempt: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/weather/meteoblue.py forget -> backend/astrolog/weather/fetches.py last: diversa perche' toglie elenco e guasto della chiave di quel servizio; ognuno ha le sue tabelle
+backend/astrolog/weather/sky.py _meteoblue -> backend/astrolog/weather/meteoblue.py record: diversa perche' chiede il seeing e annota l'esito; le altre lo registrano o lo mostrano
+backend/astrolog/weather/sky.py _meteoblue -> backend/astrolog/api/weather.py put_meteoblue_key: diversa perche' chiede il seeing e annota l'esito; le altre lo registrano o lo mostrano
+backend/astrolog/weather/sky.py _meteoblue -> backend/astrolog/api/weather.py _seeing: diversa perche' chiede il seeing e annota l'esito; le altre lo registrano o lo mostrano
+backend/astrolog/weather/sky.py _meteoblue -> backend/astrolog/api/models_weather.py WeatherSeeingOut: diversa perche' chiede il seeing e annota l'esito; le altre lo registrano o lo mostrano
+backend/astrolog/weather/sky.py _meteoblue -> backend/astrolog/weather/sky.py refresh: diversa perche' chiede il seeing e annota l'esito; le altre lo registrano o lo mostrano
+frontend/src/ImpostazioniNotifiche.tsx RigaAvviso -> frontend/src/ImpostazioniGenerale.tsx InterruttoreRicerca: diversa perche' una riga di Cosa ti dice; le altre sono interruttori di altre carte
+frontend/src/ImpostazioniNotifiche.tsx RigaAvviso -> frontend/src/SelezioneSoglie.tsx Accensione: diversa perche' una riga di Cosa ti dice; le altre sono interruttori di altre carte
+frontend/src/ImpostazioniNotifiche.tsx RigaAvviso -> frontend/src/ImpostazioniNotifiche.tsx Scrivi: diversa perche' una riga di Cosa ti dice; le altre sono interruttori di altre carte
+frontend/src/ImpostazioniNotifiche.tsx RigaAvviso -> frontend/src/SelezioneSoglie.tsx Formula: diversa perche' una riga di Cosa ti dice; le altre sono interruttori di altre carte
+frontend/src/ImpostazioniNotifiche.tsx RigaAvviso -> frontend/src/ImpostazioniNotifiche.tsx Avvisi: diversa perche' una riga di Cosa ti dice; le altre sono interruttori di altre carte
+backend/astrolog/api/scan.py _answers -> backend/astrolog/api/folders.py answers: diversa perche' prova la cartella e ne annota il guasto; root_readable prova e basta
+backend/astrolog/db/troubles.py Trouble -> backend/astrolog/notify/app_alerts.py _folders_away: diversa perche' la riga di un guasto; le altre la leggono, la scrivono o ne avvisano
+backend/astrolog/db/troubles.py every -> backend/astrolog/notify/app_alerts.py _folders_away: diversa perche' legge i guasti in corso; le altre li scrivono o ne avvisano
+backend/astrolog/db/troubles.py note -> backend/astrolog/notify/app_alerts.py _folders_away: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/notify/app_alerts.py Now -> backend/astrolog/spine/signature_page.py _Read: diversa perche' cio' che ogni sguardo legge in un giro; Host e' cio' che l'app presta
+backend/astrolog/notify/app_alerts.py _scans -> backend/astrolog/notify/register.py last: diversa perche' le scansioni finite; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans -> backend/astrolog/notify/app_alerts.py _system: diversa perche' le scansioni finite; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans_failed -> backend/astrolog/notify/app_alerts.py _folders_away: diversa perche' le scansioni fallite e le cartelle assenti; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _scans_failed -> backend/astrolog/notify/app_alerts.py _goals: diversa perche' le scansioni fallite e le cartelle assenti; le altre sono altri avvisi
+backend/astrolog/notify/app_alerts.py _lost -> backend/astrolog/notify/app_alerts.py _scans_failed: diversa perche' i frame annunciati e mai trovati; le altre sono la guida o altri avvisi
+backend/astrolog/notify/app_alerts.py _lost -> backend/astrolog/api/models_search.py FoundNight: diversa perche' i frame annunciati e mai trovati; le altre sono la guida o altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/notify/register.py Notice: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/notify/register.py last: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _night -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' l'avviso di stanotte; le altre ne calcolano la trasparenza o sono altri avvisi
+backend/astrolog/notify/app_alerts.py _clarity -> backend/astrolog/weather/setups.py step: diversa perche' la trasparenza di stanotte gia' scritta; le altre sono avvisi, ore o risposte
+backend/astrolog/notify/app_alerts.py _clarity -> backend/astrolog/api/weather.py summary_of: diversa perche' la trasparenza di stanotte gia' scritta; le altre sono avvisi, ore o risposte
+backend/astrolog/notify/app_alerts.py _to_resume -> backend/astrolog/notify/app_alerts.py _unfinished: diversa perche' il progetto da nominare nell'avviso; le altre danno le notti di tutti
+backend/astrolog/notify/app_alerts.py _seasons -> backend/astrolog/notify/app_alerts.py _is_evening: diversa perche' l'avviso dei mesi buoni; le altre calcolano mesi o stagioni
+backend/astrolog/notify/app_alerts.py _system -> backend/astrolog/db/troubles.py note: diversa perche' gli avvisi dei guasti di AstroLog; le altre li scrivono, li leggono o sono di N.I.N.A.
+backend/astrolog/notify/rounds.py Host -> backend/astrolog/spine/signature_page.py _Read: diversa perche' cio' che l'app presta ai giri; Now e' cio' che vale in un giro
+backend/astrolog/api/folders.py answers -> backend/astrolog/api/folders.py _reachable: diversa perche' una cartella sola, per gli avvisi; le altre ne chiedono molte o confrontano file
+backend/astrolog/api/folders.py answers -> backend/astrolog/api/folders.py _moved_here: diversa perche' una cartella sola, per gli avvisi; le altre ne chiedono molte o confrontano file
+backend/astrolog/api/folders.py answers -> backend/astrolog/selection/view.py _Row.folder: diversa perche' una cartella sola, per gli avvisi; le altre ne chiedono molte o confrontano file
+backend/astrolog/api/folders.py answers -> backend/astrolog/pipeline/recognise.py same_files: diversa perche' una cartella sola, per gli avvisi; le altre ne chiedono molte o confrontano file
+backend/astrolog/api/folders.py answers -> backend/astrolog/api/scan.py _answers: diversa perche' una cartella sola, per gli avvisi; le altre ne chiedono molte o confrontano file
+backend/astrolog/notify/app_alerts.py _folders_away -> backend/astrolog/notify/app_alerts.py _scans_failed: diversa perche' le cartelle assenti da dire, richieste adesso; le altre leggono o scrivono i guasti
+backend/astrolog/notify/app_alerts.py _folders_away -> backend/astrolog/db/troubles.py every: diversa perche' le cartelle assenti da dire, richieste adesso; le altre leggono o scrivono i guasti
+backend/astrolog/notify/app_alerts.py _folders_away -> backend/astrolog/db/troubles.py Trouble: diversa perche' le cartelle assenti da dire, richieste adesso; le altre leggono o scrivono i guasti
+backend/astrolog/notify/app_alerts.py _folders_away -> backend/astrolog/db/troubles.py note: diversa perche' le cartelle assenti da dire, richieste adesso; le altre leggono o scrivono i guasti
+backend/astrolog/notify/app_alerts.py _folders_away -> backend/astrolog/notify/app_alerts.py _scans: diversa perche' le cartelle assenti da dire, richieste adesso; le altre leggono o scrivono i guasti
+backend/astrolog/notify/app_alerts.py _is_evening -> backend/astrolog/selection/view.py nights: diversa perche' dalle 17 della notte in corso; le altre sono altri avvisi o notti
+backend/astrolog/notify/app_alerts.py _is_evening -> frontend/src/SezioneSenzaData.tsx Modo: diversa perche' dalle 17 della notte in corso; le altre sono altri avvisi o notti
+backend/astrolog/notify/app_alerts.py _is_evening -> backend/astrolog/api/models_review_apply.py UndatedEdit: diversa perche' dalle 17 della notte in corso; le altre sono altri avvisi o notti
+backend/astrolog/notify/app_alerts.py _is_evening -> backend/astrolog/notify/app_alerts.py _night: diversa perche' dalle 17 della notte in corso; le altre sono altri avvisi o notti
+backend/astrolog/notify/app_alerts.py _is_evening -> backend/astrolog/notify/app_alerts.py _seasons: diversa perche' dalle 17 della notte in corso; le altre sono altri avvisi o notti
+backend/astrolog/pipeline/receipts.py finish_run -> backend/astrolog/pipeline/reading.py close: diversa perche' chiude la ricevuta; le altre la chiamano
+backend/astrolog/pipeline/receipts.py finish_run -> backend/astrolog/pipeline/reading.py _close_empty: diversa perche' chiude la ricevuta; le altre la chiamano
+backend/astrolog/pipeline/receipts.py finish_run -> backend/astrolog/api/scan.py _unreachable_receipts: diversa perche' chiude la ricevuta; le altre la chiamano
+backend/astrolog/pipeline/receipts.py finish_run -> backend/astrolog/spine/stages.py set_status: diversa perche' chiude la ricevuta; le altre la chiamano
+backend/astrolog/pipeline/receipts.py finish_run -> backend/astrolog/pipeline/scanner.py Skipped: diversa perche' chiude la ricevuta; le altre la chiamano
+backend/astrolog/db/troubles.py Trouble -> backend/astrolog/db/troubles.py over: diversa perche' la riga di un guasto; le altre la leggono, la scrivono o ne avvisano
+backend/astrolog/db/troubles.py note -> backend/astrolog/db/troubles.py over: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/db/troubles.py note -> backend/astrolog/spine/tower.py Card.going: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/db/troubles.py note -> backend/astrolog/research/elements.py _ask: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/db/troubles.py note -> backend/astrolog/research/lists.py refresh: diversa perche' scrive o toglie un guasto; le altre lo leggono o fanno altro lavoro
+backend/astrolog/db/troubles.py over -> backend/astrolog/db/troubles.py note: diversa perche' toglie un guasto passato; note scrive com'e' adesso
+backend/astrolog/db/troubles.py over -> backend/astrolog/spine/announced_hours.py _Passed: diversa perche' toglie un guasto passato; note scrive com'e' adesso
+backend/astrolog/db/troubles.py over -> backend/astrolog/db/troubles.py Trouble: diversa perche' toglie un guasto passato; note scrive com'e' adesso
+backend/astrolog/db/troubles.py over -> backend/astrolog/api/models_review_groups.py GearAnswer: diversa perche' toglie un guasto passato; note scrive com'e' adesso
+backend/astrolog/db/troubles.py over -> backend/astrolog/spine/tower.py Card.going: diversa perche' toglie un guasto passato; note scrive com'e' adesso
+backend/astrolog/db/troubles.py _change -> backend/astrolog/spine/mosaic_weight.py _work: diversa perche' scrive un guasto o lo toglie se serve; le altre sono altre tabelle
+backend/astrolog/db/troubles.py _change -> backend/astrolog/notify/register.py last: diversa perche' scrive un guasto o lo toglie se serve; le altre sono altre tabelle
+backend/astrolog/db/troubles.py _change -> backend/astrolog/pipeline/changes.py finish_scan: diversa perche' scrive un guasto o lo toglie se serve; le altre sono altre tabelle
+backend/astrolog/db/troubles.py _change -> backend/astrolog/db/paths.py log_dir: diversa perche' scrive un guasto o lo toglie se serve; le altre sono altre tabelle
+backend/astrolog/db/troubles.py _change -> backend/astrolog/spine/chain.py Reading: diversa perche' scrive un guasto o lo toglie se serve; le altre sono altre tabelle
+backend/astrolog/notify/app_alerts.py Now.local -> backend/astrolog/api/tower.py _local: diversa perche' l'ora di casa nel giro degli avvisi; le altre danno il fuso o la notte
+backend/astrolog/notify/app_alerts.py _folders_away -> backend/astrolog/pipeline/pixel_stats.py _sigma: diversa perche' le cartelle assenti da dire, richieste adesso; le altre leggono o scrivono i guasti
+backend/astrolog/notify/app_alerts.py _system -> backend/astrolog/notify/app_alerts.py Now.notice: diversa perche' gli avvisi dei guasti di AstroLog; le altre li scrivono, li leggono o sono di N.I.N.A.
+backend/astrolog/pipeline/roots.py active -> backend/astrolog/api/scan.py active_folder_ids: diversa perche' le cartelle in uso; le altre ne leggono una o le contano
+backend/astrolog/pipeline/roots.py active -> backend/astrolog/pipeline/roots.py held: diversa perche' le cartelle in uso; le altre ne leggono una o le contano
+backend/astrolog/pipeline/roots.py active -> backend/astrolog/pipeline/roots.py restore: diversa perche' le cartelle in uso; le altre ne leggono una o le contano
+backend/astrolog/pipeline/roots.py active -> backend/astrolog/pipeline/roots.py absorb: diversa perche' le cartelle in uso; le altre ne leggono una o le contano
+backend/astrolog/pipeline/roots.py active -> backend/astrolog/pipeline/roots.py register: diversa perche' le cartelle in uso; le altre ne leggono una o le contano
+backend/astrolog/pipeline/roots.py held -> backend/astrolog/pipeline/roots.py holder: diversa perche' le cartelle dentro un'altra; active sono tutte quelle in uso
+backend/astrolog/pipeline/roots.py held -> backend/astrolog/pipeline/roots.py active: diversa perche' le cartelle dentro un'altra; active sono tutte quelle in uso
+backend/astrolog/pipeline/roots.py held -> backend/astrolog/pipeline/roots.py register: diversa perche' le cartelle dentro un'altra; active sono tutte quelle in uso
+backend/astrolog/pipeline/roots.py held -> backend/astrolog/api/folders.py _overlaps: diversa perche' le cartelle dentro un'altra; active sono tutte quelle in uso
+backend/astrolog/pipeline/roots.py held -> backend/astrolog/pipeline/roots.py _register: diversa perche' le cartelle dentro un'altra; active sono tutte quelle in uso
+backend/astrolog/pipeline/roots.py holder -> backend/astrolog/pipeline/roots.py held: diversa perche' la cartella che ne contiene una; active sono tutte quelle in uso
+backend/astrolog/pipeline/roots.py holder -> backend/astrolog/pipeline/roots.py RootOverlapError: diversa perche' la cartella che ne contiene una; active sono tutte quelle in uso
+backend/astrolog/pipeline/roots.py holder -> backend/astrolog/pipeline/roots.py RootTakenError: diversa perche' la cartella che ne contiene una; active sono tutte quelle in uso
+backend/astrolog/pipeline/roots.py holder -> backend/astrolog/selection/files.py _File.path: diversa perche' la cartella che ne contiene una; active sono tutte quelle in uso
+backend/astrolog/notify/register.py new -> backend/astrolog/notify/register.py last: diversa perche' gli avvisi mai detti; last da' l'ultimo episodio scritto
+backend/astrolog/notify/register.py new -> backend/astrolog/notify/register.py Told: diversa perche' gli avvisi mai detti; Told e' uno gia' scritto
+frontend/src/main.tsx AppAbbinata -> backend/astrolog/notify/words.py app: diversa perche' carica una pagina; l'altra scrive avvisi
+backend/astrolog/pipeline/roots.py holder -> backend/astrolog/api/folders.py _overlaps: diversa perche' la cartella che ne contiene una; active sono tutte quelle in uso
+backend/astrolog/spine/backup.py write_quietly -> frontend/src/Backup.tsx useBackup: diversa perche' scrive il backup senza fermare chi lavora; le altre lo leggono o lo chiedono

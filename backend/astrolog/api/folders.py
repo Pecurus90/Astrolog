@@ -89,6 +89,11 @@ def _reachable(roots: list[str], deadline: float | None = None) -> dict[str, boo
     return {root: None if threads[root].is_alive() else threads[root].answer for root in roots}
 
 
+def answers(root: str) -> bool:
+    """One folder can be read now, under the same deadline."""
+    return _reachable([root])[root] is True
+
+
 def _out(row: sqlite3.Row, *, reactivated: bool = False) -> FolderOut:
     """A folder row for the API, with whether its root answers now."""
     return FolderOut(

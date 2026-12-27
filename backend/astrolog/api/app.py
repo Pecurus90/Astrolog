@@ -308,9 +308,15 @@ def _lifespan(
                 name="astrolog-orbits",
                 daemon=True,
             ).start()
+            host = rounds.Host(
+                Path(app.state.db_path),
+                app.state.board.is_running,
+                folders.answers,
+                lambda conn: review.review(conn).to_confirm,
+            )
             threading.Thread(
                 target=rounds.scheduler,
-                args=(app.state.db_path, stop_event),
+                args=(host, stop_event),
                 name="astrolog-notify",
                 daemon=True,
             ).start()

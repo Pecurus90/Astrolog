@@ -9,6 +9,8 @@ from typing import Any, Literal
 
 from .. import net
 from ..clock import night_date
+from ..db import troubles
+from ..db.troubles import What
 from . import fetches
 from .fetches import Source
 from .forecast import Outcome, Status
@@ -17,6 +19,7 @@ from .openmeteo import BadAnswerError, Series
 URL = "https://my.meteoblue.com/packages/seeing-1h"  # Meteoblue's hourly seeing package
 USAGE_URL = "https://my.meteoblue.com/account/usage"  # the account's credit use; costs no credits
 
+NAME = "Meteoblue"  # the service as the user knows it
 # [C meteoblue free API: "10 million credits", "for one year"]
 # https://docs.meteoblue.com/en/weather-apis/free-weather-api/overview
 FREE_YEAR_CREDITS = 10_000_000
@@ -93,6 +96,7 @@ def record(conn: sqlite3.Connection, site_id: int, status: Status, now: datetime
 def forget(conn: sqlite3.Connection, *, now: datetime) -> None:
     """Key removed or changed: the coming seeing and the last attempt no longer hold."""
     conn.execute("DELETE FROM weather_fetches WHERE source = ?", (Source.METEOBLUE,))
+    troubles.over(conn, What.KEY, NAME)
     drop_seeing(conn, now)
 
 

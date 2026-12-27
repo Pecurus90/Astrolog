@@ -11,8 +11,9 @@ from typing import Any, Final, NamedTuple
 
 from .. import place
 from ..clock import now_iso
-from ..db import config
+from ..db import config, troubles
 from ..db.transaction import transaction
+from ..db.troubles import What
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
 from ..research import report_issue, report_template
@@ -167,6 +168,9 @@ def write_quietly(conn: sqlite3.Connection, db_path: str | Path) -> None:
         write(conn, db_path)
     except (OSError, sqlite3.Error):
         log.exception("backup delle risposte: il file non si e' potuto scrivere")
+        troubles.note(conn, What.BACKUP, wrong=True)
+    else:
+        troubles.over(conn, What.BACKUP, "")
 
 
 def write_if_new_sample(conn: sqlite3.Connection, db_path: str | Path) -> bool:

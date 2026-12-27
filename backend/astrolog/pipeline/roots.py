@@ -229,19 +229,19 @@ def restore(conn: sqlite3.Connection, declared: Declared, now: str) -> int | Non
 def held(conn: sqlite3.Connection, path: str) -> list[Root]:
     """Active roots `path` would hold, as written: adding it takes them."""
     written = _keys(normalized(path))[0]
-    return [Root(r["id"], r["path"]) for r in _active(conn) if _inside(r["written_key"], written)]
+    return [Root(r["id"], r["path"]) for r in active(conn) if _inside(r["written_key"], written)]
 
 
 def holder(conn: sqlite3.Connection, path: str) -> Root | None:
     """Active root `path` is inside, as written: its files are read already."""
     written = _keys(normalized(path))[0]
     return next(
-        (Root(r["id"], r["path"]) for r in _active(conn) if _inside(written, r["written_key"])),
+        (Root(r["id"], r["path"]) for r in active(conn) if _inside(written, r["written_key"])),
         None,
     )
 
 
-def _active(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+def active(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     """Roots not retired, by id: id, path, written key."""
     return conn.execute(
         "SELECT id, path, written_key FROM pipeline_roots WHERE retired_at IS NULL ORDER BY id"

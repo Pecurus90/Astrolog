@@ -75,7 +75,7 @@ NIGHT_SQL = "f.local_night"
 def night_date(instant_iso: object, tz_name: str | None = None) -> str | None:
     """Noon to noon in the given zone, because the same instant falls on two nights in Rome and in
     Arizona. Without a zone it is read in UTC, the only zone the file knows."""
-    moment = _in_zone(instant_iso, tz_name)
+    moment = in_zone(instant_iso, tz_name)
     if moment is None:
         return None
     try:
@@ -110,7 +110,7 @@ def night_span(moment: datetime) -> tuple[datetime, datetime]:
 def local_iso(instant_iso: object, tz_name: str | None = None) -> str | None:
     """ISO with its offset, in UTC without a zone: the page only cuts it, the writer picks the
     zone."""
-    moment = _in_zone(instant_iso, tz_name or "UTC")
+    moment = in_zone(instant_iso, tz_name or "UTC")
     return None if moment is None else moment.isoformat(timespec="seconds")
 
 
@@ -124,14 +124,14 @@ def relative_day(
     days or without a zone. Civil, not `night_date`: past midnight it is today."""
     if not tz_name:
         return None
-    moment, current = _in_zone(instant_iso, tz_name), _in_zone(now or now_iso(), tz_name)
+    moment, current = in_zone(instant_iso, tz_name), in_zone(now or now_iso(), tz_name)
     if moment is None or current is None:
         return None
     gap = (current.date() - moment.date()).days
     return "today" if gap == 0 else "yesterday" if gap == 1 else None
 
 
-def _in_zone(instant_iso: object, tz_name: str | None) -> datetime | None:
+def in_zone(instant_iso: object, tz_name: str | None) -> datetime | None:
     """Without an offset it is UTC, as the standard says of `DATE-OBS`."""
     moment = parse_iso(instant_iso)
     if moment is None:

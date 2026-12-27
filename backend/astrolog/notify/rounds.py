@@ -5,6 +5,9 @@ import datetime as dt
 import logging
 import sqlite3
 import threading
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from ..clock import iso_z, night_date, seconds_between
@@ -13,54 +16,90 @@ from ..db.connect import connect
 from ..db.transaction import transaction
 from ..site_of import home_site
 from ..spine import backup, tower
-from . import nina_alerts, register
+from . import app_alerts, nina_alerts, register
+from .register import Notice
 
 log = logging.getLogger(__name__)
 
 # How often it looks: the status comes every 15 s, and an alert half a minute late is in time.
 _TICK_S = 60 / 3  # [T] three looks a minute
+# How often it looks at the archive, the weather, the projects: they change by the hour.
+_SLOW_S = 5 * 60  # [T]
 # A round so late means the machine slept: what was silent meanwhile was AstroLog.
 _SLEPT_S = 3 * 60  # [T]
 
 
-def scheduler(db_path: str, stop: threading.Event) -> None:
-    """A round every `_TICK_S`, until stop."""
+@dataclass(frozen=True, slots=True)
+class Host:
+    """What the rounds ask of the app that runs them."""
+
+    db_path: Path
+    scanning: Callable[[], bool]
+    answers: Callable[[str], bool]
+    to_confirm: Callable[[sqlite3.Connection], int]
+
+
+def scheduler(host: Host, stop: threading.Event) -> None:
+    """A round every `_TICK_S`, until stop; the slow looks at the first and every `_SLOW_S`."""
     up_since = last = dt.datetime.now(dt.UTC)
+    slow_at: dt.datetime | None = None
     while not stop.wait(_TICK_S):
         now = dt.datetime.now(dt.UTC)
         if seconds_between(last, now) > _SLEPT_S:
             up_since = now
         last = now
+        slow = slow_at is None or seconds_between(slow_at, now) >= _SLOW_S
+        slow_at = now if slow else slow_at
         try:
-            round_once(db_path, now, up_since)
+            round_once(host, now, up_since, slow=slow)
         except Exception:
             log.exception("notifiche: il giro e' caduto")
 
 
-def round_once(db_path: str | Path, now: dt.datetime, up_since: dt.datetime) -> int:
+def round_once(host: Host, now: dt.datetime, up_since: dt.datetime, *, slow: bool = False) -> int:
     """Tells what is new and sends what is due; how many alerts were told."""
-    conn = connect(db_path)
+    conn = connect(host.db_path)
     try:
-        told = 0
-        try:  # a look that falls does not hold back what already waits to leave
-            told = _nina(conn, now, up_since)
-        except Exception:
-            log.exception("notifiche: gli avvisi di N.I.N.A. non si sono letti")
+        prefs, home = config.read(conn), home_site(conn)
+        tonight = str(night_date(iso_z(now), home.timezone if home else None))
+        looks: list[Callable[[], Iterable[Notice]]] = [
+            lambda: nina_alerts.found(tower.cards(conn, now, tonight), up_since, prefs.language)
+        ]
+        if slow:
+            seen = app_alerts.Now(
+                conn=conn,
+                at=now,
+                prefs=prefs,
+                home=home,
+                tonight=tonight,
+                data_dir=host.db_path.parent,
+                scanning=host.scanning,
+                answers=host.answers,
+                to_confirm=host.to_confirm,
+            )
+            looks += [partial(look, seen) for look in app_alerts.LOOKS]
+        told = sum(_tell(conn, look, now, prefs) for look in looks)
         if told:  # what was told outlives the database
-            backup.write_quietly(conn, db_path)
+            backup.write_quietly(conn, host.db_path)
         register.deliver(conn, now)
         return told
     finally:
         conn.close()
 
 
-def _nina(conn: sqlite3.Connection, now: dt.datetime, up_since: dt.datetime) -> int:
-    """N.I.N.A.'s alerts."""
-    home, prefs = home_site(conn), config.read(conn)
-    tonight = str(night_date(iso_z(now), home.timezone if home else None))
-    found = nina_alerts.found(tower.cards(conn, now, tonight), up_since, prefs.language)
-    fresh = register.new(conn, found)
-    if not fresh:
+def _tell(
+    conn: sqlite3.Connection,
+    look: Callable[[], Iterable[Notice]],
+    now: dt.datetime,
+    prefs: config.Preferences,
+) -> int:
+    """One look, told on its own: one that falls holds back neither the others nor what waits."""
+    try:
+        fresh = register.new(conn, look())
+        if not fresh:
+            return 0
+        with transaction(conn):
+            return register.tell(conn, fresh, now, lambda a: getattr(prefs, f"notify_{a}") == 1)
+    except Exception:
+        log.exception("notifiche: uno sguardo e' caduto")
         return 0
-    with transaction(conn):
-        return register.tell(conn, fresh, now, on=prefs.notify_nina == 1)

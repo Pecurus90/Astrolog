@@ -128,12 +128,82 @@ export function Notifiche() {
 // A switch: the setting that holds it, its name and what it tells.
 type Interruttore = { impostazione: string; nome: Chiave; cosa: Chiave }
 
-// Every switch there is an alert for.
-const INTERRUTTORI: readonly Interruttore[] = [
+// Every switch there is an alert for, by the page it speaks of.
+const INTERRUTTORI: readonly { sezione: Chiave; voci: readonly Interruttore[] }[] = [
   {
-    impostazione: "notify_nina",
-    nome: "settings.notifications.nina",
-    cosa: "settings.notifications.nina.what",
+    sezione: "settings.notifications.nina",
+    voci: [
+      {
+        impostazione: "notify_nina",
+        nome: "settings.notifications.nina.name",
+        cosa: "settings.notifications.nina.what",
+      },
+    ],
+  },
+  {
+    sezione: "nav.archive",
+    voci: [
+      {
+        impostazione: "notify_scan",
+        nome: "settings.notifications.scan",
+        cosa: "settings.notifications.scan.what",
+      },
+      {
+        impostazione: "notify_scan_failed",
+        nome: "settings.notifications.scan_failed",
+        cosa: "settings.notifications.scan_failed.what",
+      },
+      {
+        impostazione: "notify_lost",
+        nome: "settings.notifications.lost",
+        cosa: "settings.notifications.lost.what",
+      },
+    ],
+  },
+  {
+    sezione: "nav.weather",
+    voci: [
+      {
+        impostazione: "notify_night",
+        nome: "settings.notifications.night",
+        cosa: "settings.notifications.night.what",
+      },
+    ],
+  },
+  {
+    sezione: "nav.projects",
+    voci: [
+      {
+        impostazione: "notify_goal",
+        nome: "settings.notifications.goal",
+        cosa: "settings.notifications.goal.what",
+      },
+      {
+        impostazione: "notify_season",
+        nome: "settings.notifications.season",
+        cosa: "settings.notifications.season.what",
+      },
+    ],
+  },
+  {
+    sezione: "settings.notifications.system",
+    voci: [
+      {
+        impostazione: "notify_backup",
+        nome: "settings.notifications.backup",
+        cosa: "settings.notifications.backup.what",
+      },
+      {
+        impostazione: "notify_key",
+        nome: "settings.notifications.key",
+        cosa: "settings.notifications.key.what",
+      },
+      {
+        impostazione: "notify_disk",
+        nome: "settings.notifications.disk",
+        cosa: "settings.notifications.disk.what",
+      },
+    ],
   },
 ]
 
@@ -141,33 +211,43 @@ const INTERRUTTORI: readonly Interruttore[] = [
 function Avvisi() {
   const formato = useFormato()
   const valori = usePreferenze().data?.values
-  const scrivi = useScriviImpostazioni()
   const nome = t("settings.notifications.what")
   if (!valori) return null
   return (
     <Carta formato={formato} gap="s-4" etichetta={nome}>
       <Testa titolo={nome} />
-      {INTERRUTTORI.map((i) => {
-        const acceso = valori[i.impostazione] !== 0
-        return (
-          <div key={i.impostazione} className="al-colonna al-spazio-2">
-            <PillolaScelta
-              forma="interruttore"
-              formato={formato}
-              opzioni={[
-                {
-                  l: t(i.nome),
-                  sel: acceso,
-                  no: scrivi.isPending,
-                  on: () => scrivi.mutate({ [i.impostazione]: acceso ? 0 : 1 }),
-                },
-              ]}
-            />
-            <span className="al-testo al-testo--piccolo al-testo--tenue">{t(i.cosa)}</span>
-          </div>
-        )
-      })}
+      {INTERRUTTORI.map(({ sezione, voci }) => (
+        <section key={sezione} aria-label={t(sezione)} className="al-colonna al-spazio-3">
+          <span className="al-testo al-testo--testo al-testo--tenue">{t(sezione)}</span>
+          {voci.map((i) => (
+            <RigaAvviso key={i.impostazione} i={i} acceso={valori[i.impostazione] !== 0} />
+          ))}
+        </section>
+      ))}
     </Carta>
+  )
+}
+
+/** One alert: its switch, and what it tells. */
+function RigaAvviso({ i, acceso }: { i: Interruttore; acceso: boolean }) {
+  const formato = useFormato()
+  const scrivi = useScriviImpostazioni()
+  return (
+    <div className="al-colonna al-spazio-2">
+      <PillolaScelta
+        forma="interruttore"
+        formato={formato}
+        opzioni={[
+          {
+            l: t(i.nome),
+            sel: acceso,
+            no: scrivi.isPending,
+            on: () => scrivi.mutate({ [i.impostazione]: acceso ? 0 : 1 }),
+          },
+        ]}
+      />
+      <span className="al-testo al-testo--piccolo al-testo--tenue">{t(i.cosa)}</span>
+    </div>
   )
 }
 

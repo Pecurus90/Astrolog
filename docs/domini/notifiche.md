@@ -58,11 +58,11 @@ della Torre e il registro dice cosa e' nuovo; la richiesta del plugin non aspett
 | sezione | avviso | nota |
 |---|---|---|
 | Archivio | Scansione finita, coi file nuovi e quanto c'e' da confermare | solo con file nuovi; uno per giro, non per cartella |
-| | Scansione fallita o cartella irraggiungibile | al cambio di stato; il giro automatico oggi lo scrive solo nel log |
-| | Frame annunciati e mai trovati | |
-| Meteo | Stanotte e' buona, e se poi peggiora | a un'ora fissa, una per notte; peggiora = oltre 5 punti [T] sotto il verdetto detto. Nel testo il progetto da riprendere |
-| Progetti | Obiettivo raggiunto | una per progetto e obiettivo |
-| | Un progetto entra nei suoi mesi buoni | al cambio di mese, non toccando soglie o sito |
+| | Scansione fallita o cartella irraggiungibile | al cambio di stato; la cartella dopo 10 minuti [T] e riprovata, che un NAS si sveglia |
+| | Frame annunciati e mai trovati | uno per notte, fino a 14 giorni indietro [T] |
+| Meteo | Stanotte e' buona, e se poi peggiora | dalle 17 al sito [T] alla fine del buio, una per notte, sito e modello; peggiora = oltre 5 punti [T] sotto il verdetto detto. Nel testo il progetto da riprendere |
+| Progetti | Obiettivo raggiunto | una per progetto e obiettivo; chi e' gia' pieno al primo sguardo non e' notizia |
+| | Un progetto entra nei suoi mesi buoni | il primo del mese dalle 9 [T], tutti in uno; mai toccando soglie o sito |
 | Ricerca | NEO nuovo che puoi riprendere | sigla NEOCP mai nel testo: l'MPC chiede di non divulgarla |
 | | Un oggetto che segui ha cambiato stato | |
 | | MPEC sui tuoi oggetti o sulla tua stazione | |
@@ -71,10 +71,13 @@ della Torre e il registro dice cosa e' nuovo; la richiesta del plugin non aspett
 | | Cometa nuova che puoi riprendere | nuova = sigla recente, non «entrata fra le 20 piu' luminose» |
 | | Campagna AAVSO nuova che puoi seguire | |
 | | Transiti e minimi di stanotte | un riassunto la sera |
-| Sistema | Backup fallito | l'esito oggi non si scrive |
+| Sistema | Backup fallito | |
 | | Chiave di un servizio rifiutata | solo 401 e 403 |
-| | Disco di AstroLog quasi pieno | |
+| | Disco di AstroLog quasi pieno | sotto 2 GB, finito sopra 3 [T] |
 | | Versione nuova di AstroLog | quando ci saranno i rilasci |
+
+Archivio, meteo, progetti e sistema si guardano ogni 5 minuti [T] (`notify/app_alerts.py`). I guasti in
+corso stanno in `troubles`: li scrive chi li trova, e chi passa li toglie.
 
 «Che puoi riprendere» = magnitudine e altezza dal sito, col buio. Senza filtro sarebbero circa 17 NEO
 (MPC, 2024), 12 MPEC (MPEC Watch, 2025) e 74 supernove (Bright Supernova, 2025) al giorno.

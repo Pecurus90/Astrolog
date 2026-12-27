@@ -2182,13 +2182,22 @@ CREATE INDEX push_devices_phone ON push_devices (phone_id);  -- DELETE di un tel
 -- RILEVATO. Gli episodi gia' detti, o annotati in silenzio (notifiche.md par. 2): uno esce una
 -- volta sola. Nel backup: un database rifatto non ripete il passato.
 CREATE TABLE notices_said (
-  alert   TEXT NOT NULL,     -- l'interruttore: 'nina'
+  alert   TEXT NOT NULL,     -- l'interruttore: 'nina', 'scan'; preferenza `notify_<alert>`
   subject TEXT NOT NULL,     -- di chi: il setup, o 'network'
-  kind    TEXT NOT NULL,     -- `notify.nina_alerts.Kind`
+  kind    TEXT NOT NULL,     -- `notify.nina_alerts.Kind`, `notify.app_alerts.Alert`
   episode TEXT NOT NULL,     -- la notte e cio' che lo distingue
   told    INTEGER NOT NULL CHECK (told IN (0, 1)),  -- 0: spento, vecchio o detto da un altro
   said_at TEXT NOT NULL,
   PRIMARY KEY (alert, subject, kind, episode)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. I guasti di AstroLog in corso (`db/troubles.py`): chi li trova li scrive, chi passa li
+-- toglie. Fuori dal backup.
+CREATE TABLE troubles (
+  what  TEXT NOT NULL CHECK (what IN ('backup', 'disk', 'folder', 'key')),
+  about TEXT NOT NULL,       -- la cartella, il servizio; '' per gli altri
+  since TEXT NOT NULL,
+  PRIMARY KEY (what, about)
 ) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. I messaggi in attesa di partire, uno per dispositivo: chi non passa si riprova finche'

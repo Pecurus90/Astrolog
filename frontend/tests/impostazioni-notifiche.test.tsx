@@ -231,11 +231,29 @@ describe("Impostazioni, Notifiche", () => {
     await sezione([], { "PATCH /api/v1/settings": { stato: 200, corpo: impostazioni(true) } })
     const c = await carta("Cosa ti dice")
     expect(c.getByText(/Sequenza avviata, finita o mai partita/)).toBeDefined()
-    const nina = c.getByRole("switch", { name: "N.I.N.A." })
+    const nina = c.getByRole("switch", { name: "La sessione in corso" })
     expect(nina.getAttribute("aria-checked")).toBe("true")
     fireEvent.click(nina)
     await waitFor(() =>
       expect(scritte()).toEqual([["PATCH", "/api/v1/settings", { values: { notify_nina: 0 } }]]),
+    )
+  })
+
+  it("ogni avviso dell'app ha il suo interruttore, nella sua sezione", async () => {
+    browser()
+    await sezione([], { "PATCH /api/v1/settings": { stato: 200, corpo: impostazioni(true) } })
+    const c = await carta("Cosa ti dice")
+    const di = (nome: string) =>
+      within(c.getByRole("region", { name: nome }))
+        .getAllByRole("switch")
+        .map((x) => x.textContent)
+    expect(di("Archivio")).toEqual(["Scansione finita", "Scansione fallita", "Frame mai trovati"])
+    expect(di("Meteo")).toEqual(["Stanotte è buona"])
+    expect(di("Progetti")).toEqual(["Obiettivo raggiunto", "Mesi buoni"])
+    expect(di("Sistema")).toEqual(["Backup fallito", "Chiave rifiutata", "Disco quasi pieno"])
+    fireEvent.click(c.getByRole("switch", { name: "Mesi buoni" }))
+    await waitFor(() =>
+      expect(scritte()).toEqual([["PATCH", "/api/v1/settings", { values: { notify_season: 0 } }]]),
     )
   })
 

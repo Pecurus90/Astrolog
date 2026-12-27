@@ -10,12 +10,14 @@ from datetime import UTC, datetime
 
 from .. import net
 from ..clock import iso_z
-from ..db import config
+from ..db import config, troubles
+from ..db.troubles import What
 from . import lists
 
 KIND = "campagna"  # the blocks' kind, the plugin's word for it
 # Who the list comes from.
 CREDIT = "AAVSO Target Tool"  # [C targettool.aavso.org]
+NAME = "AAVSO Target Tool"  # the service as the user knows it
 # The service, for programs, version 1. [C AAVSO Target Tool API v1.0.0]
 _API = "https://targettool.aavso.org/TargetTool/api/v1/"
 # The campaigns, one row a star and a filter: no place is sent, AstroLog looks at its own sky.
@@ -182,7 +184,12 @@ def _read(conn: sqlite3.Connection) -> list[Campaign]:
     key = config.read(conn).campaigns_key
     if not key:
         raise lists.StoppedError(net.Failure.REFUSED)
-    return campaigns(lists.ask(lambda url: _asked(url, key), TARGETS_URL))
+    answer, failure, refused = net.ask_told(lambda url: _asked(url, key), TARGETS_URL)
+    if refused or failure is None:
+        troubles.note(conn, What.KEY, NAME, wrong=refused)
+    if failure is not None:
+        raise lists.StoppedError(failure)
+    return campaigns(answer)
 
 
 # Writes one campaign; its id stays, a saved plan names it.
@@ -222,6 +229,7 @@ def forget(conn: sqlite3.Connection) -> None:
     """Without a key the list goes too: nobody would read it again. Caller's transaction."""
     conn.execute("DELETE FROM campaigns")
     conn.execute("DELETE FROM research_lists WHERE key = ?", (LIST.key,))
+    troubles.over(conn, What.KEY, NAME)
 
 
 # The campaigns as `research.lists` downloads them.

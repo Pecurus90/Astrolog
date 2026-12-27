@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 240, tipi 569, regole 5599).
+Voci: 15568 (funzioni 4373, componenti 736, costanti 2969, classi 1079, metodi 243, tipi 569, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -114,6 +114,7 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `_refuse_overlap` funzione: Inside an active folder: refused. Around some: asked, until the answer names them all.
 - `_register` funzione: Overlap seen only on disk (link, share and letter): refused as the one written is.
 - `_same_folder_at` funzione: The folder's row and the canonical `root_path`, if its files are there; else the refusal.
+- `answers` funzione: One folder can be read now, under the same deadline.
 - `browse` funzione: The subfolders to choose from inside the data root: on a NAS in Docker the user does not know which path the folder has inside the container, and picks it instead of typing it. Without a root (the desktop) nothing is listed: 409 `no_data_root`. No pages: these are the subfolders of a single folder, not the archive.
 - `check_move` funzione: Would `move` take this place? Same answer and refusals as `move`, nothing written: the settings' Verifica, before Usa questo percorso.
 - `create_folder` funzione: Registers a folder; registering a retired one again reactivates it. One holding registered folders replaces them only when `replaces` names exactly those: their frames, files and answers pass to it (`folder_move.absorb`), so a scan reads only the files outside them.
@@ -1174,6 +1175,7 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 
 ## backend/astrolog/api/scan.py
 
+- `_answers` funzione: The folder can be read now; one that cannot is noted, for who is not looking.
 - `_backup_new_samples` funzione: The folders' samples into the backup when a scan changed one (`spine/backup.py`). Its own connection: this runs on Behind's thread.
 - `_discard_never_begun` funzione: At the end of a run, its receipts whose reading never began go: no run would ever close them. Its own connection: this runs on Behind's thread, the request's one was closed long ago.
 - `_feed_behind` funzione: A folder is a pipeline root (one row, step 40.3): its id is enough.
@@ -1532,8 +1534,8 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `NIGHT_SQL` costante: The frame's night in SQL, for a `GROUP BY`: the column `scan` writes with `night_date` in the site's zone.
 - `_START_HOUR` costante: A night is looked at from noon of its day, in the site's zone.
 - `_day_of` funzione: The calendar day of a `YYYY-MM-DD` night name.
-- `_in_zone` funzione: Without an offset it is UTC, as the standard says of `DATE-OBS`.
 - `elapsed_s` funzione: Seconds: a test read lasts three seconds, and zero minutes would say nothing happened. `None` for a run still open or an end before the start: a negative is worse than a blank.
+- `in_zone` funzione: Without an offset it is UTC, as the standard says of `DATE-OBS`.
 - `instant` funzione: A Julian day as an instant, UTC; also before 1970, where Windows has no timestamps.
 - `iso_z` funzione: UTC, to the millisecond, with the Z.
 - `kept` funzione: An instant the database holds: written by `iso_z`, it always reads.
@@ -1645,6 +1647,19 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 ## backend/astrolog/db/transaction.py
 
 - `transaction` funzione: Writer takes lock at start, so busy_timeout waits. Deferred, a read then a write fails at once if another writer committed between (WAL, stale snapshot): Behind writes beside the app.
+
+## backend/astrolog/db/troubles.py
+
+- `Trouble` classe: One going on; `about`: the folder's path, the service's name, '' for the others.
+- `What` classe: The troubles kept; a folder's and a key's also say whose.
+- `_ALL` costante: Every trouble going on.
+- `_BEGIN` costante: One begins.
+- `_END` costante: One is over.
+- `_ONE` costante: One of them.
+- `_change` funzione: Writes only when it changes something, and never stops who was at work: a database held by a scan, or full, is told by the log.
+- `every` funzione: The troubles going on.
+- `note` funzione: How it is now: it goes on from the first time it was found, or it is over.
+- `over` funzione: It passed, if it was there.
 
 ## backend/astrolog/ephemeris/__init__.py
 
@@ -2068,14 +2083,59 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `TIMEOUT_S` costante: rounds nobody watches
 - `USER_AGENT` costante: The services' policy demands that the caller name itself, and blocks it otherwise.
 - `WATCHED_TIMEOUT_S` costante: A call someone watches: Nielsen, *Response Times: The 3 Important Limits*, 1993.
+- `_KEY_REFUSED` costante: Of those, the ones that speak of the key alone.
 - `_LIMIT` costante: Too many requests or credits run out: the key holds, a later try may pass.
 - `_REFUSALS` costante: What a service answers when the request is not valid, the key first. The rest (a 500, a 503) is the service down, and says nothing about the key.
 - `_SAID` costante: Log line of each failure kind.
 - `ask` funzione: A service's answer; None when it fails, the reason only in the log.
-- `ask_why` funzione: Of a refusal only the code is logged: the text is the service's, and may repeat the request with the key inside.
+- `ask_told` funzione: The same, and whether the key itself was refused: a 400 may be our question's fault. Of a refusal only the code is logged: the service's text may repeat the request, key inside.
+- `ask_why` funzione: A service's answer, or how it failed.
 - `download` funzione: To a file, in chunks: the MPC's 95 MB of orbits never pass through memory. The timeout is per socket read, not for the whole file.
 - `fetch` funzione: GET, or POST of a `form`, with the app's User-Agent: the body as JSON, or as text when not. `auth`: user and password, never in the address. `payload`: a GET that carries JSON.
 - `service_of` funzione: The query may carry the user's personal key, and the log is the file attached to a report.
+
+## backend/astrolog/notify/app_alerts.py
+
+- `Alert` classe: The switches, each the preference `notify_<alert>`.
+- `LOOKS` costante: Every look, each on its own: one that falls does not stop the others.
+- `Now` classe: What every look needs.
+- `Now.local` metodo: The hour at home; None without a home or its zone.
+- `Now.notice` metodo: A notice in the app's language; `at`: when it happened, now if not said.
+- `Now.since` metodo: The instant so many seconds ago, as the database writes it.
+- `_AWAY_S` costante: A folder that does not answer for less is a NAS waking up.
+- `_DAY_S` costante: units
+- `_ENOUGH_GIB` costante: a night of previews and a new catalogue fit
+- `_EVENING_H` costante: The hour, at the site, from which the night is told: the forecast of the afternoon is in.
+- `_FAILED` costante: Scans that failed after an instant, where the folder's one before had not. A folder away is a trouble of its own: its closed receipt would tell it twice.
+- `_FOLDER` costante: of SCAN_FAILED: it does not answer
+- `_GIB` costante: Bytes of a gibibyte.
+- `_HOUR_S` costante: units
+- `_LOST` costante: Announced frames never found, by night.
+- `_LOST_DAYS` costante: Frames announced longer ago than this are no longer looked for.
+- `_LOW_GIB` costante: a night of previews and a new catalogue fit
+- `_MORNING_H` costante: The hour, at the site, of what happens at midnight: nobody is woken for a new month.
+- `_NIGHT` costante: A night's summary from the chosen model.
+- `_OPEN` costante: of GOAL, never told: the project was seen short of it
+- `_QUIET_S` costante: Folders are read one after the other: this long without a new one, the round is over.
+- `_SCANS` costante: The scans closed after an instant; a read of `Behind` never closes, so it stays out.
+- `_SCAN_LASTS_S` costante: How long a scan, a lost frame, a trouble are news.
+- `_SEASON` costante: The projects that this month is good for and the one before was not.
+- `_TROUBLE_LASTS_S` costante: How long a scan, a lost frame, a trouble are news.
+- `_WORSE` costante: The night is worse when it loses more than this of the clarity told, out of 100.
+- `_WORSENED` costante: of NIGHT
+- `_clarity` funzione: Tonight's Transparency at home, 0-100, as the Meteo wrote it; None: not known, or the hours it was judged on are over.
+- `_folders_away` funzione: The folders away for long and still so: asked again, since only a scan would find one that came back. One taken off the archive is no trouble.
+- `_goals` funzione: A project that reaches its goal, if it was ever seen short of one: those found full at the first look are no news.
+- `_is_evening` funzione: From the evening of tonight's date on, past midnight too.
+- `_lost` funzione: Frames N.I.N.A. announced that no scan found: one a night.
+- `_name` funzione: The project's name, else its object's.
+- `_night` funzione: From the evening: tonight is good, once; then, if it is, that it got worse.
+- `_scans` funzione: New frames in the archive since the last time it was told, one for a whole round of folders however long, and what is to confirm.
+- `_scans_failed` funzione: A scan that fails after one that did not; a folder that stays away.
+- `_seasons` funzione: The first morning of a month: the projects that enter their good months, all in one.
+- `_system` funzione: AstroLog's own: the answers' file not written, a key refused, its disk almost full.
+- `_to_resume` funzione: The first running project, by priority, that tonight gives some exposure to.
+- `_unfinished` funzione: The projects not declared finished, by priority.
 
 ## backend/astrolog/notify/devices.py
 
@@ -2105,7 +2165,6 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 
 - `ALERT` costante: the one switch
 - `Kind` classe: What an alert tells.
-- `_BODY_MOST` costante: The longest title and text: with what goes around them they stay well under a push's 4096 bytes.
 - `_BROKEN` costante: the roof, as the plugin writes it
 - `_CALM` costante: Nobody is woken for these.
 - `_CLOSING_S` costante: an observatory's roof takes a minute or two
@@ -2120,7 +2179,6 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `_ONE_PLACE` costante: One trouble that lights several: the later takes the earlier's place on the device.
 - `_OPEN` costante: the roof, as the plugin writes it
 - `_PARKED` costante: the mount's
-- `_PRINT` costante: How much of an episode's print tells two apart on a device.
 - `_QUIET_S` costante: No frame for this many exposures, and never sooner than a flip, a centring and a focus take.
 - `_REARM_S` costante: After guiding this long, or safe this long, the next time is another episode.
 - `_RESTART_S` costante: A sequence stopped and started again within this was never stopped.
@@ -2129,7 +2187,6 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `_SHUT` costante: the roof, as the plugin writes it
 - `_SOON_S` costante: a trouble; the night's summary
 - `_TIDY_S` costante: Parking and closing at the night's end take their time: warming, flats.
-- `_TITLE_MOST` costante: The longest title and text: with what goes around them they stay well under a push's 4096 bytes.
 - `_TOLD_APART` costante: Events at the plugin's error level that have an alert of their own.
 - `_Teller` classe: Makes the notices of a card, in the app's language.
 - `_Teller.__call__` metodo: A notice of this setup's night; `episode` tells it from the night's others, `said` is what its words need.
@@ -2173,38 +2230,54 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 
 ## backend/astrolog/notify/register.py
 
+- `BODY_MOST` costante: The longest title and text: with what goes around them they stay well under a push's 4096 bytes.
 - `Notice` classe: An alert that may go out: told once an `episode` of its `kind` for its `subject`.
+- `TITLE_MOST` costante: The longest title and text: with what goes around them they stay well under a push's 4096 bytes.
+- `Told` classe: An episode of the register; `told` 0: written down unheard.
 - `_AGAIN_MOST_S` costante: The longest wait between two tries.
 - `_AGAIN_S` costante: How long to wait after a try that did not reach the service; each one after doubles it.
 - `_DUE` costante: The messages whose try is due, oldest first.
 - `_KNOWN` costante: Whether an episode is already written.
 - `_LAST` costante: The last episode of a kind that went out.
+- `_PRINT` costante: How many characters of a text's print.
 - `_QUEUE` costante: A message for one device.
 - `_WRITE` costante: An episode told, or written down unheard.
+- `_WRITTEN` costante: The last episode of a kind, told or not.
 - `_followed` funzione: The episode this one closes; None: nothing was told that it could close.
 - `_resting` funzione: One of its kind went out a moment ago.
 - `deliver` funzione: Every message whose try is due. One the service did not take waits, longer each time, until it is no longer news.
+- `last` funzione: The last episode written of a kind, told or not.
+- `last_at` funzione: When an alert was last written, whatever it said.
 - `new` funzione: The ones not written yet, each with its episode; two of the same episode are one.
-- `tell` funzione: Caller's transaction. Writes them down and queues those still news for every device; returns how many. With the switch off none leaves, or turning it on would tell the past.
+- `print_of` funzione: A text's print, short and always the same: it tells two episodes apart on a device.
+- `tell` funzione: Caller's transaction. Writes them down and queues those still news for every device; returns how many. With its switch off one stays silent, or turning it on would tell the past.
 
 ## backend/astrolog/notify/rounds.py
 
+- `Host` classe: What the rounds ask of the app that runs them.
 - `_SLEPT_S` costante: A round so late means the machine slept: what was silent meanwhile was AstroLog.
+- `_SLOW_S` costante: How often it looks at the archive, the weather, the projects: they change by the hour.
 - `_TICK_S` costante: three looks a minute
-- `_nina` funzione: N.I.N.A.'s alerts.
+- `_tell` funzione: One look, told on its own: one that falls holds back neither the others nor what waits.
 - `round_once` funzione: Tells what is new and sends what is due; how many alerts were told.
-- `scheduler` funzione: A round every `_TICK_S`, until stop.
+- `scheduler` funzione: A round every `_TICK_S`, until stop; the slow looks at the first and every `_SLOW_S`.
 
 ## backend/astrolog/notify/words.py
 
+- `_APP` costante: The app's own alerts by kind: title and text.
+- `_APP_COUNTS` costante: The counts in them, one and many.
+- `_APP_PIECES` costante: The optional part of one of them.
 - `_DEVICES` costante: The devices as the plugin names them; an unknown one stays as it is written.
 - `_NINA` costante: N.I.N.A.'s alerts by `nina_alerts.Kind`: title, after the setup's name, and text.
 - `_PIECES` costante: The pieces the texts are made of.
 - `_TRIAL` costante: The try sent from Impostazioni: title and text.
+- `_app_parts` funzione: The parts of those texts that are more than a value.
+- `_count` funzione: A count with its word, one or many.
 - `_decimal` funzione: One decimal, with the language's sign.
 - `_error` funzione: What failed, and why in N.I.N.A.'s own words.
 - `_made` funzione: The parts of a text that are more than a value.
 - `_total` funzione: The night in a line: frames, hours of exposure, errors if any.
+- `app` funzione: Title and text of an alert of the app's own (`app_alerts`).
 - `nina` funzione: Title, without the setup's name, and text of an alert of N.I.N.A.
 - `short` funzione: The text, cut with an ellipsis past `most` characters.
 - `trial` funzione: Title and text of the try.
@@ -2967,7 +3040,6 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `RootTakenError` classe: Path is already another root's (written or real key): two rows, one folder.
 - `RootTakenError.__init__` metodo: Keeps the id of the root that already holds this path.
 - `_Place` classe: Path as stored, its keys and what the disk says of it (None: not answering).
-- `_active` funzione: Roots not retired, by id: id, path, written key.
 - `_ancestors` funzione: 'device:inode' -> folder, for every folder holding path: share and letter agree there.
 - `_give_back` funzione: Files of retired `around` under `root` pass to it, prefix cut. IGNORE: one it holds stays.
 - `_inside` funzione: On key text. Parent ending in bar (drive root, share written with one): no bar added. Another drive never inside.
@@ -2982,6 +3054,7 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `_unquoted` funzione: Windows 'Copy as path' wraps it in quotes: one pair off, only when path as written is not there (Linux name may hold quotes).
 - `above` funzione: Letter mapped below a share (or link): what holds it shows only on the real path.
 - `absorb` funzione: Roots inside, retired too, give files, receipts, moves (prefixed) and retire; a retired one around gives back files under it. New root or one coming back: same rule (step 38).
+- `active` funzione: Roots not retired, by id: id, path, written key.
 - `add_root` funzione: `register` in its own transaction.
 - `held` funzione: Active roots `path` would hold, as written: adding it takes them.
 - `holder` funzione: Active root `path` is inside, as written: its files are read already.
@@ -3602,6 +3675,7 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `KIND` costante: the blocks' kind, the plugin's word for it
 - `LEAST_STARS` costante: a fifth of what it holds
 - `LIST` costante: The campaigns as `research.lists` downloads them.
+- `NAME` costante: the service as the user knows it
 - `TARGETS_URL` costante: The campaigns, one row a star and a filter: no place is sent, AstroLog looks at its own sky.
 - `_API` costante: The service, for programs, version 1.
 - `_DROP` costante: Takes out those the service no longer asks for, their filters with them.
@@ -7992,6 +8066,7 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `CREDITS_PER_CALL` costante: Credits one seeing call spends.
 - `FREE_YEAR_CREDITS` costante: https://docs.meteoblue.com/en/weather-apis/free-weather-api/overview
 - `MIN_GAP_H` costante: twice a day at most, since one answer already brings seven nights; never more than the cap.
+- `NAME` costante: the service as the user knows it
 - `URL` costante: Meteoblue's hourly seeing package
 - `USAGE_URL` costante: the account's credit use; costs no credits
 - `check_key` funzione: Asks the account's usage, which costs no credits.
@@ -8826,7 +8901,7 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `DopoLaProva` componente: Under the devices after a try: who was gone, and where to look when nothing shows.
 - `ESITI` costante: How the try went, beside the device; one that is gone has no row left.
 - `Elenco` tipo: Answer of `/notifications`: the key to subscribe with and the devices.
-- `INTERRUTTORI` costante: Every switch there is an alert for.
+- `INTERRUTTORI` costante: Every switch there is an alert for, by the page it speaks of.
 - `Interruttore` tipo: A switch: the setting that holds it, its name and what it tells.
 - `NOTIFICHE` costante: Query key of the section.
 - `Notifiche` componente: Impostazioni > **Notifiche** (notifiche.md par. 3): this browser, the devices that receive them, and a try, since no browser says whether the system then shows them.
@@ -8834,6 +8909,7 @@ Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 2
 - `Prova` tipo: How a try went for a device.
 - `QUI` costante: Query key of this browser's own subscription.
 - `QuestoDispositivo` componente: This browser: on, off, or why it cannot.
+- `RigaAvviso` componente: One alert: its switch, and what it tells.
 - `RigaDispositivo` componente: A device: its browser and system, since when, how the try went, and Togli.
 - `Scrivi` tipo: What the two cards of the devices write with.
 - `useScriviNotifiche` funzione: Turns on this browser, takes a device off, sends the try.

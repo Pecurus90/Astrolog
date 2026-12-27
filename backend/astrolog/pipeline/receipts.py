@@ -6,7 +6,9 @@ import sqlite3
 from collections.abc import Mapping, Sequence
 from enum import StrEnum
 
+from ..db import troubles
 from ..db.transaction import transaction
+from ..db.troubles import What
 
 
 class FolderNotFoundError(ValueError):
@@ -190,6 +192,9 @@ def finish_run(  # noqa: PLR0913
         last_ok = conn.execute(_KEEP_UNREAD, (root_id, closed)).fetchone()[0]
         kept = closed if status == ScanStatus.OK else last_ok
         conn.execute(_DROP_UNREAD, (root_id, closed, kept))
+        if reason == ScanReason.ROOT_UNREACHABLE:  # dropped while it was read
+            path, _ = folder_root(conn, root_id)
+            troubles.note(conn, What.FOLDER, path, wrong=True)
     return closed
 
 

@@ -10,7 +10,8 @@ from typing import Any, cast
 
 from .. import net
 from ..clock import iso_z, night_of
-from ..db import config
+from ..db import config, troubles
+from ..db.troubles import What
 from ..site_of import Site
 from . import cams, meteoblue, nights
 from .fetches import Source
@@ -91,7 +92,10 @@ def _meteoblue(
     key = config.read(conn).meteoblue_key
     if not key or not meteoblue.due(conn, site.id, now):
         return None
-    answer, failure = net.ask_why(fetch, meteoblue.url(site.latitude, site.longitude, key))
+    asked = meteoblue.url(site.latitude, site.longitude, key)
+    answer, failure, refused = net.ask_told(fetch, asked)
+    if refused or failure is None:
+        troubles.note(conn, What.KEY, meteoblue.NAME, wrong=refused)
     outcome = failure or _write(
         conn, site, Source.METEOBLUE, _parsed(Source.METEOBLUE, meteoblue.parse, answer), now
     )

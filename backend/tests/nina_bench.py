@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import re
 from dataclasses import asdict
+from pathlib import Path
 
 from astrolog.clock import iso_z
 from astrolog.db.transaction import transaction
@@ -99,6 +100,7 @@ class Notte:
 
     def __init__(self, conn, db_path, monkeypatch):
         self.conn, self.db_path = conn, db_path
+        self.app = rounds.Host(Path(db_path), lambda: False, lambda _: False, lambda _: 0)
         self.arrivate, self.servizio = [], 201
         with transaction(conn):
             devices.ensure_key(conn)
@@ -115,7 +117,7 @@ class Notte:
     def giro(self, quando, da=SEMPRE):
         """Un giro: i titoli arrivati al telefono."""
         prima = len(self.arrivate)
-        rounds.round_once(self.db_path, quando, da)
+        rounds.round_once(self.app, quando, da)
         # il nome intero del setup e' "FRA400 \u00b7 Camera FRA400": nelle prove basta l'ottica
         return [re.sub(" \u00b7 Camera \\w+", "", m.title) for _, m in self.arrivate[prima:]]
 

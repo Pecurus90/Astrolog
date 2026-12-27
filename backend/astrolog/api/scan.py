@@ -10,8 +10,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from starlette.datastructures import State
 
 from ..clock import now_iso
+from ..db import troubles
 from ..db.connect import connect
 from ..db.paths import cache_dir
+from ..db.troubles import What
 from ..events import Factory
 from ..pipeline.behind import Behind
 from ..pipeline.board import Stage, WorkerBusyError
@@ -52,7 +54,7 @@ def start_scan(state: State, conn: sqlite3.Connection, folder_id: int) -> int:
         raise HTTPException(status_code=404, detail={"code": "folder_not_found"}) from err
     if retired_at is not None:
         raise HTTPException(status_code=409, detail={"code": "folder_retired"})
-    if not root_readable(root):
+    if not _answers(conn, root):
         raise HTTPException(status_code=409, detail={"code": "root_unreachable", "path": root})
     if state.behind.scanning(folder_id):
         raise HTTPException(
@@ -72,6 +74,13 @@ def start_scan(state: State, conn: sqlite3.Connection, folder_id: int) -> int:
         if isinstance(err, WorkerBusyError):
             raise HTTPException(status_code=409, detail={"code": "worker_busy"}) from err
         raise
+
+
+def _answers(conn: sqlite3.Connection, root: str) -> bool:
+    """The folder can be read now; one that cannot is noted, for who is not looking."""
+    readable = root_readable(root)
+    troubles.note(conn, What.FOLDER, root, wrong=not readable)
+    return readable
 
 
 def _launch(state: State, pairs: Sequence[tuple[int, int]], stages: list[Stage]) -> None:
@@ -216,7 +225,7 @@ def start_scan_all(state: State, conn: sqlite3.Connection) -> ScanAllStarted:
     taken: list[int] = []
     for folder_id in ids:
         root, _ = folder_root(conn, folder_id)
-        if not root_readable(root):
+        if not _answers(conn, root):
             skips.append(
                 FolderSkipped(folder_id=folder_id, root_path=root, reason="root_unreachable")
             )

@@ -138,6 +138,20 @@ KEYS: dict[str, Key] = {
         1,
         "gli avvisi di N.I.N.A. sui dispositivi che hanno detto si': quel si' e' gia' la scelta",
     ),
+    **{
+        f"notify_{alert}": Key(int, 1, f"notifiche: {what}. Accesa: il si' e' del dispositivo")
+        for alert, what in (
+            ("scan", "scansione finita con file nuovi"),
+            ("scan_failed", "scansione fallita o cartella irraggiungibile"),
+            ("lost", "frame annunciati e mai trovati"),
+            ("night", "stanotte e' buona, o peggiora"),
+            ("goal", "obiettivo raggiunto"),
+            ("season", "un progetto entra nei mesi buoni"),
+            ("backup", "backup fallito"),
+            ("key", "chiave di un servizio rifiutata"),
+            ("disk", "disco di AstroLog quasi pieno"),
+        )
+    },
     "research_moon_deg": Key(
         int,
         20,  # [U MPC WhatsUp: the default least distance from the Moon]
@@ -193,6 +207,15 @@ class Preferences:
     orbits_auto: int
     research_on: int
     notify_nina: int
+    notify_scan: int
+    notify_scan_failed: int
+    notify_lost: int
+    notify_night: int
+    notify_goal: int
+    notify_season: int
+    notify_backup: int
+    notify_key: int
+    notify_disk: int
     research_moon_deg: int
     theme_mode: str
     theme_accent: str
@@ -223,7 +246,7 @@ CHOICES: dict[str, tuple[str, ...] | tuple[int, ...]] = {
     "theme_accent": THEME_ACCENTS,
     "orbits_auto": (0, 1),  # off, on: a switch, stored as the integer the key's type reads
     "research_on": (0, 1),
-    "notify_nina": (0, 1),
+    **{key: (0, 1) for key in KEYS if key.startswith("notify_")},
     "planner_twilight": TWILIGHTS,
 }
 # A number outside its range would make every night good, or none; the planner's are the

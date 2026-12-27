@@ -1,6 +1,7 @@
 """What the notifications say, in the app's language: a phone shows them with the app closed, so
 the words leave from here already written."""
 
+import datetime as dt
 from collections.abc import Mapping
 from typing import Any
 
@@ -105,6 +106,68 @@ _PIECES = {
         "roof": "Roof open.",
     },
 }
+# The app's own alerts by kind: title and text.
+_APP = {
+    "it": {
+        "scan": ("Scansione finita", "{frames} {to_confirm}"),
+        "scan_failed": ("Scansione interrotta", "Non si legge fino in fondo: {folder}"),
+        "folder": ("Cartella irraggiungibile", "{folder}"),
+        "lost": ("Frame mai trovati", "{frames} la notte del {day} e la scansione non li trova."),
+        "night": ("Stanotte \u00e8 buona", "Trasparenza {clarity} su 100. {resume}"),
+        "worsened": (
+            "Stanotte \u00e8 peggiorata",
+            "La trasparenza scende da {before} a {clarity} su 100.",
+        ),
+        "goal": ("{name}: obiettivo raggiunto", "{hours} h riprese."),
+        "season": ("Cominciano i mesi buoni", "Da questo mese: {names}."),
+        "backup": (
+            "Backup fallito",
+            "Le tue risposte non si scrivono nel file di riserva.",
+        ),
+        "key": (
+            "Chiave rifiutata: {service}",
+            "Il servizio non accetta pi\u00f9 la tua chiave: controllala nelle Impostazioni.",
+        ),
+        "disk": ("Disco quasi pieno", "Sul disco di AstroLog restano {free} GB."),
+    },
+    "en": {
+        "scan": ("Scan finished", "{frames} {to_confirm}"),
+        "scan_failed": ("Scan interrupted", "It cannot be read to the end: {folder}"),
+        "folder": ("Folder unreachable", "{folder}"),
+        "lost": ("Frames never found", "{frames} on the night of {day}, and the scan has none."),
+        "night": ("Tonight is good", "Transparency {clarity} out of 100. {resume}"),
+        "worsened": (
+            "Tonight got worse",
+            "Transparency falls from {before} to {clarity} out of 100.",
+        ),
+        "goal": ("{name}: goal reached", "{hours} h shot."),
+        "season": ("The good months begin", "From this month: {names}."),
+        "backup": ("Backup failed", "Your answers are not being written to the backup file."),
+        "key": (
+            "Key refused: {service}",
+            "The service no longer accepts your key: check it in Settings.",
+        ),
+        "disk": ("Disk almost full", "{free} GB left on AstroLog's disk."),
+    },
+}
+# The counts in them, one and many.
+_APP_COUNTS = {
+    "it": {
+        "new": ("1 frame nuovo.", "{n} frame nuovi."),
+        "asks": ("1 domanda in Da confermare.", "{n} domande in Da confermare."),
+        "lost": ("N.I.N.A. ne ha annunciato 1", "N.I.N.A. ne ha annunciati {n}"),
+    },
+    "en": {
+        "new": ("1 new frame.", "{n} new frames."),
+        "asks": ("1 question to confirm.", "{n} questions to confirm."),
+        "lost": ("N.I.N.A. announced 1", "N.I.N.A. announced {n}"),
+    },
+}
+# The optional part of one of them.
+_APP_PIECES = {
+    "it": {"resume": "Da riprendere: {project}."},
+    "en": {"resume": "To resume: {project}."},
+}
 # The devices as the plugin names them; an unknown one stays as it is written.
 _DEVICES = {
     "it": {
@@ -142,6 +205,44 @@ def nina(language: str, kind: str, said: Mapping[str, Any]) -> tuple[str, str]:
     title, body = _NINA[language][kind]
     values = {**said, **_made(language, kind, said)}
     return title.format_map(values), body.format_map(values).strip()
+
+
+def app(language: str, kind: str, said: Mapping[str, Any]) -> tuple[str, str]:
+    """Title and text of an alert of the app's own (`app_alerts`)."""
+    if kind not in _APP[language]:  # written down and never told
+        return "", ""
+    title, body = _APP[language][kind]
+    values = {**said, **_app_parts(language, kind, said)}
+    return title.format_map(values), body.format_map(values).strip()
+
+
+def _app_parts(language: str, kind: str, said: Mapping[str, Any]) -> dict[str, str]:
+    """The parts of those texts that are more than a value."""
+    if kind == "scan":
+        asks = said["asks"]
+        return {
+            "frames": _count(language, "new", said["new"]),
+            "to_confirm": _count(language, "asks", asks) if asks else "",
+        }
+    if kind == "lost":
+        night = dt.date.fromisoformat(said["night"])
+        return {"frames": _count(language, "lost", said["frames"]), "day": f"{night:%d/%m}"}
+    if kind == "night":
+        resume = _APP_PIECES[language]["resume"]
+        return {"resume": resume.format(project=said["project"]) if said["project"] else ""}
+    if kind == "goal":
+        return {"hours": _decimal(language, said["done_s"] / SECONDS_PER_HOUR)}
+    if kind == "season":
+        return {"names": ", ".join(said["names"])}
+    if kind == "disk":
+        return {"free": _decimal(language, said["free_gb"])}
+    return {}
+
+
+def _count(language: str, what: str, n: int) -> str:
+    """A count with its word, one or many."""
+    one, many = _APP_COUNTS[language][what]
+    return one if n == 1 else many.format(n=n)
 
 
 def _made(language: str, kind: str, said: Mapping[str, Any]) -> dict[str, str]:

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 762; senza fonte: 0.
-Fonti: C norma: 327; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; T tecnico: 248.
+Valori: 774; senza fonte: 0.
+Fonti: C norma: 329; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; T tecnico: 258.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -590,7 +590,23 @@ Fonti: C norma: 327; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | TIMEOUT_S | `15` | P ADR 0038 |
 | WATCHED_TIMEOUT_S | `10` | C Nielsen 1993: 10 s attention limit |
 | _REFUSALS | `frozenset({400, 401, 403})` | C RFC 9110 15.5.1-15.5.4 |
+| _KEY_REFUSED | `frozenset({401, 403})` | C RFC 9110 15.5.2, 15.5.4 |
 | _LIMIT | `429` | C RFC 6585 4 |
+
+### notify/app_alerts.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (_HOUR_S, _DAY_S) | `3600, 86400` | T |
+| _QUIET_S | `2 * 60` | T |
+| (_SCAN_LASTS_S, _TROUBLE_LASTS_S) | `2 * _HOUR_S, _DAY_S` | T |
+| _AWAY_S | `10 * 60` | T |
+| _LOST_DAYS | `14` | T |
+| _EVENING_H | `17` | T |
+| _WORSE | `5` | T notifiche.md par. 1 |
+| _MORNING_H | `9` | T |
+| (_LOW_GIB, _ENOUGH_GIB) | `2, 3` | T |
+| _GIB | `2**30` | C IEC 80000-13: gibi |
 
 ### notify/devices.py
 
@@ -614,8 +630,6 @@ Fonti: C norma: 327; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 | _TIDY_S | `15 * _MINUTE_S` | T |
 | _SEVERAL | `2` | D tavola Torre di controllo v93 |
 | (_SOON_S, _LONG_S) | `2 * _HOUR_S, 8 * _HOUR_S` | T |
-| (_TITLE_MOST, _BODY_MOST) | `120, 400` | C RFC 8030 7.2: 4096 bytes a service must take |
-| _PRINT | `16` | T |
 
 ### notify/push.py
 
@@ -631,12 +645,15 @@ Fonti: C norma: 327; U usanza: 16; D metodo: 86; M misura: 26; P decisione: 67; 
 |---|---|---|
 | _AGAIN_S | `30` | T |
 | _AGAIN_MOST_S | `15 * 60` | T |
+| (TITLE_MOST, BODY_MOST) | `120, 400` | C RFC 8030 7.2: 4096 bytes a service must take |
+| _PRINT | `16` | T |
 
 ### notify/rounds.py
 
 | simbolo | valore | fonte |
 |---|---|---|
 | _TICK_S | `60 / 3` | T |
+| _SLOW_S | `5 * 60` | T |
 | _SLEPT_S | `3 * 60` | T |
 
 ### optics_limits.py
