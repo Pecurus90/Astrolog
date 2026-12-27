@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ReactNode, useState } from "react"
-import { BrowserRouter, NavLink, Route, Routes } from "react-router"
+import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router"
 
 import { api } from "./api/client"
-import { chiaveDelTelefono, tieniLaChiave } from "./chiaveDelTelefono"
+import { chiaveDelTelefono, tieniLaChiave } from "./abbinamento"
 import { Avviso } from "./componenti/Avviso"
 import { Tema, VesteSalvata, vesteDa } from "./componenti/Tema"
 import { caricaLingua, t, usaLingua } from "./i18n"
@@ -26,7 +26,7 @@ class NonAbbinato extends Error {}
  * control tower and the notifications, nothing else. Without a key it asks for the code. On the
  * NAS a phone opens the whole app instead.
  */
-export function AppDelTelefono() {
+export function AppAbbinata() {
   const cache = useQueryClient()
   const casa = useQuery({
     queryKey: CASA,
@@ -64,18 +64,13 @@ export function AppDelTelefono() {
 
 /** The two pages and the way from one to the other. */
 function LePagine() {
-  const voce = ({ isActive }: { isActive: boolean }) =>
-    `al-bottone ${isActive ? "al-bottone--pieno" : "al-bottone--contorno"}`
+  const notifiche = useLocation().pathname === NOTIFICHE
   return (
     <Fondo formato="telefono">
       <div className="al-avvio__contenitore al-colonna al-spazio-5">
         <nav className="al-riga al-spazio-3" aria-label={t("phone.nav")}>
-          <NavLink to="/" end className={voce}>
-            {t("nav.tower")}
-          </NavLink>
-          <NavLink to={NOTIFICHE} className={voce}>
-            {t("settings.notifications")}
-          </NavLink>
+          <Voce a="/" qui={!notifiche} nome={t("nav.tower")} />
+          <Voce a={NOTIFICHE} qui={notifiche} nome={t("settings.notifications")} />
         </nav>
         <main>
           <Routes>
@@ -85,6 +80,19 @@ function LePagine() {
         </main>
       </div>
     </Fondo>
+  )
+}
+
+/** A page's button in the bar: full on the page that is open. */
+function Voce({ a, qui, nome }: { a: string; qui: boolean; nome: string }) {
+  return (
+    <Link
+      to={a}
+      className={qui ? "al-bottone al-bottone--pieno" : "al-bottone al-bottone--contorno"}
+      aria-current={qui ? "page" : undefined}
+    >
+      {nome}
+    </Link>
   )
 }
 

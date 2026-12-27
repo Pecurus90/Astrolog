@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15493 (funzioni 4346, componenti 732, costanti 2934, classi 1073, metodi 240, tipi 569, regole 5599).
+Voci: 15498 (funzioni 4347, componenti 735, costanti 2935, classi 1073, metodi 240, tipi 569, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -53,7 +53,7 @@ Voci: 15493 (funzioni 4346, componenti 732, costanti 2934, classi 1073, metodi 2
 - `_tonight_step` funzione: Tonight's sky written before anyone reads it: at start and every round (#96).
 - `_weather_round` funzione: One weather round: climate, Moon calendar, tonight's and catalog sky, night setups, forecast when due, one history step; each failure logged apart.
 - `_weather_scheduler` funzione: Climate, forecast when `forecast.Cadence` says so, and one step of history: each on its own, so a fallen one is logged and what was there stays.
-- `create_app` funzione: `hosts` are allowed besides localhost (the NAS's name and address); with `token` (desktop) `access.refusal` decides who enters. `port`, `alone` (this PC only): what the plugin is told.
+- `create_app` funzione: `hosts`: the NAS's name and address; `token`: the desktop, where `access` decides who enters. `port`, `alone` (this PC only): the plugin's address; `proxy_port`: an https proxy's.
 
 ## backend/astrolog/api/archive.py
 
@@ -7660,11 +7660,13 @@ Voci: 15493 (funzioni 4346, componenti 732, costanti 2934, classi 1073, metodi 2
 ## backend/astrolog/startup.py
 
 - `AlreadyRunningError` classe: Another copy holds the data folder: two would scan over each other.
-- `DEFAULT_PORT` costante: The port the app listens on, in the address written in the plugin.
+- `DEFAULT_PORT` costante: The port the app listens on, in the address written in the plugin; the next is the proxy's.
 - `LOCAL_HOSTS` costante: hosts that mean this machine only: they get a token
 - `OWNER_ONLY` costante: File mode of the token: read and write for its owner only.
+- `_LOOPBACK` costante: reached by this machine's programs alone
 - `_OWN_PORT` costante: Windows: no other program takes the port over (Microsoft, "Using SO_REUSEADDR and SO_EXCLUSIVEADDRUSE"); elsewhere a restart need not wait for the old connections.
 - `_listener` funzione: A bound socket nobody else can share; IPv6 without the IPv4, which has its own.
+- `desktop_sockets` funzione: What the desktop listens on, for the house or for this PC alone (`host`), and the port kept for an https proxy, None when another program has it: then no phone, and the app starts.
 - `home_sockets` funzione: The desktop listens on every address, IPv4 and IPv6 (ADR 0055): `api.access` decides who enters. Without IPv6 the IPv4 alone; a taken port raises OSError.
 - `single_instance` funzione: OS lock on a file in the data folder, held while the returned file stays open; a dead process frees it. Taken: AlreadyRunningError.
 - `token_for` funzione: Access token for a local host, written to `token` in the data folder; None on a NAS host.
@@ -8165,14 +8167,15 @@ Voci: 15493 (funzioni 4346, componenti 732, costanti 2934, classi 1073, metodi 2
 - `App` componente: Root of the app: first-start wizard until done, then the routed pages, in the chosen language.
 - `Wizard` funzione: only the first start opens it: out of every other download
 
-## frontend/src/AppDelTelefono.tsx
+## frontend/src/AppAbbinata.tsx
 
 - `Abbina` componente: The code shown on the computer, typed once. On an iPhone's tab first the Home screen: the app there keeps its own key, and only it receives notifications.
-- `AppDelTelefono` componente: AstroLog on a **paired phone** (ADR 0056), served from the https address of a desktop: the control tower and the notifications, nothing else. Without a key it asks for the code. On the NAS a phone opens the whole app instead.
+- `AppAbbinata` componente: AstroLog on a **paired phone** (ADR 0056), served from the https address of a desktop: the control tower and the notifications, nothing else. Without a key it asks for the code. On the NAS a phone opens the whole app instead.
 - `CASA` costante: Query key of what the phone dresses with.
 - `LePagine` componente: The two pages and the way from one to the other.
 - `NOTIFICHE` costante: Where the notifications' section is, the same address as in the whole app.
 - `NonAbbinato` classe: The call was refused because the key opens nothing: never paired, or turned off.
+- `Voce` componente: A page's button in the bar: full on the page that is open.
 
 ## frontend/src/Archivio.tsx
 
@@ -9018,6 +9021,8 @@ Voci: 15493 (funzioni 4346, componenti 732, costanti 2934, classi 1073, metodi 2
 ## frontend/src/ImpostazioniTelefoni.tsx
 
 - `CartaTelefoni` componente: Impostazioni > Notifiche, **Telefoni** (ADR 0056): the code that pairs one, and the paired ones, each turned off by itself. On the NAS there is nothing to pair.
+- `IlCodice` componente: The code to type on the phone, large, and until when it is good.
+- `IlComando` componente: What gives AstroLog its https address, ready to copy; nothing where there is no port for it.
 - `OGNI_MS` costante: How often the open card reads them: with a code on screen the phone appears by itself.
 - `Righe` componente: A row for each phone: its name, since when, when it was heard, and Togli.
 - `TELEFONI` costante: Query key of the paired phones.
@@ -11046,6 +11051,14 @@ Voci: 15493 (funzioni 4346, componenti 732, costanti 2934, classi 1073, metodi 2
 - `Catalogo` componente: Where the star catalogue is taken, and which one (ADR 0036).
 - `WizardSolver` componente: The ASTAP step, shown **only** when the recognizer is not ready (tavola v82 `Primo avvio`, `V.astapNo`, `V.astapCat`, `A`). Which of the two cases is decided on entry by whoever mounts the step: a live answer would change the screen under the user's hands. - **Not a fault, a thing to do**: without ASTAP the app catalogues and counts the hours. - **The app downloads and runs nothing by itself**: it gives the address. - **ASTAP there, catalogue missing**: the path is not asked, it is already right.
 
+## frontend/src/abbinamento.ts
+
+- `RICORDA` costante: Where the phone keeps its key.
+- `chiaveDelTelefono` funzione: The phone's key; null: not paired, or not a phone.
+- `inMano` costante: The key of this visit, for a private window that remembers nothing.
+- `suTelefono` funzione: The page says it is on a phone, that pairs and sees the tower alone.
+- `tieniLaChiave` funzione: Keeps the key just given; null forgets it.
+
 ## frontend/src/anelloDeiFiltri.ts
 
 - `Fetta` tipo: A slice of a filter ring as the API sends it: where it starts and ends, in percent.
@@ -11341,14 +11354,6 @@ Voci: 15493 (funzioni 4346, componenti 732, costanti 2934, classi 1073, metodi 2
 - `sposta` funzione: La cartella registrata `id` ora sta in `percorso`. Torna il perche' del rifiuto, o niente.
 - `useCartelle` funzione: Le cartelle che l'app legge: chiederle, guardarci dentro, registrarle. Sta in un modulo suo perche' lo fanno in due -- il primo avvio e la sezione Cartelle delle Impostazioni -- e la sostanza e' la stessa. Scritta due volte, i **perche'** qui sotto sarebbero rimasti in una casa sola, e chi tocca l'altra non li vedrebbe. - **Si guarda prima di registrare.** La sonda dice quanti FITS ci sono senza scrivere niente: e' cosi' che si capisce di aver puntato la cartella giusta, invece di scoprirlo a scansione finita. E una cartella che non si raggiunge **non si puo' nemmeno aggiungere**: offrire il tasto sarebbe un invito a sbagliare. - **Si registra il percorso su cui si e' guardato**, non quello che torna dalla sonda: in DB finirebbe la stessa stringa -- `POST /folders` canonicalizza da se' -- ma cosi' la scrittura non dipende da un campo della risposta, che domani potrebbe sparire in silenzio. - **Durante la registrazione il tasto e' bloccato**: un doppio clic manderebbe due richieste, e la seconda tornerebbe 409 -- cioe' un avviso di fallimento su una scrittura riuscita. - **L'elenco arriva dall'API**, non da una lista tenuta qui: due verita' sulle stesse cartelle divergerebbero al primo errore di rete. - **Una cartella spostata non si registra di nuovo**: se la sonda la riconosce, il tasto la sposta, e le risposte date sulle sue cartelle la seguono. Registrata di nuovo, ogni frame avrebbe due posti e le risposte resterebbero sul percorso vecchio.
 - `useSfoglia` funzione: The NAS's folders under `dove` (the data root when `qui` is not given), one try: a failure is the page's to say, with its own words.
-
-## frontend/src/chiaveDelTelefono.ts
-
-- `RICORDA` costante: Where the phone keeps its key.
-- `chiaveDelTelefono` funzione: The phone's key; null: not paired, or not a phone.
-- `inMano` costante: The key of this visit, for a private window that remembers nothing.
-- `suTelefono` funzione: The page says it is on a phone, that pairs and sees the tower alone.
-- `tieniLaChiave` funzione: Keeps the key just given; null forgets it.
 
 ## frontend/src/colonna.ts
 
@@ -12131,7 +12136,7 @@ Voci: 15493 (funzioni 4346, componenti 732, costanti 2934, classi 1073, metodi 2
 
 ## frontend/src/main.tsx
 
-- `AppDelTelefono` funzione: only a paired phone opens it: out of every other download
+- `AppAbbinata` funzione: only a paired phone opens it: out of every other download
 - `dati` costante: La casa dei dati che arrivano dall'API: una sola, e le pagine ci chiedono dentro. Senza, ogni schermo si porterebbe il suo stato di caricamento e le sue copie -- e due parti della stessa pagina potrebbero mostrare due versioni dello stesso numero.
 - `radice` costante: the page node the app mounts into
 

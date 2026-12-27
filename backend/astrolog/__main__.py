@@ -15,7 +15,7 @@ from .startup import (
     DEFAULT_PORT,
     LOCAL_HOSTS,
     AlreadyRunningError,
-    home_sockets,
+    desktop_sockets,
     single_instance,
     token_for,
 )
@@ -34,8 +34,10 @@ def main() -> None:
     port = int(os.environ.get("ASTROLOG_PORT", DEFAULT_PORT))
     every_min = os.environ.get("ASTROLOG_SCAN_EVERY_MIN")
     hosts = [h.strip() for h in os.environ.get("ASTROLOG_HOSTS", "").split(",") if h.strip()]
+    listening, proxy_port = None, None  # the NAS: uvicorn binds, and a proxy needs no port apart
     try:
-        listening = None if host else home_sockets(port)
+        if host is None or host in LOCAL_HOSTS:
+            listening, proxy_port = desktop_sockets(host, port)
     except OSError:
         sys.exit(f"La porta {port} e' occupata da un altro programma.")
     token = token_for(host or LOCAL_HOSTS[0], data_dir())
@@ -47,6 +49,7 @@ def main() -> None:
         token=token,
         port=port,
         alone=host in LOCAL_HOSTS,
+        proxy_port=proxy_port,
     )
     server = uvicorn.Server(
         uvicorn.Config(app, host=host or LOCAL_HOSTS[0], port=port, log_config=None)

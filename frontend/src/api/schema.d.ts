@@ -10842,6 +10842,11 @@ export interface components {
              */
             pairs: boolean;
             /**
+             * Proxy Port
+             * @description Where an https proxy calls; null on the NAS, or if another program has it.
+             */
+            proxy_port: number | null;
+            /**
              * Phones
              * @description In order of arrival.
              */

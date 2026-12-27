@@ -199,6 +199,8 @@ export const itImpostazioni = {
   "settings.phones.again": "Un altro codice",
   "settings.phones.how":
     "Un telefono abbinato apre la Torre di controllo e riceve le notifiche; l\u{2019}archivio resta qui. Serve l\u{2019}indirizzo https di AstroLog: la guida, alla voce Sul telefono, dice come averlo.",
+  "settings.phones.command": "Indirizzo https, con Tailscale",
+  "settings.phones.command.copy": "Copia il comando di Tailscale",
   "settings.phones.nas":
     "Qui il telefono apre tutta l\u{2019}app e non si abbina. Per le notifiche serve l\u{2019}indirizzo https: la guida, alla voce Sul telefono, dice come averlo.",
   "settings.phones.code": "Scrivilo sul telefono. Vale una volta sola, fino alle {ora}.",

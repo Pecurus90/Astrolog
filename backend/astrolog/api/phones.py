@@ -31,6 +31,9 @@ class PhonesOut(BaseModel):
     """The card "Telefoni"."""
 
     pairs: bool = Field(description="False on the NAS: there a phone opens the whole app.")
+    proxy_port: int | None = Field(
+        description="Where an https proxy calls; null on the NAS, or if another program has it."
+    )
     phones: list[Phone] = Field(description="In order of arrival.")
 
 
@@ -62,8 +65,11 @@ class PhoneHome(BaseModel):
 
 def _card(request: Request, conn: sqlite3.Connection) -> PhonesOut:
     """The whole card, after a read or a write."""
+    state = request.app.state
     return PhonesOut(
-        pairs=bool(request.app.state.token), phones=[Phone(**p) for p in phones.every(conn)]
+        pairs=bool(state.token),
+        proxy_port=state.proxy_port,
+        phones=[Phone(**p) for p in phones.every(conn)],
     )
 
 

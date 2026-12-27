@@ -3,7 +3,7 @@ import { StrictMode, Suspense } from "react"
 import { createRoot } from "react-dom/client"
 
 import { App } from "./App"
-import { suTelefono } from "./chiaveDelTelefono"
+import { suTelefono } from "./abbinamento"
 import { nuoviDati } from "./dati"
 import { pigra } from "./pigra"
 // delivery's sheet, all in layers
@@ -16,7 +16,7 @@ import "./stili/vecchio/consegna.css"
 import "./stili/vecchio/telefono.css"
 
 // only a paired phone opens it: out of every other download
-const AppDelTelefono = pigra(() => import("./AppDelTelefono"), "AppDelTelefono")
+const AppAbbinata = pigra(() => import("./AppAbbinata"), "AppAbbinata")
 
 // La casa dei dati che arrivano dall'API: una sola, e le pagine ci chiedono dentro. Senza,
 // ogni schermo si porterebbe il suo stato di caricamento e le sue copie -- e due parti della
@@ -45,7 +45,7 @@ createRoot(radice).render(
     <QueryClientProvider client={dati}>
       {suTelefono() ? (
         <Suspense>
-          <AppDelTelefono />
+          <AppAbbinata />
         </Suspense>
       ) : (
         <App />

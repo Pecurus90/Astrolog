@@ -1,6 +1,6 @@
 import createClient from "openapi-fetch"
 
-import { chiaveDelTelefono } from "../chiaveDelTelefono"
+import { chiaveDelTelefono, suTelefono } from "../abbinamento"
 import type { paths } from "./schema"
 import { tokenFromPage } from "./token"
 
@@ -34,13 +34,14 @@ function rifiuto(status: number, code: string): Response {
 }
 
 // The phone's key comes after the page, with the code: read at each request, not at the start.
-api.use({
-  onRequest({ request }) {
-    const sua = chiaveDelTelefono()
-    if (sua !== null) request.headers.set(CHIAVE_HEADER, sua)
-    return request
-  },
-})
+if (suTelefono())
+  api.use({
+    onRequest({ request }) {
+      const sua = chiaveDelTelefono()
+      if (sua !== null) request.headers.set(CHIAVE_HEADER, sua)
+      return request
+    },
+  })
 
 // Un errore senza corpo (il 502 di un proxy) darebbe `error` vuoto, e chi chiama `if (error)` non
 // se ne accorgerebbe; una rete caduta lancerebbe l'errore del browser. Tutti e due diventano rifiuti.

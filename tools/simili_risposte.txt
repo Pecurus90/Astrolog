@@ -15707,7 +15707,7 @@ backend/astrolog/api/phones.py PairingCode -> backend/astrolog/api/phones.py pai
 backend/astrolog/api/phones.py PairingCode -> frontend/src/MeteoMisure.tsx fattori: diversa perche' il codice nella risposta; Pairing lo tiene in memoria, le altre lo usano
 backend/astrolog/api/phones.py PairingCode -> backend/astrolog/api/access.py _refused: diversa perche' il codice nella risposta; Pairing lo tiene in memoria, le altre lo usano
 backend/astrolog/api/phones.py PairIn -> backend/astrolog/api/phones.py pair_phone: diversa perche' cio' che il telefono scrive; le altre lo usano
-backend/astrolog/api/phones.py PairIn -> frontend/src/AppDelTelefono.tsx Abbina: diversa perche' cio' che il telefono scrive; le altre lo usano
+backend/astrolog/api/phones.py PairIn -> frontend/src/AppAbbinata.tsx Abbina: diversa perche' cio' che il telefono scrive; le altre lo usano
 backend/astrolog/api/phones.py PairIn -> backend/astrolog/spine/project_offers.py meet: diversa perche' cio' che il telefono scrive; le altre lo usano
 backend/astrolog/api/phones.py PairIn -> backend/astrolog/spine/research_words.py asked: diversa perche' cio' che il telefono scrive; le altre lo usano
 backend/astrolog/api/phones.py PairIn -> backend/astrolog/spine/archive_finished.py _pair_nights: diversa perche' cio' che il telefono scrive; le altre lo usano
@@ -15796,51 +15796,51 @@ backend/astrolog/spine/phones.py of_key -> backend/astrolog/spine/nina_computers
 backend/astrolog/spine/phones.py of_key -> backend/astrolog/spine/nina_computers.py is_new_call: diversa perche' il telefono di una chiave, il computer nell'altro modulo; tabelle diverse
 backend/astrolog/spine/phones.py of_key -> backend/astrolog/spine/nina_computers.py add: diversa perche' il telefono di una chiave, il computer nell'altro modulo; tabelle diverse
 backend/astrolog/spine/phones.py of_key -> backend/astrolog/db/config.py read: diversa perche' il telefono di una chiave, il computer nell'altro modulo; tabelle diverse
-frontend/src/AppDelTelefono.tsx NonAbbinato -> frontend/src/AppDelTelefono.tsx AppDelTelefono: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
-frontend/src/AppDelTelefono.tsx NonAbbinato -> backend/astrolog/spine/nina_computers.py of_key: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
-frontend/src/AppDelTelefono.tsx NonAbbinato -> frontend/src/TuttoDellaNotte.tsx NonTrovata: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
-frontend/src/AppDelTelefono.tsx NonAbbinato -> frontend/src/TuttoDellOggetto.tsx NonTrovato: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
-frontend/src/AppDelTelefono.tsx NonAbbinato -> frontend/src/AppDelTelefono.tsx Abbina: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
-frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/i18n/index.ts linguaDa: diversa perche' l'app di un telefono abbinato; App e' quella intera
-frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/i18n/index.ts usaLingua: diversa perche' l'app di un telefono abbinato; App e' quella intera
-frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/RicercaReportPagine.tsx Notti: diversa perche' l'app di un telefono abbinato; App e' quella intera
-frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/App.tsx App: diversa perche' l'app di un telefono abbinato; App e' quella intera
-frontend/src/AppDelTelefono.tsx AppDelTelefono -> frontend/src/Wizard.tsx sitoDiCasa: diversa perche' l'app di un telefono abbinato; App e' quella intera
-frontend/src/AppDelTelefono.tsx LePagine -> frontend/src/Impostazioni.tsx Notifiche: diversa perche' le due pagine del telefono; le altre sono pagine intere
-frontend/src/AppDelTelefono.tsx LePagine -> frontend/src/Selezione.tsx Testa: diversa perche' le due pagine del telefono; le altre sono pagine intere
-frontend/src/AppDelTelefono.tsx LePagine -> frontend/src/AnnoTelefono.tsx Statistiche: diversa perche' le due pagine del telefono; le altre sono pagine intere
-frontend/src/AppDelTelefono.tsx LePagine -> frontend/src/Impostazioni.tsx Impostazioni: diversa perche' le due pagine del telefono; le altre sono pagine intere
-frontend/src/AppDelTelefono.tsx LePagine -> backend/astrolog/research/campaigns.py _said: diversa perche' le due pagine del telefono; le altre sono pagine intere
-frontend/src/AppDelTelefono.tsx Abbina -> frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
-frontend/src/AppDelTelefono.tsx Abbina -> backend/astrolog/api/phones.py PairIn: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
-frontend/src/AppDelTelefono.tsx Abbina -> backend/astrolog/spine/project_offers.py meet: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
-frontend/src/AppDelTelefono.tsx Abbina -> backend/astrolog/api/phones.py pair_phone: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
-frontend/src/AppDelTelefono.tsx Abbina -> frontend/src/api/motivo.ts codiceDi: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
-frontend/src/chiaveDelTelefono.ts suTelefono -> frontend/src/api/token.ts tokenFromPage: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
-frontend/src/chiaveDelTelefono.ts suTelefono -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
-frontend/src/chiaveDelTelefono.ts suTelefono -> frontend/src/chiaveDelTelefono.ts chiaveDelTelefono: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
-frontend/src/chiaveDelTelefono.ts suTelefono -> frontend/src/RicercaReport.tsx stampa: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
-frontend/src/chiaveDelTelefono.ts suTelefono -> backend/astrolog/api/phones.py PhoneKey: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
-frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
-frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> frontend/src/chiaveDelTelefono.ts tieniLaChiave: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
-frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> backend/astrolog/api/access.py _phone: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
-frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> frontend/src/main.tsx AppDelTelefono: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
-frontend/src/chiaveDelTelefono.ts chiaveDelTelefono -> frontend/src/MisureDeiFrame.tsx ricorda: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
-frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/TorreParole.ts chiave: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
-frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
-frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
-frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/MisureDati.ts chiaveDi: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
-frontend/src/chiaveDelTelefono.ts tieniLaChiave -> frontend/src/chiaveDelTelefono.ts chiaveDelTelefono: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/AppAbbinata.tsx NonAbbinato -> frontend/src/AppAbbinata.tsx AppAbbinata: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppAbbinata.tsx NonAbbinato -> backend/astrolog/spine/nina_computers.py of_key: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppAbbinata.tsx NonAbbinato -> frontend/src/TuttoDellaNotte.tsx NonTrovata: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppAbbinata.tsx NonAbbinato -> frontend/src/TuttoDellOggetto.tsx NonTrovato: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppAbbinata.tsx NonAbbinato -> frontend/src/AppAbbinata.tsx Abbina: diversa perche' la chiave del telefono non apre; le altre sono altre mancanze
+frontend/src/AppAbbinata.tsx AppAbbinata -> frontend/src/i18n/index.ts linguaDa: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppAbbinata.tsx AppAbbinata -> frontend/src/i18n/index.ts usaLingua: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppAbbinata.tsx AppAbbinata -> frontend/src/RicercaReportPagine.tsx Notti: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppAbbinata.tsx AppAbbinata -> frontend/src/App.tsx App: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppAbbinata.tsx AppAbbinata -> frontend/src/Wizard.tsx sitoDiCasa: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/Impostazioni.tsx Notifiche: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/Selezione.tsx Testa: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/AnnoTelefono.tsx Statistiche: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/Impostazioni.tsx Impostazioni: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppAbbinata.tsx LePagine -> backend/astrolog/research/campaigns.py _said: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppAbbinata.tsx Abbina -> frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/AppAbbinata.tsx Abbina -> backend/astrolog/api/phones.py PairIn: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/AppAbbinata.tsx Abbina -> backend/astrolog/spine/project_offers.py meet: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/AppAbbinata.tsx Abbina -> backend/astrolog/api/phones.py pair_phone: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/AppAbbinata.tsx Abbina -> frontend/src/api/motivo.ts codiceDi: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/abbinamento.ts suTelefono -> frontend/src/api/token.ts tokenFromPage: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/abbinamento.ts suTelefono -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/abbinamento.ts suTelefono -> frontend/src/abbinamento.ts chiaveDelTelefono: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/abbinamento.ts suTelefono -> frontend/src/RicercaReport.tsx stampa: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/abbinamento.ts suTelefono -> backend/astrolog/api/phones.py PhoneKey: diversa perche' se la pagina e' servita a un telefono; le altre leggono chiavi
+frontend/src/abbinamento.ts chiaveDelTelefono -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/abbinamento.ts chiaveDelTelefono -> frontend/src/abbinamento.ts tieniLaChiave: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/abbinamento.ts chiaveDelTelefono -> backend/astrolog/api/access.py _phone: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/abbinamento.ts chiaveDelTelefono -> frontend/src/main.tsx AppAbbinata: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/abbinamento.ts chiaveDelTelefono -> frontend/src/MisureDeiFrame.tsx ricorda: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/abbinamento.ts tieniLaChiave -> frontend/src/TorreParole.ts chiave: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/abbinamento.ts tieniLaChiave -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/abbinamento.ts tieniLaChiave -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/abbinamento.ts tieniLaChiave -> frontend/src/MisureDati.ts chiaveDi: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
+frontend/src/abbinamento.ts tieniLaChiave -> frontend/src/abbinamento.ts chiaveDelTelefono: diversa perche' scrive la chiave del telefono; le altre leggono o sono altri valori
 frontend/src/ImpostazioniTelefoni.tsx Telefoni -> backend/astrolog/api/phones.py PhonesOut: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
 frontend/src/ImpostazioniTelefoni.tsx Telefoni -> backend/astrolog/api/phones.py paired_phones: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
 frontend/src/ImpostazioniTelefoni.tsx Telefoni -> frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
 frontend/src/ImpostazioniTelefoni.tsx Telefoni -> backend/astrolog/api/phones.py _card: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
 frontend/src/ImpostazioniTelefoni.tsx Telefoni -> frontend/src/ImpostazioniTelefoni.tsx Righe: diversa perche' il tipo della carta Telefoni, dallo schema generato; le altre la compongono
-frontend/src/ImpostazioniTelefoni.tsx Telefono -> frontend/src/chiaveDelTelefono.ts chiaveDelTelefono: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
+frontend/src/ImpostazioniTelefoni.tsx Telefono -> frontend/src/abbinamento.ts chiaveDelTelefono: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
 frontend/src/ImpostazioniTelefoni.tsx Telefono -> backend/astrolog/api/access.py _phone: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
 frontend/src/ImpostazioniTelefoni.tsx Telefono -> backend/astrolog/api/notifications.py _phone_of: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
 frontend/src/ImpostazioniTelefoni.tsx Telefono -> backend/astrolog/api/phones.py PhoneHome: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
-frontend/src/ImpostazioniTelefoni.tsx Telefono -> frontend/src/main.tsx AppDelTelefono: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
+frontend/src/ImpostazioniTelefoni.tsx Telefono -> frontend/src/main.tsx AppAbbinata: diversa perche' il tipo di un telefono, dallo schema generato; le altre sono altri dati
 frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser -> backend/astrolog/notify/devices.py Device: diversa perche' il nome a schermo di un browser; le altre ne tengono i dati
 frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser -> backend/astrolog/api/notifications.py PushDevice: diversa perche' il nome a schermo di un browser; le altre ne tengono i dati
 frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser -> backend/astrolog/spine/phones.py add: diversa perche' il nome a schermo di un browser; le altre ne tengono i dati
@@ -15856,11 +15856,11 @@ frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniNinaComp
 frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' le righe dei telefoni; le altre righe hanno altri campi
 frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' le righe dei telefoni; le altre righe hanno altri campi
 frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera: diversa perche' le righe dei telefoni; le altre righe hanno altri campi
-frontend/src/main.tsx AppDelTelefono -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' l'app di un telefono abbinato; App e' quella intera
-frontend/src/main.tsx AppDelTelefono -> frontend/src/chiaveDelTelefono.ts chiaveDelTelefono: diversa perche' l'app di un telefono abbinato; App e' quella intera
-frontend/src/main.tsx AppDelTelefono -> backend/astrolog/api/app.py create_app: diversa perche' l'app di un telefono abbinato; App e' quella intera
-frontend/src/main.tsx AppDelTelefono -> backend/astrolog/api/app.py _lifespan: diversa perche' l'app di un telefono abbinato; App e' quella intera
-frontend/src/main.tsx AppDelTelefono -> frontend/src/disegnoDelTreno.ts PILLOLA_PX: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppAbbinata -> frontend/src/ImpostazioniTelefoni.tsx Telefono: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppAbbinata -> frontend/src/abbinamento.ts chiaveDelTelefono: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppAbbinata -> backend/astrolog/api/app.py create_app: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppAbbinata -> backend/astrolog/api/app.py _lifespan: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppAbbinata -> frontend/src/disegnoDelTreno.ts PILLOLA_PX: diversa perche' l'app di un telefono abbinato; App e' quella intera
 frontend/src/PrimoAvvioCornice.tsx Fondo -> frontend/src/componenti/Pagina.tsx Pagina: diversa perche' il fondo di una pagina senza telaio; Pagina sta dentro il telaio
 frontend/src/PrimoAvvioCornice.tsx Fondo -> frontend/src/ImpostazioniComune.tsx GrigliaImpostazioni: diversa perche' il fondo di una pagina senza telaio; Pagina sta dentro il telaio
 frontend/src/PrimoAvvioCornice.tsx Fondo -> frontend/src/DashboardTelefono.tsx ColonnaTelefono: diversa perche' il fondo di una pagina senza telaio; Pagina sta dentro il telaio
@@ -15871,4 +15871,38 @@ backend/astrolog/api/access.py _is_free -> backend/astrolog/spine/planner_create
 backend/astrolog/api/notifications.py _devices -> backend/astrolog/api/access.py _phone_refusal: diversa perche' i dispositivi che chi chiama puo' vedere; le altre sono rotte o il telefono
 backend/astrolog/home_net.py is_proxied -> backend/astrolog/api/access.py TrustedNames: diversa perche' se una richiesta passa da un proxy di qui; caller decide con quella
 backend/astrolog/spine/backup.py _stays_out -> backend/astrolog/api/access.py Caller: diversa perche' dice quali sezioni non tornano su questa macchina; le altre scrivono o riportano
-frontend/src/AppDelTelefono.tsx Abbina -> backend/astrolog/api/access.py _phone_refusal: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/AppAbbinata.tsx Abbina -> backend/astrolog/api/access.py _phone_refusal: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+backend/astrolog/__main__.py main -> backend/astrolog/startup.py desktop_sockets: diversa perche' avvia tutto; le altre ne sono un pezzo
+backend/astrolog/__main__.py main -> backend/astrolog/api/access.py caller: diversa perche' avvia tutto; le altre ne sono un pezzo
+backend/astrolog/api/access.py caller -> backend/astrolog/__main__.py main: diversa perche' decide da dove viene una richiesta; le altre guardano un indirizzo o un'intestazione
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/phones.py _card: diversa perche' costruisce l'app; le altre ne sono un pezzo
+backend/astrolog/api/phones.py PhonesOut -> backend/astrolog/startup.py desktop_sockets: diversa perche' la risposta della carta Telefoni; le altre la compongono o la leggono
+backend/astrolog/api/phones.py _card -> backend/astrolog/api/app.py create_app: diversa perche' compone la carta Telefoni; quella di nina_link i computer
+backend/astrolog/startup.py desktop_sockets -> backend/astrolog/startup.py home_sockets: diversa perche' tutte le porte del desktop, quella del proxy compresa; home_sockets solo quelle di casa
+backend/astrolog/startup.py desktop_sockets -> backend/astrolog/__main__.py main: diversa perche' tutte le porte del desktop, quella del proxy compresa; home_sockets solo quelle di casa
+backend/astrolog/startup.py desktop_sockets -> backend/astrolog/startup.py _listener: diversa perche' tutte le porte del desktop, quella del proxy compresa; home_sockets solo quelle di casa
+backend/astrolog/startup.py desktop_sockets -> backend/astrolog/api/phones.py PhonesOut: diversa perche' tutte le porte del desktop, quella del proxy compresa; home_sockets solo quelle di casa
+backend/astrolog/startup.py desktop_sockets -> backend/astrolog/api/phones.py _card: diversa perche' tutte le porte del desktop, quella del proxy compresa; home_sockets solo quelle di casa
+frontend/src/abbinamento.ts chiaveDelTelefono -> backend/astrolog/api/phones.py Phone: diversa perche' la chiave tenuta dal telefono; tokenFromPage quella di avvio
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/ImpostazioniNotifiche.tsx Notifiche: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/ImpostazioniNotifiche.tsx Scrivi: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/TelaioComune.tsx titoloDi: diversa perche' le due pagine del telefono; le altre sono pagine intere
+frontend/src/AppAbbinata.tsx Voce -> frontend/src/Layout.tsx PillolaDellaPagina: diversa perche' il pulsante di una pagina nella barra del telefono; le altre sono voci di altri menu
+frontend/src/AppAbbinata.tsx Voce -> frontend/src/MeteoCielo.tsx dettoDellOra: diversa perche' il pulsante di una pagina nella barra del telefono; le altre sono voci di altri menu
+frontend/src/AppAbbinata.tsx Voce -> frontend/src/RicercaReport.tsx Tasto: diversa perche' il pulsante di una pagina nella barra del telefono; le altre sono voci di altri menu
+frontend/src/AppAbbinata.tsx Voce -> frontend/src/DashboardNotte.tsx momentoDi: diversa perche' il pulsante di una pagina nella barra del telefono; le altre sono voci di altri menu
+frontend/src/AppAbbinata.tsx Voce -> frontend/src/Layout.tsx TondoDellaTorre: diversa perche' il pulsante di una pagina nella barra del telefono; le altre sono voci di altri menu
+frontend/src/ImpostazioniTelefoni.tsx IlComando -> frontend/src/ImpostazioniTelefoni.tsx Righe: diversa perche' il comando di Tailscale da copiare; le altre righe mostrano dati
+frontend/src/ImpostazioniTelefoni.tsx IlComando -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' il comando di Tailscale da copiare; le altre righe mostrano dati
+frontend/src/ImpostazioniTelefoni.tsx IlComando -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' il comando di Tailscale da copiare; le altre righe mostrano dati
+frontend/src/ImpostazioniTelefoni.tsx IlComando -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera: diversa perche' il comando di Tailscale da copiare; le altre righe mostrano dati
+frontend/src/ImpostazioniTelefoni.tsx IlComando -> frontend/src/ImpostazioniNinaComputer.tsx Indirizzi: diversa perche' il comando di Tailscale da copiare; le altre righe mostrano dati
+frontend/src/main.tsx AppAbbinata -> frontend/src/AppAbbinata.tsx AppAbbinata: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/main.tsx AppAbbinata -> backend/astrolog/api/selection_starts.py StartRuleOut: diversa perche' l'app di un telefono abbinato; App e' quella intera
+frontend/src/AppAbbinata.tsx Abbina -> frontend/src/ImpostazioniTelefoni.tsx IlCodice: diversa perche' il modulo del codice sul telefono; le altre sono la carta sul computer o la rotta
+frontend/src/ImpostazioniTelefoni.tsx IlCodice -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' il codice da scrivere sul telefono; le altre righe mostrano altro
+frontend/src/ImpostazioniTelefoni.tsx IlCodice -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera: diversa perche' il codice da scrivere sul telefono; le altre righe mostrano altro
+frontend/src/ImpostazioniTelefoni.tsx IlCodice -> frontend/src/TiltCurvatura.tsx TiltCurvatura: diversa perche' il codice da scrivere sul telefono; le altre righe mostrano altro
+frontend/src/ImpostazioniTelefoni.tsx IlCodice -> backend/astrolog/api/phones.py PairingCode: diversa perche' il codice da scrivere sul telefono; le altre righe mostrano altro
+frontend/src/ImpostazioniTelefoni.tsx IlCodice -> frontend/src/ImpostazioniSitiCodice.tsx RigaCodice: diversa perche' il codice da scrivere sul telefono; le altre righe mostrano altro

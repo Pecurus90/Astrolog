@@ -193,6 +193,8 @@ export const enImpostazioni = {
   "settings.phones.again": "Another code",
   "settings.phones.how":
     "A paired phone opens the Control tower and receives the notifications; the archive stays here. It takes AstroLog\u{2019}s https address: the guide, under On the phone, says how to get one.",
+  "settings.phones.command": "https address, with Tailscale",
+  "settings.phones.command.copy": "Copy the Tailscale command",
   "settings.phones.nas":
     "Here a phone opens the whole app and needs no pairing. Notifications take the https address: the guide, under On the phone, says how to get one.",
   "settings.phones.code": "Type it on the phone. It is good once, until {ora}.",

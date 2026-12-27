@@ -58,7 +58,10 @@ def caller(scope: Scope) -> Caller:
     """Who calls. The server gives the address a proxy of this machine says it calls for."""
     peer, headers = _peer(scope), Headers(scope=scope)
     if home_net.is_this_machine(peer):
-        proxied = home_net.is_proxied(headers, LOCAL_HOSTS)
+        # its own port tells the proxy even when it says nothing; the rest is for one sent astray
+        port = scope["app"].state.proxy_port
+        proxied = port is not None and (scope.get("server") or (None, None))[1] == port
+        proxied = proxied or home_net.is_proxied(headers, LOCAL_HOSTS)
         return Caller.PHONE if proxied else Caller.HERE
     # a proxy elsewhere at home (a container): the server does not read for whom it calls
     behind = [a.strip() for v in headers.getlist("x-forwarded-for") for a in v.split(",")]

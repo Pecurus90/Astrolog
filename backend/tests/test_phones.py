@@ -21,6 +21,7 @@ from group_bench import luogo
 
 AVVIO = "la-chiave-di-avvio"
 TS = "pc.rete.ts.net"
+PORTA_PROXY = 8766
 IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Mobile/15E148"
 CARTA, ABBINA = "/api/v1/settings/phones", "/api/v1/phones/pair"
 NOTIFICHE = "/api/v1/notifications"
@@ -39,7 +40,9 @@ def web(tmp_path):
 
 @pytest.fixture
 def app(db_path, web):
-    return create_app(db_path, token=AVVIO, web_dir=web, hosts=["astro.casa.it"])
+    return create_app(
+        db_path, token=AVVIO, web_dir=web, hosts=["astro.casa.it"], proxy_port=PORTA_PROXY
+    )
 
 
 @pytest.fixture
@@ -70,7 +73,7 @@ def db(app, db_path):
 
 
 def test_a_phone_pairs_once_with_the_code_on_the_screen(app, qui):
-    assert qui.get(CARTA).json() == {"pairs": True, "phones": []}
+    assert qui.get(CARTA).json() == {"pairs": True, "proxy_port": 8766, "phones": []}
     r = qui.post(f"{CARTA}/code").json()
     assert re.fullmatch(r"\d{6}", r["code"])
     tel = _telefono(app)
@@ -150,6 +153,16 @@ def test_what_comes_through_a_proxy_of_this_pc_is_never_this_pc(app, nome, testa
     assert (r.status_code, r.json()["detail"]["code"]) == (403, "phone_only")
 
 
+def test_a_proxy_that_says_nothing_is_known_by_its_port(app):
+    """nginx senza configurazione: chiama `127.0.0.1` e non aggiunge niente."""
+    c = TestClient(app, base_url=f"http://127.0.0.1:{PORTA_PROXY}", client=("127.0.0.1", 40000))
+    assert AVVIO not in c.get("/").text
+    r = c.get("/api/v1/settings", headers={TOKEN_HEADER: AVVIO})
+    assert (r.status_code, r.json()["detail"]["code"]) == (403, "phone_only")
+    qui = TestClient(app, base_url="http://127.0.0.1:8765", client=("127.0.0.1", 40000))
+    assert AVVIO in qui.get("/").text
+
+
 @pytest.mark.parametrize("nome", ["localhost", "LOCALHOST", "127.0.0.1"])
 def test_this_pc_is_known_by_its_own_names(app, nome):
     c = TestClient(app, base_url=f"http://{nome}", client=("127.0.0.1", 40000))
@@ -193,7 +206,7 @@ def test_from_the_internet_nobody_enters_not_even_by_the_proxy(app, qui):
 def test_a_proxy_in_a_container_says_for_whom_it_calls(catena, chi):
     """Uvicorn legge `X-Forwarded-For` solo dal loopback: da un container lo si guarda qui."""
     testate = [] if catena is None else [(b"x-forwarded-for", catena.encode())]
-    scope = {"type": "http", "client": ("172.18.0.2", 40000), "headers": testate}
+    scope = {"type": "http", "client": ("172.18.0.2", 40000), "headers": testate}  # niente app
     assert access.caller(scope) == chi
 
 

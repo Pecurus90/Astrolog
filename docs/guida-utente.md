@@ -873,7 +873,8 @@ Serve un indirizzo **https**: senza, nessun browser permette le notifiche. Il mo
 1. Installa Tailscale sul computer (o sul NAS) dove gira AstroLog e sul telefono, con lo stesso account.
 2. Nel pannello di Tailscale, alla pagina **DNS**, accendi **MagicDNS** e **HTTPS Certificates**. Il nome del
    computer finisce in un elenco pubblico di certificati: se dice qualcosa di te, prima cambialo.
-3. Sul computer apri un terminale e scrivi `tailscale serve --bg 8765`. Ti risponde con l'indirizzo, del tipo
+3. Sul computer apri un terminale e scrivi `tailscale serve --bg 8766` (il comando e' anche nella carta
+   *Telefoni*, da copiare); su un NAS la porta e' `8765`. Ti risponde con l'indirizzo, del tipo
    `https://computer.nome-rete.ts.net`. Resta acceso anche dopo un riavvio; `tailscale serve reset` lo spegne.
 4. Apri quell'indirizzo sul telefono, con Tailscale acceso. **Su iPhone e iPad** (iOS 16.4 o dopo) in Safari
    tocca *Condividi*, *Aggiungi alla schermata Home*, e apri AstroLog da li'. **Su Android** basta Chrome o
@@ -890,9 +891,9 @@ impostazioni del telefono, alla voce del browser o dell'app.
 **Non usare Tailscale Funnel** e non aprire la porta sul router: mettono AstroLog su Internet. Su PC e Mac chi
 arriva da li' viene respinto; un NAS invece non ha chiave, e chiunque entrerebbe.
 
-**Con un proxy tuo** (Caddy, nginx), sullo stesso computer di AstroLog: fagli passare il nome chiesto
-(`Host`) e `X-Forwarded-For`, e scrivi quel nome in `ASTROLOG_HOSTS`. nginx da solo non lo fa: senza quelle
-due righe AstroLog crede che ogni chiamata venga dal suo PC, e chi passa dal proxy apre tutto l'archivio.
+**Con un proxy tuo** (Caddy, nginx), sullo stesso computer di AstroLog: fallo puntare a `127.0.0.1:8766`, la
+porta fatta per lui, **mai alla 8765**, dove potrebbe passare per il PC stesso e aprire tutto l'archivio.
+Fagli passare il nome chiesto (`Host`) e `X-Forwarded-For`, e scrivi quel nome in `ASTROLOG_HOSTS`.
 
 ### Gli avvisi
 

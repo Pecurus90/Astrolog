@@ -12,7 +12,8 @@ from typing import IO
 log = logging.getLogger(__name__)
 
 LOCAL_HOSTS = ("127.0.0.1", "localhost")  # hosts that mean this machine only: they get a token
-# The port the app listens on, in the address written in the plugin.
+_LOOPBACK = LOCAL_HOSTS[0]  # reached by this machine's programs alone
+# The port the app listens on, in the address written in the plugin; the next is the proxy's.
 DEFAULT_PORT = 8765  # [D ADR 0055: http://127.0.0.1:8765 is the plugin's own default]
 # Windows: no other program takes the port over (Microsoft, "Using SO_REUSEADDR and
 # SO_EXCLUSIVEADDRUSE"); elsewhere a restart need not wait for the old connections.
@@ -53,6 +54,20 @@ def home_sockets(port: int) -> list[socket.socket]:
     except OSError:
         log.info("no IPv6 here: IPv4 alone")
     return listening
+
+
+def desktop_sockets(host: str | None, port: int) -> tuple[list[socket.socket], int | None]:
+    """What the desktop listens on, for the house or for this PC alone (`host`), and the port kept
+    for an https proxy, None when another program has it: then no phone, and the app starts."""
+    alone = _LOOPBACK, port
+    listening = home_sockets(port) if host is None else [_listener(socket.AF_INET, *alone)]
+    for_proxy = port + 1
+    try:
+        listening.append(_listener(socket.AF_INET, _LOOPBACK, for_proxy))
+    except OSError:
+        log.warning("port %s is taken: no https proxy for the phones", for_proxy)
+        return listening, None
+    return listening, for_proxy
 
 
 def _listener(family: socket.AddressFamily, address: str, port: int) -> socket.socket:

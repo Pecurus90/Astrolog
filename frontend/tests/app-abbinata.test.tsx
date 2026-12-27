@@ -39,8 +39,8 @@ const conIDati = (cosa: React.ReactElement) =>
 /** L'app del telefono coi moduli nuovi, come `disegna`: il client nasce col `fetch` del banco. */
 async function telefono() {
   vi.resetModules()
-  const { AppDelTelefono } = await import("../src/AppDelTelefono")
-  return conIDati(<AppDelTelefono />)
+  const { AppAbbinata } = await import("../src/AppAbbinata")
+  return conIDati(<AppAbbinata />)
 }
 
 /** La carta del computer, dentro un router. */
@@ -143,7 +143,7 @@ describe("AstroLog sul telefono", () => {
   })
 
   it("sul computer non c'e' nessuna chiave di telefono", async () => {
-    const { chiaveDelTelefono, suTelefono } = await import("../src/chiaveDelTelefono")
+    const { chiaveDelTelefono, suTelefono } = await import("../src/abbinamento")
     localStorage.setItem(RICORDA, "dimenticata")
     expect(suTelefono()).toBe(false)
     expect(chiaveDelTelefono()).toBeNull()
@@ -157,7 +157,7 @@ describe("Impostazioni, Telefoni", () => {
   const muto = { ...iphone, id: 2, browser: null, system: "Android", heard_at: null }
 
   it("il codice a schermo, i telefoni, e Togli", async () => {
-    const corpo = { pairs: true, phones: [iphone, muto] }
+    const corpo = { pairs: true, proxy_port: 8766, phones: [iphone, muto] }
     rispondi({
       [`POST ${VIA}/code`]: {
         stato: 200,
@@ -169,6 +169,7 @@ describe("Impostazioni, Telefoni", () => {
     await carta()
     const c = within(await screen.findByRole("region", { name: "Telefoni" }))
     expect(c.getByText("Safari su iPhone")).toBeDefined()
+    expect(c.getByText("tailscale serve --bg 8766")).toBeDefined()
     expect(c.getByText("sentito 5 minuti fa")).toBeDefined()
     expect(c.getByText("non si è ancora fatto sentire")).toBeDefined()
     fireEvent.click(c.getByRole("button", { name: "Abbina un telefono" }))
@@ -180,7 +181,7 @@ describe("Impostazioni, Telefoni", () => {
   })
 
   it("sul NAS niente codice; se non si legge o non si salva lo dice", async () => {
-    rispondi({ [VIA]: { stato: 200, corpo: { pairs: false, phones: [] } } })
+    rispondi({ [VIA]: { stato: 200, corpo: { pairs: false, proxy_port: null, phones: [] } } })
     await carta()
     expect(await screen.findByText(/apre tutta l’app/)).toBeDefined()
     expect(screen.queryByRole("button")).toBeNull()
@@ -192,7 +193,7 @@ describe("Impostazioni, Telefoni", () => {
     rispondi({
       [`POST ${VIA}/code`]: { stato: 500, corpo: {} },
       [`DELETE ${VIA}/1`]: { stato: 500, corpo: {} },
-      [VIA]: { stato: 200, corpo: { pairs: true, phones: [iphone] } },
+      [VIA]: { stato: 200, corpo: { pairs: true, proxy_port: null, phones: [iphone] } },
     })
     await carta()
     fireEvent.click(await screen.findByRole("button", { name: "Abbina un telefono" }))

@@ -4,6 +4,7 @@ import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
+import { Copia } from "./componenti/Copia"
 import { useFormato } from "./componenti/formato"
 import { Testa } from "./ImpostazioniScansioni"
 import { fa, giorno, orario, t } from "./i18n"
@@ -92,16 +93,37 @@ export function CartaTelefoni() {
       <p className="al-testo al-testo--testo">
         {t(letto.data.pairs ? "settings.phones.how" : "settings.phones.nas")}
       </p>
-      {codice.data && (
-        <div className="al-tessera al-tessera--fissa al-spazio-3" aria-live="polite">
-          <b className="al-testo al-testo--titolo-grande al-testo--forte">{codice.data.code}</b>
-          <span className="al-testo al-testo--piccolo al-testo--tenue">
-            {t("settings.phones.code", { ora: orario(codice.data.expires_at) })}
-          </span>
-        </div>
-      )}
+      <IlComando porta={letto.data.proxy_port} />
+      {codice.data && <IlCodice c={codice.data} />}
       <Righe telefoni={letto.data.phones} onTogli={(id) => togli.mutate(id)} />
     </Carta>
+  )
+}
+
+/** The code to type on the phone, large, and until when it is good. */
+function IlCodice({ c }: { c: components["schemas"]["PairingCode"] }) {
+  return (
+    <div className="al-tessera al-tessera--fissa al-spazio-3" aria-live="polite">
+      <b className="al-testo al-testo--titolo-grande al-testo--forte">{c.code}</b>
+      <span className="al-testo al-testo--piccolo al-testo--tenue">
+        {t("settings.phones.code", { ora: orario(c.expires_at) })}
+      </span>
+    </div>
+  )
+}
+
+/** What gives AstroLog its https address, ready to copy; nothing where there is no port for it. */
+function IlComando({ porta }: { porta: number | null }) {
+  if (porta === null) return null
+  const comando = `tailscale serve --bg ${porta}`
+  return (
+    <div className="al-imp-riga al-separato al-testo al-testo--testo al-imp__nina-blocco-1">
+      <span className="al-testo--tenue">{t("settings.phones.command")}</span>
+      <span className="al-imp-valore">
+        <code className="al-imp-chiave">{comando}</code>
+        <Copia testo={comando} aria={t("settings.phones.command.copy")} />
+      </span>
+    </div>
   )
 }
 

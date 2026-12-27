@@ -344,10 +344,11 @@ def create_app(  # noqa: PLR0913
     token: str | None = None,
     port: int = DEFAULT_PORT,
     alone: bool = False,
+    proxy_port: int | None = None,
     web_dir: str | Path | None = None,
 ) -> FastAPI:
-    """`hosts` are allowed besides localhost (the NAS's name and address); with `token` (desktop)
-    `access.refusal` decides who enters. `port`, `alone` (this PC only): what the plugin is told."""
+    """`hosts`: the NAS's name and address; `token`: the desktop, where `access` decides who enters.
+    `port`, `alone` (this PC only): the plugin's address; `proxy_port`: an https proxy's."""
     if db_path is None:
         from ..db.paths import db_path as default_db_path
 
@@ -373,6 +374,7 @@ def create_app(  # noqa: PLR0913
     app.state.pairing = None  # the code shown for a phone, `spine.phones.Pairing`
     app.state.port = port
     app.state.alone = alone
+    app.state.proxy_port = proxy_port
     app.state.last_scan = None  # (folder_id, run_id) of the last scan started
     app.state.gesture = None  # that gesture (its first receipt's id): its outcome, its receipts
     app.state.backup_offer = backup.offered_on_start(db_path)

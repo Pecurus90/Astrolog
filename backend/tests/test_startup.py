@@ -16,7 +16,13 @@ import pytest
 
 import astrolog.__main__ as avvio
 from astrolog import startup
-from astrolog.startup import AlreadyRunningError, home_sockets, single_instance, token_for
+from astrolog.startup import (
+    AlreadyRunningError,
+    desktop_sockets,
+    home_sockets,
+    single_instance,
+    token_for,
+)
 
 
 def test_the_app_starts_without_the_measuring_pipeline():
@@ -72,6 +78,7 @@ def test_the_nas_scan_cadence_reaches_the_app(monkeypatch, minuti, secondi):
     avvio.main()
     assert chiesto["scan_every_s"] == secondi
     assert _Fermo.prese is None and chiesto["token"] is None  # the NAS: uvicorn binds, no key
+    assert chiesto["proxy_port"] is None
 
 
 class _Fermo:
@@ -93,7 +100,7 @@ def _avvia(monkeypatch, tmp_path, prese):
     monkeypatch.setattr(avvio, "data_dir", lambda: tmp_path)
     monkeypatch.setattr(avvio, "create_app", lambda *a, **k: chiesto.update(k))
     monkeypatch.setattr(avvio.uvicorn, "Server", _Fermo)
-    monkeypatch.setattr(avvio, "home_sockets", prese)
+    monkeypatch.setattr(avvio, "desktop_sockets", lambda _host, porta: (prese(porta), porta + 1))
     monkeypatch.setenv("ASTROLOG_PORT", "9123")
     monkeypatch.delenv("ASTROLOG_HOST", raising=False)
     avvio.main()
@@ -105,6 +112,7 @@ def test_the_desktop_listens_to_the_house_and_still_has_its_key(monkeypatch, tmp
     chiesto = _avvia(monkeypatch, tmp_path, lambda porta: [f"presa {porta}"])
     assert _Fermo.prese == ["presa 9123"]
     assert chiesto["token"] and chiesto["port"] == 9123 and chiesto["alone"] is False
+    assert chiesto["proxy_port"] == 9124
 
 
 def test_a_start_that_failed_is_an_error_and_ctrl_c_is_not(monkeypatch, tmp_path):
@@ -159,6 +167,32 @@ def test_the_desktop_sockets_take_every_address_and_nobody_shares_them():
     finally:
         for p in prese:
             p.close()
+
+
+@pytest.mark.parametrize("host, da", [(None, "0.0.0.0"), ("127.0.0.1", "127.0.0.1")])  # noqa: S104
+def test_the_proxy_has_a_port_of_its_own_reached_from_this_pc_alone(host, da):
+    with socket.socket() as libera:
+        libera.bind(("127.0.0.1", 0))
+        porta = libera.getsockname()[1]
+    prese, del_proxy = desktop_sockets(host, porta)
+    try:
+        assert del_proxy == porta + 1
+        assert prese[0].getsockname() == (da, porta)
+        assert prese[-1].getsockname() == ("127.0.0.1", porta + 1)
+    finally:
+        for p in prese:
+            p.close()
+
+
+def test_the_proxys_port_taken_does_not_stop_the_app(caplog):
+    with socket.socket() as occupata:
+        occupata.bind(("127.0.0.1", 0))
+        occupata.listen()
+        prese, del_proxy = desktop_sockets("127.0.0.1", occupata.getsockname()[1] - 1)
+        assert del_proxy is None
+        assert len(prese) == 1
+        prese[0].close()
+    assert "no https proxy" in caplog.text
 
 
 def test_without_ipv6_the_desktop_listens_on_ipv4_alone(monkeypatch):
