@@ -43,6 +43,9 @@ ROOT_FILES = {
 TOKEN_META = '<meta name="astrolog-token" content="{key}">'  # noqa: S105 - template, not a key
 # Tells the page it is on a phone, that pairs and sees the tower alone (ADR 0056).
 PHONE_META = '<meta name="astrolog-phone" content="1">'
+# Tells the page what to ask before the app: `access.Door` (ADR 0058).
+DOOR_META = '<meta name="astrolog-door" content="{door}">'
+CLOSED = "closed"  # the door of a page with no password to ask for: a 403
 API_PATH = "/api/"  # URL prefix of the API: paths under it never get the page.
 # The page carries the key: only the backend's own files load and run, nothing inline (MDN, CSP).
 # blob: for the previews, read with the key and shown from memory: an <img> sends no header.
@@ -184,10 +187,12 @@ def _served(app: FastAPI, request: Request) -> HTMLResponse:
     if not index.is_file():
         raise HTTPException(status_code=404, detail={"code": "page_not_built"})
     html = index.read_bytes().decode()
-    if app.state.token:  # the start-up key only to whom `access` knows is this machine
-        here = request.state.is_here
-        html = with_key(html, app.state.token) if here else _with_meta(html, PHONE_META)
-    return HTMLResponse(
-        html,
-        headers=_PAGE_HEADERS,
-    )
+    state = request.state  # what `access` knows of the caller
+    if state.is_here:  # the start-up key only to this machine
+        html = with_key(html, app.state.token)
+    if state.pairs:
+        html = _with_meta(html, PHONE_META)
+    if state.door:
+        html = _with_meta(html, DOOR_META.format(door=state.door))
+    status = 403 if state.door == CLOSED else 200
+    return HTMLResponse(html, status_code=status, headers=_PAGE_HEADERS)

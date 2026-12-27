@@ -113,8 +113,8 @@ D9]) restano in [`piano-della-notte.md`](piano-della-notte.md) *Ricerca*, passo 
 
 **La strada** (ADR 0055): ogni computer con N.I.N.A. ha la sua chiave (Impostazioni › N.I.N.A.,
 «Computer col plugin»), mandata in `X-AstroLog-Token` su ogni chiamata; apre solo le rotte del
-plugin, **da qualunque rete** (M 27/12): nessun rifiuto per l'indirizzo o per http. 401 `token_required`, in JSON: chiave mancante, sbagliata o spenta (sul NAS si puo' non mandarla);
-403 `plugin_only` (chiave buona, rotta non del plugin o non ancora fatta: mai un 401, che fermerebbe tutta la coda del plugin); da un indirizzo di Internet le rotte non del plugin sono 403 `outside_home`. Ogni chiamata data il computer; il piano ne scrive setup e sito.
+plugin, **da qualunque rete** (M 27/12): nessun rifiuto per l'indirizzo o per http. 401 `token_required`, in JSON: chiave mancante, sbagliata o spenta (sul NAS senza password, da casa, si puo' non mandarla; **con la password la chiave serve**, ADR 0058, e *Accesso* lo dice);
+403 `plugin_only` (chiave buona, rotta non del plugin o non ancora fatta: mai un 401, che fermerebbe tutta la coda del plugin); da un indirizzo di Internet le rotte non del plugin sono 403 `outside_home`, con una password impostata 401 `login_required` (mai a una chiave buona). Ogni chiamata data il computer; il piano ne scrive setup e sito.
 
 ## 6. Il piano che va al plugin
 

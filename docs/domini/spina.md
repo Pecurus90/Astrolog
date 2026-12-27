@@ -86,7 +86,7 @@ che ordine: quando la decidevano in tre, i tre non dicevano la stessa cosa.
 scriva il software (sette decimali, ASIAIR senza millisecondi, un fuso esplicito): il
 grezzo resta nell'header del file (`pipeline_headers`).
 
-**Il NAS senza login non e' senza guardia**: l'app risponde solo agli host ammessi
+**Il NAS senza password (ADR 0058) non e' senza guardia**: l'app risponde solo agli host ammessi
 (`localhost`, e sul NAS quelli dichiarati), e sul desktop la finestra porta una chiave di avvio
 che le altre applicazioni della macchina non hanno: obbligatoria su ogni rotta dell'API
 (`X-AstroLog-Token`), non sui file della pagina, assente sul NAS; copia nel file `token` della

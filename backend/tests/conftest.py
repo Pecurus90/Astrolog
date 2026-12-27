@@ -4,6 +4,7 @@ I FITS di prova si fabbricano con astropy in una cartella temporanea (mai FITS f
 card ASCII: astropy non li legge). Il DB nasce dallo schema unico e da nient'altro.
 """
 
+import functools
 import hashlib
 import json
 import os
@@ -54,6 +55,11 @@ from astrolog.weather import climate, forecast, history, meteoblue, sky
 from recinto import SQL_SEEN, SuiteInRete, sql_off_style, unwatched, watch_sql
 
 real_bundle = bundle.path  # catturato prima del recinto della suite
+
+# Chi chiama nei test, se non lo dice, e' un dispositivo di casa: `testclient`, il valore di
+# Starlette, non e' un indirizzo, e per la porta (`access.caller`) sarebbe Internet.
+_client = functools.partialmethod(TestClient.__init__, client=("192.168.1.50", 50000))
+TestClient.__init__ = _client  # pyright: ignore[reportAttributeAccessIssue]
 watch_sql()
 
 # astropy solo nei test (oracolo, FITS di prova): mai il download dei dati della Terra, per ogni

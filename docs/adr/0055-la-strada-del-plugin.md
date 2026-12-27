@@ -1,6 +1,6 @@
 # 0055 -- La strada del plugin: qualunque rete, una chiave per computer
 
-**Stato:** in vigore; il telefono lo corregge ADR 0056; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5);
+**Stato:** in vigore; il telefono lo corregge ADR 0056; un altro PC e il NAS con la password ADR 0058; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5);
 corretta il 27/12/2026 (Marco: il plugin da qualunque rete; prima solo casa e Tailscale; passo 44.8.1). Corregge ADR 0002 sul
 desktop; il NAS e la pagina restano come li'. Contratto: `notte-col-plugin.md` par. 5, 6, 8.
 
@@ -45,8 +45,8 @@ faceva ascoltare il desktop solo su `127.0.0.1`: il plugin da un altro PC non ar
   cifrata. Se e' stata letta, *Nuova chiave* la spegne.
 - Da Internet la chiave non si indovina (32 byte casuali): niente blocco dopo i tentativi.
 - Un PC con un indirizzo IPv6 pubblico in casa entra come gli altri.
-- Sul NAS, senza chiave, un indirizzo pubblico apre tutta l'app: la carta non lo propone li', fino
-  al login (passo 44.8.2).
+- Sul NAS senza password un indirizzo pubblico non apre l'app, ma dietro Docker puo' sembrare di casa:
+  prima la password, poi la porta (ADR 0058).
 
 ## Fonti
 

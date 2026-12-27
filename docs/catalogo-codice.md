@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 257, tipi 594, regole 5612).
+Voci: 16017 (funzioni 4544, componenti 771, costanti 3117, classi 1116, metodi 261, tipi 596, regole 5612).
 
 ## backend/astrolog/__main__.py
 
@@ -16,23 +16,38 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 ## backend/astrolog/api/access.py
 
 - `Caller` classe: From where a request comes, on the desktop.
+- `Door` classe: What the page shows instead of the app to who has not entered.
+- `LOGIN_ROUTES` costante: Where a device without a session asks for one, with name and password (ADR 0058).
 - `OPEN_PATHS` costante: API docs paths served without the token
 - `PAIR_ROUTE` costante: Where a phone without a key asks for one, with the code.
 - `PHONE_ROUTES` costante: All a phone's key opens: the tower, only to look at, and its own notifications (ADR 0056).
 - `PLUGIN_ROUTES` costante: All a N.I.N.A. computer's key opens (notte-col-plugin.md par. 6, 8).
 - `TrustedNames` classe: The host's name is checked where a foreign page could call through the browser (DNS rebinding): from this machine and on the NAS. Another PC has shown its key already.
 - `TrustedNames.__call__` metodo: Another PC may call this one by any name or address.
+- `_CHUNKED` costante: How a request says how long its body is, or that it does not know.
+- `_LENGTH` costante: How a request says how long its body is, or that it does not know.
+- `_LOGIN_BYTES` costante: 512 characters of a password, up to 12 bytes each in JSON
 - `_computer` funzione: The living computer of a key.
-- `_is_free` funzione: No key to look up: this machine with the start-up key or on what is open; the NAS, but a plugin's key given there is looked up, or a wrong one would not be said.
+- `_entered` funzione: Whether its cookie is of a device that entered; who, in `request.state.entered`.
+- `_is_foreign` funzione: A write a foreign page may have sent with our cookie.
+- `_is_free` funzione: No key to look up: this machine with the start-up key or on what is open; the open NAS.
+- `_is_house_open` funzione: A NAS with no password, from the house: the whole app (ADR 0002).
 - `_is_open` funzione: Docs, pages and the page's files are public artefacts, not data.
 - `_is_phones` funzione: A route a phone's key opens.
+- `_is_short` funzione: Whether a body open to all says its length, and it is a form's: it is read whole.
+- `_is_shown` funzione: The page and its files, that say how to enter; the API's docs are not for an outsider.
+- `_is_start_key` funzione: Whether that is this start's key.
+- `_keyless` funzione: A 401, but 403 for a computer's good key: a 401 would stop the plugin's whole queue.
 - `_looked_up` funzione: On a connection of its own: the route has not opened one.
+- `_outsider_refusal` funzione: With a password set, whoever is not at this machine: in with the cookie, or the page that asks for name and password; a paired phone's key still opens its routes.
 - `_peer` funzione: The caller's address, None when the server does not know it.
 - `_phone` funzione: The paired phone of a key.
 - `_phone_refusal` funzione: Why a phone does not enter, or None. The page it gets has no key: it asks for the code.
+- `_plugin_refusal` funzione: The plugin's routes, from any network: a computer's key; the start-up key, a device that entered; nothing on a NAS without a password, but a wrong key there is said.
 - `_refused` funzione: A refusal with its code, as every other error of the API.
+- `_session_of` funzione: The search of a session by its key, for the account in force now.
 - `caller` funzione: Who calls. The server gives the address a proxy of this machine says it calls for.
-- `refusal` funzione: Why a request with the key `given` does not enter, or None: 401 `token_required`, 403 for the rest. Whose it is stays in `request.state`: `computer_id`, `phone_id`, `is_here`.
+- `refusal` funzione: Why a request with the key `given` does not enter, or None: 401 for a key or a login missing, 403 for the rest. Whose it is, and the `door` its page must show, stay in `request.state`.
 
 ## backend/astrolog/api/announced.py
 
@@ -41,7 +56,9 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 ## backend/astrolog/api/app.py
 
 - `TOKEN_HEADER` costante: Request header carrying the desktop's access token, or a N.I.N.A. computer's key.
+- `_COOKIE` costante: Where a response gives a cookie.
 - `_WEATHER_TICK_S` costante: a site declared now gets its forecast at once, not at the next three-hour round.
+- `_account_in_force` funzione: The account of the file, and the devices of another out. No file: the password was forgotten on purpose, and the wrong tries with it.
 - `_catalog_step` funzione: Seconds of work: in the round only, never at start nor inside a gesture.
 - `_ensure_push_key` funzione: The key the notifications are signed with, before a page asks for it.
 - `_lifespan` funzione: App lifespan: starts the scan, weather and orbit threads as asked; on close stops and joins every job and thread.
@@ -53,6 +70,7 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `_tonight_step` funzione: Tonight's sky written before anyone reads it: at start and every round (#96).
 - `_weather_round` funzione: One weather round: climate, Moon calendar, tonight's and catalog sky, night setups, forecast when due, one history step; each failure logged apart.
 - `_weather_scheduler` funzione: Climate, forecast when `forecast.Cadence` says so, and one step of history: each on its own, so a fallen one is logged and what was there stays.
+- `_with_cookie` funzione: A device in use keeps its cookie as long as its session; one just given or taken back by the route stays as it is.
 - `create_app` funzione: `hosts`: the NAS's name and address; `token`: the desktop, where `access` decides who enters. `port`, `alone` (this PC only): the plugin's address; `proxy_port`: an https proxy's.
 
 ## backend/astrolog/api/archive.py
@@ -177,6 +195,46 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `picture_of_card` funzione: The picture of the setup's last frame, as N.I.N.A. stretched it. 404 `no_picture`.
 - `take_picture` funzione: The last frame's picture, the body a JPEG; `posa_id` the `id` of `/stanotte/pose`, which may come later. 413 `too_large` past 2 MB; 422 `not_a_jpeg`.
 - `take_status` funzione: What N.I.N.A. does now, over the setup's last status. Unknown or wrong values are kept as text or as null, never refused. A new object, a flip and the guide star lost or found, seen against the status before, go in the night's diary.
+
+## backend/astrolog/api/login.py
+
+- `AccessIn` classe: The new name and password.
+- `AccessOffIn` classe: No password any more.
+- `AccessOut` classe: The section "Accesso".
+- `EnteredDevice` classe: A device that entered with the password.
+- `LoginIn` classe: What the page that asks sends.
+- `LoginOut` classe: Whether this device is in, and what the page that asks dresses with.
+- `Turns` classe: One password looked at at a time, the others wait: whoever tries many at once fills its own address's places, not everybody's.
+- `Turns.__init__` metodo: Nobody waits yet.
+- `Turns.take` metodo: The address's turn. 429 `busy` when too many already wait.
+- `_AGENT` costante: The headers read and written here.
+- `_FORWARDED` costante: The headers read and written here.
+- `_FROM_ONE` costante: some seconds of a PC's work; behind Docker the house is one address
+- `_QUEUE` costante: some seconds of a PC's work; behind Docker the house is one address
+- `_RETRY` costante: The headers read and written here.
+- `_agent` funzione: What the browser says it is.
+- `_asks_current` funzione: Not at this machine: there a forgotten password is set again.
+- `_check_current` funzione: The password of now, except at this machine and where none is set. 403 `wrong_password`. In turn: one just set by another device is asked too.
+- `_enter` funzione: The key of the device that calls, now on the list.
+- `_entered` funzione: The device that calls, as `access` found it.
+- `_forget` funzione: The account gone, with its devices.
+- `_home` funzione: What the page that asks needs.
+- `_look` funzione: Whether name and password are right, counted when they are not; the same work for a name that is not there. 429 `too_many_tries` with the seconds to wait, 403 `login_closed`.
+- `_look_again` funzione: The same for the password of now, asked to a device already in: a count of its own.
+- `_renew` funzione: The new account in force, and the key of the device that made it and whether it stays; None at this machine. The file first: if the rest fails, the old devices are out, never in.
+- `_section` funzione: The whole section, after a read or a write.
+- `_shut` funzione: Too many wrong tries in a row.
+- `_turn` funzione: The turn of whoever calls.
+- `_turn_inside` funzione: The turn of a device that may change the account: whoever is out cannot fill it.
+- `_wait` funzione: Nothing when a try may be looked at, else its refusal.
+- `access_off` funzione: No password any more: every device is out, and from outside nobody enters. 403 `wrong_password`, `login_closed`; 429 as `/login`.
+- `access_settings` funzione: Whether a password is set, and the devices that entered with it.
+- `clear_entered_devices` funzione: Every device is out but the one that asks.
+- `log_in` funzione: In with name and password; the device's key goes in its cookie. 401 `wrong_login`, whichever was wrong; 429 `too_many_tries` with `wait_s`, or `busy`; 403 `login_closed`; 409 `no_login`.
+- `log_out` funzione: This device is out: its key is dead, its cookie and its notifications gone.
+- `login_state` funzione: Whether this device is in; open to all, it says nothing of the account.
+- `remove_entered_device` funzione: That device is out at once, its notifications too. 404 `device_not_found`.
+- `set_access` funzione: A new name and password: every other device is out, this one stays. 422 `password_short`, `password_long`, `password_common`; 403 `wrong_password`, `login_closed`; 429 as `/login`.
 
 ## backend/astrolog/api/lookalike.py
 
@@ -836,7 +894,9 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `Assets` classe: Serves the build's .br or .gz copy as it is: compressed once, not at every request. Content-Encoding set, so GZipMiddleware lets it pass.
 - `Assets._compressed` metodo: The first .br or .gz copy the client accepts and the build has; None when none fits.
 - `Assets.get_response` metodo: The asset, precompressed when the client takes it, always with the long cache header.
+- `CLOSED` costante: the door of a page with no password to ask for: a 403
 - `CSP` costante: The page carries the key: only the backend's own files load and run, nothing inline (MDN, CSP). blob: for the previews, read with the key and shown from memory: an <img> sends no header.
+- `DOOR_META` costante: Tells the page what to ask before the app: `access.Door` (ADR 0058).
 - `FONT_TYPES` costante: Fonts already compressed inside (W3C WOFF2 5.2): never gzipped again. Types per RFC 8081.
 - `PAGE_PATH` costante: where the app's single page is served
 - `PHONE_META` costante: Tells the page it is on a phone, that pairs and sees the tower alone (ADR 0056).
@@ -1250,6 +1310,21 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 ## backend/astrolog/api/services.py
 
 - `put_sky_key` funzione: Tries the key on the sky service (lightpollutionmap.info) and saves it, or removes it when sent empty. Spaces and line breaks of a paste are trimmed.
+
+## backend/astrolog/api/session_cookie.py
+
+- `_HOSTS` costante: Where a call says it comes from, and what it asks for.
+- `_ORIGIN` costante: Where a call says it comes from, and what it asks for.
+- `_OURS` costante: What a browser says of a call from the page's own origin, or typed by the user.
+- `_SAFE` costante: Methods that change nothing.
+- `_SECURE` costante: Only https sets it, for this host alone.
+- `_SITE` costante: Where a call says it comes from, and what it asks for.
+- `_name` funzione: Cookies do not tell ports apart: two AstroLogs on one NAS need two names.
+- `give` funzione: Never readable by a script, never sent from another site's page . Without `stays` it goes with the browser.
+- `is_foreign` funzione: Whether a call that writes may come from another site's page .
+- `is_https` funzione: Whether the page was opened on https: `Origin` says it, whatever the proxy does.
+- `key_of` funzione: The key the browser sent, '' for none, and whether it was set on https.
+- `take_back` funzione: The browser forgets it, however it was set.
 
 ## backend/astrolog/api/settings.py
 
@@ -2052,9 +2127,11 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `_FAR` costante: An address to route towards, never sent anything.
 - `_PROXIED` costante: What a proxy on this machine adds for whom it calls.
 - `_address` funzione: The address, an IPv4 written inside an IPv6 as the IPv4 it is; None when it is none.
+- `_name_in` funzione: The host's name in an `Origin` header, without scheme and port.
 - `_named` funzione: The IPv4 addresses the machine's own name answers with.
 - `_way_out` funzione: The address the system goes out with: a UDP connect picks the route, nothing is sent.
 - `addresses` funzione: This machine's IPv4 addresses to write in the plugin, and whether each is Tailscale's: the one it goes out with first (a VPN may be it: the others stay), then Tailscale's.
+- `asker` funzione: Whom a call is counted for: the address the nearest proxy at home says it calls for, the last it added, or the peer's; an IPv6 by its /64, one house's .
 - `is_home` funzione: Whether a caller's address is on the home network or on Tailscale.
 - `is_proxied` funzione: The request came through a proxy on this machine, https in front: it says so, or it was called by a name that is not this machine's own. What it asks for is not asked from here.
 - `is_this_machine` funzione: Whether a caller's address is the loopback.
@@ -2083,6 +2160,74 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `JsonLines.format` metodo: The record as JSON: UTC time, level, logger, message, extra fields and traceback.
 - `_STANDARD` costante: Attributes every log record has: the rest came with `extra` and go in the JSON line.
 - `setup_logging` funzione: Sends the root log to a rotated JSON-lines file in `log_dir`, replacing the app's old one.
+
+## backend/astrolog/login/account.py
+
+- `Account` classe: Who may enter from another device. `id` changes with every new password.
+- `Account.is_user` metodo: Whether that is its name, capitals and outer spaces aside.
+- `Account.takes` metodo: Whether that is its password: a tenth of a second of work, on purpose.
+- `BROKEN` costante: In force when the file cannot be read: closed, never open. No password gives this hash.
+- `FILE_NAME` costante: Name of the account's file, next to the database.
+- `PASSWORD_MAX` costante: The longest one taken.
+- `PASSWORD_MIN` costante: The shortest password.
+- `Refusal` classe: Why a new password is not taken.
+- `USER_MAX` costante: The longest user name.
+- `_COMMON_FILE` costante: The common passwords, each as `print_of` it.
+- `_HALF` costante: The ending of the file while it is written.
+- `_N` costante: scrypt's cost.
+- `_P` costante: scrypt's cost.
+- `_R` costante: scrypt's cost.
+- `_REPEATED` costante: five: a third of the shortest password
+- `_SALT_BYTES` costante: Random bytes that make two equal passwords two hashes.
+- `_common` funzione: The common passwords' prints (NOTICE beside).
+- `_hashed` funzione: The password's hash; NFC, so every keyboard's accents are the same .
+- `folded` funzione: A name as names are compared.
+- `forget` funzione: No password any more.
+- `made` funzione: A new account, not yet written.
+- `path_for` funzione: Where the account's file is.
+- `read` funzione: The account; None: no password set. A file that does not read is `BROKEN`.
+- `refusal` funzione: Why that password is not taken, None when it is. No rule on its characters : long, and not one that everybody tries.
+- `save` funzione: Whole, and its owner's alone: a crash mid-write leaves the old one.
+
+## backend/astrolog/login/sessions.py
+
+- `Entered` classe: A device recognised: `renewed`, its cookie is worth sending again.
+- `STAYS_S` costante: How long a device that stays is known without being used: a month, where NIST SP 800-63B-4 2.1.3 suggests thirty days in all.
+- `VISIT_S` costante: How long one that does not stay is known, in all.
+- `_AGENT_KEPT` costante: How much of a user agent is kept: browser and system are said well before.
+- `_ROW` costante: A session by its key, or every one, with what tells if it is over.
+- `_SILENCE` costante: The devices' notifications go with them: the foreign key alone would only untie them.
+- `_is_over` funzione: Whether it must type the password again.
+- `_told` funzione: A device for the list, with its browser's and its system's names.
+- `enter` funzione: A device that gave the password; its key, told this once. Those over go away.
+- `every` funzione: The devices still in, the last used first.
+- `follow` funzione: At start: the devices of an account that is no more are out.
+- `of_key` funzione: The device a key is of, its call dated to the minute; None: unknown, over, or another account's.
+- `rekey` funzione: The device that changed the password stays in, with another key .
+- `remove` funzione: Out, and its notifications with it; False: no such device.
+- `remove_others` funzione: Everybody out but one; None: everybody.
+
+## backend/astrolog/login/tries.py
+
+- `CLOSED_AT` costante: Wrong tries in a row after which only a new password opens again.
+- `ClosedError` classe: Too many wrong tries in a row: only a new password opens again.
+- `FREE` costante: Wrong tries before the first wait.
+- `_ACCOUNT` costante: The counts of the account and of every other name together: beside the name's own, never let go.
+- `_ADD` costante: One more wrong try in a count.
+- `_FIRST_WAIT_S` costante: The first wait, doubled at each wrong try up to an hour.
+- `_KEPT` costante: some hundred kilobytes
+- `_OTHERS` costante: The counts of the account and of every other name together: beside the name's own, never let go.
+- `_PRUNE` costante: The oldest names beyond those kept, the account's like any other: one spared would tell it.
+- `_after` funzione: Seconds to wait after that many wrong tries in a row.
+- `forget` funzione: A new password, or none: every count starts again.
+- `is_closed` funzione: Whether the account lets no new device in, its name's own count kept or let go.
+- `of_session` funzione: The count of a device already in, asked for the password again: apart, or whoever is out could stop it too.
+- `of_user` funzione: The count of a name typed, however it is written.
+- `right` funzione: The password was right: the wrong ones before it are forgotten .
+- `right_name` funzione: The same for the account's name.
+- `wait_s` funzione: Seconds still to wait before a try is looked at, 0 when it may. ClosedError at the limit.
+- `wrong` funzione: One more wrong try of a device already in.
+- `wrong_name` funzione: One more wrong try with a name typed: the same writes whether it is the account's or not.
 
 ## backend/astrolog/measure_list.py
 
@@ -2196,7 +2341,7 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `_SYSTEMS` costante: The same for the system: Android also says Linux, an iPhone says "like Mac OS X".
 - `_named` funzione: The first name the user agent matches; None: none.
 - `_text` funzione: Base64url without padding, as every push header wants it (RFC 7515, appendix C).
-- `add` funzione: A browser that said yes; the same address again is the same device. `phone_id`: a paired phone's, that goes with it.
+- `add` funzione: A browser that said yes; the same address again is the same device. `phone_id`, `session_id`: the paired phone or the device that entered it goes with.
 - `ensure_key` funzione: The key pair, made once: another key and every browser would have to say yes again.
 - `every` funzione: Every device, in order of arrival.
 - `known_service` funzione: An https address of a known push service: the caller of the route chooses it.
@@ -2204,6 +2349,7 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `private_key` funzione: What signs: never out of here but to the sender.
 - `public_key` funzione: What a browser asks its service with.
 - `remove` funzione: No more notifications there; False: no such device.
+- `remove_loose` funzione: The browsers that said yes when nobody had to enter: they say it again once in.
 
 ## backend/astrolog/notify/nina_alerts.py
 
@@ -8423,11 +8569,12 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 ## frontend/src/AppAbbinata.tsx
 
 - `Abbina` componente: The code shown on the computer, typed once. On an iPhone's tab first the Home screen: the app there keeps its own key, and only it receives notifications.
-- `AppAbbinata` componente: AstroLog on a **paired phone** (ADR 0056), served from the https address of a desktop: the control tower and the notifications, nothing else. Without a key it asks for the code. On the NAS a phone opens the whole app instead.
+- `AppAbbinata` componente: AstroLog on a **paired phone** (ADR 0056), served from the https address of a desktop: the control tower and the notifications, nothing else. Without a key it asks for the code. On the NAS a phone opens the whole app instead. `onTutto`: with a password set, the way to the rest.
 - `CASA` costante: Query key of what the phone dresses with.
 - `LePagine` componente: The two pages and the way from one to the other.
 - `NOTIFICHE` costante: Where the notifications' section is, the same address as in the whole app.
 - `NonAbbinato` classe: The call was refused because the key opens nothing: never paired, or turned off.
+- `Tutto` componente: To the page that asks for name and password; nothing where none is set.
 - `Voce` componente: A page's button in the bar: full on the page that is open.
 
 ## frontend/src/Archivio.tsx
@@ -8539,6 +8686,13 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `kb` funzione: A size in bytes as whole kilobytes, at least 1, formatted.
 - `quando` funzione: Day and time the answers file was written, or "" when it never was.
 - `useBackup` funzione: Lo stato del file delle risposte, letto una volta per tutta l'app (ADR 0017).
+
+## frontend/src/CampiAccesso.tsx
+
+- `AvvisoHttp` componente: The address does not hide what is typed: said, never a refusal.
+- `CampoPassword` componente: A password: hidden, shown on request, given by the browser's own keeper when it has one (NIST SP 800-63B-4 3.1.1.2: show, paste and managers allowed).
+- `MOTIVI` costante: The refusals that need no number, by the backend's code.
+- `motivoAccesso` funzione: Why a write with a password was refused, in words; null: a reason of nobody's here.
 
 ## frontend/src/CampoDelSetup.tsx
 
@@ -8931,6 +9085,7 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 
 ## frontend/src/Impostazioni.tsx
 
+- `Accesso` funzione: Access settings section, loaded when opened.
 - `Cartelle` funzione: Downloaded when opened; Generale, Scansioni, Servizi and Backup stay, the frame imports them.
 - `Crediti` funzione: Credits section, loaded when opened.
 - `Impostazioni` componente: Settings page: one section at a time, tabs on desktop, an index of sections on phone.
@@ -8946,6 +9101,23 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `SelezioneDeiFrame` funzione: Frame selection settings section, loaded when opened.
 - `Siti` funzione: Sites settings section, loaded when opened.
 - `useRiassunti` funzione: One-line summary per settings section for the phone index: name and theme, sites and home.
+
+## frontend/src/ImpostazioniAccesso.tsx
+
+- `ACCESSO` costante: Query key of the section.
+- `Accesso` componente: Impostazioni > **Accesso** (ADR 0058): the name and password that open AstroLog from another device, and the devices that used them, each taken off by itself.
+- `Carte` componente: The password's card, with the form that is open, and the devices' once one is set.
+- `Dispositivi` componente: The devices that entered, the last used first.
+- `Dispositivo` tipo: A device that entered.
+- `Gesti` componente: The gestures at a form's foot: do it, or leave it.
+- `Impostato` componente: The name in force and its gestures; what the plugin wants now, and a door shut by the tries.
+- `Modulo` componente: The new name and password; the one of now where it is asked.
+- `NonImpostato` componente: What a password opens, and what is open without.
+- `RigaDispositivo` componente: A device: when it was used, since when it is in, and the way out.
+- `Stato` tipo: Answer of `/settings/access`: whether a password is set, and who is in.
+- `Togli` componente: Taking the password off asks first: what closes, or opens, with it.
+- `sezione` funzione: The section's answer, or its refusal in words.
+- `useScriviAccesso` funzione: What the section writes: every answer is the whole section again.
 
 ## frontend/src/ImpostazioniCartelle.tsx
 
@@ -9286,11 +9458,22 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `IlCodice` componente: The code to type on the phone, large, and until when it is good.
 - `IlComando` componente: What gives AstroLog its https address, ready to copy; nothing where there is no port for it.
 - `OGNI_MS` costante: How often the open card reads them: with a code on screen the phone appears by itself.
+- `RigaCollegato` componente: A device with a way in of its own: its name, when it was heard, since when, and the way out.
 - `Righe` componente: A row for each phone: its name, since when, when it was heard, and Togli.
 - `TELEFONI` costante: Query key of the paired phones.
 - `Telefoni` tipo: Answer of `/settings/phones`: whether pairing is needed here, and the phones.
 - `Telefono` tipo: A paired phone.
 - `nomeDelBrowser` funzione: A browser's name as the lists write it: "Safari su iPhone", or what of it is known.
+
+## frontend/src/Ingresso.tsx
+
+- `Accedi` componente: Name and password, once for each device that stays.
+- `AppAbbinata` funzione: The paired phone's two pages, out of the download of who asks for the password.
+- `Chiuso` componente: No password is set: where to set it.
+- `Cornice` componente: The page of who is out: one card, in the first start's frame.
+- `Ingresso` componente: AstroLog from another device (ADR 0058): name and password, then the whole app. A phone already paired keeps its two pages, and from there may ask for the rest.
+- `PrimaDiChiedere` componente: No form yet: nothing to ask, no answer, or still waiting for one.
+- `useLogin` funzione: Whether this device is in, and what the page dresses with; no password set, no question.
 
 ## frontend/src/Layout.tsx
 
@@ -12535,6 +12718,7 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 ## frontend/src/main.tsx
 
 - `AppAbbinata` funzione: only a paired phone opens it: out of every other download
+- `Ingresso` funzione: only another device opens it, before it is in
 - `dati` costante: La casa dei dati che arrivano dall'API: una sola, e le pagine ci chiedono dentro. Senza, ogni schermo si porterebbe il suo stato di caricamento e le sue copie -- e due parti della stessa pagina potrebbero mostrare due versioni dello stesso numero.
 - `radice` costante: the page node the app mounts into
 
@@ -12553,9 +12737,11 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `Possibilita` tipo: Why this browser cannot receive them, or that it can.
 - `diApple` funzione: An iPhone or iPad; an iPad says it is a Mac, and no Mac has a screen to touch.
 - `inByte` funzione: Base64url as bytes, the form every browser takes the key in.
+- `inDati` funzione: A subscription as AstroLog takes it.
 - `iscrivi` funzione: Asks the permission and subscribes; null: the user said no. Called from a tap: iOS asks only then. A subscription made with another key is dead, and is made again.
 - `iscrizione` funzione: The address its maker's service gave this browser; null: it never said yes, or took it back.
 - `possibilita` funzione: What this browser can do now.
+- `ripetiIscrizione` funzione: This browser, just in with the password, says again where it receives: taken off the list, it receives no more. Nothing for one that never said yes.
 
 ## frontend/src/pagine.tsx
 
@@ -12593,6 +12779,15 @@ Voci: 15849 (funzioni 4459, componenti 753, costanti 3070, classi 1104, metodi 2
 - `PaginaNonArrivata.constructor` metodo: wraps the failed import's error as `cause`, named so it reads apart in the console
 - `Pigra` tipo: a failed early download stays silent: the page asks again when it mounts, and Pigre tells it
 - `pigra` funzione: Un componente che si scarica la prima volta che va a schermo (React.lazy, react.dev/reference/ react/lazy): il suo modulo esce dal primo caricamento. Chi lo monta sta sotto `Pigre`. Il modulo esporta per nome, e `lazy` vuole il `default`: qui lo si prende per nome, cosi' il modulo resta com'e' e un nome sbagliato non compila. `any` as React.lazy itself: a page's props are its own, never inferred from here
+
+## frontend/src/porta.ts
+
+- `RICARICATA` costante: When the page last reloaded by itself, for this visit.
+- `SEGNI` costante: What the page says of itself: its door, and that it may pair as a phone (`abbinamento`).
+- `apriTutto` funzione: This device is in: from now on the page is the whole app's, not the door's nor a phone's.
+- `porta` funzione: What is asked before the app: name and password, or nothing since no password is set yet; null: the app opens.
+- `protetta` funzione: Whether what is typed here travels unread: https, or this computer alone (W3C Secure Contexts).
+- `ricarica` funzione: Reloads the page, once a minute at most: a fault that a reload does not cure must not loop.
 
 ## frontend/src/preferenze.ts
 

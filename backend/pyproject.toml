@@ -179,6 +179,7 @@ type = "layers"
 # spina e sopra il fondo: legge i siti con `place`, che porta `db.row`.
 layers = [
   "astrolog.api",
+  "astrolog.login",
   "astrolog.notify",
   "astrolog.spine | astrolog.weather | astrolog.orbits",
   "astrolog.site_of",

@@ -52,7 +52,9 @@ class NinaComputer(BaseModel):
 class NinaLink(BaseModel):
     """The card "Computer col plugin"."""
 
-    needs_key: bool = Field(description="False on the NAS: the plugin's key may stay empty.")
+    needs_key: bool = Field(
+        description="False on a NAS without a password: the plugin's key may stay empty."
+    )
     addresses: list[PluginAddress] = Field(
         description="Empty on the NAS: the address is the one the page is open at."
     )
@@ -99,7 +101,7 @@ def _card(request: Request, conn: sqlite3.Connection) -> NinaLink:
     names = rigs.titles(conn)
     setups = {key: names[r["id"]] for key, r in rigs.rigs_with_keys(conn)}
     return NinaLink(
-        needs_key=bool(state.token),
+        needs_key=bool(state.token) or state.account is not None,
         addresses=_addresses(state),
         computers=[
             NinaComputer(**c, setup=setups.get(c["rig_key"])) for c in nina_computers.every(conn)

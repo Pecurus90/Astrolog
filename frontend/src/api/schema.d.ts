@@ -3334,6 +3334,137 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Login State
+         * @description Whether this device is in; open to all, it says nothing of the account.
+         */
+        get: operations["login_state"];
+        put?: never;
+        /**
+         * Log In
+         * @description In with name and password; the device's key goes in its cookie. 401 `wrong_login`, whichever
+         *     was wrong; 429 `too_many_tries` with `wait_s`, or `busy`; 403 `login_closed`; 409 `no_login`.
+         */
+        post: operations["log_in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log Out
+         * @description This device is out: its key is dead, its cookie and its notifications gone.
+         */
+        post: operations["log_out"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Access Settings
+         * @description Whether a password is set, and the devices that entered with it.
+         */
+        get: operations["access_settings"];
+        /**
+         * Set Access
+         * @description A new name and password: every other device is out, this one stays. 422 `password_short`,
+         *     `password_long`, `password_common`; 403 `wrong_password`, `login_closed`; 429 as `/login`.
+         */
+        put: operations["set_access"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/access/off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Access Off
+         * @description No password any more: every device is out, and from outside nobody enters. 403
+         *     `wrong_password`, `login_closed`; 429 as `/login`.
+         */
+        post: operations["access_off"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/access/devices/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Entered Device
+         * @description That device is out at once, its notifications too. 404 `device_not_found`.
+         */
+        delete: operations["remove_entered_device"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/access/devices/clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Clear Entered Devices
+         * @description Every device is out but the one that asks.
+         */
+        post: operations["clear_entered_devices"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stanotte/setup": {
         parameters: {
             query?: never;
@@ -3815,6 +3946,68 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccessIn
+         * @description The new name and password.
+         */
+        AccessIn: {
+            user: components["schemas"]["UserName"];
+            password: components["schemas"]["Password"];
+            /**
+             * @description The password of now, where it is asked.
+             * @default
+             */
+            current: components["schemas"]["Password"];
+        };
+        /**
+         * AccessOffIn
+         * @description No password any more.
+         */
+        AccessOffIn: {
+            /** @default  */
+            current: components["schemas"]["Password"];
+        };
+        /**
+         * AccessOut
+         * @description The section "Accesso".
+         */
+        AccessOut: {
+            /**
+             * On
+             * @description Whether name and password are set.
+             */
+            on: boolean;
+            /**
+             * User
+             * @description Empty when they are not.
+             */
+            user: string;
+            /**
+             * Asks Current
+             * @description Whether a change wants the password of now.
+             */
+            asks_current: boolean;
+            /**
+             * Everywhere
+             * @description The NAS: asked at home too.
+             */
+            everywhere: boolean;
+            /**
+             * Plugin Needs Key
+             * @description N.I.N.A.'s plugin wants a key, and none is made.
+             */
+            plugin_needs_key: boolean;
+            /**
+             * Closed
+             * @description Too many wrong tries: no new device until a new password.
+             */
+            closed: boolean;
+            /**
+             * Devices
+             * @description The last used first.
+             */
+            devices: components["schemas"]["EnteredDevice"][];
+        };
         /**
          * Action
          * @description What the page asks: open, Completa, Rifai, Annulla, Aggiungi, put (drop, drag, stretch), take
@@ -5734,6 +5927,36 @@ export interface components {
          * @enum {string}
          */
         EndEvent: "astronomical" | "nautical" | "civil" | "sunrise";
+        /**
+         * EnteredDevice
+         * @description A device that entered with the password.
+         */
+        EnteredDevice: {
+            /** Id */
+            id: number;
+            /**
+             * Browser
+             * @description Its browser's name; null: not recognised.
+             */
+            browser: string | null;
+            /**
+             * System
+             * @description Windows, iPhone...; null: not recognised.
+             */
+            system: string | null;
+            /** Entered At */
+            entered_at: string;
+            /**
+             * Used At
+             * @description Its last call, to the minute.
+             */
+            used_at: string;
+            /**
+             * Is This
+             * @description The one that asks.
+             */
+            is_this: boolean;
+        };
         /**
          * ExpressionCheckOut
          * @description Answer of checking a formula while typed: the problem and its word, or no problem.
@@ -7784,6 +8007,31 @@ export interface components {
             missing: components["schemas"]["astrolog__api__models_gear_numbers__Missing"] | null;
         };
         /**
+         * LoginIn
+         * @description What the page that asks sends.
+         */
+        LoginIn: {
+            user: components["schemas"]["UserName"];
+            password: components["schemas"]["Password"];
+            /**
+             * Stays
+             * @description Known until a month without use; false: this visit alone.
+             */
+            stays: boolean;
+        };
+        /**
+         * LoginOut
+         * @description Whether this device is in, and what the page that asks dresses with.
+         */
+        LoginOut: {
+            /** Entered */
+            entered: boolean;
+            /** Language */
+            language: string;
+            /** Theme Accent */
+            theme_accent: string;
+        };
+        /**
          * LookalikeEdit
          * @description The answer to "are they the same piece?": yes merges `id` into `into_id`, no says they are
          *     two pieces and the proposal does not come back.
@@ -9814,7 +10062,7 @@ export interface components {
         NinaLink: {
             /**
              * Needs Key
-             * @description False on the NAS: the plugin's key may stay empty.
+             * @description False on a NAS without a password: the plugin's key may stay empty.
              */
             needs_key: boolean;
             /**
@@ -10831,6 +11079,7 @@ export interface components {
             /** N */
             n: number | null;
         };
+        Password: string;
         /**
          * PathInfo
          * @description How paths are written on the server's machine, and the confined data root if there is one.
@@ -17075,6 +17324,7 @@ export interface components {
          * @enum {string}
          */
         Use: "deep_sky" | "planetary" | "solar" | "other";
+        UserName: string;
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -23290,6 +23540,214 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PhoneHome"];
+                };
+            };
+        };
+    };
+    login_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginOut"];
+                };
+            };
+        };
+    };
+    log_in: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    log_out: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    access_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessOut"];
+                };
+            };
+        };
+    };
+    set_access: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    access_off: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessOffIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_entered_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_entered_devices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessOut"];
                 };
             };
         };

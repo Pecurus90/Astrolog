@@ -47,10 +47,11 @@ _ALL = (
 )
 # A browser said yes: again, its keys may be new.
 _ADD = """
-INSERT INTO push_devices (endpoint, p256dh, auth, browser, system, phone_id, added_at)
-VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO push_devices (endpoint, p256dh, auth, browser, system, phone_id, session_id, added_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth,
-  browser = excluded.browser, system = excluded.system, phone_id = excluded.phone_id
+  browser = excluded.browser, system = excluded.system, phone_id = excluded.phone_id,
+  session_id = excluded.session_id
 """
 
 
@@ -117,17 +118,23 @@ def add(  # noqa: PLR0913
     auth: str,
     agent: str,
     phone_id: int | None = None,
+    session_id: int | None = None,
 ) -> None:
-    """A browser that said yes; the same address again is the same device. `phone_id`: a paired
-    phone's, that goes with it."""
+    """A browser that said yes; the same address again is the same device. `phone_id`, `session_id`:
+    the paired phone or the device that entered it goes with."""
     if not known_service(endpoint):
         raise UnknownServiceError(endpoint)
-    conn.execute(_ADD, (endpoint, p256dh, auth, *named(agent), phone_id, now_iso()))
+    conn.execute(_ADD, (endpoint, p256dh, auth, *named(agent), phone_id, session_id, now_iso()))
 
 
 def remove(conn: sqlite3.Connection, device_id: int) -> bool:
     """No more notifications there; False: no such device."""
     return conn.execute("DELETE FROM push_devices WHERE id = ?", (device_id,)).rowcount > 0
+
+
+def remove_loose(conn: sqlite3.Connection) -> None:
+    """The browsers that said yes when nobody had to enter: they say it again once in."""
+    conn.execute("DELETE FROM push_devices WHERE session_id IS NULL AND phone_id IS NULL")
 
 
 def named(agent: str) -> tuple[str | None, str | None]:

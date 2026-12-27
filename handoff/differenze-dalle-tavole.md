@@ -2429,6 +2429,8 @@ passo 44.3.2.5 (un foglio solo); fino ad allora vale l'elenco qui sotto, voce pe
   della ruota (Posto · N.I.N.A. · Filtro) con «Modifica», l'anello sotto.
 - **Impostazioni, Piano della notte.** Tavola: nessun pannello flat. App: «Pannello flat» si' o no
   sotto «Flat a fine notte» (44.4.2.4).
+- **Impostazioni, Accesso, e la pagina con cui si entra.** Tavola: nessuna. App (Marco 27/12/2026, su un'immagine
+  coi pezzi della consegna): sezione dopo Notifiche, carta da 480 per nome e password (44.8.2, ADR 0058).
 - **Ricerca, elenchi.** Tavola: righe tutte in fila. App: venti per pagina, con «Indietro», «Avanti» e
   «21–40 di 505» in fondo (Marco 26/12/2026).
 - **Ricerca, Misure.** Tavola: una colonna «Residuo», carta dei residui larga 5. App: «Dagli altri» e «Dall’orbita», carta larga 4 e

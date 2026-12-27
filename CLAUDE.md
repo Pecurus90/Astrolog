@@ -2,7 +2,7 @@
 
 App **open source** per catalogare, analizzare e pianificare sessioni di astrofotografia: legge gli
 header dei FITS, risolve ogni frame sul cielo, ricostruisce la cronologia. Backend Python (FastAPI,
-SQLite), frontend React/TypeScript, nessun login. Il progetto di prima e' in `old/`, come cava:
+SQLite), frontend React/TypeScript, un nome e una password soli e solo da un altro dispositivo (ADR 0058). Il progetto di prima e' in `old/`, come cava:
 solo in locale e nel repository privato `Astrolog-archivio` (porta dati personali).
 
 Cosa fare: **una lista sola**, `docs/piano.json` (`python tools/piano.py`), dal primo passo aperto in giu', saltando chi `attende` (ADR 0040).

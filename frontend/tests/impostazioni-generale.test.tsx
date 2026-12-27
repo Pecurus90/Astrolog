@@ -73,6 +73,7 @@ describe("Impostazioni, il guscio", () => {
       "Selezione dei frame",
       "N.I.N.A.",
       "Notifiche",
+      "Accesso",
       "Servizi",
       "Scansioni",
       "Backup",

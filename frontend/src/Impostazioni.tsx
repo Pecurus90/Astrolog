@@ -28,6 +28,8 @@ const Planner = pigra(() => import("./ImpostazioniPlanner"), "Planner")
 const Nina = pigra(() => import("./ImpostazioniNina"), "Nina")
 // Notifications settings section, loaded when opened.
 const Notifiche = pigra(() => import("./ImpostazioniNotifiche"), "Notifiche")
+// Access settings section, loaded when opened.
+const Accesso = pigra(() => import("./ImpostazioniAccesso"), "Accesso")
 // Weather settings section, loaded when opened.
 const Meteo = pigra(() => import("./ImpostazioniMeteo"), "Meteo")
 // Plate solver settings section, loaded when opened.
@@ -114,6 +116,12 @@ export const SEZIONI: readonly Sezione[] = [
     chiave: "settings.notifications",
     sotto: "settings.notifications.sub",
     elemento: <Notifiche />,
+  },
+  {
+    a: "/impostazioni/accesso",
+    chiave: "settings.access",
+    sotto: "settings.access.sub",
+    elemento: <Accesso />,
   },
   {
     a: "/impostazioni/servizi",

@@ -6,10 +6,16 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 802; senza fonte: 0.
-Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; T tecnico: 280.
+Valori: 818; senza fonte: 0.
+Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 27; P decisione: 67; T tecnico: 285.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
+
+### api/access.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _LOGIN_BYTES | `8192` | T |
 
 ### api/app.py
 
@@ -51,6 +57,14 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 |---|---|---|
 | _BIGGEST | `2**63 - 1` | C SQLite datatypes: INTEGER, up to 8 bytes signed |
 | picture_of_card@router.get | `responses={200: {"content": {"image/jpeg": {}}}},` | C RFC 9110 15.3.1: 200 OK |
+
+### api/login.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (_QUEUE, _FROM_ONE) | `32, 8` | T |
+| type Password = Annotated[str, StringCon | `type Password = Annotated[str, StringConstraints(max_length=4 * acc...` | T |
+| log_out@router.post | `router.post("/logout", status_code=204)` | C RFC 9110 15.3.5: done, nothing to say |
 
 ### api/models_live.py
 
@@ -601,6 +615,33 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 | IDEAL_HIGH_PX | `3.0` | C astronomy.tools CCD Suitability; Nyquist, Dhillon PHY217; Starizona |
 | MOON_GREY_PCT | `25.0` | C ING Technical Note 127: dark time lit fraction under 0.25 |
 | MOON_BRIGHT_PCT | `65.0` | C ING Technical Note 127: grey time to 0.65, then bright |
+
+### login/account.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| PASSWORD_MIN | `15` | C NIST SP 800-63B-4 3.1.1.2: 15 characters when it is the only factor |
+| PASSWORD_MAX | `128` | C NIST SP 800-63B-4 3.1.1.2: at least 64 must be allowed |
+| USER_MAX | `60` | D ADR 0058: it fits its row |
+| (_N, _R, _P) | `2**14, 8, 5` | C OWASP Password Storage: N=2^14 (16 MiB), r=8, p=5, for a NAS with little memory |
+| _SALT_BYTES | `16` | C NIST SP 800-63B-4 3.1.1.2: at least 32 bits; RFC 7914 test vectors use 16 |
+
+### login/sessions.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| STAYS_S | `30 * 24 * SECONDS_PER_HOUR` | D ADR 0058 |
+| VISIT_S | `24 * SECONDS_PER_HOUR` | C NIST SP 800-63B-4 2.2.3: 24 hours, AAL2's |
+| _AGENT_KEPT | `300` | T |
+
+### login/tries.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FREE | `5` | D ADR 0058 |
+| _FIRST_WAIT_S | `30` | C NIST SP 800-63B-4 3.2.2: "e.g., 30 seconds up to an hour" |
+| CLOSED_AT | `100` | C NIST SP 800-63B-4 3.2.2: no more than 100, then the password is disabled |
+| _KEPT | `1000` | T |
 
 ### measure_list.py
 
@@ -2026,7 +2067,7 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 | ADR | titolo | stato | supera in |
 |---|---|---|---|
 | 0001 | Il metodo passa a strumenti standard | in vigore in parte; accettata, 30/9/2026. Superata da ADR 0015 (giro di revisione) e da |  |
-| 0002 | Nessun login: la rete di casa e' fidata, e ogni avvio ha la sua chiave | in vigore; accettata, 13/9/2026; sul desktop corretta da ADR 0055 (il plugin da qualunque rete, con la sua chiave); costruito (host ammessi, chiave di avvio, pagina con la |  |
+| 0002 | Nessun login: la rete di casa e' fidata, e ogni avvio ha la sua chiave | in vigore; accettata, 13/9/2026; corretta da ADR 0058 (nome e password da un altro dispositivo, anche da Internet) e, sul desktop, da ADR 0055 (il plugin da qualunque rete, con la sua chiave); costruito (host ammessi, chiave di avvio, pagina con la |  |
 | 0003 | ASTAP e' impacchettato per tutti, e il suo database si scarica al primo avvio | in vigore; accettata, 9/9/2026; rete e licenze precisate da Marco il 24/10/2026. Il |  |
 | 0004 | Su Windows e Mac l'app e' un'app vera: Tauri 2 col backend come sidecar | in vigore, non costruito; accettata, 4/9/2026. La scelta fra Tauri ed Electron la |  |
 | 0005 | Il motore della carta del cielo e' Aladin Lite v3 | superato da [0057](0057-la-carta-del-cielo-nel-planner.md) (27/12/2026). |  |
@@ -2079,6 +2120,7 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 | 0052 | I progetti dalla prima lettura | in vigore; accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`, |  |
 | 0053 | Il cielo del catalogo, scritto dal giro | in vigore; accettata, 8/12/2026 (passo 44.3, C1-C3). Contratto: `planner.md`, "Trova" e "Stanotte |  |
 | 0054 | Il metodo convenzionale: cancelli come negli studi | in vigore; accettata, 12/12/2026 (Marco: "lavorare come uno studio serio di |  |
-| 0055 | La strada del plugin: qualunque rete, una chiave per computer | in vigore; il telefono lo corregge ADR 0056; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5); |  |
+| 0055 | La strada del plugin: qualunque rete, una chiave per computer | in vigore; il telefono lo corregge ADR 0056; un altro PC e il NAS con la password ADR 0058; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5); |  |
 | 0056 | Il telefono entra dalla porta https, si abbina una volta, apre la Torre e le notifiche | in vigore; 27/12/2026 (decisione di Marco del 26/12 in `notifiche.md` par. 3; i dettagli tecnici |  |
 | 0057 | La carta del cielo nel Planner: cupola nostra per orientarsi, Aladin Lite per inquadrare | in vigore; 27/12/2026 (decisione di Marco del 27/10; dettagli tecnici di Claude; passo 45). Sostituisce |  |
+| 0058 | Nome e password da un altro dispositivo: tutta l'app anche fuori casa | in vigore; 27/12/2026 (Marco 27/12: login unico, schermate, durata e blocco; i dettagli tecnici sono di |  |

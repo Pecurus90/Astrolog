@@ -65,7 +65,8 @@ sta arrivando (oggi Statistiche). I
 **rimandi dentro le pagine** invece restano spenti finche' la pagina che aprirebbero non esiste.
 
 **Impostazioni e' una pagina con dentro le sue sezioni** (Marco, 16/9/2026). L'elenco e' `SEZIONI`
-in `Impostazioni.tsx`; manca Diagnostica (ADR 0008). **Notifiche** (26/12/2026) sta dopo N.I.N.A. N.I.N.A. tiene il piano della notte per setup e
+in `Impostazioni.tsx`; manca Diagnostica (ADR 0008). **Notifiche** (26/12/2026) sta dopo N.I.N.A., **Accesso** (nome e password da un altro
+dispositivo, ADR 0058, Marco 27/12) dopo Notifiche. N.I.N.A. tiene il piano della notte per setup e
 le camere (Marco 21/12), Crediti sta in fondo (Marco 24/12). Ogni sezione ha
 il suo indirizzo, in parole che l'utente legge (`/impostazioni/cartelle`); il tasto indietro
 funziona e il collegamento si manda. **Tutto cio' che il primo avvio chiede sta anche in

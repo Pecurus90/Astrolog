@@ -170,7 +170,7 @@ const RETI: Record<components["schemas"]["Network"], Chiave> = {
 
 /** Where the plugin calls; on the NAS the address this page is open at. */
 function Indirizzi({ c }: { c: Collegamento }) {
-  const tutti = c.needs_key
+  const tutti = c.addresses.length
     ? c.addresses
     : [{ url: window.location.origin, network: "home" as const }]
   return tutti.map((a) => (

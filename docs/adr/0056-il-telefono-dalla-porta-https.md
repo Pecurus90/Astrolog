@@ -1,7 +1,7 @@
 # 0056 -- Il telefono entra dalla porta https, si abbina una volta, apre la Torre e le notifiche
 
 **Stato:** in vigore; 27/12/2026 (decisione di Marco del 26/12 in `notifiche.md` par. 3; i dettagli tecnici
-sono di Claude; passo 44.7.1.4). Corregge ADR 0055, che teneva fuori ogni pagina da un altro dispositivo.
+sono di Claude; passo 44.7.1.4). Corretta da ADR 0058: con nome e password da fuori si apre tutta l'app. Corregge ADR 0055, che teneva fuori ogni pagina da un altro dispositivo.
 
 ## Contesto
 

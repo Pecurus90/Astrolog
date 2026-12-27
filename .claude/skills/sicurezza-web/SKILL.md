@@ -20,10 +20,11 @@ risolto", dove sta il binario sui tre bersagli -- e' di dominio e sta in
 server su **ogni** endpoint (Pydantic sugli input). Nessuna risorsa da CDN: il frontend si
 serve da se'.
 
-**Rete.** In v1 non c'e' login: la rete di casa e' fidata (`docs/adr/0002-rete-di-casa-e-chiave-di-avvio.md`). Ne segue che il
-servizio **ascolta solo dove deve** -- `127.0.0.1` in locale con la chiave di avvio su ogni
-rotta API, l'interfaccia del container sul NAS con gli host ammessi, mai `0.0.0.0` su una
-macchina esposta -- e che nessun endpoint puo' fare danni
+**Rete.** Chi entra lo decide un posto solo, `api/access.py`, prima di ogni rotta: questo
+computer con la chiave di avvio, il plugin e il telefono abbinato con la loro, ogni altro
+dispositivo con nome e password (`docs/adr/0058-nome-e-password-da-un-altro-dispositivo.md`). Una rotta nuova nasce
+chiusa: non si apre da sola, si aggiunge a un elenco di `access.py` con la sua prova. Un NAS senza
+password e' aperto alla casa (ADR 0002), e anche per questo nessun endpoint puo' fare danni
 irreversibili senza conferma: i FITS non si toccano, e cancellare e' sempre un gesto
 esplicito.
 

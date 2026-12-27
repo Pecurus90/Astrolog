@@ -17208,3 +17208,714 @@ frontend/src/PlannerInquadraQui.tsx Quanti -> frontend/src/TuttoDellaNotte.tsx O
 frontend/src/PlannerInquadraQui.tsx Quanti -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' e' un cursore; quella e' la carta col nome del progetto
 frontend/src/PlannerInquadraQui.tsx Quanti -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' un cursore; quelli sono numeri da leggere
 frontend/src/PlannerInquadraQui.tsx Quanti -> frontend/src/PrimoAvvioCornice.tsx Tappe: diversa perche' e' un cursore; quelle sono le tappe del primo avvio
+backend/astrolog/api/access.py Door -> frontend/src/porta.ts porta: diversa perche' dice alla pagina cosa chiedere prima dell'app; le altre la leggono, la disegnano o rispondono al modulo
+backend/astrolog/api/access.py Door -> backend/astrolog/api/login.py LoginIn: diversa perche' dice alla pagina cosa chiedere prima dell'app; le altre la leggono, la disegnano o rispondono al modulo
+backend/astrolog/api/access.py Door -> frontend/src/Ingresso.tsx useLogin: diversa perche' dice alla pagina cosa chiedere prima dell'app; le altre la leggono, la disegnano o rispondono al modulo
+backend/astrolog/api/access.py Door -> frontend/src/Ingresso.tsx Chiuso: diversa perche' dice alla pagina cosa chiedere prima dell'app; le altre la leggono, la disegnano o rispondono al modulo
+backend/astrolog/api/access.py Door -> backend/astrolog/api/login.py _home: diversa perche' dice alla pagina cosa chiedere prima dell'app; le altre la leggono, la disegnano o rispondono al modulo
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/access.py _outsider_refusal: diversa perche' decide per tutti chi entra (nella porta) o perche' una password non va (nell'account); le altre ne sono un ramo o un uso
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/access.py _plugin_refusal: diversa perche' decide per tutti chi entra (nella porta) o perche' una password non va (nell'account); le altre ne sono un ramo o un uso
+backend/astrolog/api/access.py refusal -> backend/astrolog/api/access.py _entered: diversa perche' decide per tutti chi entra (nella porta) o perche' una password non va (nell'account); le altre ne sono un ramo o un uso
+backend/astrolog/api/access.py _plugin_refusal -> backend/astrolog/api/access.py refusal: diversa perche' solo le rotte del plugin, con la chiave di un computer; le altre rispondono di chi apre la pagina
+backend/astrolog/api/access.py _plugin_refusal -> backend/astrolog/api/access.py _keyless: diversa perche' solo le rotte del plugin, con la chiave di un computer; le altre rispondono di chi apre la pagina
+backend/astrolog/api/access.py _plugin_refusal -> backend/astrolog/api/access.py _computer: diversa perche' solo le rotte del plugin, con la chiave di un computer; le altre rispondono di chi apre la pagina
+backend/astrolog/api/access.py _plugin_refusal -> backend/astrolog/api/access.py _outsider_refusal: diversa perche' solo le rotte del plugin, con la chiave di un computer; le altre rispondono di chi apre la pagina
+backend/astrolog/api/access.py _plugin_refusal -> backend/astrolog/api/access.py _entered: diversa perche' solo le rotte del plugin, con la chiave di un computer; le altre rispondono di chi apre la pagina
+backend/astrolog/api/access.py _outsider_refusal -> backend/astrolog/api/access.py refusal: diversa perche' chi non e' a questo computer quando c'e' la password; le altre rispondono di plugin, telefono o di tutti
+backend/astrolog/api/access.py _outsider_refusal -> backend/astrolog/api/access.py _phone_refusal: diversa perche' chi non e' a questo computer quando c'e' la password; le altre rispondono di plugin, telefono o di tutti
+backend/astrolog/api/access.py _outsider_refusal -> backend/astrolog/api/access.py _plugin_refusal: diversa perche' chi non e' a questo computer quando c'e' la password; le altre rispondono di plugin, telefono o di tutti
+backend/astrolog/api/access.py _outsider_refusal -> backend/astrolog/api/access.py _phone: diversa perche' chi non e' a questo computer quando c'e' la password; le altre rispondono di plugin, telefono o di tutti
+backend/astrolog/api/access.py _outsider_refusal -> backend/astrolog/api/access.py _entered: diversa perche' chi non e' a questo computer quando c'e' la password; le altre rispondono di plugin, telefono o di tutti
+backend/astrolog/api/access.py _is_short -> backend/astrolog/api/login.py login_state: diversa perche' un tetto sul corpo dell'ingresso, letto prima della rotta; le altre leggono o importano altro
+backend/astrolog/api/access.py _is_short -> backend/astrolog/api/research_register.py RegisterFileIn: diversa perche' un tetto sul corpo dell'ingresso, letto prima della rotta; le altre leggono o importano altro
+backend/astrolog/api/access.py _is_short -> backend/astrolog/api/access.py refusal: diversa perche' un tetto sul corpo dell'ingresso, letto prima della rotta; le altre leggono o importano altro
+backend/astrolog/api/access.py _is_short -> backend/astrolog/api/access.py _entered: diversa perche' un tetto sul corpo dell'ingresso, letto prima della rotta; le altre leggono o importano altro
+backend/astrolog/api/access.py _is_short -> frontend/src/disegnoDelTreno.ts inviluppo: diversa perche' un tetto sul corpo dell'ingresso, letto prima della rotta; le altre leggono o importano altro
+backend/astrolog/api/access.py _keyless -> backend/astrolog/api/access.py _plugin_refusal: diversa perche' sceglie il rifiuto di chi non entra, 403 per una chiave buona del plugin; le altre decidono se entra
+backend/astrolog/api/access.py _keyless -> backend/astrolog/api/access.py refusal: diversa perche' sceglie il rifiuto di chi non entra, 403 per una chiave buona del plugin; le altre decidono se entra
+backend/astrolog/api/access.py _keyless -> backend/astrolog/api/access.py _phone_refusal: diversa perche' sceglie il rifiuto di chi non entra, 403 per una chiave buona del plugin; le altre decidono se entra
+backend/astrolog/api/access.py _keyless -> backend/astrolog/api/access.py _outsider_refusal: diversa perche' sceglie il rifiuto di chi non entra, 403 per una chiave buona del plugin; le altre decidono se entra
+backend/astrolog/api/access.py _keyless -> backend/astrolog/api/access.py _computer: diversa perche' sceglie il rifiuto di chi non entra, 403 per una chiave buona del plugin; le altre decidono se entra
+backend/astrolog/api/access.py _is_house_open -> backend/astrolog/api/access.py _is_free: diversa perche' un NAS senza password chiamato da casa; le altre guardano la rotta o la chiave
+backend/astrolog/api/access.py _is_house_open -> backend/astrolog/api/access.py refusal: diversa perche' un NAS senza password chiamato da casa; le altre guardano la rotta o la chiave
+backend/astrolog/api/access.py _is_house_open -> backend/astrolog/api/access.py _plugin_refusal: diversa perche' un NAS senza password chiamato da casa; le altre guardano la rotta o la chiave
+backend/astrolog/api/access.py _is_house_open -> backend/astrolog/api/login.py _asks_current: diversa perche' un NAS senza password chiamato da casa; le altre guardano la rotta o la chiave
+backend/astrolog/api/access.py _is_house_open -> backend/astrolog/api/login.py login_state: diversa perche' un NAS senza password chiamato da casa; le altre guardano la rotta o la chiave
+backend/astrolog/api/access.py _is_start_key -> backend/astrolog/api/access.py refusal: diversa perche' confronta la chiave di avvio; le altre cercano una chiave nel database
+backend/astrolog/api/access.py _is_start_key -> backend/astrolog/api/access.py _plugin_refusal: diversa perche' confronta la chiave di avvio; le altre cercano una chiave nel database
+backend/astrolog/api/access.py _is_start_key -> backend/astrolog/api/access.py _is_free: diversa perche' confronta la chiave di avvio; le altre cercano una chiave nel database
+backend/astrolog/api/access.py _is_start_key -> backend/astrolog/api/access.py _entered: diversa perche' confronta la chiave di avvio; le altre cercano una chiave nel database
+backend/astrolog/api/access.py _is_start_key -> backend/astrolog/api/access.py _outsider_refusal: diversa perche' confronta la chiave di avvio; le altre cercano una chiave nel database
+backend/astrolog/api/access.py _is_free -> backend/astrolog/api/access.py _plugin_refusal: diversa perche' chi non ha chiavi da mostrare: questo computer o il NAS aperto; le altre guardano una condizione sola
+backend/astrolog/api/access.py _is_free -> backend/astrolog/api/access.py _is_house_open: diversa perche' chi non ha chiavi da mostrare: questo computer o il NAS aperto; le altre guardano una condizione sola
+backend/astrolog/api/access.py _is_free -> backend/astrolog/api/access.py _is_start_key: diversa perche' chi non ha chiavi da mostrare: questo computer o il NAS aperto; le altre guardano una condizione sola
+backend/astrolog/api/access.py _is_free -> backend/astrolog/api/login.py _asks_current: diversa perche' chi non ha chiavi da mostrare: questo computer o il NAS aperto; le altre guardano una condizione sola
+backend/astrolog/api/access.py _is_shown -> backend/astrolog/api/access.py _is_open: diversa perche' cio' che un estraneo puo' vedere: le pagine senza la documentazione, che `_is_open` invece apre
+backend/astrolog/api/access.py _is_shown -> backend/astrolog/pipeline/frame_row.py _kept_out: diversa perche' cio' che un estraneo puo' vedere: le pagine senza la documentazione, che `_is_open` invece apre
+backend/astrolog/api/access.py _is_shown -> backend/astrolog/spine/normalize_store.py CameraFromFiles: diversa perche' cio' che un estraneo puo' vedere: le pagine senza la documentazione, che `_is_open` invece apre
+backend/astrolog/api/access.py _is_shown -> backend/astrolog/api/page.py is_page: diversa perche' cio' che un estraneo puo' vedere: le pagine senza la documentazione, che `_is_open` invece apre
+backend/astrolog/api/access.py _is_shown -> backend/astrolog/login/account.py path_for: diversa perche' cio' che un estraneo puo' vedere: le pagine senza la documentazione, che `_is_open` invece apre
+backend/astrolog/api/access.py _is_foreign -> backend/astrolog/api/access.py _outsider_refusal: diversa perche' applica alla richiesta la regola di `session_cookie`; le altre dicono chi chiama o cosa e' aperto
+backend/astrolog/api/access.py _is_foreign -> backend/astrolog/api/app.py _with_cookie: diversa perche' applica alla richiesta la regola di `session_cookie`; le altre dicono chi chiama o cosa e' aperto
+backend/astrolog/api/access.py _is_foreign -> backend/astrolog/api/access.py _entered: diversa perche' applica alla richiesta la regola di `session_cookie`; le altre dicono chi chiama o cosa e' aperto
+backend/astrolog/api/access.py _is_foreign -> backend/astrolog/api/access.py _plugin_refusal: diversa perche' applica alla richiesta la regola di `session_cookie`; le altre dicono chi chiama o cosa e' aperto
+backend/astrolog/api/access.py _is_foreign -> backend/astrolog/api/session_cookie.py is_foreign: diversa perche' applica alla richiesta la regola di `session_cookie`; le altre dicono chi chiama o cosa e' aperto
+backend/astrolog/api/access.py _entered -> backend/astrolog/api/login.py _entered: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/access.py _entered -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/access.py _entered -> backend/astrolog/api/app.py _with_cookie: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/access.py _entered -> backend/astrolog/api/login.py login_state: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/access.py _entered -> backend/astrolog/api/login.py log_out: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/access.py _session_of -> backend/astrolog/api/login.py _renew: diversa perche' prepara la ricerca della sessione per l'account di adesso; le altre la eseguono o la usano
+backend/astrolog/api/access.py _session_of -> backend/astrolog/api/login.py _section: diversa perche' prepara la ricerca della sessione per l'account di adesso; le altre la eseguono o la usano
+backend/astrolog/api/access.py _session_of -> backend/astrolog/login/sessions.py follow: diversa perche' prepara la ricerca della sessione per l'account di adesso; le altre la eseguono o la usano
+backend/astrolog/api/access.py _session_of -> backend/astrolog/login/sessions.py rekey: diversa perche' prepara la ricerca della sessione per l'account di adesso; le altre la eseguono o la usano
+backend/astrolog/api/access.py _session_of -> backend/astrolog/api/app.py _account_in_force: diversa perche' prepara la ricerca della sessione per l'account di adesso; le altre la eseguono o la usano
+backend/astrolog/api/access.py _phone_refusal -> backend/astrolog/api/access.py _outsider_refusal: diversa perche' solo il telefono abbinato, sulle sue rotte; le altre rispondono del plugin, della password o cercano la chiave
+backend/astrolog/api/access.py _looked_up -> backend/astrolog/api/access.py _outsider_refusal: diversa perche' apre una connessione sua prima della rotta; `get_db` serve la rotta, le altre dicono quale chiave
+backend/astrolog/api/app.py _account_in_force -> backend/astrolog/login/sessions.py follow: diversa perche' all'avvio mette d'accordo il file dell'account e il database; le altre leggono o scrivono uno dei due
+backend/astrolog/api/app.py _account_in_force -> backend/astrolog/api/login.py _renew: diversa perche' all'avvio mette d'accordo il file dell'account e il database; le altre leggono o scrivono uno dei due
+backend/astrolog/api/app.py _account_in_force -> backend/astrolog/login/account.py path_for: diversa perche' all'avvio mette d'accordo il file dell'account e il database; le altre leggono o scrivono uno dei due
+backend/astrolog/api/app.py _account_in_force -> backend/astrolog/api/login.py _section: diversa perche' all'avvio mette d'accordo il file dell'account e il database; le altre leggono o scrivono uno dei due
+backend/astrolog/api/app.py _account_in_force -> backend/astrolog/login/account.py read: diversa perche' all'avvio mette d'accordo il file dell'account e il database; le altre leggono o scrivono uno dei due
+backend/astrolog/api/app.py _with_cookie -> backend/astrolog/api/login.py log_out: diversa perche' rinnova il cookie nella risposta di ogni rotta; le altre lo danno o lo leggono
+backend/astrolog/api/app.py _with_cookie -> backend/astrolog/api/access.py _entered: diversa perche' rinnova il cookie nella risposta di ogni rotta; le altre lo danno o lo leggono
+backend/astrolog/api/app.py _with_cookie -> backend/astrolog/api/login.py log_in: diversa perche' rinnova il cookie nella risposta di ogni rotta; le altre lo danno o lo leggono
+backend/astrolog/api/app.py _with_cookie -> backend/astrolog/api/access.py _session_of: diversa perche' rinnova il cookie nella risposta di ogni rotta; le altre lo danno o lo leggono
+backend/astrolog/api/app.py _with_cookie -> backend/astrolog/api/session_cookie.py give: diversa perche' rinnova il cookie nella risposta di ogni rotta; le altre lo danno o lo leggono
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/access.py refusal: diversa perche' costruisce l'app; le altre ne sono un pezzo
+backend/astrolog/api/login.py LoginOut -> backend/astrolog/api/login.py _home: diversa perche' dice anche se il dispositivo e' dentro, a chiunque; `PhoneHome` veste solo un telefono abbinato
+backend/astrolog/api/login.py LoginOut -> frontend/src/Ingresso.tsx useLogin: diversa perche' dice anche se il dispositivo e' dentro, a chiunque; `PhoneHome` veste solo un telefono abbinato
+backend/astrolog/api/login.py LoginOut -> backend/astrolog/api/phones.py PhoneHome: diversa perche' dice anche se il dispositivo e' dentro, a chiunque; `PhoneHome` veste solo un telefono abbinato
+backend/astrolog/api/login.py LoginOut -> backend/astrolog/api/login.py LoginIn: diversa perche' dice anche se il dispositivo e' dentro, a chiunque; `PhoneHome` veste solo un telefono abbinato
+backend/astrolog/api/login.py LoginOut -> backend/astrolog/api/login.py EnteredDevice: diversa perche' dice anche se il dispositivo e' dentro, a chiunque; `PhoneHome` veste solo un telefono abbinato
+backend/astrolog/api/login.py LoginIn -> backend/astrolog/api/login.py AccessIn: diversa perche' cio' che manda chi entra; le altre impostano la password o rispondono
+backend/astrolog/api/login.py LoginIn -> backend/astrolog/api/login.py LoginOut: diversa perche' cio' che manda chi entra; le altre impostano la password o rispondono
+backend/astrolog/api/login.py LoginIn -> frontend/src/Ingresso.tsx Accedi: diversa perche' cio' che manda chi entra; le altre impostano la password o rispondono
+backend/astrolog/api/login.py LoginIn -> frontend/src/Ingresso.tsx useLogin: diversa perche' cio' che manda chi entra; le altre impostano la password o rispondono
+backend/astrolog/api/login.py LoginIn -> backend/astrolog/api/login.py set_access: diversa perche' cio' che manda chi entra; le altre impostano la password o rispondono
+backend/astrolog/api/login.py EnteredDevice -> backend/astrolog/api/login.py _entered: diversa perche' un dispositivo entrato con la password, col segno di quello che chiede; gli altri ricevono notifiche o sono abbinati
+backend/astrolog/api/login.py EnteredDevice -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' un dispositivo entrato con la password, col segno di quello che chiede; gli altri ricevono notifiche o sono abbinati
+backend/astrolog/api/login.py EnteredDevice -> frontend/src/ImpostazioniAccesso.tsx Dispositivo: diversa perche' un dispositivo entrato con la password, col segno di quello che chiede; gli altri ricevono notifiche o sono abbinati
+backend/astrolog/api/login.py EnteredDevice -> backend/astrolog/api/notifications.py PushDevice: diversa perche' un dispositivo entrato con la password, col segno di quello che chiede; gli altri ricevono notifiche o sono abbinati
+backend/astrolog/api/login.py EnteredDevice -> backend/astrolog/api/login.py AccessOut: diversa perche' un dispositivo entrato con la password, col segno di quello che chiede; gli altri ricevono notifiche o sono abbinati
+backend/astrolog/api/login.py AccessOut -> backend/astrolog/api/login.py EnteredDevice: diversa perche' la sezione Accesso intera; le altre sono pezzi suoi o risposte di altre pagine
+backend/astrolog/api/login.py AccessOut -> backend/astrolog/api/login.py AccessIn: diversa perche' la sezione Accesso intera; le altre sono pezzi suoi o risposte di altre pagine
+backend/astrolog/api/login.py AccessOut -> backend/astrolog/api/models_research.py CampaignStar: diversa perche' la sezione Accesso intera; le altre sono pezzi suoi o risposte di altre pagine
+backend/astrolog/api/login.py AccessOut -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' la sezione Accesso intera; le altre sono pezzi suoi o risposte di altre pagine
+backend/astrolog/api/login.py AccessOut -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' la sezione Accesso intera; le altre sono pezzi suoi o risposte di altre pagine
+backend/astrolog/api/login.py AccessIn -> backend/astrolog/api/login.py AccessOffIn: diversa perche' nome e password nuovi, con quella di adesso; le altre chiedono di entrare o descrivono la sezione
+backend/astrolog/api/login.py AccessIn -> backend/astrolog/login/account.py Refusal: diversa perche' nome e password nuovi, con quella di adesso; le altre chiedono di entrare o descrivono la sezione
+backend/astrolog/api/login.py AccessIn -> backend/astrolog/api/login.py set_access: diversa perche' nome e password nuovi, con quella di adesso; le altre chiedono di entrare o descrivono la sezione
+backend/astrolog/api/login.py AccessIn -> backend/astrolog/api/login.py _check_current: diversa perche' nome e password nuovi, con quella di adesso; le altre chiedono di entrare o descrivono la sezione
+backend/astrolog/api/login.py AccessIn -> frontend/src/ImpostazioniAccesso.tsx Modulo: diversa perche' nome e password nuovi, con quella di adesso; le altre chiedono di entrare o descrivono la sezione
+backend/astrolog/api/login.py AccessIn -> backend/astrolog/api/login.py LoginIn: diversa perche' nome e password nuovi, con quella di adesso; le altre chiedono di entrare o descrivono la sezione
+backend/astrolog/api/login.py AccessOffIn -> backend/astrolog/api/login.py AccessIn: diversa perche' la sola password di adesso, per togliere l'accesso; le altre portano anche nome o password nuovi
+backend/astrolog/api/login.py AccessOffIn -> backend/astrolog/api/login.py access_off: diversa perche' la sola password di adesso, per togliere l'accesso; le altre portano anche nome o password nuovi
+backend/astrolog/api/login.py AccessOffIn -> backend/astrolog/api/login.py set_access: diversa perche' la sola password di adesso, per togliere l'accesso; le altre portano anche nome o password nuovi
+backend/astrolog/api/login.py AccessOffIn -> backend/astrolog/login/account.py Refusal: diversa perche' la sola password di adesso, per togliere l'accesso; le altre portano anche nome o password nuovi
+backend/astrolog/api/login.py AccessOffIn -> backend/astrolog/login/account.py forget: diversa perche' la sola password di adesso, per togliere l'accesso; le altre portano anche nome o password nuovi
+backend/astrolog/api/login.py Turns -> backend/astrolog/api/login.py Turns.take: diversa perche' mette in fila chi scrive una password, uno per indirizzo; niente altro tiene una coda di richieste
+backend/astrolog/api/login.py Turns -> backend/astrolog/login/tries.py ClosedError: diversa perche' mette in fila chi scrive una password, uno per indirizzo; niente altro tiene una coda di richieste
+backend/astrolog/api/login.py Turns -> backend/astrolog/api/login.py Turns.__init__: diversa perche' mette in fila chi scrive una password, uno per indirizzo; niente altro tiene una coda di richieste
+backend/astrolog/api/login.py Turns -> backend/astrolog/api/login.py AccessIn: diversa perche' mette in fila chi scrive una password, uno per indirizzo; niente altro tiene una coda di richieste
+backend/astrolog/api/login.py Turns -> backend/astrolog/spine/frame_proofs.py waiting_for_sky: diversa perche' mette in fila chi scrive una password, uno per indirizzo; niente altro tiene una coda di richieste
+backend/astrolog/api/login.py Turns.__init__ -> backend/astrolog/sky_maps.py Tiles.__init__: diversa perche' la fila vuota
+backend/astrolog/api/login.py Turns.__init__ -> backend/astrolog/selection/formula.py _Parser.__init__: diversa perche' la fila vuota
+backend/astrolog/api/login.py Turns.__init__ -> backend/astrolog/api/login.py Turns: diversa perche' la fila vuota
+backend/astrolog/api/login.py Turns.__init__ -> backend/astrolog/pipeline/night_measures.py _waits: diversa perche' la fila vuota
+backend/astrolog/api/login.py Turns.__init__ -> backend/astrolog/astap.py Launcher.__init__: diversa perche' la fila vuota
+backend/astrolog/api/login.py Turns.take -> backend/astrolog/home_net.py _address: diversa perche' da' il turno a un indirizzo o lo rifiuta; le altre ricavano l'indirizzo o usano il turno
+backend/astrolog/api/login.py Turns.take -> backend/astrolog/api/login.py Turns: diversa perche' da' il turno a un indirizzo o lo rifiuta; le altre ricavano l'indirizzo o usano il turno
+backend/astrolog/api/login.py Turns.take -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' da' il turno a un indirizzo o lo rifiuta; le altre ricavano l'indirizzo o usano il turno
+backend/astrolog/api/login.py Turns.take -> frontend/src/Selezione.tsx idDi: diversa perche' da' il turno a un indirizzo o lo rifiuta; le altre ricavano l'indirizzo o usano il turno
+backend/astrolog/api/login.py Turns.take -> backend/astrolog/home_net.py is_this_machine: diversa perche' da' il turno a un indirizzo o lo rifiuta; le altre ricavano l'indirizzo o usano il turno
+backend/astrolog/api/login.py _turn -> backend/astrolog/spine/research_visits.py _turn: diversa perche' ricava l'indirizzo dalla richiesta e ne chiede il turno; le altre sono la fila o l'indirizzo
+backend/astrolog/api/login.py _turn -> backend/astrolog/api/access.py refusal: diversa perche' ricava l'indirizzo dalla richiesta e ne chiede il turno; le altre sono la fila o l'indirizzo
+backend/astrolog/api/login.py _turn -> backend/astrolog/api/access.py _entered: diversa perche' ricava l'indirizzo dalla richiesta e ne chiede il turno; le altre sono la fila o l'indirizzo
+backend/astrolog/api/login.py _turn -> backend/astrolog/api/notifications.py _phone_of: diversa perche' ricava l'indirizzo dalla richiesta e ne chiede il turno; le altre sono la fila o l'indirizzo
+backend/astrolog/api/login.py _turn -> backend/astrolog/api/login.py _entered: diversa perche' ricava l'indirizzo dalla richiesta e ne chiede il turno; le altre sono la fila o l'indirizzo
+backend/astrolog/api/login.py _entered -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/login.py _entered -> backend/astrolog/api/access.py _entered: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/login.py _entered -> backend/astrolog/api/login.py access_settings: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/login.py _entered -> backend/astrolog/api/login.py EnteredDevice: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/login.py _entered -> backend/astrolog/api/login.py remove_entered_device: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/login.py _look -> backend/astrolog/api/login.py log_in: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _look -> backend/astrolog/login/tries.py _after: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _look -> backend/astrolog/login/tries.py wait_s: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _look -> backend/astrolog/login/tries.py ClosedError: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _look -> frontend/src/CampiAccesso.tsx motivoAccesso: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _check_current -> backend/astrolog/api/login.py set_access: diversa perche' controlla la password di chi e' gia' dentro, col conto suo; le altre fanno entrare o decidono la porta
+backend/astrolog/api/login.py _check_current -> backend/astrolog/api/login.py _asks_current: diversa perche' controlla la password di chi e' gia' dentro, col conto suo; le altre fanno entrare o decidono la porta
+backend/astrolog/api/login.py _check_current -> backend/astrolog/api/login.py access_off: diversa perche' controlla la password di chi e' gia' dentro, col conto suo; le altre fanno entrare o decidono la porta
+backend/astrolog/api/login.py _check_current -> backend/astrolog/api/login.py AccessIn: diversa perche' controlla la password di chi e' gia' dentro, col conto suo; le altre fanno entrare o decidono la porta
+backend/astrolog/api/login.py _check_current -> backend/astrolog/api/login.py access_settings: diversa perche' controlla la password di chi e' gia' dentro, col conto suo; le altre fanno entrare o decidono la porta
+backend/astrolog/api/login.py _asks_current -> backend/astrolog/api/login.py _check_current: diversa perche' dice se serve la password di adesso; le altre la controllano o leggono la sezione
+backend/astrolog/api/login.py _asks_current -> backend/astrolog/api/access.py refusal: diversa perche' dice se serve la password di adesso; le altre la controllano o leggono la sezione
+backend/astrolog/api/login.py _asks_current -> backend/astrolog/api/access.py _outsider_refusal: diversa perche' dice se serve la password di adesso; le altre la controllano o leggono la sezione
+backend/astrolog/api/login.py _asks_current -> backend/astrolog/api/login.py login_state: diversa perche' dice se serve la password di adesso; le altre la controllano o leggono la sezione
+backend/astrolog/api/login.py _asks_current -> backend/astrolog/api/access.py _entered: diversa perche' dice se serve la password di adesso; le altre la controllano o leggono la sezione
+backend/astrolog/api/login.py _section -> backend/astrolog/api/login.py _renew: diversa perche' compone la sezione Accesso; le altre compongono carte di altre sezioni
+backend/astrolog/api/login.py _section -> backend/astrolog/login/sessions.py follow: diversa perche' compone la sezione Accesso; le altre compongono carte di altre sezioni
+backend/astrolog/api/login.py _section -> backend/astrolog/api/login.py login_state: diversa perche' compone la sezione Accesso; le altre compongono carte di altre sezioni
+backend/astrolog/api/login.py _section -> backend/astrolog/api/access.py _session_of: diversa perche' compone la sezione Accesso; le altre compongono carte di altre sezioni
+backend/astrolog/api/login.py _section -> backend/astrolog/api/login.py _forget: diversa perche' compone la sezione Accesso; le altre compongono carte di altre sezioni
+backend/astrolog/api/login.py _home -> backend/astrolog/api/phones.py phone_home: diversa perche' lingua e accento con l'esito dell'ingresso; `phone_home` e' una rotta del telefono abbinato
+backend/astrolog/api/login.py _home -> backend/astrolog/api/login.py LoginOut: diversa perche' lingua e accento con l'esito dell'ingresso; `phone_home` e' una rotta del telefono abbinato
+backend/astrolog/api/login.py _home -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' lingua e accento con l'esito dell'ingresso; `phone_home` e' una rotta del telefono abbinato
+backend/astrolog/api/login.py _home -> backend/astrolog/api/login.py _entered: diversa perche' lingua e accento con l'esito dell'ingresso; `phone_home` e' una rotta del telefono abbinato
+backend/astrolog/api/login.py _home -> backend/astrolog/api/login.py EnteredDevice: diversa perche' lingua e accento con l'esito dell'ingresso; `phone_home` e' una rotta del telefono abbinato
+backend/astrolog/api/login.py login_state -> backend/astrolog/api/access.py _entered: diversa perche' dice a chiunque se e' dentro; le altre fanno entrare o descrivono la sezione
+backend/astrolog/api/login.py login_state -> backend/astrolog/api/login.py _renew: diversa perche' dice a chiunque se e' dentro; le altre fanno entrare o descrivono la sezione
+backend/astrolog/api/login.py login_state -> backend/astrolog/api/login.py _section: diversa perche' dice a chiunque se e' dentro; le altre fanno entrare o descrivono la sezione
+backend/astrolog/api/login.py login_state -> backend/astrolog/api/login.py log_in: diversa perche' dice a chiunque se e' dentro; le altre fanno entrare o descrivono la sezione
+backend/astrolog/api/login.py login_state -> backend/astrolog/api/access.py refusal: diversa perche' dice a chiunque se e' dentro; le altre fanno entrare o descrivono la sezione
+backend/astrolog/api/login.py log_in -> backend/astrolog/api/login.py set_access: diversa perche' la rotta con cui si entra; le altre dicono lo stato, escono o cambiano la password
+backend/astrolog/api/login.py log_in -> backend/astrolog/api/login.py _look: diversa perche' la rotta con cui si entra; le altre dicono lo stato, escono o cambiano la password
+backend/astrolog/api/login.py log_in -> backend/astrolog/api/login.py login_state: diversa perche' la rotta con cui si entra; le altre dicono lo stato, escono o cambiano la password
+backend/astrolog/api/login.py log_in -> backend/astrolog/api/login.py access_off: diversa perche' la rotta con cui si entra; le altre dicono lo stato, escono o cambiano la password
+backend/astrolog/api/login.py log_in -> backend/astrolog/api/app.py _with_cookie: diversa perche' la rotta con cui si entra; le altre dicono lo stato, escono o cambiano la password
+backend/astrolog/api/login.py _enter -> backend/astrolog/login/sessions.py enter: diversa perche' scrive il dispositivo dalla richiesta; le altre controllano la password o danno il cookie
+backend/astrolog/api/login.py _enter -> backend/astrolog/api/login.py _renew: diversa perche' scrive il dispositivo dalla richiesta; le altre controllano la password o danno il cookie
+backend/astrolog/api/login.py _enter -> backend/astrolog/api/notifications.py add_push_device: diversa perche' scrive il dispositivo dalla richiesta; le altre controllano la password o danno il cookie
+backend/astrolog/api/login.py _enter -> backend/astrolog/api/access.py _session_of: diversa perche' scrive il dispositivo dalla richiesta; le altre controllano la password o danno il cookie
+backend/astrolog/api/login.py _enter -> backend/astrolog/api/login.py _section: diversa perche' scrive il dispositivo dalla richiesta; le altre controllano la password o danno il cookie
+backend/astrolog/api/login.py log_out -> backend/astrolog/api/app.py _with_cookie: diversa perche' la rotta con cui questo dispositivo esce, cookie compreso; le altre scollegano dall'elenco
+backend/astrolog/api/login.py log_out -> backend/astrolog/api/access.py _entered: diversa perche' la rotta con cui questo dispositivo esce, cookie compreso; le altre scollegano dall'elenco
+backend/astrolog/api/login.py log_out -> backend/astrolog/api/login.py _renew: diversa perche' la rotta con cui questo dispositivo esce, cookie compreso; le altre scollegano dall'elenco
+backend/astrolog/api/login.py log_out -> backend/astrolog/api/login.py _section: diversa perche' la rotta con cui questo dispositivo esce, cookie compreso; le altre scollegano dall'elenco
+backend/astrolog/api/login.py log_out -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' la rotta con cui questo dispositivo esce, cookie compreso; le altre scollegano dall'elenco
+backend/astrolog/api/login.py access_settings -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' la rotta che legge la sezione; le altre la scrivono
+backend/astrolog/api/login.py access_settings -> backend/astrolog/api/login.py _entered: diversa perche' la rotta che legge la sezione; le altre la scrivono
+backend/astrolog/api/login.py access_settings -> frontend/src/ImpostazioniAccesso.tsx Stato: diversa perche' la rotta che legge la sezione; le altre la scrivono
+backend/astrolog/api/login.py access_settings -> backend/astrolog/api/login.py _check_current: diversa perche' la rotta che legge la sezione; le altre la scrivono
+backend/astrolog/api/login.py access_settings -> backend/astrolog/api/access.py _entered: diversa perche' la rotta che legge la sezione; le altre la scrivono
+backend/astrolog/api/login.py set_access -> backend/astrolog/api/login.py access_off: diversa perche' la rotta che imposta nome e password; le altre la tolgono, la leggono o fanno entrare
+backend/astrolog/api/login.py set_access -> backend/astrolog/api/login.py log_in: diversa perche' la rotta che imposta nome e password; le altre la tolgono, la leggono o fanno entrare
+backend/astrolog/api/login.py set_access -> backend/astrolog/api/login.py AccessIn: diversa perche' la rotta che imposta nome e password; le altre la tolgono, la leggono o fanno entrare
+backend/astrolog/api/login.py set_access -> backend/astrolog/api/login.py _check_current: diversa perche' la rotta che imposta nome e password; le altre la tolgono, la leggono o fanno entrare
+backend/astrolog/api/login.py set_access -> backend/astrolog/login/account.py Refusal: diversa perche' la rotta che imposta nome e password; le altre la tolgono, la leggono o fanno entrare
+backend/astrolog/api/login.py _renew -> backend/astrolog/api/login.py _section: diversa perche' mette in vigore l'account nuovo e decide chi resta dentro; le altre ne fanno un passo
+backend/astrolog/api/login.py _renew -> backend/astrolog/api/access.py _session_of: diversa perche' mette in vigore l'account nuovo e decide chi resta dentro; le altre ne fanno un passo
+backend/astrolog/api/login.py _renew -> backend/astrolog/login/sessions.py follow: diversa perche' mette in vigore l'account nuovo e decide chi resta dentro; le altre ne fanno un passo
+backend/astrolog/api/login.py _renew -> backend/astrolog/api/login.py _enter: diversa perche' mette in vigore l'account nuovo e decide chi resta dentro; le altre ne fanno un passo
+backend/astrolog/api/login.py _renew -> backend/astrolog/api/login.py login_state: diversa perche' mette in vigore l'account nuovo e decide chi resta dentro; le altre ne fanno un passo
+backend/astrolog/api/login.py access_off -> backend/astrolog/api/login.py set_access: diversa perche' la rotta che toglie la password; le altre la impostano, la leggono o scollegano
+backend/astrolog/api/login.py access_off -> backend/astrolog/api/login.py AccessOffIn: diversa perche' la rotta che toglie la password; le altre la impostano, la leggono o scollegano
+backend/astrolog/api/login.py access_off -> backend/astrolog/api/login.py _check_current: diversa perche' la rotta che toglie la password; le altre la impostano, la leggono o scollegano
+backend/astrolog/api/login.py access_off -> backend/astrolog/api/login.py log_in: diversa perche' la rotta che toglie la password; le altre la impostano, la leggono o scollegano
+backend/astrolog/api/login.py access_off -> backend/astrolog/api/login.py access_settings: diversa perche' la rotta che toglie la password; le altre la impostano, la leggono o scollegano
+backend/astrolog/api/login.py _forget -> backend/astrolog/api/login.py _renew: diversa perche' toglie account, dispositivi e tentativi insieme; le altre cancellano una cosa sola
+backend/astrolog/api/login.py _forget -> backend/astrolog/api/login.py _section: diversa perche' toglie account, dispositivi e tentativi insieme; le altre cancellano una cosa sola
+backend/astrolog/api/login.py _forget -> backend/astrolog/api/login.py login_state: diversa perche' toglie account, dispositivi e tentativi insieme; le altre cancellano una cosa sola
+backend/astrolog/api/login.py _forget -> backend/astrolog/api/app.py _account_in_force: diversa perche' toglie account, dispositivi e tentativi insieme; le altre cancellano una cosa sola
+backend/astrolog/api/login.py _forget -> backend/astrolog/pipeline/solve.py forget: diversa perche' toglie account, dispositivi e tentativi insieme; le altre cancellano una cosa sola
+backend/astrolog/api/login.py remove_entered_device -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' chiude l'ingresso di un dispositivo; l'altra gli toglie solo le notifiche
+backend/astrolog/api/login.py remove_entered_device -> backend/astrolog/notify/devices.py remove: diversa perche' chiude l'ingresso di un dispositivo; l'altra gli toglie solo le notifiche
+backend/astrolog/api/login.py remove_entered_device -> backend/astrolog/api/login.py _entered: diversa perche' chiude l'ingresso di un dispositivo; l'altra gli toglie solo le notifiche
+backend/astrolog/api/login.py remove_entered_device -> backend/astrolog/notify/devices.py every: diversa perche' chiude l'ingresso di un dispositivo; l'altra gli toglie solo le notifiche
+backend/astrolog/api/login.py remove_entered_device -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' chiude l'ingresso di un dispositivo; l'altra gli toglie solo le notifiche
+backend/astrolog/api/login.py clear_entered_devices -> backend/astrolog/api/login.py _entered: diversa perche' scollega tutti tranne chi chiede; l'altra ne scollega uno
+backend/astrolog/api/login.py clear_entered_devices -> backend/astrolog/api/access.py _entered: diversa perche' scollega tutti tranne chi chiede; l'altra ne scollega uno
+backend/astrolog/api/login.py clear_entered_devices -> backend/astrolog/api/login.py access_settings: diversa perche' scollega tutti tranne chi chiede; l'altra ne scollega uno
+backend/astrolog/api/login.py clear_entered_devices -> backend/astrolog/api/login.py EnteredDevice: diversa perche' scollega tutti tranne chi chiede; l'altra ne scollega uno
+backend/astrolog/api/login.py clear_entered_devices -> backend/astrolog/api/login.py _section: diversa perche' scollega tutti tranne chi chiede; l'altra ne scollega uno
+backend/astrolog/api/nina_link.py NinaLink -> backend/astrolog/spine/tower.py connected: diversa perche' la carta dei computer col plugin, gia' esistente: cambia solo quando la chiave serve
+backend/astrolog/api/nina_link.py _card -> backend/astrolog/api/phones.py _card: diversa perche' la carta dei computer col plugin, gia' esistente; l'altra e' dei telefoni
+backend/astrolog/api/nina_link.py _card -> backend/astrolog/api/login.py _section: diversa perche' la carta dei computer col plugin, gia' esistente; l'altra e' dei telefoni
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/api/login.py _enter: diversa perche' rotta gia' esistente: ora dice anche quale dispositivo entrato si iscrive
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/api/login.py _entered: diversa perche' rotta gia' esistente: ora dice anche quale dispositivo entrato si iscrive
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/api/login.py remove_entered_device: diversa perche' rotta gia' esistente: ora dice anche quale dispositivo entrato si iscrive
+backend/astrolog/api/page.py _served -> backend/astrolog/api/access.py refusal: diversa perche' serve la pagina con i suoi segni, gia' esistente; le altre ne aggiungono uno
+backend/astrolog/api/page.py _served -> backend/astrolog/api/access.py _outsider_refusal: diversa perche' serve la pagina con i suoi segni, gia' esistente; le altre ne aggiungono uno
+backend/astrolog/api/session_cookie.py _name -> backend/astrolog/login/sessions.py follow: diversa perche' il nome del cookie per questo account; le altre lo danno, lo leggono o lo tolgono
+backend/astrolog/api/session_cookie.py _name -> backend/astrolog/api/login.py _section: diversa perche' il nome del cookie per questo account; le altre lo danno, lo leggono o lo tolgono
+backend/astrolog/api/session_cookie.py _name -> backend/astrolog/api/session_cookie.py key_of: diversa perche' il nome del cookie per questo account; le altre lo danno, lo leggono o lo tolgono
+backend/astrolog/api/session_cookie.py _name -> backend/astrolog/api/login.py _renew: diversa perche' il nome del cookie per questo account; le altre lo danno, lo leggono o lo tolgono
+backend/astrolog/api/session_cookie.py _name -> backend/astrolog/api/app.py _account_in_force: diversa perche' il nome del cookie per questo account; le altre lo danno, lo leggono o lo tolgono
+backend/astrolog/api/session_cookie.py key_of -> backend/astrolog/api/session_cookie.py take_back: diversa perche' legge la chiave dal cookie; le altre la danno o la cercano nel database
+backend/astrolog/api/session_cookie.py key_of -> backend/astrolog/api/session_cookie.py give: diversa perche' legge la chiave dal cookie; le altre la danno o la cercano nel database
+backend/astrolog/api/session_cookie.py key_of -> backend/astrolog/api/login.py _renew: diversa perche' legge la chiave dal cookie; le altre la danno o la cercano nel database
+backend/astrolog/api/session_cookie.py key_of -> backend/astrolog/api/login.py login_state: diversa perche' legge la chiave dal cookie; le altre la danno o la cercano nel database
+backend/astrolog/api/session_cookie.py key_of -> backend/astrolog/api/login.py _section: diversa perche' legge la chiave dal cookie; le altre la danno o la cercano nel database
+backend/astrolog/api/session_cookie.py give -> backend/astrolog/api/session_cookie.py take_back: diversa perche' manda il cookie; le altre lo leggono, lo tolgono o lo rinnovano
+backend/astrolog/api/session_cookie.py give -> backend/astrolog/api/session_cookie.py key_of: diversa perche' manda il cookie; le altre lo leggono, lo tolgono o lo rinnovano
+backend/astrolog/api/session_cookie.py give -> backend/astrolog/api/app.py _with_cookie: diversa perche' manda il cookie; le altre lo leggono, lo tolgono o lo rinnovano
+backend/astrolog/api/session_cookie.py give -> backend/astrolog/api/login.py log_in: diversa perche' manda il cookie; le altre lo leggono, lo tolgono o lo rinnovano
+backend/astrolog/api/session_cookie.py give -> backend/astrolog/login/sessions.py rekey: diversa perche' manda il cookie; le altre lo leggono, lo tolgono o lo rinnovano
+backend/astrolog/api/session_cookie.py take_back -> backend/astrolog/api/session_cookie.py give: diversa perche' toglie il cookie in tutte e due le forme; le altre lo danno o lo leggono
+backend/astrolog/api/session_cookie.py take_back -> backend/astrolog/api/session_cookie.py key_of: diversa perche' toglie il cookie in tutte e due le forme; le altre lo danno o lo leggono
+backend/astrolog/api/session_cookie.py take_back -> backend/astrolog/api/app.py _with_cookie: diversa perche' toglie il cookie in tutte e due le forme; le altre lo danno o lo leggono
+backend/astrolog/api/session_cookie.py take_back -> backend/astrolog/api/login.py log_out: diversa perche' toglie il cookie in tutte e due le forme; le altre lo danno o lo leggono
+backend/astrolog/api/session_cookie.py take_back -> backend/astrolog/api/login.py log_in: diversa perche' toglie il cookie in tutte e due le forme; le altre lo danno o lo leggono
+backend/astrolog/api/session_cookie.py is_https -> backend/astrolog/home_net.py is_proxied: diversa perche' come e' stata aperta la pagina, dal suo Origin; le altre guardano chi chiama
+backend/astrolog/api/session_cookie.py is_https -> backend/astrolog/api/session_cookie.py is_foreign: diversa perche' come e' stata aperta la pagina, dal suo Origin; le altre guardano chi chiama
+backend/astrolog/api/session_cookie.py is_https -> backend/astrolog/api/session_cookie.py take_back: diversa perche' come e' stata aperta la pagina, dal suo Origin; le altre guardano chi chiama
+backend/astrolog/api/session_cookie.py is_https -> backend/astrolog/spine/project_write.py Origin: diversa perche' come e' stata aperta la pagina, dal suo Origin; le altre guardano chi chiama
+backend/astrolog/api/session_cookie.py is_https -> backend/astrolog/startup.py desktop_sockets: diversa perche' come e' stata aperta la pagina, dal suo Origin; le altre guardano chi chiama
+backend/astrolog/api/session_cookie.py is_foreign -> backend/astrolog/home_net.py is_proxied: diversa perche' la regola sulla provenienza di una scrittura; le altre guardano indirizzo o https
+backend/astrolog/api/session_cookie.py is_foreign -> backend/astrolog/api/session_cookie.py is_https: diversa perche' la regola sulla provenienza di una scrittura; le altre guardano indirizzo o https
+backend/astrolog/api/session_cookie.py is_foreign -> backend/astrolog/home_net.py _name_in: diversa perche' la regola sulla provenienza di una scrittura; le altre guardano indirizzo o https
+backend/astrolog/api/session_cookie.py is_foreign -> backend/astrolog/spine/project_write.py Origin: diversa perche' la regola sulla provenienza di una scrittura; le altre guardano indirizzo o https
+backend/astrolog/api/session_cookie.py is_foreign -> backend/astrolog/selection/rules.py _origin: diversa perche' la regola sulla provenienza di una scrittura; le altre guardano indirizzo o https
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/api/session_cookie.py is_foreign: diversa perche' gia' esistente: ora guarda anche Origin; le altre guardano l'indirizzo
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/api/session_cookie.py is_https: diversa perche' gia' esistente: ora guarda anche Origin; le altre guardano l'indirizzo
+backend/astrolog/home_net.py is_proxied -> backend/astrolog/home_net.py _name_in: diversa perche' gia' esistente: ora guarda anche Origin; le altre guardano l'indirizzo
+backend/astrolog/home_net.py _name_in -> backend/astrolog/spine/project_write.py Origin: diversa perche' il nome dentro un Origin; le altre leggono un indirizzo o l'origine di un dato
+backend/astrolog/home_net.py _name_in -> backend/astrolog/selection/rules.py _origin: diversa perche' il nome dentro un Origin; le altre leggono un indirizzo o l'origine di un dato
+backend/astrolog/home_net.py _name_in -> backend/astrolog/api/session_cookie.py is_foreign: diversa perche' il nome dentro un Origin; le altre leggono un indirizzo o l'origine di un dato
+backend/astrolog/home_net.py _name_in -> backend/astrolog/home_net.py is_proxied: diversa perche' il nome dentro un Origin; le altre leggono un indirizzo o l'origine di un dato
+backend/astrolog/home_net.py _name_in -> frontend/src/cielo/cielo.ts di: diversa perche' il nome dentro un Origin; le altre leggono un indirizzo o l'origine di un dato
+backend/astrolog/home_net.py asker -> backend/astrolog/home_net.py is_home: diversa perche' l'indirizzo per cui contare una richiesta; le altre dicono se e' di casa
+backend/astrolog/home_net.py asker -> backend/astrolog/api/access.py caller: diversa perche' l'indirizzo per cui contare una richiesta; le altre dicono se e' di casa
+backend/astrolog/home_net.py asker -> backend/astrolog/home_net.py is_this_machine: diversa perche' l'indirizzo per cui contare una richiesta; le altre dicono se e' di casa
+backend/astrolog/home_net.py asker -> backend/astrolog/home_net.py _address: diversa perche' l'indirizzo per cui contare una richiesta; le altre dicono se e' di casa
+backend/astrolog/home_net.py asker -> backend/astrolog/api/access.py _peer: diversa perche' l'indirizzo per cui contare una richiesta; le altre dicono se e' di casa
+backend/astrolog/login/account.py Refusal -> backend/astrolog/api/login.py AccessIn: diversa perche' i motivi per cui una password nuova non va; le altre sono esiti di altro
+backend/astrolog/login/account.py Refusal -> backend/astrolog/login/account.py refusal: diversa perche' i motivi per cui una password nuova non va; le altre sono esiti di altro
+backend/astrolog/login/account.py Refusal -> backend/astrolog/api/login.py set_access: diversa perche' i motivi per cui una password nuova non va; le altre sono esiti di altro
+backend/astrolog/login/account.py Refusal -> backend/astrolog/api/login.py AccessOffIn: diversa perche' i motivi per cui una password nuova non va; le altre sono esiti di altro
+backend/astrolog/login/account.py Refusal -> backend/astrolog/login/account.py Account.takes: diversa perche' i motivi per cui una password nuova non va; le altre sono esiti di altro
+backend/astrolog/login/account.py Account -> backend/astrolog/login/account.py made: diversa perche' l'account com'e' nel file; le altre lo leggono, lo scrivono o lo mostrano
+backend/astrolog/login/account.py Account -> backend/astrolog/api/login.py _enter: diversa perche' l'account com'e' nel file; le altre lo leggono, lo scrivono o lo mostrano
+backend/astrolog/login/account.py Account -> backend/astrolog/login/sessions.py rekey: diversa perche' l'account com'e' nel file; le altre lo leggono, lo scrivono o lo mostrano
+backend/astrolog/login/account.py Account -> backend/astrolog/login/account.py _hashed: diversa perche' l'account com'e' nel file; le altre lo leggono, lo scrivono o lo mostrano
+backend/astrolog/login/account.py Account -> backend/astrolog/login/sessions.py enter: diversa perche' l'account com'e' nel file; le altre lo leggono, lo scrivono o lo mostrano
+backend/astrolog/login/account.py Account.is_user -> backend/astrolog/login/tries.py of_user: diversa perche' confronta il nome; l'altra la password
+backend/astrolog/login/account.py Account.is_user -> backend/astrolog/login/account.py folded: diversa perche' confronta il nome; l'altra la password
+backend/astrolog/login/account.py Account.is_user -> backend/astrolog/api/access.py _is_start_key: diversa perche' confronta il nome; l'altra la password
+backend/astrolog/login/account.py Account.is_user -> backend/astrolog/login/tries.py is_closed: diversa perche' confronta il nome; l'altra la password
+backend/astrolog/login/account.py Account.is_user -> backend/astrolog/api/backup.py is_user_write: diversa perche' confronta il nome; l'altra la password
+backend/astrolog/login/account.py Account.takes -> backend/astrolog/api/login.py AccessIn: diversa perche' confronta la password, a tempo costante; le altre fanno l'impronta o scelgono il rifiuto
+backend/astrolog/login/account.py Account.takes -> backend/astrolog/login/account.py made: diversa perche' confronta la password, a tempo costante; le altre fanno l'impronta o scelgono il rifiuto
+backend/astrolog/login/account.py Account.takes -> backend/astrolog/login/account.py Refusal: diversa perche' confronta la password, a tempo costante; le altre fanno l'impronta o scelgono il rifiuto
+backend/astrolog/login/account.py Account.takes -> backend/astrolog/login/account.py _hashed: diversa perche' confronta la password, a tempo costante; le altre fanno l'impronta o scelgono il rifiuto
+backend/astrolog/login/account.py Account.takes -> backend/astrolog/api/login.py AccessOffIn: diversa perche' confronta la password, a tempo costante; le altre fanno l'impronta o scelgono il rifiuto
+backend/astrolog/login/account.py path_for -> backend/astrolog/spine/backup.py path_for: diversa perche' la casa di accesso.json; l'altra e' quella delle risposte, un altro file
+backend/astrolog/login/account.py path_for -> backend/astrolog/selection/files.py _File.path: diversa perche' la casa di accesso.json; l'altra e' quella delle risposte, un altro file
+backend/astrolog/login/account.py path_for -> backend/astrolog/db/paths.py db_path: diversa perche' la casa di accesso.json; l'altra e' quella delle risposte, un altro file
+backend/astrolog/login/account.py path_for -> backend/astrolog/login/account.py read: diversa perche' la casa di accesso.json; l'altra e' quella delle risposte, un altro file
+backend/astrolog/login/account.py path_for -> backend/astrolog/pipeline/roots.py _unquoted: diversa perche' la casa di accesso.json; l'altra e' quella delle risposte, un altro file
+backend/astrolog/login/account.py folded -> backend/astrolog/catalog/fuzzy.py loose: diversa perche' un nome utente come si confronta; le altre normalizzano nomi di oggetti o attrezzi
+backend/astrolog/login/account.py folded -> backend/astrolog/login/tries.py of_user: diversa perche' un nome utente come si confronta; le altre normalizzano nomi di oggetti o attrezzi
+backend/astrolog/login/account.py folded -> backend/astrolog/login/account.py Account.is_user: diversa perche' un nome utente come si confronta; le altre normalizzano nomi di oggetti o attrezzi
+backend/astrolog/login/account.py folded -> backend/astrolog/spine/search.py _projects: diversa perche' un nome utente come si confronta; le altre normalizzano nomi di oggetti o attrezzi
+backend/astrolog/login/account.py folded -> backend/astrolog/spine/planner_search.py _texts: diversa perche' un nome utente come si confronta; le altre normalizzano nomi di oggetti o attrezzi
+backend/astrolog/login/account.py _hashed -> backend/astrolog/login/account.py made: diversa perche' scrypt, lento apposta, per una parola che si puo' indovinare; `hashed` e' SHA-256 di chiavi casuali
+backend/astrolog/login/account.py _hashed -> backend/astrolog/login/account.py Account.takes: diversa perche' scrypt, lento apposta, per una parola che si puo' indovinare; `hashed` e' SHA-256 di chiavi casuali
+backend/astrolog/login/account.py _hashed -> backend/astrolog/api/login.py AccessIn: diversa perche' scrypt, lento apposta, per una parola che si puo' indovinare; `hashed` e' SHA-256 di chiavi casuali
+backend/astrolog/login/account.py _hashed -> backend/astrolog/login/account.py Account: diversa perche' scrypt, lento apposta, per una parola che si puo' indovinare; `hashed` e' SHA-256 di chiavi casuali
+backend/astrolog/login/account.py _hashed -> backend/astrolog/login/account.py Refusal: diversa perche' scrypt, lento apposta, per una parola che si puo' indovinare; `hashed` e' SHA-256 di chiavi casuali
+backend/astrolog/login/account.py _common -> backend/astrolog/spine/planner_list.py Entry.known: diversa perche' carica l'elenco delle password comuni; le altre caricano altri dati
+backend/astrolog/login/account.py _common -> backend/astrolog/api/review_page.py _common_names: diversa perche' carica l'elenco delle password comuni; le altre caricano altri dati
+backend/astrolog/login/account.py _common -> backend/astrolog/spine/search.py _objects: diversa perche' carica l'elenco delle password comuni; le altre caricano altri dati
+backend/astrolog/login/account.py _common -> frontend/src/SelezioneProgetto.tsx nomeDelProgetto: diversa perche' carica l'elenco delle password comuni; le altre caricano altri dati
+backend/astrolog/login/account.py _common -> frontend/src/PlannerInquadra.tsx PillolaOggetto: diversa perche' carica l'elenco delle password comuni; le altre caricano altri dati
+backend/astrolog/login/account.py refusal -> backend/astrolog/login/account.py Refusal: diversa perche' decide per tutti chi entra (nella porta) o perche' una password non va (nell'account); le altre ne sono un ramo o un uso
+backend/astrolog/login/account.py refusal -> backend/astrolog/api/login.py AccessIn: diversa perche' decide per tutti chi entra (nella porta) o perche' una password non va (nell'account); le altre ne sono un ramo o un uso
+backend/astrolog/login/account.py refusal -> backend/astrolog/api/login.py set_access: diversa perche' decide per tutti chi entra (nella porta) o perche' una password non va (nell'account); le altre ne sono un ramo o un uso
+backend/astrolog/login/account.py refusal -> backend/astrolog/api/login.py AccessOffIn: diversa perche' decide per tutti chi entra (nella porta) o perche' una password non va (nell'account); le altre ne sono un ramo o un uso
+backend/astrolog/login/account.py refusal -> backend/astrolog/login/account.py _hashed: diversa perche' decide per tutti chi entra (nella porta) o perche' una password non va (nell'account); le altre ne sono un ramo o un uso
+backend/astrolog/login/account.py made -> backend/astrolog/login/account.py _hashed: diversa perche' un account nuovo non ancora scritto; le altre lo salvano o lo leggono
+backend/astrolog/login/account.py made -> backend/astrolog/login/account.py Account.takes: diversa perche' un account nuovo non ancora scritto; le altre lo salvano o lo leggono
+backend/astrolog/login/account.py made -> backend/astrolog/login/account.py Account: diversa perche' un account nuovo non ancora scritto; le altre lo salvano o lo leggono
+backend/astrolog/login/account.py made -> backend/astrolog/login/sessions.py follow: diversa perche' un account nuovo non ancora scritto; le altre lo salvano o lo leggono
+backend/astrolog/login/account.py made -> backend/astrolog/login/sessions.py rekey: diversa perche' un account nuovo non ancora scritto; le altre lo salvano o lo leggono
+backend/astrolog/login/account.py read -> backend/astrolog/login/account.py path_for: diversa perche' legge l'account e, se il file e' rotto, chiude invece di aprire; il backup rotto si rifiuta e basta
+backend/astrolog/login/account.py read -> backend/astrolog/api/app.py _account_in_force: diversa perche' legge l'account e, se il file e' rotto, chiude invece di aprire; il backup rotto si rifiuta e basta
+backend/astrolog/login/account.py read -> backend/astrolog/login/sessions.py follow: diversa perche' legge l'account e, se il file e' rotto, chiude invece di aprire; il backup rotto si rifiuta e basta
+backend/astrolog/login/account.py read -> backend/astrolog/spine/backup.py read: diversa perche' legge l'account e, se il file e' rotto, chiude invece di aprire; il backup rotto si rifiuta e basta
+backend/astrolog/login/account.py read -> backend/astrolog/api/login.py _renew: diversa perche' legge l'account e, se il file e' rotto, chiude invece di aprire; il backup rotto si rifiuta e basta
+backend/astrolog/login/account.py save -> backend/astrolog/spine/backup.py write: diversa perche' scrive un segreto coi permessi del solo proprietario; le altre scrivono file senza segreti
+backend/astrolog/login/account.py save -> backend/astrolog/frame_previews.py write: diversa perche' scrive un segreto coi permessi del solo proprietario; le altre scrivono file senza segreti
+backend/astrolog/login/account.py save -> backend/astrolog/spine/previews.py _keep: diversa perche' scrive un segreto coi permessi del solo proprietario; le altre scrivono file senza segreti
+backend/astrolog/login/account.py save -> backend/astrolog/login/account.py path_for: diversa perche' scrive un segreto coi permessi del solo proprietario; le altre scrivono file senza segreti
+backend/astrolog/login/account.py save -> backend/astrolog/login/sessions.py follow: diversa perche' scrive un segreto coi permessi del solo proprietario; le altre scrivono file senza segreti
+backend/astrolog/login/account.py forget -> backend/astrolog/api/login.py AccessOffIn: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/login/account.py forget -> backend/astrolog/login/tries.py forget: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/login/account.py forget -> backend/astrolog/login/account.py path_for: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/login/account.py forget -> backend/astrolog/api/login.py AccessIn: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/login/account.py forget -> backend/astrolog/selection/files.py _File.path: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/login/sessions.py Entered -> backend/astrolog/api/app.py _with_cookie: diversa perche' il dispositivo riconosciuto in questa richiesta; le altre sono righe per la pagina
+backend/astrolog/login/sessions.py Entered -> backend/astrolog/api/login.py EnteredDevice: diversa perche' il dispositivo riconosciuto in questa richiesta; le altre sono righe per la pagina
+backend/astrolog/login/sessions.py Entered -> backend/astrolog/login/sessions.py of_key: diversa perche' il dispositivo riconosciuto in questa richiesta; le altre sono righe per la pagina
+backend/astrolog/login/sessions.py Entered -> backend/astrolog/api/access.py _entered: diversa perche' il dispositivo riconosciuto in questa richiesta; le altre sono righe per la pagina
+backend/astrolog/login/sessions.py Entered -> backend/astrolog/api/login.py log_out: diversa perche' il dispositivo riconosciuto in questa richiesta; le altre sono righe per la pagina
+backend/astrolog/login/sessions.py _is_over -> backend/astrolog/login/sessions.py enter: diversa perche' dice se un ingresso e' scaduto; le altre cercano o elencano
+backend/astrolog/login/sessions.py _is_over -> backend/astrolog/api/login.py AccessIn: diversa perche' dice se un ingresso e' scaduto; le altre cercano o elencano
+backend/astrolog/login/sessions.py _is_over -> backend/astrolog/notify/nina_alerts.py _since_s: diversa perche' dice se un ingresso e' scaduto; le altre cercano o elencano
+backend/astrolog/login/sessions.py _is_over -> backend/astrolog/selection/view.py _progress: diversa perche' dice se un ingresso e' scaduto; le altre cercano o elencano
+backend/astrolog/login/sessions.py _is_over -> backend/astrolog/login/sessions.py of_key: diversa perche' dice se un ingresso e' scaduto; le altre cercano o elencano
+backend/astrolog/login/sessions.py enter -> backend/astrolog/api/login.py _enter: diversa perche' scrive un dispositivo entrato e la sua scadenza; le altre abbinano un telefono o un computer
+backend/astrolog/login/sessions.py enter -> backend/astrolog/api/login.py _renew: diversa perche' scrive un dispositivo entrato e la sua scadenza; le altre abbinano un telefono o un computer
+backend/astrolog/login/sessions.py enter -> backend/astrolog/login/sessions.py of_key: diversa perche' scrive un dispositivo entrato e la sua scadenza; le altre abbinano un telefono o un computer
+backend/astrolog/login/sessions.py enter -> backend/astrolog/login/sessions.py rekey: diversa perche' scrive un dispositivo entrato e la sua scadenza; le altre abbinano un telefono o un computer
+backend/astrolog/login/sessions.py enter -> backend/astrolog/spine/nina_computers.py add: diversa perche' scrive un dispositivo entrato e la sua scadenza; le altre abbinano un telefono o un computer
+backend/astrolog/login/sessions.py of_key -> backend/astrolog/spine/phones.py of_key: diversa perche' cerca un dispositivo entrato, con scadenza e account; telefoni e computer non scadono
+backend/astrolog/login/sessions.py of_key -> backend/astrolog/spine/nina_computers.py of_key: diversa perche' cerca un dispositivo entrato, con scadenza e account; telefoni e computer non scadono
+backend/astrolog/login/sessions.py of_key -> backend/astrolog/login/sessions.py enter: diversa perche' cerca un dispositivo entrato, con scadenza e account; telefoni e computer non scadono
+backend/astrolog/login/sessions.py of_key -> backend/astrolog/api/login.py _renew: diversa perche' cerca un dispositivo entrato, con scadenza e account; telefoni e computer non scadono
+backend/astrolog/login/sessions.py of_key -> backend/astrolog/login/sessions.py rekey: diversa perche' cerca un dispositivo entrato, con scadenza e account; telefoni e computer non scadono
+backend/astrolog/login/sessions.py every -> backend/astrolog/spine/search.py _examples: diversa perche' i dispositivi ancora dentro; le altre elencano telefoni, computer o iscrizioni
+backend/astrolog/login/sessions.py every -> backend/astrolog/research/objects.py stations: diversa perche' i dispositivi ancora dentro; le altre elencano telefoni, computer o iscrizioni
+backend/astrolog/login/sessions.py every -> backend/astrolog/api/notifications.py _devices: diversa perche' i dispositivi ancora dentro; le altre elencano telefoni, computer o iscrizioni
+backend/astrolog/login/sessions.py every -> backend/astrolog/spine/gear_numbers.py _used: diversa perche' i dispositivi ancora dentro; le altre elencano telefoni, computer o iscrizioni
+backend/astrolog/login/sessions.py every -> backend/astrolog/spine/phones.py every: diversa perche' i dispositivi ancora dentro; le altre elencano telefoni, computer o iscrizioni
+backend/astrolog/login/sessions.py _told -> frontend/src/ImpostazioniTelefoni.tsx nomeDelBrowser: diversa perche' la riga di un dispositivo per l'elenco, coi nomi letti dallo User-Agent; `nomeDelBrowser` ne fa la frase
+backend/astrolog/login/sessions.py _told -> backend/astrolog/spine/phones.py add: diversa perche' la riga di un dispositivo per l'elenco, coi nomi letti dallo User-Agent; `nomeDelBrowser` ne fa la frase
+backend/astrolog/login/sessions.py _told -> backend/astrolog/notify/devices.py Device: diversa perche' la riga di un dispositivo per l'elenco, coi nomi letti dallo User-Agent; `nomeDelBrowser` ne fa la frase
+backend/astrolog/login/sessions.py _told -> backend/astrolog/notify/devices.py named: diversa perche' la riga di un dispositivo per l'elenco, coi nomi letti dallo User-Agent; `nomeDelBrowser` ne fa la frase
+backend/astrolog/login/sessions.py _told -> backend/astrolog/api/notifications.py PushDevice: diversa perche' la riga di un dispositivo per l'elenco, coi nomi letti dallo User-Agent; `nomeDelBrowser` ne fa la frase
+backend/astrolog/login/sessions.py remove -> backend/astrolog/notify/devices.py remove: diversa perche' toglie un ingresso e le notifiche legate; le altre tolgono un telefono o un'iscrizione
+backend/astrolog/login/sessions.py remove -> backend/astrolog/spine/phones.py remove: diversa perche' toglie un ingresso e le notifiche legate; le altre tolgono un telefono o un'iscrizione
+backend/astrolog/login/sessions.py remove -> backend/astrolog/spine/group_store.py set_frame_group: diversa perche' toglie un ingresso e le notifiche legate; le altre tolgono un telefono o un'iscrizione
+backend/astrolog/login/sessions.py remove -> backend/astrolog/login/tries.py of_session: diversa perche' toglie un ingresso e le notifiche legate; le altre tolgono un telefono o un'iscrizione
+backend/astrolog/login/sessions.py remove -> backend/astrolog/spine/group.py _session: diversa perche' toglie un ingresso e le notifiche legate; le altre tolgono un telefono o un'iscrizione
+backend/astrolog/login/sessions.py remove_others -> backend/astrolog/login/sessions.py remove: diversa perche' toglie tutti tranne uno; l'altra ne toglie uno
+backend/astrolog/login/sessions.py remove_others -> backend/astrolog/research/others.py observed: diversa perche' toglie tutti tranne uno; l'altra ne toglie uno
+backend/astrolog/login/sessions.py remove_others -> backend/astrolog/research/register.py join: diversa perche' toglie tutti tranne uno; l'altra ne toglie uno
+backend/astrolog/login/sessions.py remove_others -> backend/astrolog/selection/view.py _count: diversa perche' toglie tutti tranne uno; l'altra ne toglie uno
+backend/astrolog/login/sessions.py remove_others -> backend/astrolog/research/others.py _everybody: diversa perche' toglie tutti tranne uno; l'altra ne toglie uno
+backend/astrolog/login/sessions.py rekey -> backend/astrolog/api/access.py _session_of: diversa perche' cambia la chiave di chi resta dentro; le altre fanno entrare o uscire
+backend/astrolog/login/sessions.py rekey -> backend/astrolog/login/sessions.py of_key: diversa perche' cambia la chiave di chi resta dentro; le altre fanno entrare o uscire
+backend/astrolog/login/sessions.py rekey -> backend/astrolog/login/sessions.py enter: diversa perche' cambia la chiave di chi resta dentro; le altre fanno entrare o uscire
+backend/astrolog/login/sessions.py rekey -> backend/astrolog/login/sessions.py follow: diversa perche' cambia la chiave di chi resta dentro; le altre fanno entrare o uscire
+backend/astrolog/login/sessions.py rekey -> backend/astrolog/api/login.py _renew: diversa perche' cambia la chiave di chi resta dentro; le altre fanno entrare o uscire
+backend/astrolog/login/sessions.py follow -> backend/astrolog/api/app.py _account_in_force: diversa perche' all'avvio toglie i dispositivi di un account che non c'e' piu'; le altre tolgono a richiesta
+backend/astrolog/login/sessions.py follow -> backend/astrolog/api/login.py _renew: diversa perche' all'avvio toglie i dispositivi di un account che non c'e' piu'; le altre tolgono a richiesta
+backend/astrolog/login/sessions.py follow -> backend/astrolog/api/login.py _section: diversa perche' all'avvio toglie i dispositivi di un account che non c'e' piu'; le altre tolgono a richiesta
+backend/astrolog/login/sessions.py follow -> backend/astrolog/login/tries.py wrong: diversa perche' all'avvio toglie i dispositivi di un account che non c'e' piu'; le altre tolgono a richiesta
+backend/astrolog/login/sessions.py follow -> backend/astrolog/api/access.py _session_of: diversa perche' all'avvio toglie i dispositivi di un account che non c'e' piu'; le altre tolgono a richiesta
+backend/astrolog/login/tries.py ClosedError -> backend/astrolog/api/login.py _look: diversa perche' il nome chiuso dai troppi errori; le altre eccezioni dicono altro
+backend/astrolog/login/tries.py ClosedError -> backend/astrolog/login/tries.py forget: diversa perche' il nome chiuso dai troppi errori; le altre eccezioni dicono altro
+backend/astrolog/login/tries.py ClosedError -> backend/astrolog/api/login.py AccessIn: diversa perche' il nome chiuso dai troppi errori; le altre eccezioni dicono altro
+backend/astrolog/login/tries.py ClosedError -> backend/astrolog/login/tries.py _after: diversa perche' il nome chiuso dai troppi errori; le altre eccezioni dicono altro
+backend/astrolog/login/tries.py ClosedError -> backend/astrolog/spine/phones.py Pairing: diversa perche' il nome chiuso dai troppi errori; le altre eccezioni dicono altro
+backend/astrolog/login/tries.py of_user -> backend/astrolog/spine/search.py _year: diversa perche' il conto di un nome scritto; l'altra e' di un dispositivo
+backend/astrolog/login/tries.py of_user -> backend/astrolog/login/account.py Account.is_user: diversa perche' il conto di un nome scritto; l'altra e' di un dispositivo
+backend/astrolog/login/tries.py of_user -> backend/astrolog/login/account.py folded: diversa perche' il conto di un nome scritto; l'altra e' di un dispositivo
+backend/astrolog/login/tries.py of_user -> backend/astrolog/spine/identify.py _users: diversa perche' il conto di un nome scritto; l'altra e' di un dispositivo
+backend/astrolog/login/tries.py of_user -> backend/astrolog/api/backup.py is_user_write: diversa perche' il conto di un nome scritto; l'altra e' di un dispositivo
+backend/astrolog/login/tries.py of_session -> backend/astrolog/spine/group_store.py set_frame_group: diversa perche' il conto di un dispositivo gia' entrato; `_session` e' una sessione di ripresa, altro senso
+backend/astrolog/login/tries.py of_session -> backend/astrolog/spine/group.py _session: diversa perche' il conto di un dispositivo gia' entrato; `_session` e' una sessione di ripresa, altro senso
+backend/astrolog/login/tries.py of_session -> backend/astrolog/login/sessions.py remove: diversa perche' il conto di un dispositivo gia' entrato; `_session` e' una sessione di ripresa, altro senso
+backend/astrolog/login/tries.py of_session -> backend/astrolog/spine/group_store.py create_session: diversa perche' il conto di un dispositivo gia' entrato; `_session` e' una sessione di ripresa, altro senso
+backend/astrolog/login/tries.py of_session -> backend/astrolog/login/sessions.py rekey: diversa perche' il conto di un dispositivo gia' entrato; `_session` e' una sessione di ripresa, altro senso
+backend/astrolog/login/tries.py _after -> backend/astrolog/login/tries.py wait_s: diversa perche' quanto si aspetta dopo n errori; l'altra dice quanto manca ancora
+backend/astrolog/login/tries.py _after -> backend/astrolog/api/login.py _look: diversa perche' quanto si aspetta dopo n errori; l'altra dice quanto manca ancora
+backend/astrolog/login/tries.py _after -> backend/astrolog/login/tries.py ClosedError: diversa perche' quanto si aspetta dopo n errori; l'altra dice quanto manca ancora
+backend/astrolog/login/tries.py _after -> backend/astrolog/login/tries.py wrong: diversa perche' quanto si aspetta dopo n errori; l'altra dice quanto manca ancora
+backend/astrolog/login/tries.py _after -> backend/astrolog/notify/app_alerts.py Now.since: diversa perche' quanto si aspetta dopo n errori; l'altra dice quanto manca ancora
+backend/astrolog/login/tries.py wait_s -> backend/astrolog/login/tries.py _after: diversa perche' quanto manca prima di riprovare; le altre contano o chiudono
+backend/astrolog/login/tries.py wait_s -> backend/astrolog/api/login.py _look: diversa perche' quanto manca prima di riprovare; le altre contano o chiudono
+backend/astrolog/login/tries.py wait_s -> backend/astrolog/login/tries.py is_closed: diversa perche' quanto manca prima di riprovare; le altre contano o chiudono
+backend/astrolog/login/tries.py wait_s -> backend/astrolog/spine/project_offers.py first_reading_end: diversa perche' quanto manca prima di riprovare; le altre contano o chiudono
+backend/astrolog/login/tries.py wait_s -> backend/astrolog/login/sessions.py _is_over: diversa perche' quanto manca prima di riprovare; le altre contano o chiudono
+backend/astrolog/login/tries.py wrong -> backend/astrolog/login/sessions.py follow: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py wrong -> backend/astrolog/api/app.py _account_in_force: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py wrong -> backend/astrolog/api/login.py _renew: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py wrong -> backend/astrolog/api/login.py log_in: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py wrong -> backend/astrolog/api/access.py _session_of: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py right -> backend/astrolog/api/login.py _look: diversa perche' azzera il conto di chi ha indovinato; l'altra ne aggiunge uno
+backend/astrolog/login/tries.py right -> backend/astrolog/api/app.py _account_in_force: diversa perche' azzera il conto di chi ha indovinato; l'altra ne aggiunge uno
+backend/astrolog/login/tries.py right -> backend/astrolog/api/login.py _asks_current: diversa perche' azzera il conto di chi ha indovinato; l'altra ne aggiunge uno
+backend/astrolog/login/tries.py right -> backend/astrolog/login/tries.py ClosedError: diversa perche' azzera il conto di chi ha indovinato; l'altra ne aggiunge uno
+backend/astrolog/login/tries.py right -> backend/astrolog/login/tries.py forget: diversa perche' azzera il conto di chi ha indovinato; l'altra ne aggiunge uno
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/api/login.py _look: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/login/tries.py wait_s: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/login/account.py Account.is_user: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/api/login.py access_off: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/pipeline/receipts.py finish_run: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+backend/astrolog/login/tries.py forget -> backend/astrolog/login/account.py forget: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/login/tries.py forget -> backend/astrolog/research/campaigns.py forget: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/login/tries.py forget -> backend/astrolog/api/login.py AccessIn: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/login/tries.py forget -> backend/astrolog/pipeline/solve.py forget: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/login/tries.py forget -> backend/astrolog/api/login.py access_off: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/notify/devices.py add -> backend/astrolog/notify/push.py _fetch: diversa perche' gia' esistente: ora tiene anche il dispositivo entrato; le altre leggono o tolgono
+backend/astrolog/notify/devices.py add -> backend/astrolog/api/notifications.py _devices: diversa perche' gia' esistente: ora tiene anche il dispositivo entrato; le altre leggono o tolgono
+frontend/src/AppAbbinata.tsx AppAbbinata -> frontend/src/Ingresso.tsx Ingresso: diversa perche' il componente del telefono abbinato e i due punti che lo scaricano a richiesta
+frontend/src/AppAbbinata.tsx Tutto -> frontend/src/FinestraDellOggetto.tsx TuttoDellOggetto: diversa perche' il bottone che dal telefono abbinato porta alla password; l'altra e' una finestra
+frontend/src/AppAbbinata.tsx Tutto -> frontend/src/porta.ts apriTutto: diversa perche' il bottone che dal telefono abbinato porta alla password; l'altra e' una finestra
+frontend/src/AppAbbinata.tsx Tutto -> frontend/src/ProgettiDati.ts filtriDi: diversa perche' il bottone che dal telefono abbinato porta alla password; l'altra e' una finestra
+frontend/src/AppAbbinata.tsx Tutto -> frontend/src/AppAbbinata.tsx LePagine: diversa perche' il bottone che dal telefono abbinato porta alla password; l'altra e' una finestra
+frontend/src/AppAbbinata.tsx Tutto -> frontend/src/AppAbbinata.tsx AppAbbinata: diversa perche' il bottone che dal telefono abbinato porta alla password; l'altra e' una finestra
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/AppAbbinata.tsx Tutto: diversa perche' le due pagine del telefono abbinato, gia' esistente; le altre sono quelle pagine
+frontend/src/AppAbbinata.tsx LePagine -> frontend/src/FinestraDellOggetto.tsx TuttoDellOggetto: diversa perche' le due pagine del telefono abbinato, gia' esistente; le altre sono quelle pagine
+frontend/src/CampiAccesso.tsx motivoAccesso -> backend/astrolog/api/login.py _look: diversa perche' il rifiuto di una password in parole; le altre spiegano rifiuti di altre rotte
+frontend/src/CampiAccesso.tsx motivoAccesso -> frontend/src/ModuloDelGesto.tsx rifiutoDetto: diversa perche' il rifiuto di una password in parole; le altre spiegano rifiuti di altre rotte
+frontend/src/CampiAccesso.tsx motivoAccesso -> frontend/src/Impostazioni.tsx Accesso: diversa perche' il rifiuto di una password in parole; le altre spiegano rifiuti di altre rotte
+frontend/src/CampiAccesso.tsx motivoAccesso -> frontend/src/MancaAlPiano.tsx detto: diversa perche' il rifiuto di una password in parole; le altre spiegano rifiuti di altre rotte
+frontend/src/CampiAccesso.tsx motivoAccesso -> backend/astrolog/login/tries.py _after: diversa perche' il rifiuto di una password in parole; le altre spiegano rifiuti di altre rotte
+frontend/src/CampiAccesso.tsx CampoPassword -> frontend/src/PrimoAvvioCornice.tsx CampoAvvio: diversa perche' un campo che nasconde e mostra; usa `CampoAvvio`, gli altri campi sono in chiaro
+frontend/src/CampiAccesso.tsx CampoPassword -> backend/astrolog/api/login.py AccessIn: diversa perche' un campo che nasconde e mostra; usa `CampoAvvio`, gli altri campi sono in chiaro
+frontend/src/CampiAccesso.tsx CampoPassword -> frontend/src/Ingresso.tsx Accedi: diversa perche' un campo che nasconde e mostra; usa `CampoAvvio`, gli altri campi sono in chiaro
+frontend/src/CampiAccesso.tsx CampoPassword -> frontend/src/ImpostazioniAccesso.tsx Modulo: diversa perche' un campo che nasconde e mostra; usa `CampoAvvio`, gli altri campi sono in chiaro
+frontend/src/CampiAccesso.tsx CampoPassword -> backend/astrolog/login/account.py Refusal: diversa perche' un campo che nasconde e mostra; usa `CampoAvvio`, gli altri campi sono in chiaro
+frontend/src/CampiAccesso.tsx AvvisoHttp -> frontend/src/DashboardLuna.tsx avvisoDelCalendario: diversa perche' l'avviso che l'indirizzo e' in chiaro; `protetta` lo decide, le altre dicono altro
+frontend/src/CampiAccesso.tsx AvvisoHttp -> frontend/src/componenti/Pagina.tsx PaginaDAvviso: diversa perche' l'avviso che l'indirizzo e' in chiaro; `protetta` lo decide, le altre dicono altro
+frontend/src/CampiAccesso.tsx AvvisoHttp -> frontend/src/PrimoAvvioCornice.tsx AvvisoDiAvvio: diversa perche' l'avviso che l'indirizzo e' in chiaro; `protetta` lo decide, le altre dicono altro
+frontend/src/CampiAccesso.tsx AvvisoHttp -> frontend/src/componenti/Avviso.tsx ContenutoAvviso: diversa perche' l'avviso che l'indirizzo e' in chiaro; `protetta` lo decide, le altre dicono altro
+frontend/src/CampiAccesso.tsx AvvisoHttp -> frontend/src/Selezione.tsx Vuoto: diversa perche' l'avviso che l'indirizzo e' in chiaro; `protetta` lo decide, le altre dicono altro
+frontend/src/Impostazioni.tsx Accesso -> frontend/src/ImpostazioniAccesso.tsx Accesso: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/Impostazioni.tsx Accesso -> frontend/src/CampiAccesso.tsx motivoAccesso: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/Impostazioni.tsx Accesso -> backend/astrolog/api/login.py AccessOut: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/Impostazioni.tsx Accesso -> frontend/src/Impostazioni.tsx Meteo: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/Impostazioni.tsx Accesso -> frontend/src/Impostazioni.tsx Planner: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/ImpostazioniAccesso.tsx Stato -> backend/astrolog/api/login.py access_settings: diversa perche' il tipo della risposta di Accesso; gli altri sono di altre risposte
+frontend/src/ImpostazioniAccesso.tsx Stato -> frontend/src/ImpostazioniAccesso.tsx NonImpostato: diversa perche' il tipo della risposta di Accesso; gli altri sono di altre risposte
+frontend/src/ImpostazioniAccesso.tsx Stato -> backend/astrolog/api/login.py AccessOffIn: diversa perche' il tipo della risposta di Accesso; gli altri sono di altre risposte
+frontend/src/ImpostazioniAccesso.tsx Stato -> backend/astrolog/api/login.py AccessIn: diversa perche' il tipo della risposta di Accesso; gli altri sono di altre risposte
+frontend/src/ImpostazioniAccesso.tsx Stato -> frontend/src/ConfermareGuscio.tsx PillolaDi: diversa perche' il tipo della risposta di Accesso; gli altri sono di altre risposte
+frontend/src/ImpostazioniAccesso.tsx Dispositivo -> frontend/src/ImpostazioniNotifiche.tsx Dispositivo: diversa perche' il tipo di un dispositivo entrato; l'altro e' di chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx Dispositivo -> backend/astrolog/api/login.py EnteredDevice: diversa perche' il tipo di un dispositivo entrato; l'altro e' di chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx Dispositivo -> backend/astrolog/api/login.py _entered: diversa perche' il tipo di un dispositivo entrato; l'altro e' di chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx Dispositivo -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' il tipo di un dispositivo entrato; l'altro e' di chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx Dispositivo -> backend/astrolog/api/login.py remove_entered_device: diversa perche' il tipo di un dispositivo entrato; l'altro e' di chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx sezione -> frontend/src/SelezioneDati.ts letta: diversa perche' la risposta di Accesso o il suo rifiuto in parole; le altre leggono altre risposte
+frontend/src/ImpostazioniAccesso.tsx sezione -> frontend/src/api/client.ts datiOppureRifiuto: diversa perche' la risposta di Accesso o il suo rifiuto in parole; le altre leggono altre risposte
+frontend/src/ImpostazioniAccesso.tsx sezione -> frontend/src/ConfermareGuscio.tsx VoceTipo: diversa perche' la risposta di Accesso o il suo rifiuto in parole; le altre leggono altre risposte
+frontend/src/ImpostazioniAccesso.tsx sezione -> frontend/src/Notti.tsx chiedi: diversa perche' la risposta di Accesso o il suo rifiuto in parole; le altre leggono altre risposte
+frontend/src/ImpostazioniAccesso.tsx sezione -> frontend/src/Archivio.tsx chiedi: diversa perche' la risposta di Accesso o il suo rifiuto in parole; le altre leggono altre risposte
+frontend/src/ImpostazioniAccesso.tsx useScriviAccesso -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' le scritture di Accesso; le altre scrivono computer, notifiche o progetti
+frontend/src/ImpostazioniAccesso.tsx useScriviAccesso -> frontend/src/ImpostazioniNinaComputer.tsx useScriviComputer: diversa perche' le scritture di Accesso; le altre scrivono computer, notifiche o progetti
+frontend/src/ImpostazioniAccesso.tsx useScriviAccesso -> frontend/src/api/planner.ts useAggiungi: diversa perche' le scritture di Accesso; le altre scrivono computer, notifiche o progetti
+frontend/src/ImpostazioniAccesso.tsx useScriviAccesso -> frontend/src/api/progetti.ts useDomandaDeiFiniti: diversa perche' le scritture di Accesso; le altre scrivono computer, notifiche o progetti
+frontend/src/ImpostazioniAccesso.tsx useScriviAccesso -> frontend/src/api/ricerca.ts useScaricaElenco: diversa perche' le scritture di Accesso; le altre scrivono computer, notifiche o progetti
+frontend/src/ImpostazioniAccesso.tsx Accesso -> frontend/src/Impostazioni.tsx Accesso: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/ImpostazioniAccesso.tsx Accesso -> frontend/src/ImpostazioniNotifiche.tsx Notifiche: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/ImpostazioniAccesso.tsx Accesso -> frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/ImpostazioniAccesso.tsx Accesso -> frontend/src/ImpostazioniAccesso.tsx useScriviAccesso: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/ImpostazioniAccesso.tsx Accesso -> frontend/src/RicercaReportDati.ts modelloLetto: diversa perche' la sezione e il suo scaricamento a richiesta; le altre sono altre sezioni
+frontend/src/ImpostazioniAccesso.tsx Carte -> frontend/src/ImpostazioniAccesso.tsx Impostato: diversa perche' le due carte di Accesso con il modulo aperto; le altre sono i pezzi
+frontend/src/ImpostazioniAccesso.tsx Carte -> frontend/src/ImpostazioniAccesso.tsx Dispositivi: diversa perche' le due carte di Accesso con il modulo aperto; le altre sono i pezzi
+frontend/src/ImpostazioniAccesso.tsx Carte -> frontend/src/ImpostazioniAccesso.tsx Modulo: diversa perche' le due carte di Accesso con il modulo aperto; le altre sono i pezzi
+frontend/src/ImpostazioniAccesso.tsx Carte -> frontend/src/ImpostazioniAccesso.tsx Togli: diversa perche' le due carte di Accesso con il modulo aperto; le altre sono i pezzi
+frontend/src/ImpostazioniAccesso.tsx Carte -> frontend/src/FinestraDellOggetto.tsx FinestraDellOggetto: diversa perche' le due carte di Accesso con il modulo aperto; le altre sono i pezzi
+frontend/src/ImpostazioniAccesso.tsx NonImpostato -> frontend/src/ImpostazioniAccesso.tsx Impostato: diversa perche' cosa apre la password prima di averla; le altre dicono altro
+frontend/src/ImpostazioniAccesso.tsx NonImpostato -> frontend/src/ImpostazioniAccesso.tsx Stato: diversa perche' cosa apre la password prima di averla; le altre dicono altro
+frontend/src/ImpostazioniAccesso.tsx NonImpostato -> backend/astrolog/api/login.py access_settings: diversa perche' cosa apre la password prima di averla; le altre dicono altro
+frontend/src/ImpostazioniAccesso.tsx NonImpostato -> frontend/src/ImpostazioniAccesso.tsx RigaDispositivo: diversa perche' cosa apre la password prima di averla; le altre dicono altro
+frontend/src/ImpostazioniAccesso.tsx NonImpostato -> backend/astrolog/api/login.py AccessOffIn: diversa perche' cosa apre la password prima di averla; le altre dicono altro
+frontend/src/ImpostazioniAccesso.tsx Impostato -> frontend/src/ImpostazioniAccesso.tsx NonImpostato: diversa perche' nome utente e avvisi di Accesso; le altre sono righe di altre carte
+frontend/src/ImpostazioniAccesso.tsx Impostato -> frontend/src/ImpostazioniNinaComputer.tsx RigaComputer: diversa perche' nome utente e avvisi di Accesso; le altre sono righe di altre carte
+frontend/src/ImpostazioniAccesso.tsx Impostato -> frontend/src/ImpostazioniNinaComputer.tsx ChiaveIntera: diversa perche' nome utente e avvisi di Accesso; le altre sono righe di altre carte
+frontend/src/ImpostazioniAccesso.tsx Impostato -> frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo: diversa perche' nome utente e avvisi di Accesso; le altre sono righe di altre carte
+frontend/src/ImpostazioniAccesso.tsx Impostato -> frontend/src/ImpostazioniTelefoni.tsx RigaCollegato: diversa perche' nome utente e avvisi di Accesso; le altre sono righe di altre carte
+frontend/src/ImpostazioniAccesso.tsx Gesti -> frontend/src/PlannerInquadraQui.tsx Testa: diversa perche' i due bottoni in fondo a un modulo che si manda con Invio; `GestiDellaFinestra` non manda moduli
+frontend/src/ImpostazioniAccesso.tsx Gesti -> frontend/src/ImpostazioniNinaComputer.tsx NomeNuovo: diversa perche' i due bottoni in fondo a un modulo che si manda con Invio; `GestiDellaFinestra` non manda moduli
+frontend/src/ImpostazioniAccesso.tsx Gesti -> frontend/src/RicercaOrbita.tsx Passo: diversa perche' i due bottoni in fondo a un modulo che si manda con Invio; `GestiDellaFinestra` non manda moduli
+frontend/src/ImpostazioniAccesso.tsx Gesti -> frontend/src/componenti/Finestra.tsx GestiDellaFinestra: diversa perche' i due bottoni in fondo a un modulo che si manda con Invio; `GestiDellaFinestra` non manda moduli
+frontend/src/ImpostazioniAccesso.tsx Gesti -> frontend/src/SelezioneFile.tsx BarraSelezione: diversa perche' i due bottoni in fondo a un modulo che si manda con Invio; `GestiDellaFinestra` non manda moduli
+frontend/src/ImpostazioniAccesso.tsx Modulo -> frontend/src/ImpostazioniAccesso.tsx Togli: diversa perche' il modulo di nome e password; gli altri moduli scrivono altro
+frontend/src/ImpostazioniAccesso.tsx Modulo -> frontend/src/Ingresso.tsx Accedi: diversa perche' il modulo di nome e password; gli altri moduli scrivono altro
+frontend/src/ImpostazioniAccesso.tsx Modulo -> backend/astrolog/api/login.py AccessIn: diversa perche' il modulo di nome e password; gli altri moduli scrivono altro
+frontend/src/ImpostazioniAccesso.tsx Modulo -> backend/astrolog/api/login.py AccessOffIn: diversa perche' il modulo di nome e password; gli altri moduli scrivono altro
+frontend/src/ImpostazioniAccesso.tsx Modulo -> frontend/src/CampiAccesso.tsx CampoPassword: diversa perche' il modulo di nome e password; gli altri moduli scrivono altro
+frontend/src/ImpostazioniAccesso.tsx Togli -> frontend/src/ImpostazioniAccesso.tsx Modulo: diversa perche' la conferma con la password prima di toglierla; le altre conferme non la chiedono
+frontend/src/ImpostazioniAccesso.tsx Togli -> frontend/src/ImpostazioniAccesso.tsx Carte: diversa perche' la conferma con la password prima di toglierla; le altre conferme non la chiedono
+frontend/src/ImpostazioniAccesso.tsx Togli -> frontend/src/ImpostazioniAccesso.tsx Impostato: diversa perche' la conferma con la password prima di toglierla; le altre conferme non la chiedono
+frontend/src/ImpostazioniAccesso.tsx Togli -> frontend/src/ImpostazioniAccesso.tsx NonImpostato: diversa perche' la conferma con la password prima di toglierla; le altre conferme non la chiedono
+frontend/src/ImpostazioniAccesso.tsx Togli -> backend/astrolog/api/login.py AccessOffIn: diversa perche' la conferma con la password prima di toglierla; le altre conferme non la chiedono
+frontend/src/ImpostazioniAccesso.tsx Dispositivi -> frontend/src/ImpostazioniNotifiche.tsx Scrivi: diversa perche' chi e' entrato con la password; l'altra e' chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx Dispositivi -> frontend/src/ImpostazioniNotifiche.tsx Dispositivi: diversa perche' chi e' entrato con la password; l'altra e' chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx Dispositivi -> frontend/src/ImpostazioniAccesso.tsx useScriviAccesso: diversa perche' chi e' entrato con la password; l'altra e' chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx Dispositivi -> frontend/src/ImpostazioniAccesso.tsx Carte: diversa perche' chi e' entrato con la password; l'altra e' chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx Dispositivi -> frontend/src/ImpostazioniNinaComputer.tsx CartaComputer: diversa perche' chi e' entrato con la password; l'altra e' chi riceve le notifiche
+frontend/src/ImpostazioniAccesso.tsx RigaDispositivo -> frontend/src/ImpostazioniTelefoni.tsx Righe: diversa perche' le parole di un dispositivo entrato, disegnato da `RigaCollegato`; l'altra ha l'esito della prova
+frontend/src/ImpostazioniAccesso.tsx RigaDispositivo -> frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo: diversa perche' le parole di un dispositivo entrato, disegnato da `RigaCollegato`; l'altra ha l'esito della prova
+frontend/src/ImpostazioniAccesso.tsx RigaDispositivo -> frontend/src/ImpostazioniAccesso.tsx NonImpostato: diversa perche' le parole di un dispositivo entrato, disegnato da `RigaCollegato`; l'altra ha l'esito della prova
+frontend/src/ImpostazioniAccesso.tsx RigaDispositivo -> frontend/src/ImpostazioniAccesso.tsx Stato: diversa perche' le parole di un dispositivo entrato, disegnato da `RigaCollegato`; l'altra ha l'esito della prova
+frontend/src/ImpostazioniAccesso.tsx RigaDispositivo -> backend/astrolog/api/login.py access_settings: diversa perche' le parole di un dispositivo entrato, disegnato da `RigaCollegato`; l'altra ha l'esito della prova
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> frontend/src/ImpostazioniTelefoni.tsx RigaCollegato: diversa perche' gia' esistente: ora guarda se gli indirizzi ci sono; le altre sono altre righe
+frontend/src/ImpostazioniNinaComputer.tsx Indirizzi -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' gia' esistente: ora guarda se gli indirizzi ci sono; le altre sono altre righe
+frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniAccesso.tsx RigaDispositivo: diversa perche' gia' esistente: i telefoni abbinati, ora disegnati da `RigaCollegato`; le altre sono altri elenchi
+frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniTelefoni.tsx Telefoni: diversa perche' gia' esistente: i telefoni abbinati, ora disegnati da `RigaCollegato`; le altre sono altri elenchi
+frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniTelefoni.tsx CartaTelefoni: diversa perche' gia' esistente: i telefoni abbinati, ora disegnati da `RigaCollegato`; le altre sono altri elenchi
+frontend/src/ImpostazioniTelefoni.tsx Righe -> frontend/src/ImpostazioniTelefoni.tsx RigaCollegato: diversa perche' gia' esistente: i telefoni abbinati, ora disegnati da `RigaCollegato`; le altre sono altri elenchi
+frontend/src/ImpostazioniTelefoni.tsx Righe -> backend/astrolog/api/phones.py PhonesOut: diversa perche' gia' esistente: i telefoni abbinati, ora disegnati da `RigaCollegato`; le altre sono altri elenchi
+frontend/src/ImpostazioniTelefoni.tsx RigaCollegato -> frontend/src/ImpostazioniNotifiche.tsx RigaDispositivo: diversa perche' la riga di un dispositivo con una strada sua, tolta da `Righe` per i telefoni e Accesso; le altre hanno numeri o esiti
+frontend/src/ImpostazioniTelefoni.tsx RigaCollegato -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' la riga di un dispositivo con una strada sua, tolta da `Righe` per i telefoni e Accesso; le altre hanno numeri o esiti
+frontend/src/ImpostazioniTelefoni.tsx RigaCollegato -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' la riga di un dispositivo con una strada sua, tolta da `Righe` per i telefoni e Accesso; le altre hanno numeri o esiti
+frontend/src/ImpostazioniTelefoni.tsx RigaCollegato -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' la riga di un dispositivo con una strada sua, tolta da `Righe` per i telefoni e Accesso; le altre hanno numeri o esiti
+frontend/src/ImpostazioniTelefoni.tsx RigaCollegato -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' la riga di un dispositivo con una strada sua, tolta da `Righe` per i telefoni e Accesso; le altre hanno numeri o esiti
+frontend/src/Ingresso.tsx AppAbbinata -> frontend/src/main.tsx AppAbbinata: diversa perche' il componente del telefono abbinato e i due punti che lo scaricano a richiesta
+frontend/src/Ingresso.tsx AppAbbinata -> backend/astrolog/notify/words.py app: diversa perche' il componente del telefono abbinato e i due punti che lo scaricano a richiesta
+frontend/src/Ingresso.tsx AppAbbinata -> backend/astrolog/api/app.py create_app: diversa perche' il componente del telefono abbinato e i due punti che lo scaricano a richiesta
+frontend/src/Ingresso.tsx AppAbbinata -> frontend/src/AppAbbinata.tsx AppAbbinata: diversa perche' il componente del telefono abbinato e i due punti che lo scaricano a richiesta
+frontend/src/Ingresso.tsx AppAbbinata -> frontend/src/Ingresso.tsx Ingresso: diversa perche' il componente del telefono abbinato e i due punti che lo scaricano a richiesta
+frontend/src/Ingresso.tsx useLogin -> backend/astrolog/api/login.py LoginOut: diversa perche' chiede se questo dispositivo e' dentro; le altre scrivono o disegnano
+frontend/src/Ingresso.tsx useLogin -> frontend/src/Ingresso.tsx Accedi: diversa perche' chiede se questo dispositivo e' dentro; le altre scrivono o disegnano
+frontend/src/Ingresso.tsx useLogin -> backend/astrolog/api/login.py log_in: diversa perche' chiede se questo dispositivo e' dentro; le altre scrivono o disegnano
+frontend/src/Ingresso.tsx useLogin -> backend/astrolog/api/login.py LoginIn: diversa perche' chiede se questo dispositivo e' dentro; le altre scrivono o disegnano
+frontend/src/Ingresso.tsx useLogin -> frontend/src/api/torre.ts useTorre: diversa perche' chiede se questo dispositivo e' dentro; le altre scrivono o disegnano
+frontend/src/Ingresso.tsx Ingresso -> frontend/src/AppAbbinata.tsx AppAbbinata: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/Ingresso.tsx Ingresso -> frontend/src/abbinamento.ts chiaveDelTelefono: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/Ingresso.tsx Ingresso -> frontend/src/ImpostazioniAccesso.tsx Accesso: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/Ingresso.tsx Ingresso -> frontend/src/componenti/Tema.tsx VesteSalvata: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/Ingresso.tsx Ingresso -> frontend/src/i18n/index.ts linguaDa: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/Ingresso.tsx PrimaDiChiedere -> frontend/src/PrimoAvvioCornice.tsx AvvioNonRisponde: diversa perche' cosa si vede senza la risposta: chiuso, caduto o in attesa; le altre sono quei pezzi
+frontend/src/Ingresso.tsx PrimaDiChiedere -> frontend/src/RicercaMisure.tsx Attesa: diversa perche' cosa si vede senza la risposta: chiuso, caduto o in attesa; le altre sono quei pezzi
+frontend/src/Ingresso.tsx PrimaDiChiedere -> frontend/src/componenti/Avviso.tsx NonDisponibile: diversa perche' cosa si vede senza la risposta: chiuso, caduto o in attesa; le altre sono quei pezzi
+frontend/src/Ingresso.tsx PrimaDiChiedere -> frontend/src/ProgettiPezzi.tsx ErroreDeiProgetti: diversa perche' cosa si vede senza la risposta: chiuso, caduto o in attesa; le altre sono quei pezzi
+frontend/src/Ingresso.tsx PrimaDiChiedere -> frontend/src/PianoDellaNotteTesta.tsx PianoNonLetto: diversa perche' cosa si vede senza la risposta: chiuso, caduto o in attesa; le altre sono quei pezzi
+frontend/src/Ingresso.tsx Cornice -> frontend/src/PrimoAvvioCornice.tsx Fondo: diversa perche' una carta stretta nella cornice del primo avvio, che usa; `CorniceAvvio` ha i passi
+frontend/src/Ingresso.tsx Cornice -> frontend/src/componenti/Pagina.tsx Pagina: diversa perche' una carta stretta nella cornice del primo avvio, che usa; `CorniceAvvio` ha i passi
+frontend/src/Ingresso.tsx Cornice -> frontend/src/ImpostazioniComune.tsx GrigliaImpostazioni: diversa perche' una carta stretta nella cornice del primo avvio, che usa; `CorniceAvvio` ha i passi
+frontend/src/Ingresso.tsx Cornice -> frontend/src/PrimoAvvioCornice.tsx CorniceAvvio: diversa perche' una carta stretta nella cornice del primo avvio, che usa; `CorniceAvvio` ha i passi
+frontend/src/Ingresso.tsx Cornice -> frontend/src/RiepilogoComune.tsx FinestraRiepilogo: diversa perche' una carta stretta nella cornice del primo avvio, che usa; `CorniceAvvio` ha i passi
+frontend/src/Ingresso.tsx Chiuso -> frontend/src/WizardChiusura.tsx ChiusuraAvvio: diversa perche' la pagina di chi non puo' ancora entrare; le altre chiudono il primo avvio o chiedono
+frontend/src/Ingresso.tsx Chiuso -> frontend/src/Ingresso.tsx Accedi: diversa perche' la pagina di chi non puo' ancora entrare; le altre chiudono il primo avvio o chiedono
+frontend/src/Ingresso.tsx Chiuso -> frontend/src/componenti/Anello.tsx Dentro: diversa perche' la pagina di chi non puo' ancora entrare; le altre chiudono il primo avvio o chiedono
+frontend/src/Ingresso.tsx Chiuso -> backend/astrolog/api/access.py Door: diversa perche' la pagina di chi non puo' ancora entrare; le altre chiudono il primo avvio o chiedono
+frontend/src/Ingresso.tsx Chiuso -> frontend/src/porta.ts porta: diversa perche' la pagina di chi non puo' ancora entrare; le altre chiudono il primo avvio o chiedono
+frontend/src/Ingresso.tsx Accedi -> frontend/src/ImpostazioniAccesso.tsx Modulo: diversa perche' il modulo con cui si entra; `Modulo` imposta la password
+frontend/src/Ingresso.tsx Accedi -> frontend/src/CampiAccesso.tsx CampoPassword: diversa perche' il modulo con cui si entra; `Modulo` imposta la password
+frontend/src/Ingresso.tsx Accedi -> frontend/src/Ingresso.tsx useLogin: diversa perche' il modulo con cui si entra; `Modulo` imposta la password
+frontend/src/Ingresso.tsx Accedi -> backend/astrolog/api/login.py LoginIn: diversa perche' il modulo con cui si entra; `Modulo` imposta la password
+frontend/src/Ingresso.tsx Accedi -> backend/astrolog/api/login.py set_access: diversa perche' il modulo con cui si entra; `Modulo` imposta la password
+frontend/src/main.tsx Ingresso -> frontend/src/Ingresso.tsx Ingresso: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/main.tsx Ingresso -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/main.tsx Ingresso -> backend/astrolog/api/login.py remove_entered_device: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/main.tsx Ingresso -> backend/astrolog/notify/devices.py every: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/main.tsx Ingresso -> backend/astrolog/notify/push.py Message: diversa perche' sceglie fra password, telefono abbinato e app, e il suo scaricamento a richiesta
+frontend/src/notificheDelBrowser.ts iscrivi -> frontend/src/notificheDelBrowser.ts inDati: diversa perche' gia' esistente: chiede il permesso e iscrive; le altre leggono o rimandano quella che c'e'
+frontend/src/notificheDelBrowser.ts ripetiIscrizione -> frontend/src/notificheDelBrowser.ts Iscrizione: diversa perche' rimanda l'iscrizione che c'e' gia' dopo l'ingresso; `iscrivi` ne fa una nuova
+frontend/src/notificheDelBrowser.ts ripetiIscrizione -> backend/astrolog/notify/devices.py Device: diversa perche' rimanda l'iscrizione che c'e' gia' dopo l'ingresso; `iscrivi` ne fa una nuova
+frontend/src/notificheDelBrowser.ts ripetiIscrizione -> frontend/src/notificheDelBrowser.ts iscrizione: diversa perche' rimanda l'iscrizione che c'e' gia' dopo l'ingresso; `iscrivi` ne fa una nuova
+frontend/src/notificheDelBrowser.ts ripetiIscrizione -> backend/astrolog/api/notifications.py PushDevice: diversa perche' rimanda l'iscrizione che c'e' gia' dopo l'ingresso; `iscrivi` ne fa una nuova
+frontend/src/notificheDelBrowser.ts ripetiIscrizione -> frontend/src/ImpostazioniNotifiche.tsx useScriviNotifiche: diversa perche' rimanda l'iscrizione che c'e' gia' dopo l'ingresso; `iscrivi` ne fa una nuova
+frontend/src/notificheDelBrowser.ts inDati -> backend/astrolog/notify/devices.py Device.endpoint_end: diversa perche' un'iscrizione nella forma dell'API, tolta da `iscrivi`; le altre la chiedono o la mandano
+frontend/src/notificheDelBrowser.ts inDati -> backend/astrolog/notify/devices.py add: diversa perche' un'iscrizione nella forma dell'API, tolta da `iscrivi`; le altre la chiedono o la mandano
+frontend/src/notificheDelBrowser.ts inDati -> backend/astrolog/api/notifications.py DeviceIn: diversa perche' un'iscrizione nella forma dell'API, tolta da `iscrivi`; le altre la chiedono o la mandano
+frontend/src/notificheDelBrowser.ts inDati -> frontend/src/notificheDelBrowser.ts iscrizione: diversa perche' un'iscrizione nella forma dell'API, tolta da `iscrivi`; le altre la chiedono o la mandano
+frontend/src/notificheDelBrowser.ts inDati -> backend/astrolog/spine/research_done.py _keys: diversa perche' un'iscrizione nella forma dell'API, tolta da `iscrivi`; le altre la chiedono o la mandano
+frontend/src/porta.ts porta -> backend/astrolog/api/access.py Door: diversa perche' legge il segno della porta; `Door` e' chi lo scrive, le altre lo usano
+frontend/src/porta.ts porta -> frontend/src/Ingresso.tsx useLogin: diversa perche' legge il segno della porta; `Door` e' chi lo scrive, le altre lo usano
+frontend/src/porta.ts porta -> frontend/src/Ingresso.tsx Chiuso: diversa perche' legge il segno della porta; `Door` e' chi lo scrive, le altre lo usano
+frontend/src/porta.ts porta -> frontend/src/porta.ts apriTutto: diversa perche' legge il segno della porta; `Door` e' chi lo scrive, le altre lo usano
+frontend/src/porta.ts porta -> frontend/src/NottiDati.ts segnoDi: diversa perche' legge il segno della porta; `Door` e' chi lo scrive, le altre lo usano
+frontend/src/porta.ts apriTutto -> frontend/src/AppAbbinata.tsx Tutto: diversa perche' toglie i segni della porta dalla pagina; le altre li leggono
+frontend/src/porta.ts apriTutto -> frontend/src/porta.ts porta: diversa perche' toglie i segni della porta dalla pagina; le altre li leggono
+frontend/src/porta.ts apriTutto -> frontend/src/FinestraDellOggetto.tsx TuttoDellOggetto: diversa perche' toglie i segni della porta dalla pagina; le altre li leggono
+frontend/src/porta.ts apriTutto -> frontend/src/abbinamento.ts suTelefono: diversa perche' toglie i segni della porta dalla pagina; le altre li leggono
+frontend/src/porta.ts apriTutto -> frontend/src/apriOggetto.ts useApriOggetto: diversa perche' toglie i segni della porta dalla pagina; le altre li leggono
+frontend/src/porta.ts ricarica -> frontend/src/memoriaDelBrowser.ts scrittoNelBrowser: diversa perche' ricarica la pagina al massimo una volta al minuto, tolta da main.tsx; le altre leggono la porta
+frontend/src/porta.ts ricarica -> frontend/src/memoriaDelBrowser.ts lettoDalBrowser: diversa perche' ricarica la pagina al massimo una volta al minuto, tolta da main.tsx; le altre leggono la porta
+frontend/src/porta.ts ricarica -> backend/astrolog/spine/group_store.py set_frame_group: diversa perche' ricarica la pagina al massimo una volta al minuto, tolta da main.tsx; le altre leggono la porta
+frontend/src/porta.ts ricarica -> backend/astrolog/spine/group.py _session: diversa perche' ricarica la pagina al massimo una volta al minuto, tolta da main.tsx; le altre leggono la porta
+frontend/src/porta.ts ricarica -> backend/astrolog/login/tries.py of_session: diversa perche' ricarica la pagina al massimo una volta al minuto, tolta da main.tsx; le altre leggono la porta
+frontend/src/porta.ts protetta -> backend/astrolog/api/session_cookie.py is_https: diversa perche' se l'indirizzo cifra cio' che si scrive; le altre leggono la pagina o la ricaricano
+frontend/src/porta.ts protetta -> backend/astrolog/api/session_cookie.py key_of: diversa perche' se l'indirizzo cifra cio' che si scrive; le altre leggono la pagina o la ricaricano
+frontend/src/porta.ts protetta -> backend/astrolog/api/session_cookie.py take_back: diversa perche' se l'indirizzo cifra cio' che si scrive; le altre leggono la pagina o la ricaricano
+frontend/src/porta.ts protetta -> backend/astrolog/api/session_cookie.py give: diversa perche' se l'indirizzo cifra cio' che si scrive; le altre leggono la pagina o la ricaricano
+frontend/src/porta.ts protetta -> frontend/src/CampiAccesso.tsx AvvisoHttp: diversa perche' se l'indirizzo cifra cio' che si scrive; le altre leggono la pagina o la ricaricano
+frontend/src/PrimoAvvioCornice.tsx CampoAvvio -> frontend/src/CampiAccesso.tsx CampoPassword: diversa perche' gia' esistente: ora ha anche tipo e completamento; le altre sono campi di altre pagine
+frontend/src/PrimoAvvioCornice.tsx CampoAvvio -> frontend/src/Domanda.tsx Campi: diversa perche' gia' esistente: ora ha anche tipo e completamento; le altre sono campi di altre pagine
+frontend/src/PrimoAvvioCornice.tsx CampoAvvio -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' gia' esistente: ora ha anche tipo e completamento; le altre sono campi di altre pagine
+frontend/src/PrimoAvvioCornice.tsx CampoAvvio -> frontend/src/ImpostazioniNinaNotte.tsx RigaNumero: diversa perche' gia' esistente: ora ha anche tipo e completamento; le altre sono campi di altre pagine
+frontend/src/PrimoAvvioCornice.tsx CampoAvvio -> frontend/src/CieloLista.tsx Attesa: diversa perche' gia' esistente: ora ha anche tipo e completamento; le altre sono campi di altre pagine
+backend/astrolog/api/access.py _outsider_refusal -> backend/astrolog/api/login.py set_access: diversa perche' chi non e' a questo computer quando c'e' la password; le altre rispondono di plugin, telefono o di tutti
+backend/astrolog/api/access.py _is_short -> backend/astrolog/api/access.py _is_free: diversa perche' un tetto sul corpo dell'ingresso, letto prima della rotta; le altre leggono o importano altro
+backend/astrolog/api/access.py _entered -> backend/astrolog/api/login.py _turn_inside: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/access.py _session_of -> backend/astrolog/api/login.py _look_again: diversa perche' prepara la ricerca della sessione per l'account di adesso; le altre la eseguono o la usano
+backend/astrolog/api/app.py _account_in_force -> backend/astrolog/api/login.py _look: diversa perche' all'avvio mette d'accordo il file dell'account e il database; le altre leggono o scrivono uno dei due
+backend/astrolog/api/login.py AccessIn -> backend/astrolog/api/login.py AccessOut: diversa perche' nome e password nuovi, con quella di adesso; le altre chiedono di entrare o descrivono la sezione
+backend/astrolog/api/login.py Turns -> backend/astrolog/api/login.py _wait: diversa perche' mette in fila chi scrive una password, uno per indirizzo; niente altro tiene una coda di richieste
+backend/astrolog/api/login.py Turns -> backend/astrolog/login/sessions.py remove_others: diversa perche' mette in fila chi scrive una password, uno per indirizzo; niente altro tiene una coda di richieste
+backend/astrolog/api/login.py Turns -> backend/astrolog/api/login.py _look: diversa perche' mette in fila chi scrive una password, uno per indirizzo; niente altro tiene una coda di richieste
+backend/astrolog/api/login.py Turns -> backend/astrolog/api/login.py _look_again: diversa perche' mette in fila chi scrive una password, uno per indirizzo; niente altro tiene una coda di richieste
+backend/astrolog/api/login.py Turns.__init__ -> backend/astrolog/pipeline/solve.py SolveResult: diversa perche' la fila vuota
+backend/astrolog/api/login.py Turns.__init__ -> backend/astrolog/weather/forecast.py Cadence.__init__: diversa perche' la fila vuota
+backend/astrolog/api/login.py Turns.take -> backend/astrolog/api/login.py _wait: diversa perche' da' il turno a un indirizzo o lo rifiuta; le altre ricavano l'indirizzo o usano il turno
+backend/astrolog/api/login.py _turn -> backend/astrolog/api/login.py _turn_inside: diversa perche' ricava l'indirizzo dalla richiesta e ne chiede il turno; le altre sono la fila o l'indirizzo
+backend/astrolog/api/login.py _turn_inside -> backend/astrolog/api/access.py _entered: diversa perche' la fila di chi e' gia' dentro, separata da chi prova da fuori
+backend/astrolog/api/login.py _turn_inside -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' la fila di chi e' gia' dentro, separata da chi prova da fuori
+backend/astrolog/api/login.py _turn_inside -> backend/astrolog/api/login.py _entered: diversa perche' la fila di chi e' gia' dentro, separata da chi prova da fuori
+backend/astrolog/api/login.py _turn_inside -> backend/astrolog/api/login.py _section: diversa perche' la fila di chi e' gia' dentro, separata da chi prova da fuori
+backend/astrolog/api/login.py _turn_inside -> backend/astrolog/api/login.py login_state: diversa perche' la fila di chi e' gia' dentro, separata da chi prova da fuori
+backend/astrolog/api/login.py _entered -> backend/astrolog/api/login.py _turn_inside: diversa perche' legge il dispositivo entrato (dal cookie nella porta, dallo stato nelle rotte); le altre decidono o scrivono
+backend/astrolog/api/login.py _look -> backend/astrolog/api/login.py _look_again: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _look -> backend/astrolog/login/tries.py right_name: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _look -> backend/astrolog/api/app.py _account_in_force: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _look -> backend/astrolog/login/sessions.py follow: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _look -> backend/astrolog/login/tries.py is_closed: diversa perche' guarda una password e conta gli errori, senza dire quale era sbagliato; le altre chiamano o contano soltanto
+backend/astrolog/api/login.py _look_again -> backend/astrolog/api/login.py _look: diversa perche' la password di adesso chiesta a chi e' gia' dentro, col conto suo; l'altra guarda anche il nome
+backend/astrolog/api/login.py _look_again -> backend/astrolog/api/access.py _session_of: diversa perche' la password di adesso chiesta a chi e' gia' dentro, col conto suo; l'altra guarda anche il nome
+backend/astrolog/api/login.py _look_again -> backend/astrolog/login/tries.py right_name: diversa perche' la password di adesso chiesta a chi e' gia' dentro, col conto suo; l'altra guarda anche il nome
+backend/astrolog/api/login.py _look_again -> backend/astrolog/login/tries.py of_session: diversa perche' la password di adesso chiesta a chi e' gia' dentro, col conto suo; l'altra guarda anche il nome
+backend/astrolog/api/login.py _look_again -> backend/astrolog/login/sessions.py rekey: diversa perche' la password di adesso chiesta a chi e' gia' dentro, col conto suo; l'altra guarda anche il nome
+backend/astrolog/api/login.py _shut -> backend/astrolog/login/tries.py ClosedError: diversa perche' il rifiuto dopo cento errori; le altre decidono quando
+backend/astrolog/api/login.py _shut -> backend/astrolog/api/login.py log_in: diversa perche' il rifiuto dopo cento errori; le altre decidono quando
+backend/astrolog/api/login.py _shut -> backend/astrolog/spine/phones.py Pairing: diversa perche' il rifiuto dopo cento errori; le altre decidono quando
+backend/astrolog/api/login.py _shut -> backend/astrolog/api/login.py _look: diversa perche' il rifiuto dopo cento errori; le altre decidono quando
+backend/astrolog/api/login.py _shut -> backend/astrolog/api/login.py _wait: diversa perche' il rifiuto dopo cento errori; le altre decidono quando
+backend/astrolog/api/login.py _wait -> backend/astrolog/login/tries.py wait_s: diversa perche' rifiuta chi deve ancora aspettare; le altre guardano la password
+backend/astrolog/api/login.py _wait -> backend/astrolog/login/tries.py _after: diversa perche' rifiuta chi deve ancora aspettare; le altre guardano la password
+backend/astrolog/api/login.py _wait -> frontend/src/CampiAccesso.tsx motivoAccesso: diversa perche' rifiuta chi deve ancora aspettare; le altre guardano la password
+backend/astrolog/api/login.py _wait -> backend/astrolog/api/login.py _look: diversa perche' rifiuta chi deve ancora aspettare; le altre guardano la password
+backend/astrolog/api/login.py _wait -> backend/astrolog/api/login.py Turns: diversa perche' rifiuta chi deve ancora aspettare; le altre guardano la password
+backend/astrolog/api/login.py _check_current -> backend/astrolog/api/login.py log_in: diversa perche' controlla la password di chi e' gia' dentro, col conto suo; le altre fanno entrare o decidono la porta
+backend/astrolog/api/login.py _check_current -> backend/astrolog/api/login.py _section: diversa perche' controlla la password di chi e' gia' dentro, col conto suo; le altre fanno entrare o decidono la porta
+backend/astrolog/api/login.py _asks_current -> backend/astrolog/api/login.py set_access: diversa perche' dice se serve la password di adesso; le altre la controllano o leggono la sezione
+backend/astrolog/api/login.py _section -> backend/astrolog/api/login.py clear_entered_devices: diversa perche' compone la sezione Accesso; le altre compongono carte di altre sezioni
+backend/astrolog/api/login.py log_in -> backend/astrolog/api/login.py _check_current: diversa perche' la rotta con cui si entra; le altre dicono lo stato, escono o cambiano la password
+backend/astrolog/api/login.py access_settings -> backend/astrolog/api/login.py access_off: diversa perche' la rotta che legge la sezione; le altre la scrivono
+backend/astrolog/api/login.py _renew -> backend/astrolog/api/login.py _forget: diversa perche' mette in vigore l'account nuovo e decide chi resta dentro; le altre ne fanno un passo
+backend/astrolog/api/login.py clear_entered_devices -> backend/astrolog/api/login.py _turn_inside: diversa perche' scollega tutti tranne chi chiede; l'altra ne scollega uno
+backend/astrolog/api/session_cookie.py _name -> backend/astrolog/login/tries.py right_name: diversa perche' il nome del cookie per questo account; le altre lo danno, lo leggono o lo tolgono
+backend/astrolog/login/account.py Account.is_user -> backend/astrolog/spine/phones.py Pairing.takes: diversa perche' confronta il nome; l'altra la password
+backend/astrolog/login/account.py read -> backend/astrolog/api/models.py FileNotRead: diversa perche' legge l'account e, se il file e' rotto, chiude invece di aprire; il backup rotto si rifiuta e basta
+backend/astrolog/login/sessions.py remove_others -> backend/astrolog/api/login.py Turns: diversa perche' toglie tutti tranne uno; l'altra ne toglie uno
+backend/astrolog/login/sessions.py rekey -> backend/astrolog/api/login.py _look_again: diversa perche' cambia la chiave di chi resta dentro; le altre fanno entrare o uscire
+backend/astrolog/login/sessions.py follow -> backend/astrolog/login/tries.py right_name: diversa perche' all'avvio toglie i dispositivi di un account che non c'e' piu'; le altre tolgono a richiesta
+backend/astrolog/login/sessions.py follow -> backend/astrolog/login/tries.py wrong_name: diversa perche' all'avvio toglie i dispositivi di un account che non c'e' piu'; le altre tolgono a richiesta
+backend/astrolog/login/tries.py ClosedError -> backend/astrolog/api/login.py _shut: diversa perche' il nome chiuso dai troppi errori; le altre eccezioni dicono altro
+backend/astrolog/login/tries.py ClosedError -> backend/astrolog/api/login.py _look_again: diversa perche' il nome chiuso dai troppi errori; le altre eccezioni dicono altro
+backend/astrolog/login/tries.py of_session -> backend/astrolog/api/login.py _look_again: diversa perche' il conto di un dispositivo gia' entrato; `_session` e' una sessione di ripresa, altro senso
+backend/astrolog/login/tries.py _after -> backend/astrolog/api/login.py _wait: diversa perche' quanto si aspetta dopo n errori; l'altra dice quanto manca ancora
+backend/astrolog/login/tries.py _after -> backend/astrolog/api/login.py _shut: diversa perche' quanto si aspetta dopo n errori; l'altra dice quanto manca ancora
+backend/astrolog/login/tries.py wait_s -> backend/astrolog/api/login.py _wait: diversa perche' quanto manca prima di riprovare; le altre contano o chiudono
+backend/astrolog/login/tries.py wrong -> backend/astrolog/login/tries.py wrong_name: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py wrong -> backend/astrolog/notify/devices.py remove: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py wrong -> backend/astrolog/api/notifications.py remove_push_device: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py wrong -> backend/astrolog/api/login.py _look_again: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py wrong -> backend/astrolog/db/troubles.py note: diversa perche' aggiunge un errore al conto; l'altra lo azzera
+backend/astrolog/login/tries.py wrong_name -> backend/astrolog/login/tries.py wrong: diversa perche' conta un errore per nome e per account, uguale per un nome falso; l'altra conta un dispositivo
+backend/astrolog/login/tries.py wrong_name -> backend/astrolog/login/sessions.py follow: diversa perche' conta un errore per nome e per account, uguale per un nome falso; l'altra conta un dispositivo
+backend/astrolog/login/tries.py wrong_name -> backend/astrolog/login/tries.py right_name: diversa perche' conta un errore per nome e per account, uguale per un nome falso; l'altra conta un dispositivo
+backend/astrolog/login/tries.py wrong_name -> backend/astrolog/api/app.py _account_in_force: diversa perche' conta un errore per nome e per account, uguale per un nome falso; l'altra conta un dispositivo
+backend/astrolog/login/tries.py wrong_name -> backend/astrolog/api/login.py _look: diversa perche' conta un errore per nome e per account, uguale per un nome falso; l'altra conta un dispositivo
+backend/astrolog/login/tries.py right -> backend/astrolog/api/login.py _look_again: diversa perche' azzera il conto di chi ha indovinato; l'altra ne aggiunge uno
+backend/astrolog/login/tries.py right -> backend/astrolog/login/tries.py right_name: diversa perche' azzera il conto di chi ha indovinato; l'altra ne aggiunge uno
+backend/astrolog/login/tries.py right_name -> backend/astrolog/api/login.py _look: diversa perche' azzera nome e account; l'altra un conto solo
+backend/astrolog/login/tries.py right_name -> backend/astrolog/login/sessions.py follow: diversa perche' azzera nome e account; l'altra un conto solo
+backend/astrolog/login/tries.py right_name -> backend/astrolog/login/tries.py wrong_name: diversa perche' azzera nome e account; l'altra un conto solo
+backend/astrolog/login/tries.py right_name -> backend/astrolog/api/login.py _look_again: diversa perche' azzera nome e account; l'altra un conto solo
+backend/astrolog/login/tries.py right_name -> backend/astrolog/api/login.py _renew: diversa perche' azzera nome e account; l'altra un conto solo
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/login/sessions.py follow: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/api/login.py _section: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/login/tries.py right_name: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/login/tries.py wrong_name: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+backend/astrolog/login/tries.py forget -> backend/astrolog/api/login.py _look_again: diversa perche' toglie il file dell'account, o tutti i conti dei tentativi; le altre dimenticano altro
+backend/astrolog/notify/devices.py remove_loose -> backend/astrolog/spine/planner_search.py _names: diversa perche' le iscrizioni di quando non si entrava; l'altra ne toglie una
+backend/astrolog/notify/devices.py remove_loose -> backend/astrolog/spine/backup.py _stays_out: diversa perche' le iscrizioni di quando non si entrava; l'altra ne toglie una
+backend/astrolog/notify/devices.py remove_loose -> backend/astrolog/login/sessions.py remove: diversa perche' le iscrizioni di quando non si entrava; l'altra ne toglie una
+backend/astrolog/notify/devices.py remove_loose -> backend/astrolog/notify/devices.py add: diversa perche' le iscrizioni di quando non si entrava; l'altra ne toglie una
+backend/astrolog/notify/devices.py remove_loose -> backend/astrolog/spine/night_events.py NightEvent.said: diversa perche' le iscrizioni di quando non si entrava; l'altra ne toglie una
+frontend/src/CampiAccesso.tsx motivoAccesso -> backend/astrolog/api/login.py _wait: diversa perche' il rifiuto di una password in parole; le altre spiegano rifiuti di altre rotte
+frontend/src/ImpostazioniAccesso.tsx useScriviAccesso -> frontend/src/ImpostazioniGenerale.tsx useScriviImpostazioni: diversa perche' le scritture di Accesso; le altre scrivono computer, notifiche o progetti
+frontend/src/Ingresso.tsx Accedi -> backend/astrolog/api/login.py AccessIn: diversa perche' il modulo con cui si entra; `Modulo` imposta la password
+frontend/src/notificheDelBrowser.ts ripetiIscrizione -> frontend/src/ImpostazioniAccesso.tsx useScriviAccesso: diversa perche' rimanda l'iscrizione che c'e' gia' dopo l'ingresso; `iscrivi` ne fa una nuova
+backend/astrolog/api/access.py _is_short -> backend/astrolog/api/login.py _agent: diversa perche' un tetto sul corpo dell'ingresso, letto prima della rotta; le altre leggono o importano altro
+backend/astrolog/api/access.py _session_of -> backend/astrolog/api/login.py _enter: diversa perche' prepara la ricerca della sessione per l'account di adesso; le altre la eseguono o la usano
+backend/astrolog/api/app.py _with_cookie -> backend/astrolog/api/login.py _renew: diversa perche' rinnova il cookie nella risposta di ogni rotta; le altre lo danno o lo leggono
+backend/astrolog/api/login.py _turn_inside -> backend/astrolog/api/login.py _renew: diversa perche' la fila di chi e' gia' dentro, separata da chi prova da fuori
+backend/astrolog/api/login.py _enter -> backend/astrolog/login/sessions.py follow: diversa perche' scrive il dispositivo dalla richiesta; le altre controllano la password o danno il cookie
+backend/astrolog/api/login.py _agent -> backend/astrolog/notify/devices.py named: diversa perche' lo User-Agent di chi chiama; le altre ne leggono il nome o altre intestazioni
+backend/astrolog/api/login.py _agent -> backend/astrolog/notify/devices.py _named: diversa perche' lo User-Agent di chi chiama; le altre ne leggono il nome o altre intestazioni
+backend/astrolog/api/login.py _agent -> backend/astrolog/api/notifications.py add_push_device: diversa perche' lo User-Agent di chi chiama; le altre ne leggono il nome o altre intestazioni
+backend/astrolog/api/login.py _agent -> frontend/src/notificheDelBrowser.ts diApple: diversa perche' lo User-Agent di chi chiama; le altre ne leggono il nome o altre intestazioni
+backend/astrolog/api/login.py _agent -> backend/astrolog/login/sessions.py enter: diversa perche' lo User-Agent di chi chiama; le altre ne leggono il nome o altre intestazioni
+backend/astrolog/api/notifications.py add_push_device -> backend/astrolog/api/login.py _agent: diversa perche' rotta gia' esistente: ora dice anche quale dispositivo entrato si iscrive
+backend/astrolog/login/sessions.py _is_over -> backend/astrolog/api/login.py _look_again: diversa perche' dice se un ingresso e' scaduto; le altre cercano o elencano
+backend/astrolog/login/tries.py is_closed -> backend/astrolog/api/login.py _renew: diversa perche' se il nome e' chiuso, per la carta; le altre contano o aspettano
+frontend/src/CampiAccesso.tsx CampoPassword -> backend/astrolog/api/login.py set_access: diversa perche' un campo che nasconde e mostra; usa `CampoAvvio`, gli altri campi sono in chiaro

@@ -24,9 +24,9 @@ class NonAbbinato extends Error {}
 /**
  * AstroLog on a **paired phone** (ADR 0056), served from the https address of a desktop: the
  * control tower and the notifications, nothing else. Without a key it asks for the code. On the
- * NAS a phone opens the whole app instead.
+ * NAS a phone opens the whole app instead. `onTutto`: with a password set, the way to the rest.
  */
-export function AppAbbinata() {
+export function AppAbbinata({ onTutto }: { onTutto?: () => void }) {
   const cache = useQueryClient()
   const casa = useQuery({
     queryKey: CASA,
@@ -43,12 +43,13 @@ export function AppAbbinata() {
   })
   const lingua = usaLingua(casa.data?.lingua ?? LINGUA_SORGENTE)
   let corpo: ReactNode
-  if (casa.data) corpo = <LePagine />
+  if (casa.data) corpo = <LePagine onTutto={onTutto} />
   else if (casa.isPending) corpo = <AvvioInAttesa />
   else if (casa.error instanceof NonAbbinato)
     corpo = (
       <Abbina
         spento={casa.error.message === "off"}
+        onTutto={onTutto}
         onAbbinato={() => void cache.resetQueries({ queryKey: CASA })}
       />
     )
@@ -62,15 +63,26 @@ export function AppAbbinata() {
   )
 }
 
+/** To the page that asks for name and password; nothing where none is set. */
+function Tutto({ onTutto }: { onTutto: (() => void) | undefined }) {
+  if (!onTutto) return null
+  return (
+    <button type="button" className="al-bottone al-bottone--testo" onClick={onTutto}>
+      {t("login.whole")}
+    </button>
+  )
+}
+
 /** The two pages and the way from one to the other. */
-function LePagine() {
+function LePagine({ onTutto }: { onTutto: (() => void) | undefined }) {
   const notifiche = useLocation().pathname === NOTIFICHE
   return (
     <Fondo formato="telefono">
       <div className="al-avvio__contenitore al-colonna al-spazio-5">
-        <nav className="al-riga al-spazio-3" aria-label={t("phone.nav")}>
+        <nav className="al-riga al-a-capo al-spazio-3" aria-label={t("phone.nav")}>
           <Voce a="/" qui={!notifiche} nome={t("nav.tower")} />
           <Voce a={NOTIFICHE} qui={notifiche} nome={t("settings.notifications")} />
+          <Tutto onTutto={onTutto} />
         </nav>
         <main>
           <Routes>
@@ -98,7 +110,15 @@ function Voce({ a, qui, nome }: { a: string; qui: boolean; nome: string }) {
 
 /** The code shown on the computer, typed once. On an iPhone's tab first the Home screen: the app
  *  there keeps its own key, and only it receives notifications. */
-function Abbina({ spento, onAbbinato }: { spento: boolean; onAbbinato: () => void }) {
+function Abbina({
+  spento,
+  onAbbinato,
+  onTutto,
+}: {
+  spento: boolean
+  onAbbinato: () => void
+  onTutto: (() => void) | undefined
+}) {
   const [codice, setCodice] = useState("")
   const manda = useMutation({
     mutationFn: async (code: string) => {
@@ -147,6 +167,7 @@ function Abbina({ spento, onAbbinato }: { spento: boolean; onAbbinato: () => voi
             />
           </form>
         )}
+        <Tutto onTutto={onTutto} />
       </main>
     </Fondo>
   )

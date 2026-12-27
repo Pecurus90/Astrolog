@@ -48,7 +48,7 @@ def _client(db: Path) -> Any:
     from astrolog.api.app import create_app
 
     os.environ.pop("ASTROLOG_DATA_ROOT", None)
-    return TestClient(create_app(db), base_url="http://localhost")
+    return TestClient(create_app(db), base_url="http://localhost", client=("127.0.0.1", 50000))
 
 
 def _getter(client: Any) -> Get:

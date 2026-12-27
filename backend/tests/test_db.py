@@ -134,6 +134,12 @@ def test_the_row_numbers_of_the_confirmed_tables_are_never_reused(conn):
         # passo 40.4: il suo numero e' anche `frames.id`, e le risposte di un frame tolto non
         # passano a quello nuovo
         ("pipeline_frames", "INSERT INTO pipeline_frames(fingerprint, created_at) VALUES(?, 'x')"),
+        # passo 44.8.2: gli errori di un dispositivo entrato (`login_tries`) non passano a un altro
+        (
+            "login_sessions",
+            "INSERT INTO login_sessions(key_hash, account, agent, stays, entered_at, used_at)"
+            " VALUES(substr(? || hex(zeroblob(32)), 1, 64), 'a', '', 1, 'x', 'x')",
+        ),
         # passo 44.6.4: come sotto, per una stella
         (
             "periodic_stars",

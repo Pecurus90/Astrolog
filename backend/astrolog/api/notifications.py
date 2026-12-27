@@ -106,7 +106,8 @@ def add_push_device(
         with transaction(conn):
             agent = request.headers.get("user-agent", "")
             keys = (body.endpoint, body.p256dh, body.auth)
-            devices.add(conn, *keys, agent, _phone_of(request))
+            entered = getattr(request.state, "entered", None)
+            devices.add(conn, *keys, agent, _phone_of(request), entered and entered.id)
     except devices.UnknownServiceError as e:
         raise HTTPException(status_code=422, detail={"code": "unknown_push_service"}) from e
     return _section(request, conn)

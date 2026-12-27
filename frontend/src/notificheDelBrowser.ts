@@ -3,6 +3,7 @@
  * mandare e a chi lo sa AstroLog (`/api/v1/notifications`).
  */
 
+import { api } from "./api/client"
 import type { components } from "./api/schema"
 
 /** Why this browser cannot receive them, or that it can. */
@@ -56,6 +57,18 @@ export async function iscrivi(chiave: string): Promise<Iscrizione | null> {
     userVisibleOnly: true,
     applicationServerKey: inByte(chiave),
   })
-  const { endpoint, keys } = fatta.toJSON()
+  return inDati(fatta)
+}
+
+/** This browser, just in with the password, says again where it receives: taken off the list, it
+ *  receives no more. Nothing for one that never said yes. */
+export async function ripetiIscrizione(): Promise<void> {
+  const gia = await iscrizione()
+  if (gia) await api.POST("/api/v1/notifications/devices", { body: inDati(gia) })
+}
+
+/** A subscription as AstroLog takes it. */
+function inDati(iscritta: PushSubscription): Iscrizione {
+  const { endpoint, keys } = iscritta.toJSON()
   return { endpoint: endpoint ?? "", p256dh: keys?.["p256dh"] ?? "", auth: keys?.["auth"] ?? "" }
 }

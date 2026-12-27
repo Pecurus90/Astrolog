@@ -24,6 +24,7 @@ from ..db.connect import connect, ensure_database
 from ..db.paths import cache_dir
 from ..db.paths import data_root as env_data_root
 from ..db.transaction import transaction
+from ..login import account, sessions, tries
 from ..notify import devices, rounds
 from ..pipeline.board import Board
 from ..site_of import Site, home_site, home_tonight
@@ -49,6 +50,7 @@ from . import (
     gear,
     gear_write,
     live,
+    login,
     night_events,
     night_measures,
     night_plan,
@@ -81,6 +83,7 @@ from . import (
     selection_preview,
     selection_starts,
     services,
+    session_cookie,
     settings,
     settings_nina,
     site_horizon,
@@ -249,6 +252,38 @@ def _ensure_push_key(db_path: str | Path) -> None:
         conn.close()
 
 
+def _account_in_force(db_path: str | Path) -> account.Account | None:
+    """The account of the file, and the devices of another out. No file: the password was forgotten
+    on purpose, and the wrong tries with it."""
+    found = account.read(db_path)
+    conn = connect(db_path)
+    try:
+        with transaction(conn):
+            sessions.follow(conn, found and found.id)
+            if found is None:
+                tries.forget(conn)
+    finally:
+        conn.close()
+    return found
+
+
+# Where a response gives a cookie.
+_COOKIE = "set-cookie"
+
+
+def _with_cookie(request: Request, response: Response) -> Response:
+    """A device in use keeps its cookie as long as its session; one just given or taken back by the
+    route stays as it is."""
+    entered: sessions.Entered | None = getattr(request.state, "entered", None)
+    if entered and entered.renewed and entered.stays and _COOKIE not in response.headers:
+        now: account.Account | None = request.app.state.account
+        if now is not None:
+            key, https = session_cookie.key_of(request, now)
+            if key:  # none: the account changed meanwhile, and its new cookie stands
+                session_cookie.give(response, now, key, stays=True, https=https)
+    return response
+
+
 def _load_catalog(db_path: str | Path) -> None:
     """A catalog that fails to load does not stop the app: the archive still works without names
     (what is left in place is the contract of GET /api/health)."""
@@ -380,6 +415,9 @@ def create_app(  # noqa: PLR0913
     app.state.behind = scan.behind(db_path)
     app.state.board = Board(app.state.behind.submit)  # the user's jobs, on Behind's thread
     app.state.token = token
+    app.state.account = _account_in_force(db_path)
+    app.state.turns = login.Turns()  # who types a password waits for the one before
+    app.state.turns_inside = login.Turns()  # apart, who is in and changes it
     app.state.pairing = None  # the code shown for a phone, `spine.phones.Pairing`
     app.state.port = port
     app.state.alone = alone
@@ -408,7 +446,7 @@ def create_app(  # noqa: PLR0913
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         refused = await access.refusal(request, request.headers.get(TOKEN_HEADER, ""))
-        return refused or await call_next(request)
+        return refused or _with_cookie(request, await call_next(request))
 
     @app.middleware("http")
     async def keep_the_backup(
@@ -455,7 +493,7 @@ def create_app(  # noqa: PLR0913
                    services, search, pipeline, review, review_online, sites, site_horizon, sky,
                    sky_objects,
                    settings,
-                   settings_nina, nina_link, notifications, phones, night_setup, night_plan,
+                   settings_nina, nina_link, notifications, phones, login, night_setup, night_plan,
                    announced, night_events, tonight, tower, live, weather,
                    year):  # fmt: skip
         app.include_router(routes.router)

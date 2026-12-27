@@ -221,6 +221,8 @@ backfocus, setup, Deep sky.
 | il cielo di una notte passata detto con le classi okta (WMO 2700, METAR), come il cielo del Meteo, ovunque e anche nelle Notti (Marco, 24/10/2026) | `sky_word` di una riga `observed` | Sereno / Nuvole sparse / Nuvoloso / Coperto | poco, parzialmente, molto nuvoloso (le classi del verdetto, superate), velato (dice nuvole alte, l'okta guarda la copertura) | -- |
 | se il cielo di una notte c'e', arriva, o non si puo' sapere | `weather.state` (`ok`, `waiting`, `unknown`) | -- | -- | -- |
 | la chiave personale di Meteoblue, per il seeing ora per ora; fuori esce solo come finisce | `meteoblue_key`, `hint` | chiave Meteoblue | password, token | -- |
+| il nome e la password che aprono AstroLog da un altro dispositivo, uno per AstroLog (ADR 0058) | `astrolog.login.account` | nome utente, password; la sezione e' Accesso | account, login, credenziali | -- |
+| un browser entrato con la password, finche' lo si usa o lo si scollega (ADR 0058) | `login_sessions` | dispositivo collegato | device | -- |
 | la chiave che la finestra del desktop porta a ogni rotta dell'API, nuova a ogni avvio; sul NAS non c'e' (ADR 0002) | `X-AstroLog-Token`, file `token` | chiave di avvio | token, password | -- |
 | l'ultimo tentativo di una fonte che non deve ripetersi troppo spesso (Meteoblue, lo storico), e com'e' andato | `weather_fetches`, `status` (`ok`, `refused`, `unreachable`, `bad_answer`) | ultimo tentativo | log, cronologia | -- |
 | se il seeing c'e': viene solo da Meteoblue, con la chiave dell'utente | `seeing.source` (`meteoblue` o vuoto) | seeing attivo | il seeing viene da Meteoblue, fonte del seeing | -- |

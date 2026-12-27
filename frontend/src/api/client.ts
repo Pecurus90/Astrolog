@@ -1,6 +1,7 @@
 import createClient from "openapi-fetch"
 
 import { chiaveDelTelefono, suTelefono } from "../abbinamento"
+import { ricarica } from "../porta"
 import type { paths } from "./schema"
 import { tokenFromPage } from "./token"
 
@@ -42,6 +43,15 @@ if (suTelefono())
       return request
     },
   })
+
+// Taken off the list, over, or a password just set: the page comes back with its door (ADR 0058).
+api.use({
+  async onResponse({ response }) {
+    if (response.status === 401 && (await response.clone().text()).includes("login_required"))
+      ricarica()
+    return undefined
+  },
+})
 
 // Un errore senza corpo (il 502 di un proxy) darebbe `error` vuoto, e chi chiama `if (error)` non
 // se ne accorgerebbe; una rete caduta lancerebbe l'errore del browser. Tutti e due diventano rifiuti.

@@ -3,7 +3,7 @@
 AstroLog cataloga le tue sessioni di astrofotografia. Gli indichi dove tieni i FITS, lui legge
 gli header, riconosce cosa hai ripreso e ricostruisce la tua cronologia osservativa.
 
-Non c'e' nessun account e nessuna registrazione: gira sul tuo computer, e i tuoi file non li
+Non c'e' nessuna registrazione, e sul tuo computer non chiede password: gira sul tuo computer, e i tuoi file non li
 manda a nessuno. Li **legge soltanto**: non li sposta, non li rinomina, non li tocca.
 
 Questa guida racconta **cio' che l'app fa adesso**. Quello che ancora non fa e' detto in fondo,
@@ -13,8 +13,8 @@ AstroLog gira in **una copia sola** per volta sugli stessi dati: se la apri una 
 se sul NAS parte un secondo container sulla stessa cartella dei dati), la seconda non si avvia e
 dice *AstroLog e' gia' aperto*. Due copie insieme farebbero sparire i frame a vicenda.
 
-**Sul NAS l'app va tenuta solo nella rete di casa**, mai raggiungibile da Internet: non chiede
-una password, quindi chiunque la raggiunga puo' usarla. Non aprire la sua porta sul router.
+**Sul NAS chi e' in casa entra senza password** finche' non la imposti. Prima di aprire la sua porta sul
+router impostala: *Da un altro dispositivo*, piu' avanti, dice come.
 
 ## Installarla su un NAS (anteprima)
 
@@ -743,16 +743,18 @@ gli altri, *Riaccendi* lo riapre con la chiave di prima.
 
 La prima volta che apri AstroLog su Windows, il sistema chiede se lasciarlo comunicare in rete:
 consenti le **reti private**, o gli altri PC non lo trovano. Da un altro PC entra solo il plugin,
-con la sua chiave: le pagine di AstroLog si aprono solo sul PC dove gira. Sul NAS la chiave non
-serve, e il plugin puo' lasciarla vuota; se la metti, vedi quando quel PC si e' fatto sentire.
+con la sua chiave; le pagine di AstroLog si aprono con nome e password (*Da un altro dispositivo*). Sul
+NAS la chiave non serve finche' non imposti una password: il plugin puo' lasciarla vuota, e se la metti
+vedi quando quel PC si e' fatto sentire. **Con la password, sul NAS la chiave ci vuole**: senza, il
+plugin non riceve piu' il piano.
 
 **N.I.N.A. fuori casa** (un osservatorio, un altro sito): se AstroLog gira su un PC o un Mac, il
 plugin entra da qualunque rete con la stessa chiave. Il modo piu' semplice e' **Tailscale** sui due
 computer: scrivi nel plugin l'indirizzo *Tailscale* della carta. Se invece usi un indirizzo Internet
 tuo, usa **https** (*Sul telefono*, *Con un proxy tuo*): su http la chiave viaggia in chiaro, e chi la
 legge puo' vedere il piano e mandare frame al posto tuo, non aprire l'archivio. AstroLog non te lo
-impedisce. Se pensi che qualcuno l'abbia letta, premi *Nuova chiave*. **Un NAS non va messo su
-Internet**: li' non c'e' una chiave che protegga il resto dell'app; usa Tailscale.
+impedisce. Se pensi che qualcuno l'abbia letta, premi *Nuova chiave*. **Un NAS senza password non va
+messo su Internet**: prima impostala, poi apri la porta.
 
 **Errori e avvisi della notte.** Quando in N.I.N.A. un'istruzione fallisce, un dispositivo si
 scollega o la sequenza si ferma, il plugin lo dice ad AstroLog, che lo salva e lo scrive nel suo
@@ -921,13 +923,43 @@ Un telefono abbinato vede la Torre di controllo e le sue notifiche; l'archivio e
 computer. Se lo perdi, **Togli** nella carta *Telefoni* lo spegne subito. Suono e importanza li decidi nelle
 impostazioni del telefono, alla voce del browser o dell'app.
 
-**Per il telefono non usare Tailscale Funnel** e non aprire la porta sul router: mettono AstroLog su Internet. Su
-PC e Mac da li' entra solo il plugin di N.I.N.A. con la sua chiave, il telefono viene respinto; un NAS invece non
-ha chiave, e chiunque entrerebbe.
+**Tailscale Funnel e la porta aperta sul router** mettono AstroLog su Internet: fallo solo dopo aver impostato nome
+e password (qui sotto). Un telefono solo abbinato, da li', viene respinto.
 
 **Con un proxy tuo** (Caddy, nginx), sullo stesso computer di AstroLog: fallo puntare a `127.0.0.1:8766`, la
 porta fatta per lui, **mai alla 8765**, dove potrebbe passare per il PC stesso e aprire tutto l'archivio.
 Fagli passare il nome chiesto (`Host`) e `X-Forwarded-For`, e scrivi quel nome in `ASTROLOG_HOSTS`.
+
+### Da un altro dispositivo
+
+Con un **nome utente** e una **password** apri tutto AstroLog da un telefono, un tablet o un altro PC, anche fuori casa
+e senza VPN. Sul computer dove gira non te li chiede mai.
+
+1. In *Impostazioni*, *Accesso*, premi **Imposta nome e password**. La password e' lunga almeno **15 caratteri**: una frase
+   va benissimo, con gli spazi. Quelle che provano tutti vengono rifiutate.
+2. Dall'altro dispositivo apri l'indirizzo di AstroLog e scrivili. Con **Resta collegato** quel dispositivo non te li
+   richiede finche' lo usi almeno una volta al mese; senza, solo finche' il browser e' aperto, al massimo un giorno.
+
+**Che indirizzo aprire.** In casa quello della carta *Computer col plugin*, o quello del NAS. Fuori casa ne serve uno raggiungibile:
+Tailscale, un proxy tuo (qui sopra), o la porta aperta sul router. Fuori casa usa **https**: su http la password viaggia in
+chiaro e chi ascolta la rete la legge. AstroLog te lo dice, ma non te lo impedisce.
+
+**Sul NAS** la password si chiede anche in casa, una volta per dispositivo, e il plugin di N.I.N.A. da quel momento vuole la
+sua chiave. **Prima imposta la password, poi apri la porta sul router**: finche' non c'e', il NAS puo' scambiare chi arriva da
+Internet per uno di casa.
+
+**Chi e' collegato.** *Dispositivi collegati* li elenca, con l'ultimo uso: **Scollega** ne chiude uno subito, notifiche comprese. Se
+perdi un telefono, scollegalo da li'. Una password nuova scollega tutti gli altri.
+
+**Password sbagliata.** Dopo cinque errori AstroLog fa aspettare trenta secondi, poi sempre di piu', fino a un'ora. Dopo cento di
+fila non fa piu' entrare nessun dispositivo nuovo: cambia la password dal computer dove gira o da un dispositivo gia'
+collegato. Un nome utente che non si indovina (non `admin`, non il tuo indirizzo) evita che ci riesca un altro.
+
+**Password dimenticata.** Su un PC o un Mac apri AstroLog li' e impostane una nuova: la vecchia non serve. Su un NAS cancella il
+file `accesso.json` nella cartella dei dati di AstroLog e riavvia il container: si riapre senza password, e la reimposti.
+
+**In due.** Nome e password sono uno solo per ogni AstroLog. Due persone usano due AstroLog, ognuno con la sua cartella dei
+dati; sullo stesso NAS, due container con due porte e, meglio, due nomi.
 
 ### Gli avvisi
 

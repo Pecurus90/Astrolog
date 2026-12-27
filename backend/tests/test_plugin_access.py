@@ -27,9 +27,11 @@ def _da(app, indirizzo, host="192.168.1.20"):
 
 
 @pytest.fixture
-def desktop(db_path, monkeypatch):
+def desktop(db_path, monkeypatch, tmp_path):
     monkeypatch.setattr(home_net, "_way_out", lambda: "192.168.1.20")
-    app = create_app(db_path, token=AVVIO)
+    (tmp_path / "web").mkdir()
+    (tmp_path / "web" / "index.html").write_text("<head></head>", encoding="utf-8")
+    app = create_app(db_path, token=AVVIO, web_dir=tmp_path / "web")
     with TestClient(app, base_url="http://127.0.0.1:8765", client=("127.0.0.1", 50000)) as c:
         c.headers[TOKEN_HEADER] = AVVIO
         yield app, c
@@ -101,11 +103,20 @@ def test_another_pc_reads_the_setups_with_its_key(desktop):
         assert (r.status_code, r.json()["detail"]["code"]) == (401, "token_required")
 
 
-@pytest.mark.parametrize("percorso", ["/", "/impostazioni", "/docs", "/openapi.json", "/api/health",
-                                      "/api/v1/stanotte/piano/pagina", CARTA,
-                                      "/%09api/v1/stanotte/setup"])  # fmt: skip
-def test_another_pc_gets_nothing_but_the_plugin_routes(desktop, percorso):
+@pytest.mark.parametrize("da", [IN_CASA, "8.8.8.8"])
+@pytest.mark.parametrize("percorso", ["/", "/impostazioni", "/%09api/v1/stanotte/setup"])
+def test_another_pc_gets_a_page_that_says_it_is_closed(desktop, percorso, da):
     """`%09`: l'URL perde il tab e sembra la rotta del plugin, l'instradamento serve la pagina."""
+    app, c = desktop
+    for k in (_nuovo(c), AVVIO):
+        r = _da(app, da).get(percorso, headers={TOKEN_HEADER: k})
+        assert r.status_code == 403
+        assert r.text == '<head><meta name="astrolog-door" content="closed"></head>'
+
+
+@pytest.mark.parametrize("percorso", ["/docs", "/openapi.json", "/api/health",
+                                      "/api/v1/stanotte/piano/pagina", CARTA])  # fmt: skip
+def test_another_pc_gets_nothing_but_the_plugin_routes(desktop, percorso):
     app, c = desktop
     chiave = _nuovo(c)
     for k in (chiave, AVVIO):
@@ -149,7 +160,7 @@ def test_the_plugin_enters_from_any_network_with_its_key_alone(desktop, metodo, 
         assert (r.status_code, r.json()) == (401, {"detail": {"code": "token_required"}})
 
 
-@pytest.mark.parametrize("percorso", ["/", "/docs", "/api/health", "/api/v1/tower", CARTA])
+@pytest.mark.parametrize("percorso", ["/docs", "/api/health", "/api/v1/tower", CARTA])
 def test_from_the_internet_the_rest_stays_closed_even_with_a_key(desktop, percorso):
     app, c = desktop
     for k in (_nuovo(c), AVVIO):

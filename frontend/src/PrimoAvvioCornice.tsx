@@ -359,6 +359,8 @@ export function CampoAvvio({
   errore,
   dopo,
   aiuto,
+  tipo = "text",
+  completa = "off",
 }: {
   id: string
   etichetta: string
@@ -370,15 +372,22 @@ export function CampoAvvio({
   /** The command on the same row (Cerca, Verifica). */
   dopo?: ReactNode
   aiuto?: string | undefined
+  tipo?: "text" | "password"
+  /** What the browser may fill in (`autocomplete`): the login's fields say it. */
+  completa?: string
 }) {
   return (
     <div className="al-colonna al-spazio-2 al-riducibile">
       <label className="al-testo al-testo--testo al-testo--forte" htmlFor={id}>
         {etichetta}
       </label>
-      <div className="al-riga al-a-capo al-spazio-3 al-riducibile">
+      {/* a password's own gesture is a word: it stays beside its field on a phone too */}
+      <div
+        className={`al-riga al-spazio-3 al-riducibile ${completa.endsWith("password") ? "" : "al-a-capo"}`}
+      >
         <input
           id={id}
+          type={tipo}
           className="al-campo al-avvio__blocco-6"
           value={valore}
           onChange={(e) => onScrivi(e.target.value)}
@@ -386,7 +395,8 @@ export function CampoAvvio({
           placeholder={segnaposto}
           aria-invalid={errore ? "true" : "false"}
           aria-describedby={`${id}-e`}
-          autoComplete="off"
+          autoComplete={completa}
+          autoCapitalize={completa === "off" ? undefined : "none"}
           spellCheck={false}
         />
         {dopo}

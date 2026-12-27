@@ -14,4 +14,5 @@ possono avere un NAS solo.
 
 ## Conseguenze
 
-- Nessun login e nessuna separazione per utente dentro il database (0002).
+- Nessuna separazione per utente dentro il database; un nome e una password soli, per entrare da un
+  altro dispositivo (0058).

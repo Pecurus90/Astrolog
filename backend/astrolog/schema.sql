@@ -2176,6 +2176,26 @@ CREATE TABLE phones (
   heard_at TEXT            -- ultima chiamata, al minuto; NULL: nessuna
 ) STRICT;
 
+-- RILEVATO. I dispositivi entrati con nome e password (ADR 0058): una chiave ciascuno nel loro
+-- cookie, qui solo l'impronta SHA-256. Fuori dal backup: su un database rifatto si rientra.
+CREATE TABLE login_sessions (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,  -- mai riusato: `login_tries` lo nomina
+  key_hash   TEXT NOT NULL UNIQUE CHECK (length(key_hash) = 64),
+  account    TEXT NOT NULL,     -- `id` di accesso.json: cambiata la password, non vale piu'
+  agent      TEXT NOT NULL,     -- lo `User-Agent`: `devices.named` ne dice browser e sistema
+  stays      INTEGER NOT NULL CHECK (stays IN (0, 1)),  -- «Resta collegato»
+  entered_at TEXT NOT NULL,
+  used_at    TEXT NOT NULL      -- ultima chiamata, al minuto
+) STRICT;
+
+-- RILEVATO. Gli errori di fila di chi prova a entrare (ADR 0058), per nome scritto, vero o no: se
+-- ne tiene l'impronta. Un ingresso riuscito o una password nuova lo cancellano.
+CREATE TABLE login_tries (
+  who     TEXT NOT NULL PRIMARY KEY,  -- SHA-256 del nome, o 'session <id>' di chi e' gia' entrato
+  failed  INTEGER NOT NULL CHECK (failed > 0),
+  last_at TEXT NOT NULL
+) STRICT, WITHOUT ROWID;
+
 -- DICHIARATO. I browser che hanno detto si' alle notifiche: l'indirizzo dato dal servizio di chi
 -- lo fa e le due chiavi con cui si cifra per lui (RFC 8291). Vale solo con `push_key`.
 CREATE TABLE push_devices (
@@ -2186,9 +2206,12 @@ CREATE TABLE push_devices (
   browser  TEXT,           -- "Chrome"; NULL: non riconosciuto
   system   TEXT,           -- "Windows", "iPhone"
   added_at TEXT NOT NULL,
-  phone_id INTEGER REFERENCES phones (id) ON DELETE CASCADE  -- NULL: non e' un telefono abbinato
+  phone_id INTEGER REFERENCES phones (id) ON DELETE CASCADE,  -- NULL: non e' un telefono abbinato
+  -- il dispositivo entrato con la password; NULL: nessuno, o la sua entrata e' scaduta
+  session_id INTEGER REFERENCES login_sessions (id) ON DELETE SET NULL
 ) STRICT;
 CREATE INDEX push_devices_phone ON push_devices (phone_id);  -- DELETE di un telefono
+CREATE INDEX push_devices_session ON push_devices (session_id);  -- DELETE di un dispositivo
 
 -- RILEVATO. Gli episodi gia' detti, o annotati in silenzio (notifiche.md par. 2): uno esce una
 -- volta sola. Nel backup: un database rifatto non ripete il passato.

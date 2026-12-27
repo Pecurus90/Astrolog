@@ -1,6 +1,6 @@
 # 0002 -- Nessun login: la rete di casa e' fidata, e ogni avvio ha la sua chiave
 
-**Stato:** in vigore; accettata, 13/9/2026; sul desktop corretta da ADR 0055 (il plugin da qualunque rete, con la sua chiave); costruito (host ammessi, chiave di avvio, pagina con la
+**Stato:** in vigore; accettata, 13/9/2026; corretta da ADR 0058 (nome e password da un altro dispositivo, anche da Internet) e, sul desktop, da ADR 0055 (il plugin da qualunque rete, con la sua chiave); costruito (host ammessi, chiave di avvio, pagina con la
 chiave). Nome: "chiave di avvio", mai "token" in prosa (riconciliazione 24/10/2026).
 
 ## Contesto

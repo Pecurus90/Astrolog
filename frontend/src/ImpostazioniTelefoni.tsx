@@ -132,34 +132,51 @@ function Righe(p: { telefoni: Telefoni["phones"]; onTogli: (id: number) => void 
   return p.telefoni.map((x: Telefono) => {
     const nome = nomeDelBrowser(x)
     return (
-      <div
+      <RigaCollegato
         key={x.id}
-        className="al-imp-riga al-separato al-testo al-testo--testo al-imp__nina-blocco-1"
-      >
-        <span className="al-testo--tenue">{nome}</span>
-        <span className="al-imp-valore al-imp__nina-blocco-1">
-          <span className="al-colonna al-riducibile">
-            <span>
-              {x.heard_at === null
-                ? t("settings.phones.never")
-                : t("settings.nina.pc.heard", { q: fa(x.heard_at) })}
-            </span>
-            <span className="al-testo al-testo--piccolo al-testo--tenue">
-              {t("settings.phones.since", { d: giorno(x.added_at) })}
-            </span>
-          </span>
-          <span className="al-riga al-riga--estesa al-spazio-2 al-a-destra">
-            <button
-              type="button"
-              className="al-bottone al-bottone--testo"
-              aria-label={t("settings.phones.remove.aria", { n: nome })}
-              onClick={() => p.onTogli(x.id)}
-            >
-              {t("settings.notifications.remove")}
-            </button>
-          </span>
-        </span>
-      </div>
+        nome={nome}
+        sentito={
+          x.heard_at === null
+            ? t("settings.phones.never")
+            : t("settings.nina.pc.heard", { q: fa(x.heard_at) })
+        }
+        da={t("settings.phones.since", { d: giorno(x.added_at) })}
+        togli={t("settings.notifications.remove")}
+        aria={t("settings.phones.remove.aria", { n: nome })}
+        onTogli={() => p.onTogli(x.id)}
+      />
     )
   })
+}
+
+/** A device with a way in of its own: its name, when it was heard, since when, and the way out. */
+export function RigaCollegato(p: {
+  nome: string
+  sentito: string
+  da: string
+  togli: string
+  aria: string | undefined
+  onTogli: () => void
+}) {
+  return (
+    <div className="al-imp-riga al-separato al-testo al-testo--testo al-imp__nina-blocco-1">
+      <span className="al-testo--tenue">{p.nome}</span>
+      <span className="al-imp-valore al-imp__nina-blocco-1">
+        <span className="al-colonna al-riducibile">
+          <span>{p.sentito}</span>
+          <span className="al-testo al-testo--piccolo al-testo--tenue">{p.da}</span>
+        </span>
+        <span className="al-riga al-riga--estesa al-spazio-2 al-a-destra">
+          <button
+            type="button"
+            className="al-bottone al-bottone--testo"
+            aria-label={p.aria}
+            onClick={p.onTogli}
+          >
+            {p.togli}
+          </button>
+        </span>
+      </span>
+    </div>
+  )
 }

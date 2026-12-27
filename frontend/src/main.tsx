@@ -6,6 +6,7 @@ import { App } from "./App"
 import { suTelefono } from "./abbinamento"
 import { nuoviDati } from "./dati"
 import { pigra } from "./pigra"
+import { porta, ricarica } from "./porta"
 // delivery's sheet, all in layers
 import "./stili/consegna/astrolog.css"
 import "./stili/consegna/caratteri.css"
@@ -15,6 +16,8 @@ import "./stili/consegna/icone.js"
 import "./stili/vecchio/consegna.css"
 import "./stili/vecchio/telefono.css"
 
+// only another device opens it, before it is in
+const Ingresso = pigra(() => import("./Ingresso"), "Ingresso")
 // only a paired phone opens it: out of every other download
 const AppAbbinata = pigra(() => import("./AppAbbinata"), "AppAbbinata")
 
@@ -25,12 +28,7 @@ const dati = nuoviDati()
 
 // A page opened after an update asks for a file the new build renamed: the page reloads, as
 // Vite advises (vite.dev/guide/build, "Load Error Handling"). Once a minute, or it would loop.
-window.addEventListener("vite:preloadError", () => {
-  const ultima = Number(sessionStorage.getItem("astrolog-ricarica") ?? 0)
-  if (Date.now() - ultima < 60_000) return
-  sessionStorage.setItem("astrolog-ricarica", String(Date.now()))
-  window.location.reload()
-})
+window.addEventListener("vite:preloadError", ricarica)
 
 // the page node the app mounts into
 const radice = document.getElementById("root")
@@ -43,7 +41,11 @@ if (!radice) {
 createRoot(radice).render(
   <StrictMode>
     <QueryClientProvider client={dati}>
-      {suTelefono() ? (
+      {porta() ? (
+        <Suspense>
+          <Ingresso />
+        </Suspense>
+      ) : suTelefono() ? (
         <Suspense>
           <AppAbbinata />
         </Suspense>

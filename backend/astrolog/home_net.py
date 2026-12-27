@@ -60,9 +60,28 @@ def is_home(peer: str | None) -> bool:
 def is_proxied(headers: Mapping[str, str], local_names: Iterable[str]) -> bool:
     """The request came through a proxy on this machine, https in front: it says so, or it was
     called by a name that is not this machine's own. What it asks for is not asked from here."""
-    host = headers.get("host")
-    ours = host is not None and host.partition(":")[0].lower() in local_names
+    names = tuple(local_names)
+    host, origin = headers.get("host"), headers.get("origin")
+    ours = host is not None and host.partition(":")[0].lower() in names
+    # a proxy that hides both: the page that writes still says at which name it was opened
+    ours = ours and (origin is None or _name_in(origin) in names)
     return any(h in headers for h in _PROXIED) or not ours
+
+
+def _name_in(origin: str) -> str:
+    """The host's name in an `Origin` header, without scheme and port."""
+    return origin.partition("://")[2].partition(":")[0].lower()
+
+
+def asker(peer: str | None, forwarded: Iterable[str]) -> str:
+    """Whom a call is counted for: the address the nearest proxy at home says it calls for, the
+    last it added, or the peer's; an IPv6 by its /64, one house's [C RFC 6177 par. 2]."""
+    chain = [a.strip() for v in forwarded for a in v.split(",") if a.strip()]
+    asking = _address(chain[-1]) if chain and is_home(peer) else None
+    asking = asking or _address(peer)
+    if isinstance(asking, ipaddress.IPv6Address):
+        return str(ipaddress.IPv6Interface((asking, 64)).network)
+    return str(asking)
 
 
 def addresses() -> list[tuple[str, bool]]:
