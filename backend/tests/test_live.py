@@ -3,6 +3,7 @@ entra nel diario da un cambio di stato, cosa dice la scheda."""
 
 import asyncio
 import datetime as dt
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -141,8 +142,22 @@ def test_every_field_of_a_status_is_kept(banco):
         guide_phase="guida", guide_rms_arcsec=0.5, guide_ra_arcsec=0.4, guide_dec_arcsec=0.3,
         camera_temp_c=-10.1, cooler_pct=48, mount_phase="insegue", pier_side="est",
         settled_side="est", air_temp_c=5.0, dew_point_c=1.0, disk_free_gb=412.3, roof="aperto",
-        safe=True, arrived_at=SERA,
+        safe=True, arrived_at=SERA, phase_since=SERA, roof_since=SERA, safe_since=SERA,
     )  # fmt: skip
+
+
+@pytest.mark.parametrize("silenzio_s, da", [(45, SERA), (45.001, None)])
+def test_the_phase_counts_again_after_a_silence_and_the_roof_does_not(banco, silenzio_s, da):
+    """Tre invii mancati: la coda del plugin e' forse in arrivo, la fase si conta da qui."""
+    prima = live_status.LiveStatus(
+        setup_id=banco.rig, interval_s=15, said_at=SERA, phase="in_corso", roof="aperto",
+        arrived_at=SERA,
+    )  # fmt: skip
+    dopo = replace(prima, arrived_at=_dopo(silenzio_s))
+    for stato in (prima, dopo):
+        assert live_status.arrive(banco.conn, stato, None)
+    ora = live_status.of(banco.conn, banco.rig)
+    assert (ora.phase_since, ora.roof_since) == (da or dopo.arrived_at, SERA)
 
 
 def test_an_interval_too_long_to_tell_a_silence_is_not_believed(banco):

@@ -187,6 +187,10 @@ export const enImpostazioni = {
     "The browser could not turn them on: check the connection and try again.",
   "settings.notifications.unknown":
     "AstroLog does not know this browser\u{2019}s notification service: try Chrome, Edge, Firefox or Safari.",
+  "settings.notifications.what": "What it tells you",
+  "settings.notifications.nina": "N.I.N.A.",
+  "settings.notifications.nina.what":
+    "Sequence started, finished or never started; guiding lost, errors, conditions not safe, roof; setup offline, frames not coming, disk almost full, a night that did not end in order. Once per episode.",
   "settings.notifications.devices": "Devices",
   "settings.notifications.none": "No device receives notifications.",
   "settings.notifications.device": "{b} on {s}",

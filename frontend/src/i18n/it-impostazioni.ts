@@ -193,6 +193,10 @@ export const itImpostazioni = {
     "Il browser non \u{00e8} riuscito ad attivarle: controlla la connessione e riprova.",
   "settings.notifications.unknown":
     "AstroLog non conosce il servizio di notifiche di questo browser: prova con Chrome, Edge, Firefox o Safari.",
+  "settings.notifications.what": "Cosa ti dice",
+  "settings.notifications.nina": "N.I.N.A.",
+  "settings.notifications.nina.what":
+    "Sequenza avviata, finita o mai partita; guida persa, errori, condizioni non sicure, tetto; setup fuori linea, frame che non arrivano, disco quasi pieno, fine notte non in ordine. Una volta per episodio.",
   "settings.notifications.devices": "Dispositivi",
   "settings.notifications.none": "Nessun dispositivo riceve notifiche.",
   "settings.notifications.device": "{b} su {s}",

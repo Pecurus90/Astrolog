@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 238, tipi 566, regole 5599).
+Voci: 15428 (funzioni 4316, componenti 727, costanti 2916, classi 1064, metodi 239, tipi 567, regole 5599).
 
 ## backend/astrolog/__main__.py
 
@@ -1507,6 +1507,7 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 - `elapsed_s` funzione: Seconds: a test read lasts three seconds, and zero minutes would say nothing happened. `None` for a run still open or an end before the start: a negative is worse than a blank.
 - `instant` funzione: A Julian day as an instant, UTC; also before 1970, where Windows has no timestamps.
 - `iso_z` funzione: UTC, to the millisecond, with the Z.
+- `kept` funzione: An instant the database holds: written by `iso_z`, it always reads.
 - `local_iso` funzione: ISO with its offset, in UTC without a zone: the page only cuts it, the writer picks the zone.
 - `midnight_of` funzione: Midnight the day after the night's name, since the Moon moves through it; `None` without a zone, because UTC would be another place's sky.
 - `night_date` funzione: Noon to noon in the given zone, because the same instant falls on two nights in Rome and in Arizona. Without a zone it is read in UTC, the only zone the file knows.
@@ -2068,6 +2069,60 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 - `public_key` funzione: What a browser asks its service with.
 - `remove` funzione: No more notifications there; False: no such device.
 
+## backend/astrolog/notify/nina_alerts.py
+
+- `ALERT` costante: the one switch
+- `Kind` classe: What an alert tells.
+- `_BROKEN` costante: the roof, as the plugin writes it
+- `_CALM` costante: Nobody is woken for these.
+- `_CLOSING_S` costante: an observatory's roof takes a minute or two
+- `_HOUR_S` costante: units
+- `_LATE_S` costante: A sequence that waits for the cooling, or for the dark, starts a little late.
+- `_LONG_S` costante: a trouble; the night's summary
+- `_LOOKS` costante: Every look at one card.
+- `_LOST_S` costante: The guide star lost this long is worth a word: PHD2 often finds it sooner.
+- `_MINUTE_S` costante: units
+- `_MISSED` costante: No frame for this many exposures, and never sooner than a flip, a centring and a focus take.
+- `_OFFLINE_S` costante: Offline this long is no hiccup of the network.
+- `_ONE_PLACE` costante: One trouble that lights several: the later takes the earlier's place on the device.
+- `_OPEN` costante: the roof, as the plugin writes it
+- `_PARKED` costante: the mount's
+- `_QUIET_S` costante: No frame for this many exposures, and never sooner than a flip, a centring and a focus take.
+- `_REARM_S` costante: After guiding this long, or safe this long, the next time is another episode.
+- `_RESTART_S` costante: A sequence stopped and started again within this was never stopped.
+- `_SETTLE_S` costante: AstroLog just awake: the plugin sends its queue every 30 s, its status every 15. Until then, what is missing says nothing.
+- `_SEVERAL` costante: Several setups silent together are the network's fault.
+- `_SHUT` costante: the roof, as the plugin writes it
+- `_SOON_S` costante: a trouble; the night's summary
+- `_TIDY_S` costante: Parking and closing at the night's end take their time: warming, flats.
+- `_TOLD_APART` costante: Events at the plugin's error level that have an alert of their own.
+- `_Teller` classe: Makes the notices of a card, in the app's language.
+- `_Teller.__call__` metodo: A notice of this setup's night; `episode` tells it from the night's others, `said` is what its words need.
+- `_UNSAFE_S` costante: Not safe by the live status alone: its event may be on its way.
+- `_begun` funzione: Something was started or shot tonight.
+- `_cut` funzione: A sequence that never said its end: N.I.N.A. closed, or fell and was opened again; since when. None: neither.
+- `_disk` funzione: The frames still planned do not fit.
+- `_ends` funzione: An end: at once when complete; stopped, only if it does not start again.
+- `_errors` funzione: An instruction that failed, a device that left.
+- `_errors_of` funzione: The night's troubles, the first event of each device or instruction: the plugin repeats a trouble after every good frame. What fails after the sequence's end is someone packing up.
+- `_gap_s` funzione: Seconds between two of the database's instants.
+- `_guide` funzione: The guide star lost and not found; lost again soon after is the same trouble.
+- `_last_safety` funzione: What the plugin's events last said of the conditions.
+- `_marks` funzione: The sequence's starts and ends, in order.
+- `_news_from` funzione: So since the afternoon, it is news from when the sequence went as it goes.
+- `_no_frames` funzione: N.I.N.A. answers, on an object, and no frame comes.
+- `_not_started` funzione: The plan was asked, its first block's hour is past, and nothing started. Conditions not safe explain it, and are told on their own; N.I.N.A. closed is its user's choice.
+- `_roof` funzione: In error; shut while it shoots; open with conditions not safe. Shut at the night's end, or because it is not safe, is as it should be.
+- `_running` funzione: N.I.N.A. says now that a sequence runs, waiting included.
+- `_safe` funzione: Safe again for a while, if the contrary was told: the live status says it, else the last event. Sooner, clouds that come back would leave the wrong word on the phone.
+- `_shooting` funzione: On an object now with nothing that explains a stop: safe, the roof not shut.
+- `_silences` funzione: Setups gone offline in the middle of a sequence. Two or more together, and none that answers: one alert, the network's.
+- `_since_s` funzione: Seconds from an instant to now.
+- `_starts` funzione: A start; one just after a stop or another start is the same sequence.
+- `_unsafe` funzione: Not safe, by the plugin's events; or by the live status, that has no event when it was already so at the start.
+- `_untidy` funzione: The sequence over for a while, N.I.N.A. still open: the mount not parked, the roof open.
+- `found` funzione: Everything tonight's cards say now that is worth telling, whether already told or not. `up_since`: AstroLog awake from then; before, the silence was its own.
+
 ## backend/astrolog/notify/push.py
 
 - `Message` classe: What a device shows, and the page a tap opens.
@@ -2080,9 +2135,41 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 - `_outcome` funzione: What a service's status means.
 - `send` funzione: One try. The log says the service and the status, never the device's address.
 
+## backend/astrolog/notify/register.py
+
+- `Notice` classe: An alert that may go out: told once an `episode` of its `kind` for its `subject`.
+- `_AGAIN_MOST_S` costante: The longest wait between two tries.
+- `_AGAIN_S` costante: How long to wait after a try that did not reach the service; each one after doubles it.
+- `_DUE` costante: The messages whose try is due, oldest first.
+- `_KNOWN` costante: Whether an episode is already written.
+- `_LAST` costante: The last episode of a kind that went out.
+- `_QUEUE` costante: A message for one device.
+- `_WRITE` costante: An episode told, or written down unheard.
+- `_followed` funzione: The episode this one closes; None: nothing was told that it could close.
+- `_resting` funzione: One of its kind went out a moment ago.
+- `deliver` funzione: Every message whose try is due. One the service did not take waits, longer each time, until it is no longer news.
+- `new` funzione: The ones not written yet, each with its episode.
+- `tell` funzione: Caller's transaction. Writes them down and queues those still news for every device; returns how many. With the switch off none leaves, or turning it on would tell the past.
+
+## backend/astrolog/notify/rounds.py
+
+- `_SLEPT_S` costante: A round so late means the machine slept: what was silent meanwhile was AstroLog.
+- `_TICK_S` costante: three looks a minute
+- `_nina` funzione: N.I.N.A.'s alerts.
+- `round_once` funzione: Tells what is new and sends what is due; how many alerts were told.
+- `scheduler` funzione: A round every `_TICK_S`, until stop.
+
 ## backend/astrolog/notify/words.py
 
+- `_DEVICES` costante: The devices as the plugin names them; an unknown one stays as it is written.
+- `_NINA` costante: N.I.N.A.'s alerts by `nina_alerts.Kind`: title, after the setup's name, and text.
+- `_PIECES` costante: The pieces the texts are made of.
 - `_TRIAL` costante: The try sent from Impostazioni: title and text.
+- `_decimal` funzione: One decimal, with the language's sign.
+- `_error` funzione: What failed, and why in N.I.N.A.'s own words.
+- `_made` funzione: The parts of a text that are more than a value.
+- `_total` funzione: The night in a line: frames, hours of exposure, errors if any.
+- `nina` funzione: Title, without the setup's name, and text of an alert of N.I.N.A.
 - `trial` funzione: Title and text of the try.
 
 ## backend/astrolog/optics_limits.py
@@ -4785,7 +4872,7 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 - `_HOME` costante: The home site's id.
 - `_INSTRUMENT` costante: The whole card (ADR 0021), in one home: a field added to the card travels without a second list. A camera's file-told fields are columns the next scan rewrites: the user's word is a declaration.
 - `_KEEP_OUT` costante: Forgets a site's dismissed Bortle class.
-- `_KEYED` costante: Keys that open this machine alone: out of the export, and never taken from another's.
+- `_KEYED` costante: This machine's own, keys and alerts told: out of the export, and never taken from another's.
 - `_NONE_MOVES` costante: Clears "no filter" from the other filters: the file's one wins.
 - `_PROJECT` costante: A project's columns in the file, keyed by object and setup.
 - `_PROJECT_COLUMNS` costante: "rows" is a word of SQL
@@ -5435,6 +5522,7 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 - `GUIDE_BACK` costante: and has it again
 - `Guide` classe: PHD2's state, as the plugin writes it; `calibra` and `ferma` pass through.
 - `LiveStatus` classe: One status, its fields the table's columns; None: N.I.N.A. does not say it.
+- `MISSED` costante: Offline after this many statuses missed.
 - `OBJECT` costante: a new one began
 - `Phase` classe: The sequence, as the plugin writes it.
 - `STAR_LOST` costante: PHD2 looks for its guide star
@@ -5442,7 +5530,9 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 - `_MOVING` costante: The mount moves: its side is not settled yet.
 - `_changes` funzione: The diary's kinds and levels this status brings: a new object, a flip on the same one, the guide star lost and found.
 - `_event` funzione: A change as a line of the night; its id cannot meet one of the plugin's uuids.
+- `_followed` funzione: The plugin was not silent between the two: no more statuses missed than it may.
 - `_settled` funzione: The side it exposes the object from; without an exposure of the sequence the last known: the object is said before the mount goes to it, still on the side of the one before.
+- `_since` funzione: Since when a field has had its value: carried from the status before while it is the same.
 - `_was_lost` funzione: The night's diary has the guide star lost and not found yet.
 - `arrive` funzione: Caller's transaction. Keeps the status over the setup's last and writes what changed; `False`: no such setup, nothing kept.
 - `is_setup` funzione: The setup is one of AstroLog's.
@@ -7296,6 +7386,8 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 
 ## backend/astrolog/spine/tower.py
 
+- `CLOSED` costante: N.I.N.A. closed by its user, not a fault; an autofocus that worked.
+- `COMPLETE` costante: The outcome of a sequence that got to its end.
 - `Card` classe: A setup's night.
 - `Card._to_come_px` metodo: The pixels of the frames still planned tonight, at the last frame's size.
 - `Card.altitude_deg` metodo: The object's altitude now, on the curve written with the plan.
@@ -7317,34 +7409,31 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 - `Card.objects` metodo: The night's objects in the order they began.
 - `Card.rows` metodo: The block's filters with their frames announced since it began.
 - `Card.star_lost_at` metodo: When the guide star was lost, if it still is.
+- `ENDED` costante: The kinds of event the state is read from, as the plugin writes them.
+- `ERROR` costante: The plugin's levels a card keeps the last of.
 - `Entry` classe: A line of the diary: the plugin's event with its words as they came, or an object begun.
 - `Entry.focus` metodo: The autofocus this event tells.
+- `FOCUS` costante: N.I.N.A. closed by its user, not a fault; an autofocus that worked.
 - `Frame` classe: A frame as N.I.N.A. announced it; None: not said.
 - `Next` classe: What comes: a flip, a block (`object_name`), the night's end.
 - `RowDone` classe: A filter of the block going on: the frames asked and those announced.
 - `RowDone.percent` metodo: Done of asked, 100 at most: a changed exposure may fit more frames.
+- `SAFE` costante: The kinds of event the state is read from, as the plugin writes them.
+- `STARTED` costante: The kinds of event the state is read from, as the plugin writes them.
 - `State` classe: How a setup's night goes, as far as what arrived can say.
 - `TowerObject` classe: An object of the night with its frames so far.
-- `_CLOSED` costante: N.I.N.A. closed by its user, not a fault; an autofocus that worked.
-- `_COMPLETE` costante: The outcome of a sequence that got to its end.
+- `UNSAFE` costante: The kinds of event the state is read from, as the plugin writes them.
 - `_COMPUTERS` costante: Whether a computer with the plugin may call, or one without a key (the NAS) asked a plan.
-- `_ENDED` costante: The kinds of event the state is read from, as the plugin writes them.
-- `_ERROR` costante: The plugin's levels a card keeps the last of.
 - `_EVENTS` costante: A setup's events of a night, in order.
-- `_FOCUS` costante: N.I.N.A. closed by its user, not a fault; an autofocus that worked.
 - `_FRAMES` costante: A setup's frames of a night, in order; one without its start is where it arrived.
 - `_LIVE` costante: The setups whose plugin sent a status.
 - `_MISSED` costante: No news for this many exposures is a silence.
 - `_NIGHTS` costante: Each setup's last night with news, never one to come: a PC's clock may be ahead. N.I.N.A. closed in the afternoon is no news of the night to come.
 - `_OVER` costante: The states of a night over, its plan with it.
 - `_QUIET_S` costante: a guard, not a rule
-- `_SAFE` costante: The kinds of event the state is read from, as the plugin writes them.
 - `_SEVERAL` costante: One setup offline is its own trouble, two at once are the network's.
-- `_STARTED` costante: The kinds of event the state is read from, as the plugin writes them.
-- `_UNSAFE` costante: The kinds of event the state is read from, as the plugin writes them.
 - `_WARNING` costante: The plugin's levels a card keeps the last of.
 - `_altitude` funzione: The curve at an instant, straight between its points; None outside it.
-- `_at` funzione: An instant the database holds.
 - `_begun` funzione: The sequence's starts and its frames: whether it went, and until when.
 - `_card` funzione: A setup's card for one night, with the plan it asked for it.
 - `_closing` funzione: N.I.N.A. closed and not opened again: nothing said after it.
@@ -7399,7 +7488,6 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 - `TowerExposure` classe: The exposure going on; without `exposure_s` an autofocus or a centring.
 - `TowerGuide` classe: PHD2 now, its last steps' mean.
 - `_GIB` costante: Windows' "GB".
-- `_MISSED` costante: Offline after this many statuses missed.
 - `_PIXEL_BYTES` costante: Bytes of a pixel in the file N.I.N.A. saves.
 - `_arrived` funzione: When AstroLog heard it.
 - `exposure` funzione: The exposure going on, its seconds counted on N.I.N.A.'s clock up to the status and on AstroLog's from there.
@@ -8668,11 +8756,14 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 
 ## frontend/src/ImpostazioniNotifiche.tsx
 
+- `Avvisi` componente: What the devices are told, a switch each; it counts for all of them.
 - `Dispositivi` componente: Every device, how the last try went for each, and where to look when nothing shows.
 - `Dispositivo` tipo: A browser that receives them.
 - `DopoLaProva` componente: Under the devices after a try: who was gone, and where to look when nothing shows.
 - `ESITI` costante: How the try went, beside the device; one that is gone has no row left.
 - `Elenco` tipo: Answer of `/notifications`: the key to subscribe with and the devices.
+- `INTERRUTTORI` costante: Every switch there is an alert for.
+- `Interruttore` tipo: A switch: the setting that holds it, its name and what it tells.
 - `NOTIFICHE` costante: Query key of the section.
 - `Notifiche` componente: Impostazioni > **Notifiche** (notifiche.md par. 3): this browser, the devices that receive them, and a try, since no browser says whether the system then shows them.
 - `PERCHE_NO` costante: Why this browser cannot receive them, in words.
@@ -8680,7 +8771,7 @@ Voci: 15346 (funzioni 4278, componenti 726, costanti 2878, classi 1061, metodi 2
 - `QUI` costante: Query key of this browser's own subscription.
 - `QuestoDispositivo` componente: This browser: on, off, or why it cannot.
 - `RigaDispositivo` componente: A device: its browser and system, since when, how the try went, and Togli.
-- `Scrivi` tipo: What the two cards write with.
+- `Scrivi` tipo: What the two cards of the devices write with.
 - `useScriviNotifiche` funzione: Turns on this browser, takes a device off, sends the try.
 
 ## frontend/src/ImpostazioniPlanner.tsx

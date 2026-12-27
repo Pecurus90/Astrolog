@@ -23,7 +23,7 @@ from ..clock import night_date, now_iso
 from ..db.connect import connect, ensure_database
 from ..db.paths import data_root as env_data_root
 from ..db.transaction import transaction
-from ..notify import devices
+from ..notify import devices, rounds
 from ..pipeline.board import Board
 from ..site_of import Site, home_site, home_tonight
 from ..spine import (
@@ -305,6 +305,12 @@ def _lifespan(
                 target=orbits.scheduler,
                 args=(app.state, stop_event),
                 name="astrolog-orbits",
+                daemon=True,
+            ).start()
+            threading.Thread(
+                target=rounds.scheduler,
+                args=(app.state.db_path, stop_event),
+                name="astrolog-notify",
                 daemon=True,
             ).start()
         try:

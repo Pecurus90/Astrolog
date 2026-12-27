@@ -6,6 +6,7 @@ from dataclasses import astuple, dataclass, fields, replace
 from enum import StrEnum
 from typing import Final
 
+from ..clock import kept, seconds_between
 from ..site_of import night_said
 from . import night_events
 from .night_events import NightEvent
@@ -15,6 +16,10 @@ OBJECT: Final = "object"  # a new one began
 FLIP: Final = "flip"  # the same object, the other side
 STAR_LOST: Final = "star_lost"  # PHD2 looks for its guide star
 GUIDE_BACK: Final = "guide_back"  # and has it again
+
+
+# Offline after this many statuses missed.
+MISSED: Final = 3  # [D ACCORDO, 26/12, and the board v92.3]
 
 
 class Phase(StrEnum):
@@ -72,6 +77,11 @@ class LiveStatus:
     disk_free_gb: float | None = None
     roof: str | None = None
     safe: bool | None = None
+    # on AstroLog's clock, since when each has been as it is: the last status alone does not say;
+    # `phase` counts from the last silence, when the plugin's queue may still be on its way
+    phase_since: str | None = None
+    roof_since: str | None = None
+    safe_since: str | None = None
     arrived_at: str
 
 
@@ -84,7 +94,13 @@ def arrive(conn: sqlite3.Connection, status: LiveStatus, project_id: int | None)
     before = of(conn, now.setup_id)
     if before is not None and before.night_date != now.night_date:
         before = None  # another night: nothing to compare
-    now = replace(now, settled_side=_settled(before, now))
+    now = replace(
+        now,
+        settled_side=_settled(before, now),
+        phase_since=_since(before if _followed(before, now) else None, now, "phase"),
+        roof_since=_since(before, now, "roof"),
+        safe_since=_since(before, now, "safe"),
+    )
     names = [f.name for f in fields(now)]
     marks = ", ".join("?" * len(names))  # segnaposto-ok: the columns
     conn.execute(
@@ -126,6 +142,21 @@ def _settled(before: LiveStatus | None, now: LiveStatus) -> str | None:
         return now.pier_side
     same = before is not None and before.object_name == now.object_name
     return before.settled_side if before is not None and same else None
+
+
+def _followed(before: LiveStatus | None, now: LiveStatus) -> bool:
+    """The plugin was not silent between the two: no more statuses missed than it may."""
+    if before is None:
+        return False
+    silence_s = seconds_between(kept(before.arrived_at), kept(now.arrived_at))
+    return silence_s <= MISSED * now.interval_s
+
+
+def _since(before: LiveStatus | None, now: LiveStatus, what: str) -> str:
+    """Since when a field has had its value: carried from the status before while it is the same."""
+    if before is not None and getattr(before, what) == getattr(now, what):
+        return getattr(before, f"{what}_since") or now.arrived_at
+    return now.arrived_at
 
 
 def _changes(

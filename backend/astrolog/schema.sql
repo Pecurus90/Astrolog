@@ -2166,6 +2166,30 @@ CREATE TABLE push_devices (
   added_at TEXT NOT NULL
 ) STRICT;
 
+-- RILEVATO. Gli episodi gia' detti, o annotati in silenzio (notifiche.md par. 2): uno esce una
+-- volta sola. Nel backup: un database rifatto non ripete il passato.
+CREATE TABLE notices_said (
+  alert   TEXT NOT NULL,     -- l'interruttore: 'nina'
+  subject TEXT NOT NULL,     -- di chi: il setup, o 'network'
+  kind    TEXT NOT NULL,     -- `notify.nina_alerts.Kind`
+  episode TEXT NOT NULL,     -- la notte e cio' che lo distingue
+  told    INTEGER NOT NULL CHECK (told IN (0, 1)),  -- 0: spento, vecchio o detto da un altro
+  said_at TEXT NOT NULL,
+  PRIMARY KEY (alert, subject, kind, episode)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. I messaggi in attesa di partire, uno per dispositivo: chi non passa si riprova finche'
+-- e' una notizia. Fuori dal backup.
+CREATE TABLE push_queue (
+  id           INTEGER PRIMARY KEY,
+  device_id    INTEGER NOT NULL REFERENCES push_devices (id) ON DELETE CASCADE,
+  message_json TEXT NOT NULL CHECK (json_valid(message_json)),  -- `notify.push.Message`
+  expires_at   TEXT NOT NULL,
+  next_at      TEXT NOT NULL,
+  tries        INTEGER NOT NULL CHECK (tries >= 0)
+) STRICT;
+CREATE INDEX push_queue_device ON push_queue (device_id);  -- DELETE di un dispositivo
+
 -- DICHIARATO. Impostazioni > Setup, la notte del setup (piano-della-notte.md, "Impostazioni >
 -- Planner e setup"; notte-col-plugin.md par. 5): avvio e fine, tempi, flip, flat. NULL: non scritto.
 CREATE TABLE rig_night (
@@ -2390,6 +2414,9 @@ CREATE TABLE live_status (
   disk_free_gb     REAL,             -- GiB
   roof             TEXT,             -- 'aperto', 'chiuso', 'in_movimento', 'errore'
   safe             INTEGER CHECK (safe IN (0, 1)),
+  phase_since      TEXT,             -- da quando `phase`, `roof` e `safe` sono cosi', orologio di AstroLog
+  roof_since       TEXT,
+  safe_since       TEXT,
   arrived_at       TEXT NOT NULL     -- orologio di AstroLog: da qui si conta il fuori linea
 ) STRICT;
 

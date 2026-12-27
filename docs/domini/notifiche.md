@@ -2,8 +2,8 @@
 
 AstroLog avvisa l'utente ad app chiusa, su PC, Mac, NAS, Android e iPhone. Deciso con Marco il
 26/12/2026 (passo 44.7.1), dopo quattro pareri indipendenti sull'elenco. Cosa manda il plugin sta in
-[`notte-col-plugin.md`](notte-col-plugin.md) par. 8. Costruito l'invio (par. 3, passo 44.7.1.2); gli
-avvisi no: lo stato e' in `docs/piano.json`, passi 44.7.1.x.
+[`notte-col-plugin.md`](notte-col-plugin.md) par. 8. Costruiti l'invio (par. 3, passo 44.7.1.2) e
+gli avvisi di N.I.N.A. (passo 44.7.1.3); gli altri no: lo stato e' in `docs/piano.json`, passi 44.7.1.x.
 
 **Fonti**: [M] Marco · [C] documentazione pubblica · [P] provato · [Ded] deduzione · [T] da tarare.
 
@@ -24,9 +24,32 @@ cosa parte acceso) e' di Claude.
 | Tetto in errore, chiuso durante la ripresa, aperto con condizioni non sicure | `tetto`, `sicuro`; la chiusura a fine notte e' normale | solo ultimo stato |
 | La sequenza non e' partita | piano chiesto, ora d'inizio passata, nessun avvio | c'e' |
 | Fuori linea | a sequenza avviata e non finita, da 5 min [T]; piu' setup insieme = un avviso, la rete | calcolato in lettura |
-| N.I.N.A. collegato, nessun frame in arrivo | come `silent`, con lo stato dal vivo fresco | da costruire |
+| N.I.N.A. collegato, nessun frame in arrivo | come `silent`, con lo stato dal vivo fresco | c'e' |
 | Disco del PC di ripresa quasi pieno | non basta per i frame da fare; una per notte | calcolato in lettura |
-| Fine notte non in ordine: montatura non parcheggiata, tetto aperto | dopo la fine, finche' N.I.N.A. e' aperta | da costruire |
+| Fine notte non in ordine: montatura non parcheggiata, tetto aperto | dopo 15 min [T] dalla fine, finche' N.I.N.A. e' aperta | c'e' |
+
+**Come si decidono** (`notify/nina_alerts.py`, `notify/rounds.py`): ogni 20 secondi [T] un giro guarda le schede
+della Torre e il registro dice cosa e' nuovo; la richiesta del plugin non aspetta niente. Regole [Ded]:
+
+- Una sequenza ripartita entro 5 minuti non e' mai stata fermata, e non e' «avviata» di nuovo. N.I.N.A.
+  chiusa, o caduta e riaperta, prima della fine conta come fermata, e il testo lo dice.
+- **Un guasto spiega gli altri**: con condizioni non sicure o tetto chiuso non si dice la guida persa ne' il
+  frame che manca; la guida persa spiega il frame che manca. Non sicuro, tetto e fermata condividono il
+  posto sul dispositivo (`tag`): l'ultimo prende il posto di quello prima.
+- **Non sicuro** si dice solo a sequenza in corso o in attesa: di giorno non e' una notizia. «Di nuovo
+  sicure» solo se si era detto il contrario, e se lo sono da 5 minuti [T]: prima, una nuvola che torna
+  lascerebbe sul telefono la parola sbagliata. Un tetto ancora aperto dopo 3 minuti [T] si dice.
+- **Tetto chiuso** solo se prima, in quella sequenza, sono arrivati frame, e su un oggetto: chiuso in
+  partenza o a fine notte e' normale.
+- **Non partita**: 10 minuti [T] dopo l'ora del primo blocco, o dopo la richiesta se e' piu' tardi. Non se
+  N.I.N.A. e' stato chiuso: e' una scelta.
+- **Fuori linea** non conta il tempo in cui AstroLog era spento o il suo PC dormiva; e nei primi 2 minuti
+  [T] dal risveglio non si dice niente: la coda del plugin (ogni 30 s) e il suo stato devono arrivare.
+- `live_status` tiene da quando `phase`, `roof` e `safe` sono come sono: l'ultimo stato da solo non lo dice.
+- **Vale come notizia** 2 ore [T], il riepilogo di fine sequenza 8: dopo si annota e basta. Chi non passa si
+  riprova dopo 30 secondi, poi il doppio, al piu' ogni quarto d'ora [T], finche' vale.
+- L'interruttore parte acceso: il si' lo da' gia' il dispositivo. Spento, gli episodi si annotano lo
+  stesso: a riaccenderlo non si racconta il passato.
 
 **Le altre**, un interruttore ciascuna:
 
@@ -60,12 +83,12 @@ Torre), altri avvisi del plugin (non ne manda), frame non risolti, orbite aggior
 ## 2. Regole di tutti gli avvisi
 
 - **Una volta per episodio**: un registro di cio' che e' gia' stato detto, chiave avviso, soggetto ed
-  episodio, scritto con l'invio e tenuto nel backup. Un guasto solo che accende piu' righe (tetto,
+  episodio, scritto con l'invio (`notices_said`) e tenuto nel backup, mai nell'esportazione. Un guasto solo che accende piu' righe (tetto,
   sicurezza, guida, fine) da' un avviso.
 - **Primo giro muto**: primo scaricamento, database rifatto o ripristino riempiono il registro e basta.
 - **Conta quando e' successo**, non quando arriva: il plugin ha la coda su disco, e un evento di ieri
   non e' una notizia. Scadenza breve (TTL, RFC 8030) per gli avvisi della notte.
-- L'invio sta in un lavoro di fondo, mai nella richiesta del plugin.
+- L'invio sta in un lavoro di fondo (`push_queue`), mai nella richiesta del plugin.
 - Niente posizione del sito nel testo. Il corpo e' cifrato fino al dispositivo (RFC 8291).
 - A schermo si dice che ad AstroLog spento non parte niente.
 

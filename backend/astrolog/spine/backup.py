@@ -418,11 +418,13 @@ _SELECTION: Final = (
     # the notifications' key, then who said yes to it (notifiche.md): one without the other is dead
     ("push_key", ("id", "private_key", "public_key")),
     ("push_devices", ("endpoint", "p256dh", "auth", "browser", "system", "added_at")),
+    # what was already told, no user answer: told again it would be noise
+    ("notices_said", ("alert", "subject", "kind", "episode", "told", "said_at")),
 )  # fmt: skip
 # The notifications' two sections: they come back together or not at all.
 _PUSH: Final = frozenset({"push_key", "push_devices"})
-# Keys that open this machine alone: out of the export, and never taken from another's.
-_KEYED: Final = _PUSH | {"nina_computers"}
+# This machine's own, keys and alerts told: out of the export, and never taken from another's.
+_KEYED: Final = _PUSH | {"nina_computers", "notices_said"}
 
 
 class _Table(NamedTuple):

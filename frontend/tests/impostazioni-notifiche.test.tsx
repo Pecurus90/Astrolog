@@ -225,6 +225,19 @@ describe("Impostazioni, Notifiche", () => {
     expect(d.getByText(/Mandata ma non la vedi\?/)).toBeDefined()
   })
 
+  it("l'interruttore di N.I.N.A. e' acceso, dice cosa manda e si spegne", async () => {
+    browser()
+    await sezione([], { "PATCH /api/v1/settings": { stato: 200, corpo: impostazioni(true) } })
+    const c = await carta("Cosa ti dice")
+    expect(c.getByText(/Sequenza avviata, finita o mai partita/)).toBeDefined()
+    const nina = c.getByRole("switch", { name: "N.I.N.A." })
+    expect(nina.getAttribute("aria-checked")).toBe("true")
+    fireEvent.click(nina)
+    await waitFor(() =>
+      expect(scritte()).toEqual([["PATCH", "/api/v1/settings", { values: { notify_nina: 0 } }]]),
+    )
+  })
+
   it("una prova che non parte, e la sezione che non si legge", async () => {
     browser({ permesso: "granted", iscritto: MIO })
     await sezione([chrome], { [`POST ${VIA}/test`]: { stato: 500, corpo: {} } })

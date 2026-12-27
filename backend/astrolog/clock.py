@@ -40,6 +40,13 @@ def parse_iso(instant_iso: object) -> datetime | None:
         return None
 
 
+def kept(instant_iso: str) -> datetime:
+    """An instant the database holds: written by `iso_z`, it always reads."""
+    moment = parse_iso(instant_iso)
+    assert moment is not None
+    return moment
+
+
 def instant(jd: float) -> datetime:
     """A Julian day as an instant, UTC; also before 1970, where Windows has no timestamps."""
     return datetime.fromtimestamp(0, UTC) + timedelta(jd - UNIX_JD)

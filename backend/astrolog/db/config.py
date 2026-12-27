@@ -133,6 +133,11 @@ KEYS: dict[str, Key] = {
         " di fabbrica, l'app scarica da sola solo cio' che l'utente accende (ADR 0003)",
     ),
     "research_on": Key(int, 1, "la voce Ricerca nel menu, accesa finche' non la si spegne"),
+    "notify_nina": Key(
+        int,
+        1,
+        "gli avvisi di N.I.N.A. sui dispositivi che hanno detto si': quel si' e' gia' la scelta",
+    ),
     "research_moon_deg": Key(
         int,
         20,  # [U MPC WhatsUp: the default least distance from the Moon]
@@ -187,6 +192,7 @@ class Preferences:
     nina_dither_every: int
     orbits_auto: int
     research_on: int
+    notify_nina: int
     research_moon_deg: int
     theme_mode: str
     theme_accent: str
@@ -217,6 +223,7 @@ CHOICES: dict[str, tuple[str, ...] | tuple[int, ...]] = {
     "theme_accent": THEME_ACCENTS,
     "orbits_auto": (0, 1),  # off, on: a switch, stored as the integer the key's type reads
     "research_on": (0, 1),
+    "notify_nina": (0, 1),
     "planner_twilight": TWILIGHTS,
 }
 # A number outside its range would make every night good, or none; the planner's are the

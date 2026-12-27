@@ -5,9 +5,12 @@ import type { components } from "./api/schema"
 import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
+import { PillolaScelta } from "./componenti/PillolaScelta"
+import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { Sezione, Testa } from "./ImpostazioniScansioni"
 import { type Chiave, giorno, t } from "./i18n"
 import { type Possibilita, iscrivi, iscrizione, possibilita } from "./notificheDelBrowser"
+import { usePreferenze } from "./preferenze"
 
 // Answer of `/notifications`: the key to subscribe with and the devices.
 type Elenco = components["schemas"]["NotificationsOut"]
@@ -110,11 +113,58 @@ export function Notifiche() {
     <Sezione>
       <QuestoDispositivo mio={mio} scrivi={scrivi} />
       <Dispositivi n={letto.data} mio={mio} scrivi={scrivi} />
+      <Avvisi />
     </Sezione>
   )
 }
 
-// What the two cards write with.
+// A switch: the setting that holds it, its name and what it tells.
+type Interruttore = { impostazione: string; nome: Chiave; cosa: Chiave }
+
+// Every switch there is an alert for.
+const INTERRUTTORI: readonly Interruttore[] = [
+  {
+    impostazione: "notify_nina",
+    nome: "settings.notifications.nina",
+    cosa: "settings.notifications.nina.what",
+  },
+]
+
+/** What the devices are told, a switch each; it counts for all of them. */
+function Avvisi() {
+  const formato = useFormato()
+  const valori = usePreferenze().data?.values
+  const scrivi = useScriviImpostazioni()
+  const nome = t("settings.notifications.what")
+  if (!valori) return null
+  return (
+    <Carta formato={formato} gap="s-4" etichetta={nome}>
+      <Testa titolo={nome} />
+      {INTERRUTTORI.map((i) => {
+        const acceso = valori[i.impostazione] !== 0
+        return (
+          <div key={i.impostazione} className="al-colonna al-spazio-2">
+            <PillolaScelta
+              forma="interruttore"
+              formato={formato}
+              opzioni={[
+                {
+                  l: t(i.nome),
+                  sel: acceso,
+                  no: scrivi.isPending,
+                  on: () => scrivi.mutate({ [i.impostazione]: acceso ? 0 : 1 }),
+                },
+              ]}
+            />
+            <span className="al-testo al-testo--piccolo al-testo--tenue">{t(i.cosa)}</span>
+          </div>
+        )
+      })}
+    </Carta>
+  )
+}
+
+// What the two cards of the devices write with.
 type Scrivi = ReturnType<typeof useScriviNotifiche>
 
 /** This browser: on, off, or why it cannot. */

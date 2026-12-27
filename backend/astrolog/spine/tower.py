@@ -8,7 +8,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from itertools import groupby, pairwise
 
-from ..clock import parse_iso, seconds_between
+from ..clock import kept as _at
+from ..clock import seconds_between
 from . import asked_plan, focus_run, live_picture, live_status, rigs, tower_live
 from .asked_plan import AskedBlock, AskedPlan, AskedRow
 from .focus_run import FocusRun
@@ -21,13 +22,13 @@ _MISSED = 3  # [D tavola Torre di controllo v92: offline after three missed send
 # Never a silence sooner: a flip, a centring and an autofocus say nothing while they last.
 _QUIET_S = 15 * 60  # [T] a guard, not a rule
 # The kinds of event the state is read from, as the plugin writes them.
-_STARTED, _ENDED, _UNSAFE, _SAFE = "sequenza_avviata", "sequenza_finita", "non_sicuro", "sicuro"
+STARTED, ENDED, UNSAFE, SAFE = "sequenza_avviata", "sequenza_finita", "non_sicuro", "sicuro"
 # N.I.N.A. closed by its user, not a fault; an autofocus that worked.
-_CLOSED, _FOCUS = "nina_chiuso", "messa_a_fuoco"
+CLOSED, FOCUS = "nina_chiuso", "messa_a_fuoco"
 # The outcome of a sequence that got to its end.
-_COMPLETE = "completata"
+COMPLETE = "completata"
 # The plugin's levels a card keeps the last of.
-_ERROR, _WARNING = "errore", "avviso"
+ERROR, _WARNING = "errore", "avviso"
 
 # Each setup's last night with news, never one to come: a PC's clock may be ahead. N.I.N.A. closed
 # in the afternoon is no news of the night to come.
@@ -215,12 +216,12 @@ class Card:
     @property
     def focus(self) -> Entry | None:
         """The night's last autofocus with its report."""
-        return next((e for e in reversed(self.events) if e.kind == _FOCUS and e.focus_json), None)
+        return next((e for e in reversed(self.events) if e.kind == FOCUS and e.focus_json), None)
 
     @property
     def focused_at(self) -> list[str]:
         """Every autofocus of the night."""
-        return [e.at for e in self.events if e.kind == _FOCUS]
+        return [e.at for e in self.events if e.kind == FOCUS]
 
     @property
     def exposure(self) -> TowerExposure | None:
@@ -279,7 +280,7 @@ class Card:
     @property
     def last_error(self) -> Entry | None:
         """The night's last error."""
-        return self.last(_ERROR)
+        return self.last(ERROR)
 
     @property
     def last_warning(self) -> Entry | None:
@@ -322,13 +323,6 @@ class Card:
         if self.plan.ends_at is not None and _at(self.plan.ends_at) > self.now:
             out.append(Next(self.plan.ends_at, "end"))
         return out
-
-
-def _at(iso: str) -> dt.datetime:
-    """An instant the database holds."""
-    moment = parse_iso(iso)
-    assert moment is not None  # written by `iso_z`
-    return moment
 
 
 def _in(b: AskedBlock, moment: dt.datetime) -> bool:
@@ -385,7 +379,7 @@ def _of_night(live: LiveStatus | None, night: str, tonight: bool) -> LiveStatus 
 
 def _begun(frames: Sequence[Frame], events: Sequence[Entry]) -> list[str]:
     """The sequence's starts and its frames: whether it went, and until when."""
-    return [*(f.at for f in frames), *(e.at for e in events if e.kind == _STARTED)]
+    return [*(f.at for f in frames), *(e.at for e in events if e.kind == STARTED)]
 
 
 def _closing(
@@ -395,7 +389,7 @@ def _closing(
     live: LiveStatus | None,
 ) -> Entry | None:
     """N.I.N.A. closed and not opened again: nothing said after it."""
-    last = next((e for e in reversed(events) if e.kind == _CLOSED), None)
+    last = next((e for e in reversed(events) if e.kind == CLOSED), None)
     if last is None:
         return None
     after = [*_begun(frames, events), *([plan.asked_at] if plan else [])]
@@ -427,10 +421,10 @@ def _state(  # noqa: PLR0913
     live: LiveStatus | None = None,
 ) -> tuple[State, str | None]:
     """The state, and since when for a pause or an end. A frame after the end is another start."""
-    ends = [e for e in events if e.kind in (_STARTED, _ENDED)]
-    ended = ends[-1] if ends and ends[-1].kind == _ENDED else None
+    ends = [e for e in events if e.kind in (STARTED, ENDED)]
+    ended = ends[-1] if ends and ends[-1].kind == ENDED else None
     if ended is not None and not (frames and frames[-1].at > ended.at):
-        return State.FINISHED if ended.outcome == _COMPLETE else State.STOPPED, ended.at
+        return State.FINISHED if ended.outcome == COMPLETE else State.STOPPED, ended.at
     if (closing := _closing(frames, events, plan, live)) is not None:
         return State.CLOSED, closing.at
     if not tonight:
@@ -445,8 +439,8 @@ def _state(  # noqa: PLR0913
         return State.READY if plan else State.IDLE, None
     # a pause ends with its sequence: stopped, the plugin never says `sicuro`
     since = events.index(ends[-1]) if ends else 0
-    safety = [e for e in events[since:] if e.kind in (_UNSAFE, _SAFE)]
-    if safety and safety[-1].kind == _UNSAFE:
+    safety = [e for e in events[since:] if e.kind in (UNSAFE, SAFE)]
+    if safety and safety[-1].kind == UNSAFE:
         return State.PAUSED, safety[-1].at
     if said is not None:
         return said, None
@@ -491,7 +485,7 @@ def diary_of(conn: sqlite3.Connection, setup_id: int, night: str) -> list[Entry]
 def cards(conn: sqlite3.Connection, now: dt.datetime, tonight: str) -> list[Card]:
     """Every living setup the plugin named, by name, each with its last night; a plan alone makes
     one only tonight, or it would hide the last night shot. N.I.N.A. open is one without nights."""
-    said = conn.execute(_NIGHTS, {"tonight": tonight, "closed": _CLOSED})
+    said = conn.execute(_NIGHTS, {"tonight": tonight, "closed": CLOSED})
     nights = [tuple(r) for r in said]
     for (setup,) in conn.execute(_LIVE).fetchall():
         live = live_status.of(conn, setup)

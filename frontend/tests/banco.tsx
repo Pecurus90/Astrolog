@@ -83,6 +83,7 @@ export function impostazioni(fatto: boolean, manca?: readonly string[]) {
       moon_above_deg: 0,
       ...PLANNER,
       research_on: 1,
+      notify_nina: 1,
       theme_mode: "scuro",
       theme_accent: "ambra",
     },

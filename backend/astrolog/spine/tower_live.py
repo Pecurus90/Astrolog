@@ -5,10 +5,8 @@ import datetime as dt
 from dataclasses import dataclass
 
 from ..clock import parse_iso, seconds_between
-from .live_status import LiveStatus
+from .live_status import MISSED, LiveStatus
 
-# Offline after this many statuses missed.
-_MISSED = 3  # [D ACCORDO, 26/12, and the board v92.3]
 # Bytes of a pixel in the file N.I.N.A. saves.
 _PIXEL_BYTES = 2  # [C FITS standard 4.0, par. 4.4.1.1: BITPIX 16, two bytes]
 # Windows' "GB".
@@ -60,7 +58,7 @@ def _arrived(live: LiveStatus) -> dt.datetime:
 
 def fresh(live: LiveStatus | None, now: dt.datetime) -> bool:
     """Heard within the statuses it may miss, on AstroLog's clock."""
-    return live is not None and seconds_between(_arrived(live), now) <= _MISSED * live.interval_s
+    return live is not None and seconds_between(_arrived(live), now) <= MISSED * live.interval_s
 
 
 def offline(live: LiveStatus | None, heard_at: str | None, now: dt.datetime) -> bool:

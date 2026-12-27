@@ -186,6 +186,7 @@ per setup con la sua ultima notte, il diario, **solo lettura**. Si fa con cio' c
 | Nel diario entrano i cambi fra due stati della stessa notte, scritti all'arrivo in `night_events`: oggetto nuovo; flip = il `lato` cambia fra due frame della sequenza sullo stesso oggetto (l'oggetto nuovo si dice prima che la montatura si muova: senza una posa in corso il lato non conta, e nemmeno null); stella persa (errore) e guida ripartita, anche dopo una fermata | ACCORDO | AL |
 | Secondi della posa in corso: sull'orologio di N.I.N.A. fino allo stato, su quello di AstroLog da li' | [Ded] | AL |
 | Rugiada possibile: aria meno punto di rugiada sotto la soglia di Beysens a cielo sereno e senza vento, la stessa del Meteo | [C Beysens 2016, Eq. 25] | AL |
+| Gli avvisi ad app chiusa escono da queste schede: [`notifiche.md`](notifiche.md) par. 1 | [Ded] | AL |
 | Il disco non basta: i frame ancora in piano, della misura dell'ultimo, a 16 bit, occupano piu' dello spazio libero | [C FITS 4.0, BITPIX 16]; [Ded] | AL |
 | Il diario resta: `GET /nights/{id}/diary`, in Notti, «Tutto della notte»; fuori i setup che quella sera avevano il piano di un altro sito | [T] v92 | AL |
 

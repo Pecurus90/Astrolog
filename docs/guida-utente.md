@@ -863,8 +863,22 @@ schermo non compare niente, la nasconde il sistema: su Windows guarda in *Impost
 
 Le notifiche partono da AstroLog: finche' e' spento non arriva niente. Il browser le permette solo se
 apri AstroLog sul suo stesso PC o da un indirizzo https; su iPhone e iPad arrivano solo all'app
-aggiunta alla schermata Home. Per ora arriva soltanto la prova: gli avvisi veri vengono coi prossimi
-passi.
+aggiunta alla schermata Home.
+
+**Cosa ti dice.** Per ora N.I.N.A., con un interruttore solo, acceso di partenza:
+
+- la sequenza avviata, finita (con frame, ore ed errori della notte), fermata prima della fine o mai
+  partita all'ora del piano;
+- la guida persa da piu' di un minuto, un'istruzione fallita, un dispositivo che si scollega;
+- le condizioni non sicure e quando tornano sicure; il tetto in errore, chiuso mentre riprendi, o ancora
+  aperto quando dovrebbe chiudersi;
+- un setup fuori linea da cinque minuti, o N.I.N.A. che risponde ma non fa arrivare frame;
+- il disco che non basta per i frame ancora in piano; la montatura non parcheggiata o il tetto aperto un
+  quarto d'ora dopo la fine.
+
+Ogni cosa la dice una volta sola: un guasto che si ripete a ogni frame e' un avviso, e nuvole che vanno e
+vengono non ne fanno uno al minuto. Se il PC di ripresa era senza rete e manda tutto la mattina dopo,
+AstroLog lo scrive nel diario e non ti sveglia.
 
 ## Ricerca
 
