@@ -1,5 +1,5 @@
-"""Who enters (ADR 0002, 0055, 0056): this machine with the start-up key, another PC on the plugin's
-routes, a phone through https on its own. On the NAS there is no key."""
+"""Who enters (ADR 0002, 0055, 0056): this machine with the start-up key, the plugin on its routes
+from any network, a phone through https on its own. On the NAS there is no key."""
 
 import re
 import secrets
@@ -103,7 +103,7 @@ async def refusal(request: Request, given: str) -> JSONResponse | None:
     request.state.is_here = origin == Caller.HERE  # its page may carry the start-up key
     if _is_free(request, path, given, plugin=plugin):
         return None
-    if origin == Caller.OUTSIDE:
+    if origin == Caller.OUTSIDE and not plugin:  # the plugin calls from any network, with its key
         return _refused(403, "outside_home")
     if origin == Caller.PHONE and not plugin:
         return await _phone_refusal(request, path, given)

@@ -170,7 +170,7 @@ export const itImpostazioni = {
   "settings.nina.pc.on": "Riaccendi",
   "settings.nina.pc.on.aria": "Riaccendi {n}",
   "settings.nina.pc.note":
-    "Una chiave per ogni PC con N.I.N.A.; l\u{2019}indirizzo \u{00e8} lo stesso per tutti. Se Windows chiede il permesso di rete per AstroLog, consenti le reti private.",
+    "Una chiave per ogni PC con N.I.N.A.; l\u{2019}indirizzo \u{00e8} lo stesso per tutti. Se Windows chiede il permesso di rete per AstroLog, consenti le reti private. Il plugin entra da qualunque rete con la sua chiave: su un indirizzo Internet usa https, perch\u{00e9} su http la chiave viaggia in chiaro.",
   "settings.nina.pc.note.nas":
     "Qui la chiave non serve: nel plugin puoi lasciarla vuota. Con una chiave vedi quando quel PC si \u{00e8} fatto sentire.",
   "settings.notifications": "Notifiche",

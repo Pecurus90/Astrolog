@@ -74,6 +74,7 @@ describe("Impostazioni, Computer col plugin", () => {
     expect(c.getByText(/spento il 2 nov/)).toBeDefined()
     expect(c.getByText(/non vale più/)).toBeDefined()
     expect(c.getByText(/consenti le reti private/)).toBeDefined()
+    expect(c.getByText(/su un indirizzo Internet usa https/)).toBeDefined()
   })
 
   it("Aggiungi un computer: il nome, poi la chiave intera una volta sola", async () => {
@@ -125,6 +126,7 @@ describe("Impostazioni, Computer col plugin", () => {
     const c = await carta({ needs_key: false, addresses: [], computers: [] })
     expect(await c.findByText(window.location.origin)).toBeDefined()
     expect(c.getByText(/Qui la chiave non serve/)).toBeDefined()
+    expect(c.queryByText(/indirizzo Internet/)).toBeNull() // senza chiave, da Internet mai
   })
 
   it("se non si legge: l'avviso con Riprova", async () => {

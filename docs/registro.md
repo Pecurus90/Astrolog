@@ -2026,7 +2026,7 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 | ADR | titolo | stato | supera in |
 |---|---|---|---|
 | 0001 | Il metodo passa a strumenti standard | in vigore in parte; accettata, 30/9/2026. Superata da ADR 0015 (giro di revisione) e da |  |
-| 0002 | Nessun login: la rete di casa e' fidata, e ogni avvio ha la sua chiave | in vigore; accettata, 13/9/2026; sul desktop corretta da ADR 0055 (la rete di casa per il plugin); costruito (host ammessi, chiave di avvio, pagina con la |  |
+| 0002 | Nessun login: la rete di casa e' fidata, e ogni avvio ha la sua chiave | in vigore; accettata, 13/9/2026; sul desktop corretta da ADR 0055 (il plugin da qualunque rete, con la sua chiave); costruito (host ammessi, chiave di avvio, pagina con la |  |
 | 0003 | ASTAP e' impacchettato per tutti, e il suo database si scarica al primo avvio | in vigore; accettata, 9/9/2026; rete e licenze precisate da Marco il 24/10/2026. Il |  |
 | 0004 | Su Windows e Mac l'app e' un'app vera: Tauri 2 col backend come sidecar | in vigore, non costruito; accettata, 4/9/2026. La scelta fra Tauri ed Electron la |  |
 | 0005 | Il motore della carta del cielo e' Aladin Lite v3 | superato da [0057](0057-la-carta-del-cielo-nel-planner.md) (27/12/2026). |  |
@@ -2079,6 +2079,6 @@ Fonti: C norma: 334; U usanza: 16; D metodo: 86; M misura: 27; P decisione: 67; 
 | 0052 | I progetti dalla prima lettura | in vigore; accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`, |  |
 | 0053 | Il cielo del catalogo, scritto dal giro | in vigore; accettata, 8/12/2026 (passo 44.3, C1-C3). Contratto: `planner.md`, "Trova" e "Stanotte |  |
 | 0054 | Il metodo convenzionale: cancelli come negli studi | in vigore; accettata, 12/12/2026 (Marco: "lavorare come uno studio serio di |  |
-| 0055 | La strada del plugin: la rete di casa, una chiave per computer | in vigore; il telefono lo corregge ADR 0056; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5). Corregge ADR 0002 sul |  |
+| 0055 | La strada del plugin: qualunque rete, una chiave per computer | in vigore; il telefono lo corregge ADR 0056; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5); |  |
 | 0056 | Il telefono entra dalla porta https, si abbina una volta, apre la Torre e le notifiche | in vigore; 27/12/2026 (decisione di Marco del 26/12 in `notifiche.md` par. 3; i dettagli tecnici |  |
 | 0057 | La carta del cielo nel Planner: cupola nostra per orientarsi, Aladin Lite per inquadrare | in vigore; 27/12/2026 (decisione di Marco del 27/10; dettagli tecnici di Claude; passo 45). Sostituisce |  |

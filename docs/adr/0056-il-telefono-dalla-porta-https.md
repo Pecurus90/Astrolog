@@ -29,7 +29,7 @@ entra gia', senza chiave (ADR 0002): li' manca solo l'https.
   delle notifiche o non torna.
 - **Da Internet niente**: con Tailscale Funnel o la porta aperta sul router l'indirizzo e' pubblico, 403
   `outside_home`.
-- **Il plugin** passa anche dal proxy, con la chiave del suo computer.
+- **Il plugin** passa anche dal proxy, da Internet compreso (ADR 0055), con la chiave del suo computer.
 - **Sul NAS** non cambia niente: il telefono apre tutta l'app.
 
 ## Conseguenze

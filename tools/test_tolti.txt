@@ -1,4 +1,5 @@
 # Tests removed on purpose, one per line: name - reason. Checked by tools/guardia_test.py.
+test_from_the_internet_nobody_enters_even_with_the_key - step 44.8.1, ADR 0055, Marco 27/12: the plugin enters from any network; replaced by test_the_plugin_enters_from_any_network_with_its_key_alone and test_from_the_internet_the_rest_stays_closed_even_with_a_key
 dai frame senza obiettivo: ore fatte, − spento, + parte dalle fatte - #141 starting goal: + starts at zero, renamed to the new behaviour
 il nome dato e i filtri senza obiettivo: si parte un'ora sopra le ore fatte - #141 starting goal: the field starts at zero, renamed to the new behaviour
 test_a_running_project_changing_scheme_splits_what_is_missing_over_the_done - #141 starting goal: no computed split, replaced by test_a_running_project_changing_scheme_keeps_its_goals_and_proposes_none

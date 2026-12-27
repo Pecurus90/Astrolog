@@ -743,9 +743,16 @@ gli altri, *Riaccendi* lo riapre con la chiave di prima.
 
 La prima volta che apri AstroLog su Windows, il sistema chiede se lasciarlo comunicare in rete:
 consenti le **reti private**, o gli altri PC non lo trovano. Da un altro PC entra solo il plugin,
-con la sua chiave: le pagine di AstroLog si aprono solo sul PC dove gira, e da Internet non entra
-nessuno. Sul NAS la chiave non serve, e il plugin puo' lasciarla vuota; se la metti, vedi quando
-quel PC si e' fatto sentire.
+con la sua chiave: le pagine di AstroLog si aprono solo sul PC dove gira. Sul NAS la chiave non
+serve, e il plugin puo' lasciarla vuota; se la metti, vedi quando quel PC si e' fatto sentire.
+
+**N.I.N.A. fuori casa** (un osservatorio, un altro sito): se AstroLog gira su un PC o un Mac, il
+plugin entra da qualunque rete con la stessa chiave. Il modo piu' semplice e' **Tailscale** sui due
+computer: scrivi nel plugin l'indirizzo *Tailscale* della carta. Se invece usi un indirizzo Internet
+tuo, usa **https** (*Sul telefono*, *Con un proxy tuo*): su http la chiave viaggia in chiaro, e chi la
+legge puo' vedere il piano e mandare frame al posto tuo, non aprire l'archivio. AstroLog non te lo
+impedisce. Se pensi che qualcuno l'abbia letta, premi *Nuova chiave*. **Un NAS non va messo su
+Internet**: li' non c'e' una chiave che protegga il resto dell'app; usa Tailscale.
 
 **Errori e avvisi della notte.** Quando in N.I.N.A. un'istruzione fallisce, un dispositivo si
 scollega o la sequenza si ferma, il plugin lo dice ad AstroLog, che lo salva e lo scrive nel suo
@@ -914,8 +921,9 @@ Un telefono abbinato vede la Torre di controllo e le sue notifiche; l'archivio e
 computer. Se lo perdi, **Togli** nella carta *Telefoni* lo spegne subito. Suono e importanza li decidi nelle
 impostazioni del telefono, alla voce del browser o dell'app.
 
-**Non usare Tailscale Funnel** e non aprire la porta sul router: mettono AstroLog su Internet. Su PC e Mac chi
-arriva da li' viene respinto; un NAS invece non ha chiave, e chiunque entrerebbe.
+**Per il telefono non usare Tailscale Funnel** e non aprire la porta sul router: mettono AstroLog su Internet. Su
+PC e Mac da li' entra solo il plugin di N.I.N.A. con la sua chiave, il telefono viene respinto; un NAS invece non
+ha chiave, e chiunque entrerebbe.
 
 **Con un proxy tuo** (Caddy, nginx), sullo stesso computer di AstroLog: fallo puntare a `127.0.0.1:8766`, la
 porta fatta per lui, **mai alla 8765**, dove potrebbe passare per il PC stesso e aprire tutto l'archivio.

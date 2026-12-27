@@ -192,8 +192,9 @@ Tavola: `handoff/desktop/pagine/componenti/SezioneServizi.dc.html` 33-39 (v99).
   nome. Perche': con due PC il nome dice quale chiave spegnere.
 - **«In linea».** Tavola: «in linea · adesso» e la luce. App: «sentito 14 minuti fa», senza luce.
   Perche': il plugin chiama quando serve, non manda un battito; arriva con la Torre (44.7).
-- **La nota sotto.** Tavola: nessuna. App: una chiave per PC e il permesso di rete di Windows; sul
-  NAS, che la chiave non serve (ADR 0055).
+- **La nota sotto.** Tavola: nessuna. App: una chiave per PC e il permesso di rete di Windows; il
+  plugin entra da qualunque rete, e su un indirizzo Internet si usa https perche' su http la chiave
+  viaggia in chiaro (passo 44.8.1); sul NAS, che la chiave non serve (ADR 0055).
 - **Dove si incolla la chiave** (riga 37). Tavola: «nelle impostazioni del plugin». App: «nella
   pagina Astrolog di N.I.N.A.». Perche': e' il nome che si legge in N.I.N.A.
 - **Computer mai sentito.** Tavola (117): «setup e sito: arrivano alla prima chiamata». App:

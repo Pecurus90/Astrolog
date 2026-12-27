@@ -165,7 +165,7 @@ export const enImpostazioni = {
   "settings.nina.pc.on": "Turn on again",
   "settings.nina.pc.on.aria": "Turn on {n} again",
   "settings.nina.pc.note":
-    "One key for each PC with N.I.N.A.; the address is the same for all. If Windows asks for network permission for AstroLog, allow private networks.",
+    "One key for each PC with N.I.N.A.; the address is the same for all. If Windows asks for network permission for AstroLog, allow private networks. The plugin gets in from any network with its key: on an Internet address use https, because over http the key travels in clear text.",
   "settings.nina.pc.note.nas":
     "No key is needed here: you can leave it empty in the plugin. With a key you see when that PC was last heard.",
   "settings.notifications": "Notifications",

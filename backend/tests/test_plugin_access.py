@@ -1,5 +1,5 @@
-"""Chi entra da un altro PC (ADR 0055): solo le rotte del plugin, solo dalla rete di casa o da
-Tailscale, solo con la chiave di un computer. La pagina, che porta la chiave di avvio, mai."""
+"""Chi entra da un altro PC (ADR 0055): solo le rotte del plugin, da qualunque rete, solo con la
+chiave di un computer. La pagina, che porta la chiave di avvio, mai."""
 
 import socket
 import sqlite3
@@ -120,10 +120,52 @@ def test_the_method_counts_too(desktop):
     assert (r.status_code, r.json()["detail"]["code"]) == (403, "plugin_only")
 
 
-def test_from_the_internet_nobody_enters_even_with_the_key(desktop):
+# Da dove chiama il plugin: chi si collega, e per chi dice di chiamare un proxy.
+PROVENIENZE = {
+    "questo-pc": ("127.0.0.1", None),
+    "casa": (IN_CASA, None),
+    "tailscale": ("100.101.102.103", None),
+    "internet": ("8.8.8.8", None),
+    "internet-ipv6": ("2001:db8::1", None),
+    "proxy-di-questo-pc": ("8.8.8.8", "8.8.8.8"),
+    "proxy-in-un-container": ("172.18.0.2", "8.8.8.8"),
+}
+
+
+@pytest.mark.parametrize("da", PROVENIENZE)
+@pytest.mark.parametrize(("metodo", "rotta"), sorted(access.PLUGIN_ROUTES))
+def test_the_plugin_enters_from_any_network_with_its_key_alone(desktop, metodo, rotta, da):
+    """Marco 27/12: la rete del plugin la sceglie chi lo installa; conta solo la chiave."""
     app, c = desktop
-    r = _da(app, "8.8.8.8").get(SETUP, headers={TOKEN_HEADER: _nuovo(c)})
-    assert (r.status_code, r.json()["detail"]["code"]) == (403, "outside_home")
+    indirizzo, per_chi = PROVENIENZE[da]
+    altro = _da(app, indirizzo, "localhost" if da == "questo-pc" else "astro.example.org")
+    testate = {"X-Forwarded-For": per_chi} if per_chi else {}
+    # un corpo vuoto: 200 o 422 li dice la rotta, dopo la porta
+    r = altro.request(metodo, rotta, headers={**testate, TOKEN_HEADER: _nuovo(c)})
+    assert r.status_code in (200, 422)
+    for chiave in (None, "", "sbagliata", *([] if da == "questo-pc" else [AVVIO])):
+        con = testate if chiave is None else {**testate, TOKEN_HEADER: chiave}
+        r = altro.request(metodo, rotta, headers=con)
+        assert (r.status_code, r.json()) == (401, {"detail": {"code": "token_required"}})
+
+
+@pytest.mark.parametrize("percorso", ["/", "/docs", "/api/health", "/api/v1/tower", CARTA])
+def test_from_the_internet_the_rest_stays_closed_even_with_a_key(desktop, percorso):
+    app, c = desktop
+    for k in (_nuovo(c), AVVIO):
+        r = _da(app, "8.8.8.8").get(percorso, headers={TOKEN_HEADER: k})
+        assert (r.status_code, r.json()["detail"]["code"]) == (403, "outside_home")
+        assert AVVIO not in r.text
+
+
+def test_a_key_turned_off_is_refused_from_the_internet_too(desktop):
+    app, c = desktop
+    chiave = {TOKEN_HEADER: _nuovo(c)}
+    fuori = _da(app, "8.8.8.8")
+    assert fuori.get(SETUP, headers=chiave).status_code == 200
+    assert c.patch(f"{CARTA}/1", json={"on": False}).status_code in (200, 204)
+    r = fuori.get(SETUP, headers=chiave)
+    assert (r.status_code, r.json()["detail"]["code"]) == (401, "token_required")
 
 
 @pytest.mark.parametrize("host", ["192.168.1.20", "pc-studio", "pc.tail1234.ts.net"])

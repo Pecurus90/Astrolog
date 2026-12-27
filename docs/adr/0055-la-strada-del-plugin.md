@@ -1,6 +1,7 @@
-# 0055 -- La strada del plugin: la rete di casa, una chiave per computer
+# 0055 -- La strada del plugin: qualunque rete, una chiave per computer
 
-**Stato:** in vigore; il telefono lo corregge ADR 0056; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5). Corregge ADR 0002 sul
+**Stato:** in vigore; il telefono lo corregge ADR 0056; accettata, 22/12/2026 (Marco 13/12 e 22/12; passo 44.5);
+corretta il 27/12/2026 (Marco: il plugin da qualunque rete; prima solo casa e Tailscale; passo 44.8.1). Corregge ADR 0002 sul
 desktop; il NAS e la pagina restano come li'. Contratto: `notte-col-plugin.md` par. 5, 6, 8.
 
 ## Contesto
@@ -15,11 +16,15 @@ faceva ascoltare il desktop solo su `127.0.0.1`: il plugin da un altro PC non ar
   richiude su questo PC.
 - **Chi entra lo decide un posto solo**, `api/access.py`, prima di servire qualunque cosa:
   - da questo PC, come ADR 0002: la chiave di avvio;
-  - da un altro PC, solo le rotte del plugin (`PLUGIN_ROUTES`), con la chiave di un computer. La
-    pagina no: porta la chiave di avvio. 403 `plugin_only`, anche da questo PC con la chiave di un
-    computer: 401 vuol dire solo chiave mancante, sbagliata o spenta, e ferma la coda del plugin;
-  - da fuori casa, niente: 403 `outside_home`. Casa = indirizzi privati (RFC 1918, 3927, 4193, 4291)
-    e Tailscale (100.64.0.0/10, fd7a:115c:a1e0::/48).
+  - le rotte del plugin (`PLUGIN_ROUTES`), **da qualunque indirizzo**, con la chiave di un computer
+    (Marco 27/12): da che rete chiama N.I.N.A. lo sceglie chi lo installa (casa, VPN, proxy, porta
+    aperta). Senza chiave, o sbagliata o spenta, 401 `token_required` in JSON; mai un rifiuto perche'
+    l'indirizzo e' di Internet o perche' e' http: lo si dice in Impostazioni;
+  - da un altro PC, il resto no, nemmeno la pagina: porta la chiave di avvio. 403 `plugin_only`,
+    anche da questo PC con la chiave di un computer: 401 vuol dire solo chiave mancante, sbagliata o
+    spenta, e ferma la coda del plugin;
+  - da fuori casa, il resto no: 403 `outside_home`. Casa = indirizzi privati (RFC 1918, 3927, 4193,
+    4291) e Tailscale (100.64.0.0/10, fd7a:115c:a1e0::/48).
 - **Una chiave per computer con N.I.N.A.** (Marco 22/12; supera la chiave unica del 13/12): 32 byte
   casuali, intera solo quando nasce; nel database l'impronta SHA-256 e gli ultimi quattro caratteri. Si
   spegne o si rifa' senza toccare gli altri. Sta nel backup delle risposte: un database rifatto non
@@ -35,9 +40,13 @@ faceva ascoltare il desktop solo su `127.0.0.1`: il plugin da un altro PC non ar
 ## Conseguenze
 
 - Una rotta nuova del plugin si aggiunge a `PLUGIN_ROUTES`, o da un altro PC e' un 403.
-- La chiave viaggia in chiaro sulla rete di casa (http): chi ascolta la rete puo' leggerla, e con
-  quella leggere il piano e mandare frame, non vedere l'archivio. Con Tailscale e' cifrata.
-- Un PC con un indirizzo IPv6 pubblico in casa non entra: si usa l'IPv4 o Tailscale.
+- Su http la chiave viaggia in chiaro: chi ascolta la rete puo' leggerla, e con quella leggere setup
+  e piano e mandare frame, eventi e miniature, non vedere l'archivio. Con Tailscale o https e'
+  cifrata. Se e' stata letta, *Nuova chiave* la spegne.
+- Da Internet la chiave non si indovina (32 byte casuali): niente blocco dopo i tentativi.
+- Un PC con un indirizzo IPv6 pubblico in casa entra come gli altri.
+- Sul NAS, senza chiave, un indirizzo pubblico apre tutta l'app: la carta non lo propone li', fino
+  al login (passo 44.8.2).
 
 ## Fonti
 
