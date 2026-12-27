@@ -99,7 +99,7 @@ async def refusal(request: Request, given: str) -> JSONResponse | None:
     rest. Whose it is stays in `request.state`: `computer_id`, `phone_id`, `is_here`."""
     path = request.scope["path"]  # what the router matches; `request.url` drops tabs, trusts Host
     plugin = (request.method, path) in PLUGIN_ROUTES
-    origin = caller(request.scope) if request.app.state.token else None
+    origin = caller(request.scope)
     request.state.is_here = origin == Caller.HERE  # its page may carry the start-up key
     if _is_free(request, path, given, plugin=plugin):
         return None
