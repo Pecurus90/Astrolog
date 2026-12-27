@@ -705,6 +705,18 @@ def test_too_few_are_not_the_page(monkeypatch):
         circulars.read(_pagina((1, "a")))
 
 
+def test_what_nobody_hears_opens_no_page(conn):
+    a = _adesso(conn).seen(Alert.NEO, "met", "impronta", "chi")
+    assert (a.alert, a.kind, a.episode, a.subject, a.quiet) == (
+        "neo",
+        "met",
+        "impronta",
+        "chi",
+        True,
+    )
+    assert (a.message.title, a.message.body, a.message.path) == ("", "", "")
+
+
 def test_every_setup_is_looked_at(conn, banco):
     assert night_setup.every(conn) == []
     _gia_visti(conn)

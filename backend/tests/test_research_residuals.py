@@ -457,7 +457,7 @@ def test_the_hourly_round_asks_too(db, db_path, jpl, monkeypatch):
     monkeypatch.setattr(orbits.residuals, "step", lambda conn, now: chiesto.append(now.tzinfo))
     monkeypatch.setattr(orbits.ranking, "step", lambda *a: None)
     monkeypatch.setattr(orbits.elements, "step", lambda *a: None)
-    monkeypatch.setattr(orbits.circulars, "step", lambda *a: None)
+    monkeypatch.setattr(orbits.circulars, "step", lambda conn, now: chiesto.append(now.tzinfo))
     monkeypatch.setattr(orbits.fetch, "step", lambda *a, **k: False)
     orbits.round_once(SimpleNamespace(db_path=db_path))  # pyright: ignore[reportArgumentType]
-    assert chiesto == [dt.UTC]
+    assert chiesto == [dt.UTC, dt.UTC]  # i residui e le circolari
