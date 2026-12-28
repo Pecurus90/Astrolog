@@ -15,7 +15,8 @@ Aladin Lite sotto il campo per inquadrare. Lo schema che resta senza la foto sta
 | La pagina che porta la chiave resta chiusa | `test_api_page.py` (*aladin_s_page*), `test_sky_maps.py` |
 | Vedo cosa c'e' in ogni pezzo di cielo, e avvicinandomi ne vedo di piu' | `test_sky_labels.py`, `test_api_sky_objects.py`, *planner-oggetti* |
 | Tocco un punto, so cosa c'e' e lo inquadro col mio setup | `test_api_sky_objects.py`, *planner-oggetti*, *planner-inquadra-questo* |
-| La cupola: ora, orizzonte del sito, cosa e' alto, le mie riprese | passi 45.0.2 e 45.0.3 |
+| La cupola gira come il cielo vero dal mio sito, coi miei bordi e le mie ore | `test_ephemeris_dome.py`, `test_api_dome.py`, `test_cielo_cupola.py` |
+| La cupola a schermo: ora, orizzonte del sito, cosa e' alto, le mie riprese | passo 45.0.3 |
 
 ## Il cielo fotografato
 
@@ -106,6 +107,31 @@ sul telefono dal passo 44.3.2.11. La cupola usera' gli stessi gruppi, colori e r
 
 ## La cupola
 
-Passi 45.0.2 (dati dal backend) e 45.0.3 (pagina). Senza foto: stelle vettoriali HYG fino a mag 6.5 (CC BY-SA),
-Via Lattea, costellazioni, oggetti del catalogo, orizzonte del sito coi due bordi. Tavola: `cupola.js` in
-`handoff/desktop/pagine/componenti/`.
+Dati dal backend (45.0.2, fatti); la pagina e' il passo 45.0.3. Tavola: `cupola.js` in
+`handoff/desktop/pagine/componenti/`: la pagina ne prende il disegno, non i conti ne' i dati.
+
+| dato | rotta | da dove |
+|---|---|---|
+| Stelle fino a mag 6,5 con colore B-V e 426 nomi propri | `/sky/chart` | HYG 4.4, CC BY-SA 4.0 |
+| Linee delle 88 costellazioni, posto del nome, stella piu' luminosa | `/sky/chart` | Stellarium 26.3 `modern_iau`, CC BY-SA 4.0 |
+| Eclittica | `/sky/chart` | obliquita' J2000, IAU 2006 |
+| Via Lattea, immagine in grigi 1024 × 512 | `/sky/milky-way` | NASA, Deep Star Maps 2020 (SVS 4851) |
+| Giri del cielo, Sole, Luna e sette pianeti, i due bordi del sito | `/sky/night` | Skyfield, scritti in `tonight_sky` |
+| Ore per oggetto delle mie riprese | `/sky/shot` | l'Archivio |
+| Oggetti del catalogo | `/sky/objects` su tutto il cielo (raggio 180°) | la regola di *Cosa c'e' qui* |
+| Ore, crepuscoli e fase della Luna | `/tonight` | `effemeridi.md` |
+
+- **Il cielo fisso viaggia con l'app** (`catalog/sky/`, col suo NOTICE; lo rifa' `tools/cielo_cupola.py`): funziona
+  senza rete, e il browser lo riscarica solo se cambia. Via Lattea della NASA e non della tavola: quel disegno
+  viene da un catalogo del 2000 senza licenza scritta.
+- **Nomi delle costellazioni** dal codice, in latino (`frontend/src/costellazioni.ts`, la loro casa). Il nome sta in
+  mezzo al pezzo piu' grande della figura: quello del Serpente sulla testa, non su Ofiuco.
+- **La notte** va da mezzogiorno a mezzogiorno nel fuso del sito, un campione ogni 30 minuti: il giro del cielo e' un
+  quaternione da J2000 a est, alto, sud (gli assi di three.js), e fra due campioni si gira in modo uniforme. Contro
+  Skyfield stelle e corpi stanno entro 0,01°, anche a meta' fra due campioni. Resta fuori l'aberrazione (20"); niente
+  rifrazione, come in ogni altezza dell'app.
+- **I bordi** arrivano col margine del sito, un valore per grado di azimut, vuoto dove il cielo e' libero.
+- **Le mie riprese**: una riga per oggetto, dal piu' ripreso, con quanti frame non dicono il loro tempo. Luna, pianeti,
+  comete e asteroidi non ci sono: non hanno un posto fisso.
+- Senza sito o fuso la notte lo dice (`no_site`), non ancora scritta anche (`pending`): il cielo fisso c'e' lo stesso.
+- Al 45.0.3, con la pagina: HYG, le figure di Stellarium e la NASA nei crediti delle Impostazioni.

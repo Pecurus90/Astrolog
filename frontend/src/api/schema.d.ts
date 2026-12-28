@@ -2956,6 +2956,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sky/chart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sky Fixed
+         * @description The sky that does not change with the night: stars, constellation figures, ecliptic. Shipped
+         *     with the app: 304 when the page has it already. Names of the constellations are the IAU's
+         *     Latin ones, by `code`.
+         */
+        get: operations["sky_fixed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sky/milky-way": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sky Milky Way
+         * @description The Milky Way's light as a grey picture, black where there is none: right ascension 0 to
+         *     360 degrees from left to right, declination 90 to -90 from top to bottom. 304 when the page
+         *     has it already.
+         */
+        get: operations["sky_milky_way"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sky/night": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sky Night
+         * @description Tonight over the home site: how the sky turns from noon to noon, where the Sun, the Moon
+         *     and the planets are, and the site's two edges. Read as `tonight_sky` wrote it, never computed;
+         *     `/tonight` has the same night's hours, twilights and Moon phase.
+         */
+        get: operations["sky_night"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sky/shot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sky Shot
+         * @description What the archive holds, where it is in the sky, with its hours: the map of what was shot.
+         *     One row per object, so it does not page. The Moon, the planets, comets and asteroids are not
+         *     here: they have no fixed place.
+         */
+        get: operations["sky_shot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings": {
         parameters: {
             query?: never;
@@ -5246,6 +5334,25 @@ export interface components {
             dark: components["schemas"]["DarkStretchOut"][];
         };
         /**
+         * ChartStars
+         * @description The stars down to magnitude 6.5, the brightest first: one list per quantity.
+         */
+        ChartStars: {
+            /** Ra Deg */
+            ra_deg: number[];
+            /** Dec Deg */
+            dec_deg: number[];
+            /** Magnitude */
+            magnitude: number[];
+            /**
+             * Color Bv
+             * @description B-V, blue under 0 and red over 1.5; null: not measured, a white star.
+             */
+            color_bv: (number | null)[];
+            /** Names */
+            names: components["schemas"]["StarName"][];
+        };
+        /**
          * ChoiceIn
          * @description Request to discard or keep one frame by hand, or to give it back to the rows.
          */
@@ -5334,6 +5441,34 @@ export interface components {
             need_deg: number | null;
             /** Altitude Deg */
             altitude_deg: number | null;
+        };
+        /**
+         * ConstellationFigure
+         * @description A constellation's lines and where its name goes.
+         */
+        ConstellationFigure: {
+            /**
+             * Code
+             * @description The IAU's three letters.
+             */
+            code: string;
+            /** Label Ra Deg */
+            label_ra_deg: number;
+            /** Label Dec Deg */
+            label_dec_deg: number;
+            /**
+             * Brightest
+             * @description Magnitude of the figure's brightest star: which names come first from afar.
+             */
+            brightest: number;
+            /**
+             * Lines
+             * @description Polylines, right ascension and declination.
+             */
+            lines: [
+                number,
+                number
+            ][][];
         };
         /**
          * CoordinatesEdit
@@ -5886,6 +6021,24 @@ export interface components {
              * @enum {string}
              */
             unit: "ly" | "million_ly";
+        };
+        /**
+         * DomeBody
+         * @description The Sun, the Moon or a planet through the night, seen from the site.
+         */
+        DomeBody: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /**
+             * Ra Deg
+             * @description One per instant of `times`; it may cross 360.
+             */
+            ra_deg: number[];
+            /** Dec Deg */
+            dec_deg: number[];
         };
         /**
          * DraftIn
@@ -15191,6 +15344,49 @@ export interface components {
             seconds: number;
         };
         /**
+         * ShotObject
+         * @description An object of the archive on the dome, with its hours.
+         */
+        ShotObject: {
+            /**
+             * Key
+             * @description The catalogue slug, or `added:` and the key of an added object.
+             */
+            key: string;
+            /**
+             * Label
+             * @description As `/sky/objects` writes it.
+             */
+            label: string;
+            group: components["schemas"]["SkyGroup"];
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /** Size Major Arcmin */
+            size_major_arcmin: number | null;
+            /** Frames */
+            frames: number;
+            /** Integration S */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description Frames that do not say how long they lasted.
+             */
+            untimed: number;
+        };
+        /**
+         * ShotObjects
+         * @description Answer of `GET /sky/shot`.
+         */
+        ShotObjects: {
+            /**
+             * Objects
+             * @description The longest integration first.
+             */
+            objects: components["schemas"]["ShotObject"][];
+        };
+        /**
          * Sides
          * @description Width and height: degrees for the field, millimetres for the sensor.
          */
@@ -15489,6 +15685,28 @@ export interface components {
             judged: boolean;
         };
         /**
+         * SkyChart
+         * @description Answer of `GET /sky/chart`.
+         */
+        SkyChart: {
+            /**
+             * Version
+             * @description The sources, with their versions.
+             */
+            version: string;
+            stars: components["schemas"]["ChartStars"];
+            /** Constellations */
+            constellations: components["schemas"]["ConstellationFigure"][];
+            /**
+             * Ecliptic
+             * @description A closed line.
+             */
+            ecliptic: [
+                number,
+                number
+            ][];
+        };
+        /**
          * SkyGroup
          * @description The legend's groups, in the order that decides for an object of many catalogues.
          * @enum {string}
@@ -15586,6 +15804,56 @@ export interface components {
             month: number;
             /** Measured */
             measured: boolean;
+        };
+        /**
+         * SkyNight
+         * @description Answer of `GET /sky/night`; its lists are empty unless `ready`.
+         */
+        SkyNight: {
+            /**
+             * Times
+             * @description ISO instants in UTC, noon to noon at the site, evenly spaced: between two, turn the sky evenly (slerp) and the bodies along with it.
+             * @default []
+             */
+            times: string[];
+            /**
+             * Turns
+             * @description At each instant, the unit quaternion x, y, z, w that brings a J2000 direction (x to 0 h, y to 6 h, z to the north pole) to x east, y up, z south. No refraction, as every altitude of the app.
+             * @default []
+             */
+            turns: [
+                number,
+                number,
+                number,
+                number
+            ][];
+            /**
+             * Bodies
+             * @default []
+             */
+            bodies: components["schemas"]["DomeBody"][];
+            /** @description `ready`; `pending`: tonight not written yet; `no_site`: no home site or zone. */
+            state: components["schemas"]["SkyState"];
+            /**
+             * Night
+             * @description YYYY-MM-DD in the site's zone; null unless `ready`.
+             */
+            night: string | null;
+            /**
+             * Site
+             * @description The home site's name; null without one.
+             */
+            site: string | null;
+            /**
+             * From Deg
+             * @description The site's low edge with its margin, one value per degree of azimuth from north through east; null without one.
+             */
+            from_deg: number[] | null;
+            /**
+             * To Deg
+             * @description The high edge with its margin, null where free to the zenith; null without one.
+             */
+            to_deg: (number | null)[] | null;
         };
         /**
          * SkyObjectOut
@@ -15931,6 +16199,19 @@ export interface components {
              * @description The same, already visited: when it asks again.
              */
             back: string | null;
+        };
+        /**
+         * StarName
+         * @description A star's proper name, IAU where there is one.
+         */
+        StarName: {
+            /**
+             * Star
+             * @description Its position in the lists of `ChartStars`.
+             */
+            star: number;
+            /** Name */
+            name: string;
         };
         /**
          * StarPage
@@ -23057,6 +23338,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sky_fixed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkyChart"];
+                };
+            };
+        };
+    };
+    sky_milky_way: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+        };
+    };
+    sky_night: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkyNight"];
+                };
+            };
+        };
+    };
+    sky_shot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotObjects"];
                 };
             };
         };

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 819; senza fonte: 0.
-Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; T tecnico: 285.
+Valori: 823; senza fonte: 0.
+Fonti: C norma: 344; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; T tecnico: 287.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -32,6 +32,13 @@ Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; 
 | archive_page(limit=) | `Query(20, ge=1, le=500)` | P docs/domini/archivio.md |
 | archive_page(q=) | `Query(None, max_length=200)` | T |
 | archive_page(key=) | `Query(None, max_length=200)` | T |
+
+### api/dome.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| sky_fixed@router.get | `router.get("/sky/chart", response_class=Response, responses={200: {...` | C RFC 9110 15.3.1: 200 OK |
+| sky_milky_way@router.get | `"/sky/milky-way", response_class=Response, responses={200: {"conten...` | C RFC 9110 15.3.1: 200 OK |
 
 ### api/folders.py
 
@@ -480,6 +487,7 @@ Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; 
 |---|---|---|
 | GRID_STEP_MIN | `3` | T |
 | TRACK_STEP_MIN | `15` | T |
+| DOME_STEP_MIN | `30` | T |
 | CALENDAR_STEP_MIN | `5` | T |
 | SYNODIC_MONTH_DAYS | `29.530588861` | C Meeus, Astronomical Algorithms, 2nd ed., ch. 49 |
 | MAX_DECLINATION_DEG | `28.8` | C lunar standstill: declination up to 28.725 degrees, Wikipedia "Lunar standstill" |
@@ -490,6 +498,12 @@ Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
+
+### ephemeris/dome.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (_TURN_DIGITS, _PLACE_DIGITS) | `7, 4` | T |
 
 ### ephemeris/edges.py
 

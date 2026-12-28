@@ -19,7 +19,7 @@ from pathlib import Path
 def main() -> int:
     from astrolog.api.app import create_app
     from astrolog.api.page import WEB_DIR
-    from astrolog.catalog import bundle
+    from astrolog.catalog import bundle, sky_chart
     from astrolog.db.connect import create_database
     from astrolog.vocab import filters
 
@@ -32,6 +32,11 @@ def main() -> int:
     catalogo = bundle.path()
     if catalogo is None:
         print("NO: il catalogo degli oggetti non e' nella ruota (`catalog/data/catalogo-*.json`)")
+        return 1
+
+    mancanti = [f.value for f in sky_chart.SkyFile if not (sky_chart.FOLDER / f).is_file()]
+    if mancanti:
+        print(f"NO: il cielo della cupola non e' nella ruota ({mancanti} in `catalog/sky/`)")
         return 1
 
     db = Path(tempfile.mkdtemp()) / "prova.db"

@@ -10,6 +10,7 @@ from ..db.connect import connect
 from ..db.transaction import transaction
 from ..spine import archive, previews
 from ..spine.counts import Scope
+from . import kept_file
 from .archive import PREVIEW_PATH, url_of
 from .body import read_capped
 from .deps import get_db
@@ -73,14 +74,7 @@ def get_preview(
     jpeg = None if digest is None else previews.read(request.app.state.db_path, digest)
     if digest is None or jpeg is None:
         raise HTTPException(status_code=404, detail={"code": "no_preview"})
-    headers = {
-        "ETag": f'"{digest}"',
-        "Cache-Control": "private, no-cache",
-        "X-Content-Type-Options": "nosniff",
-    }
-    if request.headers.get("if-none-match") == f'"{digest}"':
-        return Response(status_code=304, headers=headers)
-    return Response(content=jpeg, media_type="image/jpeg", headers=headers)
+    return kept_file.answer(request, digest, "image/jpeg", lambda: jpeg)
 
 
 @router.put(PATH, response_model=ArchivePreview, openapi_extra=_PUT_BODY)

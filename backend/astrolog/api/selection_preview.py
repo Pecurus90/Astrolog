@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from .. import frame_previews
 from ..frame_previews import View
+from . import kept_file
 from .deps import get_db
 
 router = APIRouter(prefix="/api/v1/selection", tags=["selection"])
@@ -40,17 +41,12 @@ def frame_preview(
     curve = None if row is None else (row["same_curve"] if view is View.SAME else row["curve"])
     if row is None or curve is None or folder is None:
         raise HTTPException(status_code=404, detail={"code": "no_preview"})
-    tag = (
-        '"' + hashlib.sha256(f"{frame_previews.VERSION}|{view}|{curve}".encode()).hexdigest() + '"'
-    )
-    headers = {
-        "ETag": tag,
-        "Cache-Control": "private, no-cache",
-        "X-Content-Type-Options": "nosniff",
-    }
-    if request.headers.get("if-none-match") == tag:
-        return Response(status_code=304, headers=headers)
-    picture = frame_previews.read(folder, row["fingerprint"], view)
-    if picture is None:  # the folder was emptied: the next round writes it again
-        raise HTTPException(status_code=404, detail={"code": "no_preview"})
-    return Response(content=picture, media_type="image/webp", headers=headers)
+
+    def picture() -> bytes:
+        found = frame_previews.read(folder, row["fingerprint"], view)
+        if found is None:  # the folder was emptied: the next round writes it again
+            raise HTTPException(status_code=404, detail={"code": "no_preview"})
+        return found
+
+    digest = hashlib.sha256(f"{frame_previews.VERSION}|{view}|{curve}".encode()).hexdigest()
+    return kept_file.answer(request, digest, "image/webp", picture)

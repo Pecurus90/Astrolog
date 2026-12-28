@@ -13,6 +13,9 @@ GRID_STEP_MIN = 3
 # is an integer division, so the points would drift off the step.
 TRACK_STEP_MIN = 15
 
+# [T] the dome turns between two samples: the sky evenly, the Moon off by under 0.01 degrees.
+DOME_STEP_MIN = 30
+
 # The Moon calendar counts dark hours on samples: two months of nights in one call per body. [T]
 CALENDAR_STEP_MIN = 5
 

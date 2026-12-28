@@ -18142,3 +18142,169 @@ backend/astrolog/spine/planner_search.py _designations -> backend/astrolog/spine
 backend/astrolog/spine/planner_search.py _designations -> backend/astrolog/api/models_planner.py NameRow: diversa perche' cerca; quella e' la riga della risposta
 backend/astrolog/spine/planner_search.py _designations -> backend/astrolog/spine/online_names.py key_of: diversa perche' cerca nel catalogo; quella fa la chiave di un nome e viene usata qui
 backend/astrolog/spine/planner_search.py _designations -> backend/astrolog/vocab/moving.py designation_of: diversa perche' cerca sigle del catalogo; quella legge la designazione di una cometa o di un asteroide
+backend/astrolog/api/dome.py _shipped -> backend/astrolog/catalog/sky_chart.py read: diversa perche' risponde alla pagina, anche 304; quella legge i byte dal pacchetto e viene usata qui
+backend/astrolog/api/dome.py _shipped -> backend/astrolog/api/dome.py sky_fixed: diversa perche' e' il pezzo comune alle due rotte; quella e' la rotta della carta e la usa
+backend/astrolog/api/dome.py _shipped -> backend/astrolog/api/page.py _root_file: diversa perche' un file di dati del pacchetto col suo ETag; quella costruisce la rotta di un file della pagina, con la sua CSP
+backend/astrolog/api/dome.py _shipped -> frontend/src/api/registro.ts FileLetto: diversa perche' risponde con un file; quella e' il tipo di un file del registro
+backend/astrolog/api/dome.py _shipped -> backend/astrolog/catalog/sky_chart.py SkyFile: diversa perche' risponde con un file; quella e' l'elenco dei due file
+backend/astrolog/api/dome.py sky_fixed -> backend/astrolog/api/dome.py _shipped: diversa perche' la rotta della carta; quella e' il pezzo comune che usa
+backend/astrolog/api/dome.py sky_fixed -> backend/astrolog/catalog/sky_chart.py read: diversa perche' una rotta; quella legge i byte dal pacchetto
+backend/astrolog/api/dome.py sky_fixed -> backend/astrolog/api/models_dome.py SkyChart: diversa perche' una rotta; quella e' la forma della sua risposta
+backend/astrolog/api/dome.py sky_fixed -> backend/astrolog/api/dome.py sky_milky_way: diversa perche' stelle e figure in JSON; quella e' l'immagine della Via Lattea, il comune sta in _shipped
+backend/astrolog/api/dome.py sky_fixed -> backend/astrolog/vocab/sensors.py all_sensors: diversa perche' una rotta del cielo; quella legge l'elenco dei sensori
+backend/astrolog/api/dome.py sky_milky_way -> backend/astrolog/catalog/sky_chart.py SkyFile: diversa perche' una rotta; quella e' l'elenco dei due file
+backend/astrolog/api/dome.py sky_milky_way -> backend/astrolog/api/dome.py _shipped: diversa perche' la rotta dell'immagine; quella e' il pezzo comune che usa
+backend/astrolog/api/dome.py sky_milky_way -> backend/astrolog/api/dome.py sky_fixed: diversa perche' l'immagine della Via Lattea; quella e' stelle e figure in JSON, il comune sta in _shipped
+backend/astrolog/api/dome.py sky_milky_way -> backend/astrolog/research/register.py _turn: diversa perche' una rotta; quella e' la distanza fra due ascensioni rette
+backend/astrolog/api/dome.py sky_milky_way -> backend/astrolog/spine/tower_charts.py _Axis: diversa perche' una rotta; quella e' l'asse del tempo di un grafico della Torre
+backend/astrolog/api/dome.py _edges -> backend/astrolog/api/models_site.py MarginPut: diversa perche' legge i bordi scritti; quella e' il corpo che cambia il margine
+backend/astrolog/api/dome.py _edges -> backend/astrolog/spine/site_horizon.py rebuild: diversa perche' legge i bordi scritti; quella li calcola e li scrive
+backend/astrolog/api/dome.py _edges -> backend/astrolog/spine/catalog_sky.py _between: diversa perche' legge i bordi per ogni grado; quella misura quanto un'altezza sta dentro i bordi
+backend/astrolog/api/dome.py _edges -> backend/astrolog/site_of.py Site.place: diversa perche' legge i bordi; quella e' la chiave del posto
+backend/astrolog/api/dome.py _edges -> backend/astrolog/spine/research_events.py night_of: diversa perche' legge i bordi per la cupola; quella prepara la notte su cui si prova una stella
+backend/astrolog/api/dome.py sky_night -> backend/astrolog/api/tonight.py tonight: diversa perche' giri del cielo, tracce e bordi per la cupola; quella ore, Luna e meteo, la riga la leggono tutte e due con written_tonight
+backend/astrolog/api/dome.py sky_night -> backend/astrolog/api/tonight.py written_tonight: diversa perche' una rotta; quella legge la riga scritta e viene usata qui
+backend/astrolog/api/dome.py sky_night -> backend/astrolog/spine/planner_list.py tonight_sky: diversa perche' la notte della cupola; quella altezze e minuti visibili degli oggetti per i Criteri
+backend/astrolog/api/dome.py sky_night -> backend/astrolog/site_of.py home_tonight: diversa perche' la risposta intera; quella da' solo la data di stanotte
+backend/astrolog/api/dome.py sky_night -> backend/astrolog/api/tonight_sky.py rebuild: diversa perche' legge e non calcola; quella calcola e scrive le due notti
+backend/astrolog/api/dome.py sky_shot -> backend/astrolog/api/models_dome.py ShotObjects: diversa perche' una rotta; quella e' la forma della sua risposta
+backend/astrolog/api/dome.py sky_shot -> backend/astrolog/spine/sky_objects.py shot: diversa perche' una rotta che mette in forma; quella trova gli oggetti e viene usata qui
+backend/astrolog/api/dome.py sky_shot -> backend/astrolog/spine/planner_list.py _shot_rows: diversa perche' il posto e le ore per la cupola; quella righe del Planner con la visibilita' di stanotte
+backend/astrolog/api/dome.py sky_shot -> backend/astrolog/api/models_dome.py ShotObject: diversa perche' una rotta; quella e' una voce della sua risposta
+backend/astrolog/api/dome.py sky_shot -> backend/astrolog/spine/planner_list.py ArchiveChoice: diversa perche' una rotta; quella e' un criterio del Planner
+backend/astrolog/api/kept_file.py answer -> backend/astrolog/api/page.py _root_file: diversa perche' ETag da un'impronta e 304 per byte letti al bisogno; quella costruisce la rotta di un file su disco della pagina
+backend/astrolog/api/kept_file.py answer -> backend/astrolog/api/page.py Assets._compressed: diversa perche' risponde con un file dei dati; quella sceglie la copia compressa di un file della pagina
+backend/astrolog/api/kept_file.py answer -> backend/astrolog/api/previews.py get_preview: diversa perche' la casa di ETag e 304; quella e' la rotta della foto e la usa
+backend/astrolog/api/kept_file.py answer -> backend/astrolog/api/dome.py _shipped: diversa perche' la casa di ETag e 304 per ogni file; quella e' il file del cielo fisso e la usa
+backend/astrolog/api/kept_file.py answer -> backend/astrolog/spine/previews.py read: diversa perche' risponde alla pagina; quella legge i byte di una foto
+backend/astrolog/api/models_dome.py StarName -> backend/astrolog/research/campaigns.py _name: diversa perche' una voce della risposta; quella pulisce il nome di una riga AAVSO
+backend/astrolog/api/models_dome.py StarName -> backend/astrolog/spine/announced_frames.py star_frames: diversa perche' il nome di una stella della carta; quella trova i frame annunciati da un blocco
+backend/astrolog/api/models_dome.py StarName -> backend/astrolog/spine/research_search.py star_named: diversa perche' una voce della risposta; quella cerca la stella scritta dall'utente
+backend/astrolog/api/models_dome.py StarName -> backend/astrolog/spine/research_events.py predicted: diversa perche' una voce della risposta; quella calcola gli eventi
+backend/astrolog/api/models_dome.py StarName -> backend/astrolog/research/binaries.py star_key: diversa perche' una voce della risposta; quella fa la chiave di una variabile
+backend/astrolog/api/models_dome.py ChartStars -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' le stelle a occhio nudo per il disegno; quella ritaglia il catalogo di ASTAP attorno a un frame
+backend/astrolog/api/models_dome.py ChartStars -> backend/astrolog/research/report_issue.py _names: diversa perche' una risposta; quella estrae i nomi da una lista
+backend/astrolog/api/models_dome.py ChartStars -> backend/astrolog/pipeline/star_catalogue.py Stars: diversa perche' liste JSON con colore e nomi per la pagina; quella array numpy del catalogo di ASTAP per la misura
+backend/astrolog/api/models_dome.py ChartStars -> backend/astrolog/api/models_dome.py SkyChart: diversa perche' le stelle sole; quella e' la risposta intera e le contiene
+backend/astrolog/api/models_dome.py ChartStars -> backend/astrolog/pipeline/sqm.py Calibration: diversa perche' stelle da disegnare; quella e' lo zero fotometrico di un frame
+backend/astrolog/api/models_dome.py ConstellationFigure -> backend/astrolog/api/models_planner.py ListQuery: diversa perche' linee di una costellazione, nessun campo in comune; quella i Criteri del Planner
+backend/astrolog/api/models_dome.py ConstellationFigure -> backend/astrolog/api/models_planner.py ListRow: diversa perche' linee di una costellazione, nessun campo in comune; quella un oggetto di una lista
+backend/astrolog/api/models_dome.py ConstellationFigure -> backend/astrolog/api/models_dome.py SkyChart: diversa perche' una figura; quella e' la risposta che le contiene
+backend/astrolog/api/models_dome.py ConstellationFigure -> backend/astrolog/api/models_nights.py CriterionOption: diversa perche' linee di una costellazione; quella un valore di un filtro delle Notti
+backend/astrolog/api/models_dome.py ConstellationFigure -> backend/astrolog/api/models_dome.py ChartStars: diversa perche' le linee; quella le stelle
+backend/astrolog/api/models_dome.py SkyChart -> backend/astrolog/api/models_tonight.py PlanetOut: diversa perche' il cielo fisso, nessun campo in comune; quella l'altezza di un pianeta nella notte
+backend/astrolog/api/models_dome.py SkyChart -> backend/astrolog/api/models_selection_view.py SelectionChartOut: diversa perche' il cielo fisso; quella il grafico dei frame da scegliere
+backend/astrolog/api/models_dome.py SkyChart -> backend/astrolog/api/sky_objects.py SkyUnder: diversa perche' stelle e figure; quella gli oggetti sotto un punto
+backend/astrolog/api/models_dome.py SkyChart -> backend/astrolog/api/models_selection_view.py ChartFrameOut: diversa perche' il cielo fisso; quella un frame su un grafico
+backend/astrolog/api/models_dome.py SkyChart -> backend/astrolog/spine/tower_charts.py TowerCharts: diversa perche' il cielo fisso; quella i grafici di una carta della Torre
+backend/astrolog/api/models_dome.py DomeBody -> backend/astrolog/ephemeris/in_field.py BodySeen: diversa perche' le liste di una notte, posto apparente; quella un istante solo, posto astrometrico come le stelle del solve
+backend/astrolog/api/models_dome.py DomeBody -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' la traccia di un corpo; quella fa la sua chiave d'oggetto
+backend/astrolog/api/models_dome.py DomeBody -> backend/astrolog/api/models_dome.py DomeSky: diversa perche' un corpo; quella e' la notte che li contiene
+backend/astrolog/api/models_dome.py DomeBody -> backend/astrolog/api/tonight_sky.py dome_of: diversa perche' una forma; quella calcola la notte e la riempie
+backend/astrolog/api/models_dome.py DomeBody -> backend/astrolog/spine/identify_bodies.py InField: diversa perche' la traccia di una notte; quella un corpo trovato nel campo di un frame
+backend/astrolog/api/models_dome.py DomeBody -> backend/astrolog/ephemeris/target.py Target: diversa perche' liste nel tempo di un corpo che si muove; quella un posto fisso solo
+backend/astrolog/api/models_dome.py DomeBody -> backend/astrolog/ephemeris/minor.py Cone: diversa perche' una traccia; quella un cerchio di ricerca col raggio
+backend/astrolog/api/models_dome.py DomeBody -> backend/astrolog/pipeline/star_catalogue.py Stars: diversa perche' un corpo in molti istanti; quella molte stelle con la magnitudine
+backend/astrolog/api/models_dome.py DomeSky -> backend/astrolog/api/tonight_sky.py dome_of: diversa perche' una forma; quella la riempie
+backend/astrolog/api/models_dome.py DomeSky -> backend/astrolog/ephemeris/dome.py DomeNight: diversa perche' la forma JSON scritta e mandata; quella il risultato del calcolo, con datetime, e l'effemeride non conosce l'API
+backend/astrolog/api/models_dome.py DomeSky -> backend/astrolog/ephemeris/dome.py night: diversa perche' una forma; quella calcola
+backend/astrolog/api/models_dome.py DomeSky -> backend/astrolog/api/dome.py sky_night: diversa perche' una forma; quella e' la rotta che la legge
+backend/astrolog/api/models_dome.py DomeSky -> backend/astrolog/api/models_dome.py DomeBody: diversa perche' la notte intera; quella un corpo dentro
+backend/astrolog/api/models_dome.py SkyNight -> backend/astrolog/api/models_nights.py Night: diversa perche' il cielo di stanotte; quella una notte gia' ripresa con cio' che si e' fatto
+backend/astrolog/api/models_dome.py SkyNight -> backend/astrolog/api/models_night_plan.py SharedPlan: diversa perche' il cielo sopra il sito; quella il piano della notte
+backend/astrolog/api/models_dome.py SkyNight -> backend/astrolog/api/models_site.py SiteHorizon: diversa perche' la notte coi bordi che contano, margine compreso; quella i bordi e le loro fonti da modificare
+backend/astrolog/api/models_dome.py SkyNight -> backend/astrolog/api/dome.py sky_night: diversa perche' una forma; quella e' la rotta che la risponde
+backend/astrolog/api/models_dome.py SkyNight -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' tutto il cielo; quella la scheda di un oggetto
+backend/astrolog/api/models_dome.py ShotObject -> backend/astrolog/api/sky_objects.py SkyObjectOut: diversa perche' porta frame e ore dell'Archivio; quella ellisse, mosaico e visibilita' per un setup, che qui non si sanno
+backend/astrolog/api/models_dome.py ShotObject -> backend/astrolog/api/models_planner.py ListRow: diversa perche' il posto e le ore; quella la riga del Planner con stanotte e il progetto
+backend/astrolog/api/models_dome.py ShotObject -> backend/astrolog/api/dome.py sky_shot: diversa perche' una forma; quella e' la rotta che la riempie
+backend/astrolog/api/models_dome.py ShotObject -> backend/astrolog/api/models_archive.py ArchiveObject: diversa perche' il posto sul cielo e le ore; quella la riga dell'Archivio, mosaici compresi
+backend/astrolog/api/models_dome.py ShotObject -> backend/astrolog/api/models_planner.py NameRow: diversa perche' un oggetto ripreso con le ore; quella il risultato di una ricerca per nome
+backend/astrolog/api/models_dome.py ShotObjects -> backend/astrolog/spine/planner_list.py _shot_rows: diversa perche' una forma; quella compone le righe del Planner
+backend/astrolog/api/models_dome.py ShotObjects -> backend/astrolog/api/dome.py sky_shot: diversa perche' una forma; quella e' la rotta che la risponde
+backend/astrolog/api/models_dome.py ShotObjects -> backend/astrolog/api/sky_objects.py SkyObjects: diversa perche' voci con le ore, senza stato della notte; quella oggetti da disegnare con lo stato di stanotte
+backend/astrolog/api/models_dome.py ShotObjects -> backend/astrolog/spine/planner_list.py ArchiveChoice: diversa perche' una risposta; quella e' un criterio del Planner
+backend/astrolog/api/models_dome.py ShotObjects -> backend/astrolog/api/sky_objects.py SkyUnder: diversa perche' in comune solo il nome della lista: qui voci con le ore; quella gli oggetti sotto un punto con la riga del Planner
+backend/astrolog/api/previews.py get_preview -> backend/astrolog/api/previews.py delete_preview: diversa perche' manda la foto; quella la toglie
+backend/astrolog/api/previews.py get_preview -> backend/astrolog/spine/previews.py digest_in: diversa perche' una rotta; quella legge l'impronta dello slot e viene usata qui
+backend/astrolog/api/previews.py get_preview -> backend/astrolog/spine/previews.py read: diversa perche' una rotta; quella legge i byte e viene usata qui
+backend/astrolog/api/previews.py get_preview -> backend/astrolog/api/previews.py slot_of: diversa perche' manda la foto; quella trova lo slot dalla richiesta
+backend/astrolog/api/previews.py get_preview -> backend/astrolog/spine/previews.py put: diversa perche' legge; quella rimpicciolisce e scrive
+backend/astrolog/api/selection_preview.py frame_preview -> backend/astrolog/frame_previews.py View: diversa perche' una rotta; quella e' l'elenco delle viste
+backend/astrolog/api/selection_preview.py frame_preview -> backend/astrolog/pipeline/preview_stage.py _same_written: diversa perche' manda l'immagine scritta; quella la calcola e la scrive
+backend/astrolog/api/selection_preview.py frame_preview -> backend/astrolog/pipeline/preview_stage.py write_row: diversa perche' legge; quella scrive l'esito nel database
+backend/astrolog/api/selection_preview.py frame_preview -> frontend/src/SelezioneAnteprima.tsx View: diversa perche' una rotta; quella e' il tipo della vista nella pagina
+backend/astrolog/api/selection_preview.py frame_preview -> backend/astrolog/pipeline/preview_stage.py refresh_same: diversa perche' manda un'immagine; quella riscrive quelle con la curva vecchia
+backend/astrolog/api/tonight.py written_tonight -> backend/astrolog/api/dome.py sky_night: diversa perche' legge la riga; quella e' la rotta della cupola e la usa
+backend/astrolog/api/tonight.py written_tonight -> backend/astrolog/site_of.py home_tonight: diversa perche' la riga scritta di stanotte, None senza fuso; quella la data, in UTC senza fuso
+backend/astrolog/api/tonight.py written_tonight -> backend/astrolog/api/tonight_sky.py _written: diversa perche' il contenuto di stanotte; quella quali notti sono gia' scritte, per chi scrive
+backend/astrolog/api/tonight.py written_tonight -> backend/astrolog/api/tonight.py tonight: diversa perche' legge la riga; quella e' la rotta e la usa
+backend/astrolog/api/tonight.py written_tonight -> backend/astrolog/api/tonight_sky.py _nights: diversa perche' legge la riga; quella dice quali due notti scrivere
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/api/dome.py sky_night: diversa perche' ore, Luna e meteo; quella giri del cielo, tracce e bordi, la riga la leggono tutte e due con written_tonight
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' stanotte; quella due mesi di Luna
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/api/tonight.py written_tonight: diversa perche' la rotta; quella legge la riga e viene usata qui
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/site_of.py home_tonight: diversa perche' la risposta intera; quella da' solo la data di stanotte
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/api/tonight.py _next: diversa perche' la risposta intera; quella la prossima notte di una fase, usata qui
+backend/astrolog/api/tonight_sky.py dome_of -> backend/astrolog/ephemeris/dome.py DomeNight: diversa perche' mette in forma per l'API; quella e' il risultato del calcolo
+backend/astrolog/api/tonight_sky.py dome_of -> backend/astrolog/ephemeris/dome.py night: diversa perche' prende notte e fuso del sito e mette in forma; quella calcola e viene usata qui
+backend/astrolog/api/tonight_sky.py dome_of -> backend/astrolog/api/models_dome.py DomeSky: diversa perche' riempie; quella e' la forma
+backend/astrolog/api/tonight_sky.py dome_of -> backend/astrolog/api/dome.py sky_night: diversa perche' calcola per chi scrive; quella legge cio' che e' scritto
+backend/astrolog/api/tonight_sky.py dome_of -> backend/astrolog/api/models_dome.py DomeBody: diversa perche' riempie; quella e' la forma di un corpo
+backend/astrolog/api/tonight_sky.py rebuild -> backend/astrolog/api/tonight_sky.py _written: diversa perche' riscrive le due notti; quella dice quali ci sono gia'
+backend/astrolog/api/tonight_sky.py rebuild -> backend/astrolog/spine/backup.py _restore_site: diversa perche' scrive il cielo di due notti; quella ripristina un sito dal backup
+backend/astrolog/api/tonight_sky.py rebuild -> backend/astrolog/api/sites.py set_default: diversa perche' scrive il cielo; quella e' la rotta che cambia il sito di casa
+backend/astrolog/api/tonight_sky.py rebuild -> backend/astrolog/api/sites.py use_measured_sky: diversa perche' scrive il cielo; quella e' la rotta che accetta il Bortle misurato
+backend/astrolog/api/tonight_sky.py rebuild -> backend/astrolog/api/sites.py dismiss_measured_sky: diversa perche' scrive il cielo; quella e' la rotta che rifiuta il Bortle misurato
+backend/astrolog/catalog/sky_chart.py SkyFile -> backend/astrolog/api/dome.py sky_milky_way: diversa perche' l'elenco dei due file; quella e' una rotta
+backend/astrolog/catalog/sky_chart.py SkyFile -> backend/astrolog/api/dome.py _shipped: diversa perche' l'elenco dei due file; quella risponde con uno
+backend/astrolog/catalog/sky_chart.py SkyFile -> backend/astrolog/catalog/sky_chart.py read: diversa perche' l'elenco dei due file; quella ne legge uno
+backend/astrolog/catalog/sky_chart.py SkyFile -> backend/astrolog/api/models_dome.py SkyChart: diversa perche' i nomi dei file; quella la forma di cio' che uno contiene
+backend/astrolog/catalog/sky_chart.py SkyFile -> backend/astrolog/api/sites.py _sky_key: diversa perche' i nomi dei file; quella la chiave del servizio del cielo
+backend/astrolog/catalog/sky_chart.py read -> backend/astrolog/api/dome.py _shipped: diversa perche' legge i byte; quella risponde alla pagina e la usa
+backend/astrolog/catalog/sky_chart.py read -> backend/astrolog/api/models.py FileNotRead: diversa perche' legge un file del pacchetto; quella e' la voce di un file che la scansione non ha letto
+backend/astrolog/catalog/sky_chart.py read -> backend/astrolog/sky_maps.py Tiles.read: diversa perche' un file che c'e' sempre nel pacchetto; quella un pezzo di mappa dal disco o dal CDS
+backend/astrolog/catalog/sky_chart.py read -> frontend/src/api/registro.ts FileLetto: diversa perche' legge dei byte; quella e' il tipo di un file del registro
+backend/astrolog/catalog/sky_chart.py read -> backend/astrolog/api/page.py _root_file: diversa perche' legge dei byte; quella costruisce la rotta di un file della pagina
+backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/spine/previews.py digest_of: diversa perche' l'impronta di un file del pacchetto, calcolata una volta; quella il nome su disco di una foto dell'utente, e il catalogo non dipende dalla spina
+backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/frame_previews.py is_fingerprint: diversa perche' calcola un'impronta; quella controlla che un testo lo sia
+backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/api/dome.py _shipped: diversa perche' calcola l'impronta; quella risponde e la usa
+backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/pipeline/fingerprint.py frame_identity: diversa perche' tutti i byte del file; quella l'identita' di uno scatto dall'header
+backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/frame_previews.py path_of: diversa perche' un'impronta; quella il percorso di un'anteprima
+backend/astrolog/ephemeris/dome.py DomeNight -> backend/astrolog/api/tonight_sky.py dome_of: diversa perche' il risultato del calcolo; quella lo mette in forma per l'API
+backend/astrolog/ephemeris/dome.py DomeNight -> backend/astrolog/ephemeris/dome.py night: diversa perche' una forma; quella la riempie
+backend/astrolog/ephemeris/dome.py DomeNight -> backend/astrolog/api/models_dome.py DomeSky: diversa perche' il risultato del calcolo, con datetime; quella la forma JSON, e l'effemeride non conosce l'API
+backend/astrolog/ephemeris/dome.py DomeNight -> backend/astrolog/api/models_dome.py DomeBody: diversa perche' la notte intera del calcolo; quella un corpo della risposta
+backend/astrolog/ephemeris/dome.py DomeNight -> backend/astrolog/ephemeris/dome.py _track: diversa perche' una forma; quella calcola la traccia di un corpo
+backend/astrolog/ephemeris/dome.py _turns -> backend/astrolog/api/models_dome.py DomeSky: diversa perche' calcola i quaternioni; quella e' la forma che li porta
+backend/astrolog/ephemeris/dome.py _turns -> backend/astrolog/ephemeris/many.py _motion: diversa perche' quaternioni continui sugli assi della cupola; quella matrici nord-est-alto e velocita' dell'osservatore, la rotazione la da' Skyfield a tutte e due
+backend/astrolog/ephemeris/dome.py _turns -> backend/astrolog/ephemeris/dome.py _track: diversa perche' il giro di tutto il cielo; quella il posto di un corpo fra le stelle
+backend/astrolog/ephemeris/dome.py _turns -> backend/astrolog/ephemeris/dome.py DomeNight: diversa perche' calcola; quella e' la forma
+backend/astrolog/ephemeris/dome.py _turns -> backend/astrolog/ephemeris/dome.py night: diversa perche' solo i giri; quella tutta la notte e la usa
+backend/astrolog/ephemeris/dome.py _track -> backend/astrolog/ephemeris/moon.py altitudes: diversa perche' ascensione retta e declinazione; quella l'altezza della Luna
+backend/astrolog/ephemeris/dome.py _track -> backend/astrolog/ephemeris/moon.py azimuth_deg: diversa perche' ascensione retta e declinazione; quella l'azimut della Luna a un istante
+backend/astrolog/ephemeris/dome.py _track -> backend/astrolog/ephemeris/sun.py altitudes: diversa perche' ascensione retta e declinazione; quella l'altezza del Sole
+backend/astrolog/ephemeris/dome.py _track -> backend/astrolog/ephemeris/bodies.py body_azimuths: diversa perche' ascensione retta e declinazione; quella l'azimut
+backend/astrolog/ephemeris/dome.py _track -> backend/astrolog/ephemeris/bodies.py observed: diversa perche' ne legge ascensione retta e declinazione arrotondate; quella da' la posizione di Skyfield e viene usata qui
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/api/tonight_sky.py dome_of: diversa perche' calcola da un istante e un posto; quella parte dal sito e mette in forma per l'API
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/ephemeris/dome.py DomeNight: diversa perche' calcola; quella e' la forma
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/ephemeris/bodies.py sampled_night: diversa perche' giri e tracce di nove corpi ogni 30 minuti; quella l'altezza di un corpo sulla griglia fitta
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/api/models_dome.py DomeSky: diversa perche' calcola; quella e' la forma JSON
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/ephemeris/grid.py night_grid: diversa perche' tutta la notte della cupola; quella solo gli istanti e viene usata qui
+backend/astrolog/spine/sky_objects.py shot -> backend/astrolog/api/models_dome.py ShotObjects: diversa perche' trova gli oggetti; quella e' la forma della risposta
+backend/astrolog/spine/sky_objects.py shot -> backend/astrolog/api/dome.py sky_shot: diversa perche' trova gli oggetti; quella e' la rotta che la usa
+backend/astrolog/spine/sky_objects.py shot -> backend/astrolog/spine/planner_list.py _shot_rows: diversa perche' oggetti col gruppo e l'etichetta della carta; quella righe del Planner con la visibilita' di stanotte, le ore le leggono tutte e due da shots
+backend/astrolog/spine/sky_objects.py shot -> backend/astrolog/spine/nights.py _with_bars: diversa perche' gli oggetti dell'Archivio sul cielo; quella le barre di una notte
+backend/astrolog/spine/sky_objects.py shot -> backend/astrolog/spine/planner_list.py Shot: diversa perche' trova gli oggetti; quella e' cio' che l'Archivio ha di uno
+backend/astrolog/api/models_dome.py ShotObjects -> backend/astrolog/spine/sky_objects.py shot: diversa perche' e' il modello della risposta; shot legge le righe
+backend/astrolog/api/tonight_sky.py rebuild -> backend/astrolog/pipeline/site_sky.py _nights_per_site: diversa perche' scrive il cielo di due notti; quella raccoglie le notti misurate di un sito
+backend/astrolog/spine/sky_objects.py _added -> backend/astrolog/vocab/bodies.py added_slug: diversa perche' legge tutti gli aggiunti; quella compone una chiave
+backend/astrolog/spine/sky_objects.py _added -> backend/astrolog/api/models_planner.py PlannerAdded: diversa perche' legge dal database; quella e' il modello di una risposta
+backend/astrolog/spine/sky_objects.py _added -> backend/astrolog/vocab/bodies.py added_of_slug: diversa perche' legge tutti gli aggiunti; quella scompone una chiave
+backend/astrolog/spine/sky_objects.py _added -> backend/astrolog/api/planner.py _known: diversa perche' li da' tutti da disegnare; quella cerca se un oggetto c'e' gia'
+backend/astrolog/spine/sky_objects.py _added -> backend/astrolog/spine/added_objects.py name_of: diversa perche' li da' tutti col posto; quella da' il nome di uno
+backend/astrolog/spine/sky_objects.py _placed -> backend/astrolog/spine/added_objects.py add: diversa perche' legge una riga del catalogo; quella scrive un aggiunto
+backend/astrolog/spine/sky_objects.py _placed -> backend/astrolog/api/selection.py _found: diversa perche' e' un oggetto del cielo; quella un gruppo della Selezione
+backend/astrolog/spine/sky_objects.py _placed -> backend/astrolog/selection/read.py group: diversa perche' e' un oggetto del cielo; quella un gruppo della Selezione
+backend/astrolog/spine/sky_objects.py _placed -> backend/astrolog/api/research_register.py read_object: diversa perche' converte una riga del catalogo; quella e' una rotta del registro
+backend/astrolog/spine/sky_objects.py _placed -> backend/astrolog/api/models_review_groups.py Subject: diversa perche' converte una riga; quella e' un modello di Da confermare
+backend/astrolog/spine/sky_objects.py shot -> backend/astrolog/spine/mosaic_split.py _taken: diversa perche' elenca le riprese col posto; quella dice se una chiave e' di un mosaico

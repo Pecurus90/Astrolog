@@ -39,6 +39,16 @@ def _here(site: Site) -> tuple[int, float, float]:
     return site.id, site.latitude, site.longitude
 
 
+def written_tonight(conn: sqlite3.Connection, home: Site) -> sqlite3.Row | None:
+    """The row `tonight_sky` wrote for tonight where the site is now; None: no zone, or not
+    written yet."""
+    return conn.execute(
+        "SELECT night_date, sky_json, dome_json FROM tonight_sky"  # noqa: S608
+        f" WHERE {_HERE} AND timezone = ? AND night_date = ?",
+        (*_here(home), home.timezone, night_date(now_iso(), home.timezone)),
+    ).fetchone()
+
+
 def _next(conn: sqlite3.Connection, site: Site, night: str, kind: str) -> str | None:
     """First night from `night` on with that Moon event at the site, in the written calendar."""
     row = conn.execute(
@@ -112,18 +122,10 @@ def tonight(conn: sqlite3.Connection = Depends(get_db)) -> TonightOut:
     home = home_site(conn)
     if home is None:
         return TonightOut(night=None, site=None, moon=None)
-    the_night = night_date(now_iso(), home.timezone)
-    row = (
-        conn.execute(
-            f"SELECT sky_json FROM tonight_sky WHERE {_HERE} AND timezone = ?"  # noqa: S608
-            " AND night_date = ?",
-            (*_here(home), home.timezone, the_night),
-        ).fetchone()
-        if the_night
-        else None
-    )
-    if the_night is None or row is None:
+    row = written_tonight(conn, home)
+    if row is None:
         return TonightOut(night=None, site=_site_sky(home), moon=None)
+    the_night = row["night_date"]
     out = TonightOut.model_validate_json(row["sky_json"])
     language = config.read(conn).language
     for planet in out.planets:  # the language may have changed since the sky was written

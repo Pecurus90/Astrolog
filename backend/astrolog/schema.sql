@@ -1113,6 +1113,7 @@ CREATE TABLE tonight_sky (
   longitude  REAL NOT NULL,
   timezone   TEXT NOT NULL,
   sky_json   TEXT NOT NULL,                        -- la risposta di GET /tonight senza sito e meteo
+  dome_json  TEXT NOT NULL,                        -- la cupola: giri del cielo e corpi (GET /sky/night)
   PRIMARY KEY (site_id, night_date)
 ) STRICT;
 

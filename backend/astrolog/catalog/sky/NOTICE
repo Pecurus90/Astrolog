@@ -1,0 +1,25 @@
+Il cielo fisso della cupola -- opera derivata.
+
+`chart.json` e `milky-way.png` li scrive `tools/cielo_cupola.py` dalle tre sorgenti qui sotto.
+`chart.json` si distribuisce sotto CC BY-SA 4.0, la licenza delle sue due sorgenti
+(https://creativecommons.org/licenses/by-sa/4.0/). Il codice che lo legge non e' opera derivata.
+
+HYG 4.4 -- David Nash (astronexus) -- CC BY-SA 4.0
+  https://codeberg.org/astronexus/hyg
+  Stelle fino alla magnitudine 6,5 e nomi propri. Cambiato: solo posizione, magnitudine e B-V,
+  arrotondati, in gradi; tolti dai nomi i numeri di catalogo e le compagne.
+
+Stellarium 26.3, sky culture "modern_iau" -- Stellarium's team -- CC BY-SA 4.0
+  https://github.com/Stellarium/stellarium/tree/v26.3/skycultures/modern_iau
+  Figure delle 88 costellazioni, di Sky & Telescope (Roger Sinnott, Rick Fienberg) per l'IAU.
+  Cambiato: i numeri Hipparcos sono diventati le posizioni di HYG; il posto del nome e' il mezzo
+  della figura, calcolato qui.
+
+NASA, Deep Star Maps 2020 (SVS 4851), mappa "milkyway_2020" -- Ernie Wright (USRA)
+  https://svs.gsfc.nasa.gov/4851
+  "NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC."
+  Immagini NASA, non soggette a copyright negli Stati Uniti, con la fonte citata
+  (https://www.nasa.gov/nasa-brand-center/images-and-media/). Cambiato: ridotta a 1024 x 512, in
+  grigi, girata perche' l'ascensione retta cresca da sinistra a destra da 0 a 360 gradi.
+
+L'eclittica e' calcolata: obliquita' media J2000 di 84381,406" (IAU 2006).

@@ -9,13 +9,14 @@ from typing import cast
 from ..clock import midnight_of, night_date, night_window, now_iso, seconds_between, spans_s
 from ..db import config
 from ..db.replace_table import replace_rows
-from ..ephemeris import moon, planets, sun
+from ..ephemeris import dome, moon, planets, sun
 from ..levels import Verdict, broadband_dark_s, moon_level
 from ..site_of import Site, home_site, home_tonight
 from ..spine import project_ahead
 from ..vocab.bodies import name_in
 from ..vocab.filters import Shooting, ShootingBand
 from ..vocab.filters import shooting as night_kind
+from .models_dome import DomeBody, DomeSky
 from .models_tonight import (
     ChartOut,
     Compass,
@@ -33,8 +34,8 @@ from .models_weather import PlanetKey, SkyBandOut, SkyKind
 
 log = logging.getLogger(__name__)
 
-# Columns of `tonight_sky`: where and for which night the sky was computed, and the reply.
-COLUMNS = ("site_id", "night_date", "latitude", "longitude", "timezone", "sky_json")
+# Columns of `tonight_sky`: where and for which night the sky was computed, the reply, the dome.
+COLUMNS = ("site_id", "night_date", "latitude", "longitude", "timezone", "sky_json", "dome_json")
 
 
 def _iso(instant: datetime | None) -> str | None:
@@ -199,6 +200,17 @@ def sky_of(conn: sqlite3.Connection, home: Site, the_night: str) -> TonightOut |
     )
 
 
+def dome_of(home: Site, the_night: str) -> DomeSky:
+    """The dome's night: the sky's turns over the site and the bodies' tracks, noon to noon."""
+    start, hours = night_window(the_night, home.timezone)
+    turning = dome.night(start, home.latitude, home.longitude, hours=hours)
+    return DomeSky(
+        times=[t.isoformat() for t in turning.instants],
+        turns=turning.turns,
+        bodies=[DomeBody(key=b, ra_deg=ra, dec_deg=dec) for b, (ra, dec) in turning.tracks.items()],
+    )
+
+
 def _nights(site: Site, now: str) -> list[str]:
     """Tonight and the next: at the site's noon the next is already written."""
     tonight = night_date(now, site.timezone)
@@ -256,5 +268,5 @@ def rebuild(conn: sqlite3.Connection, site: Site | None, now: str | None = None)
         sky = sky_of(conn, site, night)
         if sky is not None:
             row = (site.id, night, site.latitude, site.longitude, site.timezone)
-            rows.append((*row, sky.model_dump_json()))
+            rows.append((*row, sky.model_dump_json(), dome_of(site, night).model_dump_json()))
     replace_rows(conn, "tonight_sky", COLUMNS, rows)

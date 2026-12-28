@@ -18,14 +18,17 @@ from .project_panels import MOSAIC_MAX, OVERLAP_START_PCT, Framing, mosaic_side,
 
 # Half of the catalogue's widest object: how far outside a view one that enters it can be.
 _WIDEST = "SELECT COALESCE(MAX(size_major_arcmin), 0) / 2 FROM catalog_entries"
-# The catalogue's objects in a box, as their labels have room; `IN_BOX` before the spacing.
-_IN_VIEW = (
-    "SELECT e.slug AS key, l.label, l.sky_group, l.spacing_deg, e.ra_deg, e.dec_deg,"  # noqa: S608 - constant box
+# The catalogue's objects with their label and their place.
+_OBJECTS = (
+    "SELECT e.slug AS key, l.label, l.sky_group, l.spacing_deg, e.ra_deg, e.dec_deg,"
     " e.size_major_arcmin AS size_major, e.size_minor_arcmin AS size_minor,"
     " e.position_angle_deg AS angle_deg, e.x, e.y, e.z"
-    " FROM catalog_entries e JOIN catalog_labels l ON l.slug = e.slug"
-    f" WHERE {IN_BOX} AND l.spacing_deg >= ?"
+    " FROM catalog_entries e JOIN catalog_labels l ON l.slug = e.slug "
 )
+# In a box, as their labels have room; `IN_BOX` before the spacing.
+_IN_VIEW = _OBJECTS + f"WHERE {IN_BOX} AND l.spacing_deg >= ?"
+# Those the archive holds.
+_HELD = _OBJECTS + "WHERE e.slug IN (SELECT catalog_slug FROM archive_rows)"  # noqa: S608
 # Objects added by name: no size and no catalogue.
 _ADDED = "SELECT key, name, ra_deg, dec_deg FROM added_objects"
 
@@ -93,24 +96,43 @@ class View:
     seen: list[Seen]
 
 
+def _added(conn: sqlite3.Connection) -> Iterator[SkyObject]:
+    """The objects added by name."""
+    for key, name, ra, dec in conn.execute(_ADDED):
+        yield SkyObject(ADDED_SLUG + key, name, SkyGroup.OTHER, WHOLE_SKY_DEG, ra, dec,
+                        None, None, None)  # fmt: skip
+
+
+def _placed(row: sqlite3.Row) -> tuple[SkyObject, tuple[float, float, float]]:
+    """A catalogue object from its `_OBJECTS` row, with its unit vector."""
+    found = dict(row)
+    place = (found.pop("x"), found.pop("y"), found.pop("z"))
+    return SkyObject(group=SkyGroup(found.pop("sky_group")), **found), place
+
+
 def _near(conn: sqlite3.Connection, s: Sight) -> Iterator[tuple[SkyObject, float]]:
     """Objects whose circle enters the one asked, with their distance: the added ones, always, and
     the catalogue's whose label has room."""
     whole = Cone.around(s.ra_deg, s.dec_deg, WHOLE_SKY_DEG)
-    for key, name, ra, dec in conn.execute(_ADDED):
-        sep = whole.separation_deg(Cone.around(ra, dec, 0).centre)
-        o = SkyObject(ADDED_SLUG + key, name, SkyGroup.OTHER, WHOLE_SKY_DEG, ra, dec,
-                      None, None, None)  # fmt: skip
+    for o in _added(conn):
+        sep = whole.separation_deg(Cone.around(o.ra_deg, o.dec_deg, 0).centre)
         if sep is not None and sep <= s.radius_deg:
             yield o, sep
     widest = conn.execute(_WIDEST).fetchone()[0] / ARCMIN_PER_DEG
     circle = Cone.around(s.ra_deg, s.dec_deg, s.radius_deg + widest)
     for row in conn.execute(_IN_VIEW, (*circle.box(), s.spacing_deg)):
-        found = dict(row)
-        sep = circle.separation_deg((found.pop("x"), found.pop("y"), found.pop("z")))
-        o = SkyObject(group=SkyGroup(found.pop("sky_group")), **found)
+        o, place = _placed(row)
+        sep = circle.separation_deg(place)
         if sep is not None and sep <= s.radius_deg + radius_deg(o.size_major):
             yield o, sep
+
+
+def shot(conn: sqlite3.Connection) -> list[tuple[SkyObject, planner_list.Shot]]:
+    """What the archive holds of the objects with a fixed place, the longest integration first."""
+    held = planner_list.shots(conn)
+    objects = [*_added(conn), *(_placed(row)[0] for row in conn.execute(_HELD))]
+    found = [(o, held[o.key]) for o in objects if o.key in held]
+    return sorted(found, key=lambda f: (-f[1].integration_s, f[0].key))
 
 
 def least_mosaic(o: Extent, field: Field) -> tuple[int, int] | None:

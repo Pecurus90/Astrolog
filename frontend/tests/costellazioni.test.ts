@@ -29,6 +29,14 @@ describe("le costellazioni", () => {
     expect(sigle.filter((s) => !(s in COSTELLAZIONI))).toEqual([])
   })
 
+  it("ogni figura della cupola ha il suo nome", () => {
+    const file = resolve(process.cwd(), "..", "backend", "astrolog", "catalog", "sky", "chart.json")
+    const carta = JSON.parse(readFileSync(file, "utf-8")) as { constellations: { code: string }[] }
+    const sigle = carta.constellations.map((c) => c.code)
+    expect(sigle).toHaveLength(88)
+    expect(sigle.filter((s) => !(s in COSTELLAZIONI))).toEqual([])
+  })
+
   it("il nome e' quello latino ufficiale, anche con la dieresi", () => {
     expect(costellazione("Cyg")).toBe("Cygnus")
     expect(costellazione("CVn")).toBe("Canes Venatici")

@@ -98,7 +98,7 @@ include = ["astrolog*"]
 # `web/` e' la pagina costruita: senza questa riga la ruota si installa senza frontend, e
 # "il frontend si serve da se'" diventa falso il giorno del pacchetto -- non prima, che e' il
 # modo peggiore di scoprirlo.
-astrolog = ["**/*.json", "**/*.sql", "**/NOTICE", "web/**/*"]
+astrolog = ["**/*.json", "**/*.png", "**/*.sql", "**/NOTICE", "web/**/*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "astrolog.__version__"}

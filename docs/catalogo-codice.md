@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 261, tipi 597, regole 5612).
+Voci: 16090 (funzioni 4574, componenti 772, costanti 3146, classi 1128, metodi 261, tipi 597, regole 5612).
 
 ## backend/astrolog/__main__.py
 
@@ -116,6 +116,16 @@ Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 2
 
 - `get_db` funzione: Route dependency: one database connection per request, closed when the answer is out.
 
+## backend/astrolog/api/dome.py
+
+- `_EDGES` costante: The edges of a site as `ephemeris.edges.profiles` wrote them.
+- `_edges` funzione: The two edges that count, margin in; None each without.
+- `_shipped` funzione: A file of the fixed sky, or 304 when the page has it.
+- `sky_fixed` funzione: The sky that does not change with the night: stars, constellation figures, ecliptic. Shipped with the app: 304 when the page has it already. Names of the constellations are the IAU's Latin ones, by `code`.
+- `sky_milky_way` funzione: The Milky Way's light as a grey picture, black where there is none: right ascension 0 to 360 degrees from left to right, declination 90 to -90 from top to bottom. 304 when the page has it already.
+- `sky_night` funzione: Tonight over the home site: how the sky turns from noon to noon, where the Sun, the Moon and the planets are, and the site's two edges. Read as `tonight_sky` wrote it, never computed; `/tonight` has the same night's hours, twilights and Moon phase.
+- `sky_shot` funzione: What the archive holds, where it is in the sky, with its hours: the map of what was shot. One row per object, so it does not page. The Moon, the planets, comets and asteroids are not here: they have no fixed place.
+
 ## backend/astrolog/api/folders.py
 
 - `PROBE_SECONDS` costante: "10 seconds is about the limit for keeping the user's attention focused on the dialogue" (Nielsen, *Response Times: The 3 Important Limits*, 1993); checked between folders.
@@ -188,6 +198,10 @@ Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 2
 - `merge` funzione: The merge of two spellings. Returns the frames to requeue.
 - `of_the_kind` funzione: Refused, not dropped: a field the kind lacks is the caller's mistake, and swallowing it would accept an answer that did not do what it said.
 - `refused` funzione: A code, not a sentence. Here because more than one route translates it, and separate translations of one exception drift at the first field added.
+
+## backend/astrolog/api/kept_file.py
+
+- `answer` funzione: The file with its digest as ETag: asked again at every use, read and sent only when the page does not have it.
 
 ## backend/astrolog/api/live.py
 
@@ -310,6 +324,18 @@ Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 2
 ## backend/astrolog/api/models_counts.py
 
 - `Counted` classe: Frames, their time and the untimed ones, counted by the same rule on every page.
+
+## backend/astrolog/api/models_dome.py
+
+- `ChartStars` classe: The stars down to magnitude 6.5, the brightest first: one list per quantity.
+- `ConstellationFigure` classe: A constellation's lines and where its name goes.
+- `DomeBody` classe: The Sun, the Moon or a planet through the night, seen from the site.
+- `DomeSky` classe: What of a night is written once: `tonight_sky.dome_json`.
+- `ShotObject` classe: An object of the archive on the dome, with its hours.
+- `ShotObjects` classe: Answer of `GET /sky/shot`.
+- `SkyChart` classe: Answer of `GET /sky/chart`.
+- `SkyNight` classe: Answer of `GET /sky/night`; its lists are empty unless `ready`.
+- `StarName` classe: A star's proper name, IAU where there is one.
 
 ## backend/astrolog/api/models_gear.py
 
@@ -1435,10 +1461,11 @@ Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 2
 - `_site_sky` funzione: The site's name and sky brightness, mag/arcsec^2, with its Bortle class.
 - `moon_calendar` funzione: The home site's Moon calendar as the background round wrote it (`spine/moon_calendar.py`): this month and the next, each night with its Moon, its dark hours, those without the Moon (the next nights say them even without a forecast), its step on the settings' Moon rule, whose two bounds travel along for the legend, and the nights shot that day from any site (SQL sums). Nothing is computed here: before the round has run, `nights` is empty.
 - `tonight` funzione: Tonight's Moon from the home site, with the night's sky bands and its forecast summary.
+- `written_tonight` funzione: The row `tonight_sky` wrote for tonight where the site is now; None: no zone, or not written yet.
 
 ## backend/astrolog/api/tonight_sky.py
 
-- `COLUMNS` costante: Columns of `tonight_sky`: where and for which night the sky was computed, and the reply.
+- `COLUMNS` costante: Columns of `tonight_sky`: where and for which night the sky was computed, the reply, the dome.
 - `_highest_in` funzione: The highest point of a track inside the chart window; None if none falls in it.
 - `_highest_planet` funzione: The planet highest in the chart window among those risen; None if none rises.
 - `_iso` funzione: An instant as ISO 8601 text, None kept.
@@ -1449,6 +1476,7 @@ Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 2
 - `_sky_band` funzione: A band of the night's sky (day, a twilight, dark) for the reply, with start and end.
 - `_sky_point` funzione: A track point for the reply: instant and altitude in degrees.
 - `_written` funzione: Nights whose sky is written for where the site is now and in its zone.
+- `dome_of` funzione: The dome's night: the sky's turns over the site and the bodies' tracks, noon to noon.
 - `follows` funzione: After the sites changed, outside their transaction: a sky that fails is logged and left to the round, it does not undo the saved site.
 - `rebuild` funzione: The same two nights again, at once: what the Moon rule judged moves with it. Only this site's rows stay, so a former home site leaves nothing behind.
 - `sky_of` funzione: The route's reply minus what it reads (site, weather, next phases); phase at midnight, not noon. `None` when the zone composes no midnight: the computation would raise.
@@ -1658,6 +1686,13 @@ Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 2
 - `resolve` funzione: `None`: Sesame answered and nobody knows the name. An empty name never goes out.
 - `type_code_of` funzione: The catalog's type code of a SIMBAD object type; None when unknown or absent.
 
+## backend/astrolog/catalog/sky_chart.py
+
+- `FOLDER` costante: The two files and their NOTICE.
+- `SkyFile` classe: The two files of the fixed sky.
+- `digest` funzione: Its fingerprint, by which a page knows it has it already: it changes only with the app.
+- `read` funzione: A file of the fixed sky, as shipped.
+
 ## backend/astrolog/catalog/sky_labels.py
 
 - `SkyGroup` classe: The legend's groups, in the order that decides for an object of many catalogues.
@@ -1806,6 +1841,7 @@ Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 2
 
 - `CALENDAR_STEP_MIN` costante: The Moon calendar counts dark hours on samples: two months of nights in one call per body.
 - `CEILING_STEP_DEG` costante: The night chart's ceiling rises in round ticks, so nearby sites share the same scale.
+- `DOME_STEP_MIN` costante: the dome turns between two samples: the sky evenly, the Moon off by under 0.01 degrees.
 - `GRID_STEP_MIN` costante: Crossings are interpolated, so the step sets how dense the search is, not the error.
 - `MAX_DECLINATION_DEG` costante: Upper bound, rounded up: a bound too low clips the curve.
 - `SYNODIC_MONTH_DAYS` costante: Mean synodic month: the age's scale.
@@ -1830,6 +1866,16 @@ Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 2
 - `sampled_night` funzione: The grid of a night and the body's altitude on it, in UTC: the one costly step.
 - `tdb_ahead_s` funzione: Seconds barycentric dynamical time is ahead of UTC: TDB - TT, then TT - UT1 and UT1 - UTC.
 - `tt_times` funzione: Julian days in TT, the scale of orbital elements: no zone to check.
+
+## backend/astrolog/ephemeris/dome.py
+
+- `DomeNight` classe: A night of the dome: instants in UTC, the sky's turn at each, the bodies' tracks.
+- `_PLACE_DIGITS` costante: decimals kept: a turn to 0.02", a place to 0.4".
+- `_TO_DOME` costante: Skyfield's north, east, up as the dome's east, up, south: right-handed, as a rotation must be.
+- `_TURN_DIGITS` costante: decimals kept: a turn to 0.02", a place to 0.4".
+- `_track` funzione: The apparent place from the site, so that the sky's turn puts it at its true altitude and azimuth.
+- `_turns` funzione: At each instant the unit quaternion x, y, z, w that brings a J2000 direction (x to 0 h, y to 6 h, z to the pole) to east, up, south. Aberration, 20", stays out.
+- `night` funzione: From `start` for `hours`, both ends included, every `DOME_STEP_MIN` minutes.
 
 ## backend/astrolog/ephemeris/edges.py
 
@@ -7806,14 +7852,19 @@ Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 2
 - `View` classe: The objects of a view with tonight's state; `archive_empty`: nothing was ever shot.
 - `Wanted` classe: What the page's filters keep: the groups lit, only what was never shot, and with a field only what is not lost in it.
 - `_ADDED` costante: Objects added by name: no size and no catalogue.
-- `_IN_VIEW` costante: The catalogue's objects in a box, as their labels have room; `IN_BOX` before the spacing.
+- `_HELD` costante: Those the archive holds.
+- `_IN_VIEW` costante: In a box, as their labels have room; `IN_BOX` before the spacing.
+- `_OBJECTS` costante: The catalogue's objects with their label and their place.
 - `_WIDEST` costante: Half of the catalogue's widest object: how far outside a view one that enters it can be.
+- `_added` funzione: The objects added by name.
 - `_holds` funzione: Whether the object's ellipse holds the point, on the plane at its centre.
 - `_kept` funzione: Whether the filters keep it. A size nobody knows is not a small one.
 - `_near` funzione: Objects whose circle enters the one asked, with their distance: the added ones, always, and the catalogue's whose label has room.
+- `_placed` funzione: A catalogue object from its `_OBJECTS` row, with its unit vector.
 - `_seen` funzione: An object with tonight's word and its panels in the field.
 - `_tonight` funzione: Tonight as "Migliori di stanotte" starts: the Impostazioni's altitude, broadband's Moon.
 - `least_mosaic` funzione: The fewest panels, columns by rows, whose whole field holds the object at some angle, at the starting overlap; None without a size, or past the largest mosaic.
+- `shot` funzione: What the archive holds of the objects with a fixed place, the longest integration first.
 - `under` funzione: Every object whose ellipse holds the point, or whose centre is within the tolerance, drawn or not; the largest first, the ones without a size last.
 - `view` funzione: The objects to draw over a view, the ones that come first in front.
 
