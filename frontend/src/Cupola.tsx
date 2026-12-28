@@ -262,7 +262,7 @@ const DISEGNI: Disegni = {
   eclittica: () => (
     <span className="al-cupola__eclittica">{t("planner.dome.show.ecliptic").toUpperCase()}</span>
   ),
-  nome: (s) => <span className={NOMI[s.di]}>{s.testo}</span>,
+  nome: (s) => <span className={`${NOMI[s.di]}`}>{s.testo}</span>,
 }
 
 // [T] cupola.js: a ring never as dark as the bottom of the scale

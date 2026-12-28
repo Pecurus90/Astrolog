@@ -28,7 +28,7 @@ STILI = ("frontend", "src", "stili")
 CONSEGNA = "consegna/astrolog.css"
 VECCHIO = "vecchio/consegna.css"  # the phone's until step 48 (Marco 20/12)
 IMPRONTE = {
-    CONSEGNA: "bf42298cd27127986d68332b68a95de18c5dab75e797f4f7f5a4b64196a52d91",
+    CONSEGNA: "e87342235be6c14264c94194814273d9a2e89fbc8e40d354f8ddf79cd3b36ccc",
     "consegna/caratteri.css": "edf0e4ef85f0a477a69bb683f68ef01d1264a2176724602ee40e353290c4ba5d",
 }
 
@@ -80,6 +80,10 @@ MATTONI_CHE_PARLANO = {
     "frontend/src/ProgettiScheda.tsx",
     # load more failed: board v139 (Notti) draws its own alert row with the "!" Pillola
     "frontend/src/NottiCarte.tsx",
+    # the dome: board v139 (Planner 23, 52, 98) draws its own status over the sky
+    "frontend/src/Cupola.tsx",
+    "frontend/src/CupolaCielo.tsx",
+    "frontend/src/CupolaComandi.tsx",
 }
 
 

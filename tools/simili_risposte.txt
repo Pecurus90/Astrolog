@@ -19195,3 +19195,4 @@ frontend/src/CupolaCielo.tsx Props -> frontend/src/Archivio.tsx Vista: diversa p
 frontend/src/CupolaCielo.tsx Props -> frontend/src/cupola/motore.ts Avvio: diversa perche' qui: the sky's part of the page; quella: What the page gives once, and what it hears back
 frontend/src/CupolaComandi.tsx ComandiDellaCupola -> frontend/src/CupolaCielo.tsx Props: diversa perche' qui: Over the sky, top left : the view, "Mostra", closer and away; quella: the sky's part of the page
 frontend/src/CupolaDati.ts DatiDellaCupola -> frontend/src/Scansiona.tsx conSaltate: diversa perche' qui: The dome as the page holds it; quella: whether a scan command's answer carries the skipped folders
+frontend/src/CupolaBarra.tsx Comandi -> frontend/src/RicercaOrbita.tsx Passo: diversa perche' qui: An hour back, the running night, an hour on, now; quella: A step in time

@@ -223,12 +223,11 @@ export function CupolaBarra({
 // An hour back, the running night, an hour on, now.
 function Comandi({ ora }: { ora: Ora }) {
   const ORA = 3_600_000
-  const icona = "al-bottone al-bottone--tenue al-bottone--icona"
   return (
     <div className="al-riga al-spazio-2">
       <button
         type="button"
-        className={icona}
+        className="al-bottone al-bottone--tenue al-bottone--icona"
         onClick={() => ora.metti(ora.t - ORA)}
         aria-label={t("planner.time.before")}
       >
@@ -236,7 +235,7 @@ function Comandi({ ora }: { ora: Ora }) {
       </button>
       <button
         type="button"
-        className={icona}
+        className="al-bottone al-bottone--tenue al-bottone--icona"
         onClick={ora.scorri}
         aria-label={t(ora.gira ? "planner.time.stop" : "planner.time.play")}
         aria-pressed={ora.gira}
@@ -245,7 +244,7 @@ function Comandi({ ora }: { ora: Ora }) {
       </button>
       <button
         type="button"
-        className={icona}
+        className="al-bottone al-bottone--tenue al-bottone--icona"
         onClick={() => ora.metti(ora.t + ORA)}
         aria-label={t("planner.time.after")}
       >

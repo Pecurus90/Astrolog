@@ -49,7 +49,6 @@ export function ComandiDellaCupola({
   onZoom: (passo: number) => void
 }) {
   const [aperto, setAperto] = useState(false)
-  const icona = "al-bottone al-bottone--tenue al-bottone--icona"
   const voci: GruppoFiltri = {
     l: t("planner.dome.show.what"),
     forma: "spunta",
@@ -92,7 +91,7 @@ export function ComandiDellaCupola({
       <div className="al-riga al-spazio-2" role="group" aria-label={t("selection.frame.zoom")}>
         <button
           type="button"
-          className={icona}
+          className="al-bottone al-bottone--tenue al-bottone--icona"
           onClick={() => onZoom(PASSO)}
           aria-label={t("planner.dome.away")}
         >
@@ -100,7 +99,7 @@ export function ComandiDellaCupola({
         </button>
         <button
           type="button"
-          className={icona}
+          className="al-bottone al-bottone--tenue al-bottone--icona"
           onClick={() => onZoom(1 / PASSO)}
           aria-label={t("planner.dome.closer")}
         >
