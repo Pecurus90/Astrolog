@@ -20,9 +20,9 @@ from conftest import best_of
 real_path = bundle.path
 
 BASELINE = Path(__file__).with_name("perf_baseline.json")
-# Shared CI runner measured up to 3.2x the laptop baseline with unchanged code (Issue #63);
-# 4x of 0.234 s stays under the second the design forbids.
-TOLLERANZA = 4.0
+# Same code, shared CI runner against laptop: up to 2.5x (0.759 s against 0.304, Issue #63).
+# Baseline 0.47 s: 0.31 before the sky labels (e65a69455), which cost 0.16 once per catalogue.
+TOLLERANZA = 3.0
 
 
 @pytest.mark.lento
