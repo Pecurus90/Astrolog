@@ -105,6 +105,41 @@ def test_ngc_and_ic_keep_their_letter_suffix():
     assert designation.parse("IC 1396A") == ("IC", "1396A")
 
 
+@pytest.mark.parametrize(
+    ("scritta", "letta"),
+    [
+        ("SNR G74.0-8.5", ("SNR", "G74.0-8.5")),
+        ("SNR G074.0-08.5", ("SNR", "G74.0-8.5")),
+        ("snr074.0-08.5", ("SNR", "G74.0-8.5")),
+        ("G65.3+5.7", ("SNR", "G65.3+5.7")),
+        ("G000.9+00.1", ("SNR", "G0.9+0.1")),
+        ("G249.5+24.5", ("SNR", "G249.5+24.5")),
+        ("65.3+5.7", None),  # senza una lettera e' solo un numero
+        ("G65+5", None),
+        ("Collinder 399", ("Cr", "399")),
+        ("Cr399", ("Cr", "399")),
+        ("Trumpler 37", ("Tr", "37")),
+        ("Palomar 7", ("Pal", "7")),
+        ("Berkeley 004", ("Berkeley", "4")),
+        ("CTB1", ("CTB", "1")),
+        ("HB 9", ("HB", "9")),
+        ("W 50", ("W", "50")),
+        ("WR 136", ("WR", "136")),
+        ("StDr 47", ("StDr", "47")),
+        ("strottner 47", None),
+        ("StDr Objet 1", ("StDr Objet", "1")),
+        ("LDu-IR 1", ("LDu-IR", "1")),
+        ("LDu 1", ("LDu", "1")),
+        ("PN St 2", ("PN St", "2")),
+        ("St 2", None),  # Stock 2 per qualcuno
+        ("Hickson 92", ("HCG", "92")),
+        ("SDSO-1", ("SDSO", "1")),
+    ],
+)
+def test_remnants_clusters_and_new_discoveries_are_read(scritta, letta):
+    assert designation.parse(scritta) == letta
+
+
 def test_lynds_stays_unreadable_on_purpose():
     """Lynds e' l'autore sia di LBN (nebulose brillanti) sia di LDN (oscure): `Lynds 33` e'
     ambiguo, e indovinare manderebbe sull'oggetto sbagliato. Nessun risultato e' meglio di
@@ -142,7 +177,7 @@ def test_every_designation_in_the_catalogue_reads_back():
     rotte = []
     for catalogo, numero in sigle:
         forme = [f"{catalogo} {numero}", f"{catalogo}{numero}", f"{catalogo.lower()}  {numero}"]
-        if catalogo != "PK":
+        if catalogo not in ("PK", "SNR"):
             # una coordinata galattica e' gia' impaginata: uno zero in piu' la cambia
             forme.append(f" {catalogo.upper()} 0{numero} ")
         rotte += [

@@ -158,7 +158,7 @@ show_missing = true
 #   astrolog.pipeline la lettura, il cielo e le misure, e Behind: l'unico thread che lavora; il
 #                    lavoro dell'utente e il suo tabellone (pipeline/board.py) girano li'.
 #   astrolog.api     le rotte FastAPI: leggono, mettono in fila, rispondono. Non calcolano.
-#   astrolog.catalog il catalogo astronomico: 22.080 voci, il dato in data/ (casella 3).
+#   astrolog.catalog il catalogo astronomico: il dato in data/ (casella 3).
 #   astrolog.ephemeris cosa fa il cielo da un posto e in un momento: la Luna, e domani il
 #                    Sole (casella 3+). Puro e offline.
 #   astrolog.weather il meteo: chiede ai servizi e scrive le notti col loro riassunto. Accanto

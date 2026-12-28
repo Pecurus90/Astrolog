@@ -5,6 +5,37 @@ import re
 
 _FLAGS = re.IGNORECASE | re.ASCII  # regex flags of every designation pattern
 
+# Star cluster lists, each written one way or with its short form.
+_CLUSTERS: list[tuple[str, tuple[str, ...]]] = [
+    ("Cr", ("Collinder", "Cr")),
+    ("Tr", ("Trumpler", "Tr")),
+    ("Ru", ("Ruprecht", "Ru")),
+    ("Pal", ("Palomar", "Pal")),
+    *((name, (name,)) for name in (
+        "Alessi", "Antalova", "Basel", "Berkeley", "Biurakan", "Bochum", "Czernik", "Danks",
+        "Dolidze", "Feinstein", "Haffner", "Harvard", "Hogg", "King", "Kronberger", "Lynga",
+        "Markarian", "Mayer", "Moffat", "Pismis", "Platais", "Roslund", "Sher", "Skiff",
+        "Stephenson", "Stock", "Terzan", "Teutsch", "Tombaugh", "Turner", "Waterloo", "Westerlund",
+    )),
+]  # fmt: skip
+# Radio lists whose number is what a photographer writes for a supernova remnant.
+REMNANT_CODES = ("CTA", "CTB", "HB", "W")
+# The amateurs' own lists, by discoverers' initials (Le Du et al. 2022); `Objet` is a second list.
+# `St` alone is Stock for some: like Lynds it stays unread, and theirs is `PN St`, as in SIMBAD.
+_DISCOVERERS = (
+    "Bea", "Bic", "Bl", "CA", "CaVa", "Ch", "DeGaPe", "DeGaPeKn", "DoS", "Dr", "DrBl", "DrSti",
+    "EMol", "Fe", "FoGl", "Ga", "Hu", "Jo", "Kan", "KanFe", "KanPre", "KnFe", "LDu", "LDu-IR",
+    "LDuPa", "Mo", "MoMi", "Mul", "Mul-IR", "MulLDu", "MulPa", "MulPre", "MulPreLDu", "Mur", "Or",
+    "Ou", "Pa", "PaGo", "PaMo", "PaMor", "PaRasMoMi", "PaStDr", "Pre", "PreDr", "PreFe", "PreMo",
+    "PrePa", "PreRa", "PreRo", "Ra", "RaBel", "RaEMol", "RaMul", "RaMulMo", "RaPas", "RaStDr",
+    "Rai", "Ras", "Ro", "SDSO", "PN St", "StDr", "StDrBl", "StRas", "StRo", "Su", "SuFe", "Tan",
+    "TanMul", "Za", "Zol",
+    *(f"{name} Objet" for name in (
+        "DeGaPe", "DoS", "Dr", "Fe", "Gar", "Hu", "LDu", "Ma", "Mo", "Mul", "Mur", "Or", "Pa",
+        "Pre", "PreMo", "Ra", "Ras", "Ro", "St", "StDr", "Su", "Za",
+    )),
+)  # fmt: skip
+
 # Code -> spellings, tried in order (it matters where one prefixes another). Written out: `Sh2`
 # carries a digit, and `Lynds` is left out because it could be LBN or LDN.
 _CATALOGS: list[tuple[str, tuple[str, ...]]] = [
@@ -16,7 +47,7 @@ _CATALOGS: list[tuple[str, tuple[str, ...]]] = [
     ("LDN", ("LDN",)),
     ("vdB", ("van den Bergh", "vdB")),
     ("Arp", ("Arp",)),
-    ("HCG", ("HCG",)),
+    ("HCG", ("Hickson", "HCG")),
     ("RCW", ("RCW",)),
     ("Caldwell", ("Caldwell",)),
     ("Mel", ("Melotte", "Mel")),
@@ -27,6 +58,8 @@ _CATALOGS: list[tuple[str, tuple[str, ...]]] = [
     ("Ced", ("Cederblad", "Ced")),
     ("C", ("C",)),
     ("B", ("B",)),
+    *_CLUSTERS,
+    *((name, (name,)) for name in (*REMNANT_CODES, *_DISCOVERERS)),
 ]
 
 # Leading zeros do not count (`NGC 0224`); up to two trailing letters do (`NGC 7331A` is another).
@@ -47,6 +80,9 @@ _PATTERNS = [(code, _pattern(forms)) for code, forms in _CATALOGS]  # code, comp
 # Perek-Kohoutek has no number but a galactic coordinate (`PK 205+14.1`).
 _PK = re.compile(r"^(?:Perek[\s-]*Kohoutek|PK)[\s-]*(\d+[+-]\d+(?:\.\d+)?)$", _FLAGS)
 
+# A remnant has its galactic place too (`SNR G74.0-8.5`, `G074.0-08.5`).
+_SNR = re.compile(r"^(?:SNR[\s-]*G?|G)[\s0]{0,3}(\d{1,3}\.\d[+-])0?(\d{1,2}\.\d)$", _FLAGS)
+
 # SIMBAD writes `Sh 2-155`; detached from `Sh`, the 2 needs a separator after it (`Sh 21` is none).
 _SH2_SPACED = re.compile(r"^Sh[\s-]+2[\s-]+" + _DIGITS, _FLAGS)
 
@@ -54,7 +90,11 @@ _SH2_SPACED = re.compile(r"^Sh[\s-]+2[\s-]+" + _DIGITS, _FLAGS)
 _AS_WRITTEN = {"Caldwell": "C", "Barnard": "B"}
 
 # Every catalogue code `parse` can return.
-CODES = {_AS_WRITTEN.get(code, code) for code, _ in _CATALOGS} | {"PK"}
+CODES = {_AS_WRITTEN.get(code, code) for code, _ in _CATALOGS} | {"PK", "SNR"}
+# The codes of the star cluster lists, in the order that gives the main designation.
+CLUSTER_CODES = tuple(code for code, _ in _CLUSTERS)
+# The codes of the lists nobody but a specialist knows: one tier for all.
+LESSER_CODES = frozenset({"SNR", *CLUSTER_CODES, *REMNANT_CODES, *_DISCOVERERS})
 
 
 def parse(raw: str | None) -> tuple[str, str] | None:
@@ -65,6 +105,9 @@ def parse(raw: str | None) -> tuple[str, str] | None:
     pk = _PK.match(name)
     if pk:
         return "PK", pk.group(1)
+    snr = _SNR.match(name)
+    if snr:
+        return "SNR", f"G{snr.group(1)}{snr.group(2)}"
     sh2 = _SH2_SPACED.match(name)
     if sh2:
         return "Sh2", sh2.group(1) + sh2.group(2).upper()

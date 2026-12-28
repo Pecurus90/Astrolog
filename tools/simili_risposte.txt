@@ -17965,3 +17965,50 @@ frontend/src/PlannerInquadraCielo.ts useDissolvenza -> frontend/src/PianoDellaNo
 frontend/src/PlannerInquadraCielo.ts useCornice -> frontend/src/sito.tsx useCercaPosto: diversa perche' dialogo con la cornice di Aladin; l'altra cerca un posto per nome
 frontend/src/PlannerInquadraCielo.ts useCielo -> frontend/src/cielo/messaggi.ts Domanda: diversa perche' lo stato della pagina; l'altra e' il tipo dei messaggi che manda
 frontend/src/PlannerInquadraCielo.ts useCielo -> frontend/src/cielo/visore.ts visore: diversa perche' lato Planner, chiede; visore e' il lato cornice, che esegue su Aladin
+backend/astrolog/api/models_planner.py NameRow -> backend/astrolog/spine/planner_search.py NameHit: diversa perche' e' il modello HTTP con le descrizioni; quello e' la riga interna, con la magnitudine che serve solo a ordinare
+backend/astrolog/api/models_planner.py NameRow -> backend/astrolog/api/models_planner.py ListRow: diversa perche' dice come il nome e' stato trovato; quella e' la riga di una lista, con stanotte, pose e progetto
+backend/astrolog/api/models_planner.py NameRow -> backend/astrolog/api/models_search.py FoundProject: diversa perche' e' un oggetto del catalogo; quello e' un progetto trovato da Cerca
+backend/astrolog/api/models_planner.py NameRow -> backend/astrolog/api/models_search.py FoundObject: diversa perche' e' un oggetto del catalogo, ripreso o no; quello e' una riga dell'Archivio
+backend/astrolog/api/models_planner.py NameRow -> backend/astrolog/api/models_planner.py PlannerAdded: diversa perche' e' una riga trovata; quella e' la sola chiave dell'oggetto appena aggiunto
+backend/astrolog/api/models_planner.py ListRow -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' e' la riga; quella e' la scheda intera, che la contiene in `row`
+backend/astrolog/api/models_planner.py ListRow -> backend/astrolog/api/models_planner.py NameRow: diversa perche' porta stanotte, pose e progetto; quella dice come il nome e' stato trovato
+backend/astrolog/api/models_planner.py ListRow -> backend/astrolog/api/sky_objects.py SkyObjectOut: diversa perche' e' la riga di una lista; quello e' cio' che serve a disegnare l'oggetto sulla foto
+backend/astrolog/api/models_planner.py ListRow -> backend/astrolog/api/planner.py list_row: diversa perche' e' il modello; quella lo riempie
+backend/astrolog/api/models_planner.py ListRow -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' e' un oggetto del cielo; quella e' un progetto con ore e obiettivi, e qui sta in `project`
+backend/astrolog/catalog/designation.py parse -> backend/astrolog/spine/planner_list.py type_group: diversa perche' legge una sigla scritta; quella raggruppa i tipi di oggetto dei Criteri
+backend/astrolog/catalog/designation.py parse -> backend/astrolog/pipeline/frame_judgments.py Judgment: diversa perche' legge una sigla; quello e' il giudizio su un frame
+backend/astrolog/catalog/designation.py parse -> frontend/src/MisureDati.ts medianeInTesta: diversa perche' legge una sigla; quella scrive FWHM e SNR mediani
+backend/astrolog/catalog/designation.py parse -> backend/astrolog/selection/read.py GroupRow: diversa perche' legge una sigla; quella e' un gruppo della selezione dei frame
+backend/astrolog/catalog/designation.py parse -> backend/astrolog/catalog/sky_labels.py label_of: diversa perche' legge una sigla da un testo; quella sceglie quale sigla di una voce mostrare sulla foto
+backend/astrolog/catalog/load.py _entry_row -> backend/astrolog/spine/object_detail.py facts: diversa perche' scrive la riga dal file del catalogo; quella la rilegge dal database per la scheda
+backend/astrolog/catalog/load.py _entry_row -> backend/astrolog/spine/object_answer.py catalog_target: diversa perche' scrive la riga dal file del catalogo; quella fa di una voce la risposta dell'utente
+backend/astrolog/catalog/load.py _entry_row -> backend/astrolog/catalog/__init__.py NamedEntry: diversa perche' scrive la riga nel database; quella e' una voce trovata da una sigla
+backend/astrolog/catalog/load.py _entry_row -> backend/astrolog/pipeline/walk.py _kind: diversa perche' scrive una voce del catalogo; quella dice se una voce del disco e' cartella o file
+backend/astrolog/catalog/load.py _entry_row -> backend/astrolog/spine/added_objects.py entry: diversa perche' scrive la riga dal file del catalogo; quella legge un oggetto aggiunto da Sesame
+backend/astrolog/catalog/sky_labels.py SkyGroup -> backend/astrolog/spine/archive.py Order: diversa perche' sono i gruppi della legenda sulla foto; quello e' l'ordine della lista dell'Archivio
+backend/astrolog/catalog/sky_labels.py label_of -> backend/astrolog/catalog/__init__.py NamedEntry: diversa perche' sceglie gruppo e sigla da mostrare sulla foto; quella e' una voce trovata da una sigla
+backend/astrolog/spine/planner_list.py Entry -> backend/astrolog/catalog/__init__.py CatalogEntry: diversa perche' e' cio' che la lista filtra e ordina, coi cataloghi e gli oggetti aggiunti; quella e' la riga letta da chi decide il soggetto
+backend/astrolog/spine/planner_list.py Entry -> backend/astrolog/spine/planner_search.py NameHit: diversa perche' porta misure e cataloghi per i Criteri; quello dice come il nome e' stato trovato
+backend/astrolog/spine/planner_list.py Entry -> backend/astrolog/spine/planner_list.py Criteria: diversa perche' e' l'oggetto; quelli sono i filtri che gli si applicano
+backend/astrolog/spine/planner_list.py Entry -> backend/astrolog/spine/added_objects.py entry: diversa perche' e' il tipo della riga di lista; quella legge un oggetto aggiunto per chi decide il soggetto
+backend/astrolog/spine/planner_list.py Entry -> backend/astrolog/spine/planner_frame.py Shape: diversa perche' e' l'oggetto intero della lista; quella e' la sola ellisse da inquadrare
+backend/astrolog/spine/planner_list.py entries -> backend/astrolog/spine/catalog_sky.py objects: diversa perche' legge tutte le colonne della lista; quella solo chiavi e coordinate, in vettori per il calcolo del cielo
+backend/astrolog/spine/planner_list.py entries -> backend/astrolog/catalog/load.py load_catalog: diversa perche' legge il catalogo dal database; quella lo carica dal file
+backend/astrolog/spine/planner_list.py entries -> backend/astrolog/api/models_planner.py PlannerAdded: diversa perche' legge le voci; quella e' la risposta di chi aggiunge un oggetto
+backend/astrolog/spine/planner_list.py entries -> backend/astrolog/vocab/bodies.py added_of_slug: diversa perche' legge le voci; quella ricava la chiave di un oggetto aggiunto
+backend/astrolog/spine/planner_list.py entries -> backend/astrolog/vocab/bodies.py added_slug: diversa perche' legge le voci; quella scrive la chiave di un oggetto aggiunto
+backend/astrolog/spine/planner_search.py NameHit -> backend/astrolog/api/models_planner.py NameRow: diversa perche' e' la riga interna, con la magnitudine per ordinare; quello e' il modello HTTP
+backend/astrolog/spine/planner_search.py NameHit -> backend/astrolog/spine/planner_list.py Entry: diversa perche' dice come il nome e' stato trovato; quella porta misure e cataloghi per i Criteri
+backend/astrolog/spine/planner_search.py NameHit -> backend/astrolog/spine/planner_search.py _order: diversa perche' e' la riga trovata; quella ne da' il posto nell'elenco
+backend/astrolog/spine/planner_search.py NameHit -> backend/astrolog/spine/planner_search.py _hits: diversa perche' e' il tipo; quella lo riempie
+backend/astrolog/spine/planner_search.py NameHit -> frontend/src/api/planner.ts NameRow: diversa perche' e' la riga interna; quello e' il tipo generato dalla risposta
+backend/astrolog/spine/planner_search.py _hits -> backend/astrolog/spine/catalog_sky.py objects: diversa perche' legge i soli oggetti trovati; quella le coordinate di tutti
+backend/astrolog/spine/planner_search.py _hits -> backend/astrolog/spine/planner_search.py NameHit: diversa perche' riempie le righe; quello ne e' il tipo
+backend/astrolog/spine/planner_search.py _hits -> backend/astrolog/spine/project_write.py refusal: diversa perche' legge gli oggetti trovati; quella dice perche' uno non puo' essere un progetto
+backend/astrolog/spine/planner_search.py _hits -> backend/astrolog/spine/search.py _objects: diversa perche' cerca nel catalogo del Planner; quella fra le righe dell'Archivio, per ore
+backend/astrolog/spine/planner_search.py _hits -> backend/astrolog/spine/planner_search.py find: diversa perche' legge i dati degli oggetti gia' trovati; quella fa la ricerca, ordina e taglia
+frontend/src/PlannerDati.ts tipoECostellazione -> frontend/src/componenti/Modulo.tsx TipoScelto: diversa perche' scrive tipo e costellazione di un oggetto del cielo; quello e' il tipo scelto in un modulo
+frontend/src/PlannerDati.ts tipoECostellazione -> frontend/src/TuttoDellOggetto.tsx InCielo: diversa perche' e' una riga di testo del Planner; quella e' la carta con distanza e dimensioni
+frontend/src/PlannerDati.ts tipoECostellazione -> frontend/src/componenti/Modulo.tsx TipoDelModulo: diversa perche' scrive il tipo di un oggetto del cielo; quello e' una scelta di un modulo, parola e icona
+frontend/src/PlannerDati.ts tipoECostellazione -> frontend/src/GestiDelPezzo.tsx AggiungiUnPezzo: diversa perche' scrive una riga di testo; quello e' il gesto che aggiunge uno strumento
+frontend/src/PlannerDati.ts tipoECostellazione -> frontend/src/cielo/messaggi.ts Risposta: diversa perche' scrive una riga di testo; quella e' un messaggio dalla cornice del cielo

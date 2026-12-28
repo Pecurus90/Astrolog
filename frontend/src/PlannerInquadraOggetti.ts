@@ -22,6 +22,7 @@ export const GRUPPI: readonly GruppoDelCielo[] = [
   "lbn",
   "vdb",
   "dark",
+  "recent",
   "other",
 ]
 

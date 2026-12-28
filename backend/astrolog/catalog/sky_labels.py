@@ -22,7 +22,12 @@ class SkyGroup(StrEnum):
     LBN = "lbn"
     VDB = "vdb"
     DARK = "dark"
+    RECENT = "recent"
     OTHER = "other"
+
+
+# Sources of the new discoveries (catalogo.md): their entries are a group of their own.
+_RECENT_SOURCES = frozenset({"ledu2022", "fesen2024", "drechsler2023"})
 
 
 # Each group's catalogue codes, the one that gives the label first.
@@ -46,6 +51,8 @@ def label_of(entry: dict[str, Any]) -> tuple[SkyGroup, str]:
         for code in codes:
             if code in numbers:
                 return group, f"{code} {numbers[code]}"
+    if (entry.get("src") or {}).get("_") in _RECENT_SOURCES:
+        return SkyGroup.RECENT, entry["name"]
     return SkyGroup.OTHER, entry["name"]
 
 

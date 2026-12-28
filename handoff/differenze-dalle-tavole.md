@@ -17,7 +17,9 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Crediti** (`SezioneCrediti.dc.html`). Tavola: anche d3-celestial, LROC, SDO, GONG,
   TNS, NOAA, three.js, Leaflet; AAVSO per «variabili e campagne». App: solo cio' che usa gia', con VizieR,
   Stellarium, DE421, Gaia DR3 (come il README), Kreiner (Cracovia), GCVS, ExoClock, NASA Exoplanet Archive e
-  Skyfield in piu'; AAVSO per «le variabili pulsanti e le campagne», col VSX e il Target Tool. Perche': un
+  Skyfield in piu', e dal 45.0.1.3 «New planetary nebulae» (Le Dû 2022), «New supernova remnants» (Fesen 2024,
+  Drechsler 2023), «Open cluster census» (Hunt e Reffert 2024) e «Galactic supernova remnants» (Green 2024);
+  AAVSO per «le variabili pulsanti e le campagne», col VSX e il Target Tool. Perche': un
   credito a una fonte mai letta e' falso; le altre entrano col passo che le usa.
 - **Crediti, testi legati alle fonti in uso.** Tavola: «I dati, le immagini e i programmi», «Il cielo
   e le immagini»; OpenStreetMap per «le mappe»; Open-Meteo per «le previsioni del meteo». App: «I
@@ -1734,7 +1736,9 @@ Archivio: C6c2.
 - **Cosa c'e' qui** (passo 45.0.1.1). Tavola: niente. App: gli oggetti del catalogo sopra la foto, il pulsante
   «Oggetti» con la legenda che fa da filtro e il cursore «Quanti oggetti», il riquadro «Cosa c'e' qui» al tocco (`carta.md`). Perche': Marco, 27/12.
   Un'ottava mappa, «Polveri», e il cursore «DSS2» sotto la tendina, che sfuma la mappa scelta in DSS2 (45.0.1.2). Perche': Marco, 27/12.
-  Nel foglio: gli otto colori `--oggetti-*`, il pezzo nuovo `al-cursore`, le sigle col bordo nero, i due riquadri, il bordo nero al credito, che nelle finestre strette sale
+  Nella legenda il gruppo «Scoperte recenti», verde lime (`--oggetti-recent`); nella scheda, nella ricerca e in
+  «Cosa c'e' qui» il tipo di una scoperta non confermata dice «, candidata» (45.0.1.3). Perche': Marco, 27/12.
+  Nel foglio: i nove colori `--oggetti-*`, il pezzo nuovo `al-cursore`, le sigle col bordo nero, i due riquadri, il bordo nero al credito, che nelle finestre strette sale
   sopra il righello. Zoom fino a 90° di cielo, dove la tavola si ferma a 4 volte il campo.
 - **Spostare il centro** (fatto sul computer, 45.0.1). Tavola: «Adatta» rimette anche il centro
   sull'oggetto. App: solo la scala; il centro torna con «Rimetti al centro». Perche': il campo sta gia'

@@ -134,9 +134,10 @@ def list_row(r: planner_list.Row) -> ListRow:
     return ListRow(
         key=e.key, name=e.name, common_name=e.common_name, type_code=e.type_code,
         constellation=e.constellation, ra_deg=e.ra_deg, dec_deg=e.dec_deg,
-        size_arcmin=e.size_major, magnitude=e.magnitude, surface_brightness=e.surface,
-        visible_min=r.visible_min, highest_alt=r.highest_alt, highest_at=r.highest_at,
-        moon_deg=r.moon_deg, shot=None if r.shot is None else ListShot(**asdict(r.shot)),
+        candidate=e.candidate, size_arcmin=e.size_major, magnitude=e.magnitude,
+        surface_brightness=e.surface, visible_min=r.visible_min, highest_alt=r.highest_alt,
+        highest_at=r.highest_at, moon_deg=r.moon_deg,
+        shot=None if r.shot is None else ListShot(**asdict(r.shot)),
         project=None if r.project is None else ProjectRow.model_validate(r.project),
     )  # fmt: skip
 

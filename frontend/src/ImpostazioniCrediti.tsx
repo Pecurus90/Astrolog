@@ -23,6 +23,30 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         href: "https://vizier.cds.unistra.fr/",
       },
       {
+        nome: "New planetary nebulae",
+        chi: "Le D\u{00fb} et al. 2022, A&A 666, A152 \u{00b7} CC BY 4.0",
+        uso: "credits.discoveries",
+        href: "https://doi.org/10.1051/0004-6361/202243393",
+      },
+      {
+        nome: "New supernova remnants",
+        chi: "Fesen et al. 2024, ApJS 272, 36; Drechsler et al. 2023, RNAAS 7, 1 \u{00b7} CC BY 4.0",
+        uso: "credits.discoveries",
+        href: "https://doi.org/10.3847/1538-4365/ad410a",
+      },
+      {
+        nome: "Open cluster census",
+        chi: "Hunt & Reffert 2024, A&A 686, A42 \u{00b7} CC BY 4.0",
+        uso: "credits.clusters",
+        href: "https://doi.org/10.1051/0004-6361/202348662",
+      },
+      {
+        nome: "Galactic supernova remnants",
+        chi: "D. A. Green 2024, Cavendish Laboratory, Cambridge",
+        uso: "credits.remnants",
+        href: "https://www.mrao.cam.ac.uk/surveys/snrs/",
+      },
+      {
         nome: "Stellarium",
         chi: "Stellarium developers \u{00b7} GPL-2.0-or-later",
         uso: "credits.stellarium",

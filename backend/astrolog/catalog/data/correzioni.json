@@ -76,6 +76,14 @@
       "da": "AF Star",
       "a": null,
       "perche": "e' una sigla, non un nome"
+    },
+    {
+      "catalogo": "Cr",
+      "designazione": "463",
+      "campo": "common_name",
+      "da": "Loch Ness Moster Cluster",
+      "a": "Loch Ness Monster Cluster",
+      "perche": "refuso della fonte"
     }
   ]
 }

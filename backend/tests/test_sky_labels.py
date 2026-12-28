@@ -38,6 +38,19 @@ def test_an_object_takes_the_first_catalogue_of_the_list(sigle, gruppo, sigla):
     assert label_of(_voce("x", *sigle)) == (gruppo, sigla)
 
 
+@pytest.mark.parametrize("fonte", ["ledu2022", "fesen2024", "drechsler2023"])
+def test_a_new_discovery_is_a_group_of_its_own(fonte):
+    assert label_of(_voce("StDr 1", ("StDr", "1"), src={"_": fonte})) == (
+        SkyGroup.RECENT,
+        "StDr 1",
+    )
+
+
+def test_an_old_remnant_is_no_discovery_and_a_known_catalogue_comes_first():
+    assert label_of(_voce("x", ("SNR", "G1.0-0.1"), src={"_": "green2024"}))[0] is SkyGroup.OTHER
+    assert label_of(_voce("x", ("Sh2", "1"), src={"_": "ledu2022"}))[0] is SkyGroup.SHARPLESS
+
+
 def _distanze(voci):
     return {v["slug"]: d for v, (_, _, d) in zip(voci, labels(voci), strict=True)}
 

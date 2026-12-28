@@ -129,6 +129,7 @@ export function oggetto(o: Partial<PlannerObject> = {}): PlannerObject {
       size_arcmin: 190,
       magnitude: 3.4,
       surface_brightness: null,
+      candidate: false,
       visible_min: 360,
       highest_alt: 80,
       highest_at: null,

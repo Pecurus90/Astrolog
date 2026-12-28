@@ -29,6 +29,7 @@ CATALOG_PRIORITY = {
     "Sh2": 0.4, "LBN": 0.3, "LDN": 0.3, "vdB": 0.3, "Ced": 0.3,
     "B": 0.3, "Abell": 0.3, "RCW": 0.3,
     "Arp": 0.3, "HCG": 0.3, "Mel": 0.3, "Cl": 0.3, "WR": 0.3, "PK": 0.3,
+    **dict.fromkeys(designation.LESSER_CODES, 0.3),
 }  # fmt: skip
 # Only for names the parser cannot read. [M ADR 0038: archive, held out by object]
 CATALOG_PRIORITY_DEFAULT = 0.2

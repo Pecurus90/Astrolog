@@ -27,6 +27,24 @@ La citazione e' dovuta PER CATALOGO, col suo bibcode:
   Le coordinate sono convertite a ICRS/J2000 dall'equinozio nativo di ciascun catalogo, che
   non e' lo stesso per tutti (B1875 Barnard, B1900 Sh2 e Ced, B1950 gli altri, J2000 vdB e WR).
 
+  HCG   Hickson P. (1982)                1982ApJ...255..382H
+  SNR   Green D.A. (2024 October)        VII/297 -- https://www.mrao.cam.ac.uk/surveys/snrs/
+  Diametri degli ammassi: Dias et al.    2002A&A...389..871D   (B/ocl)
+  Diametri delle planetarie: Acker et al. 1992secg.book.....A  (V/84)
+
+  VizieR lascia usare i dati in un contesto scientifico, citando autori e pubblicazione; l'uso
+  commerciale dipende da ciascuna origine. "This research has made use of the VizieR catalogue
+  access tool, CDS, Strasbourg, France" -- DOI 10.26093/cds/vizier
+
+Pubblicazioni CC-BY-4.0, da cui vengono voci intere (`tools/completa_catalogo.py`; cambiate: unita'
+di misura, sigle, unione con le voci che c'erano):
+
+  Le Du P. et al. (2022), A&A 666, A152     https://doi.org/10.1051/0004-6361/202243393
+  Hunt E.L., Reffert S. (2024), A&A 686, A42 https://doi.org/10.1051/0004-6361/202348662
+  Fesen R.A. et al. (2024), ApJS 272, 36    https://doi.org/10.3847/1538-4365/ad410a
+  Drechsler M. et al. (2023), RNAAS 7, 1    https://doi.org/10.3847/2515-5172/acaf7e
+  Licenza: https://creativecommons.org/licenses/by/4.0/
+
 Stellarium DSO catalog 3.23 e names.dat 20260725 -- GPL-2.0-or-later
   Stellarium developers -- https://stellarium.org
   E' la fonte principale dei nomi comuni.

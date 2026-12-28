@@ -66,6 +66,7 @@ def _entry_row(entry: dict[str, Any]) -> tuple[Any, ...]:
         extent_ly(entry.get("distance_ly"), entry.get("size_major_arcmin")),
         parsecs(entry.get("distance_ly")),
         *beside_the_moon(entry.get("size_major_arcmin")),
+        1 if entry.get("candidate") else 0,
     )  # fmt: skip
 
 
@@ -129,6 +130,7 @@ def load_catalog(conn: sqlite3.Connection, file: str | Path | None = None) -> in
     if not version or loaded_version(conn) == version:
         return 0
 
+    rows = [_entry_row(e) for e in entries]
     names = _name_rows(entries)
     labels = sky_labels.labels(entries)
     now = now_iso()
@@ -142,10 +144,11 @@ def load_catalog(conn: sqlite3.Connection, file: str | Path | None = None) -> in
             "INSERT INTO catalog_entries(slug, name, common_name, ra_deg, dec_deg, x, y, z,"
             " constellation, type_code, kinds_json, size_major_arcmin, size_minor_arcmin,"
             " position_angle_deg, magnitude, magnitude_band, surface_brightness, distance_ly,"
-            " opacity, src_json, extent_ly, distance_pc, moon_compare, moon_count) VALUES("
-            + ",".join("?" * 24)  # segnaposto-ok: twenty-four columns, not one per entry
+            " opacity, src_json, extent_ly, distance_pc, moon_compare, moon_count,"
+            " candidate) VALUES("
+            + ",".join("?" * len(rows[0]))  # segnaposto-ok: one per column, not one per entry
             + ")",
-            [_entry_row(e) for e in entries],
+            rows,
         )
         # No OR IGNORE: `_name_rows` already dropped the duplicates, so a conflict here is our bug.
         conn.executemany(

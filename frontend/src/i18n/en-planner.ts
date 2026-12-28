@@ -102,6 +102,7 @@ export const enPlanner = {
 
   "planner.card": "Card of {id}",
   "planner.card.close": "Close the card",
+  "planner.card.candidate": "{type}, candidate",
   "planner.card.magnitude": "magnitude {m}",
   "planner.card.size": "size {d}",
   "planner.card.high": "high at {ora}, toward {dir}",
@@ -155,6 +156,7 @@ export const enPlanner = {
   "planner.sky.group.lbn": "LBN",
   "planner.sky.group.vdb": "vdB and Cederblad",
   "planner.sky.group.dark": "LDN and Barnard",
+  "planner.sky.group.recent": "Recent discoveries",
   "planner.sky.group.other": "Others",
   "planner.sky.keep": "Show only",
   "planner.sky.keep.never": "Never shot",

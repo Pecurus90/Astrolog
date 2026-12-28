@@ -254,18 +254,20 @@ describe("la ricerca", () => {
           dec_deg: 41.27,
           match: "designation",
           in_archive: true,
+          candidate: false,
         },
         {
           key: "m-33",
           name: "M 33",
           primary: null,
           common_name: null,
-          type_code: null,
+          type_code: "PLANETARY_NEBULA",
           constellation: "Tri",
           ra_deg: 23.46,
           dec_deg: 30.66,
           match: "designation_start",
           in_archive: false,
+          candidate: true,
         },
       ],
     },
@@ -279,7 +281,7 @@ describe("la ricerca", () => {
     const voci = within(risultati).getAllByRole("option")
     expect(voci.map((v) => v.textContent)).toEqual([
       "M 31Galassia di Andromedagalassia · Andromeda",
-      "M 33Triangulum",
+      "M 33nebulosa planetaria, candidata · Triangulum",
     ])
     expect(voci.map((v) => v.getAttribute("aria-selected"))).toEqual(["true", "false"])
     expect(

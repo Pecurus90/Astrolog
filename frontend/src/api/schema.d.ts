@@ -7856,6 +7856,11 @@ export interface components {
             /** Dec Deg */
             dec_deg: number;
             /**
+             * Candidate
+             * @description A recent discovery no spectrum confirms yet.
+             */
+            candidate: boolean;
+            /**
              * Size Arcmin
              * @description Major axis.
              */
@@ -9178,6 +9183,11 @@ export interface components {
             match: components["schemas"]["Match"];
             /** In Archive */
             in_archive: boolean;
+            /**
+             * Candidate
+             * @description A recent discovery no spectrum confirms yet.
+             */
+            candidate: boolean;
         };
         /**
          * NameSearch
@@ -15478,7 +15488,7 @@ export interface components {
          * @description The legend's groups, in the order that decides for an object of many catalogues.
          * @enum {string}
          */
-        SkyGroup: "messier" | "ngc" | "ic" | "sharpless" | "lbn" | "vdb" | "dark" | "other";
+        SkyGroup: "messier" | "ngc" | "ic" | "sharpless" | "lbn" | "vdb" | "dark" | "recent" | "other";
         /**
          * SkyKeyIn
          * @description Request with the light-pollution map service key to try and save; empty removes it.

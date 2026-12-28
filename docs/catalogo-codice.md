@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16027 (funzioni 4547, componenti 772, costanti 3121, classi 1117, metodi 261, tipi 597, regole 5612).
+Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 261, tipi 597, regole 5612).
 
 ## backend/astrolog/__main__.py
 
@@ -1568,15 +1568,21 @@ Voci: 16027 (funzioni 4547, componenti 772, costanti 3121, classi 1117, metodi 2
 
 ## backend/astrolog/catalog/designation.py
 
+- `CLUSTER_CODES` costante: The codes of the star cluster lists, in the order that gives the main designation.
 - `CODES` costante: Every catalogue code `parse` can return.
+- `LESSER_CODES` costante: The codes of the lists nobody but a specialist knows: one tier for all.
+- `REMNANT_CODES` costante: Radio lists whose number is what a photographer writes for a supernova remnant.
 - `_AS_WRITTEN` costante: The code the shipped file uses where the user knows the extended spelling.
 - `_CATALOGS` costante: Code -> spellings, tried in order (it matters where one prefixes another). Written out: `Sh2` carries a digit, and `Lynds` is left out because it could be LBN or LDN.
+- `_CLUSTERS` costante: Star cluster lists, each written one way or with its short form.
 - `_DIGITS` costante: Leading zeros do not count (`NGC 0224`); up to two trailing letters do (`NGC 7331A` is another). The number starts at a non-zero digit: `0*(\d+)` splits zeros many ways, quadratic backtracking.
+- `_DISCOVERERS` costante: The amateurs' own lists, by discoverers' initials (Le Du et al. 2022); `Objet` is a second list. `St` alone is Stock for some: like Lynds it stays unread, and theirs is `PN St`, as in SIMBAD.
 - `_FLAGS` costante: regex flags of every designation pattern
 - `_NUMBER` costante: the number after a catalogue code, spaces or hyphens between
 - `_PATTERNS` costante: code, compiled name pattern
 - `_PK` costante: Perek-Kohoutek has no number but a galactic coordinate (`PK 205+14.1`).
 - `_SH2_SPACED` costante: SIMBAD writes `Sh 2-155`; detached from `Sh`, the 2 needs a separator after it (`Sh 21` is none).
+- `_SNR` costante: A remnant has its galactic place too (`SNR G74.0-8.5`, `G074.0-08.5`).
 - `_pattern` funzione: Inside an extended form space and hyphen are the same and may be missing: `Wolf-Rayet`, `Wolf Rayet` and `WolfRayet` are one catalogue.
 - `key` funzione: `NGC 224` -> `NGC|224`: one key written at load and searched here, instead of normalising columns inside the query, so the index is really used.
 - `parse` funzione: `(catalogue, number)`: `M31`, `M 31`, `M 031` and `Messier 31` are the same object.
@@ -1644,6 +1650,7 @@ Voci: 16027 (funzioni 4547, componenti 772, costanti 3121, classi 1117, metodi 2
 - `SkyGroup` classe: The legend's groups, in the order that decides for an object of many catalogues.
 - `WHOLE_SKY_DEG` costante: the sphere
 - `_CODES` costante: Each group's catalogue codes, the one that gives the label first.
+- `_RECENT_SOURCES` costante: Sources of the new discoveries (catalogo.md): their entries are a group of their own.
 - `_below` funzione: Share of the known values under each one, 0 to 1.
 - `_order` funzione: Indexes, first the largest and brightest: the mean of the two shares. Without a magnitude the size alone; a common name breaks a tie.
 - `_spacing` funzione: Degrees from each entry to the nearest one that comes before it.

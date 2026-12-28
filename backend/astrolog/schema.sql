@@ -1284,7 +1284,7 @@ CREATE TABLE typeless_folders (
 -- ============================================================ IL CATALOGO
 -- Derivato al 100%: si ricarica dal file impacchettato (`catalog/data/catalogo-*.json`) e
 -- non si modifica mai da qui. Sta nel database e non solo nel file perche' `identify` deve
--- poter chiedere "cosa c'e' in questo pezzo di cielo" con una query, non leggendo 22.080
+-- poter chiedere "cosa c'e' in questo pezzo di cielo" con una query, non leggendo tutte le
 -- voci a ogni frame.
 
 -- RILEVATO. Una voce di catalogo: un oggetto reale con almeno una designazione e un cielo.
@@ -1316,6 +1316,7 @@ CREATE TABLE catalog_entries (
   surface_brightness REAL,
   distance_ly        REAL,
   opacity            REAL,                      -- solo le nebulose oscure: la loro "luminosita'"
+  candidate          INTEGER NOT NULL DEFAULT 0 CHECK (candidate IN (0, 1)), -- scoperta che nessuno spettro conferma
   src_json           TEXT,                      -- da dove viene ogni valore
   -- quanto e' grande davvero: distanza per dimensione maggiore, due cifre (catalog/load.py)
   extent_ly          REAL CHECK (extent_ly > 0),
@@ -1337,7 +1338,7 @@ CREATE TABLE catalog_names (
   catalog     TEXT NOT NULL,                    -- `M`, `NGC`, `Abell`...
   designation TEXT NOT NULL,                    -- `31`, `224`, `1136`...
   -- La chiave con cui si cerca: `NGC|224`, scritta al caricamento. Normalizzare le colonne
-  -- dentro la query (UPPER, REPLACE) costringerebbe a leggere tutte le 24.266 righe a ogni
+  -- dentro la query (UPPER, REPLACE) costringerebbe a leggere ogni riga a ogni
   -- ricerca, e `identify` ne fara' una per frame.
   key         TEXT NOT NULL,
   slug        TEXT NOT NULL REFERENCES catalog_entries (slug) ON DELETE CASCADE,
@@ -1356,7 +1357,7 @@ CREATE UNIQUE INDEX catalog_names_one_primary ON catalog_names (slug) WHERE is_p
 CREATE TABLE catalog_labels (
   slug        TEXT PRIMARY KEY REFERENCES catalog_entries (slug) ON DELETE CASCADE,
   sky_group   TEXT NOT NULL CHECK (sky_group IN
-              ('messier', 'ngc', 'ic', 'sharpless', 'lbn', 'vdb', 'dark', 'other')),
+              ('messier', 'ngc', 'ic', 'sharpless', 'lbn', 'vdb', 'dark', 'recent', 'other')),
   label       TEXT NOT NULL,
   spacing_deg REAL NOT NULL CHECK (spacing_deg BETWEEN 0 AND 180)
 ) STRICT;

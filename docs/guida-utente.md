@@ -679,7 +679,9 @@ tuo setup, e **Inquadra questo** per passare a lui. **Tocca un punto qualsiasi**
 cio' che c'e' li', dal piu' grande.
 
 Il pulsante **Oggetti** apre la legenda: ogni gruppo di cataloghi ha il suo colore, e toccandolo lo
-spegni o lo riaccendi; un interruttore li toglie tutti. Il cursore **Quanti oggetti** decide quanti se ne
+spegni o lo riaccendi; un interruttore li toglie tutti. **Scoperte recenti** (verde lime) sono le nebulose
+trovate dagli astrofili negli ultimi anni: accanto al tipo leggi *candidata* quando nessuno spettro ha
+ancora confermato che cosa sono. Il cursore **Quanti oggetti** decide quanti se ne
 vedono: scendendo restano i piu' grandi e luminosi di ogni zona, al 100% ci sono tutti quelli che ci stanno. Sotto ci sono tre filtri: **Mai ripresi**,
 **Buoni stanotte** (gli altri restano, attenuati) e **Adatti al mio setup**, che toglie gli oggetti
 troppo piccoli per il tuo campo e scrive accanto a quelli grandi i pannelli del mosaico. Quanto piccolo e'

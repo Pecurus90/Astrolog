@@ -44,6 +44,7 @@ class NameRow(BaseModel):
         description="How it was found, strongest first; `misspelt`: one letter off."
     )
     in_archive: bool
+    candidate: bool = Field(description="A recent discovery no spectrum confirms yet.")
 
 
 class NameSearch(BaseModel):
@@ -134,6 +135,7 @@ class ListRow(BaseModel):
     constellation: str | None
     ra_deg: float
     dec_deg: float
+    candidate: bool = Field(description="A recent discovery no spectrum confirms yet.")
     size_arcmin: float | None = Field(description="Major axis.")
     magnitude: float | None
     surface_brightness: float | None

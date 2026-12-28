@@ -72,8 +72,10 @@ describe("Planner, le parole del catalogo", () => {
   })
 
   it("tipo e costellazione, ciascuno solo se c'e'", () => {
-    expect(tipoECostellazione({ type_code: null, constellation: null })).toBe("")
-    expect(tipoECostellazione({ type_code: "zzz", constellation: "Cyg" })).not.toContain("·")
+    expect(tipoECostellazione({ type_code: null, constellation: null, candidate: true })).toBe("")
+    expect(
+      tipoECostellazione({ type_code: "zzz", constellation: "Cyg", candidate: true }),
+    ).not.toContain("·")
     expect(verso("se")).toBe("sud-est")
   })
 

@@ -173,7 +173,20 @@ def test_an_empty_archive_is_said(cielo):
 
 def _voce(maggiore=None, minore=None, angolo=None):
     return Entry(
-        "x", "X 1", None, None, None, 0.0, 0.0, maggiore, minore, angolo, None, None, frozenset()
+        "x",
+        "X 1",
+        None,
+        None,
+        None,
+        0.0,
+        0.0,
+        maggiore,
+        minore,
+        angolo,
+        None,
+        None,
+        frozenset(),
+        False,
     )
 
 

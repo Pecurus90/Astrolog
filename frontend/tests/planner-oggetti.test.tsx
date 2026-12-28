@@ -222,7 +222,7 @@ describe("sopra la foto", () => {
     await conFoto()
     const q = chiesta("objects")
     expect(q?.get("ra_deg")).toBe("10.68")
-    expect(q?.getAll("group")).toHaveLength(8)
+    expect(q?.getAll("group")).toHaveLength(9)
     expect([q?.get("width_deg"), q?.get("height_deg")]).toEqual(["2.5", "1.7"])
     const [ngc, m] = [...cielo().querySelectorAll<SVGElement>("[data-oggetti] > g")]
     expect(m?.textContent).toBe("M 110")
@@ -443,7 +443,7 @@ describe("la legenda e' il filtro", () => {
     await waitFor(() => expect(chiesta("objects")?.getAll("group")).not.toContain("ngc"))
     tocca(400, 500)
     risponde({ tipo: "punto", posto: { ra: 10.5, dec: 41 } })
-    await waitFor(() => expect(chiesta("objects/at")?.getAll("group")).toHaveLength(7))
+    await waitFor(() => expect(chiesta("objects/at")?.getAll("group")).toHaveLength(8))
     expect(JSON.parse(localStorage.getItem("astrolog.cielo.oggetti") ?? "{}")).toMatchObject({
       spenti: ["ngc"],
     })
@@ -526,6 +526,6 @@ describe("la legenda e' il filtro", () => {
   it("una memoria rotta del browser riparte da tutto acceso", async () => {
     localStorage.setItem("astrolog.cielo.oggetti", "{rotto")
     await conFoto()
-    expect(chiesta("objects")?.getAll("group")).toHaveLength(8)
+    expect(chiesta("objects")?.getAll("group")).toHaveLength(9)
   })
 })

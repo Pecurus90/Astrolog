@@ -20,9 +20,15 @@ export function verso(settore: Direction): string {
 }
 
 /** "nebulosa a emissione , Cygnus": the catalogue's type word and the constellation's name. */
-export function tipoECostellazione(r: Pick<NameRow, "type_code" | "constellation">): string {
+export function tipoECostellazione(
+  r: Pick<NameRow, "type_code" | "constellation" | "candidate">,
+): string {
   const tipo = tipoDi(r)
-  return [tipo ? t(tipo) : "", r.constellation ? costellazione(r.constellation) : ""]
+  const detto = tipo ? t(tipo) : ""
+  return [
+    detto && r.candidate ? t("planner.card.candidate", { type: detto }) : detto,
+    r.constellation ? costellazione(r.constellation) : "",
+  ]
     .filter(Boolean)
     .join(" \u00b7 ")
 }

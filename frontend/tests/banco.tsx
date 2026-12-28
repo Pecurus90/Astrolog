@@ -38,7 +38,7 @@ export const SALUTE = {
   schema_tables: 22,
   data_root: null,
   catalog_entries: 22080,
-  catalog_version: "20260825-6ac5806f",
+  catalog_version: "20260825-prova",
 }
 
 /** La risposta di `/api/v1/settings`, col timbro del primo avvio o senza.

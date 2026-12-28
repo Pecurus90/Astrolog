@@ -28,6 +28,8 @@ CAMPI = (
     "magnitude", "magnitude_band",
     # cio' che si legge nella scheda
     "surface_brightness", "distance_ly", "opacity", "common_name",
+    # una scoperta che nessuno spettro conferma ancora: solo quando e' vero
+    "candidate",
     # da dove viene ogni valore
     "src",
 )  # fmt: skip

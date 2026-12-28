@@ -70,6 +70,7 @@ class NameHit:
     match: Match
     in_archive: bool
     magnitude: float | None
+    candidate: bool = False  # a discovery no spectrum confirms
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,12 +147,12 @@ def _texts(conn: sqlite3.Connection, q: str, *, misspelt: bool) -> dict[str, tup
 
 # The catalogue entries among a JSON list of slugs.
 _ENTRIES = (
-    "SELECT slug, name, common_name, type_code, constellation, ra_deg, dec_deg, magnitude"
-    " FROM catalog_entries WHERE slug IN (SELECT value FROM json_each(?))"
+    "SELECT slug, name, common_name, type_code, constellation, ra_deg, dec_deg, magnitude,"
+    " candidate FROM catalog_entries WHERE slug IN (SELECT value FROM json_each(?))"
 )
 # The added objects among a JSON list of prefixed keys, in the same columns.
 _ADDED = (
-    "SELECT :added || key, NULL, NULL, type_code, NULL, ra_deg, dec_deg, NULL FROM added_objects"
+    "SELECT :added || key, NULL, NULL, type_code, NULL, ra_deg, dec_deg, NULL, 0 FROM added_objects"
     " WHERE :added || key IN (SELECT value FROM json_each(:keys))"
 )
 
@@ -182,6 +183,7 @@ def _hits(conn: sqlite3.Connection, found: dict[str, tuple[Match, str]]) -> list
             match=found[r[0]][0],
             in_archive=r[0] in shot,
             magnitude=r[7],
+            candidate=bool(r[8]),
         )
         for r in rows
     ]

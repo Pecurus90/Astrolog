@@ -3864,7 +3864,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-planner-solare__foto, .al-plan__foto-aladin { left: var(--foto-x); top: var(--foto-y); }
 .al-plan__foto-aladin { width: var(--foto-l); height: var(--foto-a); }
 /* Planner · objects over the photo · a colour each group, on every map */
-:root { --oggetti-messier: #ff5ad1; --oggetti-ngc: #ffd83d; --oggetti-ic: #7dff9a; --oggetti-sharpless: #4fe0ff; --oggetti-lbn: #ff8272; --oggetti-vdb: #8fb4ff; --oggetti-dark: #e3e6ee; --oggetti-other: #c9a2ff; }
+:root { --oggetti-messier: #ff5ad1; --oggetti-ngc: #ffd83d; --oggetti-ic: #7dff9a; --oggetti-sharpless: #4fe0ff; --oggetti-lbn: #ff8272; --oggetti-vdb: #8fb4ff; --oggetti-dark: #e3e6ee; --oggetti-recent: #b8f000; --oggetti-other: #c9a2ff; }
 /* Planner · objects over the photo · region, dot and label, haloed in black */
 .al-plan__oggetto { opacity: var(--opacita); }
 .al-plan__oggetto > ellipse { fill: none; stroke: var(--oggetto-colore); stroke-width: 1.4; stroke-opacity: .85; vector-effect: non-scaling-stroke; }

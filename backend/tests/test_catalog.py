@@ -254,12 +254,12 @@ def test_a_catalogue_code_nobody_can_read_is_said_out_loud(conn, tmp_path, caplo
     """Una sigla con un codice che il lettore non conosce entra nel database ma non si potra'
     mai cercare: e' il guasto delle 313 Sharpless, e senza avviso il prossimo catalogo lo
     rifarebbe in silenzio. La voce resta -- vale anche senza quella sigla -- ma si sa."""
-    strano = dict(VOCI[0], slug="cr-399", n=[["Cr", "399"]])
+    strano = dict(VOCI[0], slug="gum-12", n=[["Gum", "12"]])
     with caplog.at_level("WARNING"):
         load.load_catalog(conn, scrivi(tmp_path / "catalogo-x.json", "x", [strano]))
-    assert "Cr" in caplog.text and "non si sanno leggere" in caplog.text
+    assert "Gum" in caplog.text and "non si sanno leggere" in caplog.text
     assert conn.execute("SELECT COUNT(*) FROM catalog_entries").fetchone()[0] == 1
-    assert lookup.by_designation(conn, "Cr 399") is None
+    assert lookup.by_designation(conn, "Gum 12") is None
 
 
 def test_a_designation_claimed_twice_does_not_leave_an_entry_nameless(conn, tmp_path, caplog):
@@ -349,6 +349,14 @@ def test_the_bundled_catalogue_loads_and_answers(conn):
 
     assert lookup.by_designation(conn, "Sh2 155").slug
     assert lookup.by_designation(conn, "M 31").common_name
+    # le fonti del passo 45.0.1.3: i cento Hickson, i resti, gli ammassi, le scoperte
+    hickson = "SELECT COUNT(*) FROM catalog_names WHERE catalog = 'HCG'"
+    assert conn.execute(hickson).fetchone()[0] == 100
+    assert lookup.by_designation(conn, "G74.0-8.5").name == "Sh2 103"
+    assert lookup.by_designation(conn, "Collinder 399").common_name == "Coathanger"
+    assert lookup.by_designation(conn, "SNR G184.6-5.8").name == "M 1"
+    dubbie = dict(conn.execute("SELECT slug, candidate FROM catalog_entries"))
+    assert (dubbie["stdr-1"], dubbie["pre-71"], dubbie["m-31"]) == (0, 1, 0)
     senza_famiglia = conn.execute(
         "SELECT COUNT(*) FROM catalog_entries WHERE kinds_json IS NULL"
     ).fetchone()[0]

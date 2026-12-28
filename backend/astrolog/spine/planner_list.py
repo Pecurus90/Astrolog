@@ -187,6 +187,7 @@ class Entry:
     magnitude: float | None
     surface: float | None
     catalogues: frozenset[CatalogueGroup]
+    candidate: bool  # a discovery no spectrum confirms
 
     @property
     def known(self) -> bool:
@@ -236,11 +237,11 @@ _ENTRIES = """
 SELECT e.slug, e.name, e.common_name, e.type_code, e.constellation, e.ra_deg, e.dec_deg,
        e.size_major_arcmin, e.size_minor_arcmin, e.position_angle_deg, e.magnitude,
        e.surface_brightness, (SELECT json_group_array(n.catalog) FROM catalog_names n
-                              WHERE n.slug = e.slug)
+                              WHERE n.slug = e.slug), e.candidate
 FROM catalog_entries e
 UNION ALL
 SELECT :added || key, name, NULL, type_code, NULL, ra_deg, dec_deg, NULL, NULL, NULL, NULL, NULL,
-       '[]'
+       '[]', 0
 FROM added_objects
 """
 # Per catalog object in the Archive: frames, integration s, untimed frames, productions.
@@ -265,7 +266,7 @@ def _groups(codes: Iterable[str]) -> frozenset[CatalogueGroup]:
 def entries(conn: sqlite3.Connection) -> dict[str, Entry]:
     """Catalog entries and added objects the Planner can list, by key."""
     return {
-        r[0]: Entry(*r[:12], catalogues=_groups(json.loads(r[12])))
+        r[0]: Entry(*r[:12], catalogues=_groups(json.loads(r[12])), candidate=bool(r[13]))
         for r in conn.execute(_ENTRIES, {"added": ADDED_SLUG})
     }
 

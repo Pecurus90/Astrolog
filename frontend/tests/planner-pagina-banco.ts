@@ -28,6 +28,7 @@ export function rigaDellaLista(r: Partial<ListRow> = {}): ListRow {
     size_arcmin: 190,
     magnitude: 3.4,
     surface_brightness: null,
+    candidate: false,
     visible_min: 380,
     highest_alt: 72,
     highest_at: D("01:10"),

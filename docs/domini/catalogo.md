@@ -92,10 +92,37 @@ Stellarium e' GPL-2.0-or-later; SIMBAD CC-BY-4.0 con la citazione di Wenger 2000
 estingue gli obblighi, li concentra -- e la provenienza per campo (`src`) dice quale valore
 viene da chi.
 
+## Le fonti aggiunte (passo 45.0.1.3, 28/12/2026)
+
+`tools/completa_catalogo.py` parte dal file spedito, riempie buchi e aggiunge voci; non cambia un
+valore che c'e'. Da 22.080 a 23.625 voci; dimensioni da 15.826 a 17.705.
+
+| fonte | entra | resta fuori |
+|---|---|---|
+| Hickson 1982 (VII/213) | i 97 gruppi che mancavano | la magnitudine: e' in rosso, banda che non abbiamo |
+| Le Du et al. 2022 (A&A 666, A152) | 818 planetarie degli astrofili, StDr compresi; **candidata** se HASH non dice T o L (645) | la tabella 3: smentite |
+| Fesen et al. 2024, Drechsler et al. 2023 | tre resti nuovi e l'arco SDSO 1 vicino a M 31, a mano | |
+| Green, ottobre 2024 (VII/297) | i 98 resti con un paragrafo *Optical* nelle schede di Green; 9 erano gia' nostri | 212 visti solo in radio, X o infrarosso |
+| Hunt e Reffert 2024 (A&A 686, A42) | 536 ammassi confermati da Gaia **con un nome di prima di Gaia** e un diametro in Dias (B/ocl); le sigle Cr, Tr... sulle voci nostre | UBC, HSC, Theia...: li vede solo Gaia, in foto non c'e' niente |
+| Acker 1992 (V/84), Dias | 326 diametri di planetarie, 20 di ammassi | i limiti («< 5″»): non sono misure |
+| Stellarium | i nomi comuni, e la Gruccia (Cr 399), che non e' un ammasso vero | |
+
+Valutate e lasciate fuori: **regioni HII WISE** (8.399, viste nell'infrarosso; le ottiche sono gia' Sh2
+e RCW), **nubi di Dobashi 2011** (7.614 senza un nome che qualcuno scriva, sopra LDN e B),
+**Mandel-Wilson** (nessuna fonte pubblica con le coordinate), **Gaia DR4** (al 28/12/2026 solo 11
+ammassi nuovi pubblicati). OpenNGC v20260501 e' ancora l'ultima.
+
+- **Stesso oggetto solo se una fonte lo dice** e il posto torna (mezzo grado, o l'oggetto stesso): mai
+  per vicinanza. Due numeri dello stesso catalogo sono due oggetti.
+- **Una scoperta recente e' un gruppo suo** nella foto del cielo ([`carta.md`](carta.md)); la decide la fonte
+  (`src`), non la sigla. `candidate` si legge nel Planner dopo il tipo.
+- Il CDS e' fermo dal dicembre 2026 per un incidente: `--mirror https://vizier.cfa.harvard.edu`, che il
+  CDS stesso indica. SIMBAD non rispondeva: le dimensioni che ha in piu' si chiedono al prossimo giro.
+
 ## Quanto e' pieno, e perche' il resto non si riempie
 
-Misurato dopo l'arricchimento: coordinate, sigle, tipo e costellazione **100%**; magnitudine
-**70%**; dimensione **72%**; angolo di posizione **48%**; nome comune **3%**.
+Misurato dopo le fonti aggiunte: coordinate, sigle, tipo e costellazione **100%**; magnitudine
+**65%**; dimensione **75%**; angolo di posizione **45%**; nome comune **3%**.
 
 Il resto **non e' un buco**, ed e' stato verificato invece che supposto:
 
@@ -103,7 +130,7 @@ Il resto **non e' un buco**, ed e' stato verificato invece che supposto:
   Una **stella non ha dimensione** (792): e' un punto;
 - gli **ammassi di galassie** (1.350 senza magnitudine, 3.647 senza dimensione) sono oggetti
   che praticamente nessuno fotografa;
-- il **nome comune e' quasi esaurito**: su 22.080 voci, un giro completo di SIMBAD ne ha
+- il **nome comune e' quasi esaurito**: sulle 22.080 voci di prima, un giro completo di SIMBAD ne ha
   aggiunte **nove** -- e cinque sono arrivate solo dopo aver scoperto che il catalogo `Arp`
   li' si chiama `APG` (*Tadpole Galaxy*, *Mayall's Object*, *Zwicky's Triplet*). Wikidata sui
   Messier ne aggiunge **zero**: le sue etichette sono "Messier 92", cioe' la sigla. Il 3% non
@@ -135,7 +162,7 @@ regola "lettere, poi numero" lo spezza in `SH` + `2155`: sono le 313 voci Sharpl
 proprio quelle che si scrivono negli header a banda stretta. Per questo i cataloghi stanno in
 tabella, con la loro forma estesa accanto (`Barnard 33` e `B 33` sono lo stesso oggetto) --
 **tranne `Lynds`, che manca apposta**: e' l'autore sia di LBN sia di LDN, e indovinare
-manderebbe sull'oggetto sbagliato. La prova e' il giro completo: **tutte le 24.266
+manderebbe sull'oggetto sbagliato. La prova e' il giro completo: **tutte le
 designazioni del catalogo, in quattro grafie ciascuna, devono tornare quelle di partenza** (per
 le sigle `PK` tre: una coordinata galattica e' gia' impaginata, e uno zero in piu' la cambia).
 La grafia normalizzata si scrive **in colonna** al caricamento (`NGC 224` -> `NGC|224`), non

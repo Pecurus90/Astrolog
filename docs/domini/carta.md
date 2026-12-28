@@ -78,8 +78,8 @@ Gli oggetti del catalogo sopra la foto (Marco, 27/12/2026), come i nomi su una m
 sul telefono dal passo 44.3.2.11. La cupola usera' gli stessi gruppi, colori e regola (45.0.3).
 
 - **Gruppi e colori**, nell'ordine che decide per un oggetto di piu' cataloghi: Messier fucsia, NGC giallo (Marco), IC
-  verde, Sharpless e RCW azzurro, LBN corallo, vdB e Cederblad blu, LDN e Barnard bianco tratteggiato, gli altri
-  viola (token `--oggetti-*`). La sigla e' quella del gruppo; se la principale e' un'altra la scheda la dice.
+  verde, Sharpless e RCW azzurro, LBN corallo, vdB e Cederblad blu, LDN e Barnard bianco tratteggiato, le
+  scoperte recenti lime (le fonti in [`catalogo.md`](catalogo.md)), gli altri viola (token `--oggetti-*`). La sigla e' quella del gruppo; se la principale e' un'altra la scheda la dice.
 - **Quando uno compare** (`catalog/sky_labels.py`, scritto al caricamento in `catalog_labels`): in ogni gruppo gli
   oggetti si mettono in fila per la media di due posti, quanti sono piu' piccoli e quanti meno luminosi (senza
   magnitudine conta la dimensione, a pari chi ha un nome). Ognuno ha un posto largo quanto la distanza dal piu' vicino

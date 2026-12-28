@@ -22,12 +22,13 @@ STILI = ("frontend", "src", "stili")
 # handoff/differenze-dalle-tavole.md (20/12: --accento-50 a 3:1, WCAG 1.4.11, e i due "col testo"
 # di chiaro/originale; 21/12: i livelli posizionati del Piano della notte, che la tavola mette in
 # linea e il foglio non portava; 26/12: il report della Ricerca sulla carta, che la tavola non
-# stampa; 27/12: gli oggetti sopra la foto del cielo, che la tavola non ha); mai per far passare
-# una modifica qualsiasi. Resta una **mappa**: quanti fogli lo decide la consegna.
+# stampa; 27/12: gli oggetti sopra la foto del cielo, che la tavola non ha; 28/12: il
+# colore delle scoperte recenti fra quegli oggetti); mai per far passare una modifica
+# qualsiasi. Resta una **mappa**: quanti fogli lo decide la consegna.
 CONSEGNA = "consegna/astrolog.css"
 VECCHIO = "vecchio/consegna.css"  # the phone's until step 48 (Marco 20/12)
 IMPRONTE = {
-    CONSEGNA: "0553af28ad7d0c2ae3e0c85628b338a34518375da2e78c3c93c00d463dd85efc",
+    CONSEGNA: "bf42298cd27127986d68332b68a95de18c5dab75e797f4f7f5a4b64196a52d91",
     "consegna/caratteri.css": "edf0e4ef85f0a477a69bb683f68ef01d1264a2176724602ee40e353290c4ba5d",
 }
 
