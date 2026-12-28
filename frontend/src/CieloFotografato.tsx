@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 
-import { t } from "./i18n"
+import { numero, t } from "./i18n"
 import { type Cielo, NOMI } from "./PlannerInquadraCielo"
 import type { Inquadra } from "./PlannerInquadraStato"
 
@@ -37,7 +37,7 @@ export function CieloFotografato({ q }: { q: Inquadra }) {
   )
 }
 
-/** "Immagine di Aladin": the seven maps (tavola v139 Planner 143). */
+/** "Immagine di Aladin": the eight maps (tavola v139 Planner 143). */
 export function SceltaDellaMappa({ cielo }: { cielo: Cielo }) {
   if (cielo.scelta === null || cielo.stato === "senza") return null
   return (
@@ -53,6 +53,28 @@ export function SceltaDellaMappa({ cielo }: { cielo: Cielo }) {
         </option>
       ))}
     </select>
+  )
+}
+
+/** The fade between DSS2 and the map chosen, whose name is above it. */
+export function Dissolvenza({ cielo }: { cielo: Cielo }) {
+  const { dissolvenza: x, stato } = cielo
+  if (!x || stato !== "arrivata") return null
+  return (
+    <label className="al-plan__riga-26 al-cliccabile al-filo al-fondo--carta al-angolo-pillola al-testo al-testo--piccolo al-testo--pieno">
+      <span>{t("planner.sky.fade.from")}</span>
+      <input
+        type="range"
+        className="al-cursore"
+        aria-label={t("planner.sky.fade", { mappa: x.nome })}
+        aria-valuetext={`${numero(x.quota)}%`}
+        min={0}
+        max={100}
+        step={5}
+        value={x.quota}
+        onChange={(e) => x.cambia(Number(e.target.value))}
+      />
+    </label>
   )
 }
 

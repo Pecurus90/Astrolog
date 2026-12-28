@@ -1733,6 +1733,7 @@ Archivio: C6c2.
   server, non della pagina.
 - **Cosa c'e' qui** (passo 45.0.1.1). Tavola: niente. App: gli oggetti del catalogo sopra la foto, il pulsante
   «Oggetti» con la legenda che fa da filtro e il cursore «Quanti oggetti», il riquadro «Cosa c'e' qui» al tocco (`carta.md`). Perche': Marco, 27/12.
+  Un'ottava mappa, «Polveri», e il cursore «DSS2» sotto la tendina, che sfuma la mappa scelta in DSS2 (45.0.1.2). Perche': Marco, 27/12.
   Nel foglio: gli otto colori `--oggetti-*`, il pezzo nuovo `al-cursore`, le sigle col bordo nero, i due riquadri, il bordo nero al credito, che nelle finestre strette sale
   sopra il righello. Zoom fino a 90° di cielo, dove la tavola si ferma a 4 volte il campo.
 - **Spostare il centro** (fatto sul computer, 45.0.1). Tavola: «Adatta» rimette anche il centro

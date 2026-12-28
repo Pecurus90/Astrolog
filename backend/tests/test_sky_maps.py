@@ -352,13 +352,39 @@ def test_the_maps_come_with_their_tiles_and_whether_they_cover_the_place(client)
     r = client.get("/api/v1/sky/maps", params={"dec_deg": -40}, headers={TOKEN_HEADER: CHIAVE})
     mappe = r.json()["maps"]
     assert [m["key"] for m in mappe] == [m.value for m in SkyMap]
-    assert [m["key"] for m in mappe if m["covered"]] == ["dss2", "ha_south"]
+    assert [m["key"] for m in mappe if m["covered"]] == ["dss2", "ha_south", "dust"]
     assert mappe[0] == {
         "key": "dss2",
         "url": "/api/v1/sky/hips/dss2",
         "format": "jpeg",
         "covered": True,
         "credit": "Digitized Sky Survey · STScI/NASA, CDS",
+        "look": None,
     }
     assert mappe[2]["format"] == "png"
     assert "CC BY-NC-SA 4.0" in mappe[2]["credit"]
+
+
+def test_the_dust_comes_as_measures_with_how_to_draw_them(client, cds):
+    """Le jpeg di WSSA appiattiscono i cirri: si chiedono i FITS, e si dice come disegnarli."""
+    r = client.get("/api/v1/sky/maps", params={"dec_deg": -89}, headers={TOKEN_HEADER: CHIAVE})
+    polveri = r.json()["maps"][-1]
+    assert (polveri["key"], polveri["format"], polveri["covered"]) == ("dust", "fits", True)
+    assert "Meisner & Finkbeiner" in polveri["credit"]
+    assert polveri["look"] == {"low": 0.0, "high": 6000.0, "stretch": "log"}
+    fits = "Norder7/Dir190000/Npix196607.fits"  # l'ultima dell'ordine 7: 12 * 4^7 - 1
+    cds.file[fits] = b"SIMPLE  = una tessera"
+    t = client.get(f"/api/v1/sky/hips/dust/{fits}", headers={"accept-encoding": "gzip"})
+    assert (t.status_code, t.headers["content-type"]) == (200, "application/fits")
+    assert cds.chiesti == [f"https://alasky.cds.unistra.fr/WSSA/{fits}"]
+    assert sky_maps.address(SkyMap.DUST, fits.replace(".fits", ".jpg")) is None
+
+
+def test_a_fits_tile_is_not_compressed(client, cds):
+    """Un megabyte di misure non si stringe: comprimerlo spenderebbe solo la CPU del NAS."""
+    cds.file["Norder3/Dir0/Npix100.fits"] = b"SIMPLE  = " + b" " * 5000
+    r = client.get(
+        "/api/v1/sky/hips/dust/Norder3/Dir0/Npix100.fits", headers={"accept-encoding": "gzip"}
+    )
+    assert r.status_code == 200
+    assert "content-encoding" not in r.headers

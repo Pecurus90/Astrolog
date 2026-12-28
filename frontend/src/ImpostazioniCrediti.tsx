@@ -70,6 +70,12 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         uso: "credits.mapsNarrow",
         href: "http://amundsen.astro.swarthmore.edu/SHASSA/",
       },
+      {
+        nome: "WISE 12 \u{00b5}m (WSSA)",
+        chi: "Meisner & Finkbeiner, 2014, ApJ 781, 5 \u{00b7} ODbL 1.0",
+        uso: "credits.maps",
+        href: "https://alasky.cds.unistra.fr/WSSA/",
+      },
     ],
   },
   {

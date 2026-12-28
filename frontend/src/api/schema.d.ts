@@ -2899,7 +2899,7 @@ export interface paths {
          * Sky Map File
          * @description A file of the map's HiPS (IVOA HiPS 1.0): a tile, its description, its coverage. Read from
          *     this server's disk, or brought from the CDS the first time. Asked by Aladin Lite, without the
-         *     key: public pictures, from a fixed host.
+         *     key: public surveys, from a fixed host.
          *
          *     404 `no_tile`: no sky of this map there, or not a HiPS file. 504 `map_unreachable`.
          */
@@ -8030,6 +8030,18 @@ export interface components {
             language: string;
             /** Theme Accent */
             theme_accent: string;
+        };
+        /**
+         * Look
+         * @description How Aladin Lite draws a map of measures: the values black and white, the curve between.
+         */
+        Look: {
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Stretch */
+            stretch: string;
         };
         /**
          * LookalikeEdit
@@ -15495,7 +15507,7 @@ export interface components {
          * @description The maps to choose from, in the page's order (carta.md, "Mappe a scelta").
          * @enum {string}
          */
-        SkyMap: "dss2" | "panstarrs" | "ha" | "oiii" | "sii" | "ohs" | "ha_south";
+        SkyMap: "dss2" | "panstarrs" | "ha" | "oiii" | "sii" | "ohs" | "ha_south" | "dust";
         /**
          * SkyMapOut
          * @description A map to put under the field, its name from the key.
@@ -15509,7 +15521,7 @@ export interface components {
             url: string;
             /**
              * Format
-             * @description Its tiles: `jpeg` or `png`.
+             * @description Its tiles: `jpeg`, `png` or `fits`.
              */
             format: string;
             /**
@@ -15522,6 +15534,8 @@ export interface components {
              * @description Author and licence, shown with the map; never translated.
              */
             credit: string;
+            /** @description Null: its tiles are pictures already. */
+            look: components["schemas"]["Look"] | null;
         };
         /**
          * SkyMaps
@@ -22931,6 +22945,7 @@ export interface operations {
                 content: {
                     "image/jpeg": unknown;
                     "image/png": unknown;
+                    "application/fits": unknown;
                 };
             };
             /** @description Validation Error */

@@ -8,7 +8,12 @@ import { Icona } from "./componenti/Icona"
 import { Scheletro } from "./componenti/Scheletro"
 import { gradi, maiuscola, t } from "./i18n"
 import { campoScritto } from "./PlannerDati"
-import { CieloFotografato, CreditoDelCielo, SceltaDellaMappa } from "./CieloFotografato"
+import {
+  CieloFotografato,
+  CreditoDelCielo,
+  Dissolvenza,
+  SceltaDellaMappa,
+} from "./CieloFotografato"
 import type { StatoDelCielo } from "./PlannerInquadraCielo"
 import { CartaDeiMesi, CartaDelProgetto } from "./PlannerInquadraColonna"
 import { CartaDellePose } from "./PlannerInquadraPose"
@@ -104,10 +109,13 @@ export function PlannerInquadra({
             </span>
             <PillolaDeiFrame q={q} />
           </div>
-          <div className="al-riga al-spazio-3 al-fisso al-a-destra al-cliccabile">
-            <BottoneOggetti q={q} />
-            <SceltaDellaMappa cielo={q.cielo} />
-            <BottoneAdatta q={q} />
+          <div className="al-colonna al-colonna--a-destra al-spazio-3 al-fisso al-a-destra">
+            <div className="al-riga al-spazio-3 al-cliccabile">
+              <BottoneOggetti q={q} />
+              <SceltaDellaMappa cielo={q.cielo} />
+              <BottoneAdatta q={q} />
+            </div>
+            <Dissolvenza cielo={q.cielo} />
           </div>
         </div>
 

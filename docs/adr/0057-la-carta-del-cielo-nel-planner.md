@@ -29,6 +29,9 @@ disegna mappe fotografate, non una cupola con un orizzonte.
   pubbliche. Telefoni e altri PC no (403).
 - **`log: false`**: Aladin di suo avvisa il CDS a ogni avvio, con l'indirizzo della pagina. Da AstroLog non parte.
 
+- **Una mappa di misure si disegna in Aladin** (45.0.1.2): per le polveri passano i FITS cosi' come sono, e il backend dice
+  taglio e curva. La dissolvenza e' un secondo strato di Aladin, DSS2 sopra la mappa, chiesto solo quando serve.
+
 ## Alternative guardate (27/12/2026)
 
 - **Ritagli gia' fatti dal CDS** (hips2fits, come le tavole): niente libreria, ma ogni spostamento e' una richiesta

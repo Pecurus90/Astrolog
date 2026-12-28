@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from .. import sky_maps
-from ..sky_maps import Miss, SkyMap
+from ..sky_maps import Look, Miss, SkyMap
 
 # Where Aladin asks the tiles, one folder per map: open without the key (`access.TILES`).
 TILES_PATH = "/api/v1/sky/hips/"
@@ -26,9 +26,10 @@ class SkyMapOut(BaseModel):
 
     key: SkyMap
     url: str = Field(description="Its HiPS folder on this server, as Aladin Lite takes it.")
-    format: str = Field(description="Its tiles: `jpeg` or `png`.")
+    format: str = Field(description="Its tiles: `jpeg`, `png` or `fits`.")
     covered: bool = Field(description="Whether it has sky at the declination asked.")
     credit: str = Field(description="Author and licence, shown with the map; never translated.")
+    look: Look | None = Field(description="Null: its tiles are pictures already.")
 
 
 class SkyMaps(BaseModel):
@@ -51,6 +52,7 @@ def sky_map_list(
                 format=source.format,
                 covered=sky_maps.covers(key, dec_deg),
                 credit=source.credit,
+                look=source.look,
             )
             for key, source in sky_maps.SOURCES.items()
         ]
@@ -61,12 +63,12 @@ def sky_map_list(
 @router.get(
     TILES_PATH.removeprefix(router.prefix) + "{key}/{path:path}",
     response_class=Response,
-    responses={200: {"content": {"image/jpeg": {}, "image/png": {}}}},
+    responses={200: {"content": {"image/jpeg": {}, "image/png": {}, _TYPES["fits"]: {}}}},
 )
 def sky_map_file(request: Request, key: SkyMap, path: str) -> Response:
     """A file of the map's HiPS (IVOA HiPS 1.0): a tile, its description, its coverage. Read from
     this server's disk, or brought from the CDS the first time. Asked by Aladin Lite, without the
-    key: public pictures, from a fixed host.
+    key: public surveys, from a fixed host.
 
     404 `no_tile`: no sky of this map there, or not a HiPS file. 504 `map_unreachable`."""
     content = request.app.state.sky_tiles.read(key, path)

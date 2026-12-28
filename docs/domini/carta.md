@@ -9,7 +9,8 @@ Aladin Lite sotto il campo per inquadrare. Lo schema che resta senza la foto sta
 |---|---|
 | Vedo il mio campo su una foto vera del cielo, alla scala giusta | `cielo-visore.test.ts`, `planner-cielo.test.tsx`; misura in ADR 0057 |
 | Sposto il cielo sotto il campo e il centro finisce nel progetto | *il centro si sposta* (`planner-cielo.test.tsx`) |
-| Scelgo fra sette mappe; dove una non arriva me lo dice | *le mappe*; `test_sky_maps.py` |
+| Scelgo fra otto mappe; dove una non arriva me lo dice | *le mappe*; `test_sky_maps.py` |
+| Sfumo la mappa scelta in DSS2, nello stesso punto | *la dissolvenza verso DSS2*; *la mappa sopra* (`cielo-visore.test.ts`) |
 | Cio' che ho gia' guardato resta, anche senza rete, entro un tetto | `test_sky_maps.py` |
 | La pagina che porta la chiave resta chiusa | `test_api_page.py` (*aladin_s_page*), `test_sky_maps.py` |
 | Vedo cosa c'e' in ogni pezzo di cielo, e avvicinandomi ne vedo di piu' | `test_sky_labels.py`, `test_api_sky_objects.py`, *planner-oggetti* |
@@ -36,11 +37,28 @@ Aladin Lite sotto il campo per inquadrare. Lo schema che resta senza la foto sta
 | SII | simg.de/P/NSNS/DR0_2/sii8 | da −16° | png, 6 | idem |
 | OIII · Hα · SII | simg.de/P/NSNS/DR0_2/ohs8 | da −16° | png, 6 | idem |
 | Hα sud | CDS/P/SHASSA/H | fino a +15° | jpeg, 4 | Swarthmore College |
+| Polveri | CDS/P/WISE/WSSA/12um | tutte | fits, 7 | Meisner & Finkbeiner 2014; HiPS ODbL-1.0 |
 
 - **Dove una mappa non ha cielo** resta DSS2 e la carta lo dice («{mappa} copre solo {zona}: resta DSS2», tavola
   v139). Conta la declinazione del centro. I limiti sono misurati al MocServer su
   quattro ascensioni rette (PanSTARRS finisce fra −30,9° e −32,1°, NSNS fra −16,9° e −17,5°); SHASSA dalla sua descrizione (il suo MOC dice tutto il
   cielo, ed e' sbagliato).
+- **Polveri** (Marco, 27/12/2026): polvere diffusa a 12 µm di WISE, stelle quasi tutte tolte, 15". Si chiedono i FITS, non
+  le jpeg, che appiattiscono i cirri a pochi grigi: da 0 a 6000 in scala logaritmica, uguale ovunque. Una tessera
+  pesa 1 MB: la prima volta e' piu' lenta.
+- **Dissolvenza** (Marco, 27/12/2026): con una mappa diversa da DSS2 un cursore «DSS2» sotto la tendina, da 0% (solo
+  DSS2) a 100% (solo la mappa, la partenza). Sotto il 100% DSS2 si posa sopra la mappa, e il credito nomina tutte e
+  due. Cambiando mappa la misura resta, riaprendo la pagina si riparte da 100%.
+- **Mappe confrontate e lasciate fuori** (27/12/2026, stesse zone disegnate da Aladin Lite 3.9.5): si aggiunge solo cio' che le
+  altre non mostrano.
+
+| mappa | contro | cosa si e' visto |
+|---|---|---|
+| Finkbeiner Hα, 6' | NSNS, SHASSA | a nord (Orione, Cigno, Eridano) NSNS mostra le stesse nubi piu' nitide; a sud si legge meglio di SHASSA solo in campo largo (Gum, 20°), sotto i 5° si vedono i pixel |
+| DESI Legacy DR10 | PanSTARRS | aloni e gusci piu' chiari (NGC 474), colore dove PanSTARRS manca (NGC 1365); ma M 51 e M 101 azzurre e buchi (67% del cielo, Quintetto di Stephan fuori). Proposta, Marco non l'ha scelta |
+| AllWISE colore | WSSA | riquadri di fondo diverso (Toro, Rho Ophiuchi, Cigno), cirri deboli assenti (M 81, Polare) |
+| IRIS colore | WSSA | bella nel Toro, ma 6' di risoluzione e tutta bianca in Rho Ophiuchi e nel Cigno |
+
 - NSNS e' non commerciale: mai nel pacchetto, ammessa solo scaricata in cache, col credito accanto alla carta
   (Marco, 24/10/2026; ADR 0003). Fuori Mellinger («All rights reserved»). «DSS2 Hα» non esiste.
 - **Solo cache, nessun pulsante «scarica il cielo»** (ADR 0006): le tessere passano dal nostro server, che le

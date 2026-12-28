@@ -440,7 +440,13 @@ def create_app(  # noqa: PLR0913
     # a JPEG does not shrink: compressing the previews would only spend the NAS's CPU
     app.add_middleware(
         GZipMiddleware,
-        exclude_content_types=(*NOT_GZIPPED, "image/jpeg", "image/png", *page.FONT_TYPES.values()),
+        exclude_content_types=(
+            *NOT_GZIPPED,
+            "image/jpeg",
+            "image/png",
+            "application/fits",  # a map's measures: noise, that does not shrink either
+            *page.FONT_TYPES.values(),
+        ),
     )
 
     @app.middleware("http")

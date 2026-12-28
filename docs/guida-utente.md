@@ -662,7 +662,9 @@ subito cosa entra. **Trascina** il cielo per spostare il centro, o usa le **frec
 vanno piu' lontano); la **rotella** avvicina e allontana, *Rimetti al centro* torna sull'oggetto. Il
 centro che scegli si salva nel progetto. In alto a destra scegli l'**immagine**: *DSS2 colore* copre
 tutto il cielo, *PanSTARRS colore* e' piu' nitida, *Hα*, *OIII*, *SII* e la loro combinazione fanno
-vedere le nebulose del nord, *Hα sud* quelle del sud. Se una mappa non arriva fin li', l'app lo dice e
+vedere le nebulose del nord, *Hα sud* quelle del sud, *Polveri* la polvere fredda fra le stelle (i cirri
+attorno a M 81 o alla Polare), quasi senza stelle. Con un'immagine diversa da DSS2 compare un
+**cursore**: verso sinistra sfuma in *DSS2 colore*, nello stesso punto, e ritrovi le stelle. Se una mappa non arriva fin li', l'app lo dice e
 lascia DSS2. Le immagini vengono dal CDS di Strasburgo attraverso Aladin Lite: serve la rete la prima
 volta che guardi una zona, poi restano sul tuo computer (al massimo 2 GB, escono le piu' vecchie). Se il
 CDS non risponde resta lo schema: l'ellisse dell'oggetto e il campo, alla scala vera, con *Riprova

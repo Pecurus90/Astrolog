@@ -1,4 +1,4 @@
-"""The photographed sky (carta.md, ADR 0006, 0057): seven HiPS maps of the CDS, whose tiles stay on
+"""The photographed sky (carta.md, ADR 0006, 0057): eight HiPS maps of the CDS, whose tiles stay on
 disk only where the user has looked. Hosts fixed here, names only those a HiPS has."""
 
 import contextlib
@@ -17,7 +17,7 @@ from . import net
 _download = net.download
 _clock = time.monotonic
 
-# [T] all the maps together: about 10 MB an object looked at closely, so hundreds of them
+# [T] all the maps together: 10 MB an object looked at closely, 70 in the dust's FITS
 CEILING_BYTES = 2 * 1024**3
 _ROOM = 0.9  # [T] share kept when the ceiling is passed: not one deletion per tile
 SILENCE_S = 15  # [T] after a failure the other tiles do not wait their own timeout
@@ -36,6 +36,7 @@ class SkyMap(StrEnum):
     SII = "sii"
     OHS = "ohs"
     HA_SOUTH = "ha_south"
+    DUST = "dust"
 
 
 class Miss(StrEnum):
@@ -46,15 +47,25 @@ class Miss(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
+class Look:
+    """How Aladin Lite draws a map of measures: the values black and white, the curve between."""
+
+    low: float
+    high: float
+    stretch: str  # as Aladin names it
+
+
+@dataclass(frozen=True, slots=True)
 class Source:
-    """One map at the CDS: folder, deepest order, tile format, sky covered, credit."""
+    """One map at the CDS: folder, deepest order, tile format, sky covered, credit, look."""
 
     folder: str
     order: int
-    format: str  # as Aladin names it: jpeg, png
+    format: str  # as Aladin names it: jpeg, png, fits
     credit: str
     dec_min: float = -90.0  # [T] the sphere: no limit
     dec_max: float = 90.0  # [T] the sphere: no limit
+    look: Look | None = None  # None: its tiles are pictures already
 
     @property
     def suffix(self) -> str:
@@ -66,6 +77,9 @@ class Source:
 _NSNS = "Northern Sky Narrowband Survey, S. Ziegenbalg \u00b7 CC BY-NC-SA 4.0"
 # [M CDS MocServer, four right ascensions] ends between -16.9 and -17.5: whole degree inside
 _NSNS_SOUTH = -16.0
+# The dust, as the survey stores it: its faintest and its brightest keep their greys.
+# [M twelve fields: 2 is the darkest 1% near M 81, 2545 the brightest 1% in Cygnus]
+_DUST = Look(0.0, 6000.0, "log")
 # Where each map is and what it holds, in the page's order.
 # [C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright]
 SOURCES = {
@@ -82,13 +96,17 @@ SOURCES = {
     SkyMap.HA_SOUTH: Source(
         "SHASSA-H3", 4, "jpeg", "SHASSA \u00b7 Swarthmore College", dec_max=15.0
     ),
+    # its jpeg flatten the faint cirrus to a few greys: the measures instead
+    SkyMap.DUST: Source(
+        "WSSA", 7, "fits", "WISE 12 \u00b5m \u00b7 Meisner & Finkbeiner 2014", look=_DUST
+    ),
 }
 
 # Tiles in one folder. [C IVOA HiPS 1.0, 4.1: NorderK/DirD/NpixN, D = (N / 10000) * 10000]
 _PER_FOLDER = 10_000
 # A tile's path, or the preview of a whole order. [C IVOA HiPS 1.0, 4.1 and 4.3.2]
 _TILE = re.compile(
-    r"Norder(?P<k>\d{1,2})/(?:Allsky|Dir(?P<d>\d{1,9})/Npix(?P<n>\d{1,9}))\.(?P<ext>jpg|png)"
+    r"Norder(?P<k>\d{1,2})/(?:Allsky|Dir(?P<d>\d{1,9})/Npix(?P<n>\d{1,9}))\.(?P<ext>jpg|png|fits)"
 )
 _CARD = "properties"  # the map's own description, the first file Aladin asks
 _COVERAGE = "Moc.fits"  # where the map has sky

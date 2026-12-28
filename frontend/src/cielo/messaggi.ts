@@ -3,6 +3,8 @@
  * photographed sky and turns pixels into sky; field, handle and words stay the Planner's.
  */
 
+import type { MappaDelCielo } from "../api/cielo"
+
 /** A place on the sky, J2000 degrees. */
 export interface Posto {
   ra: number
@@ -11,6 +13,14 @@ export interface Posto {
 
 /** Px from the field's centre, x to the right and y down. */
 export type Scarto = { x: number; y: number }
+
+/** A map for Aladin: its HiPS folder on our server, its tiles, how to draw it when they are
+ *  measures. */
+export interface Mappa {
+  url: string
+  formato: string
+  aspetto?: MappaDelCielo["look"]
+}
 
 /** The view to draw: field's centre, width in degrees, the object to point at, the logo's height.
  *  Asked again with the same centre, the sky stays where a push left it. */
@@ -34,8 +44,10 @@ export type Domanda =
   /** Which place of the sky is under these px from the centre. */
   | { tipo: "tocco"; x: number; y: number }
   | ({ tipo: "vista" } & Vista)
-  /** Which map, by its HiPS folder on our server; asked again, it starts over. */
-  | { tipo: "mappa"; url: string; formato: string }
+  /** Which map; asked again, it starts over. */
+  | ({ tipo: "mappa" } & Mappa)
+  /** A second map over the first, this opaque (0-1); null: none. */
+  | { tipo: "velo"; mappa: Mappa | null; quanto: number }
   /** The sky moves by these px under the field. */
   | { tipo: "sposta"; dx: number; dy: number }
 

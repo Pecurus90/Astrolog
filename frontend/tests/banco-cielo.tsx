@@ -19,8 +19,16 @@ const mappa = (key: string, covered = true) => ({
   format: "jpeg",
   covered,
   credit: `Autore di ${key}`,
+  look: null,
 })
-const MAPPE = [mappa("dss2"), mappa("ha"), mappa("ha_south", false), mappa("panstarrs", false)]
+export const ASPETTO = { low: 0, high: 6000, stretch: "log" }
+const MAPPE = [
+  mappa("dss2"),
+  mappa("ha"),
+  mappa("ha_south", false),
+  mappa("panstarrs", false),
+  { ...mappa("dust"), format: "fits", look: ASPETTO },
+]
 export const DSS2 = "/api/v1/sky/hips/dss2"
 
 /** What the page asked the frame, in order. */
@@ -121,7 +129,7 @@ export const centro = (ra: number, dec: number): Risposta => ({
 })
 /** Aladin answers every question still waiting for a centre, all with this one. */
 export function arriva(ra: number, dec: number) {
-  const senza: Domanda["tipo"][] = ["mappa", "tocco"]
+  const senza: Domanda["tipo"][] = ["mappa", "tocco", "velo"]
   const attese = () => chieste.filter((d) => !senza.includes(d.tipo)).length - risposti
   while (attese() > 0) risponde(centro(ra, dec))
 }

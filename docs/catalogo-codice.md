@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16020 (funzioni 4545, componenti 771, costanti 3119, classi 1116, metodi 261, tipi 596, regole 5612).
+Voci: 16027 (funzioni 4547, componenti 772, costanti 3121, classi 1117, metodi 261, tipi 597, regole 5612).
 
 ## backend/astrolog/__main__.py
 
@@ -1409,7 +1409,7 @@ Voci: 16020 (funzioni 4545, componenti 771, costanti 3119, classi 1116, metodi 2
 - `TILES_PATH` costante: Where Aladin asks the tiles, one folder per map: open without the key (`access.TILES`).
 - `_STATUS` costante: What a missing file answers.
 - `_TYPES` costante: The type of each file a HiPS has, by its extension; the map's card has none.
-- `sky_map_file` funzione: A file of the map's HiPS (IVOA HiPS 1.0): a tile, its description, its coverage. Read from this server's disk, or brought from the CDS the first time. Asked by Aladin Lite, without the key: public pictures, from a fixed host.
+- `sky_map_file` funzione: A file of the map's HiPS (IVOA HiPS 1.0): a tile, its description, its coverage. Read from this server's disk, or brought from the CDS the first time. Asked by Aladin Lite, without the key: public surveys, from a fixed host.
 - `sky_map_list` funzione: The maps to choose from, each with whether it covers this declination: outside, a map is black, and the page says it and shows DSS2, that covers the whole sky.
 
 ## backend/astrolog/api/sky_objects.py
@@ -5048,13 +5048,14 @@ Voci: 16020 (funzioni 4545, componenti 771, costanti 3119, classi 1116, metodi 2
 
 ## backend/astrolog/sky_maps.py
 
-- `CEILING_BYTES` costante: all the maps together: about 10 MB an object looked at closely, so hundreds of them
+- `CEILING_BYTES` costante: all the maps together: 10 MB an object looked at closely, 70 in the dust's FITS
 - `KEPT_S` costante: a survey is published once and for all; a month in the browser, for good on our disk
+- `Look` classe: How Aladin Lite draws a map of measures: the values black and white, the curve between.
 - `Miss` classe: Why a file is not given: the map has none there, or the CDS does not answer.
 - `SILENCE_S` costante: after a failure the other tiles do not wait their own timeout
 - `SOURCES` costante: Where each map is and what it holds, in the page's order.
 - `SkyMap` classe: The maps to choose from, in the page's order (carta.md, "Mappe a scelta").
-- `Source` classe: One map at the CDS: folder, deepest order, tile format, sky covered, credit.
+- `Source` classe: One map at the CDS: folder, deepest order, tile format, sky covered, credit, look.
 - `Source.suffix` metodo: The tiles' file extension.
 - `Tiles` classe: The maps' files on disk, brought the first time they are asked.
 - `Tiles.__init__` metodo: Nothing is read or made until the first file.
@@ -5065,6 +5066,7 @@ Voci: 16020 (funzioni 4545, componenti 771, costanti 3119, classi 1116, metodi 2
 - `_BEGINS` costante: How each file begins, or it is a hotel's login page.
 - `_CARD` costante: the map's own description, the first file Aladin asks
 - `_COVERAGE` costante: where the map has sky
+- `_DUST` costante: The dust, as the survey stores it: its faintest and its brightest keep their greys.
 - `_HIPS` costante: the CDS server all the maps are asked from
 - `_NSNS` costante: The narrowband survey's authors and licence, wanted beside the map (carta.md).
 - `_NSNS_SOUTH` costante: ends between -16.9 and -17.5: whole degree inside
@@ -8762,7 +8764,8 @@ Voci: 16020 (funzioni 4545, componenti 771, costanti 3119, classi 1116, metodi 2
 - `AUTORI` costante: The credit its authors ask, a name in every language.
 - `CieloFotografato` componente: Aladin's frame under the field, its middle on the field's centre (ADR 0057). Hidden until the map's first tile: the schema stays in its place.
 - `CreditoDelCielo` componente: The sky's bottom right (tavola v139 Planner 165): why DSS2 took the place of the map chosen and, once the photo is there, Aladin's link with the map's author and licence.
-- `SceltaDellaMappa` componente: "Immagine di Aladin": the seven maps (tavola v139 Planner 143).
+- `Dissolvenza` componente: The fade between DSS2 and the map chosen, whose name is above it.
+- `SceltaDellaMappa` componente: "Immagine di Aladin": the eight maps (tavola v139 Planner 143).
 
 ## frontend/src/CieloLista.tsx
 
@@ -10182,8 +10185,10 @@ Voci: 16020 (funzioni 4545, componenti 771, costanti 3119, classi 1116, metodi 2
 - `StatoDelCielo` tipo: What the sky under the field is doing: on its way, there, silent, or not for this browser.
 - `TOCCO` costante: Planner v139 `su`: under 3 px a press is a tap, not a drag
 - `ZONE` costante: The part of the sky a map covers, when it is not the northern one.
+- `perAladin` funzione: A map as Aladin's frame takes it.
 - `useCielo` funzione: The photographed sky under the field (carta.md): which map, Aladin's frame and what it says, the drag of the sky. The field stays put, the sky moves; the centre comes from Aladin.
 - `useCornice` funzione: Aladin's frame: what it says of itself, and the way to ask it. `onCentro`: a centre reached, `ultimo` when no other answer is on its way; `onPunto`: the place a tap asked.
+- `useDissolvenza` funzione: The fade of the map shown toward DSS2, the list's first: how much of the map is seen, %, and DSS2 over it (`velo`) only while it is asked.
 - `useMappa` funzione: The map chosen and the one shown: outside its sky a map is black, so DSS2, the list's first, takes its place and it is said.
 
 ## frontend/src/PlannerInquadraColonna.tsx
@@ -11924,6 +11929,7 @@ Voci: 16020 (funzioni 4545, componenti 771, costanti 3119, classi 1116, metodi 2
 ## frontend/src/cielo/messaggi.ts
 
 - `Domanda` tipo: From the Planner to the frame; `vista`, `sposta` and `oggetti` are answered by a `centro`.
+- `Mappa` tipo: A map for Aladin: its HiPS folder on our server, its tiles, how to draw it when they are measures.
 - `Posto` tipo: A place on the sky, J2000 degrees.
 - `Risposta` tipo: From the frame to the Planner.
 - `Scarto` tipo: Px from the field's centre, x to the right and y down.
@@ -11937,6 +11943,7 @@ Voci: 16020 (funzioni 4545, componenti 771, costanti 3119, classi 1116, metodi 2
 - `Attorno` tipo: What the viewer needs from outside: Aladin, the network, the voice towards the Planner.
 - `PASSO` costante: degrees of the step that tells where North is: over a px on the widest view
 - `TESSERA` costante: a tile of a map, among the files Aladin asks (IVOA HiPS 1.0, 4.1)
+- `VELO` costante: the second map's name among Aladin's layers
 - `visore` funzione: Aladin Lite as the Planner drives it: a view, a map, a push of the sky. It answers with the centre it reached, and tells a map that arrives from one that stays silent by its tiles.
 
 ## frontend/src/colonna.ts

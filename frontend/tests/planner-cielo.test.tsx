@@ -9,7 +9,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { PlannerObject } from "../src/api/planner"
 import { pulisci, scritture } from "./banco"
-import { apri, arriva, centro, chieste, cielo, DSS2, pronti, risponde, ultima } from "./banco-cielo"
+import {
+  apri,
+  arriva,
+  ASPETTO,
+  centro,
+  chieste,
+  cielo,
+  DSS2,
+  pronti,
+  risponde,
+  ultima,
+} from "./banco-cielo"
 import { oggetto } from "./banco-planner"
 
 const TROVATO = {
@@ -35,7 +46,12 @@ describe("l'immagine arriva", () => {
     await apri()
     expect(chieste).toEqual([])
     risponde({ tipo: "pronta" })
-    expect(ultima("mappa")).toEqual({ tipo: "mappa", url: DSS2, formato: "jpeg" })
+    expect(ultima("mappa")).toEqual({
+      tipo: "mappa",
+      url: DSS2,
+      formato: "jpeg",
+      aspetto: null,
+    })
     const v = ultima("vista")
     expect(v).toMatchObject({ ra: 10.68, dec: 41.27, oggetto: { ra: 10.68, dec: 41.27 } })
     expect((v as { fov: number }).fov).toBeGreaterThan(0)
@@ -129,6 +145,71 @@ describe("le mappe", () => {
     risponde({ tipo: "arrivata", url: DSS2 })
     expect(screen.getByText(frase)).toBeDefined()
     expect(screen.getByRole("link", { name: /Aladin Sky Atlas/ })).toBeDefined()
+  })
+})
+
+describe("la dissolvenza verso DSS2", () => {
+  const cursore = () => screen.queryByRole("slider", { name: /^Dissolvenza fra DSS2 e / })
+  const HA = "/api/v1/sky/hips/ha"
+  const apriSu = async (k: string) => {
+    localStorage.setItem("astrolog.cielo.mappa", k)
+    await apri()
+    risponde({ tipo: "pronta" })
+  }
+
+  it("le polveri arrivano come misure, con come disegnarle", async () => {
+    await apriSu("dust")
+    expect(ultima("mappa")).toMatchObject({ formato: "fits", aspetto: ASPETTO })
+    risponde({ tipo: "arrivata", url: "/api/v1/sky/hips/dust" })
+    expect(screen.getByRole("slider", { name: "Dissolvenza fra DSS2 e Polveri" })).toBeDefined()
+  })
+
+  it("si parte dalla mappa intera e DSS2 non si chiede; muovendo il cursore le sta sopra", async () => {
+    await apriSu("ha")
+    expect(cursore()).toBeNull()
+    risponde({ tipo: "arrivata", url: HA })
+    const c = cursore() as HTMLInputElement
+    expect(c.value).toBe("100")
+    expect(ultima("velo")).toMatchObject({ mappa: null })
+    expect(screen.queryByText(/Autore di dss2/)).toBeNull()
+    const mappe = chieste.filter((d) => d.tipo === "mappa").length
+    fireEvent.change(c, { target: { value: "75" } })
+    expect(ultima("velo")).toMatchObject({ mappa: { url: DSS2, formato: "jpeg" }, quanto: 0.25 })
+    expect(c.getAttribute("aria-valuetext")).toBe("75%")
+    expect(screen.getByText(/Autore di ha \u{00b7} Autore di dss2/u)).toBeDefined()
+    expect(chieste.filter((d) => d.tipo === "mappa")).toHaveLength(mappe)
+    fireEvent.change(c, { target: { value: "100" } })
+    expect(ultima("velo")).toMatchObject({ mappa: null })
+  })
+
+  it("con DSS2, o dove la mappa non arriva, non c'e' niente da sfumare", async () => {
+    await apriSu("ha_south")
+    risponde({ tipo: "arrivata", url: DSS2 })
+    expect(cursore()).toBeNull()
+    expect(ultima("velo")).toMatchObject({ mappa: null })
+  })
+
+  it("tornando a DSS2 il velo si toglie; sulla mappa dopo vale la stessa misura", async () => {
+    await apriSu("ha")
+    risponde({ tipo: "arrivata", url: HA })
+    fireEvent.change(cursore() as HTMLInputElement, { target: { value: "40" } })
+    const scelta = screen.getByRole("combobox", { name: "Immagine di Aladin" })
+    fireEvent.change(scelta, { target: { value: "dss2" } })
+    expect(ultima("velo")).toMatchObject({ mappa: null })
+    fireEvent.change(scelta, { target: { value: "dust" } })
+    // not before the map under it: Aladin would take it for the map
+    expect(ultima("velo")).toMatchObject({ mappa: null })
+    risponde({ tipo: "arrivata", url: "/api/v1/sky/hips/dust" })
+    expect(ultima("velo")).toMatchObject({ mappa: { url: DSS2 }, quanto: 0.6 })
+  })
+
+  it("il cielo spostato non fa ricominciare la mappa", async () => {
+    await apriSu("ha")
+    const mappe = chieste.filter((d) => d.tipo === "mappa").length
+    fireEvent.keyDown(cielo(), { key: "ArrowUp" })
+    arriva(10.68, 42)
+    await waitFor(() => expect(ultima("vista")).toMatchObject({ dec: 42 }))
+    expect(chieste.filter((d) => d.tipo === "mappa")).toHaveLength(mappe)
   })
 })
 

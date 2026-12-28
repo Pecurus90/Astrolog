@@ -50,8 +50,17 @@ async function apri() {
       survey: [],
       hipsList: [],
     }),
-    mappa: (url, formato) =>
-      A.HiPS(new URL(url, window.location.origin).href, { imgFormat: formato }),
+    mappa: ({ url, formato, aspetto }, caduta) =>
+      A.HiPS(new URL(url, window.location.origin).href, {
+        imgFormat: formato,
+        ...(caduta && { errorCallback: caduta }),
+        ...(aspetto && {
+          minCut: aspetto.low,
+          maxCut: aspetto.high,
+          stretch: aspetto.stretch,
+          colormap: "grayscale",
+        }),
+      }),
     fetch: rete,
     di,
     logo,

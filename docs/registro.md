@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 818; senza fonte: 0.
-Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 27; P decisione: 67; T tecnico: 285.
+Valori: 819; senza fonte: 0.
+Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; T tecnico: 285.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -373,7 +373,7 @@ Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 27; P decisione: 67; 
 |---|---|---|
 | _STATUS | `{Miss.NO_TILE: 404, Miss.UNREACHABLE: 504}` | C RFC 9110 15.5.5: 404, 15.6.5: 504 |
 | sky_map_list(dec_deg=) | `Query(..., ge=-90, le=90)` | T |
-| sky_map_file@router.get | `responses={200: {"content": {"image/jpeg": {}, "image/png": {}}}},` | C RFC 9110 15.3.1: 200 OK |
+| sky_map_file@router.get | `responses={200: {"content": {"image/jpeg": {}, "image/png": {}, _TY...` | C RFC 9110 15.3.1: 200 OK |
 
 ### api/sky_objects.py
 
@@ -1478,6 +1478,7 @@ Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 27; P decisione: 67; 
 | Source.dec_min | `-90.0` | T |
 | Source.dec_max | `90.0` | T |
 | _NSNS_SOUTH | `-16.0` | M CDS MocServer, four right ascensions |
+| _DUST | `Look(0.0, 6000.0, "log")` | M twelve fields: 2 is the darkest 1% near M 81, 2545 the brightest 1% in Cygnus |
 | SOURCES | `SkyMap.DSS2: Source("DSS/DSSColor", 9, "jpeg", "Digitized Sky Surve...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | SOURCES | `"Pan-STARRS/DR1/color-i-r-g", 11, "jpeg", "Pan-STARRS \u00b7 PS1 Sc...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | SOURCES | `SkyMap.HA: Source("simg.de/simg.de_P_NSNS_DR0_2_halpha8", 6, "png",...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
@@ -1485,6 +1486,7 @@ Fonti: C norma: 342; U usanza: 16; D metodo: 89; M misura: 27; P decisione: 67; 
 | SOURCES | `SkyMap.SII: Source("simg.de/simg.de_P_NSNS_DR0_2_sii8", 6, "png", _...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | SOURCES | `SkyMap.OHS: Source("simg.de/simg.de_P_NSNS_DR0_2_ohs8", 6, "png", _...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | SOURCES | `"SHASSA-H3", 4, "jpeg", "SHASSA \u00b7 Swarthmore College", dec_max...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
+| SOURCES | `"WSSA", 7, "fits", "WISE 12 \u00b5m \u00b7 Meisner & Finkbeiner 201...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | _PER_FOLDER | `10_000` | C IVOA HiPS 1.0, 4.1: NorderK/DirD/NpixN, D = (N / 10000) * 10000 |
 
 ### spine/catalog_sky.py

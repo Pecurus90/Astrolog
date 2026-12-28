@@ -4,6 +4,7 @@ import { type MappaDelCielo, useMappeDelCielo } from "./api/cielo"
 import {
   campoVisivo,
   type Domanda,
+  type Mappa,
   type Posto,
   type Risposta,
   type Scarto,
@@ -30,6 +31,7 @@ export const NOMI: Record<MappaDelCielo["key"], Chiave> = {
   sii: "planner.sky.map.sii",
   ohs: "planner.sky.map.ohs",
   ha_south: "planner.sky.map.haSouth",
+  dust: "planner.sky.map.dust",
 }
 // The part of the sky a map covers, when it is not the northern one.
 const ZONE: Partial<Record<MappaDelCielo["key"], Chiave>> = {
@@ -39,6 +41,13 @@ const ZONE: Partial<Record<MappaDelCielo["key"], Chiave>> = {
 
 /** What the sky under the field is doing: on its way, there, silent, or not for this browser. */
 export type StatoDelCielo = "carico" | "arrivata" | "muta" | "senza"
+
+/** A map as Aladin's frame takes it. */
+const perAladin = (m: MappaDelCielo): Mappa => ({
+  url: m.url,
+  formato: m.format,
+  aspetto: m.look,
+})
 
 /** The map chosen and the one shown: outside its sky a map is black, so DSS2, the list's first,
  *  takes its place and it is said. */
@@ -58,7 +67,26 @@ function useMappa(dec: number, attivo: boolean) {
     setScelta(k)
     scrittoNelBrowser(RICORDA, k)
   }
-  return { mappe, mappa, scelta: voluta?.key ?? null, copre, scegli }
+  return {
+    mappe,
+    mappa,
+    scelta: voluta?.key ?? null,
+    copre,
+    scegli,
+  }
+}
+
+/** The fade of the map shown toward DSS2, the list's first: how much of the map is seen, %, and
+ *  DSS2 over it (`velo`) only while it is asked. */
+function useDissolvenza(mappa: MappaDelCielo | undefined, dss2: MappaDelCielo | undefined) {
+  const [quota, setQuota] = useState(100)
+  const sfuma = mappa !== undefined && mappa !== dss2
+  return {
+    velo: sfuma && quota < 100 ? dss2 : undefined,
+    quanto: 1 - quota / 100,
+    /** The page's slider; null: DSS2 itself is shown. */
+    dissolvenza: sfuma ? { nome: t(NOMI[mappa.key]), quota, cambia: setQuota } : null,
+  }
 }
 
 /** Aladin's frame: what it says of itself, and the way to ask it. `onCentro`: a centre reached,
@@ -105,7 +133,7 @@ function useCornice(
   }, [attivo])
   const chiedi = useCallback((x: Domanda) => {
     if (x.tipo === "mappa") setStato("carico")
-    else if (x.tipo !== "tocco") attese.current += 1
+    else if (x.tipo !== "tocco" && x.tipo !== "velo") attese.current += 1
     cornice.current?.contentWindow?.postMessage(x, window.location.origin)
   }, [])
   return { cornice, pronta, stato, segno, segni, chiedi }
@@ -144,6 +172,7 @@ export function useCielo({
   // the place on its way was asked with the keyboard
   const tasti = useRef(false)
   const { mappa, ...scelta } = useMappa(centro.dec, attivo)
+  const { velo, quanto, dissolvenza } = useDissolvenza(mappa, scelta.mappe[0])
   const { cornice, pronta, stato, segno, segni, chiedi } = useCornice(
     attivo,
     (c, ultimo) => {
@@ -161,11 +190,17 @@ export function useCielo({
     chiedi({ tipo: "sposta", dx, dy })
   }
 
-  const url = mappa?.url
-  const formato = mappa?.format
+  // as text: every declination reads the list anew, and the same map is not to start over
+  const chiesta = mappa && JSON.stringify(perAladin(mappa))
   useEffect(() => {
-    if (pronta && url && formato) chiedi({ tipo: "mappa", url, formato })
-  }, [pronta, url, formato, giro, chiedi])
+    if (pronta && chiesta) chiedi({ tipo: "mappa", ...(JSON.parse(chiesta) as Mappa) })
+  }, [pronta, chiesta, giro, chiedi])
+  // once the map under it is there: laid on an empty sky, Aladin takes it for the map
+  const sopra = stato === "arrivata" && velo ? JSON.stringify(perAladin(velo)) : null
+  useEffect(() => {
+    if (!pronta) return
+    chiedi({ tipo: "velo", mappa: sopra ? (JSON.parse(sopra) as Mappa) : null, quanto })
+  }, [pronta, sopra, quanto, chiedi])
 
   // Aladin draws its centre in the middle of its frame: the frame's middle goes on the field's
   const altezza = 2 * Math.max(d.cy, box.h - d.cy)
@@ -223,6 +258,7 @@ export function useCielo({
 
   return {
     ...scelta,
+    dissolvenza,
     attivo,
     cornice,
     /** The frame's size, px; its middle is the field's centre. */
@@ -233,7 +269,8 @@ export function useCielo({
     /** "What is here" at the field's centre, for the keyboard. */
     guardaAlCentro: () => guarda({ x: 0, y: 0 }, true),
     vivo,
-    credito: mappa?.credit ?? "",
+    /** Who made what is seen: both maps, when one fades into the other. */
+    credito: [mappa, velo].flatMap((m) => (m ? [m.credit] : [])).join(" \u{00b7} "),
     riprova: () => setGiro(giro + 1),
     spingi: (dx: number, dy: number) => {
       if (pronta) sposta(dx, dy)

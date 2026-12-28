@@ -1,11 +1,12 @@
 import type { Aladin, HiPS } from "aladin-lite"
 
-import type { Domanda, Posto, Risposta, Scarto, Segno, Vista } from "./messaggi"
+import type { Domanda, Mappa, Posto, Risposta, Scarto, Segno, Vista } from "./messaggi"
 
 /** What the viewer needs from outside: Aladin, the network, the voice towards the Planner. */
 export interface Attorno {
   aladin: Aladin
-  mappa: (url: string, formato: string) => HiPS
+  /** `caduta`: Aladin could not lay it. */
+  mappa: (m: Mappa, caduta?: () => void) => HiPS
   fetch: typeof fetch
   di: (r: Risposta) => void
   /** Where Aladin's logo sits, px from the bottom. */
@@ -16,6 +17,8 @@ export interface Attorno {
 const TESSERA = /\/Norder\d+\//
 // degrees of the step that tells where North is: over a px on the widest view
 const PASSO = 0.1
+// the second map's name among Aladin's layers
+const VELO = "velo"
 
 /**
  * Aladin Lite as the Planner drives it: a view, a map, a push of the sky. It answers with the
@@ -27,6 +30,8 @@ export function visore({ aladin, mappa, fetch, di, logo }: Attorno) {
   // the map asked last: the answers of the one before no longer count
   let attuale = ""
   let detto = false
+  // the second map, while there is one
+  let velo: { url: string; hips: HiPS } | null = null
 
   const esito = (tipo: "arrivata" | "muta") => {
     if (detto) return
@@ -85,14 +90,43 @@ export function visore({ aladin, mappa, fetch, di, logo }: Attorno) {
     rispondi()
   }
 
+  // the opacity after the layer: Aladin gives a map seen before the options it had then
+  const posa = (hips: HiPS, quanto: number, dove: (h: HiPS) => void) => {
+    dove(hips)
+    hips.setOpacity(quanto)
+    return hips
+  }
+
   // its card first: a map that does not answer never becomes a black sky
-  const cambia = async (url: string, formato: string) => {
+  const cambia = async (m: Mappa) => {
+    const { url } = m
     attuale = url
     detto = false
     const c = await fetch(url + "/properties").catch(() => null)
     if (attuale !== url) return
-    if (c?.ok) aladin.setBaseImageLayer(mappa(url, formato))
+    if (c?.ok) posa(mappa(m), 1, (h) => aladin.setBaseImageLayer(h))
     else esito("muta")
+  }
+
+  // the same map only changes how much it covers: its tiles are not asked again
+  const vela = (m: Mappa | null, quanto: number) => {
+    if (velo && velo.url !== m?.url) {
+      // clear too: one still on its way lands after it is taken off
+      velo.hips.setOpacity(0)
+      aladin.removeImageLayer(VELO)
+      velo = null
+    }
+    if (!m) return
+    if (velo) velo.hips.setOpacity(quanto)
+    else {
+      // one that did not come is asked again at the next move
+      const caduta = () => {
+        if (velo?.hips === hips) velo = null
+      }
+      const hips = mappa(m, caduta)
+      velo = { url: m.url, hips }
+      posa(hips, quanto, (h) => aladin.setOverlayImageLayer(h, VELO))
+    }
   }
 
   return {
@@ -100,10 +134,11 @@ export function visore({ aladin, mappa, fetch, di, logo }: Attorno) {
       if (d.tipo === "vista") mostra(d)
       else if (d.tipo === "sposta") sposta(d.dx, d.dy)
       else if (d.tipo === "tocco") tocca(d.x, d.y)
+      else if (d.tipo === "velo") vela(d.mappa, d.quanto)
       else if (d.tipo === "oggetti") {
         posti = d.posti
         rispondi()
-      } else void cambia(d.url, d.formato)
+      } else void cambia(d)
     },
     /** The frame changed size: Aladin keeps its px per degree, the width in degrees is ours. */
     misura: () => {

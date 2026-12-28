@@ -16,6 +16,14 @@ const VISTA = { ra: 10, dec: 40, fov: 5, logo: 66, oggetto: { ra: 11, dec: 41 } 
 /** 100 px a degree, East left and North up, a box of 800 x 600. */
 function banco(rete: (url: string) => Response | Promise<Response> = () => new Response("ok")) {
   const qui = { ra: 0, dec: 0, fov: 0 }
+  // as Aladin 3.9.5: a map seen before takes back the options it had, when it is laid
+  const cadute: ((() => void) | undefined)[] = []
+  const opacita = { base: 1, velo: 1 }
+  const strato = (quale: "base" | "velo") =>
+    vi.fn((h: { setOpacity: (o: number) => void }) => {
+      h.setOpacity = (o) => void (opacita[quale] = o)
+      h.setOpacity(0.7)
+    })
   const aladin = {
     setFoV: (f: number) => void (qui.fov = f),
     gotoRaDec: (ra: number, dec: number) => void Object.assign(qui, { ra, dec }),
@@ -25,19 +33,24 @@ function banco(rete: (url: string) => Response | Promise<Response> = () => new R
       dec < -80 ? null : [400 - (ra - qui.ra) * 100, 300 - (dec - qui.dec) * 100],
     pix2world: (x: number, y: number): [number, number] | null =>
       x < 0 ? null : [qui.ra - (x - 400) / 100, qui.dec - (y - 300) / 100],
-    setBaseImageLayer: vi.fn(),
+    setBaseImageLayer: strato("base"),
+    setOverlayImageLayer: strato("velo"),
+    removeImageLayer: vi.fn(),
   }
   const detto: Risposta[] = []
   const logo = vi.fn()
   const chiamate = vi.fn((u: RequestInfo | URL) => Promise.resolve(rete(String(u))))
   const v = visore({
     aladin: aladin as unknown as Aladin,
-    mappa: (url, formato) => ({ url: `${url} ${formato}` }),
+    mappa: ({ url, formato }, caduta) => {
+      cadute.push(caduta)
+      return { url: `${url} ${formato}`, setOpacity: () => {} }
+    },
     fetch: chiamate as unknown as typeof fetch,
     di: (r) => void detto.push(r),
     logo,
   })
-  return { v, qui, aladin, detto, logo }
+  return { v, qui, aladin, detto, logo, opacita, cadute }
 }
 
 const mappa = (b: ReturnType<typeof banco>, url = MAPPA) =>
@@ -162,8 +175,11 @@ describe("la mappa", () => {
     const b = banco()
     mappa(b)
     await vi.waitFor(() =>
-      expect(b.aladin.setBaseImageLayer).toHaveBeenCalledWith({ url: `${MAPPA} jpeg` }),
+      expect(b.aladin.setBaseImageLayer).toHaveBeenCalledWith(
+        expect.objectContaining({ url: `${MAPPA} jpeg` }),
+      ),
     )
+    expect(b.opacita.base).toBe(1)
     expect(b.detto).toEqual([])
     await b.v.chiede(`http://localhost${MAPPA}/Moc.fits`)
     expect(b.detto).toEqual([])
@@ -220,6 +236,55 @@ describe("la mappa", () => {
     const b = banco()
     await b.v.chiede(TESSERA)
     expect(b.detto).toEqual([])
+  })
+})
+
+describe("la mappa sopra, per la dissolvenza", () => {
+  const SOPRA = { url: "/api/v1/sky/hips/dss2", formato: "jpeg" }
+  const vela = (b: ReturnType<typeof banco>, url: string | null, quanto: number) =>
+    b.v.ricevi({ tipo: "velo", mappa: url === null ? null : { ...SOPRA, url }, quanto })
+
+  it("si posa una volta, poi cambia solo quanto copre; senza, se ne va", () => {
+    const b = banco()
+    vela(b, SOPRA.url, 0.25)
+    expect(b.aladin.setOverlayImageLayer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ url: `${SOPRA.url} jpeg` }),
+      "velo",
+    )
+    expect(b.opacita.velo).toBe(0.25)
+    vela(b, SOPRA.url, 0.5)
+    expect(b.opacita.velo).toBe(0.5)
+    expect(b.aladin.setOverlayImageLayer).toHaveBeenCalledTimes(1)
+    expect(b.aladin.removeImageLayer).not.toHaveBeenCalled()
+    vela(b, null, 0)
+    expect(b.aladin.removeImageLayer).toHaveBeenCalledExactlyOnceWith("velo")
+    // one still loading lands after it is taken off: unseen
+    expect(b.opacita.velo).toBe(0)
+    vela(b, null, 0)
+    expect(b.aladin.removeImageLayer).toHaveBeenCalledTimes(1)
+  })
+
+  it("se non arriva si richiede al movimento dopo; una gia' tolta non tocca quella nuova", () => {
+    const b = banco()
+    vela(b, SOPRA.url, 0.5)
+    b.cadute[0]?.()
+    vela(b, SOPRA.url, 0.6)
+    expect(b.aladin.setOverlayImageLayer).toHaveBeenCalledTimes(2)
+    expect(b.opacita.velo).toBe(0.6)
+    b.cadute[0]?.()
+    vela(b, SOPRA.url, 0.7)
+    expect(b.aladin.setOverlayImageLayer).toHaveBeenCalledTimes(2)
+  })
+
+  it("un'altra mappa prende il posto di quella che c'era", () => {
+    const b = banco()
+    vela(b, SOPRA.url, 0.5)
+    vela(b, "/api/v1/sky/hips/ha", 0.5)
+    expect(b.aladin.removeImageLayer).toHaveBeenCalledTimes(1)
+    expect(b.aladin.setOverlayImageLayer).toHaveBeenLastCalledWith(
+      expect.objectContaining({ url: "/api/v1/sky/hips/ha jpeg" }),
+      "velo",
+    )
   })
 })
 
