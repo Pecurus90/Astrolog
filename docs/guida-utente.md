@@ -600,7 +600,10 @@ ancora la cupola col cielo di stanotte (vedi *Cosa non fa ancora*).
 
 **Trovare un oggetto.** Scrivi nella ricerca la sigla in qualunque grafia (*m31*, *Messier 31*,
 *NGC 7000*) o il nome comune come lo scrive il catalogo, per ora in inglese (*Veil*): cerca in **tutto il catalogo** dell'app, non solo fra cio'
-che hai ripreso. Se il nome non c'e', l'app chiede a **Sesame** del CDS di Strasburgo e ti mostra
+che hai ripreso. Valgono anche i nomi con cui gli astrofili chiamano gli oggetti meno noti: *Ou 4* (lo Squid),
+*Simeis 57* (il Propeller), *PuWe 1*, *Jones 1*, *MW 3*. Una sigla puo' indicare due oggetti: *Abell 31* e' una
+nebulosa planetaria, scritta *PN Abell 31*, e un ammasso di galassie; li vedi tutti e due, col tipo accanto.
+Se il nome non c'e', l'app chiede a **Sesame** del CDS di Strasburgo e ti mostra
 cosa ha trovato, con la fonte accanto; *Vola fin lì* lo aggiunge all'app. Senza rete la ricerca
 online non parte, e l'app te lo dice.
 

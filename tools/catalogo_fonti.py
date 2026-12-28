@@ -23,6 +23,8 @@ SAME_REMNANT = {
     "G116.9+0.2": "LBN 576",  # Lynds 1965 on CTB 1; deepskycorner.ch, Medulla Nebula
     "G184.6-5.8": "M 1",
     "G189.1+3.0": "IC 443",
+    # SIMBAD files under Sh 2-224 the optical study Green cites for it: Fesen et al. 1983
+    "G166.0+4.3": "Sh2 224",
     "G180.0-1.7": "Sh2 240",  # Green: S147, Simeis 147
     "G315.4-2.3": "RCW 86",
     "G320.4-1.2": "RCW 89",
@@ -36,18 +38,64 @@ CLUSTER_KINDS = {"o": "OPEN_CLUSTER", "g": "GLOBULAR_CLUSTER"}
 # Prefixes of Stellarium's names file for the catalogues added here.
 NAME_CODES = {"CR": "Cr", "TR": "Tr", "RU": "Ru", "ST": "Stock", "SNRG": "SNR", "HCG": "HCG"}
 
-# Read one by one where no table has them; arcmin.
+# Columns of Stellarium's catalogue with a designation of ours, by position from zero.
+STELLARIUM_COLUMNS = {
+    "DWB": 40, "NGC": 16, "IC": 17, "M": 18, "Sh2": 21, "vdB": 22, "RCW": 23, "LBN": 25,
+}  # fmt: skip
+PK_COLUMN, PNG_COLUMN = 33, 34
+
+UNKNOWN_SIZE = (None, None)
+# Read one by one where no table has them: names, type, degrees, arcmin, source.
 # [C Fesen et al. 2024, ApJS 272, 36, table 2; Drechsler et al. 2023, RNAAS 7, 1]
 BY_HAND = (
-    (("SNR", "G107.7-5.1"), "SUPERNOVA_REMNANT", (345.95, 54.55), (162.0, 144.0), "fesen2024"),
-    (("SNR", "G209.9-8.2"), "SUPERNOVA_REMNANT", (94.125, -1.05), (108.0, 102.0), "fesen2024"),
-    (("SNR", "G210.5+1.3"), "SUPERNOVA_REMNANT", (102.958333, 2.75), (24.0, 18.0), "fesen2024"),
+    ("SNR G107.7-5.1", "SUPERNOVA_REMNANT", (345.95, 54.55), (162.0, 144.0), "fesen2024"),
+    ("SNR G209.9-8.2", "SUPERNOVA_REMNANT", (94.125, -1.05), (108.0, 102.0), "fesen2024"),
+    ("SNR G210.5+1.3", "SUPERNOVA_REMNANT", (102.958333, 2.75), (24.0, 18.0), "fesen2024"),
     # 1.2 degrees south-east of M 31's nucleus: the paper gives no coordinates
-    (("SDSO", "1"), "NEBULA", (11.8, 40.42), (90.0, 27.0), "drechsler2023"),
+    ("SDSO 1", "NEBULA", (11.8, 40.42), (90.0, 27.0), "drechsler2023"),
     # the Coathanger: stars in line by chance, so no list of true clusters has it
-    (("Cr", "399"), "OPEN_CLUSTER", (291.35, 20.1833), (60.0, None), "stellarium_dso"),
-)
-HAND_NAMES = {("SNR", "G107.7-5.1"): "Nereides Nebula"}
+    ("Cr 399", "OPEN_CLUSTER", (291.35, 20.1833), (60.0, None), "stellarium_dso"),
+    # Table 1: an outflow of HR 8119, or a planetary nebula. 1.16 x 0.20 degrees
+    # [C Corradi et al. 2014, A&A 570, A105]
+    ("Ou 4", "NEBULA", (317.94, 59.983333), (69.6, 12.0), "corradi2014"),
+    # what is left of the supernova of 1181 [C Fesen et al. 2023, ApJL 945, L4: 170 arcsec]
+    ("Pa 30, SNR G123.1+4.6", "SUPERNOVA_REMNANT", (13.296667, 67.500667), (2.833, None),
+     "fesen2023"),
+    # "consists of the clouds DWB 111, 118 and 119" [C Israel et al. 2003, A&A 398, 1063; the 20
+    # arcmin: Oudshoorn et al. 2021, A&A 650, A171]
+    ("DWB 111, Simeis 57, DWB 118, DWB 119", "HII_REGION", (304.070156, 43.738427), (20.0, None),
+     "israel2003"),
+    ("Simeis 147, Sh2 240", "SUPERNOVA_REMNANT", (84.75, 27.833333), UNKNOWN_SIZE, "green2024"),
+    # l 258, b -2 [C Chanot and Sivan 1983, A&A 121, 19]. Not its 36 degrees: with them it takes
+    # the name of NGC 2546 and NGC 2626, photographed inside it
+    ("Gum 12", "HII_REGION", (125.3032, -40.2102), UNKNOWN_SIZE, "chanot1983"),
+    # The whole list, to the arcminute and without sizes; its author wrote 8 twice, for all the
+    # southern one is 9. [C Mandel and Wilson, galaxyimages.com/MWCatalogue.html, archived 2005]
+    *((f"Mandel-Wilson {n}", kind, sky, UNKNOWN_SIZE, "mandel2005") for n, kind, sky in (
+        (1, "REFLECTION_NEBULA", (39.25, 89.283333)),
+        (2, "REFLECTION_NEBULA", (159.75, 73.4)),
+        (3, "REFLECTION_NEBULA", (142.5, 70.183333)),
+        (4, "REFLECTION_NEBULA", (128.75, 60.15)),
+        (5, "REFLECTION_NEBULA", (94.5, 64.466667)),
+        (6, "REFLECTION_NEBULA", (94.75, 74.816667)),
+        (7, "REFLECTION_NEBULA", (43.75, 81.75)),
+        (8, "HII_REGION", (280.25, 40.083333)),
+        (9, "REFLECTION_NEBULA", (258.5, -77.533333)),
+    )),
+)  # fmt: skip
+HAND_NAMES = {
+    "SNR G107.7-5.1": "Nereides Nebula",
+    "Ou 4": "Giant Squid Nebula",
+    "DWB 111": "Propeller Nebula",
+    "Gum 12": "Gum Nebula",
+    "Mandel-Wilson 2": "Angel Nebula",
+    "Mandel-Wilson 3": "Volcano Nebula",
+    "Mandel-Wilson 4": "Animal Track Nebula",
+    "Mandel-Wilson 5": "Fish Hook Nebula",
+    "Mandel-Wilson 6": "Bay Area Nebula",
+    "Mandel-Wilson 7": "Cow Nebula",
+    "Mandel-Wilson 8": "Horns of Vega",
+}
 
 
 def rows(text):
@@ -142,9 +190,9 @@ def _remnant_names(place, written):
     `Names`; one in brackets is of the region."""
     names, common = [], None
     for name in (n.strip() for n in written.split(",")):
-        code = re.fullmatch(rf"({'|'.join(designation.REMNANT_CODES)}) ?(\d+)", name)
-        if code:
-            names.append(code.groups())
+        read = designation.parse(name)
+        if read and read[0] in (*designation.REMNANT_CODES, "VRO"):
+            names.append(read)
         elif catalogo.e_un_nome(name):
             common = common or name
     return [*names, ("SNR", place)], common
@@ -167,11 +215,85 @@ def remnants(table, optical):
 
 def by_hand():
     """The entries read one by one."""
-    return [
-        entry([name], sky, kind, source, size=size,
-              common_name=HAND_NAMES.get(name))
-        for name, kind, sky, size, source in BY_HAND
-    ]  # fmt: skip
+    made = []
+    for written, kind, sky, size, source in BY_HAND:
+        names = written.split(", ")
+        read = [designation.parse(n) for n in names]
+        made.append(entry(read, sky, kind, source, size=size, common_name=HAND_NAMES.get(names[0])))
+    return made
+
+
+def dwb(table):
+    """The bright clouds of the Cygnus X region (Dickel, Wendker and Bieritz 1969), from
+    Stellarium's catalogue: a place to a tenth of a degree and no size."""
+    made = []
+    for line in table.splitlines():
+        cells = [c.strip() for c in line.split("\t")]
+        if line.startswith("#") or len(cells) <= STELLARIUM_COLUMNS["DWB"]:
+            continue
+        names = [(c, cells[i]) for c, i in STELLARIUM_COLUMNS.items() if cells[i] not in ("", "0")]
+        if names and names[0][0] == "DWB":
+            sky = float(cells[1]), float(cells[2])
+            made.append(entry(names, sky, "HII_REGION", "stellarium_dso"))
+    return made
+
+
+def _gum_numbers(written):
+    """`2,3`, `38,a,b`, `34,5,6,7` in full: a comma leaves out what repeats."""
+    numbers, stem = [], ""
+    for part in written.split(","):
+        if part.isalpha():
+            numbers.append(stem + part.upper())
+            continue
+        digits = re.match(r"\d+", part)[0]
+        stem = stem[: max(0, len(stem) - len(digits))] + digits
+        numbers.append(stem + part[len(digits) :].upper())
+    return numbers
+
+
+def gum(table):
+    """`{(Gum, number): (RCW, number)}`: Gum's nebulae as the RCW catalogue names them. One that is
+    a piece of two RCW objects names neither."""
+    found, twice = {}, set()
+    for r in rows(table):
+        said = re.search(r"(?<![A-Z])G(\d[\da-z,]*)", r["IDs"])
+        for number_ in _gum_numbers(said[1]) if said else ():
+            name = ("Gum", number_)
+            twice |= {name} & found.keys()
+            found[name] = ("RCW", r["RCW"])
+    return {name: rcw for name, rcw in found.items() if name not in twice}
+
+
+def planetary_names(main, known=None):
+    """`[(name in use, PK or None, start of its PK, degrees)]` from the Strasbourg-ESO catalogue:
+    `A 31` is there Abell's planetary, so `PN` goes first."""
+    named = []
+    for r in rows(main):
+        read = designation.parse(f"PN {r['Name']}") or designation.parse(r["Name"])
+        if read and read[0] in (*designation.PLANETARY_CODES, "Simeis"):
+            place = degrees(r["_RA.icrs"], r["_DE.icrs"])
+            named.append((read, _pk(r, known), _pk_cell(r["PNG"]), place))
+    return named
+
+
+def _pk_cell(png):
+    """`221.5+46.3` as a PK number starts, `221+46.`: the same galactic place, decimals cut."""
+    lon, lat = re.fullmatch(r"(\d+)\.\d([+-]\d+\.)\d", png).groups()
+    return f"{int(lon)}{lat}"
+
+
+def _pk(row, known):
+    """`219+31 1` as our designation; where the source has none, Stellarium's for the same PN G."""
+    old = re.fullmatch(r"(\d+)([+-]\d+) +(\d+)", row["PK"])
+    number_ = f"{old[1]}{old[2]}.{old[3]}" if old else (known or {}).get(row["PNG"])
+    return ("PK", number_) if number_ else None
+
+
+def pk_numbers(table):
+    """`{PN G: PK}` from Stellarium's catalogue, which has both of a planetary nebula."""
+    cells = ([c.strip() for c in r.split("\t")] for r in table.splitlines() if r[:1] != "#")
+    return {c[PNG_COLUMN]: c[PK_COLUMN] for c in cells
+            if len(c) > PNG_COLUMN and c[PNG_COLUMN] and c[PK_COLUMN]}  # fmt: skip
 
 
 def cluster_designation(name):
@@ -229,16 +351,14 @@ def common_names(text):
     return names
 
 
-def planetary_sizes(main, diameter):
+def planetary_sizes(main, diameter, known=None):
     """`[(designation or None, arcmin, degrees)]` from the Strasbourg-ESO catalogue. A limit is no
     size."""
     measured = {r["PNG"]: number(r["oDiam"]) for r in rows(diameter) if not r["l_oDiam"]}
     sizes = []
     for r in rows(main):
-        old = re.fullmatch(r"(\d+)([+-]\d+) +(\d+)", r["PK"])
         size = measured.get(r["PNG"])
         if size:
-            name = ("PK", f"{old[1]}{old[2]}.{old[3]}") if old else None
             place = degrees(r["_RA.icrs"], r["_DE.icrs"])
-            sizes.append((name, round(size / SECONDS, 3), place))
+            sizes.append((_pk(r, known), round(size / SECONDS, 3), place))
     return sizes

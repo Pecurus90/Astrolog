@@ -113,6 +113,7 @@ describe("Da confermare -- cerca online", () => {
       name: "M 31",
       common_name: "Andromeda Galaxy",
       in_frame: null,
+      type_code: null,
       source: "online" as const,
     }
     aperta({

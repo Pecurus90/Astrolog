@@ -18012,3 +18012,130 @@ frontend/src/PlannerDati.ts tipoECostellazione -> frontend/src/TuttoDellOggetto.
 frontend/src/PlannerDati.ts tipoECostellazione -> frontend/src/componenti/Modulo.tsx TipoDelModulo: diversa perche' scrive il tipo di un oggetto del cielo; quello e' una scelta di un modulo, parola e icona
 frontend/src/PlannerDati.ts tipoECostellazione -> frontend/src/GestiDelPezzo.tsx AggiungiUnPezzo: diversa perche' scrive una riga di testo; quello e' il gesto che aggiunge uno strumento
 frontend/src/PlannerDati.ts tipoECostellazione -> frontend/src/cielo/messaggi.ts Risposta: diversa perche' scrive una riga di testo; quella e' un messaggio dalla cornice del cielo
+backend/astrolog/api/models_review.py ObjectCandidate -> backend/astrolog/api/models_review.py ObjectCard: diversa perche' e' una voce da cliccare; quella e' la scheda che la contiene
+backend/astrolog/api/models_review.py ObjectCandidate -> backend/astrolog/api/review_page.py _candidates: diversa perche' e' la forma della voce; quella legge le voci scritte
+backend/astrolog/api/models_review.py ObjectCandidate -> backend/astrolog/api/models_review_apply.py ObjectEdit: diversa perche' e' una proposta; quella e' la risposta che l'utente manda
+backend/astrolog/api/models_review.py ObjectCandidate -> backend/astrolog/spine/identify.py _file_name_kept: diversa perche' e' una forma della risposta; quella decide un nome
+backend/astrolog/api/models_review.py ObjectCandidate -> backend/astrolog/api/models_planner.py NameRow: diversa perche' dice chi propone e se sta nel campo; quella e' un riscontro della ricerca del Planner
+backend/astrolog/api/review_page.py _entry -> backend/astrolog/catalog/lookup.py by_slug: diversa perche' torna una voce da cliccare trovata online; quella la voce intera del catalogo
+backend/astrolog/api/review_page.py _entry -> backend/astrolog/spine/identify_link.py entry_for: diversa perche' serve la pagina; quella ritrova la voce decisa per un frame
+backend/astrolog/api/review_page.py _entry -> backend/astrolog/spine/object_detail.py facts: diversa perche' torna una voce da cliccare; quella i dati della scheda di un oggetto
+backend/astrolog/api/review_page.py _entry -> backend/astrolog/spine/object_answer.py catalog_entry: diversa perche' parte da uno slug di Sesame; quella risolve la risposta dell'utente
+backend/astrolog/api/review_page.py _entry -> backend/astrolog/api/review_page.py _with_online: diversa perche' fa una voce; quella la mette nelle schede e la chiama
+backend/astrolog/api/review_page.py _candidates -> backend/astrolog/api/review_page.py _found_cards: diversa perche' legge i candidati scritti; quella fa le schede e li riceve
+backend/astrolog/api/review_page.py _candidates -> backend/astrolog/api/models_review.py ObjectCandidate: diversa perche' legge le righe; quella e' la forma di una
+backend/astrolog/api/review_page.py _candidates -> backend/astrolog/api/review_page.py _group_cards: diversa perche' legge i candidati scritti; quella fa le schede dei gruppi senza nome
+backend/astrolog/api/review_page.py _candidates -> backend/astrolog/api/review_page.py _common_names: diversa perche' legge i candidati; quella i nomi comuni usati dall'Archivio
+backend/astrolog/api/review_page.py _candidates -> backend/astrolog/spine/object_answer.py declare_found: diversa perche' legge; quella scrive la risposta dell'utente
+backend/astrolog/catalog/designation.py other_keys -> backend/astrolog/spine/object_candidates.py _meanings: diversa perche' lavora sul testo; quella scrive le proposte della scheda
+backend/astrolog/catalog/lookup.py other_readings -> backend/astrolog/spine/object_candidates.py _meanings: diversa perche' cerca gli altri significati; quella ne fa le righe della scheda, primo compreso
+backend/astrolog/spine/identify.py _seen_reading -> backend/astrolog/spine/object_candidates.py _meanings: diversa perche' sceglie col cielo; quella propone tutti i significati senza cielo
+backend/astrolog/spine/object_candidates.py write -> backend/astrolog/pipeline/night_measures.py write: diversa perche' scrive i candidati delle schede; quella le misure delle notti
+backend/astrolog/spine/object_candidates.py write -> backend/astrolog/api/review_page.py _found_cards: diversa perche' scrive i candidati; quella fa le schede che li leggono
+backend/astrolog/spine/object_candidates.py write -> backend/astrolog/spine/object_answer.py declare_not_an_object: diversa perche' scrive i candidati; quella la risposta dell'utente
+backend/astrolog/spine/object_candidates.py write -> backend/astrolog/spine/archive_criteria.py write: diversa perche' scrive i candidati delle schede; quella i Criteri dell'Archivio
+backend/astrolog/spine/object_candidates.py write -> backend/astrolog/api/archive.py items_of: diversa perche' scrive i candidati; quella legge le righe dell'Archivio
+backend/astrolog/spine/object_candidates.py _meanings -> backend/astrolog/spine/identify.py _seen_reading: diversa perche' propone tutti i significati senza cielo; quella ne sceglie uno col cielo
+backend/astrolog/spine/object_candidates.py _meanings -> backend/astrolog/catalog/lookup.py other_readings: diversa perche' fa le righe della scheda, primo significato compreso, e la chiama
+backend/astrolog/spine/object_candidates.py _meanings -> backend/astrolog/catalog/designation.py other_keys: diversa perche' fa le righe della scheda; quella lavora sul solo testo
+backend/astrolog/spine/object_candidates.py _meanings -> backend/astrolog/spine/object_answer.py catalog_entry: diversa perche' propone; quella risolve la risposta gia' data
+backend/astrolog/spine/object_candidates.py _meanings -> backend/astrolog/spine/object_candidates.py _file_name_proposals: diversa perche' lavora su un nome; quella sui gruppi, e la chiama se il nome e' di piu' oggetti
+backend/astrolog/spine/object_candidates.py _file_name_proposals -> backend/astrolog/spine/identify.py catalog_entry_of_name: diversa perche' fa le proposte dei gruppi; quella legge un nome e viene usata qui
+backend/astrolog/spine/object_candidates.py _file_name_proposals -> backend/astrolog/catalog/load.py _entry_row: diversa perche' propone per un gruppo; quella fa la riga di una voce al caricamento
+backend/astrolog/spine/object_candidates.py _file_name_proposals -> backend/astrolog/spine/identify_link.py _name_it: diversa perche' propone e basta; quella scrive i nomi di un oggetto
+backend/astrolog/spine/object_candidates.py _file_name_proposals -> backend/astrolog/spine/identify.py _file_name_kept: diversa perche' propone per un gruppo senza cielo; quella tiene il nome di un frame che il cielo conferma
+backend/astrolog/spine/object_candidates.py _file_name_proposals -> backend/astrolog/catalog/lookup.py _by_key: diversa perche' propone per un gruppo; quella cerca una voce per chiave
+frontend/src/SezioneOggetti.tsx daDove -> frontend/src/SezioneOggetti.tsx vociInFondo: diversa perche' scrive la riga sotto un candidato; quella fa le due risposte in fondo
+frontend/src/SezioneOggetti.tsx daDove -> frontend/src/OggettoOnline.tsx OggettoOnline: diversa perche' scrive una riga di testo; quello e' il pezzo che cerca online
+frontend/src/SezioneOggetti.tsx daDove -> backend/astrolog/api/review_online.py OnlineAsked: diversa perche' scrive una riga di testo; quella e' la richiesta a Sesame
+frontend/src/SezioneOggetti.tsx daDove -> frontend/src/SezioneOggetti.tsx RigaOggetti: diversa perche' scrive una riga di testo; quella e' la scheda che la usa
+frontend/src/SezioneOggetti.tsx daDove -> backend/astrolog/api/sky_objects.py SkyObjects: diversa perche' scrive una riga di testo; quella e' la risposta degli oggetti sulla foto del cielo
+frontend/src/SezioneOggetti.tsx RigaOggetti -> frontend/src/RicercaRegistro.tsx useVaiAllaScheda: diversa perche' e' la scheda di Da confermare; quello porta a una scheda della Ricerca
+backend/astrolog/api/review_page.py _entry -> backend/astrolog/spine/identify_store.py object_by_slug: diversa perche' legge una voce del catalogo da cliccare; quella un oggetto dell'Archivio
+backend/astrolog/catalog/lookup.py other_readings -> backend/astrolog/catalog/lookup.py readings: diversa perche' da' solo gli altri significati; quella tutti, il primo compreso, e la chiama
+backend/astrolog/catalog/lookup.py readings -> backend/astrolog/spine/identify.py _named_by_rule: diversa perche' elenca i significati; quella decide il nome dopo le regole imparate
+backend/astrolog/catalog/lookup.py readings -> backend/astrolog/catalog/lookup.py other_readings: diversa perche' elenca tutti i significati; quella solo gli altri, e serve a sapere se il nome e' doppio
+backend/astrolog/catalog/lookup.py readings -> backend/astrolog/spine/identify.py _seen_reading: diversa perche' elenca; quella ne sceglie uno col cielo del frame
+backend/astrolog/catalog/lookup.py readings -> backend/astrolog/spine/object_candidates.py _meanings: diversa perche' elenca le voci; quella ne fa le righe della scheda
+backend/astrolog/catalog/lookup.py readings -> backend/astrolog/spine/online_names.py key_of: diversa perche' cerca le voci; quella fa la chiave di un nome
+backend/astrolog/spine/identify.py _named_by_rule -> backend/astrolog/spine/unnamed.py named_by_group: diversa perche' legge il nome del frame; quella la risposta data al suo gruppo
+backend/astrolog/spine/identify.py _photographed -> backend/astrolog/spine/object_candidates.py _meanings: diversa perche' sceglie il significato gia' ripreso; quella li propone tutti
+backend/astrolog/spine/identify.py _photographed -> backend/astrolog/api/sky_objects.py sky_objects_at: diversa perche' guarda i cieli dell'Archivio; quella gli oggetti sotto un punto della foto del cielo
+backend/astrolog/spine/identify.py _photographed -> backend/astrolog/api/sky_objects.py SkyObjects: diversa perche' sceglie un significato; quella e' una risposta dell'API
+backend/astrolog/spine/identify.py _photographed -> backend/astrolog/api/sky_objects.py SkyUnder: diversa perche' sceglie un significato; quella e' una risposta dell'API
+backend/astrolog/spine/identify.py _photographed -> backend/astrolog/spine/identify_store.py wcs: diversa perche' guarda i cieli degli altri frame; quella legge quello di un frame
+backend/astrolog/spine/identify.py _seen_reading -> backend/astrolog/catalog/lookup.py readings: diversa perche' sceglie col cielo del frame; quella elenca
+backend/astrolog/spine/identify.py _file_name_kept -> backend/astrolog/catalog/__init__.py NamedEntry: diversa perche' decide sul nome del file; quello e' il tipo della voce
+backend/astrolog/spine/identify_store.py skies_near -> backend/astrolog/spine/project_offers.py framing_of: diversa perche' legge i cieli vicini a una declinazione; quella l'inquadratura di un progetto
+backend/astrolog/spine/identify_store.py skies_near -> backend/astrolog/spine/object_candidates.py write: diversa perche' legge i cieli; quella scrive i candidati delle schede
+backend/astrolog/spine/identify_store.py skies_near -> backend/astrolog/spine/project_offers.py _panel_centres: diversa perche' legge i cieli vicini a una declinazione; quella i centri dei pannelli di un mosaico
+backend/astrolog/spine/identify_store.py skies_near -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' legge i cieli dei frame; quella conta le ore visibili
+backend/astrolog/spine/identify_store.py skies_near -> backend/astrolog/pipeline/altitude.py observed: diversa perche' legge i cieli dei frame; quella calcola l'altezza osservata
+backend/astrolog/spine/object_candidates.py write -> backend/astrolog/api/sites.py _sky_key: diversa perche' scrive i candidati; quella fa la chiave del cielo di un sito
+backend/astrolog/spine/object_candidates.py _meanings -> backend/astrolog/spine/identify.py _photographed: diversa perche' propone tutti i significati; quella ne sceglie uno
+backend/astrolog/spine/object_candidates.py _meanings -> backend/astrolog/catalog/lookup.py readings: diversa perche' fa le righe della scheda dalle voci che quella elenca
+backend/astrolog/spine/object_candidates.py _file_name_proposals -> backend/astrolog/api/review_page.py _entry: diversa perche' scrive le proposte dei gruppi; quella legge una voce trovata online
+backend/astrolog/catalog/designation.py _pattern -> backend/astrolog/catalog/designation.py _planetary: diversa perche' compila l'espressione di un catalogo; quella la usa per leggere un nome
+backend/astrolog/catalog/designation.py _pattern -> frontend/src/MeteoCielo.tsx MotivoDelMancante: diversa perche' compila l'espressione di un catalogo; quello e' un pezzo della pagina Meteo
+backend/astrolog/catalog/designation.py _pattern -> backend/astrolog/spine/archive.py _forms: diversa perche' compila l'espressione di un catalogo; quella fa le grafie da cercare nell'Archivio
+backend/astrolog/catalog/designation.py _pattern -> backend/astrolog/spine/archive_criteria.py _form: diversa perche' compila l'espressione di un catalogo; quella normalizza un testo dei Criteri
+backend/astrolog/catalog/designation.py _pattern -> backend/astrolog/spine/archive.py _searching: diversa perche' compila l'espressione di un catalogo; quella fa la condizione della ricerca nell'Archivio
+backend/astrolog/catalog/designation.py parse -> backend/astrolog/catalog/designation.py _planetary: diversa perche' legge ogni sigla e chiama l'altra per ultima, per le liste delle planetarie coi numeri in due parti
+backend/astrolog/catalog/designation.py parse -> backend/astrolog/selection/read.py GroupRow.keys: diversa perche' legge una sigla; quella da' le chiavi di una riga di Selezione
+backend/astrolog/catalog/designation.py _planetary -> backend/astrolog/vocab/sensors.py Use: diversa perche' legge la sigla di una planetaria; quello e' l'uso di un sensore
+backend/astrolog/catalog/designation.py _planetary -> backend/astrolog/catalog/designation.py other_keys: diversa perche' legge un nome in un modo; quella da' le chiavi degli altri significati di una grafia corta
+backend/astrolog/catalog/designation.py _planetary -> backend/astrolog/catalog/designation.py parse: diversa perche' e' il pezzo di parse per i numeri in due parti (`He 2-10`), che gli altri cataloghi non hanno
+backend/astrolog/catalog/designation.py _planetary -> backend/astrolog/spine/identify.py _seen_reading: diversa perche' legge il testo; quella sceglie fra le voci col cielo
+backend/astrolog/catalog/designation.py _planetary -> frontend/src/PlannerInquadraSetup.tsx Use: diversa perche' legge la sigla di una planetaria; quello e' l'uso di un sensore
+backend/astrolog/catalog/designation.py other_keys -> backend/astrolog/catalog/lookup.py other_readings: diversa perche' lavora sul testo, senza database; quella ne cerca le voci
+backend/astrolog/catalog/designation.py other_keys -> backend/astrolog/spine/identify.py _seen_reading: diversa perche' lavora sul testo; quella sceglie la voce che il cielo vede
+backend/astrolog/catalog/designation.py other_keys -> backend/astrolog/catalog/family.py Family: diversa perche' da' chiavi di sigle; quella e' la famiglia d'uso di un tipo
+backend/astrolog/catalog/designation.py other_keys -> backend/astrolog/spine/archive_criteria.py _form: diversa perche' da' chiavi di sigle; quella normalizza un testo dei Criteri
+backend/astrolog/catalog/designation.py other_keys -> backend/astrolog/catalog/designation.py _planetary: diversa perche' da' gli altri significati di una grafia corta; quella legge un nome in un modo solo
+backend/astrolog/catalog/lookup.py by_designation -> backend/astrolog/catalog/__init__.py NamedEntry: diversa perche' cerca la voce; quello e' il tipo che torna
+backend/astrolog/catalog/lookup.py by_designation -> backend/astrolog/spine/object_answer.py catalog_target: diversa perche' cerca per sigla; quella risolve slug o sigla di una correzione e la usa
+backend/astrolog/catalog/lookup.py by_designation -> backend/astrolog/catalog/designation.py key: diversa perche' cerca nel database; quella fa la chiave dal testo e viene usata qui
+backend/astrolog/catalog/lookup.py by_designation -> backend/astrolog/catalog/lookup.py _by_key: diversa perche' parte dal testo e chiama l'altra, che parte dalla chiave gia' fatta
+backend/astrolog/catalog/lookup.py by_designation -> backend/astrolog/spine/identify.py _named_by_rule: diversa perche' cerca una sigla; quella mette prima le regole imparate e la chiama
+backend/astrolog/catalog/lookup.py other_readings -> backend/astrolog/catalog/designation.py other_keys: diversa perche' cerca le voci delle chiavi che l'altra ricava dal testo
+backend/astrolog/catalog/lookup.py other_readings -> backend/astrolog/spine/planner_search.py _designations: diversa perche' torna voci intere per identify; quella torna riscontri di ricerca col loro peso
+backend/astrolog/catalog/lookup.py other_readings -> backend/astrolog/spine/identify.py _named_by_rule: diversa perche' cerca gli altri significati; quella decide il nome dopo le regole e la chiama
+backend/astrolog/catalog/lookup.py other_readings -> backend/astrolog/catalog/lookup.py by_designation: diversa perche' da' gli altri significati di una grafia corta; quella il primo
+backend/astrolog/catalog/lookup.py other_readings -> backend/astrolog/spine/research_done.py _keys: diversa perche' cerca nel catalogo; quella da' le chiavi degli oggetti gia' misurati
+backend/astrolog/catalog/lookup.py _by_key -> backend/astrolog/catalog/lookup.py by_slug: diversa perche' cerca per chiave di sigla e dice se e' la principale; quella per slug
+backend/astrolog/catalog/lookup.py _by_key -> backend/astrolog/catalog/__init__.py NamedEntry: diversa perche' cerca la voce; quello e' il tipo che torna
+backend/astrolog/catalog/lookup.py _by_key -> backend/astrolog/spine/objects.py by_key: diversa perche' cerca nel catalogo; quella un oggetto dell'Archivio
+backend/astrolog/catalog/lookup.py _by_key -> backend/astrolog/spine/added_objects.py entry: diversa perche' cerca nel catalogo; quella negli oggetti aggiunti da Sesame
+backend/astrolog/catalog/lookup.py _by_key -> backend/astrolog/api/review_page.py _entry: diversa perche' cerca nel catalogo; quella scrive una voce per la pagina Da confermare
+backend/astrolog/spine/identify.py _one_frame -> backend/astrolog/spine/identify_link.py hang: diversa perche' fa il passo intero di un frame; quella attacca l'oggetto deciso
+backend/astrolog/spine/identify.py _one_frame -> backend/astrolog/spine/identify_decide.py decide: diversa perche' fa il passo intero di un frame; quella e' la sola decisione, pura
+backend/astrolog/spine/identify.py _one_frame -> backend/astrolog/spine/identify.py _as_the_user_said: diversa perche' fa il passo intero di un frame; quella applica le correzioni dell'utente
+backend/astrolog/spine/identify.py _one_frame -> backend/astrolog/spine/identify_decide.py _from_the_sky: diversa perche' fa il passo intero di un frame; quella decide fra i candidati del cielo
+backend/astrolog/spine/identify.py _one_frame -> backend/astrolog/spine/identify.py _to_minor_key: diversa perche' fa il passo intero di un frame; quella traduce un corpo minore nella sua chiave
+backend/astrolog/spine/identify.py _named_by_rule -> backend/astrolog/spine/identify.py catalog_entry_of_name: diversa perche' torna nome, voce e regola; quella ne prende la voce per una proposta
+backend/astrolog/spine/identify.py _named_by_rule -> backend/astrolog/spine/object_answer.py catalog_target: diversa perche' applica le regole imparate a un nome; quella risolve il bersaglio di una regola e viene usata qui
+backend/astrolog/spine/identify.py _named_by_rule -> backend/astrolog/catalog/load.py _entry_row: diversa perche' decide un nome; quella fa la riga di una voce al caricamento
+backend/astrolog/spine/identify.py _named_by_rule -> backend/astrolog/catalog/__init__.py NamedEntry: diversa perche' decide un nome; quello e' il tipo della voce che torna
+backend/astrolog/spine/identify.py _named_by_rule -> backend/astrolog/spine/object_candidates.py _file_name_proposals: diversa perche' decide il nome di un frame; quella propone per un gruppo senza nome
+backend/astrolog/spine/identify.py _seen_reading -> backend/astrolog/spine/identify.py _file_name_kept: diversa perche' sceglie fra i significati di un nome col cielo; quella la usa e tiene anche le comete
+backend/astrolog/spine/identify.py _seen_reading -> backend/astrolog/catalog/designation.py other_keys: diversa perche' sceglie la voce che il cielo vede; quella lavora sul solo testo
+backend/astrolog/spine/identify.py _seen_reading -> backend/astrolog/spine/identify_link.py entry_for: diversa perche' parte dal nome; quella ritrova la voce di uno slug gia' deciso
+backend/astrolog/spine/identify.py _seen_reading -> backend/astrolog/spine/identify.py _named_by_rule: diversa perche' guarda il cielo; quella le regole imparate e il solo nome
+backend/astrolog/spine/identify.py _seen_reading -> backend/astrolog/spine/identify.py catalog_entry_of_name: diversa perche' guarda il cielo; quella risponde per un nome senza cielo
+backend/astrolog/spine/identify.py _named_by_rule -> backend/astrolog/spine/object_answer.py catalog_entry: diversa perche' decide il nome di un frame dopo le regole imparate; quella legge il bersaglio di una risposta
+backend/astrolog/spine/identify.py _seen_reading -> backend/astrolog/spine/object_answer.py catalog_entry: diversa perche' sceglie fra i significati col cielo; quella legge una risposta, e fra due significati non sceglie
+backend/astrolog/spine/object_answer.py catalog_entry -> backend/astrolog/spine/object_answer.py resolved: diversa perche' trova la voce; quella la usa per scrivere la risposta come slug o come nome
+backend/astrolog/spine/object_answer.py catalog_entry -> backend/astrolog/api/review_page.py _entry: diversa perche' trova la voce di una risposta; quella fa di uno slug un candidato da cliccare
+backend/astrolog/spine/object_answer.py catalog_entry -> backend/astrolog/spine/identify.py _towards: diversa perche' trova la voce; quella ci sposta la decisione di un frame e la usa
+backend/astrolog/spine/object_answer.py catalog_entry -> backend/astrolog/catalog/lookup.py by_slug: diversa perche' accetta anche un nome scritto; quella solo lo slug e viene usata qui
+backend/astrolog/spine/object_answer.py catalog_entry -> backend/astrolog/catalog/lookup.py _by_key: diversa perche' parte da cio' che l'utente ha scritto; quella dalla chiave gia' normalizzata
+backend/astrolog/spine/identify.py _file_name_kept -> backend/astrolog/spine/object_candidates.py _file_name_proposals: diversa perche' tiene il nome del file di un frame se il cielo lo vede; quella lo propone per un gruppo senza cielo
+backend/astrolog/spine/identify.py _file_name_kept -> backend/astrolog/spine/identify.py catalog_entry_of_name: diversa perche' vuole la conferma del cielo; quella risponde senza cielo
+backend/astrolog/spine/identify.py _file_name_kept -> backend/astrolog/spine/identify.py _named_by_rule: diversa perche' legge il nome del file; quella il nome dell'header con le regole imparate
+backend/astrolog/spine/identify.py _file_name_kept -> backend/astrolog/catalog/sky_labels.py label_of: diversa perche' legge il nome del file di un frame; quella da' gruppo e scritta di una voce sulla foto
+backend/astrolog/spine/identify.py _file_name_kept -> backend/astrolog/catalog/load.py _entry_row: diversa perche' legge il nome del file; quella fa la riga di una voce al caricamento
+backend/astrolog/spine/planner_search.py _designations -> backend/astrolog/catalog/load.py _designations: diversa perche' cerca le sigle scritte dall'utente; quella legge quelle di una voce del file
+backend/astrolog/spine/planner_search.py _designations -> backend/astrolog/spine/added_objects.py name_of: diversa perche' cerca nel catalogo e fra gli aggiunti; quella da' il nome di un aggiunto
+backend/astrolog/spine/planner_search.py _designations -> backend/astrolog/api/models_planner.py NameRow: diversa perche' cerca; quella e' la riga della risposta
+backend/astrolog/spine/planner_search.py _designations -> backend/astrolog/spine/online_names.py key_of: diversa perche' cerca nel catalogo; quella fa la chiave di un nome e viene usata qui
+backend/astrolog/spine/planner_search.py _designations -> backend/astrolog/vocab/moving.py designation_of: diversa perche' cerca sigle del catalogo; quella legge la designazione di una cometa o di un asteroide

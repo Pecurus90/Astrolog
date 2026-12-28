@@ -254,12 +254,12 @@ def test_a_catalogue_code_nobody_can_read_is_said_out_loud(conn, tmp_path, caplo
     """Una sigla con un codice che il lettore non conosce entra nel database ma non si potra'
     mai cercare: e' il guasto delle 313 Sharpless, e senza avviso il prossimo catalogo lo
     rifarebbe in silenzio. La voce resta -- vale anche senza quella sigla -- ma si sa."""
-    strano = dict(VOCI[0], slug="gum-12", n=[["Gum", "12"]])
+    strano = dict(VOCI[0], slug="xyz-12", n=[["Xyz", "12"]])
     with caplog.at_level("WARNING"):
         load.load_catalog(conn, scrivi(tmp_path / "catalogo-x.json", "x", [strano]))
-    assert "Gum" in caplog.text and "non si sanno leggere" in caplog.text
+    assert "Xyz" in caplog.text and "non si sanno leggere" in caplog.text
     assert conn.execute("SELECT COUNT(*) FROM catalog_entries").fetchone()[0] == 1
-    assert lookup.by_designation(conn, "Gum 12") is None
+    assert lookup.by_designation(conn, "Xyz 12") is None
 
 
 def test_a_designation_claimed_twice_does_not_leave_an_entry_nameless(conn, tmp_path, caplog):

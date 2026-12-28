@@ -204,6 +204,7 @@ def _one_frame(
     fov = geometry.frame_radius_deg(sky)
     # `raw` stays the header's spelling; the name that DECIDES is the ruled one.
     named, hit, ruled = _named_by_rule(conn, raw, with_sky=bool(cands or body or aimed))
+    hit = _seen_reading(conn, raw, cands) or hit
     cands = _with_added(cands, hit, sky)
     from_file = None if raw else _file_name_kept(conn, frame[_FILE_OBJECT], cands)
     if from_file:
@@ -274,7 +275,34 @@ def _named_by_rule(
         own = body_names.builtin_name(conn, target)
         named, entry = object_answer.catalog_target(conn, target) or (own or target, None)
         return named, entry, True
-    return raw, lookup.by_designation(conn, raw) or added_objects.entry(conn, raw), False
+    entry = lookup.by_designation(conn, raw) or added_objects.entry(conn, raw)
+    if not with_sky and lookup.other_readings(conn, raw):
+        entry = _photographed(conn, raw)
+    return raw, entry, False
+
+
+def _photographed(conn: sqlite3.Connection, name: str) -> NamedEntry | None:
+    """`Abell 31` is two objects: with no sky, the only one another frame's sky holds, whatever
+    came first; None, and the page asks, if none does or both do."""
+    held = [
+        e
+        for e in lookup.readings(conn, name)
+        if any(
+            geometry.in_frame(sky, e.ra_deg, e.dec_deg) for sky in store.skies_near(conn, e.dec_deg)
+        )
+    ]
+    return held[0] if len(held) == 1 else None
+
+
+def _seen_reading(
+    conn: sqlite3.Connection, name: str | None, cands: list[Candidate]
+) -> NamedEntry | None:
+    """The entry a name means where the sky sees it, the plain reading first: `Abell 31` over the
+    planetary nebula is not the galaxy cluster."""
+    if not name or not cands:
+        return None
+    seen = {c.slug for c in cands}
+    return next((e for e in lookup.readings(conn, name) if e.slug in seen), None)
 
 
 def catalog_entry_of_name(conn: sqlite3.Connection, name: str) -> NamedEntry | None:
@@ -306,9 +334,8 @@ def _file_name_kept(
         return None
     if is_moving_designation(name):
         return name, None
-    entry = lookup.by_designation(conn, name)
-    seen = entry is not None and any(c.slug == entry.slug for c in cands)
-    return (name, entry) if seen else None
+    entry = _seen_reading(conn, name, cands)
+    return (name, entry) if entry else None
 
 
 def _as_the_user_said(conn: sqlite3.Connection, decision: Decision, named: str | None) -> Decision:

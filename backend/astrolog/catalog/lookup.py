@@ -34,8 +34,24 @@ def by_designation(conn: sqlite3.Connection, raw: str | None) -> NamedEntry | No
     """Also `is_primary`, whether the name searched is the entry's own: `NGC 224` and `M 31` are
     one object, and identify tells `exact_name` from `historic_name` by it."""
     key = designation.key(raw)
-    if key is None:
-        return None
+    return _by_key(conn, key) if key else None
+
+
+def other_readings(conn: sqlite3.Connection, raw: str | None) -> list[NamedEntry]:
+    """The entries a short form may ALSO name (`designation.other_keys`): the sky chooses."""
+    found = (_by_key(conn, key) for key in designation.other_keys(raw))
+    return [e for e in found if e]
+
+
+def readings(conn: sqlite3.Connection, raw: str | None) -> list[NamedEntry]:
+    """Every entry a name may mean, the plain reading first."""
+    plain = by_designation(conn, raw)
+    others = other_readings(conn, raw)
+    return [plain, *others] if plain else others
+
+
+def _by_key(conn: sqlite3.Connection, key: str) -> NamedEntry | None:
+    """The entry with this designation key; None if absent."""
     row = conn.execute(
         f"SELECT {_columns('e.')}, n.is_primary FROM catalog_entries e"  # noqa: S608 - constant columns
         " JOIN catalog_names n ON n.slug = e.slug WHERE n.key = ?",

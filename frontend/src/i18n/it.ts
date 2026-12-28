@@ -103,6 +103,7 @@ export const it = {
   "review.objects.frame.out": "fuori dall'inquadratura",
   "review.objects.frame.unknown": "posizione non disponibile",
   "review.objects.frame.fileName": "dal nome del file",
+  "review.objects.frame.name": "{tipo}, dal nome nei file",
   "review.objects.online.ask": "Cerca online",
   "review.objects.online.note": "Manda solo il nome al CDS di Strasburgo.",
   "review.objects.online.use": "Usa queste coordinate",

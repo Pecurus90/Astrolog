@@ -27,7 +27,9 @@ class SkyGroup(StrEnum):
 
 
 # Sources of the new discoveries (catalogo.md): their entries are a group of their own.
-_RECENT_SOURCES = frozenset({"ledu2022", "fesen2024", "drechsler2023"})
+_RECENT_SOURCES = frozenset({
+    "ledu2022", "fesen2024", "drechsler2023", "corradi2014", "fesen2023", "mandel2005",
+})  # fmt: skip
 
 
 # Each group's catalogue codes, the one that gives the label first.

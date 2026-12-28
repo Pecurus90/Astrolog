@@ -1261,8 +1261,9 @@ CREATE TABLE object_candidates (
   name        TEXT NOT NULL,
   common_name TEXT,
   in_frame    INTEGER CHECK (in_frame IN (0, 1)),
-  -- chi lo propone: il cielo, o il nome dei file di un gruppo senza nome (ADR 0026)
-  source      TEXT NOT NULL CHECK (source IN ('sky', 'file_name')),
+  -- chi lo propone: il cielo, il nome dei file di un gruppo senza nome (ADR 0026), o un nome che
+  -- vuol dire piu' oggetti e che il cielo non scioglie (`Abell 31`, catalogo.md)
+  source      TEXT NOT NULL CHECK (source IN ('sky', 'file_name', 'name')),
   PRIMARY KEY (object_key, rank)
 ) STRICT;
 

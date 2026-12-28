@@ -257,11 +257,12 @@ def _entry(conn: sqlite3.Connection, slug: str) -> ObjectCandidate | None:
     if row is None:
         return None  # a catalog rebuilt since the click: the entry is gone
     return ObjectCandidate(
-        slug=slug, name=row[0], common_name=row[1], in_frame=None, source="online"
+        slug=slug, name=row[0], common_name=row[1], in_frame=None, type_code=row[2], source="online"
     )
 
 
-_ENTRY = "SELECT name, common_name FROM catalog_entries WHERE slug = ?"  # names of a catalog entry
+# Names and type of a catalog entry.
+_ENTRY = "SELECT name, common_name, type_code FROM catalog_entries WHERE slug = ?"
 
 
 def _group_cards(
@@ -368,21 +369,23 @@ def _common_names(conn: sqlite3.Connection) -> dict[str, str]:
 
 # The written candidate objects of every object key, in rank order.
 _CANDIDATES = (
-    "SELECT object_key, slug, name, common_name, in_frame, source FROM object_candidates"
-    " ORDER BY object_key, rank"
+    "SELECT c.object_key, c.slug, c.name, c.common_name, c.in_frame, e.type_code, c.source"
+    " FROM object_candidates c LEFT JOIN catalog_entries e ON e.slug = c.slug"
+    " ORDER BY c.object_key, c.rank"
 )
 
 
 def _candidates(conn: sqlite3.Connection) -> dict[str, list[ObjectCandidate]]:
     """What one clicks to answer, and for "the sky says something else" the answer to why."""
     out: dict[str, list[ObjectCandidate]] = {}
-    for key, slug, name, common_name, in_frame, source in conn.execute(_CANDIDATES):
+    for key, slug, name, common_name, in_frame, type_code, source in conn.execute(_CANDIDATES):
         out.setdefault(key, []).append(
             ObjectCandidate(
                 slug=slug,
                 name=name,
                 common_name=common_name,
                 in_frame=None if in_frame is None else bool(in_frame),
+                type_code=type_code,
                 source=source,
             )
         )

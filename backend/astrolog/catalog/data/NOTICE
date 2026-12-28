@@ -30,7 +30,8 @@ La citazione e' dovuta PER CATALOGO, col suo bibcode:
   HCG   Hickson P. (1982)                1982ApJ...255..382H
   SNR   Green D.A. (2024 October)        VII/297 -- https://www.mrao.cam.ac.uk/surveys/snrs/
   Diametri degli ammassi: Dias et al.    2002A&A...389..871D   (B/ocl)
-  Diametri delle planetarie: Acker et al. 1992secg.book.....A  (V/84)
+  Diametri e nomi delle planetarie: Acker et al. 1992secg.book.....A  (V/84)
+  Gum   Gum C.S. (1955)                  1955MmRAS..67..155G   (i numeri: Rodgers 1960, VII/216)
 
   VizieR lascia usare i dati in un contesto scientifico, citando autori e pubblicazione; l'uso
   commerciale dipende da ciascuna origine. "This research has made use of the VizieR catalogue
@@ -45,9 +46,22 @@ di misura, sigle, unione con le voci che c'erano):
   Drechsler M. et al. (2023), RNAAS 7, 1    https://doi.org/10.3847/2515-5172/acaf7e
   Licenza: https://creativecommons.org/licenses/by/4.0/
 
+Pubblicazioni da cui viene un oggetto solo (posizione, dimensione, sigle: fatti, citati):
+
+  Ou 4      Corradi R.L.M. et al. (2014), A&A 570, A105       2014A&A...570A.105C
+  Pa 30     Fesen R.A. et al. (2023), ApJL 945, L4            2023ApJ...945L...4F
+  DWB 111   Israel F.P. et al. (2003), A&A 398, 1063          2003A&A...398.1063I
+            Oudshoorn L.H.T. et al. (2021), A&A 650, A171     2021A&A...650A.171O
+  Gum 12    Chanot A., Sivan J.P. (1983), A&A 121, 19         1983A&A...121...19C
+
+Mandel-Wilson Catalogue of Unexplored Nebulae -- Steve Mandel, Michael Wilson
+  http://www.galaxyimages.com/MWCatalogue.html (web.archive.org, 19/12/2005)
+  Nove posizioni e i loro nomi; la pagina non scrive una licenza.
+
 Stellarium DSO catalog 3.23 e names.dat 20260725 -- GPL-2.0-or-later
   Stellarium developers -- https://stellarium.org
-  E' la fonte principale dei nomi comuni.
+  E' la fonte principale dei nomi comuni, e delle nubi DWB (Dickel H.R., Wendker H., Bieritz J.H.
+  1969, 1969A&A.....1..270D).
 
 Gruppi canonici v20260501-20260621-a5b55395-50378e2b -- derivazione AstroLog, che eredita le
   licenze delle sorgenti a monte.

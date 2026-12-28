@@ -84,6 +84,38 @@
       "da": "Loch Ness Moster Cluster",
       "a": "Loch Ness Monster Cluster",
       "perche": "refuso della fonte"
+    },
+    {
+      "catalogo": "Sh2",
+      "designazione": "224",
+      "campo": "size_major_arcmin",
+      "da": 20.0,
+      "a": 55.0,
+      "perche": "e' il resto di supernova G166.0+4.3 intero (Green); Sharpless ne misura il lembo piu' luminoso"
+    },
+    {
+      "catalogo": "Sh2",
+      "designazione": "224",
+      "campo": "size_minor_arcmin",
+      "da": 3.0,
+      "a": 35.0,
+      "perche": "come sopra"
+    },
+    {
+      "catalogo": "Sh2",
+      "designazione": "224",
+      "campo": "type_code",
+      "da": "NEBULA",
+      "a": "SUPERNOVA_REMNANT",
+      "perche": "come sopra"
+    },
+    {
+      "catalogo": "Sh2",
+      "designazione": "224",
+      "campo": "kind",
+      "da": "emission",
+      "a": "supernova_remnant",
+      "perche": "come sopra"
     }
   ]
 }

@@ -177,7 +177,7 @@ def test_every_designation_in_the_catalogue_reads_back():
     rotte = []
     for catalogo, numero in sigle:
         forme = [f"{catalogo} {numero}", f"{catalogo}{numero}", f"{catalogo.lower()}  {numero}"]
-        if catalogo not in ("PK", "SNR"):
+        if catalogo not in ("PK", "SNR", "VRO"):
             # una coordinata galattica e' gia' impaginata: uno zero in piu' la cambia
             forme.append(f" {catalogo.upper()} 0{numero} ")
         rotte += [

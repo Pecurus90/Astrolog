@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 261, tipi 597, regole 5612).
+Voci: 16053 (funzioni 4557, componenti 772, costanti 3137, classi 1117, metodi 261, tipi 597, regole 5612).
 
 ## backend/astrolog/__main__.py
 
@@ -1186,7 +1186,7 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 - `USED_RIGS` costante: copies included: the dropdown asks who is used, not the hours; the triggers keep it (#16)
 - `_BY_OWNER` costante: Frame counts per owner and object.
 - `_CANDIDATES` costante: The written candidate objects of every object key, in rank order.
-- `_ENTRY` costante: names of a catalog entry
+- `_ENTRY` costante: Names and type of a catalog entry.
 - `_FRAMES` costante: Default source of `subjects_by`: the frames table.
 - `_OF_FOLDER` costante: Each frame with the index of its folder on the page: one query for every folder's proofs.
 - `_answer` funzione: The online name lookup's answer for a card, or None when never asked.
@@ -1571,6 +1571,7 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 - `CLUSTER_CODES` costante: The codes of the star cluster lists, in the order that gives the main designation.
 - `CODES` costante: Every catalogue code `parse` can return.
 - `LESSER_CODES` costante: The codes of the lists nobody but a specialist knows: one tier for all.
+- `PLANETARY_CODES` costante: The codes of the planetary nebulae's lists.
 - `REMNANT_CODES` costante: Radio lists whose number is what a photographer writes for a supernova remnant.
 - `_AS_WRITTEN` costante: The code the shipped file uses where the user knows the extended spelling.
 - `_CATALOGS` costante: Code -> spellings, tried in order (it matters where one prefixes another). Written out: `Sh2` carries a digit, and `Lynds` is left out because it could be LBN or LDN.
@@ -1579,12 +1580,20 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 - `_DISCOVERERS` costante: The amateurs' own lists, by discoverers' initials (Le Du et al. 2022); `Objet` is a second list. `St` alone is Stock for some: like Lynds it stays unread, and theirs is `PN St`, as in SIMBAD.
 - `_FLAGS` costante: regex flags of every designation pattern
 - `_NUMBER` costante: the number after a catalogue code, spaces or hyphens between
+- `_PARTS` costante: A planetary's number, in one part or two: `1`, `2-10`, `2- 10`.
 - `_PATTERNS` costante: code, compiled name pattern
 - `_PK` costante: Perek-Kohoutek has no number but a galactic coordinate (`PK 205+14.1`).
+- `_PLANETARY` costante: The planetary nebulae's lists (V/84, `Name`), with the discoverers in full where people write them. Their numbers may be in two parts: `He 2-10`.
+- `_PLANETARY_PATTERNS` costante: SIMBAD writes `PN` before any of them.
 - `_SH2_SPACED` costante: SIMBAD writes `Sh 2-155`; detached from `Sh`, the 2 needs a separator after it (`Sh 21` is none).
+- `_SHARED` costante: Lists whose short form is also another one's (`Abell 31`, `M 1-92`, `HB 5`): written with PN.
+- `_SHORT_FORMS` costante: What goes before a short form that may mean something else too: `Abell 31`, `A31`, `M 1-92`; `MW` alone may be the Milky Way.
 - `_SNR` costante: A remnant has its galactic place too (`SNR G74.0-8.5`, `G074.0-08.5`).
+- `_VERMILION` costante: The Vermilion River Observatory's radio sources are numbered by place: `VRO 42.05.01`.
 - `_pattern` funzione: Inside an extended form space and hyphen are the same and may be missing: `Wolf-Rayet`, `Wolf Rayet` and `WolfRayet` are one catalogue.
+- `_planetary` funzione: A planetary nebula's list and number, the number's two parts joined by a hyphen.
 - `key` funzione: `NGC 224` -> `NGC|224`: one key written at load and searched here, instead of normalising columns inside the query, so the index is really used.
+- `other_keys` funzione: The keys of what a short form may ALSO mean: `Abell 31` is a galaxy cluster and a planetary nebula. The name alone does not choose: whoever asks has the sky, or shows them all.
 - `parse` funzione: `(catalogue, number)`: `M31`, `M 31`, `M 031` and `Messier 31` are the same object.
 - `sort_key` funzione: Sort key of a designation: catalogue code, then its number by value, then the text.
 
@@ -1626,11 +1635,14 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 - `Cone.separation_deg` metodo: Degrees from the centre; None in the box's corners, outside the circle.
 - `IN_BOX` costante: The box a cone narrows to, on the indexed unit vector; its values are `Cone.box`.
 - `_FIELDS` costante: columns read into a CatalogEntry
+- `_by_key` funzione: The entry with this designation key; None if absent.
 - `_columns` funzione: SELECT list of the entry columns, each with an optional table prefix.
 - `by_designation` funzione: Also `is_primary`, whether the name searched is the entry's own: `NGC 224` and `M 31` are one object, and identify tells `exact_name` from `historic_name` by it.
 - `by_slug` funzione: The catalogue entry with this slug; None if absent.
 - `in_cone` funzione: Nearest first, each with its `sep_deg`: choosing the subject needs the offset, not only the list.
 - `names_by_slug` funzione: The names of many entries in one query; a slug that is gone is missing.
+- `other_readings` funzione: The entries a short form may ALSO name (`designation.other_keys`): the sky chooses.
+- `readings` funzione: Every entry a name may mean, the plain reading first.
 
 ## backend/astrolog/catalog/sesame.py
 
@@ -5794,7 +5806,9 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 - `_minors_pointed` funzione: Only with the orbits downloaded (`orbits.fetch`); a field of unknown size has no centre.
 - `_named_by_rule` funzione: `(name, entry, ruled)` after the learned rules.
 - `_one_frame` funzione: The frame's outcome in one transaction: what is done stays done even on a later failure.
+- `_photographed` funzione: `Abell 31` is two objects: with no sky, the only one another frame's sky holds, whatever came first; None, and the page asks, if none does or both do.
 - `_said_site` funzione: Latitude and longitude the frame's header gives, degrees; None if either is missing.
+- `_seen_reading` funzione: The entry a name means where the sky sees it, the plain reading first: `Abell 31` over the planetary nebula is not the galaxy cluster.
 - `_sweep` funzione: After the detach and at the start, not the end: the names it frees go to this same pass.
 - `_to_minor_key` funzione: A free name that is a designation the local orbits hold goes to that body's key, from the header, a rule or a correction alike: one comet, never a second object beside it.
 - `_towards` funzione: The decision moved onto `value`, a catalog slug or a free-text name.
@@ -5881,6 +5895,7 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 - `_FRAME` costante: What identify reads of a frame: header and file-name object, fingerprint, found key.
 - `_MOMENTS` costante: Solved, dated frames: time, exposure, header coordinates, measured field; ids appended.
 - `_ORBITS` costante: Every local MPC orbit line, with its kind.
+- `_SKIES_NEAR` costante: The solved fields whose height reaches a declination, at any rotation.
 - `add_name` funzione: True if the object ends up with the name; False only when another object owns it. Kept here so the caller does not repeat the ownership query.
 - `create_object` funzione: Id of a new object, with its catalog slug and how it was identified.
 - `detach` funzione: Unlinks the object from these frames: a derived value, and the caller has said the old one no longer holds.
@@ -5895,6 +5910,7 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 - `set_found_key` funzione: Writes what identify had found for a frame the user called "not an object".
 - `set_frame_object` funzione: Links a frame to its object.
 - `set_identity` funzione: Rewrites how an object was identified, how sure, and when.
+- `skies_near` funzione: The measured skies that may hold a place at this declination: which do, the caller says.
 - `sky_moments` funzione: The solved, dated frames of a round: when, from where the header says, and the field.
 - `wcs` funzione: The measured sky, or `{}` if unsolved; a dict, not a Row, because the geometry reads it with `.get()`.
 
@@ -6661,11 +6677,13 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 ## backend/astrolog/spine/object_candidates.py
 
 - `_COLUMNS` costante: Columns of `object_candidates`, in the order rows are built.
-- `_FILE_NAME` costante: Candidate sources: the solved sky, the file names.
+- `_FILE_NAME` costante: Candidate sources: the solved sky, the file names, a name of more than one object.
 - `_FILE_NAMES_OF_GROUP` costante: Every counted frame's file name, NULL included: one name for all or no proposal, since the answer covers the whole group. Wider than `by_group` (copies and set-aside out only): stricter.
+- `_NAME` costante: Candidate sources: the solved sky, the file names, a name of more than one object.
 - `_OUT_SKIES` costante: One measured sky per key: its frames look at the same patch.
-- `_SKY` costante: Candidate sources: the solved sky, the file names.
+- `_SKY` costante: Candidate sources: the solved sky, the file names, a name of more than one object.
 - `_file_name_proposals` funzione: A catalog entry only, read like a header name (learned rules too): a free name is written by hand, it is no click.
+- `_meanings` funzione: Every entry a short form may name (`Abell 31`: two), when no sky says which.
 - `write` funzione: Most likely first; all or nothing (`replace_rows`).
 
 ## backend/astrolog/spine/object_detail.py
@@ -6921,7 +6939,7 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 - `_ENTRIES` costante: The catalogue entries among a JSON list of slugs.
 - `_RANK` costante: Each match kind's strength, 0 the strongest.
 - `_by_text` funzione: How a name's text holds the query: whole, at its start, at a word's start, inside, or not.
-- `_designations` funzione: Catalogue designations, and an added object by its key (`online_names.key_of`).
+- `_designations` funzione: Catalogue designations, a short form's every meaning (`Abell 31` is two objects), and an added object by its key (`online_names.key_of`).
 - `_hits` funzione: The found objects as result rows, with catalogue data and whether the Archive holds them.
 - `_misspelt` funzione: Whether the query is one edit from the name or from one of its long enough words.
 - `_names` funzione: Every name to read as text: (key, name shown, loose text).
@@ -11304,6 +11322,7 @@ Voci: 16034 (funzioni 4547, componenti 772, costanti 3128, classi 1117, metodi 2
 - `RigaOggetti` componente: review card "which object is it" for one frame group: a found entry, a typed name, or none
 - `Risposta` tipo: The answer on an object card: catalogue slug, written name, not an object, or Sesame's place.
 - `SezioneOggetti` componente: **Che oggetto e'**: una scheda per gruppo di frame (ADR 0014, S3; tavola v139, 216-223) -- un oggetto su cui l'app ha un dubbio, o frame che non dicono cosa e' stato ripreso e di cui il plate solving non dice niente. - **Una risposta sola fra tre**: una voce trovata nel campo, un nome scritto, "non e' un oggetto". - **Un nome vuoto non e' una risposta**; ridare la risposta salvata non manda niente. - **Gli oggetti identificati non sono domande**: chiusi in fondo, nell'ordine dell'API (piu' frame prima), 5 e poi 50 alla volta; si correggono a scheda sotto la riga, e la correzione parte con Applica (tavola v139, 79-83 e 263-266).
+- `daDove` funzione: The line under a candidate: who proposes it, and the type where one name means two objects.
 - `proveDi` funzione: Le prove di una scheda: perche' l'app dubita di un nome, o cosa si sa dei frame senza nome.
 - `salvataDi` funzione: Cosa dice una risposta salvata, nella forma di una scelta: una sigla, o una delle due.
 - `stessoNome` funzione: "m31" and "M 31" are one name to whoever types it: not a correction to send.

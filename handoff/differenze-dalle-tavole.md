@@ -1498,6 +1498,12 @@ Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725
   in dubbio, e quell'oggetto ha fiducia alta. Si vedra' dove gli oggetti identificati mostreranno il
   metodo.
 
+## Da confermare -- Un nome di due oggetti (passo 45.0.1.4, 28/12)
+
+- **Le proposte.** Tavola: solo gli oggetti nel campo. App: senza cielo, un nome che vuol dire due
+  oggetti (`Abell 31`) li propone tutti e due, con la nota «nebulosa planetaria, dal nome nei file».
+  Perche': la sigla da sola non li distingue, il tipo si'.
+
 ## Da confermare -- La Luna e i pianeti nel campo (passo 41.3, 2/12)
 
 - **Metodo.** C'e' una voce nuova: «metodo: plate solving ed effemeridi» (Marco 2/12). La porta un

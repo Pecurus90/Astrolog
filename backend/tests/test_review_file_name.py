@@ -44,9 +44,18 @@ def test_the_file_name_proposes_its_catalog_object(db_path_col_catalogo, tmp_pat
                 "name": "M 81",
                 "common_name": scheda["candidates"][0]["common_name"],
                 "in_frame": None,
+                "type_code": "GALAXY",
                 "source": "file_name",
             }
         ]
+
+
+def test_a_file_name_of_two_objects_proposes_both(db_path_col_catalogo, tmp_path):
+    """`Abell 31` e' un ammasso di galassie e una nebulosa planetaria: li distingue il tipo."""
+    for i in range(2):
+        _posa(tmp_path / "lib" / "a" / _nome("Abell 31 LRGB", i), i)  # la palette non conta
+    with _pagina(db_path_col_catalogo, tmp_path / "lib") as c:
+        assert _proposte(c) == [("abell-31", "name"), ("pk-219p31-1", "name")]
 
 
 def test_a_group_whose_files_disagree_proposes_nothing(db_path_col_catalogo, tmp_path):

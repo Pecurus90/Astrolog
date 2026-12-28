@@ -50,6 +50,18 @@ def sky_moments(conn: sqlite3.Connection, frame_ids: list[int]) -> list[dict[str
         return [dict(r) for r in conn.execute(_MOMENTS + listed)]
 
 
+# The solved fields whose height reaches a declination, at any rotation.
+_SKIES_NEAR = (
+    "SELECT ra_deg, dec_deg, scale_arcsec_px, rotation_deg, width_deg, height_deg FROM frame_sky"
+    " WHERE abs(dec_deg - ?) <= (width_deg + height_deg) / 2"
+)
+
+
+def skies_near(conn: sqlite3.Connection, dec_deg: float) -> list[dict[str, Any]]:
+    """The measured skies that may hold a place at this declination: which do, the caller says."""
+    return [dict(r) for r in conn.execute(_SKIES_NEAR, (dec_deg,))]
+
+
 # Every local MPC orbit line, with its kind.
 _ORBITS = "SELECT kind, line FROM minor_bodies"
 # Whether a minor body is in the local MPC copy.

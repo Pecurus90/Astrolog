@@ -105,6 +105,7 @@ export const en = {
   "review.objects.frame.out": "outside the frame",
   "review.objects.frame.unknown": "position not available",
   "review.objects.frame.fileName": "from the file name",
+  "review.objects.frame.name": "{tipo}, from the name in the files",
   "review.objects.online.ask": "Search online",
   "review.objects.online.note": "Sends only the name to the CDS in Strasbourg.",
   "review.objects.online.use": "Use these coordinates",

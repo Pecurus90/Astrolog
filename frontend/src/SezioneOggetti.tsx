@@ -17,6 +17,7 @@ import {
   voce,
 } from "./Domanda"
 import { OggettoOnline, nomeTrovato, proponeCoordinate } from "./OggettoOnline"
+import { tipoDi } from "./RigaDellArchivio"
 import { type RisposteInMano, Sezione } from "./Sezione"
 import { provaDegliStrumenti } from "./Soggetti"
 import { api } from "./api/client"
@@ -355,6 +356,16 @@ function proveDi(scheda: Scheda): Prova[] {
   ]
 }
 
+/** The line under a candidate: who proposes it, and the type where one name means two objects. */
+function daDove(c: Scheda["candidates"][number], nome: string): string {
+  if (c.source === "online") return t("review.objects.online.foundAs", { nome })
+  if (c.source === "file_name") return t("review.objects.frame.fileName")
+  if (c.source === "name")
+    return t("review.objects.frame.name", { tipo: t(tipoDi(c) ?? "archive.unknown.type") })
+  if (c.in_frame === null) return t("review.objects.frame.unknown")
+  return t(c.in_frame ? "review.objects.frame.in" : "review.objects.frame.out")
+}
+
 // review card "which object is it" for one frame group: a found entry, a typed name, or none
 function RigaOggetti({
   indice,
@@ -449,17 +460,7 @@ function RigaOggetti({
                 scelta === c.slug,
                 etichetta(c),
                 () => manda(c.slug, scritto),
-                c.source === "online"
-                  ? t("review.objects.online.foundAs", { nome: titolo })
-                  : t(
-                      c.source === "file_name"
-                        ? "review.objects.frame.fileName"
-                        : c.in_frame === null
-                          ? "review.objects.frame.unknown"
-                          : c.in_frame
-                            ? "review.objects.frame.in"
-                            : "review.objects.frame.out",
-                    ),
+                daDove(c, titolo),
               ),
             ),
             ...(coordinate

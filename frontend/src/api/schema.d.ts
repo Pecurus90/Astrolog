@@ -10237,11 +10237,16 @@ export interface components {
              */
             in_frame: boolean | null;
             /**
+             * Type Code
+             * @description The catalog's type, which tells two namesakes apart
+             */
+            type_code: string | null;
+            /**
              * Source
-             * @description Who proposes it: the sky, the file name of an unnamed group (ADR 0026), which on screen reads "dal nome del file", or Sesame, which brought the card's name to this entry ("trovato online come ...").
+             * @description Who proposes it: the sky, the file name of an unnamed group (ADR 0026), which on screen reads "dal nome del file", a name of more than one object with no sky to say which (`Abell 31`), or Sesame, which brought the card's name to this entry ("trovato online come ...").
              * @enum {string}
              */
-            source: "sky" | "file_name" | "online";
+            source: "sky" | "file_name" | "name" | "online";
         };
         /**
          * ObjectCard

@@ -88,8 +88,9 @@ def _raw_key(q: str) -> str | None:
 
 
 def _designations(conn: sqlite3.Connection, q: str) -> dict[str, tuple[Match, str]]:
-    """Catalogue designations, and an added object by its key (`online_names.key_of`)."""
-    keys = [k for k in (designation.key(q), _raw_key(q)) if k]
+    """Catalogue designations, a short form's every meaning (`Abell 31` is two objects), and an
+    added object by its key (`online_names.key_of`)."""
+    keys = [k for k in (designation.key(q), _raw_key(q), *designation.other_keys(q)) if k]
     out: dict[str, tuple[Match, str]] = {}
     for row in conn.execute(_BY_KEY, (json.dumps(keys),)):
         out.setdefault(row[0], (Match.DESIGNATION, f"{row[1]} {row[2]}"))

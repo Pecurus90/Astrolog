@@ -158,6 +158,140 @@ def test_a_limit_is_not_a_size_and_arcseconds_become_arcminutes():
     assert _planetarie() == [(("PK", "0+17.1"), 0.077, (150, 10)), (None, 15.0, (180, 10))]
 
 
+# --- i nomi in uso -----------------------------------------------------------------------------
+
+
+def _stellarium(ra="1.0", dec="2.0", **celle):
+    """Una riga del catalogo di Stellarium: le celle per catalogo o per nome della colonna."""
+    riga = ["0"] * 45
+    riga[1], riga[2] = ra, dec
+    riga[fonti.PK_COLUMN] = riga[fonti.PNG_COLUMN] = ""
+    for nome, valore in celle.items():
+        colonna = fonti.STELLARIUM_COLUMNS.get(nome)
+        riga[colonna if colonna is not None else getattr(fonti, nome)] = valore
+    return "\t".join(riga)
+
+
+def test_only_the_cygnus_clouds_come_from_stellarium():
+    testo = "\n".join([
+        "# DWB",
+        "troppo\tcorta",
+        _stellarium("300.73", "37.08", DWB="1"),
+        _stellarium(NGC="7000"),
+        _stellarium(DWB="93", Sh2="109"),
+    ])  # fmt: skip
+    prima, seconda = fonti.dwb(testo)
+    assert (prima["name"], prima["ra"], prima["dec"]) == ("DWB 1", 300.73, 37.08)
+    assert (prima["type_code"], "size_major_arcmin" in prima) == ("HII_REGION", False)
+    assert seconda["n"] == [["DWB", "93"], ["Sh2", "109"]]
+
+
+def test_gum_numbers_are_written_out_and_a_piece_of_two_names_neither():
+    trovati = fonti.gum(
+        tabella(
+            {"RCW": "1", "IDs": "NGC2327; HS111,113,114;G2,3"},
+            {"RCW": "54", "IDs": "(NGC3503)?(NGC3572)?G34,5,6,7"},
+            {"RCW": "57", "IDs": "NGC3603; G38,a,b"},
+            {"RCW": "167", "IDs": "(NGC6604); BBW34600; E41; G84,5"},
+            {"RCW": "29", "IDs": "G13"},
+            {"RCW": "30", "IDs": "G13"},
+            {"RCW": "3", "IDs": "HS115"},
+        )
+    )
+    per_rcw = {}
+    for (_, numero), (_, rcw) in trovati.items():
+        per_rcw.setdefault(rcw, []).append(numero)
+    assert per_rcw == {
+        "1": ["2", "3"],
+        "54": ["34", "35", "36", "37"],
+        "57": ["38", "38A", "38B"],
+        "167": ["84", "85"],
+    }
+
+
+def _riga(nome, png="221.5+46.3", pk="", ra="10 00 00", dec="+10 00 00"):
+    return {"PNG": png, "PK": pk, "Name": nome, "_RA.icrs": ra, "_DE.icrs": dec}
+
+
+def test_the_name_in_use_is_abells_planetary_and_not_his_cluster():
+    letti = fonti.planetary_names(
+        tabella(_riga("A 31", "219.1+31.2", "219+31 1"), _riga("EGB 6"), _riga("NGC 7027"),
+                _riga("Simeiz 22", "028.0-04.1"), _riga("Anon. 20h02m")),
+        {"221.5+46.3": "221+46.1"},
+    )  # fmt: skip
+    assert letti == [
+        (("PN Abell", "31"), ("PK", "219+31.1"), "219+31.", (150, 10)),
+        (("EGB", "6"), ("PK", "221+46.1"), "221+46.", (150, 10)),  # il PK lo dice Stellarium
+        (("Simeis", "22"), None, "28-04.", (150, 10)),
+    ]
+
+
+def test_stellarium_says_the_pk_of_a_png():
+    testo = "\n".join(["#", _stellarium(PNG_COLUMN="1.0+1.0", PK_COLUMN="1+01.1"),
+                       _stellarium(PNG_COLUMN="2.0+2.0"), "corta"])  # fmt: skip
+    assert fonti.pk_numbers(testo) == {"1.0+1.0": "1+01.1"}
+
+
+def test_a_name_in_use_goes_before_a_pk_and_after_anything_else():
+    voci = [
+        nostra("PK 5+05.1", 150.0, 10.4, tipo="PLANETARY_NEBULA"),  # lontana, ma e' il suo numero
+        nostra("LBN 633", 160.0, 10.0, "PK 6+06.1", tipo="NEBULA"),
+        nostra("PK 7+07.1", 170.0, 10.001, tipo="STAR", kind="other"),  # per posto
+        nostra("PK 8+08.2", 180.0, 10.02, tipo="PLANETARY_NEBULA"),  # la stessa casella
+        nostra("PK 9+09.1", 190.0, 10.05, tipo="PLANETARY_NEBULA"),  # la casella, ma troppo in la'
+        nostra("NGC 1", 200.0, 10.0),  # un ammasso allo stesso posto
+        nostra("PK 1+01.1", 210.0, 10.3, tipo="PLANETARY_NEBULA"),  # il numero e' un altro
+    ]
+    conto = completa.name_planetaries(
+        voci,
+        [
+            (("He", "2-1"), ("PK", "5+05.1"), "5+05.", (150.0, 10.0)),
+            (("Simeis", "22"), ("PK", "6+06.1"), "6+06.", (160.0, 10.0)),
+            (("DeHt", "5"), None, "0+00.", (170.0, 10.0)),
+            (("EGB", "6"), None, "8+08.", (180.0, 10.0)),
+            (("EGB", "7"), None, "9+09.", (190.0, 10.0)),
+            (("EGB", "8"), None, "0+00.", (200.0, 10.0)),
+            (("EGB", "9"), ("PK", "1+01.2"), "0+00.", (210.0, 10.0)),
+            (("He", "2-1"), None, "8+08.", (180.0, 10.0)),  # un nome, una voce
+            (("Jn", "1"), ("PK", "5+05.1"), "5+05.", (150.0, 9.0)),  # troppo lontana
+        ],
+    )
+    assert [v["name"] for v in voci] == [
+        "He 2-1", "LBN 633", "DeHt 5", "EGB 6", "PK 9+09.1", "NGC 1", "PK 1+01.1",
+    ]  # fmt: skip
+    assert voci[0]["n"] == [["He", "2-1"], ["PK", "5+05.1"]]
+    assert voci[0]["src"]["name"] == "acker1992" and voci[0]["slug"] == "pk-5+05.1"
+    assert voci[1]["n"] == [["LBN", "633"], ["PK", "6+06.1"], ["Simeis", "22"]]
+    assert (voci[2]["type_code"], voci[2]["kind"]) == ("PLANETARY_NEBULA", "planetary")
+    assert conto == {
+        "acker1992: named": 4,
+        "acker1992: name not used": 5,
+        "acker1992: star to nebula": 1,
+    }
+
+
+def test_gum_goes_on_the_rcw_entry_only_once():
+    voci = [nostra("RCW 1", 1.0, 1.0), nostra("RCW 2", 2.0, 2.0, "Gum 9")]
+    nomi = {("Gum", "3"): ("RCW", "1"), ("Gum", "9"): ("RCW", "1"), ("Gum", "8"): ("RCW", "77")}
+    assert completa.name_gum(voci, nomi) == {"rodgers1960: named": 1}
+    assert voci[0]["n"] == [["RCW", "1"], ["Gum", "3"]]
+
+
+def test_the_ones_read_by_hand_carry_every_name():
+    voci = {v["name"]: v for v in fonti.by_hand()}
+    elica = voci["DWB 111"]
+    assert elica["n"] == [["DWB", "111"], ["Simeis", "57"], ["DWB", "118"], ["DWB", "119"]]
+    assert elica["common_name"] == "Propeller Nebula" and elica["size_major_arcmin"] == 20
+    assert sum(n.startswith("Mandel-Wilson") for n in voci) == 9
+    assert voci["Gum 12"].get("size_major_arcmin") is None
+    assert all(None not in v["n"] and v["type_code"] in completa.KINDS for v in voci.values())
+
+
+def test_a_remnant_takes_the_vermilion_river_number():
+    (v,) = fonti.remnants(tabella(_resto("G166.0+04.3", "VRO 42.05.01")), {"G166.0+4.3"})
+    assert v["n"] == [["VRO", "42.05.01"], ["SNR", "G166.0+4.3"]]
+
+
 # --- unire al catalogo -------------------------------------------------------------------------
 
 
@@ -268,7 +402,11 @@ def test_the_whole_round_marks_names_and_corrects(tmp_path, monkeypatch):
         encoding="utf-8",
     )  # fmt: skip
     monkeypatch.setattr(completa.shipped, "CORREZIONI", correzioni)
-    vuota = {"planetary": tabella({"PNG": "", "PK": "", "_RA.icrs": "", "_DE.icrs": ""}),
+    planetaria = {"PNG": "214.9+07.8", "PK": "214+07 1", "Name": "A 20",
+                  "_RA.icrs": "7 22 57.7", "_DE.icrs": "+01 45 33"}  # fmt: skip
+    vuota = {"planetary": tabella(planetaria),
+             "rcw": tabella({"RCW": "5", "IDs": "NGC2359; HS116; G4"}),
+             "stellarium": _stellarium(PNG_COLUMN="214.9+07.8", PK_COLUMN="214+07.1"),
              "planetary-diameters": tabella({"PNG": "", "l_oDiam": "", "oDiam": ""})}  # fmt: skip
     testi = {
         **vuota,
@@ -283,8 +421,17 @@ def test_the_whole_round_marks_names_and_corrects(tmp_path, monkeypatch):
         "amateur-waiting": tabella(_astrofili("Pre 71", "c")),
         "names": 'CR   399             _("Coathangar")',
     }
-    voci, _ = completa.complete([], testi, lambda ra, dec: "Cyg")
+    nostre = [
+        nostra("PK 214+07.1", 110.74, 1.76, tipo="PLANETARY_NEBULA", kind="planetary"),
+        nostra("NGC 2359", 109.6, -13.2, "RCW 5", kind="emission"),
+    ]
+    for v in nostre:
+        v["constellation"] = "Mon"
+    voci, conto = completa.complete(nostre, testi, lambda ra, dec: "Cyg")
     nomi = {v["name"]: v for v in voci}
+    assert nomi["PN Abell 20"]["slug"] == "pk-214+07.1"
+    assert nomi["NGC 2359"]["n"][-1] == ["Gum", "4"]
+    assert (conto["acker1992: named"], conto["rodgers1960: named"]) == (1, 1)
     assert {"HCG 1", "SNR G74.0-8.5", "Berkeley 4", "StDr 1", "Pre 71", "SDSO 1"} <= set(nomi)
     assert nomi["Cr 399"]["common_name"] == "Coathanger"
     assert [v["slug"] for v in voci] == sorted(v["slug"] for v in voci)

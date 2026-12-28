@@ -257,7 +257,7 @@ describe("l accessibilita della prima pagina", () => {
               frames: 60,
               integration_s: 9720,
               untimed: 2,
-              candidates: [{ slug: "ldn-1174", name: "LDN 1174", common_name: null, in_frame: false, source: "sky" }],
+              candidates: [{ slug: "ldn-1174", name: "LDN 1174", common_name: null, in_frame: false, type_code: null, source: "sky" }],
             }),
             // un gruppo di frame senza nome: il campo dell'oggetto e "non e' un oggetto"
             schedaOggetto({

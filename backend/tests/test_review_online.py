@@ -63,7 +63,7 @@ def test_a_card_that_cannot_ask_never_shows_nor_uses_an_answer(client_libero, mo
     assert dubbio["online"] == {"can_ask": False, "answer": None}
     assert dubbio["candidates"][0] == {
         "slug": "m-31", "name": "M 31", "common_name": "Andromeda Galaxy", "in_frame": True,
-        "source": "sky",
+        "type_code": "GALAXY", "source": "sky",
     }  # fmt: skip
     chiusi = client_libero.get("/api/v1/review/objects/settled").json()["items"]
     for nome in ("M 31", "M 33"):
@@ -123,6 +123,7 @@ def test_a_name_landing_on_a_catalog_entry_is_proposed_as_that_entry(client_libe
         "name": "M 31",
         "common_name": "Andromeda Galaxy",
         "in_frame": None,
+        "type_code": "GALAXY",
         "source": "online",
     }
     # il pulsante resta, e ogni clic chiede di nuovo

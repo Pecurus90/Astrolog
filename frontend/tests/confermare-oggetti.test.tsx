@@ -41,9 +41,9 @@ const DUBBIO = schedaOggetto({
   integration_s: 19080,
   untimed: 3,
   candidates: [
-    { slug: "ngc-7000", name: "NGC 7000", common_name: "Nebulosa Nord America", in_frame: true, source: "sky" },
-    { slug: "ic-5070", name: "IC 5070", common_name: "Nebulosa Pellicano", in_frame: false, source: "sky" },
-    { slug: "ic-5068", name: "IC 5068", common_name: null, in_frame: null, source: "sky" },
+    { slug: "ngc-7000", name: "NGC 7000", common_name: "Nebulosa Nord America", in_frame: true, type_code: null, source: "sky" },
+    { slug: "ic-5070", name: "IC 5070", common_name: "Nebulosa Pellicano", in_frame: false, type_code: null, source: "sky" },
+    { slug: "ic-5068", name: "IC 5068", common_name: null, in_frame: null, type_code: null, source: "sky" },
   ],
 })
 
@@ -161,7 +161,7 @@ describe("Da confermare -- gli oggetti", () => {
   })
 
   it("il nome dei file propone l'oggetto, che il cielo non ha visto, e lo si sceglie con un clic", async () => {
-    const proposta = { slug: "m-42", name: "M 42", common_name: "Nebulosa di Orione", in_frame: null, source: "file_name" as const }
+    const proposta = { slug: "m-42", name: "M 42", common_name: "Nebulosa di Orione", in_frame: null, type_code: null, source: "file_name" as const }
     aperta({ ...PAGINA, objects: [DUBBIO, { ...SENZA_NOME, candidates: [proposta] }] })
     const scheda = riga(await vaiASezione(/^oggetti$/i), "Frame senza nome")
     expect(voci(scheda)).toEqual([
@@ -173,6 +173,24 @@ describe("Da confermare -- gli oggetti", () => {
     expect(prove(scheda)[0]).toBe("Oggetti nel campo=Campo non riconosciuto")
     fireEvent.click(scelta(scheda, /^M 42/))
     expect(await mandati()).toEqual([{ key: "frames:abc", slug: "m-42", not_an_object: false, online: false }])
+  })
+
+  it("un nome di due oggetti li propone tutti e due, col tipo che li distingue", async () => {
+    const voce = { common_name: null, in_frame: null, source: "name" as const }
+    const candidates = [
+      { ...voce, slug: "abell-31", name: "Abell 31", type_code: "GALAXY_CLUSTER" },
+      { ...voce, slug: "pk-219p31-1", name: "PN Abell 31", type_code: "PLANETARY_NEBULA" },
+      { ...voce, slug: "x", name: "X 1", type_code: null },
+    ]
+    aperta({ ...PAGINA, objects: [DUBBIO, { ...SENZA_NOME, candidates }] })
+    const scheda = riga(await vaiASezione(/^oggetti$/i), "Frame senza nome")
+    expect(voci(scheda).slice(0, 3)).toEqual([
+      "Abell 31 / ammasso di galassie, dal nome nei file",
+      "PN Abell 31 / nebulosa planetaria, dal nome nei file",
+      "X 1 / Tipo non disponibile, dal nome nei file",
+    ])
+    fireEvent.click(scelta(scheda, /^PN Abell 31/))
+    expect(await mandati()).toEqual([{ key: "frames:abc", slug: "pk-219p31-1", not_an_object: false, online: false }])
   })
 
   it("un oggetto preso dal nome del file lo dice nel metodo", async () => {

@@ -38,7 +38,10 @@ def test_an_object_takes_the_first_catalogue_of_the_list(sigle, gruppo, sigla):
     assert label_of(_voce("x", *sigle)) == (gruppo, sigla)
 
 
-@pytest.mark.parametrize("fonte", ["ledu2022", "fesen2024", "drechsler2023"])
+@pytest.mark.parametrize(
+    "fonte",
+    ["ledu2022", "fesen2024", "drechsler2023", "corradi2014", "fesen2023", "mandel2005"],
+)
 def test_a_new_discovery_is_a_group_of_its_own(fonte):
     assert label_of(_voce("StDr 1", ("StDr", "1"), src={"_": fonte})) == (
         SkyGroup.RECENT,

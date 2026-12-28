@@ -4,14 +4,17 @@ objects, frames put out), the file name's for an unnamed group (ADR 0026)."""
 import sqlite3
 from typing import Any
 
+from ..catalog import lookup
 from ..db.replace_table import replace_rows
+from ..vocab.object_label import clean_object_name
 from . import body_names, identify, unnamed
 from . import objects as obj
 from .identify_decide import DOUBT
 
 # Columns of `object_candidates`, in the order rows are built.
 _COLUMNS = ("object_key", "rank", "slug", "name", "common_name", "in_frame", "source")
-_SKY, _FILE_NAME = "sky", "file_name"  # Candidate sources: the solved sky, the file names.
+# Candidate sources: the solved sky, the file names, a name of more than one object.
+_SKY, _FILE_NAME, _NAME = "sky", "file_name", "name"
 # Every counted frame's file name, NULL included: one name for all or no proposal, since the
 # answer covers the whole group. Wider than `by_group` (copies and set-aside out only): stricter.
 _FILE_NAMES_OF_GROUP = (
@@ -35,19 +38,35 @@ def write(conn: sqlite3.Connection) -> None:
     skies: dict[str, dict[str, Any]] = {}
     for r in conn.execute(_OUT_SKIES).fetchall():
         skies[r["key"]] = {k: r[k] for k in r.keys() if k != "key"}  # noqa: SIM118 - a Row
+    no_sky = []
     for row in obj.identities(conn):
-        if row["identity_confidence"] == DOUBT and (sky := obj.a_frame_of(conn, row["id"])):
+        if row["identity_confidence"] != DOUBT:
+            continue
+        if sky := obj.a_frame_of(conn, row["id"]):
             skies[obj.stable_key(row)] = sky
+        elif obj.stable_key(row) not in skies:
+            no_sky.append(obj.stable_key(row))
     rows: list[tuple[Any, ...]] = []
     for key, sky in skies.items():
         # a doubted body or comet is the first answer, or "it is the Moon" could not be said
         own = body_names.builtin_name(conn, key)
         first = [(key, 0, key, own, None, 1, _SKY)] if own else []
         rows.extend(first)
-        for rank, c in enumerate(identify.candidates(conn, sky), start=len(first)):
+        found = identify.candidates(conn, sky)
+        for rank, c in enumerate(found, start=len(first)):
             rows.append((key, rank, c.slug, c.name, c.common_name, c.in_frame, _SKY))
+        if not first and not found:
+            no_sky.append(key)  # an empty patch of sky says nothing of the name
+    for key in no_sky:
+        rows.extend(_meanings(conn, key, key))
     rows.extend(_file_name_proposals(conn))
     replace_rows(conn, "object_candidates", _COLUMNS, rows)
+
+
+def _meanings(conn: sqlite3.Connection, key: str, name: str) -> list[tuple[Any, ...]]:
+    """Every entry a short form may name (`Abell 31`: two), when no sky says which."""
+    found = lookup.readings(conn, name) if lookup.other_readings(conn, name) else []
+    return [(key, i, e.slug, e.name, e.common_name, None, _NAME) for i, e in enumerate(found)]
 
 
 def _file_name_proposals(conn: sqlite3.Connection) -> list[tuple[Any, ...]]:
@@ -59,7 +78,9 @@ def _file_name_proposals(conn: sqlite3.Connection) -> list[tuple[Any, ...]]:
         if len(names) != 1 or names[0] is None:
             continue
         entry = identify.catalog_entry_of_name(conn, names[0])
+        key = unnamed.FRAMES_KEY + group.key
         if entry is not None:
-            key = unnamed.FRAMES_KEY + group.key
             rows.append((key, 0, entry.slug, entry.name, entry.common_name, None, _FILE_NAME))
+        else:
+            rows.extend(_meanings(conn, key, clean_object_name(names[0]) or ""))
     return rows

@@ -35,19 +35,19 @@ TABLES = {
         ("Name", "AllNames", "Type", "RA_ICRS", "DE_ICRS", "dist50"),
     ),
     "diameters": ("B/ocl/clusters", ("Cluster", "Diam")),
-    "planetary": ("V/84/main", ("PNG", "PK", "_RA.icrs", "_DE.icrs")),
+    "planetary": ("V/84/main", ("PNG", "PK", "Name", "_RA.icrs", "_DE.icrs")),
     "planetary-diameters": ("V/84/diam", ()),
+    "rcw": ("VII/216/rcw", ("RCW", "IDs")),
 }
 # Green's detailed listings, one page per stretch of the galactic plane.
 GREEN = "https://www.mrao.cam.ac.uk/surveys/snrs/snrs.{}.html"
 GREEN_PAGES = ("1stA", "1stB", "2nd", "3rd", "4thA", "4thB")
-STELLARIUM_NAMES = (
-    "https://raw.githubusercontent.com/Stellarium/stellarium/v26.3/nebulae/default/names.dat"
-)
+STELLARIUM = "https://raw.githubusercontent.com/Stellarium/stellarium/v26.3/nebulae/default/{}"
 # What each source is, for the file's header.
 VERSIONS = {
     "hickson": "VII/213", "amateur_nebulae": "J/A+A/666/A152", "remnants": "VII/297, 2024-10",
     "clusters": "J/A+A/686/A42", "cluster_diameters": "B/ocl", "planetary_diameters": "V/84",
+    "planetary_names": "V/84", "gum": "VII/216", "unexplored_nebulae": "2005-12-19",
 }  # fmt: skip
 
 # The family of use of the types added, as the catalogue writes it.
@@ -58,11 +58,14 @@ KINDS = {
     "OPEN_CLUSTER": "star_cluster",
     "GLOBULAR_CLUSTER": "star_cluster",
     "NEBULA": "emission",
+    "HII_REGION": "emission",
+    "REFLECTION_NEBULA": "reflection",
 }
 SIZES = ("size_major_arcmin", "size_minor_arcmin")
 # The same name further apart than this, or than the object itself, is not the same object.
 SAME_PLACE_DEG = 0.5
 SAME_NEBULA_DEG = 15 / 3600  # one planetary nebula measured twice
+SAME_CELL_DEG = 2 / 60  # V/84 flags places known only to the arcminute
 
 
 def fetch(url, file):
@@ -85,8 +88,9 @@ def tables(folder, mirror):
         url = f"{mirror}/viz-bin/asu-tsv?{urllib.parse.urlencode(asked)}"
         found[name] = fetch(url, folder / f"{name}.tsv")
     pages = [fetch(GREEN.format(p), folder / f"green-{p}.html") for p in GREEN_PAGES]
-    names = fetch(STELLARIUM_NAMES, folder / "names.dat")
-    return {**found, "optical": "\n".join(pages), "names": names}
+    names = fetch(STELLARIUM.format("names.dat"), folder / "names.dat")
+    sky = fetch(STELLARIUM.format("catalog.txt"), folder / "catalog.txt")
+    return {**found, "optical": "\n".join(pages), "names": names, "stellarium": sky}
 
 
 def _place(entry):
@@ -185,6 +189,58 @@ def fill_sizes(entries, planetary, diameters):
     return counts
 
 
+def _this_planetary(pk, cell, place, entries):
+    """The entry with this PK number, or at the place, or a little off it with a PK number that
+    starts the same; None: we lack it."""
+    near = [(angular_separation_deg(*place, *_place(e)), i) for i, e in enumerate(entries)]
+    for apart, i in sorted(near):
+        if apart > SAME_PLACE_DEG:
+            return None
+        numbers = [n for c, n in entries[i]["n"] if c == "PK"]
+        alike = apart <= SAME_CELL_DEG and any(n.startswith(cell) for n in numbers)
+        if apart <= SAME_NEBULA_DEG or alike or (pk and pk[1] in numbers):
+            return entries[i]
+    return None
+
+
+def name_planetaries(entries, names):
+    """The names in use on our planetary nebulae: main one where there was only the PK number, which
+    nobody writes. How many."""
+    counts = Counter()
+    taken = {f"{c} {n}".upper() for e in entries for c, n in e["n"]}
+    ours = [e for e in entries if e["type_code"] in ("PLANETARY_NEBULA", "UNKNOWN")
+            or any(c == "PK" for c, _ in e["n"])]  # fmt: skip
+    for (code, number), pk, cell, place in names:
+        written = f"{code} {number}"
+        e = _this_planetary(pk, cell, place, ours)
+        if e is None or written.upper() in taken:
+            counts["acker1992: name not used"] += 1
+            continue
+        taken.add(written.upper())
+        counts["acker1992: named"] += 1
+        if e["type_code"] == "STAR":  # Stellarium gives the central star's type
+            e["type_code"], e["kind"] = "PLANETARY_NEBULA", "planetary"
+            e["src"]["type_code"] = "acker1992"
+            counts["acker1992: star to nebula"] += 1
+        if e["n"][0][0] == "PK":
+            e["n"].insert(0, [code, number])
+            e["name"], e["src"]["name"] = written, "acker1992"
+        else:
+            e["n"].append([code, number])
+    return counts
+
+
+def name_gum(entries, names):
+    """Gum's numbers on the RCW entries they are. How many."""
+    by_name = {tuple(n): e for e in entries for n in e["n"]}
+    counts = Counter()
+    for gum, rcw in names.items():
+        if rcw in by_name and gum not in by_name:
+            by_name[rcw]["n"].append(list(gum))
+            counts["rodgers1960: named"] += 1
+    return counts
+
+
 def named(found, names):
     """The found entries with Stellarium's name, the one the rest of the catalogue uses."""
     for e in found:
@@ -204,12 +260,17 @@ def complete(entries, texts, constellation):
         *sources.amateur(texts["amateur-seen"]),
         *sources.amateur(texts["amateur-waiting"]),
         *sources.by_hand(),
+        *sources.dwb(texts["stellarium"]),
     ]
     found = named(found, sources.common_names(texts["names"]))
     entries, counts = add(entries, found, constellation)
+    # before the sizes: a star that is a nebula has one
+    known = sources.pk_numbers(texts["stellarium"])
+    counts += name_planetaries(entries, sources.planetary_names(texts["planetary"], known))
+    counts += name_gum(entries, sources.gum(texts["rcw"]))
     counts += fill_sizes(
         entries,
-        sources.planetary_sizes(texts["planetary"], texts["planetary-diameters"]),
+        sources.planetary_sizes(texts["planetary"], texts["planetary-diameters"], known),
         diameters,
     )
     curated = json.loads(shipped.CORREZIONI.read_text(encoding="utf-8"))["correzioni"]

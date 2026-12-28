@@ -35,6 +35,12 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         href: "https://doi.org/10.3847/1538-4365/ad410a",
       },
       {
+        nome: "Mandel-Wilson Catalogue of Unexplored Nebulae",
+        chi: "Steve Mandel, Michael Wilson",
+        uso: "credits.discoveries",
+        href: "https://web.archive.org/web/20051219085330/http://www.galaxyimages.com:80/MWCatalogue.html",
+      },
+      {
         nome: "Open cluster census",
         chi: "Hunt & Reffert 2024, A&A 686, A42 \u{00b7} CC BY 4.0",
         uso: "credits.clusters",

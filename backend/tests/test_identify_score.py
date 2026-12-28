@@ -225,7 +225,9 @@ def test_every_tier_of_the_catalogue_table_is_worth_what_it_says():
     assert score.catalog_priority("Sh2 155") == 0.4
     oscuri = ("LBN 452", "LDN 935", "vdB 141", "Ced 76", "B 33", "Abell 1", "RCW 49")
     sei = ("PK 205+14.1", "WR 136", "Arp 244", "Mel 111", "HCG 92", "Cl 399",
-           "SNR G74.0-8.5", "Cr 399", "CTB 1", "Berkeley 4", "StDr 1", "StDr Objet 1")  # fmt: skip
+           "SNR G74.0-8.5", "Cr 399", "CTB 1", "Berkeley 4", "StDr 1", "StDr Objet 1",
+           "PuWe 1", "PN Abell 31", "DWB 111", "Gum 12", "Simeis 57", "Mandel-Wilson 5",
+           "VRO 42.05.01")  # fmt: skip
     for oscuro in oscuri + sei:
         assert score.catalog_priority(oscuro) == 0.3, oscuro
 

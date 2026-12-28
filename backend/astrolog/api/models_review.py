@@ -130,9 +130,11 @@ class ObjectCandidate(BaseModel):
     in_frame: bool | None = Field(
         description="None when the sky carries no sides or rotation: it was called a circle."
     )
-    source: Literal["sky", "file_name", "online"] = Field(
+    type_code: str | None = Field(description="The catalog's type, which tells two namesakes apart")
+    source: Literal["sky", "file_name", "name", "online"] = Field(
         description="Who proposes it: the sky, the file name of an unnamed group (ADR 0026), "
-        'which on screen reads "dal nome del file", or Sesame, which brought the card\'s name to '
+        'which on screen reads "dal nome del file", a name of more than one object with no sky to '
+        "say which (`Abell 31`), or Sesame, which brought the card's name to "
         'this entry ("trovato online come ...").'
     )
 

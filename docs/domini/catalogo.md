@@ -92,10 +92,12 @@ Stellarium e' GPL-2.0-or-later; SIMBAD CC-BY-4.0 con la citazione di Wenger 2000
 estingue gli obblighi, li concentra -- e la provenienza per campo (`src`) dice quale valore
 viene da chi.
 
-## Le fonti aggiunte (passo 45.0.1.3, 28/12/2026)
+## Le fonti aggiunte (passi 45.0.1.3 e 45.0.1.4, 28/12/2026)
 
-`tools/completa_catalogo.py` parte dal file spedito, riempie buchi e aggiunge voci; non cambia un
-valore che c'e'. Da 22.080 a 23.625 voci; dimensioni da 15.826 a 17.705.
+`tools/completa_catalogo.py` parte dal file spedito prima del 45.0.1.3 (da git), riempie buchi e
+aggiunge voci; non cambia un valore che c'e', salvo il nome delle planetarie (sotto) e le correzioni.
+Da 22.080 a 23.625 voci col 45.0.1.3, a 23.825 col 45.0.1.4; dimensioni da 15.826 a 17.741; le
+planetarie con la PK come sigla principale da 1.744 a 791.
 
 | fonte | entra | resta fuori |
 |---|---|---|
@@ -104,25 +106,36 @@ valore che c'e'. Da 22.080 a 23.625 voci; dimensioni da 15.826 a 17.705.
 | Fesen et al. 2024, Drechsler et al. 2023 | tre resti nuovi e l'arco SDSO 1 vicino a M 31, a mano | |
 | Green, ottobre 2024 (VII/297) | i 98 resti con un paragrafo *Optical* nelle schede di Green; 9 erano gia' nostri | 212 visti solo in radio, X o infrarosso |
 | Hunt e Reffert 2024 (A&A 686, A42) | 536 ammassi confermati da Gaia **con un nome di prima di Gaia** e un diametro in Dias (B/ocl); le sigle Cr, Tr... sulle voci nostre | UBC, HSC, Theia...: li vede solo Gaia, in foto non c'e' niente |
-| Acker 1992 (V/84), Dias | 326 diametri di planetarie, 20 di ammassi | i limiti («< 5″»): non sono misure |
-| Stellarium | i nomi comuni, e la Gruccia (Cr 399), che non e' un ammasso vero | |
+| Acker 1992 (V/84), Dias | 360 diametri di planetarie, 20 di ammassi; **967 nomi in uso** (PuWe 1, Jn 1, HFG 1, DeHt 5, PN Abell 31), principali dove c'era solo il PK | i limiti («< 5″»): non sono misure; 9 nomi senza una voce nostra |
+| Stellarium | i nomi comuni; la Gruccia (Cr 399), che non e' un ammasso vero; 188 nubi **DWB** del Cigno (Dickel 1969, su VizieR non c'e') | i nomi che da' alle DWB: «Rosette» e «Boomerang» sono di altri oggetti |
+| Rodgers 1960 (VII/216) | 73 numeri **Gum** sulle voci RCW che sono la stessa nebulosa | Gum 13 e 54, divisi fra due RCW; Gum non ha una tabella pubblica |
+| Corradi 2014, Fesen 2023, Israel 2003, Chanot e Sivan 1983 | a mano: Ou 4 (Squid), Pa 30, il Propeller (DWB 111, 118, 119 e Simeis 57, una voce), Gum 12 | i 36° di Gum 12: con quelli rubava il nome a NGC 2546 e NGC 2626, che ci stanno dentro |
+| Mandel e Wilson (galaxyimages.com, archivio web del 19/12/2005) | le nove nebulose, posizione al primo | le dimensioni: l'elenco non le da' |
 
 Valutate e lasciate fuori: **regioni HII WISE** (8.399, viste nell'infrarosso; le ottiche sono gia' Sh2
 e RCW), **nubi di Dobashi 2011** (7.614 senza un nome che qualcuno scriva, sopra LDN e B),
-**Mandel-Wilson** (nessuna fonte pubblica con le coordinate), **Gaia DR4** (al 28/12/2026 solo 11
+**Gaia DR4** (al 28/12/2026 solo 11
 ammassi nuovi pubblicati). OpenNGC v20260501 e' ancora l'ultima.
 
 - **Stesso oggetto solo se una fonte lo dice** e il posto torna (mezzo grado, o l'oggetto stesso): mai
-  per vicinanza. Due numeri dello stesso catalogo sono due oggetti.
+  per vicinanza. Due numeri dello stesso catalogo sono due oggetti. Una planetaria di V/84 e' la nostra
+  col suo PK (di V/84, o di Stellarium per lo stesso PN G), entro 15″, o entro 2' se il PK comincia uguale.
+- **Sh2 224 e SNR G166.0+4.3 (VRO 42.05.01) sono una voce**: SIMBAD mette sotto Sh 2-224 lo studio ottico
+  (Fesen 1983) che Green cita per il resto. Tipo e dimensione (55' × 35') dal resto, in `correzioni.json`.
+- **Una grafia corta puo' dire due cose** (`designation.other_keys`): `Abell 31` e' un ammasso di galassie
+  e una planetaria, `M 1-92` e' di Minkowski, `MW 5` anche la Via Lattea. La sigla piena e' `PN Abell 31`,
+  `PN M 1-92`, `Mandel-Wilson 5`; il Planner mostra tutti i significati, l'identificazione crede a quello
+  che il cielo vede. Senza cielo vale quello la cui zona un altro frame ha gia' ripreso; se nessuno, o
+  tutti, li propone in Da confermare (`object_candidates.source = 'name'`). `Abell 31` scritto a mano in una risposta non sceglie: resta un nome.
 - **Una scoperta recente e' un gruppo suo** nella foto del cielo ([`carta.md`](carta.md)); la decide la fonte
   (`src`), non la sigla. `candidate` si legge nel Planner dopo il tipo.
 - Il CDS e' fermo dal dicembre 2026 per un incidente: `--mirror https://vizier.cfa.harvard.edu`, che il
-  CDS stesso indica. SIMBAD non rispondeva: le dimensioni che ha in piu' si chiedono al prossimo giro.
+  CDS stesso indica, o `https://vizier.idia.ac.za` quando cade anche quello. SIMBAD non rispondeva: le dimensioni che ha in piu' si chiedono al prossimo giro.
 
 ## Quanto e' pieno, e perche' il resto non si riempie
 
 Misurato dopo le fonti aggiunte: coordinate, sigle, tipo e costellazione **100%**; magnitudine
-**65%**; dimensione **75%**; angolo di posizione **45%**; nome comune **3%**.
+**65%**; dimensione **74%**; angolo di posizione **45%**; nome comune **3%**.
 
 Il resto **non e' un buco**, ed e' stato verificato invece che supposto:
 
@@ -164,7 +177,7 @@ tabella, con la loro forma estesa accanto (`Barnard 33` e `B 33` sono lo stesso 
 **tranne `Lynds`, che manca apposta**: e' l'autore sia di LBN sia di LDN, e indovinare
 manderebbe sull'oggetto sbagliato. La prova e' il giro completo: **tutte le
 designazioni del catalogo, in quattro grafie ciascuna, devono tornare quelle di partenza** (per
-le sigle `PK` tre: una coordinata galattica e' gia' impaginata, e uno zero in piu' la cambia).
+le sigle `PK`, `SNR` e `VRO` tre: una coordinata galattica e' gia' impaginata, e uno zero in piu' la cambia).
 La grafia normalizzata si scrive **in colonna** al caricamento (`NGC 224` -> `NGC|224`), non
 si ricalcola nella query: e' cio' che fa usare l'indice invece di leggere tutte le righe.
 

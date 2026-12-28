@@ -240,7 +240,10 @@ def target_value(slug: str | None, name: str | None) -> str:
 def catalog_entry(conn: sqlite3.Connection, value: str) -> CatalogEntry | None:
     """A slug, or a name the catalog knows as a designation: a target written before the catalog
     came goes to its entry, as `resolved` does at writing (#14)."""
-    return lookup.by_slug(conn, value) or lookup.by_designation(conn, value)
+    if entry := lookup.by_slug(conn, value):
+        return entry
+    # `Abell 31` is two objects: written by hand it picks neither
+    return None if lookup.other_readings(conn, value) else lookup.by_designation(conn, value)
 
 
 def catalog_target(conn: sqlite3.Connection, value: str) -> tuple[str, NamedEntry] | None:
