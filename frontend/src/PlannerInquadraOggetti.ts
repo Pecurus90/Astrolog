@@ -48,7 +48,7 @@ const PARTENZA: Scelte = {
   adatti: false,
   quanti: 50,
 }
-// px a label keeps free from the ones of its group, at 50%
+// px a label keeps free from the ones of its group, at 50%; at 100% twice the objects, half the area
 const POSTO = 150
 // the same empty list every time: a new one would tell the frame again
 const NIENTE = { state: null, archive_empty: false, objects: [] as OggettoSulCielo[] }
@@ -81,26 +81,28 @@ export interface Qui {
   tasti: boolean
 }
 
-// The view to ask, by steps of the zoom: turning the wheel does not ask at every notch.
+/** px each label keeps free, with `quanti` percent of the objects that fit. */
+export const postoLibero = (quanti: number): number => POSTO * Math.sqrt(50 / quanti)
+/** A width of sky by steps of the zoom: turning the wheel does not ask at every notch. A hair
+ *  less: a view on a step comes back from px a bit wider. */
+export const aScatti = (gradi: number): number => 2 ** (Math.ceil(Math.log2(gradi) * 2 - 1e-6) / 2)
+
+// The view to ask.
 function vistaDa(centro: Posto, fov: number, quadro: { w: number; h: number }, quanti: number) {
-  // a hair less: a view on a step, as STRETTO is, comes back from px a bit wider
-  const scatto = 2 ** (Math.ceil(Math.log2(fov) * 2 - 1e-6) / 2)
   // a field wider than LARGO is asked whole
-  const gradi = fov > LARGO ? fov : Math.min(LARGO, scatto)
+  const gradi = fov > LARGO ? fov : Math.min(LARGO, aScatti(fov))
   const k = scalaDelCampo(quadro.w, gradi)
-  // twice the objects take half the area each
-  const posto = POSTO * Math.sqrt(50 / quanti)
   return {
     ra_deg: centro.ra,
     dec_deg: centro.dec,
     radius_deg: campoVisivo(Math.hypot(quadro.w, quadro.h), k) / 2,
     // the closest view has room for everyone
-    spacing_deg: gradi <= STRETTO ? 0 : (gradi * posto) / quadro.w,
+    spacing_deg: gradi <= STRETTO ? 0 : (gradi * postoLibero(quanti)) / quadro.w,
   }
 }
 
-// The switches with the browser's memory, and how to change some.
-function useScelte() {
+/** The switches with the browser's memory, and how to change some: photo and dome share them. */
+export function useScelte() {
   const [scelte, setScelte] = useState(lette)
   const cambia = (c: Partial<Scelte>) => {
     const nuove = { ...scelte, ...c }

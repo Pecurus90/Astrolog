@@ -17,6 +17,7 @@ import { enNotti } from "./en-notti"
 import { enOggetto } from "./en-oggetto"
 import { enParole } from "./en-parole"
 import { enPiano } from "./en-piano"
+import { enCupola } from "./en-cupola"
 import { enPlanner } from "./en-planner"
 import { enProgetti } from "./en-progetti"
 import { enRegistro } from "./en-registro"
@@ -49,6 +50,7 @@ export const en = {
   ...enTelaio,
   ...enSelezione,
   ...enProgetti,
+  ...enCupola,
   ...enPlanner,
   ...enParole,
   ...enPiano,

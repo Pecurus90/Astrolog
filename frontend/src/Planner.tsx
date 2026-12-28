@@ -3,6 +3,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { useListaPlanner, useOggettoPlanner } from "./api/planner"
 import { useCornicePiena } from "./cornicePiena"
 import { useProgetti } from "./api/progetti"
+import type { Vista } from "./api/cupola"
 import { CieloCriteri, type DatiDeiCriteri } from "./CieloCriteri"
 import {
   CieloLista,
@@ -19,6 +20,9 @@ import { Icona } from "./componenti/Icona"
 import { Pagina } from "./componenti/Pagina"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Tema } from "./componenti/Tema"
+import { CupolaCielo } from "./CupolaCielo"
+import { campoDelVolo, useCupola } from "./CupolaDati"
+import type { Motore } from "./cupola/motore"
 import { type Chiave, oreEMinuti, t, maiuscola } from "./i18n"
 import { PlannerCerca } from "./PlannerCerca"
 import { PlannerInquadra, type SetupInUso } from "./PlannerInquadra"
@@ -38,14 +42,15 @@ const MODI: readonly [Chiave, boolean][] = [
   ["ui.word.solarSystem", false],
   ["planner.mode.events", false],
 ]
-// [T] Planner v139 898 `altD`: the sky's height, and the Inquadratura's; the phone keeps v84's
+// The sky's height: the night's bar stays on the screen (Marco 28/12). [T] Planner v139 898 `altD`
+// for the Inquadratura; the phone keeps v84's
 const ALTEZZA = {
-  desktop: "clamp(var(--z-620), calc(100vh - var(--z-150)), var(--z-940))",
+  desktop: "clamp(var(--z-560), calc(100vh - var(--z-236)), var(--z-940))",
   telefono: "max(var(--z-470), calc(100svh - var(--z-236)))",
   inquadra: "max(var(--z-560), calc(var(--al-vh, 100vh) - var(--z-80)))",
 }
-// [T] Planner v139 613 `disp.schR`: the card leaves the list its column on the right
-const DESTRA_DELLA_SCHEDA = { desktop: "var(--z-436)", telefono: "var(--z-18)" }
+// the phone's card, over its sky
+const DESTRA_DELLA_SCHEDA = "var(--z-18)"
 
 /** A setting's number: the user's, else the factory's, else 0 while settings load. */
 function impostazione(
@@ -60,8 +65,8 @@ function impostazione(
 
 /**
  * **Planner > Cielo profondo** (tavola v139 Planner 15-98), the Cielo mode: search, Criteri, the
- * three lists, the chosen object's card, its night and its year. The sky map is step 45: until
- * then the controls sit on the sky's ground without the drawing (planner.md, "La carta").
+ * three lists, the chosen object's card, its night and its year, over the dome (carta.md, "La
+ * cupola"). The phone has no dome yet (step 44.3.2.11): its controls sit on the sky's ground.
  *
  * - **Nothing is counted here**: hours, windows, highest, months come from `/planner/*`.
  * - **The chosen object is in the address** (`?sel=`), as the tavola's `sel`.
@@ -81,6 +86,18 @@ export function Planner() {
   const [listaTel, setListaTel] = useState(false)
   const [quale, setQuale] = useState<QualeLista>("best")
   const [tutti, setTutti] = useState(false)
+  // [T] v139: the dome from outside; my shots are on the whole sphere (Marco 28/12)
+  const [vista, setVista] = useState<Vista>("dome")
+  const motore = useRef<Motore | null>(null)
+  const volo = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(volo.current), [])
+  // another choice calls off the flight under way, and the sky goes back to where it was
+  const annullaVolo = () => {
+    if (volo.current === undefined) return
+    clearTimeout(volo.current)
+    volo.current = undefined
+    motore.current?.annulla()
+  }
 
   const scelto = indirizzo.get("sel")
   const piano = indirizzo.get("piano")
@@ -106,6 +123,17 @@ export function Planner() {
   const lista = perLista[quale]
   const oggetto = useOggettoPlanner(scelto, criteri.alt, criteri.luna)
 
+  const inquadra = piano !== null && piano === scelto && oggetto.data !== undefined
+  const qui = scelto !== null ? (oggetto.data ?? null) : null
+  const cupola = useCupola({
+    accesa: !tel && !inquadra,
+    stanotte,
+    righe: lista.data?.rows,
+    scelto: qui?.row ?? null,
+    ore: quale === "shots",
+    minima: criteri.alt ?? altezzaImp,
+  })
+
   const sito = stanotte?.site?.name ?? ""
   const stato = migliori.data?.state
   const senzaSito = stato === "no_site"
@@ -114,6 +142,7 @@ export function Planner() {
   const [prova, setProva] = useState<Prova | null>(null)
   // Keep other params (formato=telefono); touch only sel, piano and setup, dropped unless said.
   const segna = (sel: string | null, piano: string | null, setup: number | null = null) => {
+    annullaVolo()
     setProva(null)
     const dopo = new URLSearchParams(indirizzo)
     for (const [k, v] of [
@@ -150,9 +179,33 @@ export function Planner() {
     setCritOn(false)
   }
   const chiudiScheda = () => segna(null, null)
-  const apriLista = (k: QualeLista) => {
+  // the list colours the sky: my shots on the sphere, the others back over the site
+  const cambiaLista = (k: QualeLista) => {
     setQuale(k)
     setTutti(false)
+    if (k === "shots") setVista("sphere")
+    else if (vista === "sphere" && quale === "shots") setVista("dome")
+  }
+  const cambiaVista = (v: Vista) => {
+    annullaVolo()
+    setVista(v)
+  }
+  // Pianifica: the flight in the dome, then the photo ([T] Planner v139 `pianifica`)
+  const pianifica = () => {
+    const r = qui?.row
+    const ms = r ? (motore.current?.vola(r.ra_deg, r.dec_deg, campoDelVolo(r.size_arcmin)) ?? 0) : 0
+    const apri = () => {
+      volo.current = undefined
+      segna(scelto, scelto)
+      // coming back one is outside again, not at the end of the flight
+      if (vista !== "inside") setVista(vista)
+    }
+    clearTimeout(volo.current)
+    if (ms > 0) volo.current = setTimeout(apri, ms)
+    else apri()
+  }
+  const apriLista = (k: QualeLista) => {
+    cambiaLista(k)
     setCercaAperta(false)
     setCercaTel(false)
     setCritOn(false)
@@ -189,10 +242,7 @@ export function Planner() {
       quale={quale}
       lista={lista.data}
       sotto={sotto}
-      onQuale={(k) => {
-        setQuale(k)
-        setTutti(false)
-      }}
+      onQuale={cambiaLista}
       criteri={
         quale === "best"
           ? riassunto(
@@ -219,6 +269,7 @@ export function Planner() {
       onScegli={scegli}
       formato={formato}
       errore={lista.isError && !lista.data}
+      giudizio={cupola.ora ? (r) => cupola.adesso(r)?.giudizio : undefined}
     />
   )
 
@@ -237,12 +288,12 @@ export function Planner() {
         oggetto={oggetto.data}
         notte={stanotte}
         onChiudi={chiudiScheda}
-        onPianifica={() => segna(scelto, scelto)}
-        destra={DESTRA_DELLA_SCHEDA[formato]}
+        onPianifica={pianifica}
+        adesso={cupola.adesso(oggetto.data.row)}
+        {...(tel && { destra: DESTRA_DELLA_SCHEDA })}
       />
     ) : null
 
-  const inquadra = piano !== null && piano === scelto && oggetto.data !== undefined
   useCornicePiena(inquadra)
   const carica = caricoIlCielo && (
     <div className="al-plan__strato-2">
@@ -311,9 +362,22 @@ export function Planner() {
       </>
     )
   } else {
+    const colonna = !critOn && !listaChiusa
     dentro = (
       <>
-        {carica}
+        {carica || (
+          <CupolaCielo
+            c={cupola}
+            stanotte={stanotte}
+            vista={vista}
+            onVista={setVista}
+            onComando={cambiaVista}
+            oggetto={qui}
+            lista={critOn || colonna || scheda !== null}
+            motore={motore}
+            onScelto={(key) => (key ? scegli(key) : scelto && chiudiScheda())}
+          />
+        )}
         <div className="al-plan__strato-5">
           <PlannerCerca
             q={q}
@@ -347,7 +411,8 @@ export function Planner() {
               />
             </div>
           )}
-          {!critOn && listaChiusa && (
+          {!critOn && scheda}
+          {!critOn && !scheda && listaChiusa && (
             <Filtri
               parte="bottone"
               etichetta={titoloDellaLista(quale)}
@@ -355,11 +420,10 @@ export function Planner() {
               onApri={() => setListaChiusa(false)}
             />
           )}
-          {!critOn && !listaChiusa && (
+          {colonna && !scheda && (
             <div className="al-pannello al-pannello--sopra al-plan__colonna-5">{laLista}</div>
           )}
         </div>
-        {scheda}
       </>
     )
   }

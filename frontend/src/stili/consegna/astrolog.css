@@ -2438,6 +2438,14 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-cupola__oggetto { transform: translate(calc(var(--z-6) + var(--z-1)), calc(-1 * var(--s-5))); }
 .al-cupola__sottonome { font-weight: 400; }
 .al-cupola__stella { transform: translate(var(--z-6), calc(var(--s-1) + var(--z-1))); }
+/* Sky dome · Marco 28/12: hours of the path, minimum altitude, numbers without room, the path itself */
+.al-cupola__ora, .al-cupola__minima { display: block; font-weight: 600; font-size: var(--t-nota); }
+.al-cupola__ora { transform: translate(-50%, var(--s-3)); color: var(--cielo-accento); }
+.al-cupola__minima { transform: translate(-50%, calc(-1 * (var(--s-4) + var(--z-6)))); color: var(--cielo-orizzonte-linea); }
+.al-cupola__puntino { display: block; width: var(--z-10); height: var(--z-10); margin: calc(-1 * var(--s-2)) 0 0 calc(-1 * var(--s-2)); border-radius: 50%; background: var(--cielo-accento); box-shadow: 0 0 0 var(--s-1) var(--nero-50); }
+.al-cupola__percorso { fill: none; stroke: var(--cielo-accento); stroke-width: var(--s-1); stroke-linecap: round; }
+.al-cupola__percorso[data-tratto="coperto"], .al-cupola__percorso[data-tratto="davanti"] { stroke-dasharray: 3 6; opacity: .6; }
+.al-cupola__tacca-ora { fill: var(--cielo); stroke: var(--cielo-accento); stroke-width: 1.6; }
 .al-attr__riga-11, .al-attr__riga-18, .al-attr__riga-21, .al-attr__riga-23, .al-attr__riga-32, .al-avvio__riga-17, .al-avvio__riga-9, .al-c-misure-frame__colonna-15, .al-c-misure-frame__riga-27, .al-c-misure-frame__riga-33, .al-c-misure-frame__riga-36, .al-c-misure-frame__riga-5, .al-c-misure-frame__riga-6, .al-c-modulo__elimina-l, .al-c-riepilogo__progetto-t, .al-c-telaio__notte-ancora, .al-comune__riga-57, .al-piano__cambiato, .al-piano__giro-filtro, .al-sis__riga-28, .al-torre__riga-12, .al-treno__nome { display: inline-flex; }
 .al-arch__riga-7, .al-attr__tondo-12, .al-c-cerca, .al-c-misure-frame__colonna-14, .al-c-modulo__colonna-3, .al-c-planner-solare__macchia, .al-c-riepilogo__colonna-2, .al-c-scelta-tema__riga-4, .al-notti__foglio, .al-piano__colonna-14, .al-piano__strato-10, .al-piano__strato-20, .al-sel__riga-34, .al-sel__riga-40, .al-treno__nome { justify-content: center; }
 .al-c-modulo__riga-3 { color: inherit; }
@@ -3110,7 +3118,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-piano__strato-10 { inset: var(--s-2) 0; }
 .al-piano__strato-11 { min-width: var(--z-3); }
 .al-c-planner-solare__macchia, .al-piano__strato-11, .al-plan__strato-2, .al-plan__strato-46 > .al-plan__colonna-34 { z-index: 1; }
-.al-c-planner-solare__strato-13, .al-piano__strato-13, .al-plan__fondo-inquadratura, .al-sel__blocco-11 { user-select: none; }
+.al-c-planner-solare__strato-13, .al-cupola, .al-piano__strato-13, .al-plan__fondo-inquadratura, .al-sel__blocco-11 { user-select: none; }
 .al-piano__strato-16, .al-plan__strato-13, .al-plan__strato-36, .al-plan__strato-39 { bottom: var(--z-18); }
 .al-piano__colonna-16, .al-plan__colonna-19 { padding: var(--s-3) var(--s-4) var(--s-3); }
 .al-piano__colonna-16[data-stretto="si"] { writing-mode: vertical-rl; }
@@ -3129,7 +3137,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-meteo__mancanti, .al-c-vista-frame__strato { top: var(--s-3); }
 .al-c-planner-eventi__strato-10, .al-c-planner-solare__strato-23, .al-piano__strato-13[aria-pressed="true"] { z-index: 7; }
 /* Frame · tondo-8 · default */
-.al-plan__strato-3, .al-plan__strato-5 { top: var(--z-18); }
+.al-plan__strato-3, .al-plan__strato-5 { top: var(--z-18); color: var(--testo); }
 .al-stat__riga-10, .al-stat__riga-3 { gap: var(--s-3) var(--s-6); }
 /* Statistics · dropdown · default */
 .al-c-telaio__riga-7, .al-tendina.al-stat__blocco-4 { max-width: var(--z-320); }
@@ -3226,7 +3234,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Frame selection · legend · selected */
 :where([data-serie="barra"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="scelta"] { fill: var(--accento-50); }
 /* Frame selection · bar · discarded */
-:where([data-serie="barra"])[data-stato~="scartata"] { opacity: .3; }
+.al-cupola__percorso[data-tratto="davanti"], :where([data-serie="barra"])[data-stato~="scartata"] { opacity: .3; }
 /* Frame selection · point · default */
 /* Frame selection · tick · kept */
 [data-serie="punto"], :where([data-serie="segno"])[data-stato~="tenuto"] { fill: var(--testo); }
@@ -3550,6 +3558,8 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Field · medium size · default */
 .al-bottone, .al-conf__blocco-1, .al-sis__riga-28 { min-height: var(--z-40); }
 .al-plan__mostra-pannello { top: calc(100% + var(--s-3)); }
+/* Planner · the dome's panel · two columns of words, never past the night's bar */
+.al-plan__mostra-pannello.al-colonna { width: var(--z-360); max-height: calc(var(--plan-height) - var(--z-236)); overflow: auto; }
 .al-crediti { max-width: var(--z-920); padding: var(--s-6) var(--s-7) var(--s-8); }
 /* Credits · source group title · default */
 .al-crediti__gruppo .al-pannello__titolo { margin: 0 0 var(--s-2); }
@@ -3876,6 +3886,8 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-plan__legenda-cielo, .al-plan__qui { position: absolute; z-index: 6; top: var(--z-112); box-sizing: border-box; width: min(var(--z-300), calc(100% - var(--s-7))); max-height: calc(100% - var(--z-112) - var(--z-128)); overflow: auto; }
 .al-plan__legenda-cielo[data-stretto="true"], .al-plan__qui[data-stretto="true"] { width: min(var(--z-300), calc(50% - var(--s-6))); top: calc(var(--z-112) + var(--s-9)); max-height: calc(100% - var(--z-112) - var(--s-9) - var(--z-128)); }
 .al-plan__legenda-cielo { right: var(--s-5); }
+/* Planner · the chosen object's card in the list's column (Marco 28/12) */
+.al-plan__scheda { display: flex; flex-direction: column; gap: var(--s-4); align-self: flex-end; box-sizing: border-box; width: var(--z-400); max-width: 100%; min-height: 0; padding: var(--s-5); overflow: auto; pointer-events: auto; }
 .al-plan__qui { left: var(--s-5); }
 /* Slider · the standard piece · the browser's own, in the accent */
 .al-cursore { width: 100%; margin: 0; accent-color: var(--accento); cursor: pointer; }

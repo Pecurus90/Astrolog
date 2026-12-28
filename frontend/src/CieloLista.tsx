@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { memo, type ReactNode, useCallback, useRef } from "react"
 
 import type { ListRow, PlannerList } from "./api/planner"
 import type { components } from "./api/schema"
@@ -6,6 +6,8 @@ import { Icona } from "./componenti/Icona"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { RigaElenco } from "./componenti/RigaElenco"
 import type { Formato } from "./componenti/Tema"
+import { PillolaDiAdesso } from "./CupolaComandi"
+import type { Giudizio } from "./cupola/conti"
 import { type Chiave, gradi, numero, oraDelSito, oreEMinuti, oreOSenzaDurata, t } from "./i18n"
 
 // Which Planner list: the best tonight, the projects, or the objects already shot.
@@ -95,10 +97,42 @@ function Attesa({ errore }: { errore: boolean }) {
   )
 }
 
+/** A row of the list. The night runs over thousands of them: only the ones that change are drawn. */
+const Riga = memo(function Riga({
+  r,
+  posto,
+  quale,
+  attiva,
+  giudizio,
+  onScegli,
+}: {
+  r: ListRow
+  posto: number
+  quale: QualeLista
+  attiva: boolean
+  giudizio: Giudizio | undefined
+  onScegli: (key: string) => void
+}) {
+  const d = riga(quale, r)
+  return (
+    <RigaElenco
+      numero={numero(posto)}
+      titolo={r.name}
+      nome={r.common_name}
+      info={d.info || undefined}
+      avanzamento={avanzamento(r)}
+      valore={d.v}
+      sotto={d.vSub}
+      pillola={giudizio && <PillolaDiAdesso giudizio={giudizio} />}
+      attiva={attiva}
+      onScegli={() => onScegli(r.key)}
+    />
+  )
+})
+
 /**
  * **CieloLista** (tavola v139 componenti/CieloLista): one of the three lists, rows as the backend
- * sends them in its order. The number in the circle is the row's place, the marks on the map
- * arrive with step 45.
+ * sends them in its order. The number in the circle is the row's place, the same on the dome.
  */
 export function CieloLista({
   quale,
@@ -116,7 +150,10 @@ export function CieloLista({
   onScegli,
   formato,
   errore = false,
+  giudizio,
 }: {
+  /** How a row stands at the hour the dome shows; absent: there is no dome. */
+  giudizio?: ((r: ListRow) => Giudizio | undefined) | undefined
   quale: QualeLista
   /** Undefined while it loads or when the API failed: no count, the board's waiting line. */
   lista: PlannerList | undefined
@@ -137,6 +174,10 @@ export function CieloLista({
   /** The list's request failed: the waiting line says so instead of loading. */
   errore?: boolean
 }) {
+  // always the same one: a row draws again only when it says something else
+  const scegli = useRef(onScegli)
+  scegli.current = onScegli
+  const clic = useCallback((key: string) => scegli.current(key), [])
   // tonight not written yet: the board's waiting line, no count (Cielo senza carta 63-65)
   const pronta = lista?.state === "pending" ? undefined : lista
   const righe = pronta?.rows ?? []
@@ -204,23 +245,17 @@ export function CieloLista({
       {critInline && <div className="al-plan__blocco-40">{critInline}</div>}
       {!pronta && <Attesa errore={errore} />}
       <div className="al-colonna">
-        {righe.map((r, i) => {
-          const d = riga(quale, r)
-          return (
-            <RigaElenco
-              key={r.key}
-              numero={numero(i + 1)}
-              titolo={r.name}
-              nome={r.common_name}
-              info={d.info || undefined}
-              avanzamento={avanzamento(r)}
-              valore={d.v}
-              sotto={d.vSub}
-              attiva={scelto === r.key}
-              onScegli={() => onScegli(r.key)}
-            />
-          )
-        })}
+        {righe.map((r, i) => (
+          <Riga
+            key={r.key}
+            r={r}
+            posto={i + 1}
+            quale={quale}
+            attiva={scelto === r.key}
+            giudizio={giudizio?.(r)}
+            onScegli={clic}
+          />
+        ))}
       </div>
       {lista?.state === "ready" && righe.length === 0 && quale === "best" && (
         <span className="al-plan__testo-115 al-interno al-testo al-testo--piccolo">

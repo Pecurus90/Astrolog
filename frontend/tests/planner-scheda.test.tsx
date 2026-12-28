@@ -84,10 +84,8 @@ describe("la scheda dell'oggetto", () => {
     expect(within(s).getByRole("button", { name: "Pianifica" }).className).toBe(
       "al-bottone al-bottone--pieno",
     )
-    // the board's panel over the sky, on the new sheet
-    expect(s.className).toBe(
-      "al-pannello al-pannello--sopra al-plan__strato-7 al-entra al-plan__blocco-11",
-    )
+    // in the list's column (Marco 28/12)
+    expect(s.className).toBe("al-pannello al-pannello--sopra al-entra al-plan__scheda")
   })
 
   it("un oggetto che non sale: niente piu' alto, mai sopra la soglia, niente archivio", async () => {
@@ -140,9 +138,9 @@ describe("la scheda dell'oggetto", () => {
     expect(within(s).getByText("4 frame · 1 produzione")).toBeDefined()
   })
 
-  it("la x chiude la scheda e toglie l'oggetto dall'indirizzo", async () => {
+  it("«← Lista» chiude la scheda e toglie l'oggetto dall'indirizzo", async () => {
     await suM31()
-    fireEvent.click(within(await scheda()).getByRole("button", { name: "Chiudi la scheda" }))
+    fireEvent.click(within(await scheda()).getByRole("button", { name: "← Lista" }))
     await waitFor(() => expect(parametro("sel")).toBeNull())
     expect(screen.queryByRole("complementary", { name: "Scheda di M 31" })).toBeNull()
   })

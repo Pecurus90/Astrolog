@@ -15845,6 +15845,11 @@ export interface components {
              */
             site: string | null;
             /**
+             * Timezone
+             * @description The site's zone (IANA): an instant the page picks is said in it; null without one.
+             */
+            timezone: string | null;
+            /**
              * From Deg
              * @description The site's low edge with its margin, one value per degree of azimuth from north through east; null without one.
              */

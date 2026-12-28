@@ -59,6 +59,24 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         href: "https://stellarium.org/",
       },
       {
+        nome: "HYG Database",
+        chi: "David Nash \u{00b7} CC BY-SA 4.0",
+        uso: "credits.hyg",
+        href: "https://codeberg.org/astronexus/hyg",
+      },
+      {
+        nome: "Constellation figures",
+        chi: "Stellarium's team; Sky & Telescope for the IAU \u{00b7} CC BY-SA 4.0",
+        uso: "credits.figures",
+        href: "https://github.com/Stellarium/stellarium/tree/v26.3/skycultures/modern_iau",
+      },
+      {
+        nome: "Deep Star Maps 2020",
+        chi: "NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.",
+        uso: "credits.milkyWay",
+        href: "https://svs.gsfc.nasa.gov/4851",
+      },
+      {
         nome: "Sesame, SIMBAD",
         chi: "This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France.",
         uso: "credits.sesame",
@@ -205,6 +223,12 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         chi: "CDS, Unistra/CNRS \u{00b7} LGPL-3.0-or-later",
         uso: "credits.aladin",
         href: "https://github.com/cds-astro/aladin-lite",
+      },
+      {
+        nome: "three.js",
+        chi: "three.js authors \u{00b7} MIT",
+        uso: "credits.three",
+        href: "https://threejs.org/",
       },
     ],
   },

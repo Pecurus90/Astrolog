@@ -14,6 +14,7 @@ import { itNotti } from "./it-notti"
 import { itOggetto } from "./it-oggetto"
 import { itParole } from "./it-parole"
 import { itPiano } from "./it-piano"
+import { itCupola } from "./it-cupola"
 import { itPlanner } from "./it-planner"
 import { itProgetti } from "./it-progetti"
 import { itRegistro } from "./it-registro"
@@ -46,6 +47,7 @@ export const it = {
   ...itTelaio,
   ...itSelezione,
   ...itProgetti,
+  ...itCupola,
   ...itPlanner,
   ...itParole,
   ...itPiano,

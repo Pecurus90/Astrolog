@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 261, tipi 597, regole 5612).
+Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 261, tipi 643, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -8851,10 +8851,11 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 ## frontend/src/CieloLista.tsx
 
 - `Attesa` componente: No list yet (the board's "lista in preparazione"): loading with its rows, or the failure.
-- `CieloLista` componente: **CieloLista** (tavola v139 componenti/CieloLista): one of the three lists, rows as the backend sends them in its order. The number in the circle is the row's place, the marks on the map arrive with step 45.
+- `CieloLista` componente: **CieloLista** (tavola v139 componenti/CieloLista): one of the three lists, rows as the backend sends them in its order. The number in the circle is the row's place, the same on the dome.
 - `LISTE` costante: Planner list shortcuts: best tonight, projects in progress, objects already shot
 - `QualeLista` tipo: Which Planner list: the best tonight, the projects, or the objects already shot.
 - `RIGHE_DELLA_LISTA` costante: twelve rows, then "Mostra tutti"
+- `Riga` componente: A row of the list. The night runs over thousands of them: only the ones that change are drawn.
 - `SEGNAPOSTO` costante: Planner Cielo senza carta 27: six waiting rows under the line
 - `TITOLI` costante: Title key of each Planner list: best tonight, projects, shots.
 - `avanzamento` funzione: A project row's bar: done hours on the goal and the rig (tavola v139 CieloLista `avanzamento`).
@@ -8901,6 +8902,94 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `VoceIndice` tipo: One entry of the desktop section index: which section, how many wait, whether it is open.
 - `VoceTipo` tipo: One question type on the phone's list: its section and how many cards are in each state.
 - `statoDi` funzione: State of an answer from whether one is saved and whether one is in hand.
+
+## frontend/src/Cupola.tsx
+
+- `Attorno` tipo: What stands around a mark: the site's name, the Moon's phase.
+- `Corpo` componente: the Moon with its phase, the Sun, a planet with its colour
+- `Cupola` componente: **The dome** (carta.md, "La cupola"): the canvas three.js draws on and the names over it. What it shows is the page's; where one looks from is its own, until the page asks a view or a flight.
+- `DISEGNI` costante: How each kind of mark is drawn, or said.
+- `Disegni` tipo: one way to draw for each kind of mark
+- `Etichetta` componente: One mark at its place; the ones that choose an object are for the mouse, the list for the keys.
+- `FaseLunare` tipo: The Moon's phase tonight, as the backend says it.
+- `NOMI` costante: each name's look
+- `Percorso` componente: The night's path of the object chosen: whole in free sky, dashed behind the site's edges.
+- `SOPRA` costante: cupola.js `eti`: which mark stays over which
+- `TINTE` costante: cupola.js: the planets' colours in the sheet, by the backend's key
+- `TRATTI` costante: the free stretch is drawn last, over the others
+- `tinta` funzione: a colour of the sheet, by its token
+- `tintaDelleOre` funzione: cupola.js: a ring never as dark as the bottom of the scale
+
+## frontend/src/CupolaBarra.tsx
+
+- `Comandi` componente: An hour back, the running night, an hour on, now.
+- `CupolaBarra` componente: The night under the sky (tavola v139 Planner, `barra`): the hour shown, the twilights, the Moon up, and the hand that moves the sky.
+- `FASI` costante: The word of the sky at an instant.
+- `INVISIBILE` costante: a star fainter than this on the bar is not drawn
+- `STELLE` costante: Planner v139 `stelle`: seventy dots, the same at every opening
+- `TONI_MS` costante: a tone every ten minutes: twilight without steps
+- `VOLTA` costante: Planner v139 `VOLTA`: the Sun's altitude each tone `--volta-1..8` stands for
+- `disegnoDellaBarra` funzione: What the bar draws once a night: colours, stars, the Moon up, the hours.
+- `faseDelCielo` funzione: What the sky is at `istante`: day, a twilight, the dark. Empty outside the bands known.
+- `tonoDelCielo` funzione: The sky's colour with the Sun at `alt` degrees.
+
+## frontend/src/CupolaCielo.tsx
+
+- `Acceso` componente: The dome lit, with everything over it.
+- `AlCentro` componente: What stands in the middle of the sky while there is no drawing: why, and how to try again.
+- `CupolaCielo` componente: The Planner's sky on the desktop (carta.md, "La cupola"): the dome, its controls, the legend, the notice of an object under the horizon and the night's bar. The list and the card are the page's.
+- `META_DELLA_LISTA` costante: Planner v139 `_sposta`: half the room the list takes on the right, px
+- `Pronto` tipo: What the drawing cannot do without.
+- `Props` tipo: the sky's part of the page
+- `Sotto` componente: The notice, while the object is under the horizon; closed by hand, it stays closed for it.
+- `faseDi` funzione: The Moon's phase as the dome draws it.
+- `useCupolaPigra` funzione: The dome's file, three.js with it: asked when the Planner opens, not with the app.
+
+## frontend/src/CupolaComandi.tsx
+
+- `AvvisoSottoOrizzonte` componente: The object chosen is under the horizon at the hour shown (tavola v139 Planner 52-55): when it is up, and the sphere, where the ground hides nothing.
+- `ComandiDellaCupola` componente: Over the sky, top left (tavola v139 Planner 24-34): the view, "Mostra", closer and away.
+- `GIUDIZI` costante: each judgement's word and colour
+- `LegendaDellaCupola` componente: The legend (tavola v139 Planner 96-101): the catalogues lit with their colours, or the scale of my hours; what did not come says so, with the way to ask it again.
+- `PASSO` costante: cupola.js `zoom` from the buttons: a third more or less
+- `PillolaDiAdesso` componente: How an object stands at the hour shown: high, low, behind the site's edges, under the horizon.
+- `VISTE` costante: Planner v139 `viste`: each view with its icon
+- `VociDellaLegenda` componente: What the legend says: what is missing, my hours, or the catalogues.
+
+## frontend/src/CupolaDati.ts
+
+- `Adesso` tipo: Where an object stands at the hour the dome shows.
+- `DatiDellaCupola` tipo: The dome as the page holds it.
+- `NESSUNO` costante: the same, of whatever is asked
+- `NUMERATI` costante: the numbers of the list go on its first rows ( Planner v139 `MAXR`), however long it is
+- `RICORDA` costante: Where the browser keeps what the dome shows.
+- `SENZA` costante: what tonight's sky says of the site before it is here
+- `SPENTE` costante: Planner v139 `state.mostra`: everything but the grid
+- `TUTTO` costante: the dome before it says what it sees: whole, from outside
+- `VUOTA` costante: the same empty list every time: a new one would turn the sky
+- `campoDelVolo` funzione: Degrees in view at the end of a flight, by the object's size ( cupola.js `vola`).
+- `domandaDelCielo` funzione: The objects to ask for a stretch of sky, by steps: moving a little asks nothing new.
+- `estremi` funzione: zero hours is an object whose frames do not say their time: it is no end of the scale
+- `girate` funzione: The switches turned over from the start, as the browser kept them.
+- `rifai` funzione: how to ask again what did not come, if it is wanted; else null
+- `sulla` funzione: A row of the Planner's lists as the dome draws it.
+- `useCieli` funzione: The dome's sky from the backend: the fixed one, tonight's, my shots, the Milky Way.
+- `useCupola` funzione: Everything the dome needs (carta.md, "La cupola"), from the rows and the object the page has. The hour is asked here once: the sky, the bar, the list and the card all say the same one.
+- `useMostra` funzione: "Mostra": what is lit on the sky, as this browser remembers it.
+
+## frontend/src/CupolaOra.ts
+
+- `FRECCIA` costante: Planner v139 `tasti`: the bar's arrows
+- `OGNI_MS` costante: ms between two of those steps
+- `Ora` tipo: The bar's hour, as the page holds it.
+- `PAGINA` costante: the bar's pages: an hour
+- `PASSO` costante: Planner v139 `gira`: two minutes of sky every fiftieth of a second
+- `TASTI` costante: ms each key of the bar moves it
+- `alMinuto` funzione: now, to the minute
+- `capi` funzione: The bar's ends: the night's chart, sunset to sunrise, inside the sky known.
+- `percorsoDi` funzione: Where the object chosen goes through the bar's night, with its whole hours at the site.
+- `useAdesso` funzione: The clock, a minute at a time: a page left open follows it.
+- `useOra` funzione: The instant the sky is shown at: now while it is night, else the start of the dark; then where the bar, the hours and the running night bring it. Null until tonight's sky is here.
 
 ## frontend/src/Dashboard.tsx
 
@@ -9520,7 +9609,6 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `coperchio` funzione: SVG path over the high edge, a slice from the centre for each stretch that has one.
 - `daDove` funzione: The lowest altitude that counts: the Planner's minimum, or the low edge with its margin.
 - `direzione` funzione: "Sud-est": the compass word of an azimuth.
-- `giro` funzione: An azimuth in whole degrees, 0 to 359.
 - `letturaAlto` funzione: "bordo alto 60 deg: il cielo utile va da 42 a 58", or free to the zenith.
 - `letturaBasso` funzione: "bordo basso 40 deg", and when the minimum altitude counts instead.
 - `letturaDi` funzione: What one direction says (tavola v139 515): the low edge, then the open sky under the high one.
@@ -10193,10 +10281,10 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 
 ## frontend/src/Planner.tsx
 
-- `ALTEZZA` costante: Planner v139 898 `altD`: the sky's height, and the Inquadratura's; the phone keeps v84's
-- `DESTRA_DELLA_SCHEDA` costante: Planner v139 613 `disp.schR`: the card leaves the list its column on the right
+- `ALTEZZA` costante: The sky's height: the night's bar stays on the screen (Marco 28/12). Planner v139 898 `altD` for the Inquadratura; the phone keeps v84's
+- `DESTRA_DELLA_SCHEDA` costante: the phone's card, over its sky
 - `MODI` costante: Planner mode switch (deep sky, solar system, events), each with whether it is available
-- `Planner` componente: **Planner > Cielo profondo** (tavola v139 Planner 15-98), the Cielo mode: search, Criteri, the three lists, the chosen object's card, its night and its year. The sky map is step 45: until then the controls sit on the sky's ground without the drawing (planner.md, "La carta"). - **Nothing is counted here**: hours, windows, highest, months come from `/planner/*`. - **The chosen object is in the address** (`?sel=`), as the tavola's `sel`.
+- `Planner` componente: **Planner > Cielo profondo** (tavola v139 Planner 15-98), the Cielo mode: search, Criteri, the three lists, the chosen object's card, its night and its year, over the dome (carta.md, "La cupola"). The phone has no dome yet (step 44.3.2.11): its controls sit on the sky's ground. - **Nothing is counted here**: hours, windows, highest, months come from `/planner/*`. - **The chosen object is in the address** (`?sel=`), as the tavola's `sel`.
 - `TUTTE` costante: "Mostra tutti": the route has no ceiling, this one is above any catalogue's rows
 - `impostazione` funzione: A setting's number: the user's, else the factory's, else 0 while settings load.
 
@@ -10298,19 +10386,21 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `NIENTE` costante: the same empty list every time: a new one would tell the frame again
 - `Oggetti` tipo: What is on the sky, as the page draws it.
 - `PARTENZA` costante: as a road map: everything lit, no filter, half of the objects that fit
-- `POSTO` costante: px a label keeps free from the ones of its group, at 50%
+- `POSTO` costante: px a label keeps free from the ones of its group, at 50%; at 100% twice the objects, half the area
 - `Qui` tipo: Where the user asked "what is here": a place, and the object when it was its label.
 - `RICORDA` costante: Where the browser keeps them.
 - `STRETTO` costante: Degrees across the closest view: the smallest objects apart.
 - `Scelte` tipo: The switches of "Cosa c'e' qui", as this browser remembers them.
 - `Tenuti` tipo: What the switches and the setup's field ask the backend to keep.
+- `aScatti` funzione: A width of sky by steps of the zoom: turning the wheel does not ask at every notch. A hair less: a view on a step comes back from px a bit wider.
 - `lette` funzione: The switches as the browser kept them; unreadable or none: the start.
+- `postoLibero` funzione: px each label keeps free, with `quanti` percent of the objects that fit.
 - `tenutiDa` funzione: What to keep, from the switches and the field of the setup, if there is one.
 - `useInVista` funzione: The objects of the view, with tonight's state; none while everything is off.
 - `useOggetti` funzione: "Cosa c'e' qui" (carta.md): which objects of the catalogue go over the photo, where, and what is under a tap. The switches are the browser's; what they keep is the backend's.
-- `useScelte` funzione: The switches with the browser's memory, and how to change some.
+- `useScelte` funzione: The switches with the browser's memory, and how to change some: photo and dome share them.
 - `useSotto` funzione: What is under the place asked, and which of them is the card.
-- `vistaDa` funzione: The view to ask, by steps of the zoom: turning the wheel does not ask at every notch.
+- `vistaDa` funzione: The view to ask.
 
 ## frontend/src/PlannerInquadraPose.tsx
 
@@ -10338,6 +10428,7 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 
 ## frontend/src/PlannerInquadraQui.tsx
 
+- `ConScelte` tipo: What the legends of the photo and of the dome share: the switches, and how to change them.
 - `CosaCeQui` componente: "Cosa c'e' qui": what is under the point tapped, one card or the list; nothing until asked.
 - `DaMostrare` tipo: What is found, and what its cards need.
 - `Elenco` componente: The list of what is under the point, the largest first: each opens its card.
@@ -10356,6 +10447,7 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `note` funzione: Why a switch of "Mostra solo" is off or what it does, a line each.
 - `senzaStanotte` funzione: What stands for a number of tonight that is not there: why, when it is known.
 - `tinta` funzione: Each group's colour, for its shapes, labels and legend.
+- `vociDeiGruppi` funzione: The groups of catalogues with their colours, each one a switch.
 
 ## frontend/src/PlannerInquadraSalva.tsx
 
@@ -10520,10 +10612,13 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 
 ## frontend/src/PlannerScheda.tsx
 
+- `Altezza` componente: An altitude in large, what it is beside it, and how it stands; null: not known, or under.
 - `H` costante: height of the object card's altitude curve box
-- `PlannerScheda` componente: The card of the chosen object (tavola v139 Planner 56-98): its kind, the catalogue, my shots, the night's curve and two rows. Without the time bar (step 45) it says the night's highest.
+- `PlannerScheda` componente: The card of the chosen object (tavola v139 Planner 56-98): its kind, the catalogue, my shots, the night's curve and two rows. With the dome it stands in the list's column (Marco 28/12) and says where the object is at the hour shown; on the phone, the night's highest.
+- `SegnoDellOra` componente: The hour shown on the night's curve; outside the track there is nothing to mark.
 - `W` costante: Planner v84 791: 300 x 90, from -10 to 90 degrees
 - `Y` funzione: y on the card's altitude curve of an altitude in degrees, clamped to -10..90
+- `dettoAdesso` funzione: "alto alle 21:40, verso est", or under the horizon at that hour
 
 ## frontend/src/PrimoAvvioCornice.tsx
 
@@ -11719,6 +11814,18 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `datiOppureRifiuto` funzione: I dati di una risposta, o il suo rifiuto lanciato com'e' (chi lo prende ne legge il codice).
 - `rifiuto` funzione: Un rifiuto con un corpo che dice perche', come quelli del backend.
 
+## frontend/src/api/cupola.ts
+
+- `CartaDelCielo` tipo: The sky that does not change with the night: stars, constellation figures, ecliptic.
+- `NotteDelCielo` tipo: Tonight over the home site: the sky's turn, Sun, Moon and planets, the site's edges.
+- `OGNI_ORA_MS` costante: at the site's noon tonight becomes the next night: the page left open follows it
+- `OggettoRipreso` tipo: An object of the archive on the dome, with its hours.
+- `Vista` tipo: The three ways to see the sky (glossary `sky_view`): Cupola, Sfera, Dentro.
+- `useCartaDelCielo` funzione: The fixed sky, once: the browser keeps it until the app changes it.
+- `useCieloRipreso` funzione: What the archive holds, where it is in the sky, with its hours.
+- `useNotteDelCielo` funzione: Tonight's sky over the home site; its key is `/tonight`'s, so a site changed reads it again.
+- `useViaLattea` funzione: The Milky Way's light, a picture in the browser's memory.
+
 ## frontend/src/api/immagine.ts
 
 - `Chiede` tipo: How a picture is asked, with the page's key: an `<img>` sends no header.
@@ -12462,6 +12569,166 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `campo` funzione: A field of CSV: words with no formula in them, quoted when they hold a mark.
 - `csv` funzione: A table as CSV, its heading first: dates and numbers bare, for another program to read.
 
+## frontend/src/cupola/calore.ts
+
+- `Colore` tipo: red, green, blue, 0 to 255
+- `SCALA` costante: cupola.js `CALORE`: share, red, green, blue
+- `SFUMATURA` costante: The scale as a gradient, for the legend.
+- `calore` funzione: The colour of a share, 0 to 1.
+- `caloreCss` funzione: The same as a CSS colour.
+- `mappaDelCalore` funzione: The whole sky painted by my hours: RGBA, right ascension from left, declination from the south.
+
+## frontend/src/cupola/conti.ts
+
+- `AltAz` tipo: Altitude and azimuth in degrees, azimuth from north through east.
+- `Bordo` tipo: An edge of the site: degrees of altitude, one per degree of azimuth; null: free sky there.
+- `Giro` tipo: A unit quaternion x, y, z, w, as three.js and the backend write it.
+- `Giudizio` tipo: How a place stands for who shoots: under the horizon, behind the site's edges, low, high.
+- `Notte` tipo: Tonight over the site: the sky at any instant of it.
+- `POLO_NORD` costante: The sphere's own stand, still through the night: the pole the site sees is up.
+- `POLO_SUD` costante: the same with the south pole up, for a southern site
+- `RAD` costante: Radians in a degree.
+- `V3` tipo: A direction or a place in the dome's axes.
+- `altAzDi` funzione: Altitude and azimuth of a direction of the dome.
+- `angolo` funzione: An angle in 0-360.
+- `bordoA` funzione: The edge's altitude at an azimuth, between its two degrees; null: free sky, or no edge.
+- `contrario` funzione: The turn the other way.
+- `daAltAz` funzione: A place over the horizon as a direction of the dome, at distance `r`.
+- `direzione` funzione: A J2000 place as a direction: x to 0 h, y to 6 h, z to the north pole.
+- `dopo` funzione: `a` after `b`.
+- `fra` funzione: `x` kept between `a` and `b`.
+- `gira` funzione: A vector turned by a quaternion.
+- `giroFra` funzione: From a turn to another at an even pace (slerp), the short way.
+- `misto` funzione: From `a` to `b`, `k` from 0 to 1.
+- `notteDa` funzione: The night as the backend wrote it, ready to be asked; null until it is written.
+- `postoDi` funzione: Right ascension and declination of a J2000 direction.
+- `svolta` funzione: The short way from an angle to another, -180 to 180.
+
+## frontend/src/cupola/motore.ts
+
+- `Avvio` tipo: What the page gives once, and what it hears back.
+- `CALORE` costante: cupola.js `tCal`, half of it: a stain is degrees wide
+- `Disegnatore` tipo: What draws: three.js's renderer, or a test's.
+- `FERMO` costante: px a press may move and still be a tap
+- `Motore` tipo: The engine as the page holds it.
+- `RIPOSO_MS` costante: ms of rest after which the page asks the objects of the view
+- `Stato` tipo: What changes with the page.
+- `conThree` funzione: the real drawer: see-through, as sharp as the screen
+- `creaMotore` funzione: Starts the dome on a canvas. Throws where the browser has no WebGL.
+- `gesti` funzione: Drag, pinch, wheel and tap on the canvas; the answer takes them off.
+- `versoLaLista` funzione: Where to turn for the list: the most shot on the sphere; over the dome, the middle of its rows that are up, unless half of them are in front already. Null: stay.
+
+## frontend/src/cupola/scena.ts
+
+- `DIPINTA` costante: A picture laid over the whole sky.
+- `GRADI` funzione: the azimuths of the horizon, a degree and a half apart
+- `POSTO` costante: a vertex's place in the world
+- `SULLO_SCHERMO` costante: and on the screen
+- `TAGLIO` costante: Shared by every shader: under the horizon nothing (dome), and the half toward the eye open.
+- `Tinta` tipo: Reads a colour of the sheet by its token.
+- `Tratto` tipo: How a line is drawn: its colour, dashes per unit (0: whole), and what of the cut it follows.
+- `Valori` tipo: what a shader reads, by name
+- `arco` funzione: Along the sphere between two stars, not through it.
+- `calore` funzione: my hours painted on the sky, just under the stars
+- `coloreDellaStella` funzione: A star's colour from its B-V ( cupola.js `bvCol`): blue, white, orange.
+- `creaScena` funzione: The scene: what is set once, and what each moment changes.
+- `filoDelBordo` funzione: The edge's own line, broken where the sky is free.
+- `geometria` funzione: a shape from its points, three numbers each
+- `griglia` funzione: Right ascension and declination, or azimuth and altitude, every so many degrees.
+- `linea` funzione: lines through points; each knows how far along it is, for its dashes
+- `luce` funzione: Light added to the sky, see-through: what every luminous thing of the dome is.
+- `metti` funzione: Drawn in this order, never dropped for being out of view: the camera sits among them.
+- `muro` funzione: A wall along the horizon between two edges, open where one of them is not there.
+- `oggetti` funzione: The catalogue's objects: a dot, and a ring as large as the object once it is wide enough.
+- `opaca` funzione: how solid a part of the ground is; nearly nothing: not drawn
+- `posa` funzione: sets a shader's value, if it has it
+- `pronta` funzione: its picture is here
+- `sferaDelCielo` funzione: A sphere whose picture runs with right ascension, 0 to 360, and declination from the south.
+- `stelle` funzione: the stars: larger the brighter, fainter near the limit of the zoom
+- `viaLattea` funzione: the Milky Way's light, blue where faint and warm where bright
+
+## frontend/src/cupola/segni.ts
+
+- `CORPI` costante: The Sun, the Moon and the planets, the ones that matter most first.
+- `DITO` costante: px around a tap where a mark answers ( cupola.js `scegli`)
+- `Dati` tipo: Everything the dome draws, as the page has it.
+- `Detto` tipo: What each kind of mark says, drawn its own way.
+- `FIGURA_DA_FUORI` costante: and the figures with a star at least this bright
+- `LETTERA` costante: cupola.js: px of a letter, by the size it is written in
+- `LETTERA_PICCOLA` costante: a star's name is smaller
+- `LETTERA_SPAZIATA` costante: the capitals of a constellation, with their spacing
+- `Mostra` tipo: Which switches are on.
+- `PASSO_DEL_PERCORSO` costante: ms between two points of the night's path: a curve without corners.
+- `PassoDelPercorso` tipo: A point of the night's path of the object chosen.
+- `Penna` tipo: What every kind of mark is written with.
+- `Posto` tipo: A rectangle asked around a place: px from it, wide and high.
+- `Punto` tipo: A place on the screen, the px a radian takes there, how faint it is.
+- `STELLA_DA_FUORI` costante: cupola.js: from outside only the names of the brightest stars and figures
+- `STELLE_DA_DENTRO` costante: from inside, by the height of the field, then all 426: few names are of use from afar
+- `Segno` tipo: A mark at its place on the screen.
+- `Sulla` tipo: An object the page puts on the sky: the one chosen, or a row of the list.
+- `TrattoDelPercorso` tipo: A stretch of the path: in free sky, behind the site's edges, on the dome's open side.
+- `VOCI` costante: What the user keeps lit on the sky (tavola v139 "Mostra").
+- `Voce` tipo: One switch of "Mostra".
+- `foglio` funzione: The page being written: the marks so far, and the places they took.
+- `mirino` funzione: Where things of the sky and of the ground fall on the screen at this moment.
+- `raggioInPx` funzione: half of a region, px
+- `scritto` funzione: a point as an SVG path writes it
+- `segnaCorpi` funzione: the Moon, the Sun and the planets
+- `segnaEclittica` funzione: its word in four places along the line
+- `segnaFigure` funzione: the constellations' names; from outside only the bright ones
+- `segnaMinima` funzione: The minimum altitude's number: beside the middle from outside, in the middle from inside.
+- `segnaNumeri` funzione: the list's numbers, with the name where it fits
+- `segnaOggetti` funzione: the catalogue's objects, the ones that come first in front
+- `segnaPercorso` funzione: The night's path of the object chosen, with a tick at each whole hour.
+- `segnaRiprese` funzione: My shots: a ring as large as its hours, and the hours under it where they fit.
+- `segnaScelto` funzione: the sight on the object chosen, as wide as it is
+- `segnaStelle` funzione: the stars' proper names
+- `segnaTerra` funzione: The directions along the horizon, and the site under the eye.
+- `segniDelCielo` funzione: The marks over the dome at one moment, and what a tap chooses.
+- `sottoIlDito` funzione: The object under a tap: the nearest, else the smallest whose region holds it.
+- `stelleDaDentro` funzione: the faintest star named from inside, by the height of the field
+- `trattoDi` funzione: which stretch a step of the path belongs to
+
+## frontend/src/cupola/vista.ts
+
+- `CAMPO_FUORI` costante: cupola.js `camera.fov` from outside
+- `CIELO_INTERO` costante: Degrees around a point that hold the whole sky.
+- `CUPOLA` costante: the dome fills the sky between the controls and the time bar (Marco 28/12): how far, how high
+- `Camera` tipo: The view's numbers: each one moves alone, so a change of view is a walk between two of these.
+- `DENTRO` costante: cupola.js `entra`, `zoom`: the field from inside, and past what one goes in or out
+- `DI_LATO` costante: degrees the object chosen stays off the middle, so its night's path opens beside it
+- `GIRI` costante: the numbers that are angles: they turn the short way
+- `Giri` tipo: The two turns of a moment: the sky's, and the site's ground with its horizon.
+- `Inquadrato` tipo: The stretch of sky in view: its middle, how wide it is, and the degrees of a px.
+- `LONTANISSIMO` costante: and the farthest from outside
+- `ORLO` costante: px beside the dome for E and W
+- `Occhio` tipo: What the camera sees with, in the world's axes.
+- `Proietta` tipo: From the world to the screen: px, and the px a radian takes there. Null: behind the eye.
+- `Quadro` tipo: A sky as large as the page gives it; `sposta`: px the drawing moves left of the list.
+- `SCALE` costante: the ones that are sizes: twice is as far as half
+- `SFERA` costante: the sphere whole between the same two
+- `Sguardo` tipo: One moment of the view: the camera, the turns, its eye, the sky it fills.
+- `Tratto` tipo: A walk of the camera: where to, and for how long. `frena`: fast at the start, as a flight.
+- `VICINO` costante: cupola.js `zoom`: radii past which one goes in
+- `croce` funzione: the direction square to two others
+- `giriDi` funzione: The sky and the ground at `t`: over the dome the sky turns, on the sphere the ground does.
+- `ingrandita` funzione: A step of zoom: over 1 away, under 1 closer. Closer than the dome one goes in, wider than the eye one goes out: then the view to walk to.
+- `inquadrato` funzione: What of the sky the camera sees, for asking its objects.
+- `lungoIlTratto` funzione: The camera `k` of the way along a walk that left from `da`, 0 to 1.
+- `nelMondo` funzione: A fixed place of the sky in the world's axes.
+- `occhioDi` funzione: The eye of a camera over a sky.
+- `partenza` funzione: The start: outside, looking where the planets culminate, south or, from the south, north.
+- `per` funzione: The dot product: how much two directions go the same way.
+- `proiezione` funzione: The projection three.js draws with, for the labels over the drawing.
+- `sguardoDi` funzione: The view of a camera at `t`.
+- `trascinata` funzione: The camera after a drag of `dx`, `dy` px over a sky `altezza` px high ( cupola.js `muovi`).
+- `uno` funzione: a direction one long
+- `versoLaVista` funzione: Where a view brings the camera.
+- `vistaDi` funzione: Which of the three views it is, halfway moves going to the nearer.
+- `volo` funzione: The flight to a direction of the world, until `campo` degrees of sky fill the view: the dome turns until it is in front, then one goes in ( cupola.js `vola`).
+- `voltata` funzione: Turns so that a direction of the world is in front.
+
 ## frontend/src/dati.ts
 
 - `FRESCHI_MS` costante: Quanto un dato letto resta buono: una pagina riaperta entro questo tempo non lo richiede. Chi scrive dall'app invalida cio' che ha cambiato, e la fine di ogni corsa del lavoro di sottofondo invalida cio' che la corsa riscrive (`useFineDelLavoro`). Resta cio' che cambia da fuori, un'altra scheda o un altro dispositivo: lo stesso minuto del battito da fermo dello stato.
@@ -12536,6 +12803,10 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 ## frontend/src/i18n/en-componenti.ts
 
 - `enComponenti` costante: The texts of the v58 **components** (`src/componenti/`): the words a component writes by itself when its caller passes none. Outcomes as in the glossary and the Weather page.
+
+## frontend/src/i18n/en-cupola.ts
+
+- `enCupola` costante: The texts of the Planner's sky dome.
 
 ## frontend/src/i18n/en-dashboard.ts
 
@@ -12633,6 +12904,7 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `Chiave` tipo: A text key of the Italian source dictionary: `t` takes only these, so a typo does not compile.
 - `DIZIONARI` costante: Only the source ships in the first download: a language arrives when chosen (caricaLingua).
 - `MENO` costante: Il meno vero (U+2212), come la tavola (`AL.virg`): il trattino e' piu' corto della cifra.
+- `NEL_FUSO` costante: one writer a zone: making one costs more than writing a hundred hours
 - `POSA_MINIMA_S` costante: Under a twentieth of an hour the Ore di posa are not written (board `posaOre`, 0,05 h).
 - `SPAZIO_SOTTILE` costante: Spazio sottile non separabile (U+202F): la cifra non va a capo a meta'.
 - `VERSI` costante: Le lettere che questo lato **accetta**, un asse per volta: la `O` dell'italiano e la `W` dell'inglese stanno insieme perche' chi compila non sa in che lingua gli e' stata proposta la casella, e rifiutare "45 W" a un italiano vorrebbe dire rifiutare cio' che ogni catalogo del mondo scrive cosi'. **Divise per asse, e non tutte in un mucchio**: `"45 W"` scritto nella latitudine, letto da una tabella sola, diventava 45 gradi **sud** -- un numero giusto su un emisfero che nessuno aveva chiesto, salvato senza una parola. Una lettera dell'altro asse adesso non e' un numero.
@@ -12683,6 +12955,7 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `numeroDelMese` funzione: `2026-09-16` -> 9, the month 1-12.
 - `numeroNelCampo` funzione: Un numero dentro un campo da correggere: tutte le cifre, la virgola in italiano, il trattino che la tastiera scrive. `numero()` arrotonderebbe a tre decimali, e salvare toglierebbe cifre.
 - `oraDelSito` funzione: L'ora di un istante **nel fuso del sito**, come `15:49`. Si legge dalla stringa, non da `Date`: l'ISO che arriva porta gia' l'ora del posto e il suo scarto, e passare da `Date` la rimostrerebbe nel fuso del browser -- cioe' sbagliata per chiunque guardi l'archivio da fuori casa. E' la stessa ragione per cui `notte()` legge in UTC.
+- `oraNelFuso` funzione: An instant (ms) at a site, "21:40", in the zone the backend names: the page picks it, no string of the backend carries it.
 - `orario` funzione: L'ora di un **istante**, nel fuso di chi guarda: `00:30`. Non e' `oraDelSito()`, e la differenza si vede a schermo: quella **taglia** la stringa perche' l'ISO delle effemeridi porta gia' l'ora del posto col suo scarto, mentre un istante scritto dal backend (`clock.now_iso`) e' in UTC -- tagliato, mostrerebbe l'ora di Greenwich a chiunque non ci abiti. Va **in coppia con `giorno()`**, che legge nello stesso fuso: uno locale e l'altro in UTC fanno una riga che nomina due momenti diversi.
 - `oreEMinuti` funzione: Le ore di una notte come le scrive la tavola v76 (`tema.js`, `ore`): `2 h 18`, `45 min`, `< 6 min` sotto il decimo d'ora; "0 h" solo lo zero vero (#135).
 - `oreOSenzaDurata` funzione: Frames' hours where one word fits, as the Archive: `oreEMinuti`, or "senza durata" (#141).
@@ -12705,6 +12978,10 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 ## frontend/src/i18n/it-componenti.ts
 
 - `itComponenti` costante: I testi dei **componenti** della consegna v58 (`src/componenti/`): le parole che il componente scrive da se' quando chi lo usa non ne passa altre. Gli esiti sono quelli del glossario.
+
+## frontend/src/i18n/it-cupola.ts
+
+- `itCupola` costante: I testi della cupola del Planner (tavola v139 `Planner` e `cupola.js`; Marco, 28/12/2026).
 
 ## frontend/src/i18n/it-dashboard.ts
 
@@ -13455,7 +13732,7 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `.al-c-planner-solare__riga-38 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__riga-52, .al-conf__riga-13, .al-piano__riga-8 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__scena--disegno, .al-c-telaio__riga-3, .al-cupola__disegno, .al-dash__sole, .al-imp__grafico-1, .al-imp__orizzonte, .al-piano__grafico-1, .al-prog__riga-17, .al-plan__grafico-1, .al-plan__grafico-2, .al-stat__grafico-1, .al-stat__grafico-2, .al-torre__grafico @layer pagine` regola: Statistics · chart · default
-- `.al-c-planner-solare__strato-13, .al-piano__strato-13, .al-plan__fondo-inquadratura, .al-sel__blocco-11 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-planner-solare__strato-13, .al-cupola, .al-piano__strato-13, .al-plan__fondo-inquadratura, .al-sel__blocco-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__strato-13, .al-plan__fondo-inquadratura @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__strato-15 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__strato-15, .al-c-telaio__riga-1, .al-torre__testo-17 @layer pagine` regola: (di Design, senza commento)
@@ -13673,6 +13950,7 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `.al-cupola__etichette @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__etichette, .al-cupola__cardinale[data-grande="si"], .al-tinta--cielo-testo @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__etichette, .al-mappa-pagina, .al-sel__tendina, .al-sis__colonna-1, .al-tendina.al-arch__ordine, .al-carattere @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__minima @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__mirino @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__nome-campo @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__nome-campo, .al-cupola__numero @layer pagine` regola: (di Design, senza commento)
@@ -13681,15 +13959,22 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `.al-cupola__nome-campo, .al-cupola__ore, .al-mappa__nome, .al-meteo__mancanti @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__numero @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__oggetto @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__ora @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__ora, .al-cupola__minima @layer pagine` regola: Sky dome · Marco 28/12: hours of the path, minimum altitude, numbers without room, the path itself
 - `.al-cupola__ore @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__ore-valore @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__percorso @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__percorso[data-tratto="coperto"], .al-cupola__percorso[data-tratto="davanti"] @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__percorso[data-tratto="davanti"], :where([data-serie="barra"])[data-stato~="scartata"] @layer pagine` regola: Frame selection · bar · discarded
 - `.al-cupola__pianeta @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__puntino @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__segno @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__segno[data-segno="luna"] @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__segno[data-segno="pianeta"] @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__sole @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__sottonome @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__stella @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__tacca-ora @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__tacca[data-lato="destra"] @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="sinistra"] @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__tacca[data-lato="giu"] @layer pagine` regola: (di Design, senza commento)
@@ -14086,6 +14371,7 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `.al-plan__legenda-cielo, .al-plan__qui @layer pagine` regola: Planner · objects over the photo · legend on the right, what is under a tap on the left
 - `.al-plan__legenda-cielo[data-stretto="true"], .al-plan__qui[data-stretto="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__mostra-pannello @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__mostra-pannello.al-colonna @layer pagine` regola: Planner · the dome's panel · two columns of words, never past the night's bar
 - `.al-plan__oggetto > ellipse @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__oggetto > text @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__oggetto @layer pagine` regola: Planner · objects over the photo · region, dot and label, haloed in black
@@ -14095,6 +14381,7 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `.al-plan__qui @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__riga-28 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__riga-47, .al-plan__testo-63 @layer pagine` regola: (di Design, senza commento)
+- `.al-plan__scheda @layer pagine` regola: Planner · the chosen object's card in the list's column (Marco 28/12)
 - `.al-plan__senza-griglia, .al-stat__centro-14 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__strato-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__strato-10, .al-plan__strato-13, .al-plan__strato-3 @layer pagine` regola: (di Design, senza commento)
@@ -14473,7 +14760,6 @@ Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 2
 - `:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="da-scartare"], .al-sel__strato-9 @layer pagine` regola: Frame selection · pill · default
 - `:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="da-scartare"], :where([data-serie="punto"])[data-stato~="da-scartare"] @layer pagine` regola: Frame selection · to discard legend · default
 - `:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="soglia"], :where([data-serie="segno"])[data-stato~="scartata"] @layer pagine` regola: (di Design, senza commento)
-- `:where([data-serie="barra"])[data-stato~="scartata"] @layer pagine` regola: Frame selection · bar · discarded
 - `:where([data-serie="barra"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="scelta"] @layer pagine` regola: Frame selection · legend · selected
 - `:where([data-serie="legenda"])[data-stato~="da-scartare"] @layer pagine` regola: (di Design, senza commento)
 - `:where([data-serie="legenda"])[data-stato~="seconda"] @layer pagine` regola: (di Design, senza commento)

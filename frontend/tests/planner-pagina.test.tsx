@@ -230,11 +230,12 @@ describe("le liste", () => {
     await waitFor(() => expect(parametro("sel")).toBe("m-31"))
     expect(parametro("formato")).toBe("desktop")
     const scheda = await screen.findByRole("complementary", { name: "Scheda di M 31" })
-    // [T] v119: the list keeps its column, the card leaves it room
-    expect(scheda.style.getPropertyValue("--plan-right")).toBe("var(--z-436)")
-    expect(screen.getByRole("button", { name: "Riduci la lista" })).toBeDefined()
-    expect(righe()[0]?.getAttribute("aria-current")).toBe("true")
-    expect(righe()[1]?.getAttribute("aria-current")).toBeNull()
+    // the card takes the list's place (Marco 28/12), with the way back to it
+    expect(scheda.style.getPropertyValue("--plan-right")).toBe("")
+    expect(screen.queryByRole("button", { name: "Riduci la lista" })).toBeNull()
+    fireEvent.click(within(scheda).getByRole("button", { name: "← Lista" }))
+    expect(await screen.findByRole("button", { name: "Riduci la lista" })).toBeDefined()
+    expect(parametro("sel")).toBeNull()
   })
 })
 

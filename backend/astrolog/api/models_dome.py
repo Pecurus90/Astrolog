@@ -83,6 +83,10 @@ class SkyNight(DomeSky):
     )
     night: str | None = Field(description="YYYY-MM-DD in the site's zone; null unless `ready`.")
     site: str | None = Field(description="The home site's name; null without one.")
+    timezone: str | None = Field(
+        description="The site's zone (IANA): an instant the page picks is said in it; null without "
+        "one."
+    )
     from_deg: list[float] | None = Field(
         description="The site's low edge with its margin, one value per degree of azimuth from "
         "north through east; null without one."

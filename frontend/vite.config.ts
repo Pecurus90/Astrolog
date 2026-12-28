@@ -87,7 +87,7 @@ export default defineConfig({
       input: ["index.html", CIELO],
       output: {
         codeSplitting: {
-          groups: [{ name: "librerie", test: /[\\/]node_modules[\\/](?!aladin-lite[\\/])/ }],
+          groups: [{ name: "librerie", test: /[\\/]node_modules[\\/](?!(?:aladin-lite|three)[\\/])/ }],
         },
       },
     },

@@ -5,6 +5,7 @@ import { puntoDellaLinea } from "./componenti/disegno"
 import { gesto } from "./componenti/gesto"
 import { type Formato, useTema } from "./componenti/Tema"
 import { api } from "./api/client"
+import { angolo } from "./cupola/conti"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { type Orizzonte, useScriviOrizzonte } from "./ImpostazioniSitiBordi"
 import type { SiteOut as Sito } from "./api/tipi"
@@ -46,10 +47,8 @@ const GRADO = "°" // glifo-ok: the tavola's degree sign
 // Degrees an arrow key moves with Shift held.
 const PASSO_LUNGO = 15
 
-// An azimuth in whole degrees, 0 to 359.
-const giro = (az: number) => ((az % 360) + 360) % 360
 // A profile's altitude at an azimuth; null where free or without that edge.
-const altezzaA = (p: Profilo | undefined, az: number) => p?.[giro(az)] ?? null
+const altezzaA = (p: Profilo | undefined, az: number) => p?.[angolo(az)] ?? null
 // "Sud-est": the compass word of an azimuth.
 const direzione = (az: number) => maiuscola(verso(DIREZIONI[Math.round(az / 45) % 8] ?? "n"))
 // A point's identity: one per edge and direction.
@@ -250,14 +249,14 @@ function Disegno({
     const r = e.currentTarget.getBoundingClientRect()
     const dx = e.clientX - (r.left + r.width / 2)
     const dy = e.clientY - (r.top + r.height / 2)
-    onAz(giro(Math.round(Math.atan2(dx, -dy) / RAD)))
+    onAz(angolo(Math.round(Math.atan2(dx, -dy) / RAD)))
   }
   const tasto = (e: KeyboardEvent<SVGSVGElement>) => {
     const passo = e.shiftKey ? PASSO_LUNGO : PASSO
     const verso = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]
     if (!verso) return
     e.preventDefault()
-    onAz(giro(az + verso * passo))
+    onAz(angolo(az + verso * passo))
   }
   const [px, py] = punto(az, daDove(minimo, altezzaA(o?.from_deg, az) ?? 0))
   const [ex, ey] = punto(az, 0)
@@ -434,7 +433,7 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
   const lettura = letturaDi(o, az, minimo)
   const scegli = (p: Punto) => {
     setScelto((prima) => (prima === chiaveDi(p) ? null : chiaveDi(p)))
-    setAz(giro(Math.round(p.azimuth_deg)))
+    setAz(angolo(Math.round(p.azimuth_deg)))
   }
   const disegno = (
     <Disegno

@@ -1672,20 +1672,32 @@ Tavola `Impostazioni.dc.html` 52-66, 87-103, 280-310, 500-534; `dati.js` 68-84.
 - **Nessun cielo utile** (bordo alto sotto il basso, o stipite a 90°): la tavola scrive un intervallo
   rovesciato, o «libero fino allo zenit».
 - **Telefono**: gli stessi pezzi; la tavola v139 e' solo desktop.
-- **Cupola del Planner**: il bordo alto arriva con la cupola, passo 45.
+
+## Planner -- la cupola (passo 45.0.3, tavola v139 `Planner` e `cupola.js`, 28/12)
+
+Marco ha scelto il «dopo» su un confronto col disegno della tavola (28/12/2026). Contratto: `carta.md`, *A schermo*.
+- **Cupola.** Tavola: trasparente, le due meta' sovrapposte, vista da sud. App: la meta' davanti aperta, voltata dove
+  passano i pianeti o verso i primi della lista.
+- **Scheda.** Tavola: sopra il cielo, accanto alla lista. App: al posto della lista, «← Lista» e «Pianifica» in testa.
+- **«Stanotte · Le mie riprese».** Tavola: un comando sul cielo oltre alla lista. App: solo la lista.
+- **Oggetto scelto.** Tavola: una linea dallo zenit all'orizzonte. App: il percorso della notte con le ore.
+- **Altezza minima.** Tavola: non c'e'. App: un cerchio, che si spegne da «Mostra».
+- **Numeri.** Tavola: su tutte le righe aperte, ammucchiati. App: sulle prime 12, un puntino dove si coprono.
+- **Colori e legenda.** Tavola: sei tipi. App: i nove gruppi della foto (Marco 27/12), con «Quanti oggetti» e i
+  cataloghi in «Mostra».
+- **Lista e ricerca.** Tavola: aprono Aladin dopo il volo. App: aprono la scheda; volo e inquadratura sono di
+  «Pianifica». Pianeti, stelle e costellazioni non si cercano ancora: Sistema solare e' il 45.1.
+- **Righe della ricerca.** Tavola: l'altezza a destra. App: no, la dice la scheda.
+- **Righe sotto l'orizzonte.** Tavola: spente. App: la pillola «sotto»; la riga si tocca.
+- **Nomi di stelle da dentro.** Tavola: 65, tutti. App: 426, i piu' luminosi per primi, tutti solo da vicino.
+- **Barra dell'ora.** Tavola: tagliata a 900 px di altezza. App: il cielo si accorcia e la barra si vede intera.
 
 ## Planner -- Cielo profondo, il modo Cielo senza carta (passo 44.3 C6b, tavola v84, 7/12)
 
 Tavola `Planner.dc.html` (desktop 17-120 e 252-256, telefono 267-346), `CieloCriteri`,
 `CieloLista` (`CieloNotte` tolto il 18/12, passo 44.3.2.8.2). Brief a Design: `per-design.md`, «Planner › Cielo profondo senza carta».
-- **La carta del cielo.** Tavola: cupola, sfera e dentro, barra dell'ora, legenda, zoom, «Cosa
-  mostrare», crediti, striscia dei numeri, avviso «sotto l'orizzonte» con «Cercalo sulla sfera».
-  App: il fondo del cielo vuoto con sopra ricerca, Criteri, lista e scheda. Perche': la carta e'
-  il passo 45 (`carta.md`; Marco 6/12, M1).
-- **La pillola «alle {hh}».** Tavola: nelle righe di lista e ricerca, e nel sottotitolo della lista
-  «la pillola dice com'è alle {hh}». App: niente; la scheda dice il punto piu' alto della notte
-  («alto alle {hh}, verso {dir}») e la curva non ha la riga dell'ora. Perche': senza barra
-  dell'ora non c'e' un'ora a cui riferirla. Le righe della ricerca non hanno l'altezza a destra.
+- **La carta del cielo, sul telefono.** Tavola: cupola, barra dell'ora, pillola «alle {hh}». App: il fondo del cielo
+  vuoto con ricerca, lista e scheda, che dice il punto piu' alto della notte. Perche': il telefono e' il passo 44.3.2.11.
 - **I modi.** Tavola: Cielo profondo, Sistema solare, Eventi. App: le tre voci, le ultime due
   spente; niente nota «il piano si apre sull'immagine di Aladin». Perche': Sistema solare ed
   Eventi sono il 45.1, Aladin il 45.

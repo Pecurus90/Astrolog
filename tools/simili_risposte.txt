@@ -18311,3 +18311,887 @@ backend/astrolog/spine/sky_objects.py shot -> backend/astrolog/spine/mosaic_spli
 backend/astrolog/api/kept_file.py answer -> frontend/src/componenti/Striscia.tsx NotteStriscia: diversa perche' e' una risposta HTTP; quella un componente della pagina
 backend/astrolog/api/kept_file.py answer -> frontend/src/MisureSezioni.tsx Riquadro: diversa perche' e' una risposta HTTP; quella un componente della pagina
 backend/astrolog/ephemeris/dome.py _turns -> backend/astrolog/research/others.py batch: diversa perche' gira il cielo su un sito; quella raccoglie misure da chiedere
+backend/astrolog/api/dome.py sky_night -> frontend/src/api/cupola.ts NotteDelCielo: diversa perche' e' la rotta; quella il tipo della sua risposta nella pagina
+backend/astrolog/api/models_dome.py SkyNight -> backend/astrolog/api/models_site.py SiteOut: diversa perche' qui: Answer of GET /sky/night; quella: An observing site
+frontend/src/api/cupola.ts CartaDelCielo -> backend/astrolog/api/dome.py sky_fixed: diversa perche' e' il tipo della risposta nella pagina; quella la rotta che la da'
+frontend/src/api/cupola.ts CartaDelCielo -> backend/astrolog/api/models_dome.py SkyChart: diversa perche' qui: The sky that does not change with the night; quella: Answer of GET /sky/chart
+frontend/src/api/cupola.ts CartaDelCielo -> frontend/src/api/cielo.ts GruppoDelCielo: diversa perche' qui: The sky that does not change with the night; quella: One of the legend's groups
+frontend/src/api/cupola.ts CartaDelCielo -> frontend/src/api/cupola.ts NotteDelCielo: diversa perche' qui: The sky that does not change with the night; quella: Tonight over the home site
+frontend/src/api/cupola.ts CartaDelCielo -> frontend/src/PlannerInquadraCielo.ts Cielo: diversa perche' qui: The sky that does not change with the night; quella: The sky's state and gestures, as the page draws them
+frontend/src/api/cupola.ts NotteDelCielo -> backend/astrolog/api/dome.py sky_night: diversa perche' e' il tipo della risposta nella pagina; quella la rotta che la da'
+frontend/src/api/cupola.ts NotteDelCielo -> frontend/src/NottiDati.ts Notte: diversa perche' qui: Tonight over the home site; quella: One night of the Nights page, with what was shot in it, its sky, Moon and site
+frontend/src/api/cupola.ts NotteDelCielo -> backend/astrolog/api/tonight.py tonight: diversa perche' qui: Tonight over the home site; quella: Tonight's Moon from the home site, with the night's sky bands and its forecast summary
+frontend/src/api/cupola.ts NotteDelCielo -> frontend/src/api/cupola.ts useNotteDelCielo: diversa perche' qui: Tonight over the home site; quella: Tonight's sky over the home site
+frontend/src/api/cupola.ts NotteDelCielo -> frontend/src/ImpostazioniNinaNotte.tsx Notte: diversa perche' qui: Tonight over the home site; quella: A setup's night as written
+frontend/src/api/cupola.ts OggettoRipreso -> frontend/src/componenti/CalendarioDelProgetto.tsx GiornoRipreso: diversa perche' qui: An object of the archive on the dome, with its hours; quella: A shot night of the project, as the page writes it
+frontend/src/api/cupola.ts OggettoRipreso -> frontend/src/api/registro.ts OggettoAperto: diversa perche' qui: An object of the archive on the dome, with its hours; quella: The same with its measures
+frontend/src/api/cupola.ts OggettoRipreso -> frontend/src/DashboardLuna.tsx cosaRipreso: diversa perche' qui: An object of the archive on the dome, with its hours; quella: "Casa
+frontend/src/api/cupola.ts OggettoRipreso -> frontend/src/api/registro.ts OggettoMisurato: diversa perche' qui: An object of the archive on the dome, with its hours; quella: An object of the register, with what its measures add up to
+frontend/src/api/cupola.ts OggettoRipreso -> frontend/src/api/cupola.ts useCieloRipreso: diversa perche' qui: An object of the archive on the dome, with its hours; quella: What the archive holds, where it is in the sky, with its hours
+frontend/src/api/cupola.ts Vista -> frontend/src/cupola/vista.ts vistaDi: diversa perche' qui: The three ways to see the sky : Cupola, Sfera, Dentro; quella: Which of the three views it is, halfway moves going to the nearer
+frontend/src/api/cupola.ts Vista -> frontend/src/cupola/vista.ts versoLaVista: diversa perche' qui: The three ways to see the sky : Cupola, Sfera, Dentro; quella: Where a view brings the camera
+frontend/src/api/cupola.ts Vista -> frontend/src/api/cielo.ts VistaDelCielo: diversa perche' qui: The three ways to see the sky : Cupola, Sfera, Dentro; quella: A view of the sky and what the page's filters keep of it
+frontend/src/api/cupola.ts Vista -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: The three ways to see the sky : Cupola, Sfera, Dentro; quella: The dome lit, with everything over it
+frontend/src/api/cupola.ts Vista -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' qui: The three ways to see the sky : Cupola, Sfera, Dentro; quella: The objects to draw over a view
+frontend/src/api/cupola.ts useCartaDelCielo -> frontend/src/api/cupola.ts useCieloRipreso: diversa perche' qui: The fixed sky, once; quella: What the archive holds, where it is in the sky, with its hours
+frontend/src/api/cupola.ts useCartaDelCielo -> frontend/src/api/cupola.ts useNotteDelCielo: diversa perche' qui: The fixed sky, once; quella: Tonight's sky over the home site
+frontend/src/api/cupola.ts useCartaDelCielo -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' qui: The fixed sky, once; quella: The objects to draw over a view
+frontend/src/api/cupola.ts useCartaDelCielo -> frontend/src/api/planner.ts useListaPlanner: diversa perche' qui: The fixed sky, once; quella: A list of tonight, as the sky round wrote it
+frontend/src/api/cupola.ts useCartaDelCielo -> frontend/src/api/torre.ts useTorre: diversa perche' qui: The fixed sky, once; quella: The page, read again while it is in sight
+frontend/src/api/cupola.ts useNotteDelCielo -> frontend/src/api/cupola.ts useCieloRipreso: diversa perche' qui: Tonight's sky over the home site; quella: What the archive holds, where it is in the sky, with its hours
+frontend/src/api/cupola.ts useNotteDelCielo -> frontend/src/api/cupola.ts useCartaDelCielo: diversa perche' qui: Tonight's sky over the home site; quella: The fixed sky, once
+frontend/src/api/cupola.ts useNotteDelCielo -> frontend/src/api/planner.ts useListaPlanner: diversa perche' qui: Tonight's sky over the home site; quella: A list of tonight, as the sky round wrote it
+frontend/src/api/cupola.ts useNotteDelCielo -> frontend/src/api/torre.ts useTorre: diversa perche' qui: Tonight's sky over the home site; quella: The page, read again while it is in sight
+frontend/src/api/cupola.ts useNotteDelCielo -> frontend/src/api/torre.ts useDiarioDellaNotte: diversa perche' qui: Tonight's sky over the home site; quella: What the plugin told of a saved night
+frontend/src/api/cupola.ts useCieloRipreso -> frontend/src/api/cupola.ts useCartaDelCielo: diversa perche' qui: What the archive holds, where it is in the sky, with its hours; quella: The fixed sky, once
+frontend/src/api/cupola.ts useCieloRipreso -> frontend/src/api/cupola.ts useNotteDelCielo: diversa perche' qui: What the archive holds, where it is in the sky, with its hours; quella: Tonight's sky over the home site
+frontend/src/api/cupola.ts useCieloRipreso -> frontend/src/api/planner.ts useListaPlanner: diversa perche' qui: What the archive holds, where it is in the sky, with its hours; quella: A list of tonight, as the sky round wrote it
+frontend/src/api/cupola.ts useCieloRipreso -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' qui: What the archive holds, where it is in the sky, with its hours; quella: The objects to draw over a view
+frontend/src/api/cupola.ts useCieloRipreso -> frontend/src/api/cielo.ts useOggettiSotto: diversa perche' qui: What the archive holds, where it is in the sky, with its hours; quella: Everything under a point of the sky, the largest first
+frontend/src/api/cupola.ts useViaLattea -> frontend/src/ArchivioAnteprime.tsx useFoto: diversa perche' qui: The Milky Way's light, a picture in the browser's memory; quella: The photo read with the page's key and shown from memory
+frontend/src/api/cupola.ts useViaLattea -> backend/astrolog/api/dome.py sky_milky_way: diversa perche' qui: The Milky Way's light, a picture in the browser's memory; quella: The Milky Way's light as a grey picture, black where there is none
+frontend/src/api/cupola.ts useViaLattea -> frontend/src/api/torre.ts useFotoTorre: diversa perche' qui: The Milky Way's light, a picture in the browser's memory; quella: The picture of the setup's last frame
+frontend/src/api/cupola.ts useViaLattea -> frontend/src/CupolaDati.ts useCieli: diversa perche' qui: The Milky Way's light, a picture in the browser's memory; quella: The dome's sky from the backend
+frontend/src/api/cupola.ts useViaLattea -> backend/astrolog/catalog/sky_chart.py SkyFile: diversa perche' qui: The Milky Way's light, a picture in the browser's memory; quella: The two files of the fixed sky
+frontend/src/CieloLista.tsx Riga -> frontend/src/CupolaComandi.tsx PillolaDiAdesso: diversa perche' qui: A row of the list; quella: How an object stands at the hour shown
+frontend/src/CieloLista.tsx Riga -> frontend/src/DashboardMeteo.tsx giudizioDi: diversa perche' qui: A row of the list; quella: The pill, as the Weather words it
+frontend/src/CieloLista.tsx Riga -> frontend/src/CieloLista.tsx CieloLista: diversa perche' qui: A row of the list; quella: CieloLista : one of the three lists, rows as the backend sends them in its order
+frontend/src/CieloLista.tsx Riga -> frontend/src/TiltCurvatura.tsx Giudizio: diversa perche' qui: A row of the list; quella: the tilt verdict's pill on its own line, or the empty line
+frontend/src/CieloLista.tsx Riga -> frontend/src/CupolaDati.ts Adesso: diversa perche' qui: A row of the list; quella: Where an object stands at the hour the dome shows
+frontend/src/CieloLista.tsx CieloLista -> frontend/src/CieloLista.tsx Riga: diversa perche' qui: CieloLista : one of the three lists, rows as the backend sends them in its order; quella: A row of the list
+frontend/src/cupola/calore.ts Colore -> frontend/src/RicercaReport.tsx Parte: diversa perche' qui: red, green, blue, 0 to 255; quella: A part of the page with its title
+frontend/src/cupola/calore.ts Colore -> frontend/src/RicercaCurva.tsx VoceDiLegenda: diversa perche' qui: red, green, blue, 0 to 255; quella: A dot of the legend with its word
+frontend/src/cupola/calore.ts Colore -> frontend/src/RicercaReportPagine.tsx Primo: diversa perche' qui: red, green, blue, 0 to 255; quella: An object worth a page
+frontend/src/cupola/calore.ts Colore -> frontend/src/PianoDellaNotteDati.ts coloreDelProgetto: diversa perche' qui: red, green, blue, 0 to 255; quella: A project's tint on the sheet
+frontend/src/cupola/calore.ts Colore -> frontend/src/RicercaNotte.tsx LegendaDellaRicerca: diversa perche' qui: red, green, blue, 0 to 255; quella: The lines of the track
+frontend/src/cupola/calore.ts calore -> frontend/src/cupola/calore.ts caloreCss: diversa perche' qui: The colour of a share, 0 to 1; quella: The same as a CSS colour
+frontend/src/cupola/calore.ts calore -> frontend/src/Cupola.tsx tintaDelleOre: diversa perche' qui: The colour of a share, 0 to 1; quella: cupola.js
+frontend/src/cupola/calore.ts calore -> frontend/src/ImpostazioniPlanner.tsx fuori: diversa perche' qui: The colour of a share, 0 to 1; quella: "Un numero da 0,25 a 12." in the field's unit
+frontend/src/cupola/calore.ts calore -> frontend/src/FramePerFrameDati.ts scala: diversa perche' qui: The colour of a share, 0 to 1; quella: La scala di una misura sui filtri dei grafici
+frontend/src/cupola/calore.ts calore -> frontend/src/PlannerInquadraSetup.tsx campoEScala: diversa perche' qui: The colour of a share, 0 to 1; quella: Field and scale written, the setup's and the trial's
+frontend/src/cupola/calore.ts caloreCss -> frontend/src/Cupola.tsx tintaDelleOre: diversa perche' qui: The same as a CSS colour; quella: cupola.js
+frontend/src/cupola/calore.ts caloreCss -> frontend/src/cupola/calore.ts calore: diversa perche' qui: The same as a CSS colour; quella: The colour of a share, 0 to 1
+frontend/src/cupola/calore.ts caloreCss -> frontend/src/ProgettiDati.ts sottoDelMosaico: diversa perche' qui: The same as a CSS colour; quella: The mosaic's line under its title
+frontend/src/cupola/calore.ts caloreCss -> frontend/src/cupola/segni.ts segnaRiprese: diversa perche' qui: The same as a CSS colour; quella: My shots
+frontend/src/cupola/calore.ts caloreCss -> frontend/src/cupola/scena.ts calore: diversa perche' qui: The same as a CSS colour; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/calore.ts mappaDelCalore -> frontend/src/cupola/segni.ts segnaRiprese: diversa perche' qui: The whole sky painted by my hours; quella: My shots
+frontend/src/cupola/calore.ts mappaDelCalore -> frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte: diversa perche' qui: The whole sky painted by my hours; quella: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground
+frontend/src/cupola/calore.ts mappaDelCalore -> frontend/src/cupola/vista.ts proiezione: diversa perche' qui: The whole sky painted by my hours; quella: The projection three.js draws with, for the labels over the drawing
+frontend/src/cupola/calore.ts mappaDelCalore -> frontend/src/cupola/segni.ts Posto: diversa perche' qui: The whole sky painted by my hours; quella: A rectangle asked around a place
+frontend/src/cupola/calore.ts mappaDelCalore -> frontend/src/cupola/conti.ts direzione: diversa perche' qui: The whole sky painted by my hours; quella: A J2000 place as a direction
+frontend/src/cupola/conti.ts V3 -> backend/astrolog/api/tonight_sky.py dome_of: diversa perche' qui: A direction or a place in the dome's axes; quella: The dome's night
+frontend/src/cupola/conti.ts V3 -> backend/astrolog/api/models_dome.py DomeSky: diversa perche' qui: A direction or a place in the dome's axes; quella: What of a night is written once
+frontend/src/cupola/conti.ts V3 -> frontend/src/cupola/segni.ts Dati: diversa perche' qui: A direction or a place in the dome's axes; quella: Everything the dome draws, as the page has it
+frontend/src/cupola/conti.ts V3 -> backend/astrolog/ephemeris/dome.py DomeNight: diversa perche' qui: A direction or a place in the dome's axes; quella: A night of the dome
+frontend/src/cupola/conti.ts V3 -> backend/astrolog/spine/planner_frame.py Shape.axes_deg: diversa perche' qui: A direction or a place in the dome's axes; quella: Half axes in degrees and the angle
+frontend/src/cupola/conti.ts Giro -> frontend/src/cupola/conti.ts dopo: diversa perche' qui: A unit quaternion x, y, z, w, as three.js and the backend write it; quella: a after b
+frontend/src/cupola/conti.ts Giro -> frontend/src/PlannerInquadraStato.ts giro: diversa perche' qui: A unit quaternion x, y, z, w, as three.js and the backend write it; quella: a framing rotation rounded to whole degrees and wrapped into one half turn
+frontend/src/cupola/conti.ts Giro -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' qui: A unit quaternion x, y, z, w, as three.js and the backend write it; quella: A filter's frames per round in the block
+frontend/src/cupola/conti.ts Giro -> frontend/src/cupola/conti.ts gira: diversa perche' qui: A unit quaternion x, y, z, w, as three.js and the backend write it; quella: A vector turned by a quaternion
+frontend/src/cupola/conti.ts Giro -> frontend/src/cupola/conti.ts contrario: diversa perche' qui: A unit quaternion x, y, z, w, as three.js and the backend write it; quella: The turn the other way
+frontend/src/cupola/conti.ts AltAz -> frontend/src/cupola/conti.ts altAzDi: diversa perche' qui: Altitude and azimuth in degrees, azimuth from north through east; quella: Altitude and azimuth of a direction of the dome
+frontend/src/cupola/conti.ts AltAz -> frontend/src/ImpostazioniSitiOrizzonte.tsx punto: diversa perche' qui: Altitude and azimuth in degrees, azimuth from north through east; quella: Point of the horizon drawing at an azimuth and altitude, north up and east right
+frontend/src/cupola/conti.ts AltAz -> backend/astrolog/ephemeris/edges.py EdgePoint: diversa perche' qui: Altitude and azimuth in degrees, azimuth from north through east; quella: A measured point of an edge, in degrees
+frontend/src/cupola/conti.ts AltAz -> frontend/src/PlannerInquadraQui.tsx altezzaDiStanotte: diversa perche' qui: Altitude and azimuth in degrees, azimuth from north through east; quella: The night's highest
+frontend/src/cupola/conti.ts AltAz -> backend/astrolog/ephemeris/many.py Sky: diversa perche' qui: Altitude and azimuth in degrees, azimuth from north through east; quella: Instants by objects, in degrees
+frontend/src/cupola/conti.ts Bordo -> frontend/src/cupola/conti.ts bordoA: diversa perche' qui: An edge of the site; quella: The edge's altitude at an azimuth, between its two degrees
+frontend/src/cupola/conti.ts Bordo -> frontend/src/ImpostazioniSitiOrizzonte.tsx bordo: diversa perche' qui: An edge of the site; quella: The word of a point's edge, in "bordo {basso}"
+frontend/src/cupola/conti.ts Bordo -> frontend/src/ImpostazioniSitiOrizzonte.tsx nomeDelPunto: diversa perche' qui: An edge of the site; quella: "Est 90 deg, bordo basso 12": a point in the list and on the drawing
+frontend/src/cupola/conti.ts Bordo -> frontend/src/ImpostazioniSitiBordi.tsx perBordo: diversa perche' qui: An edge of the site; quella: "2 punti del bordo basso, 3 del bordo alto"
+frontend/src/cupola/conti.ts Bordo -> frontend/src/ImpostazioniSitiOrizzonte.tsx Profilo: diversa perche' qui: An edge of the site; quella: One list of the horizon
+frontend/src/cupola/conti.ts fra -> frontend/src/disegnoDelTreno.ts Quaderno.bb: diversa perche' qui: x kept between a and b; quella: grows the whole drawing's box and the open group's box to hold the points
+frontend/src/cupola/conti.ts fra -> frontend/src/cupola/conti.ts giroFra: diversa perche' qui: x kept between a and b; quella: From a turn to another at an even pace , the short way
+frontend/src/cupola/conti.ts fra -> backend/astrolog/spine/project_panels.py shift: diversa perche' qui: x kept between a and b; quella: ShiftStenographic
+frontend/src/cupola/conti.ts fra -> backend/astrolog/spine/project_panels.py unshift: diversa perche' qui: x kept between a and b; quella: The inverse
+frontend/src/cupola/conti.ts fra -> frontend/src/cupola/conti.ts postoDi: diversa perche' qui: x kept between a and b; quella: Right ascension and declination of a J2000 direction
+frontend/src/cupola/conti.ts misto -> frontend/src/cupola/scena.ts coloreDellaStella: diversa perche' qui: From a to b, k from 0 to 1; quella: A star's colour from its B-V : blue, white, orange
+frontend/src/cupola/conti.ts misto -> frontend/src/cupola/scena.ts arco: diversa perche' qui: From a to b, k from 0 to 1; quella: Along the sphere between two stars, not through it
+frontend/src/cupola/conti.ts misto -> frontend/src/cupola/vista.ts lungoIlTratto: diversa perche' qui: From a to b, k from 0 to 1; quella: The camera k of the way along a walk that left from da, 0 to 1
+frontend/src/cupola/conti.ts misto -> frontend/src/cupola/vista.ts occhioDi: diversa perche' qui: From a to b, k from 0 to 1; quella: The eye of a camera over a sky
+frontend/src/cupola/conti.ts misto -> frontend/src/cupola/calore.ts calore: diversa perche' qui: From a to b, k from 0 to 1; quella: The colour of a share, 0 to 1
+frontend/src/cupola/conti.ts angolo -> backend/astrolog/pipeline/card.py _wind_direction: diversa perche' qui: An angle in 0-360; quella: WINDDIR in degrees within [0, 360), 360 folded to 0
+frontend/src/cupola/conti.ts angolo -> backend/astrolog/ephemeris/minor.py _radec: diversa perche' qui: An angle in 0-360; quella: RA in [0, 360): a tiny negative angle modulo 360 rounds to 360.0
+frontend/src/cupola/conti.ts angolo -> backend/astrolog/pipeline/sky.py _sky: diversa perche' qui: An angle in 0-360; quella: Degrees J2000 in range
+frontend/src/cupola/conti.ts angolo -> backend/astrolog/pipeline/footprint.py position_angle: diversa perche' qui: An angle in 0-360; quella: A direction on the file's pixels as a position angle on the sky, [0, 360) from North toward East
+frontend/src/cupola/conti.ts angolo -> frontend/src/cupola/conti.ts svolta: diversa perche' qui: An angle in 0-360; quella: The short way from an angle to another, -180 to 180
+frontend/src/cupola/conti.ts svolta -> backend/astrolog/pipeline/psf_fit.py folded: diversa perche' qui: The short way from an angle to another, -180 to 180; quella: Into [0, 180): -1e-15 % 180 rounds to 180.0, which the schema refuses
+frontend/src/cupola/conti.ts svolta -> frontend/src/cupola/conti.ts angolo: diversa perche' qui: The short way from an angle to another, -180 to 180; quella: An angle in 0-360
+frontend/src/cupola/conti.ts svolta -> backend/astrolog/ephemeris/many.py Sky: diversa perche' qui: The short way from an angle to another, -180 to 180; quella: Instants by objects, in degrees
+frontend/src/cupola/conti.ts svolta -> backend/astrolog/api/models_projects.py Framing: diversa perche' qui: The short way from an angle to another, -180 to 180; quella: Centre of the field or of the mosaic, J2000
+frontend/src/cupola/conti.ts svolta -> frontend/src/PlannerInquadraStato.ts lontani: diversa perche' qui: The short way from an angle to another, -180 to 180; quella: whether two centres differ on the sky
+frontend/src/cupola/conti.ts direzione -> frontend/src/cupola/conti.ts daAltAz: diversa perche' qui: A J2000 place as a direction; quella: A place over the horizon as a direction of the dome, at distance r
+frontend/src/cupola/conti.ts direzione -> frontend/src/cupola/conti.ts postoDi: diversa perche' qui: A J2000 place as a direction; quella: Right ascension and declination of a J2000 direction
+frontend/src/cupola/conti.ts direzione -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' qui: A J2000 place as a direction; quella: on the tangent plane at the center, None on the opposite side of the sky
+frontend/src/cupola/conti.ts direzione -> frontend/src/ImpostazioniSitiOrizzonte.tsx punto: diversa perche' qui: A J2000 place as a direction; quella: Point of the horizon drawing at an azimuth and altitude, north up and east right
+frontend/src/cupola/conti.ts direzione -> backend/astrolog/spine/project_panels.py unshift: diversa perche' qui: A J2000 place as a direction; quella: The inverse
+frontend/src/cupola/conti.ts postoDi -> frontend/src/cupola/conti.ts direzione: diversa perche' qui: Right ascension and declination of a J2000 direction; quella: A J2000 place as a direction
+frontend/src/cupola/conti.ts postoDi -> frontend/src/cupola/conti.ts altAzDi: diversa perche' qui: Right ascension and declination of a J2000 direction; quella: Altitude and azimuth of a direction of the dome
+frontend/src/cupola/conti.ts postoDi -> frontend/src/cielo/messaggi.ts Posto: diversa perche' qui: Right ascension and declination of a J2000 direction; quella: A place on the sky, J2000 degrees
+frontend/src/cupola/conti.ts postoDi -> frontend/src/cupola/conti.ts daAltAz: diversa perche' qui: Right ascension and declination of a J2000 direction; quella: A place over the horizon as a direction of the dome, at distance r
+frontend/src/cupola/conti.ts postoDi -> frontend/src/ImpostazioniSitiOrizzonte.tsx punto: diversa perche' qui: Right ascension and declination of a J2000 direction; quella: Point of the horizon drawing at an azimuth and altitude, north up and east right
+frontend/src/cupola/conti.ts daAltAz -> frontend/src/cupola/conti.ts altAzDi: diversa perche' qui: A place over the horizon as a direction of the dome, at distance r; quella: Altitude and azimuth of a direction of the dome
+frontend/src/cupola/conti.ts daAltAz -> frontend/src/ImpostazioniSitiOrizzonte.tsx punto: diversa perche' qui: A place over the horizon as a direction of the dome, at distance r; quella: Point of the horizon drawing at an azimuth and altitude, north up and east right
+frontend/src/cupola/conti.ts daAltAz -> frontend/src/cupola/conti.ts direzione: diversa perche' qui: A place over the horizon as a direction of the dome, at distance r; quella: A J2000 place as a direction
+frontend/src/cupola/conti.ts daAltAz -> frontend/src/cupola/conti.ts AltAz: diversa perche' qui: A place over the horizon as a direction of the dome, at distance r; quella: Altitude and azimuth in degrees, azimuth from north through east
+frontend/src/cupola/conti.ts daAltAz -> frontend/src/PlannerInquadraQui.tsx altezzaDiStanotte: diversa perche' qui: A place over the horizon as a direction of the dome, at distance r; quella: The night's highest
+frontend/src/cupola/conti.ts altAzDi -> frontend/src/cupola/conti.ts daAltAz: diversa perche' qui: Altitude and azimuth of a direction of the dome; quella: A place over the horizon as a direction of the dome, at distance r
+frontend/src/cupola/conti.ts altAzDi -> frontend/src/ImpostazioniSitiOrizzonte.tsx punto: diversa perche' qui: Altitude and azimuth of a direction of the dome; quella: Point of the horizon drawing at an azimuth and altitude, north up and east right
+frontend/src/cupola/conti.ts altAzDi -> frontend/src/cupola/conti.ts AltAz: diversa perche' qui: Altitude and azimuth of a direction of the dome; quella: Altitude and azimuth in degrees, azimuth from north through east
+frontend/src/cupola/conti.ts altAzDi -> frontend/src/cupola/conti.ts postoDi: diversa perche' qui: Altitude and azimuth of a direction of the dome; quella: Right ascension and declination of a J2000 direction
+frontend/src/cupola/conti.ts altAzDi -> frontend/src/cupola/vista.ts voltata: diversa perche' qui: Altitude and azimuth of a direction of the dome; quella: Turns so that a direction of the world is in front
+frontend/src/cupola/conti.ts gira -> frontend/src/CupolaOra.ts useOra: diversa perche' qui: A vector turned by a quaternion; quella: The instant the sky is shown at
+frontend/src/cupola/conti.ts gira -> frontend/src/cupola/conti.ts Giro: diversa perche' qui: A vector turned by a quaternion; quella: A unit quaternion x, y, z, w, as three.js and the backend write it
+frontend/src/cupola/conti.ts gira -> frontend/src/TelaioTelefono.tsx SegnoDellaScheda: diversa perche' qui: A vector turned by a quaternion; quella: Il segno della scansione sulla scheda Altro del telefono
+frontend/src/cupola/conti.ts gira -> frontend/src/cupola/conti.ts dopo: diversa perche' qui: A vector turned by a quaternion; quella: a after b
+frontend/src/cupola/conti.ts gira -> frontend/src/PlannerInquadraStato.ts giro: diversa perche' qui: A vector turned by a quaternion; quella: a framing rotation rounded to whole degrees and wrapped into one half turn
+frontend/src/cupola/conti.ts contrario -> frontend/src/PlannerInquadraStato.ts giro: diversa perche' qui: The turn the other way; quella: a framing rotation rounded to whole degrees and wrapped into one half turn
+frontend/src/cupola/conti.ts contrario -> frontend/src/cupola/conti.ts dopo: diversa perche' qui: The turn the other way; quella: a after b
+frontend/src/cupola/conti.ts contrario -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' qui: The turn the other way; quella: A filter's frames per round in the block
+frontend/src/cupola/conti.ts contrario -> frontend/src/cupola/conti.ts Giro: diversa perche' qui: The turn the other way; quella: A unit quaternion x, y, z, w, as three.js and the backend write it
+frontend/src/cupola/conti.ts contrario -> frontend/src/cupola/conti.ts giroFra: diversa perche' qui: The turn the other way; quella: From a turn to another at an even pace , the short way
+frontend/src/cupola/conti.ts dopo -> frontend/src/PlannerInquadraStato.ts giro: diversa perche' qui: a after b; quella: a framing rotation rounded to whole degrees and wrapped into one half turn
+frontend/src/cupola/conti.ts dopo -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' qui: a after b; quella: A filter's frames per round in the block
+frontend/src/cupola/conti.ts dopo -> frontend/src/cupola/conti.ts Giro: diversa perche' qui: a after b; quella: A unit quaternion x, y, z, w, as three.js and the backend write it
+frontend/src/cupola/conti.ts dopo -> frontend/src/cupola/conti.ts contrario: diversa perche' qui: a after b; quella: The turn the other way
+frontend/src/cupola/conti.ts dopo -> frontend/src/TelaioTelefono.tsx SegnoDellaScheda: diversa perche' qui: a after b; quella: Il segno della scansione sulla scheda Altro del telefono
+frontend/src/cupola/conti.ts giroFra -> frontend/src/PlannerInquadraStato.ts giro: diversa perche' qui: From a turn to another at an even pace , the short way; quella: a framing rotation rounded to whole degrees and wrapped into one half turn
+frontend/src/cupola/conti.ts giroFra -> frontend/src/cupola/conti.ts dopo: diversa perche' qui: From a turn to another at an even pace , the short way; quella: a after b
+frontend/src/cupola/conti.ts giroFra -> frontend/src/cupola/conti.ts fra: diversa perche' qui: From a turn to another at an even pace , the short way; quella: x kept between a and b
+frontend/src/cupola/conti.ts giroFra -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' qui: From a turn to another at an even pace , the short way; quella: A filter's frames per round in the block
+frontend/src/cupola/conti.ts giroFra -> frontend/src/PlannerInquadraSegni.ts altezza: diversa perche' qui: From a turn to another at an even pace , the short way; quella: How far a shape goes above its centre
+frontend/src/cupola/conti.ts bordoA -> frontend/src/cupola/conti.ts Bordo: diversa perche' qui: The edge's altitude at an azimuth, between its two degrees; quella: An edge of the site
+frontend/src/cupola/conti.ts bordoA -> frontend/src/ImpostazioniSitiOrizzonte.tsx bordo: diversa perche' qui: The edge's altitude at an azimuth, between its two degrees; quella: The word of a point's edge, in "bordo {basso}"
+frontend/src/cupola/conti.ts bordoA -> frontend/src/cupola/motore.ts Stato: diversa perche' qui: The edge's altitude at an azimuth, between its two degrees; quella: What changes with the page
+frontend/src/cupola/conti.ts bordoA -> frontend/src/ImpostazioniSitiBordi.tsx perBordo: diversa perche' qui: The edge's altitude at an azimuth, between its two degrees; quella: "2 punti del bordo basso, 3 del bordo alto"
+frontend/src/cupola/conti.ts bordoA -> frontend/src/ImpostazioniSitiOrizzonte.tsx nomeDelPunto: diversa perche' qui: The edge's altitude at an azimuth, between its two degrees; quella: "Est 90 deg, bordo basso 12": a point in the list and on the drawing
+frontend/src/cupola/conti.ts Giudizio -> frontend/src/CupolaComandi.tsx PillolaDiAdesso: diversa perche' qui: How a place stands for who shoots; quella: How an object stands at the hour shown
+frontend/src/cupola/conti.ts Giudizio -> frontend/src/DashboardMeteo.tsx giudizioDi: diversa perche' qui: How a place stands for who shoots; quella: The pill, as the Weather words it
+frontend/src/cupola/conti.ts Giudizio -> frontend/src/CupolaDati.ts Adesso: diversa perche' qui: How a place stands for who shoots; quella: Where an object stands at the hour the dome shows
+frontend/src/cupola/conti.ts Giudizio -> backend/astrolog/spine/catalog_sky.py _between: diversa perche' qui: How a place stands for who shoots; quella: Degrees inside the site's two edges, negative behind one
+frontend/src/cupola/conti.ts Giudizio -> frontend/src/SelezioneGrafico.tsx Giudizio: diversa perche' qui: How a place stands for who shoots; quella: The pill under the hovered frame
+frontend/src/cupola/conti.ts Notte -> frontend/src/api/cupola.ts NotteDelCielo: diversa perche' qui: Tonight over the site; quella: Tonight over the home site
+frontend/src/cupola/conti.ts Notte -> frontend/src/cupola/conti.ts notteDa: diversa perche' qui: Tonight over the site; quella: The night as the backend wrote it, ready to be asked
+frontend/src/cupola/conti.ts Notte -> backend/astrolog/spine/catalog_sky.py _floor: diversa perche' qui: Tonight over the site; quella: The site's horizon altitude at each azimuth, degrees
+frontend/src/cupola/conti.ts Notte -> backend/astrolog/api/site_horizon.py delete_horizon: diversa perche' qui: Tonight over the site; quella: Takes the horizon file away
+frontend/src/cupola/conti.ts Notte -> backend/astrolog/spine/project_sky.py Nights.__init__: diversa perche' qui: Tonight over the site; quella: Keeps the site, the Moon floor, the minimum altitude and the edges
+frontend/src/cupola/conti.ts notteDa -> frontend/src/cupola/conti.ts Notte: diversa perche' qui: The night as the backend wrote it, ready to be asked; quella: Tonight over the site
+frontend/src/cupola/conti.ts notteDa -> frontend/src/cupola/conti.ts altAzDi: diversa perche' qui: The night as the backend wrote it, ready to be asked; quella: Altitude and azimuth of a direction of the dome
+frontend/src/cupola/conti.ts notteDa -> frontend/src/cupola/vista.ts voltata: diversa perche' qui: The night as the backend wrote it, ready to be asked; quella: Turns so that a direction of the world is in front
+frontend/src/cupola/conti.ts notteDa -> frontend/src/cupola/vista.ts volo: diversa perche' qui: The night as the backend wrote it, ready to be asked; quella: The flight to a direction of the world, until campo degrees of sky fill the view
+frontend/src/cupola/conti.ts notteDa -> frontend/src/cupola/conti.ts daAltAz: diversa perche' qui: The night as the backend wrote it, ready to be asked; quella: A place over the horizon as a direction of the dome, at distance r
+frontend/src/cupola/motore.ts Disegnatore -> frontend/src/cupola/motore.ts conThree: diversa perche' qui: What draws; quella: the real drawer
+frontend/src/cupola/motore.ts Disegnatore -> frontend/src/cupola/motore.ts Avvio: diversa perche' qui: What draws; quella: What the page gives once, and what it hears back
+frontend/src/cupola/motore.ts Disegnatore -> frontend/src/Pigre.tsx Confine.render: diversa perche' qui: What draws; quella: the children, the not-loaded notice for a missing file, or the error rethrown
+frontend/src/cupola/motore.ts Disegnatore -> frontend/src/Pigre.tsx Confine.getDerivedStateFromError: diversa perche' qui: What draws; quella: keeps the error a child threw, so render shows the notice instead
+frontend/src/cupola/motore.ts Disegnatore -> frontend/src/cupola/motore.ts creaMotore: diversa perche' qui: What draws; quella: Starts the dome on a canvas
+frontend/src/cupola/motore.ts Avvio -> frontend/src/cupola/motore.ts conThree: diversa perche' qui: What the page gives once, and what it hears back; quella: the real drawer
+frontend/src/cupola/motore.ts Avvio -> frontend/src/Cupola.tsx Cupola: diversa perche' qui: What the page gives once, and what it hears back; quella: The dome : the canvas three.js draws on and the names over it
+frontend/src/cupola/motore.ts Avvio -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' qui: What the page gives once, and what it hears back; quella: The objects to draw over a view
+frontend/src/cupola/motore.ts Avvio -> frontend/src/api/cielo.ts VistaDelCielo: diversa perche' qui: What the page gives once, and what it hears back; quella: A view of the sky and what the page's filters keep of it
+frontend/src/cupola/motore.ts Avvio -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: What the page gives once, and what it hears back; quella: The dome lit, with everything over it
+frontend/src/cupola/motore.ts Stato -> frontend/src/cupola/conti.ts bordoA: diversa perche' qui: What changes with the page; quella: The edge's altitude at an azimuth, between its two degrees
+frontend/src/cupola/motore.ts Stato -> frontend/src/ConfermareGuscio.tsx PillolaDi: diversa perche' qui: What changes with the page; quella: La pillola con la parola del suo stato
+frontend/src/cupola/motore.ts Stato -> frontend/src/RicercaMisure.tsx Stato: diversa perche' qui: What changes with the page; quella: What became of a measure, or of a series
+frontend/src/cupola/motore.ts Stato -> frontend/src/ImpostazioniSitiOrizzonte.tsx bordo: diversa perche' qui: What changes with the page; quella: The word of a point's edge, in "bordo {basso}"
+frontend/src/cupola/motore.ts Stato -> frontend/src/cupola/conti.ts Bordo: diversa perche' qui: What changes with the page; quella: An edge of the site
+frontend/src/cupola/motore.ts conThree -> frontend/src/cupola/motore.ts Disegnatore: diversa perche' qui: the real drawer; quella: What draws
+frontend/src/cupola/motore.ts conThree -> frontend/src/cupola/motore.ts Avvio: diversa perche' qui: the real drawer; quella: What the page gives once, and what it hears back
+frontend/src/cupola/motore.ts conThree -> frontend/src/cupola/motore.ts gesti: diversa perche' qui: the real drawer; quella: Drag, pinch, wheel and tap on the canvas
+frontend/src/cupola/motore.ts conThree -> frontend/src/Cupola.tsx Cupola: diversa perche' qui: the real drawer; quella: The dome : the canvas three.js draws on and the names over it
+frontend/src/cupola/motore.ts conThree -> backend/astrolog/weather/verdict.py is_clear: diversa perche' qui: the real drawer; quella: An hour the clouds call clear
+frontend/src/cupola/motore.ts creaMotore -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: Starts the dome on a canvas; quella: The dome lit, with everything over it
+frontend/src/cupola/motore.ts creaMotore -> frontend/src/cupola/vista.ts sguardoDi: diversa perche' qui: Starts the dome on a canvas; quella: The view of a camera at t
+frontend/src/cupola/motore.ts creaMotore -> frontend/src/cupola/motore.ts Avvio: diversa perche' qui: Starts the dome on a canvas; quella: What the page gives once, and what it hears back
+frontend/src/cupola/motore.ts creaMotore -> frontend/src/ConfermareGuscio.tsx PillolaDi: diversa perche' qui: Starts the dome on a canvas; quella: La pillola con la parola del suo stato
+frontend/src/cupola/motore.ts creaMotore -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' qui: Starts the dome on a canvas; quella: Colour is written on the camera's card
+frontend/src/cupola/motore.ts versoLaLista -> frontend/src/PianoDellaNotteBlocco.tsx giriDi: diversa perche' qui: Where to turn for the list; quella: Each filter's frames per round in the block, from its first band that shoots it
+frontend/src/cupola/motore.ts versoLaLista -> frontend/src/cupola/vista.ts nelMondo: diversa perche' qui: Where to turn for the list; quella: A fixed place of the sky in the world's axes
+frontend/src/cupola/motore.ts versoLaLista -> frontend/src/cupola/segni.ts mirino: diversa perche' qui: Where to turn for the list; quella: Where things of the sky and of the ground fall on the screen at this moment
+frontend/src/cupola/motore.ts versoLaLista -> frontend/src/cupola/vista.ts giriDi: diversa perche' qui: Where to turn for the list; quella: The sky and the ground at t
+frontend/src/cupola/motore.ts versoLaLista -> frontend/src/cupola/vista.ts Sguardo: diversa perche' qui: Where to turn for the list; quella: One moment of the view
+frontend/src/cupola/motore.ts Motore -> frontend/src/Cupola.tsx Cupola: diversa perche' qui: The engine as the page holds it; quella: The dome : the canvas three.js draws on and the names over it
+frontend/src/cupola/motore.ts Motore -> frontend/src/CupolaCielo.tsx Props: diversa perche' qui: The engine as the page holds it; quella: the sky's part of the page
+frontend/src/cupola/motore.ts Motore -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: The engine as the page holds it; quella: The dome lit, with everything over it
+frontend/src/cupola/motore.ts Motore -> backend/astrolog/pipeline/receipts.py FolderNotFoundError: diversa perche' qui: The engine as the page holds it; quella: An engine guard, not a user case
+frontend/src/cupola/motore.ts Motore -> frontend/src/CupolaOra.ts Ora: diversa perche' qui: The engine as the page holds it; quella: The bar's hour, as the page holds it
+frontend/src/cupola/motore.ts gesti -> frontend/src/PianoDellaNotteTrascina.ts useTrascina: diversa perche' qui: Drag, pinch, wheel and tap on the canvas; quella: A block moved by pointer or by keys, on both timelines
+frontend/src/cupola/motore.ts gesti -> frontend/src/PlannerInquadraComandi.tsx useRighello: diversa perche' qui: Drag, pinch, wheel and tap on the canvas; quella: The ruler's gestures, drag and keys, and where its ticks sit
+frontend/src/cupola/motore.ts gesti -> frontend/src/cupola/motore.ts conThree: diversa perche' qui: Drag, pinch, wheel and tap on the canvas; quella: the real drawer
+frontend/src/cupola/motore.ts gesti -> backend/astrolog/spine/research_view.py _event: diversa perche' qui: Drag, pinch, wheel and tap on the canvas; quella: A minimum always has its event
+frontend/src/cupola/motore.ts gesti -> frontend/src/componenti/Grafico.tsx passoSottoIlDito: diversa perche' qui: Drag, pinch, wheel and tap on the canvas; quella: The step nearest the pointer or the finger over the chart
+frontend/src/cupola/scena.ts Tinta -> frontend/src/Cupola.tsx tinta: diversa perche' qui: Reads a colour of the sheet by its token; quella: a colour of the sheet, by its token
+frontend/src/cupola/scena.ts Tinta -> backend/astrolog/startup.py token_for: diversa perche' qui: Reads a colour of the sheet by its token; quella: Access token for a local host, written to token in the data folder
+frontend/src/cupola/scena.ts Tinta -> backend/astrolog/selection/formula.py _Parser._atom: diversa perche' qui: Reads a colour of the sheet by its token; quella: Parses a number, a measure or a bracketed formula
+frontend/src/cupola/scena.ts Tinta -> backend/astrolog/selection/formula.py _word_token: diversa perche' qui: Reads a colour of the sheet by its token; quella: A formula word as a token
+frontend/src/cupola/scena.ts Tinta -> backend/astrolog/selection/formula.py _Token: diversa perche' qui: Reads a colour of the sheet by its token; quella: One token of a formula
+frontend/src/cupola/scena.ts Valori -> frontend/src/SelezioneGrafico.tsx campo: diversa perche' qui: what a shader reads, by name; quella: Il campo dei valori con un margine del 15 %, la soglia dentro
+frontend/src/cupola/scena.ts Valori -> frontend/src/cupola/scena.ts luce: diversa perche' qui: what a shader reads, by name; quella: Light added to the sky, see-through
+frontend/src/cupola/scena.ts Valori -> frontend/src/cupola/scena.ts calore: diversa perche' qui: what a shader reads, by name; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/scena.ts Valori -> frontend/src/ImpostazioniLuna.tsx Valori: diversa perche' qui: what a shader reads, by name; quella: The saved values
+frontend/src/cupola/scena.ts Valori -> frontend/src/pagine.tsx pagineAccese: diversa perche' qui: what a shader reads, by name; quella: The pages with an entry
+frontend/src/cupola/scena.ts luce -> frontend/src/cupola/scena.ts calore: diversa perche' qui: Light added to the sky, see-through; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/scena.ts luce -> frontend/src/cupola/scena.ts posa: diversa perche' qui: Light added to the sky, see-through; quella: sets a shader's value, if it has it
+frontend/src/cupola/scena.ts luce -> frontend/src/cupola/scena.ts Valori: diversa perche' qui: Light added to the sky, see-through; quella: what a shader reads, by name
+frontend/src/cupola/scena.ts luce -> frontend/src/cupola/scena.ts pronta: diversa perche' qui: Light added to the sky, see-through; quella: its picture is here
+frontend/src/cupola/scena.ts luce -> frontend/src/cupola/scena.ts linea: diversa perche' qui: Light added to the sky, see-through; quella: lines through points
+frontend/src/cupola/scena.ts geometria -> frontend/src/cupola/scena.ts sferaDelCielo: diversa perche' qui: a shape from its points, three numbers each; quella: A sphere whose picture runs with right ascension, 0 to 360, and declination from the south
+frontend/src/cupola/scena.ts geometria -> frontend/src/cupola/scena.ts linea: diversa perche' qui: a shape from its points, three numbers each; quella: lines through points
+frontend/src/cupola/scena.ts geometria -> frontend/src/cupola/scena.ts stelle: diversa perche' qui: a shape from its points, three numbers each; quella: the stars
+frontend/src/cupola/scena.ts geometria -> backend/astrolog/astap.py _short_name: diversa perche' qui: a shape from its points, three numbers each; quella: Windows 8.3 short form of a path
+frontend/src/cupola/scena.ts geometria -> frontend/src/cupola/scena.ts muro: diversa perche' qui: a shape from its points, three numbers each; quella: A wall along the horizon between two edges, open where one of them is not there
+frontend/src/cupola/scena.ts metti -> frontend/src/GruppoDellAttrezzatura.tsx Uso: diversa perche' qui: Drawn in this order, never dropped for being out of view; quella: How much it served : hours with the bar, or why there are none
+frontend/src/cupola/scena.ts metti -> frontend/src/MeteoDati.ts cosaDelModello: diversa perche' qui: Drawn in this order, never dropped for being out of view; quella: What the forecast model is
+frontend/src/cupola/scena.ts metti -> frontend/src/DashboardLuna.tsx cosaRipreso: diversa perche' qui: Drawn in this order, never dropped for being out of view; quella: "Casa
+frontend/src/cupola/scena.ts metti -> frontend/src/ArchivioDati.ts parolaOrdine: diversa perche' qui: Drawn in this order, never dropped for being out of view; quella: Name of an archive sort order, in the user's language
+frontend/src/cupola/scena.ts metti -> frontend/src/SezioneProgettiFiniti.tsx Ordine: diversa perche' qui: Drawn in this order, never dropped for being out of view; quella: The rows' order
+frontend/src/cupola/scena.ts coloreDellaStella -> frontend/src/cupola/conti.ts misto: diversa perche' qui: A star's colour from its B-V : blue, white, orange; quella: From a to b, k from 0 to 1
+frontend/src/cupola/scena.ts coloreDellaStella -> frontend/src/cupola/scena.ts arco: diversa perche' qui: A star's colour from its B-V : blue, white, orange; quella: Along the sphere between two stars, not through it
+frontend/src/cupola/scena.ts coloreDellaStella -> frontend/src/cupola/calore.ts calore: diversa perche' qui: A star's colour from its B-V : blue, white, orange; quella: The colour of a share, 0 to 1
+frontend/src/cupola/scena.ts coloreDellaStella -> frontend/src/cupola/vista.ts lungoIlTratto: diversa perche' qui: A star's colour from its B-V : blue, white, orange; quella: The camera k of the way along a walk that left from da, 0 to 1
+frontend/src/cupola/scena.ts coloreDellaStella -> frontend/src/cupola/vista.ts occhioDi: diversa perche' qui: A star's colour from its B-V : blue, white, orange; quella: The eye of a camera over a sky
+frontend/src/cupola/scena.ts stelle -> frontend/src/cupola/scena.ts oggetti: diversa perche' qui: the stars; quella: The catalogue's objects
+frontend/src/cupola/scena.ts stelle -> frontend/src/cupola/scena.ts viaLattea: diversa perche' qui: the stars; quella: the Milky Way's light, blue where faint and warm where bright
+frontend/src/cupola/scena.ts stelle -> frontend/src/cupola/scena.ts linea: diversa perche' qui: the stars; quella: lines through points
+frontend/src/cupola/scena.ts stelle -> frontend/src/cupola/scena.ts calore: diversa perche' qui: the stars; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/scena.ts stelle -> frontend/src/cupola/scena.ts geometria: diversa perche' qui: the stars; quella: a shape from its points, three numbers each
+frontend/src/cupola/scena.ts oggetti -> frontend/src/cupola/scena.ts stelle: diversa perche' qui: The catalogue's objects; quella: the stars
+frontend/src/cupola/scena.ts oggetti -> frontend/src/cupola/scena.ts viaLattea: diversa perche' qui: The catalogue's objects; quella: the Milky Way's light, blue where faint and warm where bright
+frontend/src/cupola/scena.ts oggetti -> frontend/src/cupola/scena.ts calore: diversa perche' qui: The catalogue's objects; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/scena.ts oggetti -> frontend/src/cupola/scena.ts linea: diversa perche' qui: The catalogue's objects; quella: lines through points
+frontend/src/cupola/scena.ts oggetti -> frontend/src/cupola/scena.ts creaScena: diversa perche' qui: The catalogue's objects; quella: The scene
+frontend/src/cupola/scena.ts sferaDelCielo -> frontend/src/cupola/scena.ts geometria: diversa perche' qui: A sphere whose picture runs with right ascension, 0 to 360, and declination from the south; quella: a shape from its points, three numbers each
+frontend/src/cupola/scena.ts sferaDelCielo -> frontend/src/cupola/scena.ts muro: diversa perche' qui: A sphere whose picture runs with right ascension, 0 to 360, and declination from the south; quella: A wall along the horizon between two edges, open where one of them is not there
+frontend/src/cupola/scena.ts sferaDelCielo -> frontend/src/cupola/scena.ts linea: diversa perche' qui: A sphere whose picture runs with right ascension, 0 to 360, and declination from the south; quella: lines through points
+frontend/src/cupola/scena.ts sferaDelCielo -> frontend/src/cupola/scena.ts stelle: diversa perche' qui: A sphere whose picture runs with right ascension, 0 to 360, and declination from the south; quella: the stars
+frontend/src/cupola/scena.ts sferaDelCielo -> frontend/src/cupola/segni.ts segnaScelto: diversa perche' qui: A sphere whose picture runs with right ascension, 0 to 360, and declination from the south; quella: the sight on the object chosen, as wide as it is
+frontend/src/cupola/scena.ts viaLattea -> frontend/src/cupola/scena.ts calore: diversa perche' qui: the Milky Way's light, blue where faint and warm where bright; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/scena.ts viaLattea -> frontend/src/cupola/scena.ts oggetti: diversa perche' qui: the Milky Way's light, blue where faint and warm where bright; quella: The catalogue's objects
+frontend/src/cupola/scena.ts viaLattea -> frontend/src/cupola/scena.ts stelle: diversa perche' qui: the Milky Way's light, blue where faint and warm where bright; quella: the stars
+frontend/src/cupola/scena.ts viaLattea -> frontend/src/cupola/scena.ts creaScena: diversa perche' qui: the Milky Way's light, blue where faint and warm where bright; quella: The scene
+frontend/src/cupola/scena.ts viaLattea -> frontend/src/api/cupola.ts useViaLattea: diversa perche' qui: the Milky Way's light, blue where faint and warm where bright; quella: The Milky Way's light, a picture in the browser's memory
+frontend/src/cupola/scena.ts calore -> frontend/src/cupola/scena.ts viaLattea: diversa perche' qui: my hours painted on the sky, just under the stars; quella: the Milky Way's light, blue where faint and warm where bright
+frontend/src/cupola/scena.ts calore -> frontend/src/cupola/scena.ts luce: diversa perche' qui: my hours painted on the sky, just under the stars; quella: Light added to the sky, see-through
+frontend/src/cupola/scena.ts calore -> frontend/src/cupola/scena.ts linea: diversa perche' qui: my hours painted on the sky, just under the stars; quella: lines through points
+frontend/src/cupola/scena.ts calore -> frontend/src/cupola/scena.ts creaScena: diversa perche' qui: my hours painted on the sky, just under the stars; quella: The scene
+frontend/src/cupola/scena.ts calore -> frontend/src/cupola/scena.ts oggetti: diversa perche' qui: my hours painted on the sky, just under the stars; quella: The catalogue's objects
+frontend/src/cupola/scena.ts Tratto -> frontend/src/cupola/scena.ts linea: diversa perche' qui: How a line is drawn; quella: lines through points
+frontend/src/cupola/scena.ts Tratto -> frontend/src/MeteoCielo.tsx area: diversa perche' qui: How a line is drawn; quella: SVG path of the filled area under a percentage curve, one piece per unbroken stretch
+frontend/src/cupola/scena.ts Tratto -> frontend/src/Stanotte.tsx tratto: diversa perche' qui: How a line is drawn; quella: a night stretch as "from-to" in the site's time
+frontend/src/cupola/scena.ts Tratto -> frontend/src/disegnoDelTreno.ts Tratto: diversa perche' qui: How a line is drawn; quella: One SVG path of a piece
+frontend/src/cupola/scena.ts Tratto -> frontend/src/Stanotte.tsx Tratto: diversa perche' qui: How a line is drawn; quella: One unbroken stretch of tonight's astronomical dark, with or without Moon
+frontend/src/cupola/scena.ts linea -> frontend/src/cupola/scena.ts calore: diversa perche' qui: lines through points; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/scena.ts linea -> frontend/src/cupola/scena.ts stelle: diversa perche' qui: lines through points; quella: the stars
+frontend/src/cupola/scena.ts linea -> frontend/src/cupola/scena.ts Tratto: diversa perche' qui: lines through points; quella: How a line is drawn
+frontend/src/cupola/scena.ts linea -> frontend/src/cupola/scena.ts geometria: diversa perche' qui: lines through points; quella: a shape from its points, three numbers each
+frontend/src/cupola/scena.ts linea -> frontend/src/cupola/scena.ts oggetti: diversa perche' qui: lines through points; quella: The catalogue's objects
+frontend/src/cupola/scena.ts arco -> frontend/src/disegnoDelTreno.ts Quaderno.arco: diversa perche' qui: Along the sphere between two stars, not through it; quella: the visible half of a ring on the surface
+frontend/src/cupola/scena.ts arco -> frontend/src/cupola/conti.ts misto: diversa perche' qui: Along the sphere between two stars, not through it; quella: From a to b, k from 0 to 1
+frontend/src/cupola/scena.ts arco -> frontend/src/cupola/scena.ts coloreDellaStella: diversa perche' qui: Along the sphere between two stars, not through it; quella: A star's colour from its B-V : blue, white, orange
+frontend/src/cupola/scena.ts arco -> frontend/src/PlannerInquadraSegni.ts altezza: diversa perche' qui: Along the sphere between two stars, not through it; quella: How far a shape goes above its centre
+frontend/src/cupola/scena.ts arco -> frontend/src/cupola/calore.ts calore: diversa perche' qui: Along the sphere between two stars, not through it; quella: The colour of a share, 0 to 1
+frontend/src/cupola/scena.ts griglia -> frontend/src/cupola/vista.ts Giri: diversa perche' qui: Right ascension and declination, or azimuth and altitude, every so many degrees; quella: The two turns of a moment
+frontend/src/cupola/scena.ts griglia -> frontend/src/cupola/vista.ts nelMondo: diversa perche' qui: Right ascension and declination, or azimuth and altitude, every so many degrees; quella: A fixed place of the sky in the world's axes
+frontend/src/cupola/scena.ts griglia -> frontend/src/disegnoDelTreno.ts inviluppo: diversa perche' qui: Right ascension and declination, or azimuth and altitude, every so many degrees; quella: convex hull of the points
+frontend/src/cupola/scena.ts griglia -> frontend/src/MeteoCielo.tsx oreSotto: diversa perche' qui: Right ascension and declination, or azimuth and altitude, every so many degrees; quella: The hours under the chart
+frontend/src/cupola/scena.ts griglia -> frontend/src/cupola/motore.ts versoLaLista: diversa perche' qui: Right ascension and declination, or azimuth and altitude, every so many degrees; quella: Where to turn for the list
+frontend/src/cupola/scena.ts GRADI -> frontend/src/i18n/index.ts gradi: diversa perche' qui: the azimuths of the horizon, a degree and a half apart; quella: Un angolo intero coi gradi attaccati
+frontend/src/cupola/scena.ts GRADI -> backend/astrolog/ephemeris/many.py horizon_many: diversa perche' qui: the azimuths of the horizon, a degree and a half apart; quella: horizon.altitude_at on an array
+frontend/src/cupola/scena.ts GRADI -> frontend/src/contiDelSetup.ts GRADI: diversa perche' qui: the azimuths of the horizon, a degree and a half apart; quella: a field of view as width by height in degrees
+frontend/src/cupola/scena.ts GRADI -> frontend/src/ImpostazioniSitiOrizzonte.tsx letturaAlto: diversa perche' qui: the azimuths of the horizon, a degree and a half apart; quella: "bordo alto 60 deg
+frontend/src/cupola/scena.ts GRADI -> frontend/src/TorreAttrezzatura.ts camera: diversa perche' qui: the azimuths of the horizon, a degree and a half apart; quella: the sensor
+frontend/src/cupola/scena.ts muro -> frontend/src/cupola/scena.ts sferaDelCielo: diversa perche' qui: A wall along the horizon between two edges, open where one of them is not there; quella: A sphere whose picture runs with right ascension, 0 to 360, and declination from the south
+frontend/src/cupola/scena.ts muro -> frontend/src/cupola/scena.ts geometria: diversa perche' qui: A wall along the horizon between two edges, open where one of them is not there; quella: a shape from its points, three numbers each
+frontend/src/cupola/scena.ts muro -> frontend/src/CupolaBarra.tsx tonoDelCielo: diversa perche' qui: A wall along the horizon between two edges, open where one of them is not there; quella: The sky's colour with the Sun at alt degrees
+frontend/src/cupola/scena.ts muro -> frontend/src/PlannerInquadraQui.tsx altezzaDiStanotte: diversa perche' qui: A wall along the horizon between two edges, open where one of them is not there; quella: The night's highest
+frontend/src/cupola/scena.ts muro -> frontend/src/cupola/conti.ts AltAz: diversa perche' qui: A wall along the horizon between two edges, open where one of them is not there; quella: Altitude and azimuth in degrees, azimuth from north through east
+frontend/src/cupola/scena.ts filoDelBordo -> frontend/src/PlannerInquadraQui.tsx altezzaDiStanotte: diversa perche' qui: The edge's own line, broken where the sky is free; quella: The night's highest
+frontend/src/cupola/scena.ts filoDelBordo -> frontend/src/cupola/conti.ts AltAz: diversa perche' qui: The edge's own line, broken where the sky is free; quella: Altitude and azimuth in degrees, azimuth from north through east
+frontend/src/cupola/scena.ts filoDelBordo -> frontend/src/cupola/conti.ts altAzDi: diversa perche' qui: The edge's own line, broken where the sky is free; quella: Altitude and azimuth of a direction of the dome
+frontend/src/cupola/scena.ts filoDelBordo -> frontend/src/cupola/conti.ts bordoA: diversa perche' qui: The edge's own line, broken where the sky is free; quella: The edge's altitude at an azimuth, between its two degrees
+frontend/src/cupola/scena.ts filoDelBordo -> frontend/src/cupola/conti.ts daAltAz: diversa perche' qui: The edge's own line, broken where the sky is free; quella: A place over the horizon as a direction of the dome, at distance r
+frontend/src/cupola/scena.ts creaScena -> frontend/src/cupola/scena.ts calore: diversa perche' qui: The scene; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/scena.ts creaScena -> frontend/src/cupola/scena.ts viaLattea: diversa perche' qui: The scene; quella: the Milky Way's light, blue where faint and warm where bright
+frontend/src/cupola/scena.ts creaScena -> frontend/src/cupola/scena.ts opaca: diversa perche' qui: The scene; quella: how solid a part of the ground is
+frontend/src/cupola/scena.ts creaScena -> frontend/src/cupola/scena.ts oggetti: diversa perche' qui: The scene; quella: The catalogue's objects
+frontend/src/cupola/scena.ts creaScena -> frontend/src/cupola/scena.ts stelle: diversa perche' qui: The scene; quella: the stars
+frontend/src/cupola/scena.ts posa -> frontend/src/cupola/scena.ts pronta: diversa perche' qui: sets a shader's value, if it has it; quella: its picture is here
+frontend/src/cupola/scena.ts posa -> frontend/src/cupola/scena.ts luce: diversa perche' qui: sets a shader's value, if it has it; quella: Light added to the sky, see-through
+frontend/src/cupola/scena.ts posa -> frontend/src/cupola/scena.ts calore: diversa perche' qui: sets a shader's value, if it has it; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/scena.ts posa -> frontend/src/cupola/scena.ts opaca: diversa perche' qui: sets a shader's value, if it has it; quella: how solid a part of the ground is
+frontend/src/cupola/scena.ts posa -> frontend/src/cupola/scena.ts creaScena: diversa perche' qui: sets a shader's value, if it has it; quella: The scene
+frontend/src/cupola/scena.ts pronta -> frontend/src/cupola/scena.ts posa: diversa perche' qui: its picture is here; quella: sets a shader's value, if it has it
+frontend/src/cupola/scena.ts pronta -> frontend/src/cupola/scena.ts calore: diversa perche' qui: its picture is here; quella: my hours painted on the sky, just under the stars
+frontend/src/cupola/scena.ts pronta -> frontend/src/cupola/scena.ts luce: diversa perche' qui: its picture is here; quella: Light added to the sky, see-through
+frontend/src/cupola/scena.ts pronta -> frontend/src/cupola/scena.ts opaca: diversa perche' qui: its picture is here; quella: how solid a part of the ground is
+frontend/src/cupola/scena.ts pronta -> frontend/src/cupola/scena.ts creaScena: diversa perche' qui: its picture is here; quella: The scene
+frontend/src/cupola/scena.ts opaca -> frontend/src/cupola/scena.ts creaScena: diversa perche' qui: how solid a part of the ground is; quella: The scene
+frontend/src/cupola/scena.ts opaca -> frontend/src/cupola/scena.ts pronta: diversa perche' qui: how solid a part of the ground is; quella: its picture is here
+frontend/src/cupola/scena.ts opaca -> frontend/src/cupola/scena.ts posa: diversa perche' qui: how solid a part of the ground is; quella: sets a shader's value, if it has it
+frontend/src/cupola/scena.ts opaca -> frontend/src/cupola/conti.ts giroFra: diversa perche' qui: how solid a part of the ground is; quella: From a turn to another at an even pace , the short way
+frontend/src/cupola/scena.ts opaca -> backend/astrolog/pipeline/field.py bright_side: diversa perche' qui: how solid a part of the ground is; quella: Sky map at mesh centres, its least-squares plane's uphill when it explains the map . Our convention, no
+frontend/src/cupola/segni.ts Voce -> frontend/src/CupolaDati.ts useMostra: diversa perche' qui: One switch of "Mostra"; quella: "Mostra": what is lit on the sky, as this browser remembers it
+frontend/src/cupola/segni.ts Voce -> frontend/src/cupola/segni.ts Mostra: diversa perche' qui: One switch of "Mostra"; quella: Which switches are on
+frontend/src/cupola/segni.ts Voce -> frontend/src/ProgettiDati.ts Voce: diversa perche' qui: One switch of "Mostra"; quella: A row of "Le notti" and "Le misure": label, value, the line under it
+frontend/src/cupola/segni.ts Voce -> frontend/src/vociDellaScheda.ts Voce: diversa perche' qui: One switch of "Mostra"; quella: One entry of a piece's card
+frontend/src/cupola/segni.ts Voce -> frontend/src/componenti/PillolaScelta.tsx daVoce: diversa perche' qui: One switch of "Mostra"; quella: What every option link said as a control carries
+frontend/src/cupola/segni.ts Mostra -> frontend/src/cupola/segni.ts Voce: diversa perche' qui: Which switches are on; quella: One switch of "Mostra"
+frontend/src/cupola/segni.ts Mostra -> frontend/src/CupolaDati.ts useMostra: diversa perche' qui: Which switches are on; quella: "Mostra": what is lit on the sky, as this browser remembers it
+frontend/src/cupola/segni.ts Mostra -> frontend/src/ArchivioDati.ts mostra: diversa perche' qui: Which switches are on; quella: "Mostra N oggetti" del telefono, sotto i criteri
+frontend/src/cupola/segni.ts Mostra -> frontend/src/cupola/segni.ts Dati: diversa perche' qui: Which switches are on; quella: Everything the dome draws, as the page has it
+frontend/src/cupola/segni.ts Mostra -> frontend/src/cupola/segni.ts segniDelCielo: diversa perche' qui: Which switches are on; quella: The marks over the dome at one moment, and what a tap chooses
+frontend/src/cupola/segni.ts Sulla -> frontend/src/CupolaDati.ts sulla: diversa perche' qui: An object the page puts on the sky; quella: A row of the Planner's lists as the dome draws it
+frontend/src/cupola/segni.ts Sulla -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' qui: An object the page puts on the sky; quella: Planner v84 786
+frontend/src/cupola/segni.ts Sulla -> backend/astrolog/api/sites.py _sky_key: diversa perche' qui: An object the page puts on the sky; quella: Without the sky service's key nobody is asked
+frontend/src/cupola/segni.ts Sulla -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' qui: An object the page puts on the sky; quella: Where the drawn line passes at xx
+frontend/src/cupola/segni.ts Sulla -> frontend/src/cupola/segni.ts Dati: diversa perche' qui: An object the page puts on the sky; quella: Everything the dome draws, as the page has it
+frontend/src/cupola/segni.ts PassoDelPercorso -> frontend/src/CupolaOra.ts percorsoDi: diversa perche' qui: A point of the night's path of the object chosen; quella: Where the object chosen goes through the bar's night, with its whole hours at the site
+frontend/src/cupola/segni.ts PassoDelPercorso -> frontend/src/cupola/segni.ts segnaPercorso: diversa perche' qui: A point of the night's path of the object chosen; quella: The night's path of the object chosen, with a tick at each whole hour
+frontend/src/cupola/segni.ts PassoDelPercorso -> frontend/src/cupola/segni.ts trattoDi: diversa perche' qui: A point of the night's path of the object chosen; quella: which stretch a step of the path belongs to
+frontend/src/cupola/segni.ts PassoDelPercorso -> frontend/src/Cupola.tsx Percorso: diversa perche' qui: A point of the night's path of the object chosen; quella: The night's path of the object chosen
+frontend/src/cupola/segni.ts PassoDelPercorso -> frontend/src/cartelle.tsx rigaDelRiquadro: diversa perche' qui: A point of the night's path of the object chosen; quella: One row of the overlap box
+frontend/src/cupola/segni.ts Dati -> frontend/src/CupolaDati.ts useCupola: diversa perche' qui: Everything the dome draws, as the page has it; quella: Everything the dome needs , from the rows and the object the page has
+frontend/src/cupola/segni.ts Dati -> frontend/src/cupola/segni.ts Mostra: diversa perche' qui: Everything the dome draws, as the page has it; quella: Which switches are on
+frontend/src/cupola/segni.ts Dati -> frontend/src/CupolaDati.ts sulla: diversa perche' qui: Everything the dome draws, as the page has it; quella: A row of the Planner's lists as the dome draws it
+frontend/src/cupola/segni.ts Dati -> frontend/src/CupolaOra.ts percorsoDi: diversa perche' qui: Everything the dome draws, as the page has it; quella: Where the object chosen goes through the bar's night, with its whole hours at the site
+frontend/src/cupola/segni.ts Dati -> frontend/src/api/cupola.ts OggettoRipreso: diversa perche' qui: Everything the dome draws, as the page has it; quella: An object of the archive on the dome, with its hours
+frontend/src/cupola/segni.ts TrattoDelPercorso -> frontend/src/cupola/segni.ts trattoDi: diversa perche' qui: A stretch of the path; quella: which stretch a step of the path belongs to
+frontend/src/cupola/segni.ts TrattoDelPercorso -> frontend/src/Cupola.tsx Percorso: diversa perche' qui: A stretch of the path; quella: The night's path of the object chosen
+frontend/src/cupola/segni.ts TrattoDelPercorso -> frontend/src/cupola/segni.ts segnaPercorso: diversa perche' qui: A stretch of the path; quella: The night's path of the object chosen, with a tick at each whole hour
+frontend/src/cupola/segni.ts TrattoDelPercorso -> frontend/src/cupola/segni.ts PassoDelPercorso: diversa perche' qui: A stretch of the path; quella: A point of the night's path of the object chosen
+frontend/src/cupola/segni.ts TrattoDelPercorso -> frontend/src/Stanotte.tsx tratto: diversa perche' qui: A stretch of the path; quella: a night stretch as "from-to" in the site's time
+frontend/src/cupola/segni.ts Detto -> frontend/src/componenti/Modulo.tsx TipoScelto: diversa perche' qui: What each kind of mark says, drawn its own way; quella: The kind chosen, said with "Cambia"
+frontend/src/cupola/segni.ts Detto -> frontend/src/PlannerDati.ts tipoECostellazione: diversa perche' qui: What each kind of mark says, drawn its own way; quella: "nebulosa a emissione , Cygnus": the catalogue's type word and the constellation's name
+frontend/src/cupola/segni.ts Detto -> frontend/src/MisureDati.ts Tipo: diversa perche' qui: What each kind of mark says, drawn its own way; quella: Cosa si confronta : gli oggetti di una notte, le notti di un oggetto
+frontend/src/cupola/segni.ts Detto -> frontend/src/componenti/Modulo.tsx TipoDelModulo: diversa perche' qui: What each kind of mark says, drawn its own way; quella: A kind of a new form
+frontend/src/cupola/segni.ts Detto -> frontend/src/cielo/messaggi.ts Risposta: diversa perche' qui: What each kind of mark says, drawn its own way; quella: From the frame to the Planner
+frontend/src/cupola/segni.ts Segno -> frontend/src/NottiDati.ts segnoDi: diversa perche' qui: A mark at its place on the screen; quella: sign of a night outcome
+frontend/src/cupola/segni.ts Segno -> frontend/src/Cupola.tsx Etichetta: diversa perche' qui: A mark at its place on the screen; quella: One mark at its place
+frontend/src/cupola/segni.ts Segno -> frontend/src/cupola/segni.ts foglio: diversa perche' qui: A mark at its place on the screen; quella: The page being written
+frontend/src/cupola/segni.ts Segno -> frontend/src/cupola/segni.ts Punto: diversa perche' qui: A mark at its place on the screen; quella: A place on the screen, the px a radian takes there, how faint it is
+frontend/src/cupola/segni.ts Segno -> frontend/src/componenti/Avviso.tsx SegnoAvviso: diversa perche' qui: A mark at its place on the screen; quella: "!" something failed, "?" a datum is missing, check mark
+frontend/src/cupola/segni.ts Punto -> frontend/src/cupola/vista.ts Proietta: diversa perche' qui: A place on the screen, the px a radian takes there, how faint it is; quella: From the world to the screen
+frontend/src/cupola/segni.ts Punto -> frontend/src/RicercaCurva.tsx Punto: diversa perche' qui: A place on the screen, the px a radian takes there, how faint it is; quella: A magnitude on the drawing
+frontend/src/cupola/segni.ts Punto -> frontend/src/api/cielo.ts useOggettiSotto: diversa perche' qui: A place on the screen, the px a radian takes there, how faint it is; quella: Everything under a point of the sky, the largest first
+frontend/src/cupola/segni.ts Punto -> frontend/src/disegnoDelTreno.ts inviluppo: diversa perche' qui: A place on the screen, the px a radian takes there, how faint it is; quella: convex hull of the points
+frontend/src/cupola/segni.ts Punto -> frontend/src/disegnoDelTreno.ts Punto: diversa perche' qui: A place on the screen, the px a radian takes there, how faint it is; quella: A 2D point of the isometric drawing, or a offset from the axis
+frontend/src/cupola/segni.ts Punto -> frontend/src/cielo/messaggi.ts Scarto: diversa perche' qui: A place on the screen, the px a radian takes there, how faint it is; quella: Px from the field's centre, x to the right and y down
+frontend/src/cupola/segni.ts Punto -> frontend/src/cupola/segni.ts Segno: diversa perche' qui: A place on the screen, the px a radian takes there, how faint it is; quella: A mark at its place on the screen
+frontend/src/cupola/segni.ts Punto -> frontend/src/disegnoDelTreno.ts Asse: diversa perche' qui: A place on the screen, the px a radian takes there, how faint it is; quella: The 3D axis a cylinder runs along
+frontend/src/cupola/segni.ts Posto -> frontend/src/cielo/messaggi.ts Posto: diversa perche' qui: A rectangle asked around a place; quella: A place on the sky, J2000 degrees
+frontend/src/cupola/segni.ts Posto -> frontend/src/cupola/vista.ts proiezione: diversa perche' qui: A rectangle asked around a place; quella: The projection three.js draws with, for the labels over the drawing
+frontend/src/cupola/segni.ts Posto -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' qui: A rectangle asked around a place; quella: a place of the setup's wheel, as the API sends it
+frontend/src/cupola/segni.ts Posto -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' qui: A rectangle asked around a place; quella: review question for frames shot outside any site
+frontend/src/cupola/segni.ts Posto -> frontend/src/cupola/segni.ts foglio: diversa perche' qui: A rectangle asked around a place; quella: The page being written
+frontend/src/cupola/segni.ts foglio -> frontend/src/cielo/messaggi.ts Posto: diversa perche' qui: The page being written; quella: A place on the sky, J2000 degrees
+frontend/src/cupola/segni.ts foglio -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' qui: The page being written; quella: review question for frames shot outside any site
+frontend/src/cupola/segni.ts foglio -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' qui: The page being written; quella: a place of the setup's wheel, as the API sends it
+frontend/src/cupola/segni.ts foglio -> frontend/src/PlannerInquadraOggetti.ts postoLibero: diversa perche' qui: The page being written; quella: px each label keeps free, with quanti percent of the objects that fit
+frontend/src/cupola/segni.ts foglio -> frontend/src/cupola/vista.ts proiezione: diversa perche' qui: The page being written; quella: The projection three.js draws with, for the labels over the drawing
+frontend/src/cupola/segni.ts mirino -> frontend/src/cupola/vista.ts sguardoDi: diversa perche' qui: Where things of the sky and of the ground fall on the screen at this moment; quella: The view of a camera at t
+frontend/src/cupola/segni.ts mirino -> frontend/src/cupola/vista.ts Sguardo: diversa perche' qui: Where things of the sky and of the ground fall on the screen at this moment; quella: One moment of the view
+frontend/src/cupola/segni.ts mirino -> frontend/src/cupola/vista.ts occhioDi: diversa perche' qui: Where things of the sky and of the ground fall on the screen at this moment; quella: The eye of a camera over a sky
+frontend/src/cupola/segni.ts mirino -> frontend/src/cielo/cielo.ts quadro: diversa perche' qui: Where things of the sky and of the ground fall on the screen at this moment; quella: the browser's next frame
+frontend/src/cupola/segni.ts mirino -> frontend/src/cupola/vista.ts giriDi: diversa perche' qui: Where things of the sky and of the ground fall on the screen at this moment; quella: The sky and the ground at t
+frontend/src/cupola/segni.ts Penna -> frontend/src/PianoDellaNotteDati.ts curveDellaLuna: diversa perche' qui: What every kind of mark is written with; quella: The Moon on the axis in a 1000 x 100 box
+frontend/src/cupola/segni.ts Penna -> frontend/src/CupolaDati.ts DatiDellaCupola: diversa perche' qui: What every kind of mark is written with; quella: The dome as the page holds it
+frontend/src/cupola/segni.ts Penna -> frontend/src/Scansiona.tsx conSaltate: diversa perche' qui: What every kind of mark is written with; quella: whether a scan command's answer carries the skipped folders
+frontend/src/cupola/segni.ts Penna -> frontend/src/cupola/segni.ts Voce: diversa perche' qui: What every kind of mark is written with; quella: One switch of "Mostra"
+frontend/src/cupola/segni.ts Penna -> frontend/src/MeteoDati.ts CartaDellaNotte: diversa perche' qui: What every kind of mark is written with; quella: What a card of the chosen night reads, on desktop and phone
+frontend/src/cupola/segni.ts segniDelCielo -> frontend/src/ProgettiAzioni.ts vociDelMenu: diversa perche' qui: The marks over the dome at one moment, and what a tap chooses; quella: The menu's gestures
+frontend/src/cupola/segni.ts segniDelCielo -> frontend/src/cupola/segni.ts segnaOggetti: diversa perche' qui: The marks over the dome at one moment, and what a tap chooses; quella: the catalogue's objects, the ones that come first in front
+frontend/src/cupola/segni.ts segniDelCielo -> frontend/src/cornicePiena.ts useCornicePiena: diversa perche' qui: The marks over the dome at one moment, and what a tap chooses; quella: Asks for the full frame while piena holds, and gives it back on leaving the page
+frontend/src/cupola/segni.ts segniDelCielo -> frontend/src/cupola/segni.ts Mostra: diversa perche' qui: The marks over the dome at one moment, and what a tap chooses; quella: Which switches are on
+frontend/src/cupola/segni.ts segniDelCielo -> frontend/src/cupola/segni.ts segnaEclittica: diversa perche' qui: The marks over the dome at one moment, and what a tap chooses; quella: its word in four places along the line
+frontend/src/cupola/segni.ts segnaScelto -> frontend/src/cupola/segni.ts raggioInPx: diversa perche' qui: the sight on the object chosen, as wide as it is; quella: half of a region, px
+frontend/src/cupola/segni.ts segnaScelto -> frontend/src/cupola/segni.ts sottoIlDito: diversa perche' qui: the sight on the object chosen, as wide as it is; quella: The object under a tap
+frontend/src/cupola/segni.ts segnaScelto -> frontend/src/cupola/vista.ts inquadrato: diversa perche' qui: the sight on the object chosen, as wide as it is; quella: What of the sky the camera sees, for asking its objects
+frontend/src/cupola/segni.ts segnaScelto -> frontend/src/ImpostazioniSitiOrizzonte.tsx raggio: diversa perche' qui: the sight on the object chosen, as wide as it is; quella: Distance from the centre of an altitude in degrees, clamped between horizon and zenith
+frontend/src/cupola/segni.ts segnaScelto -> frontend/src/CupolaDati.ts domandaDelCielo: diversa perche' qui: the sight on the object chosen, as wide as it is; quella: The objects to ask for a stretch of sky, by steps
+frontend/src/cupola/segni.ts segnaPercorso -> frontend/src/CupolaOra.ts percorsoDi: diversa perche' qui: The night's path of the object chosen, with a tick at each whole hour; quella: Where the object chosen goes through the bar's night, with its whole hours at the site
+frontend/src/cupola/segni.ts segnaPercorso -> frontend/src/cupola/segni.ts PassoDelPercorso: diversa perche' qui: The night's path of the object chosen, with a tick at each whole hour; quella: A point of the night's path of the object chosen
+frontend/src/cupola/segni.ts segnaPercorso -> frontend/src/cupola/segni.ts trattoDi: diversa perche' qui: The night's path of the object chosen, with a tick at each whole hour; quella: which stretch a step of the path belongs to
+frontend/src/cupola/segni.ts segnaPercorso -> frontend/src/Cupola.tsx Percorso: diversa perche' qui: The night's path of the object chosen, with a tick at each whole hour; quella: The night's path of the object chosen
+frontend/src/cupola/segni.ts segnaPercorso -> frontend/src/cupola/segni.ts TrattoDelPercorso: diversa perche' qui: The night's path of the object chosen, with a tick at each whole hour; quella: A stretch of the path
+frontend/src/cupola/segni.ts trattoDi -> frontend/src/cupola/segni.ts TrattoDelPercorso: diversa perche' qui: which stretch a step of the path belongs to; quella: A stretch of the path
+frontend/src/cupola/segni.ts trattoDi -> frontend/src/cupola/segni.ts segnaPercorso: diversa perche' qui: which stretch a step of the path belongs to; quella: The night's path of the object chosen, with a tick at each whole hour
+frontend/src/cupola/segni.ts trattoDi -> frontend/src/cupola/segni.ts PassoDelPercorso: diversa perche' qui: which stretch a step of the path belongs to; quella: A point of the night's path of the object chosen
+frontend/src/cupola/segni.ts trattoDi -> frontend/src/CupolaOra.ts percorsoDi: diversa perche' qui: which stretch a step of the path belongs to; quella: Where the object chosen goes through the bar's night, with its whole hours at the site
+frontend/src/cupola/segni.ts trattoDi -> frontend/src/Stanotte.tsx tratto: diversa perche' qui: which stretch a step of the path belongs to; quella: a night stretch as "from-to" in the site's time
+frontend/src/cupola/segni.ts scritto -> frontend/src/scritto.ts numeroScritto: diversa perche' qui: a point as an SVG path writes it; quella: Un numero scritto in un campo, la virgola come il punto
+frontend/src/cupola/segni.ts scritto -> frontend/src/FramePerFrameDati.ts n1: diversa perche' qui: a point as an SVG path writes it; quella: A number as SVG text with one decimal
+frontend/src/cupola/segni.ts scritto -> frontend/src/SelezioneDati.ts valore: diversa perche' qui: a point as an SVG path writes it; quella: Un valore con la sua unita', come la tavola
+frontend/src/cupola/segni.ts scritto -> frontend/src/SelezioneGrafico.tsx circ: diversa perche' qui: a point as an SVG path writes it; quella: SVG path of a circle centred on x, y
+frontend/src/cupola/segni.ts scritto -> frontend/src/ImpostazioniNinaNotte.tsx useScritto: diversa perche' qui: a point as an SVG path writes it; quella: A number being written
+frontend/src/cupola/segni.ts segnaNumeri -> frontend/src/cupola/segni.ts segnaOggetti: diversa perche' qui: the list's numbers, with the name where it fits; quella: the catalogue's objects, the ones that come first in front
+frontend/src/cupola/segni.ts segnaNumeri -> frontend/src/RicercaReportPagine.tsx Numeri: diversa perche' qui: the list's numbers, with the name where it fits; quella: The four numbers of the cover
+frontend/src/cupola/segni.ts segnaNumeri -> frontend/src/cupola/segni.ts segniDelCielo: diversa perche' qui: the list's numbers, with the name where it fits; quella: The marks over the dome at one moment, and what a tap chooses
+frontend/src/cupola/segni.ts segnaNumeri -> frontend/src/cupola/segni.ts segnaStelle: diversa perche' qui: the list's numbers, with the name where it fits; quella: the stars' proper names
+frontend/src/cupola/segni.ts segnaNumeri -> frontend/src/cupola/segni.ts segnaRiprese: diversa perche' qui: the list's numbers, with the name where it fits; quella: My shots
+frontend/src/cupola/segni.ts segnaRiprese -> frontend/src/ProgettiDati.ts sottoDelMosaico: diversa perche' qui: My shots; quella: The mosaic's line under its title
+frontend/src/cupola/segni.ts segnaRiprese -> frontend/src/Cupola.tsx tintaDelleOre: diversa perche' qui: My shots; quella: cupola.js
+frontend/src/cupola/segni.ts segnaRiprese -> frontend/src/cupola/segni.ts segnaOggetti: diversa perche' qui: My shots; quella: the catalogue's objects, the ones that come first in front
+frontend/src/cupola/segni.ts segnaRiprese -> frontend/src/cupola/segni.ts Detto: diversa perche' qui: My shots; quella: What each kind of mark says, drawn its own way
+frontend/src/cupola/segni.ts segnaRiprese -> frontend/src/cupola/segni.ts segnaNumeri: diversa perche' qui: My shots; quella: the list's numbers, with the name where it fits
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/ImpostazioniNinaNotte.tsx Corpo: diversa perche' qui: the Moon, the Sun and the planets; quella: What the PUT takes
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/ImpostazioniNinaNotte.tsx Numero: diversa perche' qui: the Moon, the Sun and the planets; quella: The night's number fields
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/Cupola.tsx Corpo: diversa perche' qui: the Moon, the Sun and the planets; quella: the Moon with its phase, the Sun, a planet with its colour
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/Torre.tsx TorreDesktop: diversa perche' qui: the Moon, the Sun and the planets; quella: The page while it is read, when it does not read, and full
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/api/registro.ts CorpoDallAlto: diversa perche' qui: the Moon, the Sun and the planets; quella: A planet or the object on its orbit, seen from above
+frontend/src/cupola/segni.ts segnaTerra -> frontend/src/cupola/vista.ts versoLaVista: diversa perche' qui: The directions along the horizon, and the site under the eye; quella: Where a view brings the camera
+frontend/src/cupola/segni.ts segnaTerra -> frontend/src/cupola/segni.ts segnaMinima: diversa perche' qui: The directions along the horizon, and the site under the eye; quella: The minimum altitude's number
+frontend/src/cupola/segni.ts segnaTerra -> frontend/src/AppAbbinata.tsx Voce: diversa perche' qui: The directions along the horizon, and the site under the eye; quella: A page's button in the bar
+frontend/src/cupola/segni.ts segnaTerra -> frontend/src/MeteoCielo.tsx dettoDellOra: diversa perche' qui: The directions along the horizon, and the site under the eye; quella: What the thread says at its hour
+frontend/src/cupola/segni.ts segnaTerra -> frontend/src/cupola/scena.ts creaScena: diversa perche' qui: The directions along the horizon, and the site under the eye; quella: The scene
+frontend/src/cupola/segni.ts segnaMinima -> frontend/src/cupola/segni.ts segnaTerra: diversa perche' qui: The minimum altitude's number; quella: The directions along the horizon, and the site under the eye
+frontend/src/cupola/segni.ts segnaMinima -> frontend/src/cupola/segni.ts segniDelCielo: diversa perche' qui: The minimum altitude's number; quella: The marks over the dome at one moment, and what a tap chooses
+frontend/src/cupola/segni.ts segnaMinima -> backend/astrolog/spine/research_events.py Miss: diversa perche' qui: The minimum altitude's number; quella: Why one star is not among the night's minima
+frontend/src/cupola/segni.ts segnaMinima -> frontend/src/cupola/segni.ts segnaNumeri: diversa perche' qui: The minimum altitude's number; quella: the list's numbers, with the name where it fits
+frontend/src/cupola/segni.ts segnaMinima -> frontend/src/cupola/segni.ts segnaStelle: diversa perche' qui: The minimum altitude's number; quella: the stars' proper names
+frontend/src/cupola/segni.ts segnaFigure -> frontend/src/cupola/segni.ts segnaStelle: diversa perche' qui: the constellations' names; quella: the stars' proper names
+frontend/src/cupola/segni.ts segnaFigure -> backend/astrolog/api/models_dome.py ConstellationFigure: diversa perche' qui: the constellations' names; quella: A constellation's lines and where its name goes
+frontend/src/cupola/segni.ts segnaFigure -> frontend/src/cupola/segni.ts segnaOggetti: diversa perche' qui: the constellations' names; quella: the catalogue's objects, the ones that come first in front
+frontend/src/cupola/segni.ts segnaFigure -> frontend/src/cupola/segni.ts segnaEclittica: diversa perche' qui: the constellations' names; quella: its word in four places along the line
+frontend/src/cupola/segni.ts segnaFigure -> frontend/src/cupola/segni.ts segniDelCielo: diversa perche' qui: the constellations' names; quella: The marks over the dome at one moment, and what a tap chooses
+frontend/src/cupola/segni.ts segnaEclittica -> frontend/src/cupola/segni.ts segniDelCielo: diversa perche' qui: its word in four places along the line; quella: The marks over the dome at one moment, and what a tap chooses
+frontend/src/cupola/segni.ts segnaEclittica -> frontend/src/PianoDellaNotteDati.ts rigaDellaParte: diversa perche' qui: its word in four places along the line; quella: "Avvio 18:10 / raffreddamento / unpark": the line under the timeline, start and close
+frontend/src/cupola/segni.ts segnaEclittica -> frontend/src/PianoDellaNotteDati.ts titoloDellaParte: diversa perche' qui: its word in four places along the line; quella: "Avvio / 18:10-18:35 / raffreddamento / unpark": a dashed part's title
+frontend/src/cupola/segni.ts segnaEclittica -> frontend/src/cupola/segni.ts segnaFigure: diversa perche' qui: its word in four places along the line; quella: the constellations' names
+frontend/src/cupola/segni.ts segnaEclittica -> frontend/src/cupola/segni.ts segnaNumeri: diversa perche' qui: its word in four places along the line; quella: the list's numbers, with the name where it fits
+frontend/src/cupola/segni.ts segnaOggetti -> frontend/src/PlannerInquadraQui.tsx OggettiSulCielo: diversa perche' qui: the catalogue's objects, the ones that come first in front; quella: The catalogue's objects over the photo, under the field : regions only indicative, dark nebulae dashed
+frontend/src/cupola/segni.ts segnaOggetti -> frontend/src/cupola/segni.ts segnaNumeri: diversa perche' qui: the catalogue's objects, the ones that come first in front; quella: the list's numbers, with the name where it fits
+frontend/src/cupola/segni.ts segnaOggetti -> frontend/src/PlannerInquadraOggetti.ts Oggetti: diversa perche' qui: the catalogue's objects, the ones that come first in front; quella: What is on the sky, as the page draws it
+frontend/src/cupola/segni.ts segnaOggetti -> frontend/src/cupola/segni.ts segniDelCielo: diversa perche' qui: the catalogue's objects, the ones that come first in front; quella: The marks over the dome at one moment, and what a tap chooses
+frontend/src/cupola/segni.ts segnaOggetti -> frontend/src/PlannerInquadra.tsx BottoneOggetti: diversa perche' qui: the catalogue's objects, the ones that come first in front; quella: "Oggetti": the legend of what is on the sky, and its filters
+frontend/src/cupola/segni.ts stelleDaDentro -> frontend/src/cupola/segni.ts segnaStelle: diversa perche' qui: the faintest star named from inside, by the height of the field; quella: the stars' proper names
+frontend/src/cupola/segni.ts stelleDaDentro -> frontend/src/ProgettiAzioni.ts conStelle: diversa perche' qui: the faintest star named from inside, by the height of the field; quella: Whether the project has star rows
+frontend/src/cupola/segni.ts stelleDaDentro -> frontend/src/cupola/vista.ts occhioDi: diversa perche' qui: the faintest star named from inside, by the height of the field; quella: The eye of a camera over a sky
+frontend/src/cupola/segni.ts stelleDaDentro -> frontend/src/PlannerDati.ts percorso: diversa perche' qui: the faintest star named from inside, by the height of the field; quella: An SVG path through the points
+frontend/src/cupola/segni.ts stelleDaDentro -> frontend/src/ImpostazioniLuna.tsx dentro: diversa perche' qui: the faintest star named from inside, by the height of the field; quella: Whether a number stands inside its range
+frontend/src/cupola/segni.ts segnaStelle -> frontend/src/cupola/segni.ts stelleDaDentro: diversa perche' qui: the stars' proper names; quella: the faintest star named from inside, by the height of the field
+frontend/src/cupola/segni.ts segnaStelle -> backend/astrolog/api/models_dome.py ChartStars: diversa perche' qui: the stars' proper names; quella: The stars down to magnitude 6.5, the brightest first
+frontend/src/cupola/segni.ts segnaStelle -> backend/astrolog/api/models_dome.py StarName: diversa perche' qui: the stars' proper names; quella: A star's proper name, IAU where there is one
+frontend/src/cupola/segni.ts segnaStelle -> frontend/src/cupola/segni.ts segnaFigure: diversa perche' qui: the stars' proper names; quella: the constellations' names
+frontend/src/cupola/segni.ts segnaStelle -> frontend/src/PlannerInquadraStelle.tsx Stelle: diversa perche' qui: the stars' proper names; quella: "Stelle" : a switch, then one row for the star filters, moved together
+frontend/src/cupola/segni.ts sottoIlDito -> frontend/src/cupola/segni.ts segnaScelto: diversa perche' qui: The object under a tap; quella: the sight on the object chosen, as wide as it is
+frontend/src/cupola/segni.ts sottoIlDito -> frontend/src/cupola/segni.ts raggioInPx: diversa perche' qui: The object under a tap; quella: half of a region, px
+frontend/src/cupola/segni.ts sottoIlDito -> frontend/src/cupola/vista.ts inquadrato: diversa perche' qui: The object under a tap; quella: What of the sky the camera sees, for asking its objects
+frontend/src/cupola/segni.ts sottoIlDito -> backend/astrolog/pipeline/sky.py _sky: diversa perche' qui: The object under a tap; quella: Degrees J2000 in range
+frontend/src/cupola/segni.ts sottoIlDito -> frontend/src/ImpostazioniNotifiche.tsx Prova: diversa perche' qui: The object under a tap; quella: How a try went for a device
+frontend/src/cupola/segni.ts raggioInPx -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' qui: half of a region, px; quella: Planner v84 786
+frontend/src/cupola/segni.ts raggioInPx -> frontend/src/cupola/segni.ts segnaScelto: diversa perche' qui: half of a region, px; quella: the sight on the object chosen, as wide as it is
+frontend/src/cupola/segni.ts raggioInPx -> backend/astrolog/units.py radius_deg: diversa perche' qui: half of a region, px; quella: Without a size the object is a point
+frontend/src/cupola/segni.ts raggioInPx -> backend/astrolog/spine/planner_frame.py Shape.axes_deg: diversa perche' qui: half of a region, px; quella: Half axes in degrees and the angle
+frontend/src/cupola/segni.ts raggioInPx -> frontend/src/cupola/vista.ts inquadrato: diversa perche' qui: half of a region, px; quella: What of the sky the camera sees, for asking its objects
+frontend/src/cupola/vista.ts Camera -> frontend/src/cupola/vista.ts versoLaVista: diversa perche' qui: The view's numbers; quella: Where a view brings the camera
+frontend/src/cupola/vista.ts Camera -> frontend/src/cupola/vista.ts volo: diversa perche' qui: The view's numbers; quella: The flight to a direction of the world, until campo degrees of sky fill the view
+frontend/src/cupola/vista.ts Camera -> frontend/src/cupola/vista.ts ingrandita: diversa perche' qui: The view's numbers; quella: A step of zoom
+frontend/src/cupola/vista.ts Camera -> frontend/src/cupola/conti.ts AltAz: diversa perche' qui: The view's numbers; quella: Altitude and azimuth in degrees, azimuth from north through east
+frontend/src/cupola/vista.ts Camera -> frontend/src/cupola/vista.ts voltata: diversa perche' qui: The view's numbers; quella: Turns so that a direction of the world is in front
+frontend/src/cupola/vista.ts partenza -> frontend/src/cupola/vista.ts versoLaVista: diversa perche' qui: The start; quella: Where a view brings the camera
+frontend/src/cupola/vista.ts partenza -> frontend/src/cupola/vista.ts occhioDi: diversa perche' qui: The start; quella: The eye of a camera over a sky
+frontend/src/cupola/vista.ts partenza -> frontend/src/cupola/vista.ts volo: diversa perche' qui: The start; quella: The flight to a direction of the world, until campo degrees of sky fill the view
+frontend/src/cupola/vista.ts partenza -> frontend/src/cupola/vista.ts ingrandita: diversa perche' qui: The start; quella: A step of zoom
+frontend/src/cupola/vista.ts partenza -> frontend/src/cupola/vista.ts trascinata: diversa perche' qui: The start; quella: The camera after a drag of dx, dy px over a sky altezza px high
+frontend/src/cupola/vista.ts vistaDi -> frontend/src/cupola/vista.ts versoLaVista: diversa perche' qui: Which of the three views it is, halfway moves going to the nearer; quella: Where a view brings the camera
+frontend/src/cupola/vista.ts vistaDi -> frontend/src/api/cupola.ts Vista: diversa perche' qui: Which of the three views it is, halfway moves going to the nearer; quella: The three ways to see the sky : Cupola, Sfera, Dentro
+frontend/src/cupola/vista.ts vistaDi -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: Which of the three views it is, halfway moves going to the nearer; quella: The dome lit, with everything over it
+frontend/src/cupola/vista.ts vistaDi -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' qui: Which of the three views it is, halfway moves going to the nearer; quella: The objects to draw over a view
+frontend/src/cupola/vista.ts vistaDi -> frontend/src/PlannerInquadraOggetti.ts useInVista: diversa perche' qui: Which of the three views it is, halfway moves going to the nearer; quella: The objects of the view, with tonight's state
+frontend/src/cupola/vista.ts versoLaVista -> frontend/src/cupola/vista.ts partenza: diversa perche' qui: Where a view brings the camera; quella: The start
+frontend/src/cupola/vista.ts versoLaVista -> frontend/src/cupola/vista.ts vistaDi: diversa perche' qui: Where a view brings the camera; quella: Which of the three views it is, halfway moves going to the nearer
+frontend/src/cupola/vista.ts versoLaVista -> frontend/src/cupola/vista.ts occhioDi: diversa perche' qui: Where a view brings the camera; quella: The eye of a camera over a sky
+frontend/src/cupola/vista.ts versoLaVista -> frontend/src/api/cupola.ts Vista: diversa perche' qui: Where a view brings the camera; quella: The three ways to see the sky : Cupola, Sfera, Dentro
+frontend/src/cupola/vista.ts versoLaVista -> frontend/src/cupola/vista.ts trascinata: diversa perche' qui: Where a view brings the camera; quella: The camera after a drag of dx, dy px over a sky altezza px high
+frontend/src/cupola/vista.ts trascinata -> frontend/src/cupola/vista.ts voltata: diversa perche' qui: The camera after a drag of dx, dy px over a sky altezza px high; quella: Turns so that a direction of the world is in front
+frontend/src/cupola/vista.ts trascinata -> frontend/src/cupola/vista.ts versoLaVista: diversa perche' qui: The camera after a drag of dx, dy px over a sky altezza px high; quella: Where a view brings the camera
+frontend/src/cupola/vista.ts trascinata -> frontend/src/cupola/vista.ts volo: diversa perche' qui: The camera after a drag of dx, dy px over a sky altezza px high; quella: The flight to a direction of the world, until campo degrees of sky fill the view
+frontend/src/cupola/vista.ts trascinata -> frontend/src/cupola/conti.ts altAzDi: diversa perche' qui: The camera after a drag of dx, dy px over a sky altezza px high; quella: Altitude and azimuth of a direction of the dome
+frontend/src/cupola/vista.ts trascinata -> frontend/src/PlannerInquadraQui.tsx altezzaDiStanotte: diversa perche' qui: The camera after a drag of dx, dy px over a sky altezza px high; quella: The night's highest
+frontend/src/cupola/vista.ts ingrandita -> frontend/src/cupola/vista.ts versoLaVista: diversa perche' qui: A step of zoom; quella: Where a view brings the camera
+frontend/src/cupola/vista.ts ingrandita -> frontend/src/cupola/vista.ts occhioDi: diversa perche' qui: A step of zoom; quella: The eye of a camera over a sky
+frontend/src/cupola/vista.ts ingrandita -> frontend/src/cupola/vista.ts Camera: diversa perche' qui: A step of zoom; quella: The view's numbers
+frontend/src/cupola/vista.ts ingrandita -> frontend/src/cupola/vista.ts partenza: diversa perche' qui: A step of zoom; quella: The start
+frontend/src/cupola/vista.ts ingrandita -> frontend/src/cupola/vista.ts volo: diversa perche' qui: A step of zoom; quella: The flight to a direction of the world, until campo degrees of sky fill the view
+frontend/src/cupola/vista.ts Tratto -> frontend/src/cupola/vista.ts lungoIlTratto: diversa perche' qui: A walk of the camera; quella: The camera k of the way along a walk that left from da, 0 to 1
+frontend/src/cupola/vista.ts Tratto -> frontend/src/MeteoCielo.tsx area: diversa perche' qui: A walk of the camera; quella: SVG path of the filled area under a percentage curve, one piece per unbroken stretch
+frontend/src/cupola/vista.ts Tratto -> frontend/src/Stanotte.tsx tratto: diversa perche' qui: A walk of the camera; quella: a night stretch as "from-to" in the site's time
+frontend/src/cupola/vista.ts Tratto -> frontend/src/cupola/vista.ts volo: diversa perche' qui: A walk of the camera; quella: The flight to a direction of the world, until campo degrees of sky fill the view
+frontend/src/cupola/vista.ts Tratto -> backend/astrolog/api/settings_nina.py write_camera_start: diversa perche' qui: A walk of the camera; quella: Writes one camera's band
+frontend/src/cupola/vista.ts voltata -> frontend/src/cupola/vista.ts volo: diversa perche' qui: Turns so that a direction of the world is in front; quella: The flight to a direction of the world, until campo degrees of sky fill the view
+frontend/src/cupola/vista.ts voltata -> frontend/src/cupola/vista.ts trascinata: diversa perche' qui: Turns so that a direction of the world is in front; quella: The camera after a drag of dx, dy px over a sky altezza px high
+frontend/src/cupola/vista.ts voltata -> frontend/src/cupola/conti.ts altAzDi: diversa perche' qui: Turns so that a direction of the world is in front; quella: Altitude and azimuth of a direction of the dome
+frontend/src/cupola/vista.ts voltata -> frontend/src/cupola/vista.ts versoLaVista: diversa perche' qui: Turns so that a direction of the world is in front; quella: Where a view brings the camera
+frontend/src/cupola/vista.ts voltata -> frontend/src/cupola/conti.ts AltAz: diversa perche' qui: Turns so that a direction of the world is in front; quella: Altitude and azimuth in degrees, azimuth from north through east
+frontend/src/cupola/vista.ts volo -> frontend/src/cupola/vista.ts voltata: diversa perche' qui: The flight to a direction of the world, until campo degrees of sky fill the view; quella: Turns so that a direction of the world is in front
+frontend/src/cupola/vista.ts volo -> frontend/src/cupola/vista.ts occhioDi: diversa perche' qui: The flight to a direction of the world, until campo degrees of sky fill the view; quella: The eye of a camera over a sky
+frontend/src/cupola/vista.ts volo -> frontend/src/cupola/conti.ts altAzDi: diversa perche' qui: The flight to a direction of the world, until campo degrees of sky fill the view; quella: Altitude and azimuth of a direction of the dome
+frontend/src/cupola/vista.ts volo -> frontend/src/cupola/vista.ts trascinata: diversa perche' qui: The flight to a direction of the world, until campo degrees of sky fill the view; quella: The camera after a drag of dx, dy px over a sky altezza px high
+frontend/src/cupola/vista.ts volo -> frontend/src/CupolaDati.ts campoDelVolo: diversa perche' qui: The flight to a direction of the world, until campo degrees of sky fill the view; quella: Degrees in view at the end of a flight, by the object's size
+frontend/src/cupola/vista.ts lungoIlTratto -> frontend/src/TorreParole.ts chiave: diversa perche' qui: The camera k of the way along a walk that left from da, 0 to 1; quella: A key of the dictionary, when the plugin's code has its words
+frontend/src/cupola/vista.ts lungoIlTratto -> frontend/src/cupola/vista.ts Tratto: diversa perche' qui: The camera k of the way along a walk that left from da, 0 to 1; quella: A walk of the camera
+frontend/src/cupola/vista.ts lungoIlTratto -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' qui: The camera k of the way along a walk that left from da, 0 to 1; quella: How the two sources stand together, in one line
+frontend/src/cupola/vista.ts lungoIlTratto -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' qui: The camera k of the way along a walk that left from da, 0 to 1; quella: Il valore di una tessera
+frontend/src/cupola/vista.ts lungoIlTratto -> frontend/src/MisureDati.ts chiaveDi: diversa perche' qui: The camera k of the way along a walk that left from da, 0 to 1; quella: La chiave della misura dietro una tessera o un'altra misura
+frontend/src/cupola/vista.ts Giri -> frontend/src/cupola/vista.ts giriDi: diversa perche' qui: The two turns of a moment; quella: The sky and the ground at t
+frontend/src/cupola/vista.ts Giri -> frontend/src/cupola/vista.ts nelMondo: diversa perche' qui: The two turns of a moment; quella: A fixed place of the sky in the world's axes
+frontend/src/cupola/vista.ts Giri -> frontend/src/cupola/conti.ts dopo: diversa perche' qui: The two turns of a moment; quella: a after b
+frontend/src/cupola/vista.ts Giri -> frontend/src/PlannerInquadraStato.ts giro: diversa perche' qui: The two turns of a moment; quella: a framing rotation rounded to whole degrees and wrapped into one half turn
+frontend/src/cupola/vista.ts Giri -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' qui: The two turns of a moment; quella: A filter's frames per round in the block
+frontend/src/cupola/vista.ts giriDi -> frontend/src/cupola/vista.ts Giri: diversa perche' qui: The sky and the ground at t; quella: The two turns of a moment
+frontend/src/cupola/vista.ts giriDi -> frontend/src/cupola/segni.ts mirino: diversa perche' qui: The sky and the ground at t; quella: Where things of the sky and of the ground fall on the screen at this moment
+frontend/src/cupola/vista.ts giriDi -> frontend/src/cupola/vista.ts nelMondo: diversa perche' qui: The sky and the ground at t; quella: A fixed place of the sky in the world's axes
+frontend/src/cupola/vista.ts giriDi -> frontend/src/cupola/motore.ts versoLaLista: diversa perche' qui: The sky and the ground at t; quella: Where to turn for the list
+frontend/src/cupola/vista.ts giriDi -> frontend/src/api/cupola.ts NotteDelCielo: diversa perche' qui: The sky and the ground at t; quella: Tonight over the home site
+frontend/src/cupola/vista.ts Occhio -> frontend/src/cupola/segni.ts mirino: diversa perche' qui: What the camera sees with, in the world's axes; quella: Where things of the sky and of the ground fall on the screen at this moment
+frontend/src/cupola/vista.ts Occhio -> frontend/src/cupola/vista.ts Sguardo: diversa perche' qui: What the camera sees with, in the world's axes; quella: One moment of the view
+frontend/src/cupola/vista.ts Occhio -> frontend/src/cupola/vista.ts sguardoDi: diversa perche' qui: What the camera sees with, in the world's axes; quella: The view of a camera at t
+frontend/src/cupola/vista.ts Occhio -> frontend/src/cupola/vista.ts proiezione: diversa perche' qui: What the camera sees with, in the world's axes; quella: The projection three.js draws with, for the labels over the drawing
+frontend/src/cupola/vista.ts Occhio -> frontend/src/cupola/conti.ts V3: diversa perche' qui: What the camera sees with, in the world's axes; quella: A direction or a place in the dome's axes
+frontend/src/cupola/vista.ts occhioDi -> frontend/src/cupola/vista.ts versoLaVista: diversa perche' qui: The eye of a camera over a sky; quella: Where a view brings the camera
+frontend/src/cupola/vista.ts occhioDi -> frontend/src/cupola/vista.ts volo: diversa perche' qui: The eye of a camera over a sky; quella: The flight to a direction of the world, until campo degrees of sky fill the view
+frontend/src/cupola/vista.ts occhioDi -> frontend/src/cupola/segni.ts mirino: diversa perche' qui: The eye of a camera over a sky; quella: Where things of the sky and of the ground fall on the screen at this moment
+frontend/src/cupola/vista.ts occhioDi -> frontend/src/cupola/vista.ts partenza: diversa perche' qui: The eye of a camera over a sky; quella: The start
+frontend/src/cupola/vista.ts occhioDi -> frontend/src/ImpostazioniSitiOrizzonte.tsx coperchio: diversa perche' qui: The eye of a camera over a sky; quella: SVG path over the high edge, a slice from the centre for each stretch that has one
+frontend/src/cupola/vista.ts per -> backend/astrolog/selection/formula.py _Parser._product: diversa perche' qui: The dot product; quella: Parses factors joined by multiplication or division
+frontend/src/cupola/vista.ts per -> frontend/src/api/tipi.ts RigOnPage: diversa perche' qui: The dot product; quella: A rig on the Gear page
+frontend/src/cupola/vista.ts per -> frontend/src/RicercaOrbita.tsx Y: diversa perche' qui: The dot product; quella: The same, up
+frontend/src/cupola/vista.ts per -> backend/astrolog/units.py separation_deg_from_cosine: diversa perche' qui: The dot product; quella: The clamp is not caution
+frontend/src/cupola/vista.ts per -> backend/astrolog/research/overview.py RegisterCounts: diversa perche' qui: The dot product; quella: How much was measured
+frontend/src/cupola/vista.ts croce -> frontend/src/RiepilogoComune.tsx Croce: diversa perche' qui: the direction square to two others; quella: close button of a summary window
+frontend/src/cupola/vista.ts croce -> frontend/src/SelezioneAnteprima.tsx EsitoDelFrame: diversa perche' qui: the direction square to two others; quella: Scarta e Tieni : le due voci con la croce e la spunta
+frontend/src/cupola/vista.ts croce -> frontend/src/cupola/vista.ts proiezione: diversa perche' qui: the direction square to two others; quella: The projection three.js draws with, for the labels over the drawing
+frontend/src/cupola/vista.ts croce -> backend/astrolog/vocab/instruments.py FilterSize: diversa perche' qui: the direction square to two others; quella: A filter's size
+frontend/src/cupola/vista.ts croce -> frontend/src/AnnoTelefono.tsx nomeDellaRiga: diversa perche' qui: the direction square to two others; quella: Label of a filter-share row
+frontend/src/cupola/vista.ts uno -> frontend/src/cupola/vista.ts proiezione: diversa perche' qui: a direction one long; quella: The projection three.js draws with, for the labels over the drawing
+frontend/src/cupola/vista.ts uno -> frontend/src/PlannerDati.ts trattiVisibili: diversa perche' qui: a direction one long; quella: "21:00-23:12, 02:30-04:00": the stretches an object is visible tonight
+frontend/src/cupola/vista.ts uno -> frontend/src/PlannerInquadraSegni.ts altezza: diversa perche' qui: a direction one long; quella: How far a shape goes above its centre
+frontend/src/cupola/vista.ts uno -> frontend/src/SelezioneDati.ts cifre: diversa perche' qui: a direction one long; quella: I decimali di una misura a schermo . L'SNR della tavola era intero ; quello della PSF che l'app misura sta
+frontend/src/cupola/vista.ts uno -> frontend/src/ArchivioRighe.tsx Mostrata: diversa perche' qui: a direction one long; quella: One archive card or list row as drawn
+frontend/src/cupola/vista.ts Quadro -> frontend/src/cielo/cielo.ts quadro: diversa perche' qui: A sky as large as the page gives it; quella: the browser's next frame
+frontend/src/cupola/vista.ts Quadro -> frontend/src/PlannerInquadraOggetti.ts vistaDa: diversa perche' qui: A sky as large as the page gives it; quella: The view to ask
+frontend/src/cupola/vista.ts Quadro -> frontend/src/cupola/vista.ts sguardoDi: diversa perche' qui: A sky as large as the page gives it; quella: The view of a camera at t
+frontend/src/cupola/vista.ts Quadro -> frontend/src/cupola/segni.ts mirino: diversa perche' qui: A sky as large as the page gives it; quella: Where things of the sky and of the ground fall on the screen at this moment
+frontend/src/cupola/vista.ts Quadro -> frontend/src/cupola/vista.ts proiezione: diversa perche' qui: A sky as large as the page gives it; quella: The projection three.js draws with, for the labels over the drawing
+frontend/src/cupola/vista.ts Sguardo -> frontend/src/cupola/vista.ts sguardoDi: diversa perche' qui: One moment of the view; quella: The view of a camera at t
+frontend/src/cupola/vista.ts Sguardo -> frontend/src/cupola/segni.ts mirino: diversa perche' qui: One moment of the view; quella: Where things of the sky and of the ground fall on the screen at this moment
+frontend/src/cupola/vista.ts Sguardo -> frontend/src/cupola/vista.ts Giri: diversa perche' qui: One moment of the view; quella: The two turns of a moment
+frontend/src/cupola/vista.ts Sguardo -> frontend/src/cielo/cielo.ts quadro: diversa perche' qui: One moment of the view; quella: the browser's next frame
+frontend/src/cupola/vista.ts Sguardo -> frontend/src/cupola/vista.ts Occhio: diversa perche' qui: One moment of the view; quella: What the camera sees with, in the world's axes
+frontend/src/cupola/vista.ts sguardoDi -> frontend/src/cupola/vista.ts Sguardo: diversa perche' qui: The view of a camera at t; quella: One moment of the view
+frontend/src/cupola/vista.ts sguardoDi -> frontend/src/cupola/segni.ts mirino: diversa perche' qui: The view of a camera at t; quella: Where things of the sky and of the ground fall on the screen at this moment
+frontend/src/cupola/vista.ts sguardoDi -> frontend/src/cielo/cielo.ts quadro: diversa perche' qui: The view of a camera at t; quella: the browser's next frame
+frontend/src/cupola/vista.ts sguardoDi -> frontend/src/MeteoDati.ts CartaDellaNotte: diversa perche' qui: The view of a camera at t; quella: What a card of the chosen night reads, on desktop and phone
+frontend/src/cupola/vista.ts sguardoDi -> frontend/src/cupola/vista.ts Quadro: diversa perche' qui: The view of a camera at t; quella: A sky as large as the page gives it
+frontend/src/cupola/vista.ts Proietta -> frontend/src/cupola/segni.ts Punto: diversa perche' qui: From the world to the screen; quella: A place on the screen, the px a radian takes there, how faint it is
+frontend/src/cupola/vista.ts Proietta -> backend/astrolog/spine/planner_frame.py _screen: diversa perche' qui: From the world to the screen; quella: The framing unturned, angle 0
+frontend/src/cupola/vista.ts Proietta -> backend/astrolog/pipeline/board.py Board: diversa perche' qui: From the world to the screen; quella: launch puts a job on the thread that runs it
+frontend/src/cupola/vista.ts Proietta -> frontend/src/cupola/segni.ts mirino: diversa perche' qui: From the world to the screen; quella: Where things of the sky and of the ground fall on the screen at this moment
+frontend/src/cupola/vista.ts Proietta -> frontend/src/RicercaReportPagine.tsx Posto: diversa perche' qui: From the world to the screen; quella: Where the stations stand in the country and in the world
+frontend/src/cupola/vista.ts proiezione -> frontend/src/cupola/segni.ts Posto: diversa perche' qui: The projection three.js draws with, for the labels over the drawing; quella: A rectangle asked around a place
+frontend/src/cupola/vista.ts proiezione -> frontend/src/cielo/messaggi.ts Posto: diversa perche' qui: The projection three.js draws with, for the labels over the drawing; quella: A place on the sky, J2000 degrees
+frontend/src/cupola/vista.ts proiezione -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' qui: The projection three.js draws with, for the labels over the drawing; quella: review question for frames shot outside any site
+frontend/src/cupola/vista.ts proiezione -> frontend/src/cupola/segni.ts foglio: diversa perche' qui: The projection three.js draws with, for the labels over the drawing; quella: The page being written
+frontend/src/cupola/vista.ts proiezione -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' qui: The projection three.js draws with, for the labels over the drawing; quella: a place of the setup's wheel, as the API sends it
+frontend/src/cupola/vista.ts Inquadrato -> frontend/src/cupola/vista.ts inquadrato: diversa perche' qui: The stretch of sky in view; quella: What of the sky the camera sees, for asking its objects
+frontend/src/cupola/vista.ts Inquadrato -> backend/astrolog/api/sky_objects.py SkyViewQuery: diversa perche' qui: The stretch of sky in view; quella: A view of the sky, by its centre
+frontend/src/cupola/vista.ts Inquadrato -> frontend/src/cielo/messaggi.ts scalaDelCampo: diversa perche' qui: The stretch of sky in view; quella: The other way
+frontend/src/cupola/vista.ts Inquadrato -> frontend/src/CupolaDati.ts domandaDelCielo: diversa perche' qui: The stretch of sky in view; quella: The objects to ask for a stretch of sky, by steps
+frontend/src/cupola/vista.ts Inquadrato -> backend/astrolog/robust.py _kth_gap: diversa perche' qui: The stretch of sky in view; quella: k-th smallest |x_i - x_j| without the n^2 matrix
+frontend/src/cupola/vista.ts Inquadrato -> frontend/src/cielo/messaggi.ts Posto: diversa perche' qui: The stretch of sky in view; quella: A place on the sky, J2000 degrees
+frontend/src/cupola/vista.ts inquadrato -> frontend/src/CupolaDati.ts domandaDelCielo: diversa perche' qui: What of the sky the camera sees, for asking its objects; quella: The objects to ask for a stretch of sky, by steps
+frontend/src/cupola/vista.ts inquadrato -> frontend/src/cupola/vista.ts Inquadrato: diversa perche' qui: What of the sky the camera sees, for asking its objects; quella: The stretch of sky in view
+frontend/src/cupola/vista.ts inquadrato -> frontend/src/cupola/segni.ts segnaScelto: diversa perche' qui: What of the sky the camera sees, for asking its objects; quella: the sight on the object chosen, as wide as it is
+frontend/src/cupola/vista.ts inquadrato -> frontend/src/i18n/index.ts gradi: diversa perche' qui: What of the sky the camera sees, for asking its objects; quella: Un angolo intero coi gradi attaccati
+frontend/src/cupola/vista.ts inquadrato -> frontend/src/ImpostazioniSitiOrizzonte.tsx punto: diversa perche' qui: What of the sky the camera sees, for asking its objects; quella: Point of the horizon drawing at an azimuth and altitude, north up and east right
+frontend/src/cupola/vista.ts nelMondo -> frontend/src/cupola/motore.ts versoLaLista: diversa perche' qui: A fixed place of the sky in the world's axes; quella: Where to turn for the list
+frontend/src/cupola/vista.ts nelMondo -> frontend/src/cupola/vista.ts Giri: diversa perche' qui: A fixed place of the sky in the world's axes; quella: The two turns of a moment
+frontend/src/cupola/vista.ts nelMondo -> frontend/src/cupola/vista.ts giriDi: diversa perche' qui: A fixed place of the sky in the world's axes; quella: The sky and the ground at t
+frontend/src/cupola/vista.ts nelMondo -> frontend/src/cupola/vista.ts inquadrato: diversa perche' qui: A fixed place of the sky in the world's axes; quella: What of the sky the camera sees, for asking its objects
+frontend/src/cupola/vista.ts nelMondo -> frontend/src/cupola/vista.ts Sguardo: diversa perche' qui: A fixed place of the sky in the world's axes; quella: One moment of the view
+frontend/src/Cupola.tsx FaseLunare -> frontend/src/CupolaCielo.tsx faseDi: diversa perche' qui: The Moon's phase tonight, as the backend says it; quella: The Moon's phase as the dome draws it
+frontend/src/Cupola.tsx FaseLunare -> frontend/src/Cupola.tsx Attorno: diversa perche' qui: The Moon's phase tonight, as the backend says it; quella: What stands around a mark
+frontend/src/Cupola.tsx FaseLunare -> frontend/src/componenti/CalendarioLuna.tsx fase: diversa perche' qui: The Moon's phase tonight, as the backend says it; quella: New and full Moon as the disc in the line
+frontend/src/Cupola.tsx FaseLunare -> frontend/src/NottiDati.ts luna: diversa perche' qui: The Moon's phase tonight, as the backend says it; quella: the night's Moon
+frontend/src/Cupola.tsx FaseLunare -> backend/astrolog/ephemeris/moon.py Phase: diversa perche' qui: The Moon's phase tonight, as the backend says it; quella: The Moon's phase name and lit percent at one instant
+frontend/src/Cupola.tsx FaseLunare -> frontend/src/NottiDati.ts LunaDellaNotte: diversa perche' qui: The Moon's phase tonight, as the backend says it; quella: The night's Moon as drawn
+frontend/src/Cupola.tsx tinta -> frontend/src/cupola/scena.ts Tinta: diversa perche' qui: a colour of the sheet, by its token; quella: Reads a colour of the sheet by its token
+frontend/src/Cupola.tsx tinta -> backend/astrolog/startup.py token_for: diversa perche' qui: a colour of the sheet, by its token; quella: Access token for a local host, written to token in the data folder
+frontend/src/Cupola.tsx tinta -> backend/astrolog/selection/formula.py _Parser._atom: diversa perche' qui: a colour of the sheet, by its token; quella: Parses a number, a measure or a bracketed formula
+frontend/src/Cupola.tsx tinta -> backend/astrolog/selection/formula.py _word_token: diversa perche' qui: a colour of the sheet, by its token; quella: A formula word as a token
+frontend/src/Cupola.tsx tinta -> backend/astrolog/selection/formula.py _Token: diversa perche' qui: a colour of the sheet, by its token; quella: One token of a formula
+frontend/src/Cupola.tsx Cupola -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: The dome : the canvas three.js draws on and the names over it; quella: The dome lit, with everything over it
+frontend/src/Cupola.tsx Cupola -> frontend/src/cupola/motore.ts Motore: diversa perche' qui: The dome : the canvas three.js draws on and the names over it; quella: The engine as the page holds it
+frontend/src/Cupola.tsx Cupola -> frontend/src/CupolaCielo.tsx Props: diversa perche' qui: The dome : the canvas three.js draws on and the names over it; quella: the sky's part of the page
+frontend/src/Cupola.tsx Cupola -> frontend/src/cupola/motore.ts Avvio: diversa perche' qui: The dome : the canvas three.js draws on and the names over it; quella: What the page gives once, and what it hears back
+frontend/src/Cupola.tsx Cupola -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' qui: The dome : the canvas three.js draws on and the names over it; quella: The objects to draw over a view
+frontend/src/Cupola.tsx Etichetta -> frontend/src/Cupola.tsx Disegni: diversa perche' qui: One mark at its place; quella: one way to draw for each kind of mark
+frontend/src/Cupola.tsx Etichetta -> frontend/src/Cupola.tsx Attorno: diversa perche' qui: One mark at its place; quella: What stands around a mark
+frontend/src/Cupola.tsx Etichetta -> frontend/src/cupola/segni.ts Segno: diversa perche' qui: One mark at its place; quella: A mark at its place on the screen
+frontend/src/Cupola.tsx Etichetta -> frontend/src/componenti/Modulo.tsx TipoScelto: diversa perche' qui: One mark at its place; quella: The kind chosen, said with "Cambia"
+frontend/src/Cupola.tsx Etichetta -> frontend/src/ImpostazioniRiconoscitore.tsx Voce: diversa perche' qui: One mark at its place; quella: Labelled line of the ASTAP card
+frontend/src/Cupola.tsx Attorno -> frontend/src/Cupola.tsx FaseLunare: diversa perche' qui: What stands around a mark; quella: The Moon's phase tonight, as the backend says it
+frontend/src/Cupola.tsx Attorno -> frontend/src/CupolaCielo.tsx faseDi: diversa perche' qui: What stands around a mark; quella: The Moon's phase as the dome draws it
+frontend/src/Cupola.tsx Attorno -> frontend/src/Cupola.tsx Etichetta: diversa perche' qui: What stands around a mark; quella: One mark at its place
+frontend/src/Cupola.tsx Attorno -> backend/astrolog/ephemeris/moon.py Phase: diversa perche' qui: What stands around a mark; quella: The Moon's phase name and lit percent at one instant
+frontend/src/Cupola.tsx Attorno -> frontend/src/Cupola.tsx Disegni: diversa perche' qui: What stands around a mark; quella: one way to draw for each kind of mark
+frontend/src/Cupola.tsx Disegni -> frontend/src/Cupola.tsx Etichetta: diversa perche' qui: one way to draw for each kind of mark; quella: One mark at its place
+frontend/src/Cupola.tsx Disegni -> frontend/src/cupola/segni.ts Detto: diversa perche' qui: one way to draw for each kind of mark; quella: What each kind of mark says, drawn its own way
+frontend/src/Cupola.tsx Disegni -> frontend/src/Cupola.tsx Attorno: diversa perche' qui: one way to draw for each kind of mark; quella: What stands around a mark
+frontend/src/Cupola.tsx Disegni -> frontend/src/componenti/Modulo.tsx TipoScelto: diversa perche' qui: one way to draw for each kind of mark; quella: The kind chosen, said with "Cambia"
+frontend/src/Cupola.tsx Disegni -> frontend/src/cielo/messaggi.ts Risposta: diversa perche' qui: one way to draw for each kind of mark; quella: From the frame to the Planner
+frontend/src/Cupola.tsx tintaDelleOre -> frontend/src/cupola/calore.ts caloreCss: diversa perche' qui: cupola.js; quella: The same as a CSS colour
+frontend/src/Cupola.tsx tintaDelleOre -> frontend/src/ProgettiDati.ts sottoDelMosaico: diversa perche' qui: cupola.js; quella: The mosaic's line under its title
+frontend/src/Cupola.tsx tintaDelleOre -> frontend/src/DashboardMeteo.tsx Curva: diversa perche' qui: cupola.js; quella: A next night's small chart : the Transparency in the dark and the Moon's rise or set over the sky's bands,
+frontend/src/Cupola.tsx tintaDelleOre -> frontend/src/cupola/calore.ts calore: diversa perche' qui: cupola.js; quella: The colour of a share, 0 to 1
+frontend/src/Cupola.tsx tintaDelleOre -> frontend/src/cupola/segni.ts segnaRiprese: diversa perche' qui: cupola.js; quella: My shots
+frontend/src/Cupola.tsx Corpo -> frontend/src/PianoDellaNotteTraccia.tsx EtichetteDellaTraccia: diversa perche' qui: the Moon with its phase, the Sun, a planet with its colour; quella: The rows' names on the left
+frontend/src/Cupola.tsx Corpo -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' qui: the Moon with its phase, the Sun, a planet with its colour; quella: the Moon, the Sun and the planets
+frontend/src/Cupola.tsx Corpo -> frontend/src/ImpostazioniNinaNotte.tsx Numero: diversa perche' qui: the Moon with its phase, the Sun, a planet with its colour; quella: The night's number fields
+frontend/src/Cupola.tsx Corpo -> frontend/src/ImpostazioniNinaNotte.tsx Corpo: diversa perche' qui: the Moon with its phase, the Sun, a planet with its colour; quella: What the PUT takes
+frontend/src/Cupola.tsx Corpo -> frontend/src/Impostazioni.tsx Luna: diversa perche' qui: the Moon with its phase, the Sun, a planet with its colour; quella: Moon settings section, loaded when opened
+frontend/src/Cupola.tsx Percorso -> frontend/src/cupola/segni.ts segnaPercorso: diversa perche' qui: The night's path of the object chosen; quella: The night's path of the object chosen, with a tick at each whole hour
+frontend/src/Cupola.tsx Percorso -> frontend/src/cupola/segni.ts TrattoDelPercorso: diversa perche' qui: The night's path of the object chosen; quella: A stretch of the path
+frontend/src/Cupola.tsx Percorso -> frontend/src/CupolaOra.ts percorsoDi: diversa perche' qui: The night's path of the object chosen; quella: Where the object chosen goes through the bar's night, with its whole hours at the site
+frontend/src/Cupola.tsx Percorso -> frontend/src/cupola/segni.ts PassoDelPercorso: diversa perche' qui: The night's path of the object chosen; quella: A point of the night's path of the object chosen
+frontend/src/Cupola.tsx Percorso -> frontend/src/cartelle.tsx rigaDelRiquadro: diversa perche' qui: The night's path of the object chosen; quella: One row of the overlap box
+frontend/src/CupolaBarra.tsx faseDelCielo -> frontend/src/CieloFasce.tsx confiniDi: diversa perche' qui: What the sky is at istante; quella: Every edge between two bands, strong where the dark begins or ends
+frontend/src/CupolaBarra.tsx faseDelCielo -> frontend/src/PianoDellaNotteTraccia.tsx Cielo: diversa perche' qui: What the sky is at istante; quella: The Sun's bands behind the whole track
+frontend/src/CupolaBarra.tsx faseDelCielo -> frontend/src/CieloFasce.tsx chiaveDelleFasce: diversa perche' qui: What the sky is at istante; quella: The bands' key under a night chart
+frontend/src/CupolaBarra.tsx faseDelCielo -> frontend/src/CieloFasce.tsx bandeDi: diversa perche' qui: What the sky is at istante; quella: The bands as the night chart's background stretches : from, to, darkness
+frontend/src/CupolaBarra.tsx faseDelCielo -> frontend/src/CieloFasceTelefono.tsx FasceDelCielo: diversa perche' qui: What the sky is at istante; quella: Inside the chart's svg : the bands, their edges and the grid
+frontend/src/CupolaBarra.tsx tonoDelCielo -> frontend/src/cupola/conti.ts AltAz: diversa perche' qui: The sky's colour with the Sun at alt degrees; quella: Altitude and azimuth in degrees, azimuth from north through east
+frontend/src/CupolaBarra.tsx tonoDelCielo -> frontend/src/PlannerInquadraQui.tsx altezzaDiStanotte: diversa perche' qui: The sky's colour with the Sun at alt degrees; quella: The night's highest
+frontend/src/CupolaBarra.tsx tonoDelCielo -> frontend/src/cupola/conti.ts altAzDi: diversa perche' qui: The sky's colour with the Sun at alt degrees; quella: Altitude and azimuth of a direction of the dome
+frontend/src/CupolaBarra.tsx tonoDelCielo -> frontend/src/cupola/conti.ts daAltAz: diversa perche' qui: The sky's colour with the Sun at alt degrees; quella: A place over the horizon as a direction of the dome, at distance r
+frontend/src/CupolaBarra.tsx tonoDelCielo -> frontend/src/RicercaSfoglia.tsx Sfoglia: diversa perche' qui: The sky's colour with the Sun at alt degrees; quella: A list of Ricerca a page at a time, with where one is in it
+frontend/src/CupolaBarra.tsx disegnoDellaBarra -> frontend/src/CupolaBarra.tsx CupolaBarra: diversa perche' qui: What the bar draws once a night; quella: The night under the sky : the hour shown, the twilights, the Moon up, and the hand that moves the sky
+frontend/src/CupolaBarra.tsx disegnoDellaBarra -> frontend/src/Stanotte.tsx righeDi: diversa perche' qui: What the bar draws once a night; quella: Le tre righe del pannello
+frontend/src/CupolaBarra.tsx disegnoDellaBarra -> frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro: diversa perche' qui: What the bar draws once a night; quella: "Luna, per il filtro": lit part and distance, then each band with or without the Moon
+frontend/src/CupolaBarra.tsx disegnoDellaBarra -> frontend/src/Impostazioni.tsx Luna: diversa perche' qui: What the bar draws once a night; quella: Moon settings section, loaded when opened
+frontend/src/CupolaBarra.tsx disegnoDellaBarra -> frontend/src/Sezione.tsx Sezione: diversa perche' qui: What the bar draws once a night; quella: Una sezione aperta di *Da confermare* : titolo, quante domande, il perche' e le domande in fila
+frontend/src/CupolaBarra.tsx CupolaBarra -> frontend/src/PianoDellaNotteTraccia.tsx Adesso: diversa perche' qui: The night under the sky : the hour shown, the twilights, the Moon up, and the hand that moves the sky; quella: "adesso 22:40": the browser's now, only while it falls inside the axis
+frontend/src/CupolaBarra.tsx CupolaBarra -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' qui: The night under the sky : the hour shown, the twilights, the Moon up, and the hand that moves the sky; quella: The Moon card on desktop, as the board draws it
+frontend/src/CupolaBarra.tsx CupolaBarra -> frontend/src/Torre.tsx LOggetto: diversa perche' qui: The night under the sky : the hour shown, the twilights, the Moon up, and the hand that moves the sky; quella: What is being shot, with its block
+frontend/src/CupolaBarra.tsx CupolaBarra -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' qui: The night under the sky : the hour shown, the twilights, the Moon up, and the hand that moves the sky; quella: The Dashboard's tonight card on desktop
+frontend/src/CupolaBarra.tsx CupolaBarra -> frontend/src/PlannerScheda.tsx PlannerScheda: diversa perche' qui: The night under the sky : the hour shown, the twilights, the Moon up, and the hand that moves the sky; quella: The card of the chosen object : its kind, the catalogue, my shots, the night's curve and two rows
+frontend/src/CupolaBarra.tsx Comandi -> frontend/src/RicercaCurva.tsx oraDi: diversa perche' qui: An hour back, the running night, an hour on, now; quella: "02:08 UT"
+frontend/src/CupolaBarra.tsx Comandi -> frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte: diversa perche' qui: An hour back, the running night, an hour on, now; quella: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground
+frontend/src/CupolaBarra.tsx Comandi -> frontend/src/CupolaOra.ts Ora: diversa perche' qui: An hour back, the running night, an hour on, now; quella: The bar's hour, as the page holds it
+frontend/src/CupolaBarra.tsx Comandi -> frontend/src/PlannerInquadraQui.tsx Testa: diversa perche' qui: An hour back, the running night, an hour on, now; quella: The head
+frontend/src/CupolaBarra.tsx Comandi -> frontend/src/PianoDellaNotteTraccia.tsx Adesso: diversa perche' qui: An hour back, the running night, an hour on, now; quella: "adesso 22:40": the browser's now, only while it falls inside the axis
+frontend/src/CupolaCielo.tsx useCupolaPigra -> frontend/src/CupolaDati.ts DatiDellaCupola: diversa perche' qui: The dome's file, three.js with it; quella: The dome as the page holds it
+frontend/src/CupolaCielo.tsx useCupolaPigra -> frontend/src/CupolaCielo.tsx CupolaCielo: diversa perche' qui: The dome's file, three.js with it; quella: The Planner's sky on the desktop : the dome, its controls, the legend, the notice of an object under the
+frontend/src/CupolaCielo.tsx useCupolaPigra -> frontend/src/pigra.ts PaginaNonArrivata: diversa perche' qui: The dome's file, three.js with it; quella: A page's file that did not arrive
+frontend/src/CupolaCielo.tsx useCupolaPigra -> frontend/src/api/cupola.ts useViaLattea: diversa perche' qui: The dome's file, three.js with it; quella: The Milky Way's light, a picture in the browser's memory
+frontend/src/CupolaCielo.tsx useCupolaPigra -> frontend/src/CupolaCielo.tsx Pronto: diversa perche' qui: The dome's file, three.js with it; quella: What the drawing cannot do without
+frontend/src/CupolaCielo.tsx AlCentro -> frontend/src/PlannerInquadraComandi.tsx CartaDelloSchema: diversa perche' qui: What stands in the middle of the sky while there is no drawing; quella: The Schema card : grid, why there is no image, legend and fit, with the compass beside it
+frontend/src/CupolaCielo.tsx AlCentro -> frontend/src/PlannerInquadra.tsx Disegno: diversa perche' qui: What stands in the middle of the sky while there is no drawing; quella: The schema with its note, inside the gesture area
+frontend/src/CupolaCielo.tsx AlCentro -> frontend/src/PlannerInquadraQui.tsx Testa: diversa perche' qui: What stands in the middle of the sky while there is no drawing; quella: The head
+frontend/src/CupolaCielo.tsx AlCentro -> frontend/src/PlannerInquadraSchema.tsx PillolaDelCentro: diversa perche' qui: What stands in the middle of the sky while there is no drawing; quella: The centre's pill under the field's label, y px below the field's centre
+frontend/src/CupolaCielo.tsx AlCentro -> frontend/src/CupolaComandi.tsx VociDellaLegenda: diversa perche' qui: What stands in the middle of the sky while there is no drawing; quella: What the legend says
+frontend/src/CupolaCielo.tsx Props -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: the sky's part of the page; quella: The dome lit, with everything over it
+frontend/src/CupolaCielo.tsx Props -> frontend/src/Cupola.tsx Cupola: diversa perche' qui: the sky's part of the page; quella: The dome : the canvas three.js draws on and the names over it
+frontend/src/CupolaCielo.tsx Props -> frontend/src/cupola/motore.ts Motore: diversa perche' qui: the sky's part of the page; quella: The engine as the page holds it
+frontend/src/CupolaCielo.tsx Props -> frontend/src/PlannerInquadraOggetti.ts useInVista: diversa perche' qui: the sky's part of the page; quella: The objects of the view, with tonight's state
+frontend/src/CupolaCielo.tsx Props -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' qui: the sky's part of the page; quella: The objects to draw over a view
+frontend/src/CupolaCielo.tsx CupolaCielo -> frontend/src/CupolaCielo.tsx Pronto: diversa perche' qui: The Planner's sky on the desktop : the dome, its controls, the legend, the notice of an object under the; quella: What the drawing cannot do without
+frontend/src/CupolaCielo.tsx CupolaCielo -> frontend/src/CupolaDati.ts DatiDellaCupola: diversa perche' qui: The Planner's sky on the desktop : the dome, its controls, the legend, the notice of an object under the; quella: The dome as the page holds it
+frontend/src/CupolaCielo.tsx CupolaCielo -> frontend/src/CupolaCielo.tsx useCupolaPigra: diversa perche' qui: The Planner's sky on the desktop : the dome, its controls, the legend, the notice of an object under the; quella: The dome's file, three.js with it
+frontend/src/CupolaCielo.tsx CupolaCielo -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: The Planner's sky on the desktop : the dome, its controls, the legend, the notice of an object under the; quella: The dome lit, with everything over it
+frontend/src/CupolaCielo.tsx CupolaCielo -> frontend/src/CupolaCielo.tsx AlCentro: diversa perche' qui: The Planner's sky on the desktop : the dome, its controls, the legend, the notice of an object under the; quella: What stands in the middle of the sky while there is no drawing
+frontend/src/CupolaCielo.tsx Pronto -> frontend/src/CupolaCielo.tsx CupolaCielo: diversa perche' qui: What the drawing cannot do without; quella: The Planner's sky on the desktop : the dome, its controls, the legend, the notice of an object under the
+frontend/src/CupolaCielo.tsx Pronto -> frontend/src/CupolaDati.ts DatiDellaCupola: diversa perche' qui: What the drawing cannot do without; quella: The dome as the page holds it
+frontend/src/CupolaCielo.tsx Pronto -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: What the drawing cannot do without; quella: The dome lit, with everything over it
+frontend/src/CupolaCielo.tsx Pronto -> frontend/src/CupolaOra.ts Ora: diversa perche' qui: What the drawing cannot do without; quella: The bar's hour, as the page holds it
+frontend/src/CupolaCielo.tsx Pronto -> frontend/src/PlannerInquadraQui.tsx senzaStanotte: diversa perche' qui: What the drawing cannot do without; quella: What stands for a number of tonight that is not there
+frontend/src/CupolaCielo.tsx Acceso -> frontend/src/CupolaCielo.tsx Props: diversa perche' qui: The dome lit, with everything over it; quella: the sky's part of the page
+frontend/src/CupolaCielo.tsx Acceso -> frontend/src/Cupola.tsx Cupola: diversa perche' qui: The dome lit, with everything over it; quella: The dome : the canvas three.js draws on and the names over it
+frontend/src/CupolaCielo.tsx Acceso -> frontend/src/CupolaCielo.tsx Pronto: diversa perche' qui: The dome lit, with everything over it; quella: What the drawing cannot do without
+frontend/src/CupolaCielo.tsx Acceso -> frontend/src/CupolaCielo.tsx Sotto: diversa perche' qui: The dome lit, with everything over it; quella: The notice, while the object is under the horizon
+frontend/src/CupolaCielo.tsx Acceso -> frontend/src/PlannerInquadraOggetti.ts useInVista: diversa perche' qui: The dome lit, with everything over it; quella: The objects of the view, with tonight's state
+frontend/src/CupolaCielo.tsx faseDi -> frontend/src/Cupola.tsx FaseLunare: diversa perche' qui: The Moon's phase as the dome draws it; quella: The Moon's phase tonight, as the backend says it
+frontend/src/CupolaCielo.tsx faseDi -> frontend/src/NottiDati.ts luna: diversa perche' qui: The Moon's phase as the dome draws it; quella: the night's Moon
+frontend/src/CupolaCielo.tsx faseDi -> frontend/src/componenti/CalendarioLuna.tsx fase: diversa perche' qui: The Moon's phase as the dome draws it; quella: New and full Moon as the disc in the line
+frontend/src/CupolaCielo.tsx faseDi -> backend/astrolog/api/models_tonight.py MoonCalendarNightOut: diversa perche' qui: The Moon's phase as the dome draws it; quella: A night of the Moon calendar
+frontend/src/CupolaCielo.tsx faseDi -> backend/astrolog/ephemeris/moon.py Phase: diversa perche' qui: The Moon's phase as the dome draws it; quella: The Moon's phase name and lit percent at one instant
+frontend/src/CupolaCielo.tsx Sotto -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: The notice, while the object is under the horizon; quella: The dome lit, with everything over it
+frontend/src/CupolaCielo.tsx Sotto -> frontend/src/api/cielo.ts OggettoSotto: diversa perche' qui: The notice, while the object is under the horizon; quella: An object under a point, with its row of the Planner's lists
+frontend/src/CupolaCielo.tsx Sotto -> frontend/src/MeteoCielo.tsx dettoDellOra: diversa perche' qui: The notice, while the object is under the horizon; quella: What the thread says at its hour
+frontend/src/CupolaCielo.tsx Sotto -> frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte: diversa perche' qui: The notice, while the object is under the horizon; quella: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground
+frontend/src/CupolaCielo.tsx Sotto -> frontend/src/WizardChiusura.tsx ChiusuraAvvio: diversa perche' qui: The notice, while the object is under the horizon; quella: "Primo avvio completato" : only what is true, given or not given
+frontend/src/CupolaComandi.tsx PillolaDiAdesso -> frontend/src/CupolaDati.ts Adesso: diversa perche' qui: How an object stands at the hour shown; quella: Where an object stands at the hour the dome shows
+frontend/src/CupolaComandi.tsx PillolaDiAdesso -> frontend/src/DashboardMeteo.tsx giudizioDi: diversa perche' qui: How an object stands at the hour shown; quella: The pill, as the Weather words it
+frontend/src/CupolaComandi.tsx PillolaDiAdesso -> frontend/src/TiltCurvatura.tsx Giudizio: diversa perche' qui: How an object stands at the hour shown; quella: the tilt verdict's pill on its own line, or the empty line
+frontend/src/CupolaComandi.tsx PillolaDiAdesso -> frontend/src/cupola/conti.ts Giudizio: diversa perche' qui: How an object stands at the hour shown; quella: How a place stands for who shoots
+frontend/src/CupolaComandi.tsx PillolaDiAdesso -> frontend/src/componenti/CardMeteo.tsx pillolaDellaCarta: diversa perche' qui: How an object stands at the hour shown; quella: The card's pill
+frontend/src/CupolaComandi.tsx ComandiDellaCupola -> frontend/src/componenti/VistaFrame.tsx VistaFrame: diversa perche' qui: Over the sky, top left : the view, "Mostra", closer and away; quella: The frame's picture with its zoom : one 3:2 cell for Intero and Centro, nine for the corners
+frontend/src/CupolaComandi.tsx ComandiDellaCupola -> frontend/src/componenti/SceltaIcone.tsx SceltaIcone: diversa perche' qui: Over the sky, top left : the view, "Mostra", closer and away; quella: A segmented choice of icons only : one pressed, said as a radiogroup
+frontend/src/CupolaComandi.tsx ComandiDellaCupola -> frontend/src/componenti/Filtri.tsx Filtri: diversa perche' qui: Over the sky, top left : the view, "Mostra", closer and away; quella: The criteria in three parts
+frontend/src/CupolaComandi.tsx ComandiDellaCupola -> frontend/src/MisureSezioni.tsx IlFrame: diversa perche' qui: Over the sky, top left : the view, "Mostra", closer and away; quella: "The frame" section
+frontend/src/CupolaComandi.tsx ComandiDellaCupola -> frontend/src/PlannerInquadraQui.tsx Testa: diversa perche' qui: Over the sky, top left : the view, "Mostra", closer and away; quella: The head
+frontend/src/CupolaComandi.tsx LegendaDellaCupola -> frontend/src/CupolaComandi.tsx VociDellaLegenda: diversa perche' qui: The legend : the catalogues lit with their colours, or the scale of my hours; quella: What the legend says
+frontend/src/CupolaComandi.tsx LegendaDellaCupola -> frontend/src/CupolaDati.ts DatiDellaCupola: diversa perche' qui: The legend : the catalogues lit with their colours, or the scale of my hours; quella: The dome as the page holds it
+frontend/src/CupolaComandi.tsx LegendaDellaCupola -> frontend/src/CupolaBarra.tsx CupolaBarra: diversa perche' qui: The legend : the catalogues lit with their colours, or the scale of my hours; quella: The night under the sky : the hour shown, the twilights, the Moon up, and the hand that moves the sky
+frontend/src/CupolaComandi.tsx LegendaDellaCupola -> frontend/src/Planner.tsx Planner: diversa perche' qui: The legend : the catalogues lit with their colours, or the scale of my hours; quella: Planner > Cielo profondo , the Cielo mode
+frontend/src/CupolaComandi.tsx LegendaDellaCupola -> frontend/src/CieloLista.tsx titoloDellaLista: diversa perche' qui: The legend : the catalogues lit with their colours, or the scale of my hours; quella: The title of a Planner list, in the user's language
+frontend/src/CupolaComandi.tsx VociDellaLegenda -> frontend/src/PlannerInquadraQui.tsx Scheda: diversa perche' qui: What the legend says; quella: One object's card
+frontend/src/CupolaComandi.tsx VociDellaLegenda -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' qui: What the legend says; quella: The Dashboard's tonight card on desktop
+frontend/src/CupolaComandi.tsx VociDellaLegenda -> frontend/src/GruppoDellAttrezzatura.tsx Riga: diversa perche' qui: What the legend says; quella: One row of the group : the sign, Modifica, name, card, use, and its form
+frontend/src/CupolaComandi.tsx VociDellaLegenda -> frontend/src/PlannerInquadraQui.tsx Elenco: diversa perche' qui: What the legend says; quella: The list of what is under the point, the largest first
+frontend/src/CupolaComandi.tsx VociDellaLegenda -> frontend/src/componenti/RigaProgetto.tsx RigaProgetto: diversa perche' qui: What the legend says; quella: The project row : ring, name, kind, done hours, window, the filters' bar and legend, then tonight's exposure,
+frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte -> frontend/src/PlannerScheda.tsx PlannerScheda: diversa perche' qui: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground; quella: The card of the chosen object : its kind, the catalogue, my shots, the night's curve and two rows
+frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte -> frontend/src/CupolaBarra.tsx Comandi: diversa perche' qui: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground; quella: An hour back, the running night, an hour on, now
+frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte -> frontend/src/PlannerInquadraQui.tsx Testa: diversa perche' qui: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground; quella: The head
+frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte -> frontend/src/PianoDellaNotteTraccia.tsx Adesso: diversa perche' qui: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground; quella: "adesso 22:40": the browser's now, only while it falls inside the axis
+frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte -> frontend/src/PlannerInquadraStanotte.tsx SezioneStanotte: diversa perche' qui: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground; quella: Stanotte : the curve, window and highest
+frontend/src/CupolaDati.ts girate -> frontend/src/PlannerInquadraOggetti.ts lette: diversa perche' qui: The switches turned over from the start, as the browser kept them; quella: The switches as the browser kept them
+frontend/src/CupolaDati.ts girate -> frontend/src/MisureDeiFrame.tsx letta: diversa perche' qui: The switches turned over from the start, as the browser kept them; quella: the "other measure" remembered in the browser, if any
+frontend/src/CupolaDati.ts girate -> frontend/src/MisureDeiFrame.tsx ricorda: diversa perche' qui: The switches turned over from the start, as the browser kept them; quella: remembers the picked "other measure" in the browser
+frontend/src/CupolaDati.ts girate -> frontend/src/CupolaDati.ts useMostra: diversa perche' qui: The switches turned over from the start, as the browser kept them; quella: "Mostra": what is lit on the sky, as this browser remembers it
+frontend/src/CupolaDati.ts girate -> frontend/src/abbinamento.ts chiaveDelTelefono: diversa perche' qui: The switches turned over from the start, as the browser kept them; quella: The phone's key
+frontend/src/CupolaDati.ts useMostra -> frontend/src/cupola/segni.ts Voce: diversa perche' qui: "Mostra": what is lit on the sky, as this browser remembers it; quella: One switch of "Mostra"
+frontend/src/CupolaDati.ts useMostra -> frontend/src/ricercaVoci.ts contoDi: diversa perche' qui: "Mostra": what is lit on the sky, as this browser remembers it; quella: Quante voci il gruppo mostra su quante ne ha
+frontend/src/CupolaDati.ts useMostra -> frontend/src/cupola/segni.ts Mostra: diversa perche' qui: "Mostra": what is lit on the sky, as this browser remembers it; quella: Which switches are on
+frontend/src/CupolaDati.ts useMostra -> frontend/src/CupolaDati.ts girate: diversa perche' qui: "Mostra": what is lit on the sky, as this browser remembers it; quella: The switches turned over from the start, as the browser kept them
+frontend/src/CupolaDati.ts useMostra -> frontend/src/CupolaComandi.tsx ComandiDellaCupola: diversa perche' qui: "Mostra": what is lit on the sky, as this browser remembers it; quella: Over the sky, top left : the view, "Mostra", closer and away
+frontend/src/CupolaDati.ts domandaDelCielo -> frontend/src/cupola/vista.ts inquadrato: diversa perche' qui: The objects to ask for a stretch of sky, by steps; quella: What of the sky the camera sees, for asking its objects
+frontend/src/CupolaDati.ts domandaDelCielo -> frontend/src/MisureDati.ts intero: diversa perche' qui: The objects to ask for a stretch of sky, by steps; quella: a measure value rounded to a whole number
+frontend/src/CupolaDati.ts domandaDelCielo -> frontend/src/componenti/CampoIntero.tsx intero: diversa perche' qui: The objects to ask for a stretch of sky, by steps; quella: What a field holds
+frontend/src/CupolaDati.ts domandaDelCielo -> frontend/src/ImpostazioniLuna.tsx intero: diversa perche' qui: The objects to ask for a stretch of sky, by steps; quella: A whole number as written
+frontend/src/CupolaDati.ts domandaDelCielo -> frontend/src/PlannerInquadraOggetti.ts vistaDa: diversa perche' qui: The objects to ask for a stretch of sky, by steps; quella: The view to ask
+frontend/src/CupolaDati.ts sulla -> frontend/src/cupola/segni.ts Sulla: diversa perche' qui: A row of the Planner's lists as the dome draws it; quella: An object the page puts on the sky
+frontend/src/CupolaDati.ts sulla -> backend/astrolog/research/published.py _same: diversa perche' qui: A row of the Planner's lists as the dome draws it; quella: Whether the Center's measure is the register's
+frontend/src/CupolaDati.ts sulla -> frontend/src/cupola/segni.ts Dati: diversa perche' qui: A row of the Planner's lists as the dome draws it; quella: Everything the dome draws, as the page has it
+frontend/src/CupolaDati.ts sulla -> backend/astrolog/pipeline/sky.py _sky: diversa perche' qui: A row of the Planner's lists as the dome draws it; quella: Degrees J2000 in range
+frontend/src/CupolaDati.ts sulla -> backend/astrolog/research/reports.py _place: diversa perche' qui: A row of the Planner's lists as the dome draws it; quella: A place on the sky
+frontend/src/CupolaDati.ts rifai -> frontend/src/CupolaDati.ts useCieli: diversa perche' qui: how to ask again what did not come, if it is wanted; quella: The dome's sky from the backend
+frontend/src/CupolaDati.ts rifai -> frontend/src/SelezioneDati.ts letta: diversa perche' qui: how to ask again what did not come, if it is wanted; quella: a selection read's data, or the page's failure when the API says no
+frontend/src/CupolaDati.ts rifai -> frontend/src/Elenco.tsx Pagina: diversa perche' qui: how to ask again what did not come, if it is wanted; quella: La forma che una pagina qualunque ha
+frontend/src/CupolaDati.ts rifai -> frontend/src/ImpostazioniAccesso.tsx sezione: diversa perche' qui: how to ask again what did not come, if it is wanted; quella: The section's answer, or its refusal in words
+frontend/src/CupolaDati.ts rifai -> frontend/src/api/torre.ts useTorre: diversa perche' qui: how to ask again what did not come, if it is wanted; quella: The page, read again while it is in sight
+frontend/src/CupolaDati.ts useCieli -> frontend/src/CupolaDati.ts useCupola: diversa perche' qui: The dome's sky from the backend; quella: Everything the dome needs , from the rows and the object the page has
+frontend/src/CupolaDati.ts useCieli -> frontend/src/api/cupola.ts useViaLattea: diversa perche' qui: The dome's sky from the backend; quella: The Milky Way's light, a picture in the browser's memory
+frontend/src/CupolaDati.ts useCieli -> frontend/src/api/cupola.ts useNotteDelCielo: diversa perche' qui: The dome's sky from the backend; quella: Tonight's sky over the home site
+frontend/src/CupolaDati.ts useCieli -> frontend/src/PlannerInquadraOggetti.ts useInVista: diversa perche' qui: The dome's sky from the backend; quella: The objects of the view, with tonight's state
+frontend/src/CupolaDati.ts useCieli -> frontend/src/cupola/segni.ts Dati: diversa perche' qui: The dome's sky from the backend; quella: Everything the dome draws, as the page has it
+frontend/src/CupolaDati.ts useCupola -> frontend/src/CupolaDati.ts useCieli: diversa perche' qui: Everything the dome needs , from the rows and the object the page has; quella: The dome's sky from the backend
+frontend/src/CupolaDati.ts useCupola -> frontend/src/cupola/segni.ts Dati: diversa perche' qui: Everything the dome needs , from the rows and the object the page has; quella: Everything the dome draws, as the page has it
+frontend/src/CupolaDati.ts useCupola -> frontend/src/CupolaOra.ts percorsoDi: diversa perche' qui: Everything the dome needs , from the rows and the object the page has; quella: Where the object chosen goes through the bar's night, with its whole hours at the site
+frontend/src/CupolaDati.ts useCupola -> frontend/src/CupolaCielo.tsx Acceso: diversa perche' qui: Everything the dome needs , from the rows and the object the page has; quella: The dome lit, with everything over it
+frontend/src/CupolaDati.ts useCupola -> frontend/src/CupolaOra.ts useOra: diversa perche' qui: Everything the dome needs , from the rows and the object the page has; quella: The instant the sky is shown at
+frontend/src/CupolaDati.ts DatiDellaCupola -> frontend/src/CupolaCielo.tsx Pronto: diversa perche' qui: The dome as the page holds it; quella: What the drawing cannot do without
+frontend/src/CupolaDati.ts DatiDellaCupola -> frontend/src/CupolaCielo.tsx useCupolaPigra: diversa perche' qui: The dome as the page holds it; quella: The dome's file, three.js with it
+frontend/src/CupolaDati.ts DatiDellaCupola -> frontend/src/CupolaCielo.tsx CupolaCielo: diversa perche' qui: The dome as the page holds it; quella: The Planner's sky on the desktop : the dome, its controls, the legend, the notice of an object under the
+frontend/src/CupolaDati.ts DatiDellaCupola -> frontend/src/CupolaComandi.tsx LegendaDellaCupola: diversa perche' qui: The dome as the page holds it; quella: The legend : the catalogues lit with their colours, or the scale of my hours
+frontend/src/CupolaDati.ts DatiDellaCupola -> frontend/src/CupolaCielo.tsx Props: diversa perche' qui: The dome as the page holds it; quella: the sky's part of the page
+frontend/src/CupolaDati.ts campoDelVolo -> frontend/src/cupola/vista.ts volo: diversa perche' qui: Degrees in view at the end of a flight, by the object's size; quella: The flight to a direction of the world, until campo degrees of sky fill the view
+frontend/src/CupolaDati.ts campoDelVolo -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' qui: Degrees in view at the end of a flight, by the object's size; quella: Planner v84 786
+frontend/src/CupolaDati.ts campoDelVolo -> backend/astrolog/units.py radius_deg: diversa perche' qui: Degrees in view at the end of a flight, by the object's size; quella: Without a size the object is a point
+frontend/src/CupolaDati.ts campoDelVolo -> frontend/src/cupola/segni.ts raggioInPx: diversa perche' qui: Degrees in view at the end of a flight, by the object's size; quella: half of a region, px
+frontend/src/CupolaDati.ts campoDelVolo -> backend/astrolog/spine/identify_score.py _size_term: diversa perche' qui: Degrees in view at the end of a flight, by the object's size; quella: 0..1 on the log of the size
+frontend/src/CupolaDati.ts Adesso -> frontend/src/CupolaComandi.tsx PillolaDiAdesso: diversa perche' qui: Where an object stands at the hour the dome shows; quella: How an object stands at the hour shown
+frontend/src/CupolaDati.ts Adesso -> frontend/src/CupolaOra.ts useAdesso: diversa perche' qui: Where an object stands at the hour the dome shows; quella: The clock, a minute at a time
+frontend/src/CupolaDati.ts Adesso -> frontend/src/PlannerScheda.tsx dettoAdesso: diversa perche' qui: Where an object stands at the hour the dome shows; quella: "alto alle 21:40, verso est", or under the horizon at that hour
+frontend/src/CupolaDati.ts Adesso -> frontend/src/DashboardMeteo.tsx giudizioDi: diversa perche' qui: Where an object stands at the hour the dome shows; quella: The pill, as the Weather words it
+frontend/src/CupolaDati.ts Adesso -> frontend/src/CieloLista.tsx Riga: diversa perche' qui: Where an object stands at the hour the dome shows; quella: A row of the list
+frontend/src/CupolaDati.ts estremi -> frontend/src/DashboardMeteo.tsx Curva: diversa perche' qui: zero hours is an object whose frames do not say their time; quella: A next night's small chart : the Transparency in the dark and the Moon's rise or set over the sky's bands,
+frontend/src/CupolaDati.ts estremi -> frontend/src/i18n/index.ts minutiOOre: diversa perche' qui: zero hours is an object whose frames do not say their time; quella: A duration in whole minutes under the hour, else as oreEMinuti
+frontend/src/CupolaDati.ts estremi -> frontend/src/disegnoDelTreno.ts Quaderno.bb: diversa perche' qui: zero hours is an object whose frames do not say their time; quella: grows the whole drawing's box and the open group's box to hold the points
+frontend/src/CupolaDati.ts estremi -> frontend/src/i18n/index.ts durata: diversa perche' qui: zero hours is an object whose frames do not say their time; quella: Quanto e' durata una cosa, come si legge
+frontend/src/CupolaDati.ts estremi -> frontend/src/RicercaOggettiDati.ts secondi: diversa perche' qui: zero hours is an object whose frames do not say their time; quella: 0,31 with its sign for arcseconds
+frontend/src/CupolaOra.ts capi -> frontend/src/DashboardNotte.tsx asseDi: diversa perche' qui: The bar's ends; quella: The time axis of the chart's span, from its start and end instants
+frontend/src/CupolaOra.ts capi -> frontend/src/DashboardNotte.tsx inizioDi: diversa perche' qui: The bar's ends; quella: The cursor's first step
+frontend/src/CupolaOra.ts capi -> frontend/src/Stanotte.tsx trattiDelBuio: diversa perche' qui: The bar's ends; quella: I tratti del buio, uniti come la lingua unisce
+frontend/src/CupolaOra.ts capi -> frontend/src/RicercaCurva.tsx notteDi: diversa perche' qui: The bar's ends; quella: The night a measure belongs to, or its day where the calendar ends
+frontend/src/CupolaOra.ts capi -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' qui: The bar's ends; quella: The dark band on a night curve's box
+frontend/src/CupolaOra.ts useAdesso -> frontend/src/PianoDellaNotteTraccia.tsx useOra: diversa perche' qui: The clock, a minute at a time; quella: The browser's clock, again each minute
+frontend/src/CupolaOra.ts useAdesso -> frontend/src/CupolaOra.ts alMinuto: diversa perche' qui: The clock, a minute at a time; quella: now, to the minute
+frontend/src/CupolaOra.ts useAdesso -> frontend/src/CupolaOra.ts useOra: diversa perche' qui: The clock, a minute at a time; quella: The instant the sky is shown at
+frontend/src/CupolaOra.ts useAdesso -> frontend/src/CupolaDati.ts Adesso: diversa perche' qui: The clock, a minute at a time; quella: Where an object stands at the hour the dome shows
+frontend/src/CupolaOra.ts useAdesso -> frontend/src/PlannerDati.ts puntoDiAdesso: diversa perche' qui: The clock, a minute at a time; quella: The track's point nearest the computer's clock, or null outside the night it covers
+frontend/src/CupolaOra.ts alMinuto -> frontend/src/CupolaOra.ts useAdesso: diversa perche' qui: now, to the minute; quella: The clock, a minute at a time
+frontend/src/CupolaOra.ts alMinuto -> frontend/src/PianoDellaNotteTraccia.tsx useOra: diversa perche' qui: now, to the minute; quella: The browser's clock, again each minute
+frontend/src/CupolaOra.ts alMinuto -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' qui: now, to the minute; quella: The axis' minutes
+frontend/src/CupolaOra.ts alMinuto -> frontend/src/i18n/index.ts cieloOre: diversa perche' qui: now, to the minute; quella: Un punto del cielo come lo scrive la tavola del Planner : ore e minuti, gradi e primi, al minuto arrotondato
+frontend/src/CupolaOra.ts alMinuto -> frontend/src/PianoDellaNotteDati.ts adesso: diversa perche' qui: now, to the minute; quella: The "adesso" line
+frontend/src/CupolaOra.ts useOra -> frontend/src/cupola/conti.ts gira: diversa perche' qui: The instant the sky is shown at; quella: A vector turned by a quaternion
+frontend/src/CupolaOra.ts useOra -> frontend/src/CupolaOra.ts useAdesso: diversa perche' qui: The instant the sky is shown at; quella: The clock, a minute at a time
+frontend/src/CupolaOra.ts useOra -> frontend/src/PianoDellaNotteTraccia.tsx useOra: diversa perche' qui: The instant the sky is shown at; quella: The browser's clock, again each minute
+frontend/src/CupolaOra.ts useOra -> frontend/src/CupolaDati.ts useCupola: diversa perche' qui: The instant the sky is shown at; quella: Everything the dome needs , from the rows and the object the page has
+frontend/src/CupolaOra.ts useOra -> frontend/src/CupolaOra.ts capi: diversa perche' qui: The instant the sky is shown at; quella: The bar's ends
+frontend/src/CupolaOra.ts Ora -> frontend/src/RicercaCurva.tsx oraDi: diversa perche' qui: The bar's hour, as the page holds it; quella: "02:08 UT"
+frontend/src/CupolaOra.ts Ora -> frontend/src/PianoDellaNotteTraccia.tsx useOra: diversa perche' qui: The bar's hour, as the page holds it; quella: The browser's clock, again each minute
+frontend/src/CupolaOra.ts Ora -> frontend/src/CupolaBarra.tsx Comandi: diversa perche' qui: The bar's hour, as the page holds it; quella: An hour back, the running night, an hour on, now
+frontend/src/CupolaOra.ts Ora -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' qui: The bar's hour, as the page holds it; quella: The hour ticks under the timeline
+frontend/src/CupolaOra.ts Ora -> frontend/src/PianoDellaNotteDati.ts perche: diversa perche' qui: The bar's hour, as the page holds it; quella: A reason of the block's hour
+frontend/src/CupolaOra.ts percorsoDi -> frontend/src/cupola/segni.ts PassoDelPercorso: diversa perche' qui: Where the object chosen goes through the bar's night, with its whole hours at the site; quella: A point of the night's path of the object chosen
+frontend/src/CupolaOra.ts percorsoDi -> frontend/src/cupola/segni.ts segnaPercorso: diversa perche' qui: Where the object chosen goes through the bar's night, with its whole hours at the site; quella: The night's path of the object chosen, with a tick at each whole hour
+frontend/src/CupolaOra.ts percorsoDi -> frontend/src/cupola/segni.ts trattoDi: diversa perche' qui: Where the object chosen goes through the bar's night, with its whole hours at the site; quella: which stretch a step of the path belongs to
+frontend/src/CupolaOra.ts percorsoDi -> frontend/src/Cupola.tsx Percorso: diversa perche' qui: Where the object chosen goes through the bar's night, with its whole hours at the site; quella: The night's path of the object chosen
+frontend/src/CupolaOra.ts percorsoDi -> frontend/src/cartelle.tsx rigaDelRiquadro: diversa perche' qui: Where the object chosen goes through the bar's night, with its whole hours at the site; quella: One row of the overlap box
+frontend/src/i18n/index.ts oraNelFuso -> frontend/src/i18n/index.ts orario: diversa perche' qui: An instant at a site, "21:40", in the zone the backend names; quella: L'ora di un istante, nel fuso di chi guarda
+frontend/src/i18n/index.ts oraNelFuso -> frontend/src/PlannerScheda.tsx dettoAdesso: diversa perche' qui: An instant at a site, "21:40", in the zone the backend names; quella: "alto alle 21:40, verso est", or under the horizon at that hour
+frontend/src/i18n/index.ts oraNelFuso -> frontend/src/i18n/index.ts oraDelSito: diversa perche' qui: An instant at a site, "21:40", in the zone the backend names; quella: L'ora di un istante nel fuso del sito, come 15:49
+frontend/src/i18n/index.ts oraNelFuso -> frontend/src/i18n/index.ts giornoBreve: diversa perche' qui: An instant at a site, "21:40", in the zone the backend names; quella: Il giorno di un istante col mese per esteso e senza anno, nel fuso di chi guarda come giorno
+frontend/src/i18n/index.ts oraNelFuso -> frontend/src/SezioneSenzaData.tsx nelCampo: diversa perche' qui: An instant at a site, "21:40", in the zone the backend names; quella: Una data YYYY-MM-DD come si scrive nel campo
+frontend/src/ImpostazioniSitiOrizzonte.tsx altezzaA -> frontend/src/RicercaDati.ts bloccoEAltezza: diversa perche' e' il disegno dell'orizzonte nelle Impostazioni, qui cambia solo il conto dell'angolo; quella: The hours of a block and its altitude at the two ends
+frontend/src/ImpostazioniSitiOrizzonte.tsx Disegno -> frontend/src/RicercaNotte.tsx BloccoDellaSerie: diversa perche' e' il disegno dell'orizzonte nelle Impostazioni, qui cambia solo il conto dell'angolo; quella: A series on the track
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' e' il disegno dell'orizzonte nelle Impostazioni, qui cambia solo il conto dell'angolo; quella: A row of the card
+frontend/src/Planner.tsx Planner -> frontend/src/Archivio.tsx Archivio: diversa perche' qui: Planner > Cielo profondo , the Cielo mode; quella: L'Archivio : cosa hai ripreso, a carte o in elenco, con la testa di tutto l'archivio, la ricerca e i nove
+frontend/src/PlannerInquadraOggetti.ts postoLibero -> frontend/src/PlannerInquadraQui.tsx Quanti: diversa perche' qui: px each label keeps free, with quanti percent of the objects that fit; quella: How many objects on the sky
+frontend/src/PlannerInquadraOggetti.ts postoLibero -> frontend/src/cielo/messaggi.ts Posto: diversa perche' qui: px each label keeps free, with quanti percent of the objects that fit; quella: A place on the sky, J2000 degrees
+frontend/src/PlannerInquadraOggetti.ts postoLibero -> frontend/src/cupola/segni.ts foglio: diversa perche' qui: px each label keeps free, with quanti percent of the objects that fit; quella: The page being written
+frontend/src/PlannerInquadraOggetti.ts postoLibero -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' qui: px each label keeps free, with quanti percent of the objects that fit; quella: review question for frames shot outside any site
+frontend/src/PlannerInquadraOggetti.ts postoLibero -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' qui: px each label keeps free, with quanti percent of the objects that fit; quella: a place of the setup's wheel, as the API sends it
+frontend/src/PlannerInquadraOggetti.ts aScatti -> frontend/src/i18n/index.ts gradi: diversa perche' qui: A width of sky by steps of the zoom; quella: Un angolo intero coi gradi attaccati
+frontend/src/PlannerInquadraOggetti.ts aScatti -> frontend/src/CupolaDati.ts domandaDelCielo: diversa perche' qui: A width of sky by steps of the zoom; quella: The objects to ask for a stretch of sky, by steps
+frontend/src/PlannerInquadraOggetti.ts aScatti -> frontend/src/PlannerInquadraOggetti.ts vistaDa: diversa perche' qui: A width of sky by steps of the zoom; quella: The view to ask
+frontend/src/PlannerInquadraOggetti.ts aScatti -> frontend/src/contiDelSetup.ts GRADI: diversa perche' qui: A width of sky by steps of the zoom; quella: a field of view as width by height in degrees
+frontend/src/PlannerInquadraOggetti.ts aScatti -> frontend/src/cielo/messaggi.ts scalaDelCampo: diversa perche' qui: A width of sky by steps of the zoom; quella: The other way
+frontend/src/PlannerInquadraOggetti.ts vistaDa -> frontend/src/cupola/vista.ts Quadro: diversa perche' qui: The view to ask; quella: A sky as large as the page gives it
+frontend/src/PlannerInquadraOggetti.ts vistaDa -> frontend/src/CupolaDati.ts domandaDelCielo: diversa perche' qui: The view to ask; quella: The objects to ask for a stretch of sky, by steps
+frontend/src/PlannerInquadraOggetti.ts vistaDa -> frontend/src/cupola/vista.ts sguardoDi: diversa perche' qui: The view to ask; quella: The view of a camera at t
+frontend/src/PlannerInquadraOggetti.ts useScelte -> frontend/src/PlannerInquadraQui.tsx ConScelte: diversa perche' qui: The switches with the browser's memory, and how to change some; quella: What the legends of the photo and of the dome share
+frontend/src/PlannerInquadraQui.tsx tinta -> frontend/src/cupola/scena.ts Tinta: diversa perche' qui: Each group's colour, for its shapes, labels and legend; quella: Reads a colour of the sheet by its token
+frontend/src/PlannerInquadraQui.tsx ConScelte -> frontend/src/PlannerInquadraOggetti.ts useScelte: diversa perche' qui: What the legends of the photo and of the dome share; quella: The switches with the browser's memory, and how to change some
+frontend/src/PlannerInquadraQui.tsx ConScelte -> frontend/src/Archivio.tsx scelteDa: diversa perche' qui: What the legends of the photo and of the dome share; quella: The archive criteria chosen in the address
+frontend/src/PlannerInquadraQui.tsx ConScelte -> frontend/src/Archivio.tsx Scelte: diversa perche' qui: What the legends of the photo and of the dome share; quella: The values chosen for each archive criterion, read from the address
+frontend/src/PlannerInquadraQui.tsx ConScelte -> frontend/src/Notti.tsx Scelte: diversa perche' qui: What the legends of the photo and of the dome share; quella: The values chosen per Nights criterion, read from the address
+frontend/src/PlannerInquadraQui.tsx ConScelte -> frontend/src/PlannerInquadraOggetti.ts useOggetti: diversa perche' qui: What the legends of the photo and of the dome share; quella: "Cosa c'e' qui" : which objects of the catalogue go over the photo, where, and what is under a tap
+frontend/src/PlannerInquadraQui.tsx Quanti -> frontend/src/PlannerInquadraOggetti.ts postoLibero: diversa perche' qui: How many objects on the sky; quella: px each label keeps free, with quanti percent of the objects that fit
+frontend/src/PlannerInquadraQui.tsx vociDeiGruppi -> frontend/src/PlannerInquadraQui.tsx LegendaDegliOggetti: diversa perche' qui: The groups of catalogues with their colours, each one a switch; quella: The legend, that is the filter too
+frontend/src/PlannerInquadraQui.tsx vociDeiGruppi -> frontend/src/PlannerInquadraOggetti.ts Scelte: diversa perche' qui: The groups of catalogues with their colours, each one a switch; quella: The switches of "Cosa c'e' qui", as this browser remembers them
+frontend/src/PlannerInquadraQui.tsx vociDeiGruppi -> frontend/src/PlannerInquadraQui.tsx filtriAccesi: diversa perche' qui: The groups of catalogues with their colours, each one a switch; quella: How many switches are off their start
+frontend/src/PlannerInquadraQui.tsx vociDeiGruppi -> frontend/src/ricercaVoci.ts gruppiDi: diversa perche' qui: The groups of catalogues with their colours, each one a switch; quella: I gruppi con voci, nell'ordine della tavola
+frontend/src/PlannerInquadraQui.tsx vociDeiGruppi -> frontend/src/PlannerInquadraOggetti.ts tenutiDa: diversa perche' qui: The groups of catalogues with their colours, each one a switch; quella: What to keep, from the switches and the field of the setup, if there is one
+frontend/src/PlannerInquadraQui.tsx LegendaDegliOggetti -> frontend/src/PlannerInquadraQui.tsx vociDeiGruppi: diversa perche' qui: The legend, that is the filter too; quella: The groups of catalogues with their colours, each one a switch
+frontend/src/PlannerInquadraQui.tsx LegendaDegliOggetti -> frontend/src/PlannerInquadra.tsx SopraLaFoto: diversa perche' qui: The legend, that is the filter too; quella: The photo's credit, the legend of its objects and what is under a tap
+frontend/src/PlannerScheda.tsx Altezza -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' qui: An altitude in large, what it is beside it, and how it stands; quella: Line of a Planner settings card
+frontend/src/PlannerScheda.tsx Altezza -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' qui: An altitude in large, what it is beside it, and how it stands; quella: head numbers
+frontend/src/PlannerScheda.tsx Altezza -> frontend/src/ImpostazioniNinaNotte.tsx Fila: diversa perche' qui: An altitude in large, what it is beside it, and how it stands; quella: A row
+frontend/src/PlannerScheda.tsx Altezza -> frontend/src/ImpostazioniScansioni.tsx Testa: diversa perche' qui: An altitude in large, what it is beside it, and how it stands; quella: A card's head in the services' cards : big title, its line under, extras right
+frontend/src/PlannerScheda.tsx Altezza -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' qui: An altitude in large, what it is beside it, and how it stands; quella: A row of the card
+frontend/src/PlannerScheda.tsx dettoAdesso -> frontend/src/CupolaDati.ts Adesso: diversa perche' qui: "alto alle 21:40, verso est", or under the horizon at that hour; quella: Where an object stands at the hour the dome shows
+frontend/src/PlannerScheda.tsx dettoAdesso -> frontend/src/PianoDellaNotteTraccia.tsx Adesso: diversa perche' qui: "alto alle 21:40, verso est", or under the horizon at that hour; quella: "adesso 22:40": the browser's now, only while it falls inside the axis
+frontend/src/PlannerScheda.tsx dettoAdesso -> frontend/src/i18n/index.ts oraNelFuso: diversa perche' qui: "alto alle 21:40, verso est", or under the horizon at that hour; quella: An instant at a site, "21:40", in the zone the backend names
+frontend/src/PlannerScheda.tsx dettoAdesso -> frontend/src/CupolaBarra.tsx Comandi: diversa perche' qui: "alto alle 21:40, verso est", or under the horizon at that hour; quella: An hour back, the running night, an hour on, now
+frontend/src/PlannerScheda.tsx dettoAdesso -> frontend/src/RicercaCurva.tsx oraDi: diversa perche' qui: "alto alle 21:40, verso est", or under the horizon at that hour; quella: "02:08 UT"
+frontend/src/PlannerScheda.tsx SegnoDellOra -> frontend/src/PlannerInquadraStanotte.tsx Curva: diversa perche' qui: The hour shown on the night's curve; quella: The curve : the dark, the minimum altitude dashed, the object's path with its area and the line of now, then
+frontend/src/PlannerScheda.tsx SegnoDellOra -> frontend/src/RicercaCurva.tsx oraDi: diversa perche' qui: The hour shown on the night's curve; quella: "02:08 UT"
+frontend/src/PlannerScheda.tsx SegnoDellOra -> frontend/src/MeteoCielo.tsx LineeDelCielo: diversa perche' qui: The hour shown on the night's curve; quella: The chart's lines over the clouds
+frontend/src/PlannerScheda.tsx SegnoDellOra -> frontend/src/MeteoCieloTelefono.tsx MeteoCieloTelefono: diversa perche' qui: The hour shown on the night's curve; quella: The phone's sky chart : the same data as the desktop, its own drawing
+frontend/src/PlannerScheda.tsx SegnoDellOra -> frontend/src/CupolaOra.ts Ora: diversa perche' qui: The hour shown on the night's curve; quella: The bar's hour, as the page holds it
+frontend/src/PlannerScheda.tsx PlannerScheda -> frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte: diversa perche' qui: The card of the chosen object : its kind, the catalogue, my shots, the night's curve and two rows; quella: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground
+frontend/src/PlannerScheda.tsx PlannerScheda -> frontend/src/PlannerInquadraQui.tsx Scheda: diversa perche' qui: The card of the chosen object : its kind, the catalogue, my shots, the night's curve and two rows; quella: One object's card
+frontend/src/PlannerScheda.tsx PlannerScheda -> frontend/src/PlannerInquadraStanotte.tsx Curva: diversa perche' qui: The card of the chosen object : its kind, the catalogue, my shots, the night's curve and two rows; quella: The curve : the dark, the minimum altitude dashed, the object's path with its area and the line of now, then
+frontend/src/api/cupola.ts Vista -> frontend/src/CupolaCielo.tsx Props: diversa perche' qui: The three ways to see the sky : Cupola, Sfera, Dentro; quella: the sky's part of the page
+frontend/src/cupola/motore.ts Avvio -> frontend/src/CupolaCielo.tsx Props: diversa perche' qui: What the page gives once, and what it hears back; quella: the sky's part of the page
+frontend/src/cupola/motore.ts creaMotore -> backend/astrolog/spine/inventory.py camera_spellings: diversa perche' qui: Starts the dome on a canvas; quella: The camera and offset pairs its files write
+frontend/src/cupola/motore.ts creaMotore -> backend/astrolog/api/settings_nina.py write_camera_start: diversa perche' qui: Starts the dome on a canvas; quella: Writes one camera's band
+frontend/src/cupola/motore.ts gesti -> frontend/src/cupola/motore.ts Avvio: diversa perche' qui: Drag, pinch, wheel and tap on the canvas; quella: What the page gives once, and what it hears back
+frontend/src/cupola/vista.ts vistaDi -> frontend/src/CupolaCielo.tsx Props: diversa perche' qui: Which of the three views it is, halfway moves going to the nearer; quella: the sky's part of the page
+frontend/src/Cupola.tsx Cupola -> frontend/src/cupola/motore.ts creaMotore: diversa perche' qui: The dome : the canvas three.js draws on and the names over it; quella: Starts the dome on a canvas
+frontend/src/CupolaCielo.tsx Props -> frontend/src/Archivio.tsx Vista: diversa perche' qui: the sky's part of the page; quella: The view shown, kept in the address
+frontend/src/CupolaCielo.tsx Props -> frontend/src/cupola/motore.ts Avvio: diversa perche' qui: the sky's part of the page; quella: What the page gives once, and what it hears back
+frontend/src/CupolaComandi.tsx ComandiDellaCupola -> frontend/src/CupolaCielo.tsx Props: diversa perche' qui: Over the sky, top left : the view, "Mostra", closer and away; quella: the sky's part of the page
+frontend/src/CupolaDati.ts DatiDellaCupola -> frontend/src/Scansiona.tsx conSaltate: diversa perche' qui: The dome as the page holds it; quella: whether a scan command's answer carries the skipped folders

@@ -595,8 +595,22 @@ la pagina tace invece di scrivere un numero che nessuno ha misurato.
 inquadri, scrivi le ore per filtro e lo salvi come **progetto**. E' il posto unico dove un progetto
 nasce e si completa: ci arrivi anche da *Progetti* (*Reinquadra* e *Scrivi l'obiettivo*), dalla
 *Dashboard* (*Crea un progetto*) e da un oggetto dell'*Archivio*. Per ora il Planner fa il
-**Cielo profondo**; *Sistema solare* ed *Eventi* sono in testa ma spenti, e mentre cerchi non c'e'
-ancora la cupola col cielo di stanotte (vedi *Cosa non fa ancora*).
+**Cielo profondo**; *Sistema solare* ed *Eventi* sono in testa ma spenti (vedi *Cosa non fa ancora*).
+
+**Il cielo di stanotte.** Sul computer, mentre cerchi, vedi il cielo sopra il tuo sito in tre modi: **Cupola**, da
+fuori, con la metà davanti aperta per guardarci dentro; **Dentro**, come dal tuo posto di osservazione, col tuo
+orizzonte e i tuoi alberi se li hai segnati; **Sfera**, tutto il cielo, anche quello sotto l'orizzonte. Trascini per
+girare, usi la rotella o *−* e *+* per avvicinarti. In basso la **barra della notte** va dal tramonto all'alba: la
+trascini, fai scorrere la notte con *▶*, torni ad *Adesso*. Il filo chiaro sulla barra dice quando c'è la Luna. Cielo,
+lista e scheda dicono sempre la stessa ora: *alto*, *basso* (sotto la tua altezza minima), *coperto* (dietro il tuo
+orizzonte) o *sotto*. I colori sono quelli dei cataloghi, scritti nella legenda. *Mostra* accende e spegne ogni cosa,
+decide quanti oggetti vedere e quali cataloghi; il browser se lo ricorda.
+
+Se scegli **un oggetto**, il cielo si gira verso di lui e disegna il suo **percorso della notte**, con le ore: la linea
+è intera dove lo puoi riprendere e tratteggiata dove il tuo orizzonte lo copre. Se a quell'ora è sotto l'orizzonte un
+avviso ti dice quando sale e ti ci porta. *Pianifica* vola fino a lui e apre l'inquadratura. Con la lista **Le mie
+riprese** il cielo si colora dove hai più ore. Se il browser ha la grafica 3D spenta, la pagina te lo dice e la lista
+funziona lo stesso.
 
 **Trovare un oggetto.** Scrivi nella ricerca la sigla in qualunque grafia (*m31*, *Messier 31*,
 *NGC 7000*) o il nome comune come lo scrive il catalogo, per ora in inglese (*Veil*): cerca in **tutto il catalogo** dell'app, non solo fra cio'
@@ -630,8 +644,8 @@ dice *Soglie cambiate: le ore si stanno riscrivendo.* e si aggiorna da sola entr
 avvio dice *Il cielo di stanotte è in preparazione*. Senza un sito di casa le ore non ci sono e
 la pagina te lo chiede (*Aggiungi sito*).
 
-**La scheda dell'oggetto.** Toccando un oggetto si apre la sua scheda: magnitudine, dimensione,
-fin dove sale stanotte e per quanto sta sopra la tua altezza minima col buio, la curva
+**La scheda dell'oggetto.** Toccando un oggetto si apre la sua scheda, al posto della lista (*← Lista* la riporta): magnitudine, dimensione,
+quanto e' alto all'ora della barra e da che parte, fin dove sale stanotte e per quanto sta sopra la tua altezza minima col buio, la curva
 dell'altezza lungo la notte, le tue riprese (*Archivio ↗* le apre). Le ore tengono conto
 dell'orizzonte del sito: un oggetto che passa dietro un tetto ha due tratti, scritti uno dopo l'altro. **Stanotte** aggiunge la finestra utile, la Luna per ogni filtro, il
 passaggio al meridiano (la montatura gira) e il rimando al *Meteo di stanotte*. **Periodo
@@ -1759,7 +1773,7 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
   un riquadro scuro, finche' non arriva il suo disegno. Il modo non si cambia ancora dalla barra
   in alto: si cambia da *Impostazioni*, *Generale*.
 - **Nella Dashboard** il grafico non ha ancora la vista dei progetti, con le loro curve.
-- **Nel Planner manca la cupola col cielo di stanotte** mentre cerchi un oggetto; e sul telefono
+- **Nel Planner, sul telefono**, manca la cupola col cielo di stanotte, e
   l'inquadratura mostra lo schema alla scala vera, senza la foto del cielo e senza spostare il
   centro. *Sistema solare* ed *Eventi* non ci sono ancora, e il cielo del catalogo si calcola solo per il
   sito di casa.

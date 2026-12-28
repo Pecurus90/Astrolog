@@ -1248,3 +1248,4 @@ test_an_observer_s_name_lasts_a_month - il nome vale una notte o un file, non un
 un modello ha i suoi cinque campi, ognuno com'e' ammesso - i campi sono sei con le parti tolte: un modello ha i suoi campi e basta, ognuno com'e' ammesso
 cinquanta alla volta, e tutte nel CSV - ora a pagine di venti: venti per pagina, e tutte nel CSV
 cinquanta righe alla volta - ora a pagine di venti: venti righe per pagina; un altro ordine o una ricerca tornano alla prima
+la x chiude la scheda e toglie l'oggetto dall'indirizzo - la scheda sta al posto della lista (Marco 28/12): «← Lista» chiude la scheda e toglie l'oggetto dall'indirizzo

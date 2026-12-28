@@ -16,7 +16,8 @@ Aladin Lite sotto il campo per inquadrare. Lo schema che resta senza la foto sta
 | Vedo cosa c'e' in ogni pezzo di cielo, e avvicinandomi ne vedo di piu' | `test_sky_labels.py`, `test_api_sky_objects.py`, *planner-oggetti* |
 | Tocco un punto, so cosa c'e' e lo inquadro col mio setup | `test_api_sky_objects.py`, *planner-oggetti*, *planner-inquadra-questo* |
 | La cupola gira come il cielo vero dal mio sito, coi miei bordi e le mie ore | `test_ephemeris_dome.py`, `test_api_dome.py`, `test_cielo_cupola.py` |
-| La cupola a schermo: ora, orizzonte del sito, cosa e' alto, le mie riprese | passo 45.0.3 |
+| La cupola a schermo: ora, orizzonte del sito, cosa e' alto, le mie riprese | `cupola-pagina.test.tsx`, `cupola-segni.test.ts`, `cupola-motore.test.ts` |
+| Le costellazioni sono corrette, da nord e da sud (Marco, 28/12/2026) | `cupola-conti.test.ts`: contro Skyfield, da Asiago e da Santiago |
 
 ## Il cielo fotografato
 
@@ -76,7 +77,7 @@ Aladin Lite sotto il campo per inquadrare. Lo schema che resta senza la foto sta
 ## Cosa c'e' qui
 
 Gli oggetti del catalogo sopra la foto (Marco, 27/12/2026), come i nomi su una mappa stradale. Solo con la foto;
-sul telefono dal passo 44.3.2.11. La cupola usera' gli stessi gruppi, colori e regola (45.0.3).
+sul telefono dal passo 44.3.2.11. La cupola usa gli stessi gruppi, colori, regola e «Quanti oggetti».
 
 - **Gruppi e colori**, nell'ordine che decide per un oggetto di piu' cataloghi: Messier fucsia, NGC giallo (Marco), IC
   verde, Sharpless e RCW azzurro, LBN corallo, vdB e Cederblad blu, LDN e Barnard bianco tratteggiato, le
@@ -107,8 +108,9 @@ sul telefono dal passo 44.3.2.11. La cupola usera' gli stessi gruppi, colori e r
 
 ## La cupola
 
-Dati dal backend (45.0.2, fatti); la pagina e' il passo 45.0.3. Tavola: `cupola.js` in
-`handoff/desktop/pagine/componenti/`: la pagina ne prende il disegno, non i conti ne' i dati.
+Dati dal backend (45.0.2), pagina in `frontend/src/cupola/` con three.js 0.188.0 (45.0.3; ADR 0057). Tavola: `cupola.js` in
+`handoff/desktop/pagine/componenti/`: la pagina ne prende il disegno, non i conti ne' i dati. Solo sul computer: sul
+telefono al passo 44.3.2.11.
 
 | dato | rotta | da dove |
 |---|---|---|
@@ -134,4 +136,28 @@ Dati dal backend (45.0.2, fatti); la pagina e' il passo 45.0.3. Tavola: `cupola.
 - **Le mie riprese**: una riga per oggetto, dal piu' ripreso, con quanti frame non dicono il loro tempo. Luna, pianeti,
   comete e asteroidi non ci sono: non hanno un posto fisso.
 - Senza sito o fuso la notte lo dice (`no_site`), non ancora scritta anche (`pending`): il cielo fisso c'e' lo stesso.
-- Al 45.0.3, con la pagina: HYG, le figure di Stellarium e la NASA nei crediti delle Impostazioni.
+
+### A schermo
+
+Scelte di Marco del 28/12/2026, su un confronto prima e dopo.
+
+- **Tre viste.** *Cupola*: da fuori, con la meta' verso chi guarda aperta; si vede dentro, come da terra. *Dentro*: dal
+  centro, coi bordi del sito come muro. *Sfera*: tutto il cielo visto da fuori come un globo
+  celeste (le figure vicine al rovescio, come su ogni globo), trasparente, il lato lontano attenuato, in alto il
+  polo che si vede dal sito. Si parte dalla Cupola, voltata dove passano i pianeti: a sud; da un sito australe, a nord.
+- **La lista comanda il cielo.** «Le mie riprese» lo colora con le ore (dal viola al giallo chiaro; il massimo e' la piu'
+  ripresa) sulla Sfera, girata dove ce ne sono di piu'; le altre liste tornano alla Cupola. Una lista nuova gira la
+  Cupola verso i suoi primi, se meno di meta' si vede. I numeri vanno sulle prime 12 righe; chi ne coprirebbe un altro
+  resta un puntino.
+- **Scegliere un oggetto** gira il cielo verso di lui e apre la scheda al posto della lista («← Lista»). L'arco e' il
+  suo percorso della notte, con le ore: intero nel cielo libero, tratteggiato dietro i bordi del sito. *Pianifica* vola
+  da lui, poi apre l'inquadratura; scegliere altro, tornare alla lista o chiedere una vista l'annulla, e il cielo torna dov'era.
+- **Un cambio di vista arriva sempre in fondo**: finche' cammina, trascinare e la rotella non lo fermano.
+- **L'ora e' una** per cielo, barra, lista e scheda. La barra va dal tramonto all'alba (`chart` di `/tonight`); si parte
+  da adesso, di giorno dall'inizio del buio. Dove sta un oggetto a quell'ora lo dice la pagina col giro del cielo: e'
+  geometria del disegno, e l'ora la sceglie chi guarda. *Sotto* l'orizzonte, *coperto* dai bordi del sito, *basso*
+  sotto l'altezza minima dei Criteri, *alto*. Le ore visibili restano quelle scritte dal backend.
+- **Sotto l'orizzonte** un avviso dice fin dove sale e a che ora; porta a quell'ora, o alla Sfera.
+- **«Mostra»**: pianeti, Luna e Sole, costellazioni, Via Lattea, eclittica, griglia (spenta di partenza), nomi, altezza
+  minima, numeri della lista, i cataloghi e «Quanti oggetti». Il browser ricorda.
+- **Senza WebGL**, o se il cielo non arriva, la carta lo dice e la lista resta.

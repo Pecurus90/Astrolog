@@ -64,7 +64,14 @@ def sky_night(conn: sqlite3.Connection = Depends(get_db)) -> SkyNight:
     `/tonight` has the same night's hours, twilights and Moon phase."""
     home = home_site(conn)
     if home is None:
-        return SkyNight(state=SkyState.NO_SITE, night=None, site=None, from_deg=None, to_deg=None)
+        return SkyNight(
+            state=SkyState.NO_SITE,
+            night=None,
+            site=None,
+            timezone=None,
+            from_deg=None,
+            to_deg=None,
+        )
     row = written_tonight(conn, home)
     sky = DomeSky() if row is None else DomeSky.model_validate_json(row["dome_json"])
     missing = SkyState.PENDING if home.timezone else SkyState.NO_SITE
@@ -72,6 +79,7 @@ def sky_night(conn: sqlite3.Connection = Depends(get_db)) -> SkyNight:
         state=missing if row is None else SkyState.READY,
         night=None if row is None else row["night_date"],
         site=home.name,
+        timezone=home.timezone,
         **_edges(conn, home.id),
         **dict(sky),
     )

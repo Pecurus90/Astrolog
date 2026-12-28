@@ -1,7 +1,7 @@
 # 0057 -- La carta del cielo nel Planner: cupola nostra per orientarsi, Aladin Lite per inquadrare
 
 **Stato:** in vigore; 27/12/2026 (decisione di Marco del 27/10; dettagli tecnici di Claude; passo 45). Sostituisce
-ADR 0005. Costruita la meta' che inquadra (45.0.1); la cupola ai passi 45.0.2 e 45.0.3.
+ADR 0005. Costruita: la meta' che inquadra al 45.0.1, la cupola ai passi 45.0.2 e 45.0.3.
 
 ## Contesto
 
@@ -12,6 +12,8 @@ disegna mappe fotografate, non una cupola con un orizzonte.
 ## Decisione
 
 - **Per orientarsi, una cupola 3D nostra**: stelle, costellazioni, oggetti, orizzonte del sito. Nessuna foto.
+  La disegna **three.js 0.188.0** (MIT; Marco, 28/12/2026), la libreria della tavola: 538 KB, 137 compressi, chiesti
+  solo dal Planner. L'alternativa era parlare con WebGL da noi: niente dipendenza, piu' codice da mantenere.
 - **Per inquadrare, Aladin Lite** (LGPL-3.0-or-later), **versione 3.9.5** (Marco, 27/12/2026; ADR 0023 diceva
   3.8.1). Disegna solo la foto: campo, pannelli, maniglia, comandi e testi sono nostri.
 - **Aladin sta in una cornice sua**, `cielo.html`, dentro la pagina. Vuole WebAssembly, stili scritti da lui e
@@ -45,4 +47,4 @@ disegna mappe fotografate, non una cupola con un orizzonte.
 - Logo di Aladin visibile e link accanto, credito della mappa mostrata, riga nei Crediti.
 - Le quattro mappe NSNS sono non commerciali: solo scaricate in cache, mai nel pacchetto.
 - Senza rete e dove la cache non arriva resta lo schema alla scala vera; il centro si sposta lo stesso.
-- Senza WebGL 2 resta lo schema e il centro non si sposta a mano.
+- Senza WebGL 2 resta lo schema e il centro non si sposta a mano; al posto della cupola resta la lista.

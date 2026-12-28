@@ -9,6 +9,7 @@ import { resolve } from "node:path"
 import type { ListRow, PlannerList } from "../src/api/planner"
 import { SALUTE, SPINA, STANOTTE, type Voce, disegna, impostazioni, rispondi } from "./banco"
 import { oggetto } from "./banco-planner"
+import { NON_ANCORA, ROTTE_DEL_CIELO } from "./cupola-banco"
 import { STANOTTE_PIENA } from "./dashboard-banco"
 import { riga as rigaDelProgetto } from "./progetti-banco"
 
@@ -154,6 +155,9 @@ export function rotte(porte: Record<string, Voce> = {}): Record<string, Voce> {
     "/api/v1/planner/list?which=shots": { stato: 200, corpo: RIPRESE },
     "/api/v1/planner/object/m-31": { stato: 200, corpo: OGGETTO },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
+    // the sky not turning yet: the dome has its own tests
+    ...ROTTE_DEL_CIELO,
+    "/api/v1/sky/night": { stato: 200, corpo: NON_ANCORA },
     "/api/v1/review": { stato: 200, corpo: { to_confirm: 0 } },
     "/api/health": { stato: 200, corpo: SALUTE },
     ...SPINA,

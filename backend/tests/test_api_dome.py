@@ -143,6 +143,7 @@ def test_without_a_site_there_is_no_night_to_turn(client_vuoto):
     d = client_vuoto.get(NOTTE).json()
     assert d["state"] == "no_site"
     assert (d["night"], d["site"], d["times"], d["bodies"]) == (None, None, [], [])
+    assert d["timezone"] is None
 
 
 @pytest.mark.usefixtures("adesso")
@@ -156,6 +157,7 @@ def test_the_night_of_the_home_site_is_read_not_computed(client_vuoto, monkeypat
     d = client_vuoto.get(NOTTE).json()
 
     assert (d["state"], d["night"], d["site"]) == ("ready", "2026-12-28", "Vicenza")
+    assert d["timezone"] == "Europe/Rome"  # the page writes the time bar's hours in it
     assert d["times"][0] == "2026-12-28T11:00:00+00:00"  # noon in Rome
     assert d["times"][-1] == "2026-12-29T11:00:00+00:00"
     assert len(d["turns"]) == len(d["times"])

@@ -18,7 +18,7 @@ import { GRUPPI, type Oggetti, type Scelte } from "./PlannerInquadraOggetti"
 import type { Disegnato } from "./PlannerInquadraSegni"
 
 /** Each group's colour, for its shapes, labels and legend. */
-const tinta = (g: GruppoDelCielo) => `var(--oggetti-${g})`
+export const tinta = (g: GruppoDelCielo) => `var(--oggetti-${g})`
 
 /** How many switches are off their start: the button's count. */
 export const filtriAccesi = (s: Scelte): number =>
@@ -83,8 +83,11 @@ function note(o: Oggetti): string {
 // tonight's sky is written, for home
 const conStanotte = (o: Oggetti) => o.stato !== "no_site" && o.stato !== "pending"
 
-// How many objects on the sky: from few and large to all that fit.
-function Quanti({ o }: { o: Oggetti }) {
+/** What the legends of the photo and of the dome share: the switches, and how to change them. */
+type ConScelte = Pick<Oggetti, "scelte" | "cambia">
+
+/** How many objects on the sky: from few and large to all that fit. */
+export function Quanti({ o }: { o: ConScelte }) {
   const detto = `${numero(o.scelte.quanti)}%`
   return (
     <label className="al-colonna al-spazio-2">
@@ -107,6 +110,21 @@ function Quanti({ o }: { o: Oggetti }) {
   )
 }
 
+/** The groups of catalogues with their colours, each one a switch. */
+export const vociDeiGruppi = ({ scelte: s, cambia }: ConScelte): GruppoFiltri => ({
+  l: t("planner.sky.group"),
+  forma: "spunta",
+  opz: GRUPPI.map((g) => ({
+    l: t(`planner.sky.group.${g}` as Chiave),
+    colore: tinta(g),
+    sel: !s.spenti.includes(g),
+    on: () =>
+      cambia({
+        spenti: s.spenti.includes(g) ? s.spenti.filter((x) => x !== g) : [...s.spenti, g],
+      }),
+  })),
+})
+
 /** The legend, that is the filter too: everything on or off, a group each, and the three
  *  "Mostra solo". */
 export function LegendaDegliOggetti({ o, stretto }: { o: Oggetti; stretto: boolean }) {
@@ -126,19 +144,7 @@ export function LegendaDegliOggetti({ o, stretto }: { o: Oggetti; stretto: boole
     },
   ]
   const gruppi: GruppoFiltri[] = [
-    {
-      l: t("planner.sky.group"),
-      forma: "spunta",
-      opz: GRUPPI.map((g) => ({
-        l: t(`planner.sky.group.${g}` as Chiave),
-        colore: tinta(g),
-        sel: !s.spenti.includes(g),
-        on: () =>
-          cambia({
-            spenti: s.spenti.includes(g) ? s.spenti.filter((x) => x !== g) : [...s.spenti, g],
-          }),
-      })),
-    },
+    vociDeiGruppi(o),
     {
       l: t("planner.sky.keep"),
       misura: "piccola",

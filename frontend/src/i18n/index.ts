@@ -339,6 +339,20 @@ export const numeroDelMese = (iso: string): number => Number(iso.slice(5, 7))
 /** `2026-09-16` -> 16, the day of the month. */
 export const numeroDelGiorno = (iso: string): number => Number(iso.slice(8, 10))
 
+/** An instant (ms) at a site, "21:40", in the zone the backend names: the page picks it, no string of
+ *  the backend carries it. */
+export function oraNelFuso(istante: number, zona: string): string {
+  let scrive = NEL_FUSO.get(zona)
+  if (!scrive) {
+    // en-GB: two digits and 24 hours in every language, as `oraDelSito`
+    scrive = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: zona })
+    NEL_FUSO.set(zona, scrive)
+  }
+  return scrive.format(istante)
+}
+// one writer a zone: making one costs more than writing a hundred hours
+const NEL_FUSO = new Map<string, Intl.DateTimeFormat>()
+
 /** L'ora di un istante **nel fuso del sito**, come `15:49`.
  *
  * Si legge dalla stringa, non da `Date`: l'ISO che arriva porta gia' l'ora del posto e il suo
