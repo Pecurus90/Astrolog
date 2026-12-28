@@ -90,6 +90,29 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
 - **Ultime notti.** Tavola: il setup, e il nome apre Notti. App: la stazione. Perche': un file di misure non dice il setup.
 - **In piu'**: «Mostra gli archiviati» in Oggetti.
 
+## Statistiche (passo 46, tavola `Statistiche.dc.html` v139, scelte di Claude 28/12)
+
+- **Senza aerosol.** Tavola: scritto nel riquadro di alcune notti. App: una riga sola sotto il calendario, «Trasparenza media della
+  notte, senza aerosol.», e nel sottotitolo delle Stagioni. Perche': lo storico non ha mai l'aerosol, vale per tutte le notti.
+- **Notte persa.** Tavola: ogni notte buona senza il setup scelto. App: solo se non c'e' un frame da nessuna parte; altrimenti «ripresa
+  con un altro setup», «ripresa in un altro sito». Perche': quella notte eri fuori.
+- **Meteo che manca.** Tavola: «Meteo storico in arrivo», tutto o niente. App: anche «Mancano N notti», coi numeri di quelle che ci sono.
+- **Resa del buio.** Tavola: il buio una volta per notte. App: una volta per notte e setup. Perche': due setup insieme passerebbero il 100%.
+- **Medie di notti e ore.** Tavola: anche il mese in corso. App: solo mesi e stagioni finiti, se ce ne sono. Perche': un mese a meta' le abbassa.
+- **Luna fra -5 gradi e l'orizzonte.** App: in nessuna delle due linee dello SQM. Perche': non e' ne' sotto -5 ne' su.
+- **Ore della notte dello SQM.** Tavola: sempre dalle 21 alle 05. App: le ore che i frame hanno. Perche': dipendono da sito e stagione.
+- **Cumulato.** Tavola: una linea fra i giorni, fino a oggi anche per un anno finito. App: a scalini, e un anno finito si confronta intero.
+- **Assi e pile.** Tavola: decimali fissi, «4 h 38» sopra le pile. App: il numero intero dell'asse (21,25 e non 21,3), «4,6» sopra le pile.
+  Perche': un asse arrotondato mente, e in una colonna stretta il testo andava a capo.
+- **Bortle proposto.** Tavola: «Senza cielo: si propone Bortle N.» per il sito senza cielo. App: «In Impostazioni si propone Bortle N»,
+  anche quando il sito ha un'altra classe. Perche': e' la regola del sito (sito.md).
+- **Parole.** Tutti gli anni: «Volumi negli anni» (tavola «nell'anno»). Cielo misurato ma vuoto: «Nessun SQM in questo periodo». Sotto Capacita'
+  due setup: senza «In ″ si confronta fra setup diversi». Meteo in arrivo: il titolo resta «notti buone sfruttate». Mesi del cielo maiuscoli.
+- **Setup oltre il quarto.** Tavola: quattro. App: i colori tornano con un altro segno.
+- **Nessun frame.** Tavola: il sito sotto il titolo, «Scansiona». App: il titolo solo, «Aggiungi cartelle», come Notti e Archivio.
+  Perche': la pagina conosce solo i siti con notti, e senza cartelle non c'e' niente da scansionare.
+- **Telefono.** App: «sta arrivando». Perche': passo 48.
+
 ## Ricerca, la scheda Statistiche (passo 44.6.1.6, tavola `Ricerca.dc.html`, scelte di Claude 26/12)
 
 - **Per tipo.** App: Asteroidi, Comete, Stelle, coi loro oggetti. Perche': un file AAVSO non dice che stella e'.

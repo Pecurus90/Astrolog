@@ -26,6 +26,7 @@ import { enSelezione } from "./en-selezione"
 import { enSito } from "./en-sito"
 import { enSolver } from "./en-solver"
 import { enStanotte } from "./en-stanotte"
+import { enStatistiche } from "./en-statistiche"
 import { enTelaio } from "./en-telaio"
 import { enTorre } from "./en-torre"
 import { enWizard } from "./en-wizard"
@@ -34,6 +35,7 @@ import { enWizard } from "./en-wizard"
 export const en = {
   ...enWizard,
   ...enStanotte,
+  ...enStatistiche,
   ...enDashboard,
   ...enImpostazioni,
   ...enLetture,

@@ -589,6 +589,41 @@ dice che il meteo non si puo' sapere.
 Non ci sono ancora le **misure** dei tuoi frame di quella notte: arrivano, e finche' non ci sono
 la pagina tace invece di scrivere un numero che nessuno ha misurato.
 
+## Statistiche
+
+Qui confronti le tue annate: un anno accanto a un altro, le stagioni, i setup, i filtri e il cielo
+del sito. La pagina sta nel menu **Altro**. In alto scegli l'anno (o *Tutto*, che li mette
+insieme), con quale altro confrontarlo, il sito e il setup. Le scelte restano nell'indirizzo: se lo
+salvi nei preferiti ritrovi la stessa vista.
+
+- **L'anno in un colpo.** *18 su 31 notti buone*: di tutte le notti buone al tuo sito, quelle in cui
+  hai ripreso. Una notte e' buona quando la sua Trasparenza e' almeno 70, anche se non sei uscito.
+  Accanto trovi notti, ore, frame e **resa del buio**, cioe' quanta parte del buio di quelle notti
+  hai usato. Finche' l'anno e' in corso il confronto si ferma allo stesso giorno, cosi' nove mesi non
+  si misurano con dodici.
+- **Il calendario.** Un quadretto per notte, piu' acceso con piu' ore. Il contorno segna una **notte
+  buona persa**: cielo buono, e nessun frame. Se quella notte eri in un altro sito, o con un altro
+  setup, non e' persa e il riquadro te lo dice.
+- **I volumi.** Le ore di ogni notte, e la loro somma lungo l'anno accanto all'anno scelto. Una riga
+  tratteggiata col nome segna la prima notte di un setup nuovo.
+- **La capacita'.** FWHM, HFD ed eccentricita', un punto per notte e per setup: la barretta dice
+  quanto variavano i frame di quella notte. Confronti due anni, oppure due setup. FWHM e HFD sono
+  riportate allo zenit, cosi' un oggetto basso non sembra una notte peggiore.
+- **Il cielo del sito.** Quanto e' buio secondo i tuoi frame, mese per mese e ora per ora, e la classe
+  di Bortle che ne viene.
+- **Le stagioni.** Una misura alla volta, mese per mese e anno per anno, come griglia o come linee. Una
+  casella vuota ti dice perche' e' vuota: passaci sopra.
+- **Per filtro e per setup.** Dove sono andate le ore.
+
+Il meteo delle notti in cui non sei uscito arriva da solo, in sottofondo, a partire dalla tua prima
+notte in quel sito e per gli anni in cui ci hai ripreso. Finche' ne manca qualcuna, la pagina dice
+quante. Lo storico non misura il pulviscolo nell'aria: per questo la Trasparenza delle notti passate
+e' **senza aerosol**. Il seeing c'e' solo dalle notti in cui AstroLog lo ha chiesto a Meteoblue con la
+tua chiave.
+
+Coi tasti: arrivi a un grafico con Tab, ti muovi con le frecce, e Esc chiude il riquadro. Sul telefono
+la pagina non c'e' ancora.
+
 ## Planner
 
 **Dove decidi una ripresa che non hai ancora fatto**: cerchi un oggetto, scegli il setup, lo
@@ -1736,7 +1771,7 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
   Intel non sono supportati.**
 - **Sul NAS la scansione puo' partire da sola a intervalli**, se chi avvia l'app imposta
   `ASTROLOG_SCAN_EVERY_MIN`. Per il resto partono da soli solo i giri del meteo -- la previsione,
-  lo storico delle notti riprese e il solito del sito -- e, se li accendi tu, quello delle orbite
+  lo storico delle notti (anche quelle in cui non sei uscito) e il solito del sito -- e, se li accendi tu, quello delle orbite
   di comete e asteroidi: la scansione si chiede col pulsante.
 - **Le orbite di comete e asteroidi non hanno ancora il loro interruttore a schermo.** Accese,
   l'app scarica dal **Minor Planet Center** tutte le comete e gli asteroidi piu' luminosi (circa

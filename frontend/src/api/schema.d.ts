@@ -16517,7 +16517,6 @@ export interface components {
             /**
              * Measured
              * @description Some frame of the site is measured.
-             * @default false
              */
             measured: boolean;
             glance?: components["schemas"]["StatsGlance"] | null;
@@ -16525,7 +16524,7 @@ export interface components {
             volumes?: components["schemas"]["StatsVolumes"] | null;
             filters?: components["schemas"]["StatsFilters"] | null;
             /** Rigs */
-            rigs?: components["schemas"]["StatsRigUse"][];
+            rigs: components["schemas"]["StatsRigUse"][];
             sky?: components["schemas"]["StatsSky"] | null;
             bortle?: components["schemas"]["StatsBortle"] | null;
         };
@@ -16594,21 +16593,18 @@ export interface components {
          */
         StatsCell: {
             /** Value */
-            value?: number | null;
+            value: number | null;
             /** Good */
-            good?: number | null;
+            good: number | null;
             /** Px */
-            px?: number | null;
-            /**
-             * Nights
-             * @default 0
-             */
+            px: number | null;
+            /** Nights */
             nights: number;
             /** Years */
-            years?: number | null;
+            years: number | null;
             /** Step */
-            step?: number | null;
-            empty?: components["schemas"]["Empty"] | null;
+            step: number | null;
+            empty: components["schemas"]["Empty"] | null;
         };
         /**
          * StatsChoices
@@ -16769,7 +16765,7 @@ export interface components {
         };
         /**
          * StatsLine
-         * @description A stretch of a setup's moving median over seven nights, `(x, value)`.
+         * @description A stretch of a setup's moving median over seven nights.
          */
         StatsLine: {
             /** Rig */
@@ -16777,10 +16773,7 @@ export interface components {
             /** Second */
             second: boolean;
             /** Points */
-            points: [
-                number,
-                number
-            ][];
+            points: components["schemas"]["StatsSpot"][];
         };
         /**
          * StatsNewRig
@@ -16835,10 +16828,7 @@ export interface components {
             /** Rigs */
             rigs: number[];
             /** Pair */
-            pair: [
-                number,
-                number
-            ] | null;
+            pair: number[];
         };
         /**
          * StatsRig
@@ -16876,14 +16866,11 @@ export interface components {
         };
         /**
          * StatsRunning
-         * @description Hours added up along the year: `(x, seconds)` after each night, and where it stops.
+         * @description Hours added up along the year, in seconds after each night, and where they stop.
          */
         StatsRunning: {
             /** Points */
-            points: [
-                number,
-                number
-            ][];
+            points: components["schemas"]["StatsSpot"][];
             /** Total S */
             total_s: number;
             /** Until X */
@@ -16894,6 +16881,7 @@ export interface components {
          * @description Months by years, their means and the four seasons, winter first.
          */
         StatsSeasons: {
+            measure: components["schemas"]["SeasonMeasure"];
             /** Years */
             years: components["schemas"]["StatsYear"][];
             /** Means */
@@ -16961,6 +16949,16 @@ export interface components {
             nights: number;
         };
         /**
+         * StatsSpot
+         * @description A point of a line: 0-1 along the period, and its value.
+         */
+        StatsSpot: {
+            /** X */
+            x: number;
+            /** Value */
+            value: number;
+        };
+        /**
          * StatsTotals
          * @description A period in numbers.
          */
@@ -16969,6 +16967,8 @@ export interface components {
             good: number;
             /** Used */
             used: number;
+            /** Seen */
+            seen: number;
             /** Waiting */
             waiting: number;
             /** Nights */

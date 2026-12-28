@@ -26,6 +26,8 @@ const PaginaRicerca = pigra(() => import("./PaginaRicerca"), "PaginaRicerca")
 const Progetti = pigra(() => import("./Progetti"), "Progetti")
 // frame selection page, loaded on first open
 const Selezione = pigra(() => import("./Selezione"), "Selezione")
+// statistics page, loaded on first open
+const Statistiche = pigra(() => import("./Statistiche"), "Statistiche")
 // control tower page, loaded on first open
 const Torre = pigra(() => import("./Torre"), "Torre")
 
@@ -88,7 +90,7 @@ export const PAGINE: readonly Pagina[] = [
   { a: "/notti", chiave: "nav.nights", posto: "pillole", elemento: <Notti /> },
   { a: "/meteo", chiave: "nav.weather", posto: "pillole", elemento: <Meteo /> },
   { a: "/archivio", chiave: "nav.archive", posto: "altro", sotto: "nav.archive.sub", elemento: <Archivio /> },
-  { a: "/statistiche", chiave: "nav.stats", posto: "altro", sotto: "nav.stats.sub" },
+  { a: "/statistiche", chiave: "nav.stats", posto: "altro", sotto: "nav.stats.sub", elemento: <Statistiche /> },
   { a: "/selezione-dei-frame", chiave: "nav.selection", posto: "altro", sotto: "nav.selection.sub", elemento: <Selezione /> },
   {
     a: "/attrezzatura",

@@ -61,7 +61,7 @@ setup riprende (Marco 24/12); accanto a lei Cerca e' la sola lente. I **Crediti*
 sezione di Impostazioni: solo cio' che l'app usa gia'.
 
 **Ogni voce si vede, anche senza la sua pagina** (Marco, 7/10/2026): apre una pagina che dice che
-sta arrivando (oggi Statistiche). I
+sta arrivando (oggi nessuna sul desktop: Statistiche c'e' dal 28/12/2026). I
 **rimandi dentro le pagine** invece restano spenti finche' la pagina che aprirebbero non esiste.
 
 **Impostazioni e' una pagina con dentro le sue sezioni** (Marco, 16/9/2026). L'elenco e' `SEZIONI`

@@ -29,7 +29,7 @@ export type Mese = components["schemas"]["NightMonth"]
 // Quanti oggetti per notte si nominano: gli altri si contano ("e 2 altri").
 const OGGETTI_IN_VISTA = 3
 // one tick per hour of dark: the ticks count hours, they do not write them
-const ORA_S = 3600
+export const ORA_S = 3600
 
 // word for each night outcome, silent sky included
 const PAROLE: Record<EsitoNotte, Chiave> = { ...PAROLA, [-1]: "state.noWeather" }

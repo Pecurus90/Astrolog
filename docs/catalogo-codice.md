@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 268, tipi 643, regole 5621).
+Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 268, tipi 679, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -7964,6 +7964,7 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 - `StatsAxis` classe: A chart's axis: its ends and the round values to write.
 - `StatsRig` classe: A setup used at the site; without an id, the frames whose setup is not known.
 - `StatsSite` classe: A site with nights, one at a time on the page: the good nights are of one place.
+- `StatsSpot` classe: A point of a line: 0-1 along the period, and its value.
 - `Weather` classe: The observed sky of a night: Transparency 0-100 and whether it was good. Without one (the Sun never set, or no cloud given) the night has arrived all the same, and is not good.
 - `_ELSEWHERE` costante: Dates shot from another site: that night you were out, elsewhere.
 - `_LEAP_DAYS` costante: One place per day of a leap year, on every year's axis.
@@ -7988,7 +7989,7 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 - `Asked` classe: What the chart is asked: the measure, the years or the two setups.
 - `KEYS` costante: Each one's rows.
 - `StatsLegend` classe: A setup of the chart with the median of its nights, and the compared year's.
-- `StatsLine` classe: A stretch of a setup's moving median over seven nights, `(x, value)`.
+- `StatsLine` classe: A stretch of a setup's moving median over seven nights.
 - `StatsPoint` classe: A night of a setup; without quartiles under four frames.
 - `StatsQuality` classe: One measure of the frames, night by night.
 - `StatsSky` classe: The site's sky from the frames, whatever the setup: the sky is the place's.
@@ -8029,12 +8030,14 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 - `_lived` funzione: The dates from the site's first night to tonight.
 - `_month` funzione: A calendar month.
 - `_month_mean` funzione: The mean of a month over the years; counts leave out the month under way, if others exist.
+- `_of` funzione: A cell with its value and the nights behind it.
 - `_of_frames` funzione: The median of the nights' medians, each night and setup one vote.
 - `_of_seeing` funzione: The median of the kept seeing; none from before the app kept it, or simply not there.
 - `_of_transparency` funzione: The median Transparency of every night, shot or not: it is the site's sky.
 - `_season` funzione: A season over the years: counts per year, on whole seasons if there are any; measures all together. Winter carries the December before.
 - `_shade` funzione: Gives a cell its step, 0 the worst to 4 the best; one value alone takes the middle.
 - `_whole` funzione: The month is over, and the site was already in use.
+- `_why` funzione: A cell without a value, with its reason.
 - `seasons` funzione: The steps go from the worst month to the best of the grid.
 
 ## backend/astrolog/spine/stats_year.py
@@ -8052,7 +8055,7 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 - `StatsGlance` classe: The year at a glance, beside the compared one.
 - `StatsNewRig` classe: The first night of a setup new to the site.
 - `StatsRigUse` classe: A setup of the period: how much it was used and its median FWHM at the zenith.
-- `StatsRunning` classe: Hours added up along the year: `(x, seconds)` after each night, and where it stops.
+- `StatsRunning` classe: Hours added up along the year, in seconds after each night, and where they stop.
 - `StatsTotals` classe: A period in numbers.
 - `StatsVolumes` classe: The hours along the period, each night and added up; the axes are in hours.
 - `_FILTERS` costante: Every filter's name and band.
@@ -11713,6 +11716,186 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 - `useStanotte` funzione: reads tonight's sky from the API: Moon, dark stretches, forecast, exposure hours
 - `verdettoDelMeteo` funzione: Il verdetto della notte con le ore di posa, o la frase che dice che la previsione non c'e'.
 
+## frontend/src/Statistiche.tsx
+
+- `CADONO` costante: What a choice empties: another site has its own years and setups, another year its neighbour.
+- `Contenuto` componente: The cards in the board's order; without a night, how the page is born.
+- `LeScelte` componente: What to compare with, the site, the setup: each where there is something to choose.
+- `NESSUNO` costante: The address' word for no comparison.
+- `Scegli` tipo: A choice of the page: its key in the address and the value, or none for the page's own.
+- `Scelta` componente: A menu of the head with its word before it.
+- `Scelto` tipo: What the page shows, with every choice resolved.
+- `Statistiche` componente: **Statistiche** (board `Statistiche` v139, contract `docs/domini/statistiche.md`): a site's year beside another. What is chosen lives in the address (`sito`, `anno`, `con`, `setup`), so a view can be sent; the numbers come ready from the backend. - **Out until its step**: the phone (48).
+- `StatisticheDesktop` componente: The page while it is read, when it does not read, and full.
+- `TUTTI` costante: The address' word for every year together.
+- `TestaDellaPagina` componente: The title with the site and the setup, the years, and the menus.
+- `domandaDa` funzione: What the address asks, in the backend's words.
+- `numeroDa` funzione: A number of the address, or nothing.
+- `qualeSetup` funzione: The setup in the title: the chosen one, the only one, or all of them.
+
+## frontend/src/StatisticheAnno.tsx
+
+- `ALTO_DEI_VOLUMI` costante: Height of the two charts, px
+- `AsseDelleOre` tipo: An axis of hours.
+- `ConDati` tipo: The page's cards take what the backend sent and draw it.
+- `Cumulato` componente: The two running totals, with the last day's line and its points.
+- `DatiDeiVolumi` tipo: The hours along the period, as the backend sends them.
+- `FRECCIA` costante: The trend's little line
+- `LAnnoInUnColpo` componente: The year at a glance: the good nights used, and four numbers beside the compared year's.
+- `LeNottiBuone` componente: How many of the good nights you used; while no weather has come, that it is coming.
+- `Numero` componente: One of the four numbers, with how much more than the compared year.
+- `OrePerNotte` componente: A bar per night, or per month when every year shows; a new setup marked on its first night.
+- `OreSommate` componente: The hours added up, and where the compared year was on the same day.
+- `Quanto` componente: The difference: the sign and the arrow say what the colour says.
+- `Volumi` componente: The hours night by night, and added up beside the compared year.
+
+## frontend/src/StatisticheCalendario.tsx
+
+- `Calendario` tipo: A year of nights, as the backend sends it.
+- `CalendarioDellAnno` componente: The calendar of a year: a square per night, darker with more hours, ringed when it was good and you did not go out. `su`: another year, asked where every year shows.
+- `GiorniAccanto` componente: Monday, Wednesday, Friday and Sunday beside the squares.
+- `LegendaDelCalendario` componente: The four steps of the hours, and the ring of a good night gone by.
+- `Quadretti` componente: The weeks in columns from Monday; a calendar longer than its card opens on its end.
+- `Quadretto` componente: A night; the ones to come say nothing.
+- `TIPO` costante: The board's word for each kind of night, what the sheet dresses
+
+## frontend/src/StatisticheCielo.tsx
+
+- `ALTO_DEL_CIELO` costante: Height of the two small charts, px
+- `AsseDelCielo` tipo: An axis of sky brightness.
+- `Cielo` tipo: The site sky, as the backend sends it.
+- `CieloDelSito` componente: The site's sky: its median, month by month and hour by hour, and the Bortle it says.
+- `CieloPerMese` componente: The sky month by month.
+- `CieloPerOra` componente: The moonless sky along the night.
+- `IlBortle` componente: The class the frames say, how it is measured, and the way to use it.
+- `LineaDelCielo` componente: One of the two lines, with its points; a month without nights breaks it.
+- `SERIE` costante: The two lines of the months: with the Moon behind, without it in front
+- `comeSiMisura` funzione: The rule of the measured Bortle, in the box of the "i".
+- `inMezzo` funzione: The middle of a month on the axis.
+- `sqm` funzione: A sky brightness as the page writes it.
+
+## frontend/src/StatisticheDati.ts
+
+- `ContenutoDelRiquadro` tipo: What the box over a chart says.
+- `Differenza` tipo: A difference: which way it goes, its sign with its figure, and the compared year's own.
+- `FORME` costante: circle, diamond, square, triangle
+- `GRUPPI` costante: The grid's measures by group, as the menu lists them.
+- `MARGINI` costante: room around a drawing: labels left and below
+- `MEZZO_RIQUADRO` costante: half a box, so it stays inside
+- `MISURE_DEI_FRAME` costante: The measures of the night by night chart, in the menu's order.
+- `MisuraDeiFrame` tipo: One of them.
+- `NUMERI` costante: The four numbers: how a period writes each, and how its difference reads.
+- `NotteDelCalendario` tipo: A night of the calendar, as the backend sends it.
+- `NumeroDellAnno` tipo: One of the year's four numbers.
+- `ORE_DEL_CALENDARIO` funzione: The calendar's four steps of the accent, by hours.
+- `PASSI` funzione: A cell's ground and text per step, 0 the worst to 4 the best: every pair over 4.5:1 in the ten themes (measured 28/12/2026).
+- `PostoDelRiquadro` tipo: Where the box is: over its voice, or under it near the card's top.
+- `RigaDelRiquadro` tipo: A line of the box over a chart: a label and its value, or a sentence alone.
+- `SPAZIO_SOPRA` costante: the room it needs above
+- `STAGIONI` costante: A season's months, in the order the backend sends them.
+- `Scala` tipo: Where values fall in a drawing `w` by `h`: `x` takes 0-1, `y` a value of the axis.
+- `SetupPerId` tipo: Finds a setup by id.
+- `Totali` tipo: A period in numbers.
+- `UNITA` costante: What follows a value on the lines' axis.
+- `Vista` tipo: The year at a glance, as the backend sends it.
+- `altoDelPezzo` funzione: A piece of a stack, px: the tallest is 150, the smallest still shows .
+- `barra` funzione: A bar of hours: its own rectangle and the wider one the pointer finds, at least `dito` px.
+- `dettoDelPunto` funzione: What the box says of a night of a setup; its name only where there are more.
+- `dettoDellaCasella` funzione: What the box says of a cell: its values, or why it is empty.
+- `dettoDellaNotte` funzione: What the box says of a night of the calendar.
+- `differenza` funzione: How a difference reads: its sign, its arrow and its words.
+- `dipendeDalSetup` funzione: Sizes: in pixels they depend on the setup.
+- `inDueUnita` funzione: Seconds of arc and pixels of a size, the pixels where the scale is known.
+- `inOre` funzione: Hours, from the backend's seconds.
+- `latoDelQuadretto` funzione: A square's side, from the room there is : 11 to 19 px, 3 between them, 34 for the days beside.
+- `mediane` funzione: A setup's medians in words: this period's and the compared year's.
+- `mesiDellAsse` funzione: How many months the axis of every year has: from the first January to today, empty years too.
+- `nomeDellaNotte` funzione: The day over a chart: *sab 3 gen*, with the year when several show.
+- `noteDellAnno` funzione: The notes under the year: where the comparison stops, the nights whose weather is coming.
+- `numeriDellAnno` funzione: The year's four numbers, each beside the compared year's.
+- `oreIntere` funzione: Whole hours, as the page's totals: `107 h`.
+- `oreSullaPila` funzione: The hours over a stack, as wide as a column: to a tenth under ten, then whole.
+- `percento` funzione: A percent, or a dash.
+- `perche` funzione: Why a cell is empty.
+- `periodo` funzione: The period in words: `scritto` *2026* or *2021-2026*, `quando` *nel 2026*, and the compared year as *l'anno scorso* or *nel 2023*, empty without one.
+- `postiDegliAnni` funzione: Where the years are written when all of them show: the middle of each, up to today.
+- `postiDeiMesi` funzione: Where the twelve months are written on a year's axis: the middle of each.
+- `postiDelTempo` funzione: The marks under the page's time axis: the months of a year, or the years.
+- `postoSu` funzione: The place of the box over a voice's rectangle, in its container's; `cima`: how much lower the drawing starts inside it.
+- `scala` funzione: The scale of a chart on the axis the backend sends.
+- `scalini` funzione: The hours added up as a path: flat between the nights, up on each.
+- `settimanaDelMese` funzione: In which week of the calendar a month starts, from 1.
+- `setupPerId` funzione: The setups of the page by id, with name and mark; past the fourth the colours come back with another mark.
+- `testoDellaCasella` funzione: The cell's text: a dash when empty; of the nights, the good ones and those out.
+- `valoreDellaCasella` funzione: A value of the grid as its cell writes it: nights are whole in a month, to a tenth in a mean.
+- `valoreDellaLinea` funzione: The cell's one value, as the lines draw it.
+- `valoreDellaMisura` funzione: A value of the frames' chart: arcseconds with pixels, or a plain ratio.
+- `voceDopo` funzione: The voice a key leads to, or none for another key; the first key opens the first voice.
+- `vuotiDietro` funzione: The points in drawing order: the hollow ones behind.
+
+## frontend/src/StatisticheFiltri.tsx
+
+- `FiltroUsato` tipo: A filter of the period.
+- `OrePerFiltro` tipo: The hours per filter, as the backend sends them.
+- `PerFiltro` componente: The hours per filter: a stack per month (per year when all show), and the table.
+- `PerSetup` componente: The setups of the period: hours, frames, objects, nights, and the median FWHM.
+- `Pile` componente: The stacks, the most used filter at the bottom, with their hours on top.
+- `TabellaDeiFiltri` componente: The filters with their hours, frames and nights.
+- `UnSetup` componente: A setup: how much it was used, and its FWHM in arcseconds, in pixels beside.
+- `coloreDi` funzione: A filter's colour, as every page paints it.
+
+## frontend/src/StatisticheGrafico.tsx
+
+- `Colonna` componente: A strip of a chart that opens the box, as high as the drawing.
+- `ConRiquadro` componente: A drawing whose voices (`data-voce`) open one short box: under the pointer, at a tap, or with the arrows from the element in focus. `riga`: how many voices up and down move; `colonna`: how many left and right do. The children know the open voice, to light it.
+- `Etichetta` componente: A word on a drawing.
+- `Grafico` componente: A chart on the backend's axis: grid, values on the left, marks below, and the drawing on a scale of its real width. Without `detto` it is a picture; with it, its voices open the box.
+- `InLettura` componente: A card's own reading, while it comes or when it fails.
+- `LARGA` costante: the board's width before the card is measured
+- `NessunaRipresa` componente: In place of a drawing: the chosen setup has no night in the period.
+- `Note` componente: Notes under a card's drawing, one per line.
+- `Riquadro` componente: The box: its title, and a line per label and value, or a sentence.
+- `Scritta` tipo: Something written on a drawing, at a point of it.
+- `Tendina` componente: A bare choice of a card or of the head: a rounded menu.
+- `Testa` componente: A card's title with its line below.
+- `VoceDellaLegenda` componente: A sign of the legend: its line, its name.
+- `VoceDellaTendina` tipo: One value of a menu, and its words.
+- `vociDi` funzione: Numbers as a menu's values.
+
+## frontend/src/StatisticheQualita.tsx
+
+- `Capacita` componente: The quality night by night; before any frame is measured, that it is not there yet.
+- `CapacitaMisurata` componente: A year over another, or a setup over another.
+- `ConCosa` componente: What to lay over: another year, or another setup.
+- `Coppia` tipo: Two setups laid one over the other: the full one and the hollow one.
+- `DueSetup` componente: The two menus of the setups; each leaves out the other's.
+- `Notti` componente: The nights: their quartiles, the moving medians, the points; the hollow ones behind.
+- `Punti` componente: The chart with its legend and the notes under it.
+- `coppiaDi` funzione: The two setups the backend compared, if it did.
+- `cosaSiConfronta` funzione: The line under the title: what lies over what.
+- `nomeAlloZenit` funzione: A measure in the menu: sizes are brought to the zenith.
+- `noteDellaCapacita` funzione: What a full and a hollow point are, and the frames left out.
+
+## frontend/src/StatisticheStagioni.tsx
+
+- `Griglia` componente: The grid: a row per year, the chosen one lit.
+- `LAnnoScelto` componente: The chosen year: its line and a point per month, larger under the pointer.
+- `LaMisura` componente: The menu of the measures, in their three groups.
+- `LeQuattro` componente: The four seasons under the months.
+- `LeStagioni` componente: Months by years, one measure at a time: as a grid or as a line per year.
+- `LegendaDeiPassi` componente: From the worst month to the best, in the measure's own words.
+- `Linee` componente: A line per year: the chosen one lit, the mean dashed, the others thin behind.
+- `NomeDellaRiga` componente: The year beside its months, or the word of the means.
+- `RigaDellaGriglia` tipo: A row of the grid: a year, or the means.
+- `UnaCasella` componente: A month; its step gives ground and text.
+- `annoAcceso` funzione: The lit year: the one chosen here if the site has it, else the page's, else the last.
+- `cosaSiVede` funzione: The line under the title: what the cells say, and of which setup when it matters.
+- `linea` funzione: A row as a path; an empty month breaks it.
+- `nomeInFondo` funzione: The chosen year written at the end of its line.
+- `notaDeiPixel` funzione: Sizes of several setups together: their pixels do not compare.
+- `righeDellaGriglia` funzione: The years with their months, and the means where there is more than one year.
+- `sulDisegno` funzione: The months of a row on the drawing; the hours are drawn in hours.
+
 ## frontend/src/TelaioComune.tsx
 
 - `Aperto` tipo: Cio' che il telaio apre, uno alla volta.
@@ -12193,6 +12376,23 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 ## frontend/src/api/siti.ts
 
 - `useSiti` funzione: I siti dichiarati: li leggono Stanotte e le Impostazioni, con la stessa chiave della cache.
+
+## frontend/src/api/statistiche.ts
+
+- `Asse` tipo: An axis with its round values.
+- `Capacita` tipo: One measure of the frames, night by night.
+- `Casella` tipo: A cell of that grid.
+- `Domanda` tipo: What the page is asked: site, years and setup, as the address keeps them.
+- `DomandaCapacita` tipo: The same for the night by night chart.
+- `DomandaStagioni` tipo: The same for the seasons.
+- `MisuraDelleStagioni` tipo: The measures of the grid.
+- `PuntiDellaLinea` tipo: A line's points: 0-1 along the period, and the value.
+- `SetupUsato` tipo: A setup used at the site.
+- `Stagioni` tipo: Months by years of one measure.
+- `Statistiche` tipo: Statistics of a site: a year beside another.
+- `useCapacita` funzione: The night by night chart of one measure.
+- `useStagioni` funzione: Months by years of one measure.
+- `useStatistiche` funzione: The page; changing a choice keeps what was there until the new one comes.
 
 ## frontend/src/api/tipi.ts
 
@@ -13046,6 +13246,10 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 
 - `enStanotte` costante: The sidebar foot: where you observe from, and what the Moon is doing.
 
+## frontend/src/i18n/en-statistiche.ts
+
+- `enStatistiche` costante: The texts of **Statistics**, translated from `it-statistiche.ts`.
+
 ## frontend/src/i18n/en-telaio.ts
 
 - `enTelaio` costante: The **v76 frame**'s texts, translated from `it-telaio.ts`.
@@ -13096,7 +13300,7 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 - `giorno` funzione: Il giorno di un **istante**, nel fuso di chi guarda. Non e' `notte()`: quella formatta una **data** gia' data, e la legge in UTC apposta. Qui arriva un istante UTC -- quando una cosa e' stata fatta -- e il giorno giusto e' quello dell'orologio di chi l'ha fatta: una cartella aggiunta all'una di notte, letta in UTC, si racconterebbe col giorno prima.
 - `giornoBreve` funzione: Il giorno di un istante col mese per esteso e senza anno, nel fuso di chi guarda come `giorno()`: *30 settembre*. E' la forma della previsione nel Meteo e nella Dashboard.
 - `giornoDelMese` funzione: Il giorno col mese, senza il giorno della settimana: *4 gennaio*.
-- `giornoDellaSettimana` funzione: Che giorno della settimana era quella notte: *sabato*, *venerdi'*. In UTC come `notte`, o a ovest di Greenwich uscirebbe il nome del giorno prima.
+- `giornoDellaSettimana` funzione: Che giorno della settimana era quella notte: *sabato*, o breve *sab*. In UTC come `notte`, o a ovest di Greenwich uscirebbe il nome del giorno prima.
 - `giornoEMese` funzione: Il giorno di una notte col mese, come lo scrive la Dashboard: *sabato 19 settembre*. In UTC come `notte`, per la stessa ragione.
 - `giornoENumero` funzione: Il giorno di una notte col suo numero, come la chiama il Meteo: *sabato 3*, o breve *sab 3*. In UTC come `notte`, per la stessa ragione.
 - `giornoIso` funzione: `2026-09-16T...` -> `2026-09-16`.
@@ -13221,6 +13425,10 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 
 - `itStanotte` costante: I testi di **Stanotte** che le pagine condividono col telaio: il cielo del sito, la Luna, il meteo che manca (quelli della pastiglia v70 stanno in `it-telaio.ts`). File suo per la stessa ragione del primo avvio: `it.ts` e' al tetto di righe, e si spezza per area.
 
+## frontend/src/i18n/it-statistiche.ts
+
+- `itStatistiche` costante: I testi di **Statistiche** (tavola `Statistiche` v139, contratto `docs/domini/statistiche.md`).
+
 ## frontend/src/i18n/it-telaio.ts
 
 - `itTelaio` costante: I testi del **telaio v76** (`Layout.tsx`, `TelaioTelefono.tsx`, `Menu.tsx`, `Stanotte.tsx`, `PannelloDaConfermare.tsx`, `Scansiona.tsx`): le parole della tavola Telaio, Menu e DaConfermare, e le risposte di Marco del 10/11 (la riga della Luna, la scansione a riposo).
@@ -13297,6 +13505,7 @@ Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 2
 - `SCHEDE_TELEFONO` costante: The phone bubble's tabs, in its order (Telaio v76); the rest is in its Altro menu.
 - `Selezione` funzione: frame selection page, loaded on first open
 - `Sezione` tipo: Una sezione dentro una pagina: ha il suo indirizzo, come una pagina. Senza elemento non esiste: non e' una rotta e la navigazione a sezioni non la mostra.
+- `Statistiche` funzione: statistics page, loaded on first open
 - `Torre` funzione: control tower page, loaded on first open
 - `paginaDi` funzione: La pagina a cui appartiene un indirizzo, **sezioni comprese**: la chiedono le rotte, il titolo del telefono e la voce accesa, e scritta tre volte divergerebbe.
 - `pagineAccese` funzione: The pages with an entry: one switched off in Impostazioni has none, except while it is open.

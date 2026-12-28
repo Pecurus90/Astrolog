@@ -10,7 +10,17 @@ from enum import StrEnum
 
 from ..measure_list import RigMeasure
 from ..units import SECONDS_PER_HOUR, median
-from .stats_facts import Facts, Period, Shot, StatsAxis, axis_of, by_use, in_pixels, period
+from .stats_facts import (
+    Facts,
+    Period,
+    Shot,
+    StatsAxis,
+    StatsSpot,
+    axis_of,
+    by_use,
+    in_pixels,
+    period,
+)
 from .year import same_day
 
 # Hours from which a night's square is darker: the first step is under two [P ADR 0024]
@@ -28,6 +38,7 @@ class StatsTotals:
 
     good: int  # nights with Transparency from 70 at the site, shot or not
     used: int  # of those, the ones with frames of the chosen setups
+    seen: int  # nights whose observed weather has come
     waiting: int  # nights whose observed weather is still to come: in neither
     nights: int
     integration_s: float
@@ -77,11 +88,13 @@ def totals(facts: Facts, days: Period, rig: int | None) -> StatsTotals:
     dates = {s.date for s in shots}
     good = {d for d, w in facts.weather.items() if w.good and d in days and d >= facts.site.opens}
     pairs = {(s.date, s.rig): s.dark_s for s in shots if s.dark_s}
+    seen = sum(d in days and d >= facts.site.opens for d in facts.weather)
     dark, seconds = sum(pairs.values()), _seconds(shots)
     in_dark = _seconds(s for s in shots if (s.date, s.rig) in pairs)
     return StatsTotals(
         good=len(good),
         used=len(good & dates),
+        seen=seen,
         waiting=facts.waiting(days.days()),
         nights=len(dates),
         integration_s=seconds,
@@ -203,9 +216,9 @@ class StatsNewRig:
 
 @dataclass(frozen=True, slots=True)
 class StatsRunning:
-    """Hours added up along the year: `(x, seconds)` after each night, and where it stops."""
+    """Hours added up along the year, in seconds after each night, and where they stop."""
 
-    points: list[tuple[float, float]]
+    points: list[StatsSpot]
     total_s: float
     until_x: float
 
@@ -270,7 +283,8 @@ def _running(shots: Iterable[Shot], days: Period) -> StatsRunning:
     for s in shots:
         total += s.seconds
         after[days.x(s.date)] = total
-    return StatsRunning(list(after.items()), total, days.x(days.last.isoformat()))
+    spots = [StatsSpot(x, v) for x, v in after.items()]
+    return StatsRunning(spots, total, days.x(days.last.isoformat()))
 
 
 def _new_rigs(facts: Facts, days: Period, rig: int | None) -> list[StatsNewRig]:

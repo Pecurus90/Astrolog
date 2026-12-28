@@ -17,6 +17,7 @@ from .stats_facts import (
     Measure,
     Period,
     StatsAxis,
+    StatsSpot,
     axis_of,
     by_use,
     in_pixels,
@@ -54,11 +55,11 @@ class StatsPoint:
 
 @dataclass(frozen=True, slots=True)
 class StatsLine:
-    """A stretch of a setup's moving median over seven nights, `(x, value)`."""
+    """A stretch of a setup's moving median over seven nights."""
 
     rig: int | None
     second: bool
-    points: list[tuple[float, float]]
+    points: list[StatsSpot]
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,7 +83,7 @@ class StatsQuality:
     axis: StatsAxis | None
     no_airmass: int  # frames measured but without airmass: left out
     rigs: list[int]  # the setups of the period, most hours first
-    pair: tuple[int, int] | None  # the two compared; None: years, or one setup only
+    pair: list[int]  # the two compared; empty: years, or one setup only
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,7 +106,7 @@ def quality(facts: Facts, asked: Asked) -> StatsQuality:
     """Two years overlap on the day of the year, never on the date (contract, "L'unita'")."""
     days = period(facts, asked.year)
     used = [r for r in by_use((s for s in facts.shots if s.date in days), lambda s: s.rig) if r]
-    pair = _pair(used, asked) if asked.by_setup else None
+    pair = _pair(used, asked) if asked.by_setup else []
     drawn = _by_pair(facts, asked, days, pair) if pair else _by_year(facts, asked, days)
     points = [
         _point(facts, m, axis, second=second)
@@ -128,16 +129,16 @@ def quality(facts: Facts, asked: Asked) -> StatsQuality:
     )
 
 
-def _pair(used: Sequence[int], asked: Asked) -> tuple[int, int] | None:
+def _pair(used: Sequence[int], asked: Asked) -> list[int]:
     """The two setups chosen, or the two most used; never twice the same."""
     if len(used) < 2:
-        return None
+        return []
     first = next((r for r in used if r == asked.first), used[0])
     rest = [r for r in used if r != first]
-    return first, next((r for r in rest if r == asked.second), rest[0])
+    return [first, next((r for r in rest if r == asked.second), rest[0])]
 
 
-def _by_pair(facts: Facts, asked: Asked, days: Period, pair: tuple[int, int]) -> list[_Drawn]:
+def _by_pair(facts: Facts, asked: Asked, days: Period, pair: list[int]) -> list[_Drawn]:
     """The same period, one setup over the other."""
     mine = [m for m in facts.measures if m.key == asked.key and m.date in days]
     return [(i == 1, days, [m for m in mine if m.rig == r]) for i, r in enumerate(pair)]
@@ -176,10 +177,10 @@ def _lines(points: Iterable[StatsPoint]) -> list[StatsLine]:
     ]
 
 
-def _moving(stretch: Sequence[StatsPoint]) -> list[tuple[float, float]]:
+def _moving(stretch: Sequence[StatsPoint]) -> list[StatsSpot]:
     """At each night, the median of the nights around it."""
     return [
-        (
+        StatsSpot(
             p.x,
             median_of(q.median for q in stretch[max(0, i - _SIDE_NIGHTS) : i + _SIDE_NIGHTS + 1]),
         )

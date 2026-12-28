@@ -157,7 +157,7 @@ def test_nights_before_the_first_one_are_neither_good_nor_waited_for(banco, chie
     banco.meteo("2026-09-20", 90)
     ora = chiedi()["glance"]["now"]
     # settled up to the 24th: the 21st to the 24th are still to come
-    assert (ora["good"], ora["used"], ora["waiting"]) == (1, 1, 4)
+    assert (ora["good"], ora["used"], ora["seen"], ora["waiting"]) == (1, 1, 1, 4)
 
 
 def test_a_night_the_archive_refused_is_not_waited_for(banco, chiedi):
@@ -272,7 +272,7 @@ def test_the_hours_are_drawn_night_by_night_and_added_up(banco, chiedi):
         ("2026-07-01", 7 * 3600, [1]),
     ]
     assert v["bars"][0]["x"] == pytest.approx(0.5 / 366, abs=1e-5)
-    assert [p[1] for p in v["running"]["points"]] == [3 * 3600, 10 * 3600]
+    assert [p["value"] for p in v["running"]["points"]] == [3 * 3600, 10 * 3600]
     assert v["axis"]["ticks"] == [0, 2, 4, 6, 8]
     assert v["running_axis"]["high"] == 10
     assert not v["monthly"]
@@ -358,7 +358,7 @@ def test_the_line_is_a_moving_median_and_breaks_on_a_hole(banco, chiedi):
     banco.uscita("2026-02-25", 2, fwhm_zenith_arcsec=7.0)
     linee = chiedi("/quality")["lines"]
     assert len(linee) == 1
-    assert [p[1] for p in linee[0]["points"]] == [4.0, 4.0, 4.0, 4.0]
+    assert [p["value"] for p in linee[0]["points"]] == [4.0, 4.0, 4.0, 4.0]
 
 
 def test_two_setups_are_laid_one_over_the_other(banco, chiedi):
@@ -375,7 +375,7 @@ def test_two_setups_are_laid_one_over_the_other(banco, chiedi):
 def test_one_setup_alone_is_not_compared(banco, chiedi):
     banco.uscita("2026-01-01", 2, eccentricity=0.4)
     q = chiedi("/quality", by_setup=True, measure="eccentricity")
-    assert q["pair"] is None
+    assert q["pair"] == []
     assert (q["points"][0]["median"], q["points"][0]["px"], q["legend"][0]["px"]) == (
         0.4,
         None,

@@ -196,23 +196,28 @@ describe("le pillole e il menu Altro", () => {
 
   it("una voce senza pagina apre la pagina che dice che sta arrivando", async () => {
     // Ogni voce del disegno si vede (Marco, 7/10/2026): chi la apre legge che la pagina arriva.
+    // Dal 28/12/2026 sul desktop ci sono tutte: sul telefono quattro aspettano il passo 48.
     app()
     await disegna()
-    const senza = PAGINE.filter((p) => p.elemento === undefined)
-    expect(senza.map((p) => p.a)).toEqual(["/statistiche"])
-    for (const p of senza) {
-      if (p.posto === "altro") {
-        fireEvent.click(within(await pillole()).getByRole("link", { name: "Altro" }))
-        fireEvent.click(await screen.findByRole("menuitem", { name: new RegExp(`^${t(p.chiave)}`) }))
-      } else {
-        fireEvent.click(within(await pillole()).getByRole("link", { name: t(p.chiave) }))
-      }
-      const corpo = await screen.findByRole("main")
-      expect(await within(corpo).findByText(`${t(p.chiave)}: non ancora disponibile`)).toBeDefined()
-      expect(window.location.pathname).toBe(p.a)
-      // cambiata la pagina, il menu e' chiuso
-      expect(screen.queryByRole("menu")).toBeNull()
+    expect(PAGINE.filter((p) => p.elemento === undefined)).toEqual([])
+    for (const [dove, chiave] of [
+      ["/statistiche", "nav.stats"],
+      ["/torre-di-controllo", "nav.tower"],
+      ["/piano-della-notte", "nav.plan"],
+      ["/ricerca", "nav.research"],
+    ] as const) {
+      vai(`${dove}?formato=telefono`)
+      expect(await screen.findByText(`${t(chiave)}: non ancora disponibile`)).toBeDefined()
     }
+  })
+
+  it("aperta una pagina dal menu Altro, il menu si chiude", async () => {
+    app()
+    await disegna()
+    fireEvent.click(within(await pillole()).getByRole("link", { name: "Altro" }))
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^Statistiche/ }))
+    await waitFor(() => expect(window.location.pathname).toBe("/statistiche"))
+    expect(screen.queryByRole("menu")).toBeNull()
   })
 
   it("la Carta del cielo non e' piu' una pagina: vive nel Planner", async () => {

@@ -430,12 +430,13 @@ export function nottiPerMese(notti: readonly string[]): { mese: string; giorni: 
   return gruppi.map((g) => ({ mese: g.mese, giorni: g.giorni.join(", ") }))
 }
 
-/** Che giorno della settimana era quella notte: *sabato*, *venerdi'*. In UTC come `notte`, o a
+/** Che giorno della settimana era quella notte: *sabato*, o breve *sab*. In UTC come `notte`, o a
  *  ovest di Greenwich uscirebbe il nome del giorno prima. */
-export function giornoDellaSettimana(data: string): string {
-  return new Intl.DateTimeFormat(lingua, { weekday: "long", timeZone: "UTC" }).format(
-    mezzanotteUtc(data),
-  )
+export function giornoDellaSettimana(data: string, breve = false): string {
+  return new Intl.DateTimeFormat(lingua, {
+    weekday: breve ? "short" : "long",
+    timeZone: "UTC",
+  }).format(mezzanotteUtc(data))
 }
 
 /** Il giorno di una notte col suo numero, come la chiama il Meteo: *sabato 3*, o breve *sab 3*.

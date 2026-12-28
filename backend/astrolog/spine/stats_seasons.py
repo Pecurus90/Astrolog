@@ -62,13 +62,23 @@ SEASONS = ((12, 1, 2), (3, 4, 5), (6, 7, 8), (9, 10, 11))
 class StatsCell:
     """A value with what is behind it, or why there is none."""
 
-    value: float | None = None  # `nights`: nights out; `hours`: seconds
-    good: float | None = None  # only for `nights`: the good ones; None: not known
-    px: float | None = None
-    nights: int = 0  # behind the value
-    years: int | None = None  # averaged, where it is a mean
-    step: int | None = None  # 0 the worst of the grid, 4 the best
-    empty: Empty | None = None
+    value: float | None  # `nights`: nights out; `hours`: seconds
+    good: float | None  # only for `nights`: the good ones; None: not known
+    px: float | None
+    nights: int  # behind the value
+    years: int | None  # averaged, where it is a mean
+    step: int | None  # 0 the worst of the grid, 4 the best
+    empty: Empty | None
+
+
+def _why(empty: Empty) -> StatsCell:
+    """A cell without a value, with its reason."""
+    return StatsCell(None, None, None, 0, None, None, empty)
+
+
+def _of(value: float | None, nights: int) -> StatsCell:
+    """A cell with its value and the nights behind it."""
+    return StatsCell(value, None, None, nights, None, None, None)
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +93,7 @@ class StatsYear:
 class StatsSeasons:
     """Months by years, their means and the four seasons, winter first."""
 
+    measure: SeasonMeasure
     years: list[StatsYear]
     means: list[StatsCell]
     seasons: list[StatsCell]
@@ -115,6 +126,7 @@ def seasons(facts: Facts, measure: SeasonMeasure, rig: int | None) -> StatsSeaso
     unit = SECONDS_PER_HOUR if measure == SeasonMeasure.HOURS else 1
     shown = [*known, *(c.value for c in means if c.value is not None)]
     return StatsSeasons(
+        measure=measure,
         years=[StatsYear(y, [shade(c) for c in row]) for y, row in rows.items()],
         means=[shade(c) for c in means],
         seasons=[_season(grid, months) for months in SEASONS],
@@ -166,7 +178,7 @@ def _cell(grid: _Grid, periods: Sequence[Period]) -> StatsCell:
     days = _lived(facts, periods)
     if not days:
         future = all(p.first > today for p in periods)
-        return StatsCell(empty=Empty.FUTURE if future else Empty.BEFORE)
+        return _why(Empty.FUTURE if future else Empty.BEFORE)
     if grid.measure == SeasonMeasure.TRANSPARENCY:
         return _of_transparency(facts, days)
     if grid.measure == SeasonMeasure.SEEING:
@@ -176,11 +188,11 @@ def _cell(grid: _Grid, periods: Sequence[Period]) -> StatsCell:
         known = [facts.weather[d] for d in days if d in facts.weather]
         whole = known and _asked(facts, days) and not facts.waiting(days)
         good = sum(w.good for w in known) if whole else None
-        return StatsCell(value=len(out), good=good, nights=len(out))
+        return replace(_of(len(out), len(out)), good=good)
     if not out:
-        return StatsCell(empty=Empty.NOT_OUT)
+        return _why(Empty.NOT_OUT)
     if grid.measure == SeasonMeasure.HOURS:
-        return StatsCell(value=sum(grid.out[d] for d in out), nights=len(out))
+        return _of(sum(grid.out[d] for d in out), len(out))
     return _of_frames(grid, set(days))
 
 
@@ -189,18 +201,18 @@ def _of_transparency(facts: Facts, days: Sequence[str]) -> StatsCell:
     known = [facts.weather[d].transparency for d in days if d in facts.weather]
     seen = [v for v in known if v is not None]
     if seen:
-        return StatsCell(value=median(seen), nights=len(seen))
-    return StatsCell(empty=Empty.WAITING if facts.waiting(days) else Empty.NO_DATA)
+        return _of(median(seen), len(seen))
+    return _why(Empty.WAITING if facts.waiting(days) else Empty.NO_DATA)
 
 
 def _of_seeing(facts: Facts, days: Sequence[str]) -> StatsCell:
     """The median of the kept seeing; none from before the app kept it, or simply not there."""
     kept = [facts.seeing[d] for d in days if d in facts.seeing]
     if kept:
-        return StatsCell(value=median(kept), nights=len(kept))
+        return _of(median(kept), len(kept))
     since = min(facts.seeing, default=None)
     early = since is None or days[-1] < since
-    return StatsCell(empty=Empty.NOT_ARCHIVED if early else Empty.NO_DATA)
+    return _why(Empty.NOT_ARCHIVED if early else Empty.NO_DATA)
 
 
 def _of_frames(grid: _Grid, days: set[str]) -> StatsCell:
@@ -208,21 +220,20 @@ def _of_frames(grid: _Grid, days: set[str]) -> StatsCell:
     mine = [m for m in grid.measures if m.date in days and m.median is not None]
     if not mine:
         measured = any(m.date in days for m in grid.facts.measures)
-        return StatsCell(empty=Empty.NO_DATA if measured else Empty.NOT_MEASURED)
+        return _why(Empty.NO_DATA if measured else Empty.NOT_MEASURED)
     px = in_pixels(grid.facts, mine) if grid.measure in _IN_PX else None
     nights = len({m.date for m in mine})
-    return StatsCell(value=median(m.median for m in mine), px=px, nights=nights)
+    return replace(_of(median(m.median for m in mine), nights), px=px)
 
 
 def _averaged(cells: Sequence[StatsCell]) -> StatsCell:
     """The arithmetic mean of cells of the same length; nothing out of nothing."""
     if not cells:
-        return StatsCell(empty=Empty.NO_DATA)
+        return _why(Empty.NO_DATA)
     goods = [c.good for c in cells if c.good is not None]
-    return StatsCell(
-        value=sum(c.value or 0.0 for c in cells) / len(cells),
+    return replace(
+        _of(sum(c.value or 0.0 for c in cells) / len(cells), sum(c.nights for c in cells)),
         good=sum(goods) / len(goods) if len(goods) == len(cells) else None,
-        nights=sum(c.nights for c in cells),
         years=len(cells),
     )
 

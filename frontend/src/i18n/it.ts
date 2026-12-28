@@ -23,6 +23,7 @@ import { itSelezione } from "./it-selezione"
 import { itSito } from "./it-sito"
 import { itSolver } from "./it-solver"
 import { itStanotte } from "./it-stanotte"
+import { itStatistiche } from "./it-statistiche"
 import { itTelaio } from "./it-telaio"
 import { itTorre } from "./it-torre"
 import { itWizard } from "./it-wizard"
@@ -31,6 +32,7 @@ import { itWizard } from "./it-wizard"
 export const it = {
   ...itWizard,
   ...itStanotte,
+  ...itStatistiche,
   ...itDashboard,
   ...itImpostazioni,
   ...itLetture,

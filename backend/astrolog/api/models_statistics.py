@@ -46,11 +46,11 @@ class StatisticsOut(BaseModel):
 
     choices: StatsChoices
     chosen: StatsChosen | None = None
-    measured: bool = Field(default=False, description="Some frame of the site is measured.")
+    measured: bool = Field(description="Some frame of the site is measured.")
     glance: StatsGlance | None = None
     calendar: StatsCalendar | None = None
     volumes: StatsVolumes | None = None
     filters: StatsFilters | None = None
-    rigs: list[StatsRigUse] = Field(default_factory=list)
+    rigs: list[StatsRigUse]
     sky: StatsSky | None = None
     bortle: StatsBortle | None = None

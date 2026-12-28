@@ -1,4 +1,792 @@
 
+backend/astrolog/api/models_statistics.py StatisticsOut -> frontend/src/StatisticheCielo.tsx comeSiMisura: diversa perche' e' la risposta di tutta la pagina; quella scrive la regola del Bortle misurato
+backend/astrolog/api/statistics.py statistics -> backend/astrolog/spine/stats_year.py compared: diversa perche' e' la rotta che raccoglie tutta la pagina; quella taglia l'anno di confronto allo stesso giorno
+backend/astrolog/spine/stats_facts.py StatsSpot -> frontend/src/api/statistiche.ts PuntiDellaLinea: diversa perche' e' il modello del punto; quella e' il suo tipo generato, a elenco, nel frontend
+backend/astrolog/spine/stats_facts.py StatsSpot -> backend/astrolog/spine/stats_year.py StatsRunning: diversa perche' e' un punto solo; quella il cumulato intero, che di questi punti ne porta molti
+backend/astrolog/spine/stats_facts.py StatsSpot -> backend/astrolog/spine/tower_charts.py TowerPoint: diversa perche' x e' 0-1 lungo il periodo e il valore c'e' sempre; quella ha un istante, y dall'alto e il buco
+backend/astrolog/spine/stats_facts.py StatsSpot -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' e' un punto solo; quella tutta la carta dei volumi
+backend/astrolog/spine/stats_facts.py StatsSpot -> backend/astrolog/spine/stats_quality.py StatsLine: diversa perche' e' un punto solo; quella un tratto di mediana mobile, fatto di questi punti
+backend/astrolog/spine/stats_quality.py StatsLine -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' un tratto di linea di un setup; quella tutta la carta della capacita'
+backend/astrolog/spine/stats_quality.py StatsQuality -> frontend/src/StatisticheCielo.tsx comeSiMisura: diversa perche' porta i dati della capacita'; quella scrive la regola del Bortle misurato
+backend/astrolog/spine/stats_quality.py _moving -> backend/astrolog/spine/stats_facts.py StatsSpot: diversa perche' calcola la mediana mobile; quella e' il punto in cui la mette
+backend/astrolog/spine/stats_seasons.py StatsCell -> backend/astrolog/spine/stats_seasons.py _of: diversa perche' e' la forma della casella; quella ne costruisce una con un valore
+backend/astrolog/spine/stats_seasons.py StatsCell -> backend/astrolog/spine/stats_seasons.py _why: diversa perche' e' la forma della casella; quella ne costruisce una vuota col motivo
+backend/astrolog/spine/stats_seasons.py _why -> backend/astrolog/spine/stats_seasons.py _of: diversa perche' costruisce la casella vuota col motivo; quella la casella col valore
+backend/astrolog/spine/stats_seasons.py _why -> backend/astrolog/research/reports.py _given: diversa perche' costruisce una casella della griglia; quella legge un campo di un file AAVSO
+backend/astrolog/spine/stats_seasons.py _why -> frontend/src/api/statistiche.ts Casella: diversa perche' costruisce la casella vuota; quella e' il tipo generato per il frontend
+backend/astrolog/spine/stats_seasons.py _why -> backend/astrolog/spine/stats_seasons.py StatsCell: diversa perche' costruisce la casella vuota; quella ne e' la forma
+backend/astrolog/spine/stats_seasons.py _why -> backend/astrolog/spine/stats_seasons.py _shade: diversa perche' costruisce la casella vuota; quella da' il passo di colore a quelle piene
+backend/astrolog/spine/stats_seasons.py _of -> backend/astrolog/spine/stats_seasons.py StatsCell: diversa perche' costruisce la casella col valore; quella ne e' la forma
+backend/astrolog/spine/stats_seasons.py _of -> backend/astrolog/spine/stats_seasons.py _why: diversa perche' costruisce la casella col valore; quella la casella vuota col motivo
+backend/astrolog/spine/stats_seasons.py _of -> backend/astrolog/research/reports.py _given: diversa perche' costruisce una casella della griglia; quella legge un campo di un file AAVSO
+backend/astrolog/spine/stats_seasons.py _of -> frontend/src/api/statistiche.ts Casella: diversa perche' costruisce la casella col valore; quella e' il tipo generato per il frontend
+backend/astrolog/spine/stats_seasons.py _of -> backend/astrolog/spine/stats_seasons.py _shade: diversa perche' costruisce la casella; quella le da' il passo di colore, dopo, guardando tutte le altre
+backend/astrolog/spine/stats_seasons.py StatsSeasons -> frontend/src/api/statistiche.ts Stagioni: diversa perche' e' il modello della risposta; quella il suo tipo generato nel frontend
+backend/astrolog/spine/stats_seasons.py _cell -> backend/astrolog/spine/stats_seasons.py _whole: diversa perche' costruisce la casella; quella dice se il mese e' finito, e la chiama questa
+backend/astrolog/spine/stats_seasons.py _of_transparency -> backend/astrolog/spine/stats_seasons.py _asked: diversa perche' fa la mediana della Trasparenza; quella dice se il meteo di quelle date e' stato chiesto
+backend/astrolog/spine/stats_seasons.py _of_transparency -> backend/astrolog/spine/stats_quality.py sky: diversa perche' fa la mediana della Trasparenza dal meteo; quella lo SQM dai frame, per mese e per ora
+backend/astrolog/spine/stats_seasons.py _of_seeing -> backend/astrolog/weather/setups.py seeing_of: diversa perche' fa la mediana del seeing tenuto in molte notti; quella lo cerca fra le misure di una notte
+backend/astrolog/spine/stats_seasons.py _of_frames -> backend/astrolog/spine/stats_facts.py in_pixels: diversa perche' fa la mediana di una misura dei frame; quella la stessa in pixel, sulla scala di ogni setup
+backend/astrolog/spine/stats_year.py StatsRunning -> backend/astrolog/spine/stats_facts.py StatsSpot: diversa perche' e' il cumulato intero, col totale; quella un solo punto della sua linea
+frontend/src/api/statistiche.ts Statistiche -> frontend/src/api/registro.ts Statistiche: diversa perche' e' la risposta di /statistics sui frame; quella i numeri del registro della Ricerca
+frontend/src/api/statistiche.ts Statistiche -> frontend/src/pagine.tsx Statistiche: diversa perche' e' il tipo della risposta; quella la pagina caricata alla prima apertura
+frontend/src/api/statistiche.ts Statistiche -> frontend/src/Statistiche.tsx Statistiche: diversa perche' e' il tipo della risposta; quella il componente della pagina
+frontend/src/api/statistiche.ts Statistiche -> frontend/src/AnnoTelefono.tsx Statistiche: diversa perche' e' il tipo della risposta; quella un collegamento alla pagina
+frontend/src/api/statistiche.ts Statistiche -> frontend/src/api/registro.ts useStatistiche: diversa perche' e' il tipo della risposta; quella chiede i numeri del registro della Ricerca
+frontend/src/api/statistiche.ts Capacita -> frontend/src/StatisticheQualita.tsx Capacita: diversa perche' e' il tipo della risposta; quella la carta che la disegna
+frontend/src/api/statistiche.ts Capacita -> frontend/src/api/statistiche.ts DomandaCapacita: diversa perche' e' il tipo della risposta; quella i parametri della domanda
+frontend/src/api/statistiche.ts Capacita -> frontend/src/api/statistiche.ts useCapacita: diversa perche' e' il tipo della risposta; quella la chiede
+frontend/src/api/statistiche.ts Capacita -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' il tipo generato nel frontend; quella il modello da cui viene
+frontend/src/api/statistiche.ts Capacita -> frontend/src/StatisticheQualita.tsx noteDellaCapacita: diversa perche' e' il tipo della risposta; quella scrive le note sotto il grafico
+frontend/src/api/statistiche.ts Stagioni -> frontend/src/api/statistiche.ts MisuraDelleStagioni: diversa perche' e' il tipo della risposta; quella l'elenco delle misure che si possono chiedere
+frontend/src/api/statistiche.ts Stagioni -> frontend/src/api/statistiche.ts DomandaStagioni: diversa perche' e' il tipo della risposta; quella i parametri della domanda
+frontend/src/api/statistiche.ts Stagioni -> frontend/src/api/statistiche.ts useStagioni: diversa perche' e' il tipo della risposta; quella la chiede
+frontend/src/api/statistiche.ts Stagioni -> backend/astrolog/spine/stats_seasons.py StatsSeasons: diversa perche' e' il tipo generato nel frontend; quella il modello da cui viene
+frontend/src/api/statistiche.ts Stagioni -> frontend/src/StatisticheStagioni.tsx LeQuattro: diversa perche' e' il tipo della risposta; quella disegna le quattro stagioni
+frontend/src/api/statistiche.ts Casella -> frontend/src/StatisticheDati.ts testoDellaCasella: diversa perche' e' il tipo della casella; quella ne scrive il testo
+frontend/src/api/statistiche.ts Casella -> backend/astrolog/research/reports.py _given: diversa perche' e' il tipo di una casella della griglia; quella legge un campo di un file AAVSO
+frontend/src/api/statistiche.ts Casella -> backend/astrolog/spine/stats_seasons.py _why: diversa perche' e' il tipo generato nel frontend; quella costruisce la casella vuota nel backend
+frontend/src/api/statistiche.ts Casella -> backend/astrolog/spine/stats_seasons.py _of: diversa perche' e' il tipo generato nel frontend; quella costruisce la casella piena nel backend
+frontend/src/api/statistiche.ts Casella -> frontend/src/StatisticheStagioni.tsx LeQuattro: diversa perche' e' il tipo di una casella; quella disegna le quattro stagioni
+frontend/src/api/statistiche.ts Asse -> frontend/src/PianoDellaNotteDati.ts Asse: diversa perche' e' un asse di valori coi suoi numeri tondi, dal backend; quella l'arco di tempo di una notte
+frontend/src/api/statistiche.ts Asse -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' e' il tipo di un asse di valori; quella calcola una lunghezza sull'asse di una notte
+frontend/src/api/statistiche.ts Asse -> frontend/src/StatisticheCielo.tsx AsseDelCielo: diversa perche' e' il tipo di ogni asse; quella lo stesso, senza il caso nullo, per la carta del cielo
+frontend/src/api/statistiche.ts Asse -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' e' il tipo di un asse di valori; quella conta i minuti di una notte
+frontend/src/api/statistiche.ts Asse -> backend/astrolog/spine/stats_facts.py StatsAxis: diversa perche' e' il tipo generato nel frontend; quella il modello da cui viene
+frontend/src/api/statistiche.ts SetupUsato -> frontend/src/StatisticheFiltri.tsx FiltroUsato: diversa perche' e' un setup usato al sito; quella un filtro usato nel periodo
+frontend/src/api/statistiche.ts SetupUsato -> frontend/src/ImpostazioniSelezione.tsx Setup: diversa perche' e' un setup con notti al sito, con colore e scala; quella un setup con le sue regole di partenza
+frontend/src/api/statistiche.ts SetupUsato -> backend/astrolog/spine/stats_facts.py StatsRig: diversa perche' e' il tipo generato nel frontend; quella il modello da cui viene
+frontend/src/api/statistiche.ts SetupUsato -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' e' un setup usato al sito; quella la prima notte di un setup nuovo
+frontend/src/api/statistiche.ts SetupUsato -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' viene da /statistics, con colore e scala; quella e' il setup di un riepilogo, con frame e pezzi
+frontend/src/api/statistiche.ts Domanda -> frontend/src/api/registro.ts Domanda: diversa perche' chiede sito, anni e setup dei frame; quella le misure del registro della Ricerca
+frontend/src/api/statistiche.ts Domanda -> frontend/src/api/statistiche.ts DomandaCapacita: diversa perche' e' la domanda della pagina; quella della sola capacita', con misura e coppia di setup
+frontend/src/api/statistiche.ts Domanda -> frontend/src/api/statistiche.ts DomandaStagioni: diversa perche' e' la domanda della pagina; quella delle sole stagioni, con la misura e senza anni
+frontend/src/api/statistiche.ts Domanda -> frontend/src/api/planner.ts ListQuery: diversa perche' chiede le statistiche di un sito; quella un elenco del Planner coi suoi criteri
+frontend/src/api/statistiche.ts Domanda -> frontend/src/api/pianoDellaNotte.ts DomandaPiano: diversa perche' chiede le statistiche di un sito; quella il piano di una notte e un'azione
+frontend/src/api/statistiche.ts DomandaCapacita -> frontend/src/api/registro.ts Domanda: diversa perche' chiede una misura dei frame notte per notte; quella le misure del registro della Ricerca
+frontend/src/api/statistiche.ts DomandaCapacita -> frontend/src/api/statistiche.ts Capacita: diversa perche' sono i parametri della domanda; quella il tipo della risposta
+frontend/src/api/statistiche.ts DomandaCapacita -> frontend/src/api/statistiche.ts Domanda: diversa perche' e' la domanda della capacita', con misura e coppia di setup; quella della pagina
+frontend/src/api/statistiche.ts DomandaCapacita -> frontend/src/api/statistiche.ts DomandaStagioni: diversa perche' chiede due anni o due setup notte per notte; quella i mesi di tutti gli anni
+frontend/src/api/statistiche.ts DomandaCapacita -> frontend/src/StatisticheQualita.tsx Capacita: diversa perche' sono i parametri della domanda; quella la carta a schermo
+frontend/src/api/statistiche.ts DomandaStagioni -> frontend/src/api/registro.ts Domanda: diversa perche' chiede una misura per mesi e anni; quella le misure del registro della Ricerca
+frontend/src/api/statistiche.ts DomandaStagioni -> frontend/src/api/statistiche.ts MisuraDelleStagioni: diversa perche' sono i parametri della domanda; quella uno di essi, la misura
+frontend/src/api/statistiche.ts DomandaStagioni -> frontend/src/api/statistiche.ts Stagioni: diversa perche' sono i parametri della domanda; quella il tipo della risposta
+frontend/src/api/statistiche.ts DomandaStagioni -> frontend/src/api/statistiche.ts Domanda: diversa perche' e' la domanda delle stagioni, senza anni e con la misura; quella della pagina
+frontend/src/api/statistiche.ts DomandaStagioni -> frontend/src/api/statistiche.ts useStagioni: diversa perche' sono i parametri della domanda; quella la manda
+frontend/src/api/statistiche.ts PuntiDellaLinea -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' e' il tipo dei punti di una linea; quella cerca dove la linea passa a una certa x
+frontend/src/api/statistiche.ts PuntiDellaLinea -> backend/astrolog/spine/stats_facts.py StatsSpot: diversa perche' e' l'elenco generato nel frontend; quella il modello di un punto
+frontend/src/api/statistiche.ts PuntiDellaLinea -> frontend/src/componenti/disegno.ts lineaSpezzata: diversa perche' e' il tipo dei punti; quella ne fa un tracciato SVG
+frontend/src/api/statistiche.ts PuntiDellaLinea -> frontend/src/StatisticheDati.ts vuotiDietro: diversa perche' e' il tipo dei punti di una linea; quella ordina i punti della capacita' per disegnarli
+frontend/src/api/statistiche.ts PuntiDellaLinea -> frontend/src/StatisticheDati.ts scalini: diversa perche' e' il tipo dei punti; quella ne fa un tracciato a scalini
+frontend/src/api/statistiche.ts MisuraDelleStagioni -> frontend/src/StatisticheStagioni.tsx LaMisura: diversa perche' e' il tipo delle misure; quella la tendina che le offre
+frontend/src/api/statistiche.ts MisuraDelleStagioni -> frontend/src/api/statistiche.ts Stagioni: diversa perche' e' il tipo delle misure; quella la risposta per una di esse
+frontend/src/api/statistiche.ts MisuraDelleStagioni -> frontend/src/api/statistiche.ts DomandaStagioni: diversa perche' e' il tipo delle misure; quella tutti i parametri della domanda
+frontend/src/api/statistiche.ts MisuraDelleStagioni -> frontend/src/StatisticheDati.ts dipendeDalSetup: diversa perche' e' il tipo delle misure; quella dice quali dipendono dal setup
+frontend/src/api/statistiche.ts MisuraDelleStagioni -> frontend/src/api/statistiche.ts useStagioni: diversa perche' e' il tipo delle misure; quella chiede la griglia di una di esse
+frontend/src/api/statistiche.ts useStatistiche -> frontend/src/api/statistiche.ts useStagioni: diversa perche' chiede la pagina; quella la griglia dei mesi, un'altra rotta
+frontend/src/api/statistiche.ts useStatistiche -> frontend/src/api/statistiche.ts useCapacita: diversa perche' chiede la pagina; quella la capacita' notte per notte, un'altra rotta
+frontend/src/api/statistiche.ts useStatistiche -> frontend/src/api/registro.ts useStatistiche: diversa perche' chiede /statistics sui frame; quella i numeri del registro della Ricerca
+frontend/src/api/statistiche.ts useStatistiche -> frontend/src/api/planner.ts useListaPlanner: diversa perche' chiede le statistiche di un sito; quella un elenco del Planner
+frontend/src/api/statistiche.ts useStatistiche -> frontend/src/ImpostazioniSelezione.tsx useRighe: diversa perche' chiede le statistiche di un sito; quella le regole di partenza della selezione
+frontend/src/api/statistiche.ts useCapacita -> frontend/src/api/statistiche.ts useStatistiche: diversa perche' chiede la capacita' notte per notte; quella la pagina, un'altra rotta
+frontend/src/api/statistiche.ts useCapacita -> frontend/src/api/statistiche.ts useStagioni: diversa perche' chiede la capacita' notte per notte; quella la griglia dei mesi, un'altra rotta
+frontend/src/api/statistiche.ts useCapacita -> frontend/src/ImpostazioniSelezione.tsx useRighe: diversa perche' chiede una misura notte per notte; quella le regole di partenza della selezione
+frontend/src/api/statistiche.ts useCapacita -> frontend/src/api/planner.ts useListaPlanner: diversa perche' chiede una misura notte per notte; quella un elenco del Planner
+frontend/src/api/statistiche.ts useCapacita -> frontend/src/api/ricerca.ts useInMoto: diversa perche' chiede una misura dei frame; quella com'e' andato lo scaricamento di NEO e comete
+frontend/src/api/statistiche.ts useStagioni -> frontend/src/api/statistiche.ts useStatistiche: diversa perche' chiede la griglia dei mesi; quella la pagina, un'altra rotta
+frontend/src/api/statistiche.ts useStagioni -> frontend/src/api/statistiche.ts useCapacita: diversa perche' chiede la griglia dei mesi; quella la capacita' notte per notte, un'altra rotta
+frontend/src/api/statistiche.ts useStagioni -> frontend/src/api/planner.ts useListaPlanner: diversa perche' chiede la griglia dei mesi; quella un elenco del Planner
+frontend/src/api/statistiche.ts useStagioni -> frontend/src/api/registro.ts useStatistiche: diversa perche' chiede la griglia dei mesi dai frame; quella i numeri del registro della Ricerca
+frontend/src/api/statistiche.ts useStagioni -> frontend/src/api/statistiche.ts Stagioni: diversa perche' chiede la griglia; quella e' il tipo della sua risposta
+frontend/src/pagine.tsx Statistiche -> frontend/src/Statistiche.tsx Statistiche: diversa perche' la carica alla prima apertura; quella e' la pagina che carica
+frontend/src/pagine.tsx Statistiche -> frontend/src/api/statistiche.ts Statistiche: diversa perche' e' la pagina caricata alla prima apertura; quella il tipo della risposta
+frontend/src/pagine.tsx Statistiche -> frontend/src/api/registro.ts Statistiche: diversa perche' e' la pagina delle statistiche; quella il tipo dei numeri del registro della Ricerca
+frontend/src/pagine.tsx Statistiche -> frontend/src/AnnoTelefono.tsx Statistiche: diversa perche' e' la pagina; quella un collegamento che ci porta dal telefono
+frontend/src/pagine.tsx Statistiche -> frontend/src/RicercaStatistiche.tsx RicercaStatistiche: diversa perche' e' la pagina dei frame; quella la scheda della Ricerca, sulle sue misure
+frontend/src/Statistiche.tsx Scegli -> frontend/src/Statistiche.tsx StatisticheDesktop: diversa perche' e' il tipo di chi cambia una scelta; quella la pagina che lo crea
+frontend/src/Statistiche.tsx Scegli -> frontend/src/SelezioneSoglie.tsx Confronto: diversa perche' e' il tipo di chi scrive una scelta nell'indirizzo; quella il segno di confronto di una soglia
+frontend/src/Statistiche.tsx Scegli -> backend/astrolog/home_net.py _address: diversa perche' scrive una scelta nell'indirizzo della pagina; quella legge un indirizzo di rete
+frontend/src/Statistiche.tsx Scegli -> frontend/src/Statistiche.tsx LeScelte: diversa perche' e' il tipo di chi cambia una scelta; quella disegna le tendine che lo usano
+frontend/src/Statistiche.tsx Scegli -> frontend/src/RicercaMisure.tsx Tendina: diversa perche' e' un tipo di funzione; quella una tendina a schermo
+frontend/src/Statistiche.tsx Statistiche -> frontend/src/pagine.tsx Statistiche: diversa perche' e' la pagina; quella la carica alla prima apertura
+frontend/src/Statistiche.tsx Statistiche -> frontend/src/api/statistiche.ts Statistiche: diversa perche' e' la pagina; quella il tipo della risposta
+frontend/src/Statistiche.tsx Statistiche -> frontend/src/api/registro.ts Statistiche: diversa perche' e' la pagina dei frame; quella il tipo dei numeri del registro della Ricerca
+frontend/src/Statistiche.tsx Statistiche -> frontend/src/AnnoTelefono.tsx Statistiche: diversa perche' e' la pagina; quella un collegamento che ci porta dal telefono
+frontend/src/Statistiche.tsx Statistiche -> frontend/src/RicercaStatistiche.tsx RicercaStatistiche: diversa perche' e' la pagina dei frame; quella la scheda della Ricerca, sulle sue misure
+frontend/src/Statistiche.tsx numeroDa -> frontend/src/scritto.ts numeroScritto: diversa perche' legge un id o un anno dall'indirizzo, dove zero e testo valgono niente; quella un campo scritto, con la virgola e lo zero buono
+frontend/src/Statistiche.tsx numeroDa -> frontend/src/SelezioneDati.ts valore: diversa perche' legge un numero dall'indirizzo; quella scrive una misura con la sua unita'
+frontend/src/Statistiche.tsx numeroDa -> frontend/src/ImpostazioniNinaNotte.tsx useScritto: diversa perche' legge un numero dall'indirizzo; quella tiene un campo mentre lo si scrive
+frontend/src/Statistiche.tsx numeroDa -> frontend/src/PlannerInquadraStelle.tsx Posa: diversa perche' legge un numero dall'indirizzo; quella e' il campo della posa
+frontend/src/Statistiche.tsx numeroDa -> frontend/src/i18n/index.ts numeroNelCampo: diversa perche' legge un numero; quella lo scrive dentro un campo
+frontend/src/Statistiche.tsx domandaDa -> frontend/src/componenti/formato.ts usePaginaNellIndirizzo: diversa perche' traduce l'indirizzo nella domanda di /statistics; quella da' formato e movimento a una pagina qualunque
+frontend/src/Statistiche.tsx domandaDa -> frontend/src/PaginaRicerca.tsx useFiltro: diversa perche' legge sito, anni e setup; quella stazione, setup e notte, e li cambia
+frontend/src/Statistiche.tsx domandaDa -> frontend/src/RicercaReport.tsx useLogo: diversa perche' legge le scelte dall'indirizzo; quella da' l'indirizzo di un'immagine
+frontend/src/Statistiche.tsx domandaDa -> frontend/src/pagine.tsx paginaDi: diversa perche' legge le scelte dall'indirizzo; quella dice a quale pagina appartiene
+frontend/src/Statistiche.tsx domandaDa -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' legge le scelte dall'indirizzo; quella e' la carta dell'anno sul telefono
+frontend/src/Statistiche.tsx StatisticheDesktop -> frontend/src/RicercaStatistiche.tsx Contenuto: diversa perche' legge la pagina e ne sceglie lo stato; quella disegna tre carte gia' lette
+frontend/src/Statistiche.tsx StatisticheDesktop -> frontend/src/Torre.tsx TorreDesktop: diversa perche' e' la pagina Statistiche, con le scelte nell'indirizzo; quella la Torre di controllo dal vivo
+frontend/src/Statistiche.tsx StatisticheDesktop -> frontend/src/RicercaInvii.tsx Contenuto: diversa perche' legge la pagina e ne sceglie lo stato; quella disegna due carte gia' lette
+frontend/src/Statistiche.tsx StatisticheDesktop -> frontend/src/PaginaRicerca.tsx RicercaDesktop: diversa perche' e' la pagina Statistiche; quella la cornice delle schede della Ricerca
+frontend/src/Statistiche.tsx StatisticheDesktop -> frontend/src/PianoDellaNotte.tsx PianoDesktop: diversa perche' e' la pagina Statistiche; quella il Piano della notte
+frontend/src/Statistiche.tsx Contenuto -> frontend/src/StatisticheFiltri.tsx PerSetup: diversa perche' mette in ordine tutte le carte; quella e' una di esse, i setup
+frontend/src/Statistiche.tsx Contenuto -> frontend/src/StatisticheAnno.tsx ConDati: diversa perche' mette in ordine le carte; quella e' il tipo di cio' che ricevono
+frontend/src/Statistiche.tsx Contenuto -> frontend/src/StatisticheAnno.tsx Volumi: diversa perche' mette in ordine tutte le carte; quella e' una di esse, le ore
+frontend/src/Statistiche.tsx Contenuto -> frontend/src/Statistiche.tsx TestaDellaPagina: diversa perche' mette in ordine le carte, e senza notti tiene il titolo solo; quella la testa con sito, anni e tendine
+frontend/src/Statistiche.tsx Contenuto -> frontend/src/Scansiona.tsx conSaltate: diversa perche' disegna le carte; quella guarda la risposta di una scansione
+frontend/src/Statistiche.tsx Scelto -> backend/astrolog/api/models_statistics.py StatsChosen: diversa perche' e' il tipo generato, senza il caso nullo; quella il modello da cui viene
+frontend/src/Statistiche.tsx Scelto -> frontend/src/RicercaReport.tsx Periodo: diversa perche' e' cio' che la pagina mostra; quella il periodo di un report della Ricerca
+frontend/src/Statistiche.tsx Scelto -> frontend/src/SelezioneDati.ts ProgettoScelto: diversa perche' e' sito, anni e setup mostrati; quella il progetto dei frame scelti
+frontend/src/Statistiche.tsx Scelto -> frontend/src/cupola/segni.ts segnaScelto: diversa perche' e' un tipo di dati; quella disegna il mirino sull'oggetto scelto
+frontend/src/Statistiche.tsx Scelto -> frontend/src/StatisticheStagioni.tsx annoAcceso: diversa perche' e' il tipo delle scelte della pagina; quella decide l'anno acceso nelle Stagioni
+frontend/src/Statistiche.tsx qualeSetup -> frontend/src/Statistiche.tsx LeScelte: diversa perche' scrive il nome del setup nel titolo; quella disegna le tendine
+frontend/src/Statistiche.tsx qualeSetup -> frontend/src/Statistiche.tsx TestaDellaPagina: diversa perche' scrive il nome del setup; quella e' la testa che lo mostra
+frontend/src/Statistiche.tsx qualeSetup -> frontend/src/StatisticheFiltri.tsx PerSetup: diversa perche' scrive un nome nel titolo; quella e' la carta coi numeri di ogni setup
+frontend/src/Statistiche.tsx qualeSetup -> frontend/src/api/pianoDellaNotte.ts QualePiano: diversa perche' scrive il nome del setup nel titolo; quella dice quale piano chiedere
+frontend/src/Statistiche.tsx qualeSetup -> frontend/src/StatisticheStagioni.tsx annoAcceso: diversa perche' sceglie il nome del setup; quella l'anno acceso nelle Stagioni
+frontend/src/Statistiche.tsx TestaDellaPagina -> frontend/src/Statistiche.tsx LeScelte: diversa perche' e' la carta di testa intera; quella la sua riga di tendine
+frontend/src/Statistiche.tsx TestaDellaPagina -> frontend/src/Statistiche.tsx qualeSetup: diversa perche' e' la carta di testa; quella scrive il nome del setup che ci sta
+frontend/src/Statistiche.tsx TestaDellaPagina -> frontend/src/StatisticheStagioni.tsx annoAcceso: diversa perche' e' la carta di testa; quella decide l'anno acceso nelle Stagioni
+frontend/src/Statistiche.tsx TestaDellaPagina -> frontend/src/Statistiche.tsx Contenuto: diversa perche' e' la sola testa; quella mette in ordine tutte le carte
+frontend/src/Statistiche.tsx TestaDellaPagina -> frontend/src/PianoDellaNotte.tsx CartaDellaNotte: diversa perche' e' la testa delle Statistiche, con anni e confronto; quella la carta della notte del Piano
+frontend/src/Statistiche.tsx LeScelte -> frontend/src/Statistiche.tsx TestaDellaPagina: diversa perche' e' la riga delle tendine; quella la carta che la contiene
+frontend/src/Statistiche.tsx LeScelte -> frontend/src/Statistiche.tsx qualeSetup: diversa perche' disegna le tendine; quella scrive il nome del setup nel titolo
+frontend/src/Statistiche.tsx LeScelte -> frontend/src/StatisticheStagioni.tsx annoAcceso: diversa perche' disegna le tendine della pagina; quella decide l'anno acceso nelle Stagioni
+frontend/src/Statistiche.tsx LeScelte -> backend/astrolog/api/models_statistics.py StatsChoices: diversa perche' disegna le tendine; quella sono i dati di cio' che si puo' scegliere
+frontend/src/Statistiche.tsx LeScelte -> backend/astrolog/api/models_statistics.py StatisticsOut: diversa perche' disegna le tendine; quella e' la risposta di tutta la pagina
+frontend/src/Statistiche.tsx Scelta -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' una tendina con la sua parola; quella i numeri in testa a un riepilogo
+frontend/src/Statistiche.tsx Scelta -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' una tendina con la sua parola; quella la carta delle notti di un oggetto
+frontend/src/Statistiche.tsx Scelta -> frontend/src/NottiCarte.tsx Riga: diversa perche' e' una tendina con la sua parola; quella una riga di A confronto, solo da leggere
+frontend/src/Statistiche.tsx Scelta -> frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri: diversa perche' e' una tendina con la sua parola; quella la tabella dei filtri
+frontend/src/Statistiche.tsx Scelta -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' e' una tendina che sceglie subito; quella un campo numerico con errore e fonte
+frontend/src/StatisticheAnno.tsx ConDati -> frontend/src/Statistiche.tsx Contenuto: diversa perche' e' il tipo di cio' che le carte ricevono; quella le mette in ordine
+frontend/src/StatisticheAnno.tsx ConDati -> frontend/src/Scansiona.tsx conSaltate: diversa perche' e' un tipo di proprieta'; quella guarda la risposta di una scansione
+frontend/src/StatisticheAnno.tsx ConDati -> frontend/src/StatisticheAnno.tsx DatiDeiVolumi: diversa perche' porta tutta la risposta; quella la sola parte delle ore
+frontend/src/StatisticheAnno.tsx ConDati -> frontend/src/StatisticheFiltri.tsx PerSetup: diversa perche' e' un tipo di proprieta'; quella una carta che lo riceve
+frontend/src/StatisticheAnno.tsx ConDati -> frontend/src/StatisticheDati.ts postiDelTempo: diversa perche' e' un tipo di proprieta'; quella calcola dove stanno le tacche del tempo
+frontend/src/StatisticheAnno.tsx LAnnoInUnColpo -> frontend/src/StatisticheDati.ts Vista: diversa perche' e' la carta; quella il tipo dei dati che mostra
+frontend/src/StatisticheAnno.tsx LAnnoInUnColpo -> frontend/src/StatisticheDati.ts noteDellAnno: diversa perche' e' la carta; quella scrive le note che ha sotto
+frontend/src/StatisticheAnno.tsx LAnnoInUnColpo -> frontend/src/StatisticheAnno.tsx LeNottiBuone: diversa perche' e' la carta intera; quella il suo numero grande
+frontend/src/StatisticheAnno.tsx LAnnoInUnColpo -> frontend/src/StatisticheAnno.tsx Volumi: diversa perche' e' la carta coi numeri dell'anno; quella la carta delle ore in grafico
+frontend/src/StatisticheAnno.tsx LAnnoInUnColpo -> frontend/src/StatisticheDati.ts periodo: diversa perche' e' la carta; quella scrive il periodo in parole
+frontend/src/StatisticheAnno.tsx LeNottiBuone -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' dice quante notti buone hai usato; quella ore, frame e mediane di un riepilogo
+frontend/src/StatisticheAnno.tsx LeNottiBuone -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' un numero grande con la sua frase; quella l'elenco delle notti di un oggetto
+frontend/src/StatisticheAnno.tsx LeNottiBuone -> frontend/src/StatisticheFiltri.tsx UnSetup: diversa perche' dice quante notti buone hai usato; quella quanto hai usato un setup
+frontend/src/StatisticheAnno.tsx LeNottiBuone -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' dice le notti buone di un sito e di un anno; quella i totali di tutto l'archivio
+frontend/src/StatisticheAnno.tsx LeNottiBuone -> frontend/src/MeteoCampionamento.tsx Campionamento: diversa perche' dice quante notti buone hai usato; quella giudica il campionamento di una notte prevista
+frontend/src/StatisticheAnno.tsx Numero -> frontend/src/StatisticheDati.ts NumeroDellAnno: diversa perche' lo disegna; quella e' il tipo del numero coi suoi testi
+frontend/src/StatisticheAnno.tsx Numero -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' un numero con la differenza dall'altro anno; quella i numeri di un riepilogo, senza confronto
+frontend/src/StatisticheAnno.tsx Numero -> frontend/src/StatisticheFiltri.tsx UnSetup: diversa perche' e' un numero dell'anno; quella la casella di un setup
+frontend/src/StatisticheAnno.tsx Numero -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' un numero solo; quella l'elenco delle notti di un oggetto
+frontend/src/StatisticheAnno.tsx Numero -> frontend/src/Anno.tsx Desktop: diversa perche' e' un numero solo; quella le due carte dell'anno in Dashboard
+frontend/src/StatisticheAnno.tsx Quanto -> frontend/src/FramePerFrame.tsx Svg: diversa perche' e' una freccia con la differenza; quella il grafico delle misure
+frontend/src/StatisticheAnno.tsx Quanto -> frontend/src/PlannerInquadraComandi.tsx CartaDelloSchema: diversa perche' e' una freccia con la differenza; quella la carta dello schema nel Planner
+frontend/src/StatisticheAnno.tsx Quanto -> frontend/src/StatisticheAnno.tsx Numero: diversa perche' e' la sola differenza; quella il numero che la porta sotto
+frontend/src/StatisticheAnno.tsx Quanto -> frontend/src/componenti/IconaATratto.tsx IconaATratto: diversa perche' la freccia ha un riquadro 16x12 e la dice il verso; quella e' un'icona quadrata da un tracciato dato
+frontend/src/StatisticheAnno.tsx Quanto -> frontend/src/NottiTelefono.tsx Sito: diversa perche' e' una differenza fra due anni; quella il sito di una notte
+frontend/src/StatisticheAnno.tsx DatiDeiVolumi -> frontend/src/StatisticheAnno.tsx AsseDelleOre: diversa perche' sono le ore del periodo; quella il solo asse
+frontend/src/StatisticheAnno.tsx DatiDeiVolumi -> frontend/src/StatisticheAnno.tsx Volumi: diversa perche' e' il tipo dei dati; quella la carta che li disegna
+frontend/src/StatisticheAnno.tsx DatiDeiVolumi -> frontend/src/StatisticheCielo.tsx Cielo: diversa perche' sono le ore; quella il cielo del sito
+frontend/src/StatisticheAnno.tsx DatiDeiVolumi -> frontend/src/StatisticheAnno.tsx OreSommate: diversa perche' e' il tipo dei dati; quella disegna il cumulato
+frontend/src/StatisticheAnno.tsx DatiDeiVolumi -> frontend/src/StatisticheAnno.tsx ConDati: diversa perche' e' la sola parte delle ore; quella porta tutta la risposta
+frontend/src/StatisticheAnno.tsx AsseDelleOre -> frontend/src/api/statistiche.ts Asse: diversa perche' e' l'asse delle ore, senza il caso nullo; quella il tipo di ogni asse
+frontend/src/StatisticheAnno.tsx AsseDelleOre -> frontend/src/StatisticheCielo.tsx AsseDelCielo: diversa perche' viene dai volumi, in ore; quella dal cielo, in SQM
+frontend/src/StatisticheAnno.tsx AsseDelleOre -> frontend/src/StatisticheAnno.tsx DatiDeiVolumi: diversa perche' e' il solo asse; quella tutte le ore del periodo
+frontend/src/StatisticheAnno.tsx AsseDelleOre -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' e' un tipo di asse; quella calcola una lunghezza sull'asse di una notte
+frontend/src/StatisticheAnno.tsx AsseDelleOre -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' e' un asse di ore di posa; quella conta i minuti di una notte
+frontend/src/StatisticheAnno.tsx Volumi -> frontend/src/StatisticheAnno.tsx OreSommate: diversa perche' e' la carta intera; quella il suo secondo grafico
+frontend/src/StatisticheAnno.tsx Volumi -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' disegna la carta; quella e' il modello dei suoi dati
+frontend/src/StatisticheAnno.tsx Volumi -> frontend/src/Statistiche.tsx Contenuto: diversa perche' e' una carta; quella le mette tutte in ordine
+frontend/src/StatisticheAnno.tsx Volumi -> frontend/src/StatisticheAnno.tsx OrePerNotte: diversa perche' e' la carta intera; quella il suo primo grafico
+frontend/src/StatisticheAnno.tsx Volumi -> frontend/src/StatisticheFiltri.tsx PerSetup: diversa perche' disegna le ore nel tempo; quella i numeri di ogni setup
+frontend/src/StatisticheAnno.tsx OrePerNotte -> frontend/src/StatisticheAnno.tsx OreSommate: diversa perche' disegna una barra per notte; quella la linea del cumulato
+frontend/src/StatisticheAnno.tsx OrePerNotte -> frontend/src/StatisticheFiltri.tsx PerSetup: diversa perche' disegna le ore di ogni notte; quella i numeri di ogni setup
+frontend/src/StatisticheAnno.tsx OrePerNotte -> frontend/src/StatisticheAnno.tsx Volumi: diversa perche' e' il primo grafico; quella la carta che lo contiene
+frontend/src/StatisticheAnno.tsx OrePerNotte -> frontend/src/Statistiche.tsx Contenuto: diversa perche' e' un grafico; quella mette in ordine le carte
+frontend/src/StatisticheAnno.tsx OrePerNotte -> frontend/src/StatisticheCielo.tsx CieloPerOra: diversa perche' disegna barre di ore lungo l'anno; quella lo SQM lungo la notte
+frontend/src/StatisticheAnno.tsx OreSommate -> frontend/src/StatisticheAnno.tsx Volumi: diversa perche' e' il secondo grafico; quella la carta che lo contiene
+frontend/src/StatisticheAnno.tsx OreSommate -> frontend/src/StatisticheAnno.tsx OrePerNotte: diversa perche' disegna il cumulato; quella una barra per notte
+frontend/src/StatisticheAnno.tsx OreSommate -> frontend/src/StatisticheQualita.tsx Punti: diversa perche' disegna le ore sommate; quella la qualita' notte per notte
+frontend/src/StatisticheAnno.tsx OreSommate -> frontend/src/StatisticheDati.ts postiDelTempo: diversa perche' e' un grafico; quella dice dove stanno le tacche del suo asse
+frontend/src/StatisticheAnno.tsx OreSommate -> frontend/src/Statistiche.tsx Contenuto: diversa perche' e' un grafico; quella mette in ordine le carte
+frontend/src/StatisticheAnno.tsx Cumulato -> frontend/src/FramePerFrame.tsx Svg: diversa perche' disegna due totali a scalini; quella le misure frame per frame, con oggetti e Luna
+frontend/src/StatisticheAnno.tsx Cumulato -> frontend/src/StatisticheQualita.tsx Notti: diversa perche' disegna due totali; quella punti, quartili e mediane mobili
+frontend/src/StatisticheAnno.tsx Cumulato -> backend/astrolog/spine/project_sky.py running: diversa perche' disegna due linee; quella legge i progetti in corso
+frontend/src/StatisticheAnno.tsx Cumulato -> frontend/src/ImpostazioniSitiOrizzonte.tsx Cielo: diversa perche' disegna le ore nel tempo; quella il cielo visto dall'alto
+frontend/src/StatisticheAnno.tsx Cumulato -> backend/astrolog/spine/stats_year.py volumes: diversa perche' disegna le due linee; quella calcola le ore nel backend
+frontend/src/StatisticheCalendario.tsx CalendarioDellAnno -> backend/astrolog/research/report_pages.py CalendarYear: diversa perche' e' la carta a schermo; quella i dati del calendario di un report della Ricerca
+frontend/src/StatisticheCalendario.tsx CalendarioDellAnno -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' disegna il calendario; quella lo calcola nel backend
+frontend/src/StatisticheCalendario.tsx CalendarioDellAnno -> frontend/src/StatisticheDati.ts NotteDelCalendario: diversa perche' e' la carta; quella il tipo di una sua notte
+frontend/src/StatisticheCalendario.tsx CalendarioDellAnno -> backend/astrolog/api/statistics.py statistics: diversa perche' disegna una carta; quella e' la rotta della pagina
+frontend/src/StatisticheCalendario.tsx CalendarioDellAnno -> backend/astrolog/spine/stats_year.py StatsCalendar: diversa perche' disegna il calendario; quella e' il modello dei suoi dati
+frontend/src/StatisticheCalendario.tsx LegendaDelCalendario -> frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri: diversa perche' spiega i colori del calendario; quella e' la tabella dei filtri
+frontend/src/StatisticheCalendario.tsx LegendaDelCalendario -> frontend/src/StatisticheFiltri.tsx Pile: diversa perche' spiega i colori del calendario; quella disegna le pile dei filtri
+frontend/src/StatisticheCalendario.tsx LegendaDelCalendario -> frontend/src/CupolaComandi.tsx VociDellaLegenda: diversa perche' spiega ore e notti perse; quella cio' che si vede sulla cupola
+frontend/src/StatisticheCalendario.tsx LegendaDelCalendario -> frontend/src/StatisticheStagioni.tsx LegendaDeiPassi: diversa perche' ha quattro passi di ore e l'anello; quella cinque passi dal mese peggiore al migliore
+frontend/src/StatisticheCalendario.tsx LegendaDelCalendario -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' spiega i colori del calendario; quella e' la carta di stanotte
+frontend/src/StatisticheCalendario.tsx Calendario -> frontend/src/StatisticheDati.ts NotteDelCalendario: diversa perche' e' l'anno intero; quella una sua notte
+frontend/src/StatisticheCalendario.tsx Calendario -> frontend/src/StatisticheCielo.tsx Cielo: diversa perche' e' il calendario; quella il cielo del sito
+frontend/src/StatisticheCalendario.tsx Calendario -> frontend/src/api/registro.ts Calendario: diversa perche' sono le notti di ripresa di un sito; quella le notti del registro della Ricerca
+frontend/src/StatisticheCalendario.tsx Calendario -> frontend/src/StatisticheDati.ts Vista: diversa perche' e' il calendario; quella i numeri dell'anno
+frontend/src/StatisticheCalendario.tsx Calendario -> frontend/src/StatisticheFiltri.tsx OrePerFiltro: diversa perche' e' il calendario; quella le ore per filtro
+frontend/src/StatisticheCalendario.tsx Quadretti -> frontend/src/StatisticheCalendario.tsx GiorniAccanto: diversa perche' disegna le notti; quella i nomi dei giorni accanto
+frontend/src/StatisticheCalendario.tsx Quadretti -> frontend/src/StatisticheFiltri.tsx Pile: diversa perche' disegna le notti a settimane; quella le ore per filtro a pile
+frontend/src/StatisticheCalendario.tsx Quadretti -> frontend/src/StatisticheDati.ts latoDelQuadretto: diversa perche' disegna i quadretti; quella ne calcola il lato
+frontend/src/StatisticheCalendario.tsx Quadretti -> frontend/src/StatisticheGrafico.tsx Etichetta: diversa perche' disegna le notti dell'anno; quella una parola su un disegno
+frontend/src/StatisticheCalendario.tsx Quadretti -> frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri: diversa perche' disegna le notti dell'anno; quella la tabella dei filtri
+frontend/src/StatisticheCalendario.tsx Quadretto -> frontend/src/StatisticheStagioni.tsx UnaCasella: diversa perche' e' una notte, col colore delle ore; quella un mese, col suo valore scritto
+frontend/src/StatisticheCalendario.tsx Quadretto -> frontend/src/StatisticheCalendario.tsx Quadretti: diversa perche' e' una notte; quella le dispone tutte
+frontend/src/StatisticheCalendario.tsx Quadretto -> frontend/src/StatisticheFiltri.tsx Pile: diversa perche' e' una notte del calendario; quella le pile dei filtri
+frontend/src/StatisticheCalendario.tsx Quadretto -> frontend/src/StatisticheCalendario.tsx LegendaDelCalendario: diversa perche' e' una notte; quella spiega i colori
+frontend/src/StatisticheCalendario.tsx Quadretto -> frontend/src/StatisticheDati.ts latoDelQuadretto: diversa perche' disegna una notte; quella calcola quanto e' grande
+frontend/src/StatisticheCalendario.tsx GiorniAccanto -> frontend/src/StatisticheCalendario.tsx Quadretti: diversa perche' scrive i nomi dei giorni; quella disegna le notti
+frontend/src/StatisticheCalendario.tsx GiorniAccanto -> frontend/src/StatisticheGrafico.tsx Etichetta: diversa perche' scrive i giorni accanto alle righe, in HTML; quella una parola a un punto di un disegno
+frontend/src/StatisticheCalendario.tsx GiorniAccanto -> frontend/src/MisureSezioni.tsx Casella: diversa perche' scrive i nomi dei giorni; quella e' una casella della tabella delle misure
+frontend/src/StatisticheCalendario.tsx GiorniAccanto -> frontend/src/StatisticheFiltri.tsx Pile: diversa perche' scrive i nomi dei giorni; quella disegna le pile dei filtri
+frontend/src/StatisticheCalendario.tsx GiorniAccanto -> frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri: diversa perche' scrive i nomi dei giorni; quella la tabella dei filtri
+frontend/src/StatisticheCielo.tsx Cielo -> frontend/src/StatisticheCalendario.tsx Calendario: diversa perche' e' il cielo del sito; quella il calendario dell'anno
+frontend/src/StatisticheCielo.tsx Cielo -> frontend/src/StatisticheCielo.tsx AsseDelCielo: diversa perche' sono tutti i dati della carta; quella il solo asse
+frontend/src/StatisticheCielo.tsx Cielo -> frontend/src/StatisticheDati.ts NotteDelCalendario: diversa perche' e' il cielo del sito; quella una notte del calendario
+frontend/src/StatisticheCielo.tsx Cielo -> frontend/src/StatisticheFiltri.tsx OrePerFiltro: diversa perche' e' il cielo del sito; quella le ore per filtro
+frontend/src/StatisticheCielo.tsx Cielo -> frontend/src/StatisticheDati.ts Vista: diversa perche' e' il cielo del sito; quella i numeri dell'anno
+frontend/src/StatisticheCielo.tsx AsseDelCielo -> frontend/src/api/statistiche.ts Asse: diversa perche' e' l'asse del cielo, senza il caso nullo; quella il tipo di ogni asse
+frontend/src/StatisticheCielo.tsx AsseDelCielo -> frontend/src/StatisticheAnno.tsx AsseDelleOre: diversa perche' viene dal cielo, in SQM; quella dai volumi, in ore
+frontend/src/StatisticheCielo.tsx AsseDelCielo -> frontend/src/StatisticheCielo.tsx Cielo: diversa perche' e' il solo asse; quella tutti i dati della carta
+frontend/src/StatisticheCielo.tsx AsseDelCielo -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' e' un tipo di asse; quella calcola una lunghezza sull'asse di una notte
+frontend/src/StatisticheCielo.tsx AsseDelCielo -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' e' un asse di SQM; quella conta i minuti di una notte
+frontend/src/StatisticheCielo.tsx sqm -> frontend/src/MisureSezioni.tsx tesseraDelCielo: diversa perche' scrive un numero; quella e' la tessera SQM di un frame
+frontend/src/StatisticheCielo.tsx sqm -> backend/astrolog/pipeline/sqm_measure.py SqmResult: diversa perche' scrive un numero a schermo; quella dice quanti frame hanno avuto lo SQM
+frontend/src/StatisticheCielo.tsx sqm -> frontend/src/ImpostazioniSitiCielo.tsx ora: diversa perche' scrive un numero; quella dice il cielo salvato e da dove viene
+frontend/src/StatisticheCielo.tsx sqm -> frontend/src/ImpostazioniSitiCielo.tsx sqm: diversa perche' tiene sempre due decimali, incolonnati, e il trattino per chi manca; quella toglie gli zeri finali
+frontend/src/StatisticheCielo.tsx sqm -> backend/astrolog/units.py believable_sqm: diversa perche' scrive un numero a schermo; quella scarta una misura assurda
+frontend/src/StatisticheCielo.tsx CieloDelSito -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' e' la carta; quella il modello dei suoi dati
+frontend/src/StatisticheCielo.tsx CieloDelSito -> frontend/src/StatisticheCielo.tsx CieloPerMese: diversa perche' e' la carta intera; quella il suo grafico per mese
+frontend/src/StatisticheCielo.tsx CieloDelSito -> backend/astrolog/api/tonight.py _site_sky: diversa perche' disegna lo SQM misurato nel tempo; quella legge il cielo scritto nel sito, per stanotte
+frontend/src/StatisticheCielo.tsx CieloDelSito -> frontend/src/StatisticheCielo.tsx comeSiMisura: diversa perche' e' la carta intera; quella il testo della sua i
+frontend/src/StatisticheCielo.tsx CieloDelSito -> frontend/src/StatisticheCielo.tsx CieloPerOra: diversa perche' e' la carta intera; quella il suo grafico per ora
+frontend/src/StatisticheCielo.tsx inMezzo -> frontend/src/Notti.tsx CalendarioDelMese: diversa perche' da' il posto di un mese sull'asse; quella disegna il calendario di un mese
+frontend/src/StatisticheCielo.tsx inMezzo -> frontend/src/SelezioneScelta.tsx Mese: diversa perche' da' il posto di un mese sull'asse; quella e' il mese mostrato da un calendario
+frontend/src/StatisticheCielo.tsx inMezzo -> frontend/src/PlannerInquadraSchema.tsx mezzo: diversa perche' da' il mezzo di un mese sull'asse; quella il mezzo di un'ellisse nel campo
+frontend/src/StatisticheCielo.tsx inMezzo -> frontend/src/SelezioneScelta.tsx meseDi: diversa perche' da' il posto di un mese sull'asse; quella legge anno e mese da una data
+frontend/src/StatisticheCielo.tsx inMezzo -> frontend/src/SelezioneScelta.tsx chiaveMese: diversa perche' da' il posto di un mese sull'asse; quella un numero per confrontare due mesi
+frontend/src/StatisticheCielo.tsx CieloPerMese -> frontend/src/StatisticheCielo.tsx CieloPerOra: diversa perche' disegna due linee lungo l'anno, con e senza Luna; quella lo SQM lungo la notte
+frontend/src/StatisticheCielo.tsx CieloPerMese -> frontend/src/StatisticheCielo.tsx CieloDelSito: diversa perche' e' il grafico per mese; quella la carta che lo contiene
+frontend/src/StatisticheCielo.tsx CieloPerMese -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' disegna i mesi; quella e' il modello dei dati
+frontend/src/StatisticheCielo.tsx CieloPerMese -> frontend/src/StatisticheCielo.tsx LineaDelCielo: diversa perche' e' il grafico intero; quella una delle sue due linee
+frontend/src/StatisticheCielo.tsx CieloPerMese -> backend/astrolog/spine/stats_quality.py StatsSkyMonth: diversa perche' disegna i mesi; quella e' il modello di uno
+frontend/src/StatisticheCielo.tsx LineaDelCielo -> frontend/src/TorreGrafico.tsx Linea: diversa perche' ha un punto per mese e si spezza dove manca; quella ha il tratto gia' ripreso sopra, senza punti
+frontend/src/StatisticheCielo.tsx LineaDelCielo -> frontend/src/StatisticheQualita.tsx Notti: diversa perche' disegna una linea di mesi; quella punti, quartili e mediane di ogni notte
+frontend/src/StatisticheCielo.tsx LineaDelCielo -> frontend/src/StatisticheCielo.tsx CieloPerMese: diversa perche' e' una linea; quella il grafico che ne ha due
+frontend/src/StatisticheCielo.tsx LineaDelCielo -> frontend/src/MeteoCielo.tsx LineeDelCielo: diversa perche' disegna lo SQM di ogni mese; quella le misure del meteo ora per ora
+frontend/src/StatisticheCielo.tsx LineaDelCielo -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' disegna una linea; quella dice dove una linea passa a una certa x
+frontend/src/StatisticheCielo.tsx CieloPerOra -> frontend/src/StatisticheCielo.tsx CieloPerMese: diversa perche' disegna lo SQM lungo la notte; quella lungo l'anno, con e senza Luna
+frontend/src/StatisticheCielo.tsx CieloPerOra -> frontend/src/StatisticheCielo.tsx CieloDelSito: diversa perche' e' il grafico per ora; quella la carta che lo contiene
+frontend/src/StatisticheCielo.tsx CieloPerOra -> frontend/src/StatisticheAnno.tsx OrePerNotte: diversa perche' disegna lo SQM lungo la notte; quella barre di ore lungo l'anno
+frontend/src/StatisticheCielo.tsx CieloPerOra -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' disegna le ore; quella e' il modello dei dati
+frontend/src/StatisticheCielo.tsx CieloPerOra -> frontend/src/StatisticheCielo.tsx AsseDelCielo: diversa perche' e' un grafico; quella il tipo del suo asse
+frontend/src/StatisticheCielo.tsx comeSiMisura -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' scrive una regola in parole; quella e' il modello dei dati del cielo
+frontend/src/StatisticheCielo.tsx comeSiMisura -> frontend/src/StatisticheCielo.tsx CieloDelSito: diversa perche' scrive il testo della i; quella e' la carta che la mostra
+frontend/src/StatisticheCielo.tsx comeSiMisura -> backend/astrolog/api/models_statistics.py StatisticsOut: diversa perche' scrive una regola in parole; quella e' la risposta di tutta la pagina
+frontend/src/StatisticheCielo.tsx comeSiMisura -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' scrive una regola in parole; quella porta le ore del periodo
+frontend/src/StatisticheCielo.tsx comeSiMisura -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' scrive una regola in parole; quella porta la qualita' notte per notte
+frontend/src/StatisticheCielo.tsx IlBortle -> backend/astrolog/api/statistics.py _bortle: diversa perche' mostra la classe; quella la ricava dalle misure, nel backend
+frontend/src/StatisticheCielo.tsx IlBortle -> backend/astrolog/api/models_statistics.py StatsBortle: diversa perche' mostra la classe; quella e' il modello che la porta
+frontend/src/StatisticheCielo.tsx IlBortle -> backend/astrolog/units.py sqm_of_bortle: diversa perche' mostra la classe misurata; quella converte una classe in SQM
+frontend/src/StatisticheCielo.tsx IlBortle -> frontend/src/MisureDati.ts bortleDelSito: diversa perche' mostra la classe misurata dai frame; quella legge la classe scritta nel sito di una notte
+frontend/src/StatisticheCielo.tsx IlBortle -> frontend/src/StatisticheCielo.tsx CieloDelSito: diversa perche' e' la riga del Bortle; quella la carta che la contiene
+frontend/src/StatisticheDati.ts RigaDelRiquadro -> frontend/src/StatisticheDati.ts ContenutoDelRiquadro: diversa perche' e' una riga; quella titolo e righe insieme
+frontend/src/StatisticheDati.ts RigaDelRiquadro -> frontend/src/StatisticheGrafico.tsx Riquadro: diversa perche' e' il tipo di una riga; quella disegna il riquadro
+frontend/src/StatisticheDati.ts RigaDelRiquadro -> frontend/src/CampoDelSetup.tsx Riquadro: diversa perche' e' una riga di testo; quella il campo di un setup nel confronto
+frontend/src/StatisticheDati.ts RigaDelRiquadro -> frontend/src/StatisticheDati.ts PostoDelRiquadro: diversa perche' e' cosa dice il riquadro; quella dove sta
+frontend/src/StatisticheDati.ts RigaDelRiquadro -> frontend/src/disegnoDelTreno.ts Quaderno.bb: diversa perche' e' una riga di testo; quella allarga i confini di un disegno
+frontend/src/StatisticheDati.ts ContenutoDelRiquadro -> frontend/src/StatisticheGrafico.tsx Riquadro: diversa perche' e' il tipo di cio' che dice; quella lo disegna
+frontend/src/StatisticheDati.ts ContenutoDelRiquadro -> frontend/src/StatisticheDati.ts RigaDelRiquadro: diversa perche' e' titolo e righe insieme; quella una riga sola
+frontend/src/StatisticheDati.ts ContenutoDelRiquadro -> frontend/src/CampoDelSetup.tsx Riquadro: diversa perche' e' cio' che un riquadro dice; quella il campo di un setup nel confronto
+frontend/src/StatisticheDati.ts ContenutoDelRiquadro -> frontend/src/StatisticheDati.ts PostoDelRiquadro: diversa perche' e' cosa dice il riquadro; quella dove sta
+frontend/src/StatisticheDati.ts ContenutoDelRiquadro -> frontend/src/StatisticheDati.ts dettoDellaNotte: diversa perche' e' il tipo; quella lo riempie per una notte del calendario
+frontend/src/StatisticheDati.ts ContenutoDelRiquadro -> frontend/src/cartelle.tsx Sovrapposizione: diversa perche' e' il testo breve sopra un grafico; quella l'avviso di cartelle una dentro l'altra
+frontend/src/StatisticheDati.ts inOre -> frontend/src/i18n/index.ts minutiOOre: diversa perche' da' un numero, per disegnare; quella scrive una durata in parole
+frontend/src/StatisticheDati.ts inOre -> frontend/src/StatisticheDati.ts oreSullaPila: diversa perche' converte in ore; quella le scrive sopra una pila, e la chiama
+frontend/src/StatisticheDati.ts inOre -> frontend/src/DashboardDati.ts orePosa: diversa perche' da' un numero, per disegnare; quella scrive le ore di posa o che non ce ne sono
+frontend/src/StatisticheDati.ts inOre -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' da' un numero, per disegnare; quella scrive le ore o che la durata manca
+frontend/src/StatisticheDati.ts inOre -> frontend/src/StatisticheDati.ts oreIntere: diversa perche' converte in ore; quella le scrive intere, e la chiama
+frontend/src/StatisticheDati.ts PostoDelRiquadro -> frontend/src/StatisticheGrafico.tsx Riquadro: diversa perche' e' il tipo del posto; quella disegna il riquadro li'
+frontend/src/StatisticheDati.ts PostoDelRiquadro -> frontend/src/StatisticheGrafico.tsx ConRiquadro: diversa perche' e' il tipo del posto; quella e' il disegno che apre il riquadro
+frontend/src/StatisticheDati.ts PostoDelRiquadro -> frontend/src/StatisticheDati.ts postoSu: diversa perche' e' il tipo; quella lo calcola
+frontend/src/StatisticheDati.ts PostoDelRiquadro -> frontend/src/StatisticheDati.ts ContenutoDelRiquadro: diversa perche' e' dove sta il riquadro; quella cosa dice
+frontend/src/StatisticheDati.ts PostoDelRiquadro -> frontend/src/cielo/messaggi.ts Posto: diversa perche' e' in pixel nella carta; quella un punto del cielo in gradi
+frontend/src/StatisticheDati.ts PostoDelRiquadro -> frontend/src/cielo/messaggi.ts Scarto: diversa perche' dice anche la voce e se sta sotto; quella e' uno spostamento dal centro del campo
+frontend/src/StatisticheDati.ts PostoDelRiquadro -> frontend/src/disegnoDelTreno.ts Asse: diversa perche' e' un posto in pixel nella carta; quella la direzione di un cilindro nel disegno del treno
+frontend/src/StatisticheDati.ts postoSu -> frontend/src/StatisticheDati.ts PostoDelRiquadro: diversa perche' calcola il posto; quella ne e' il tipo
+frontend/src/StatisticheDati.ts postoSu -> frontend/src/TorreGrafico.tsx py: diversa perche' mette il riquadro sopra una voce; quella porta un valore 0-1 all'altezza del disegno
+frontend/src/StatisticheDati.ts postoSu -> frontend/src/StatisticheGrafico.tsx ConRiquadro: diversa perche' calcola il posto; quella e' il disegno che apre il riquadro
+frontend/src/StatisticheDati.ts postoSu -> frontend/src/StatisticheDati.ts barra: diversa perche' mette il riquadro sopra una voce; quella il rettangolo di una barra
+frontend/src/StatisticheDati.ts postoSu -> frontend/src/cupola/segni.ts Posto: diversa perche' calcola dove sta un riquadro; quella e' lo spazio chiesto attorno a un segno della cupola
+frontend/src/StatisticheDati.ts voceDopo -> frontend/src/RicercaCurva.tsx oraDi: diversa perche' dice a quale voce porta un tasto; quella scrive un'ora UT
+frontend/src/StatisticheDati.ts voceDopo -> frontend/src/DashboardNotte.tsx tacchiDi: diversa perche' dice a quale voce porta un tasto; quella dove stanno le ore sotto una curva
+frontend/src/StatisticheDati.ts voceDopo -> frontend/src/MeteoCielo.tsx tastoDelCielo: diversa perche' si muove fra voci in righe, anche su e giu'; quella sposta il filo di un'ora, ed Esc torna alla notte
+frontend/src/StatisticheDati.ts voceDopo -> frontend/src/Dashboard.tsx PerCominciare: diversa perche' dice a quale voce porta un tasto; quella e' la carta dei primi passi
+frontend/src/StatisticheDati.ts voceDopo -> frontend/src/PlannerInquadraSchema.tsx passoInArcmin: diversa perche' dice a quale voce porta un tasto; quella il passo della griglia del cielo
+frontend/src/StatisticheDati.ts Scala -> frontend/src/StatisticheDati.ts scala: diversa perche' e' il tipo; quella la costruisce dall'asse del backend
+frontend/src/StatisticheDati.ts Scala -> frontend/src/TorreGrafico.tsx py: diversa perche' e' il tipo di una scala con misure variabili; quella un'altezza su un disegno di misura fissa
+frontend/src/StatisticheDati.ts Scala -> frontend/src/StatisticheDati.ts barra: diversa perche' dice dove cade un valore; quella il rettangolo di una barra, con questa scala
+frontend/src/StatisticheDati.ts Scala -> frontend/src/ImpostazioniPlanner.tsx fuori: diversa perche' e' la scala di un grafico; quella dice i limiti di un campo
+frontend/src/StatisticheDati.ts Scala -> frontend/src/PlannerInquadraSetup.tsx campoEScala: diversa perche' e' la scala di un grafico; quella scrive campo e campionamento di un setup
+frontend/src/StatisticheDati.ts scala -> frontend/src/StatisticheDati.ts Scala: diversa perche' costruisce la scala; quella ne e' il tipo
+frontend/src/StatisticheDati.ts scala -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' porta valori in pixel; quella conta i minuti di una notte
+frontend/src/StatisticheDati.ts scala -> frontend/src/PianoDellaNotteDati.ts larghezza: diversa perche' da' x e y in pixel, da un asse di valori; quella una lunghezza in percento, su un asse di ore
+frontend/src/StatisticheDati.ts scala -> frontend/src/api/statistiche.ts Asse: diversa perche' costruisce la scala in pixel; quella e' il tipo dell'asse da cui parte
+frontend/src/StatisticheDati.ts scala -> frontend/src/PianoDellaNotteDati.ts Asse: diversa perche' porta valori in pixel; quella e' l'arco di tempo di una notte
+frontend/src/StatisticheDati.ts postiDeiMesi -> frontend/src/StatisticheDati.ts postiDelTempo: diversa perche' mette i dodici mesi; quella sceglie fra i mesi e gli anni, e la chiama
+frontend/src/StatisticheDati.ts postiDeiMesi -> frontend/src/componenti/Mesi.tsx Mesi: diversa perche' dice dove si scrivono i mesi; quella e' il grafico a barre dei mesi
+frontend/src/StatisticheDati.ts postiDeiMesi -> frontend/src/componenti/Mesi.tsx LegendaDeiMesi: diversa perche' dice dove si scrivono i mesi; quella e' la legenda di un grafico
+frontend/src/StatisticheDati.ts postiDeiMesi -> frontend/src/api/registro.ts QualitaDeiPosti: diversa perche' sono posti su un asse; quella la qualita' dei posti di un oggetto
+frontend/src/StatisticheDati.ts postiDeiMesi -> frontend/src/i18n/index.ts mesiBrevi: diversa perche' da' anche il posto sull'asse; quella i soli nomi, e questa li prende da li'
+frontend/src/StatisticheDati.ts postiDegliAnni -> frontend/src/StatisticheStagioni.tsx righeDellaGriglia: diversa perche' dice dove scrivere gli anni su un asse; quella fa le righe della griglia
+frontend/src/StatisticheDati.ts postiDegliAnni -> frontend/src/ProgettiDati.ts durataDi: diversa perche' dice dove scrivere gli anni; quella scrive una durata in anni e mesi
+frontend/src/StatisticheDati.ts postiDegliAnni -> frontend/src/StatisticheDati.ts postiDelTempo: diversa perche' mette gli anni; quella sceglie fra i mesi e gli anni, e la chiama
+frontend/src/StatisticheDati.ts postiDegliAnni -> frontend/src/RicercaMisure.tsx Anni: diversa perche' dice dove scrivere gli anni; quella e' la scelta dell'anno nella Ricerca
+frontend/src/StatisticheDati.ts postiDelTempo -> frontend/src/StatisticheDati.ts postiDeiMesi: diversa perche' sceglie fra mesi e anni; quella mette i soli mesi
+frontend/src/StatisticheDati.ts postiDelTempo -> frontend/src/StatisticheAnno.tsx OreSommate: diversa perche' dice dove stanno le tacche; quella e' il grafico che le usa
+frontend/src/StatisticheDati.ts postiDelTempo -> frontend/src/Statistiche.tsx Contenuto: diversa perche' dice dove stanno le tacche; quella mette in ordine le carte
+frontend/src/StatisticheDati.ts postiDelTempo -> frontend/src/StatisticheDati.ts postiDegliAnni: diversa perche' sceglie fra mesi e anni; quella mette i soli anni
+frontend/src/StatisticheDati.ts postiDelTempo -> frontend/src/api/registro.ts QualitaDeiPosti: diversa perche' sono posti su un asse; quella la qualita' dei posti di un oggetto
+frontend/src/StatisticheDati.ts scalini -> frontend/src/cupola/segni.ts scritto: diversa perche' fa un tracciato intero a scalini; quella scrive un punto solo
+frontend/src/StatisticheDati.ts scalini -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' fa un tracciato; quella dice dove una linea passa a una certa x
+frontend/src/StatisticheDati.ts scalini -> frontend/src/DashboardNotte.tsx areaDi: diversa perche' fa una linea che sale a ogni notte; quella l'area sotto una curva
+frontend/src/StatisticheDati.ts scalini -> frontend/src/MeteoCielo.tsx area: diversa perche' fa una linea che sale a ogni notte; quella l'area piena sotto una percentuale
+frontend/src/StatisticheDati.ts scalini -> frontend/src/api/statistiche.ts PuntiDellaLinea: diversa perche' fa un tracciato; quella e' il tipo dei punti da cui parte
+frontend/src/StatisticheDati.ts barra -> frontend/src/TorreGrafico.tsx py: diversa perche' da' due rettangoli, quello disegnato e quello da toccare; quella una sola altezza
+frontend/src/StatisticheDati.ts barra -> frontend/src/StatisticheGrafico.tsx Colonna: diversa perche' calcola i rettangoli; quella disegna la striscia che apre il riquadro
+frontend/src/StatisticheDati.ts barra -> frontend/src/StatisticheAnno.tsx OrePerNotte: diversa perche' calcola una barra; quella e' il grafico che le disegna
+frontend/src/StatisticheDati.ts barra -> frontend/src/StatisticheDati.ts postoSu: diversa perche' calcola il rettangolo di una barra; quella il posto del riquadro
+frontend/src/StatisticheDati.ts barra -> frontend/src/StatisticheDati.ts Scala: diversa perche' calcola il rettangolo di una barra; quella e' la scala che le serve
+frontend/src/StatisticheDati.ts SetupPerId -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' e' il tipo di chi trova un setup da un id; quella la notte di un setup nel piano
+frontend/src/StatisticheDati.ts SetupPerId -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' e' il tipo di chi trova nome e segno; quella la colonna del dettaglio di un setup
+frontend/src/StatisticheDati.ts SetupPerId -> backend/astrolog/spine/live_status.py is_setup: diversa perche' trova nome e segno di un setup; quella dice se un setup e' dell'app
+frontend/src/StatisticheDati.ts SetupPerId -> frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup: diversa perche' e' il tipo di chi trova un setup; quella la carta della notte in Impostazioni
+frontend/src/StatisticheDati.ts SetupPerId -> frontend/src/ImpostazioniSelezione.tsx Setup: diversa perche' e' il tipo di una ricerca per id; quella un setup con le sue regole di partenza
+frontend/src/StatisticheDati.ts setupPerId -> backend/astrolog/spine/previews.py updated_at: diversa perche' da' nome, colore e segno di un setup; quella quando e' stata scritta una foto
+frontend/src/StatisticheDati.ts setupPerId -> backend/astrolog/spine/previews.py digest_in: diversa perche' da' nome, colore e segno di un setup; quella l'impronta di una foto
+frontend/src/StatisticheDati.ts setupPerId -> backend/astrolog/spine/rig_card.py slots: diversa perche' il posto e' un colore; quella dice quali parti di un setup sono occupate
+frontend/src/StatisticheDati.ts setupPerId -> backend/astrolog/spine/previews.py remove: diversa perche' da' nome, colore e segno di un setup; quella toglie una foto
+frontend/src/StatisticheDati.ts setupPerId -> backend/astrolog/api/models_gear.py RigSlot: diversa perche' il posto e' un colore; quella e' una delle parti di un setup
+frontend/src/StatisticheDati.ts periodo -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' scrive il periodo in parole; quella e' la carta dell'anno sul telefono
+frontend/src/StatisticheDati.ts periodo -> frontend/src/Anno.tsx AnnoDellaDashboard: diversa perche' scrive il periodo in parole; quella e' la carta dell'anno in Dashboard
+frontend/src/StatisticheDati.ts periodo -> frontend/src/RicercaStatistiche.tsx PerMese: diversa perche' scrive il periodo in parole; quella le misure di ogni mese nella Ricerca
+frontend/src/StatisticheDati.ts periodo -> frontend/src/Anno.tsx Desktop: diversa perche' scrive il periodo in parole; quella le due carte dell'anno in Dashboard
+frontend/src/StatisticheDati.ts periodo -> frontend/src/componenti/CalendarioNotti.tsx titoloDelMese: diversa perche' scrive uno o piu' anni e il confronto; quella mese e anno
+frontend/src/StatisticheDati.ts oreIntere -> frontend/src/i18n/index.ts oreEMinuti: diversa perche' arrotonda i totali di un anno all'ora; quella dice anche i minuti
+frontend/src/StatisticheDati.ts oreIntere -> frontend/src/StatisticheDati.ts inOre: diversa perche' scrive le ore; quella converte soltanto
+frontend/src/StatisticheDati.ts oreIntere -> frontend/src/StatisticheDati.ts oreSullaPila: diversa perche' scrive un totale intero con l'unita'; quella un decimo e niente unita', per una colonna stretta
+frontend/src/StatisticheDati.ts oreIntere -> frontend/src/i18n/index.ts minutiOOre: diversa perche' arrotonda i totali di un anno all'ora; quella dice i minuti, soli sotto l'ora
+frontend/src/StatisticheDati.ts oreIntere -> frontend/src/DashboardDati.ts orePosa: diversa perche' arrotonda i totali di un anno all'ora; quella dice i minuti, o che non c'e' nessuna ora
+frontend/src/StatisticheDati.ts nomeDellaNotte -> frontend/src/ProgettiDati.ts giornoMeseAnnoDi: diversa perche' dice anche il giorno della settimana, e l'anno solo se serve; quella una data intera, o niente
+frontend/src/StatisticheDati.ts nomeDellaNotte -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' scrive una data; quella e' la carta dell'anno sul telefono
+frontend/src/StatisticheDati.ts nomeDellaNotte -> frontend/src/RicercaStatistiche.tsx PerMese: diversa perche' scrive una data; quella le misure di ogni mese nella Ricerca
+frontend/src/StatisticheDati.ts nomeDellaNotte -> frontend/src/SelezioneScelta.tsx meseDi: diversa perche' scrive una data in parole; quella ne legge anno e mese
+frontend/src/StatisticheDati.ts nomeDellaNotte -> frontend/src/Anno.tsx AnnoDellaDashboard: diversa perche' scrive una data; quella e' la carta dell'anno in Dashboard
+frontend/src/StatisticheDati.ts inDueUnita -> frontend/src/RicercaOggettiDati.ts secondi: diversa perche' scrive secondi d'arco e pixel di una stella; quella un residuo a due decimali
+frontend/src/StatisticheDati.ts inDueUnita -> frontend/src/StatisticheDati.ts inOre: diversa perche' scrive una grandezza in due unita'; quella converte secondi di tempo in ore
+frontend/src/StatisticheDati.ts inDueUnita -> frontend/src/i18n/index.ts minutiOOre: diversa perche' scrive secondi d'arco e pixel; quella una durata
+frontend/src/StatisticheDati.ts inDueUnita -> frontend/src/SelezioneDati.ts unitaDi: diversa perche' scrive il valore in due unita'; quella la sola unita' accanto a un campo
+frontend/src/StatisticheDati.ts inDueUnita -> frontend/src/MisureSezioni.tsx due: diversa perche' ha sempre i secondi e forse i pixel, in un testo solo; quella parte dai pixel, e i secondi possono mancare
+frontend/src/StatisticheDati.ts Differenza -> frontend/src/StatisticheDati.ts differenza: diversa perche' e' il tipo; quella lo costruisce
+frontend/src/StatisticheDati.ts Differenza -> frontend/src/StatisticheAnno.tsx Quanto: diversa perche' e' il tipo; quella lo disegna
+frontend/src/StatisticheDati.ts Differenza -> frontend/src/StatisticheDati.ts NumeroDellAnno: diversa perche' e' la sola differenza; quella il numero che la porta
+frontend/src/StatisticheDati.ts Differenza -> frontend/src/MancaAlPiano.tsx detto: diversa perche' e' la differenza fra due anni; quella dice quanti dati mancano al piano
+frontend/src/StatisticheDati.ts Differenza -> frontend/src/AnnoTelefono.tsx scarto: diversa perche' e' un tipo, col verso e l'altro anno; quella scrive il numero col segno
+frontend/src/StatisticheDati.ts NumeroDellAnno -> frontend/src/StatisticheDati.ts numeriDellAnno: diversa perche' e' il tipo di uno; quella li costruisce tutti e quattro
+frontend/src/StatisticheDati.ts NumeroDellAnno -> frontend/src/StatisticheAnno.tsx Numero: diversa perche' e' il tipo; quella lo disegna
+frontend/src/StatisticheDati.ts NumeroDellAnno -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' e' il tipo di un numero; quella la carta dell'anno sul telefono
+frontend/src/StatisticheDati.ts NumeroDellAnno -> frontend/src/Anno.tsx AnnoDellaDashboard: diversa perche' e' il tipo di un numero; quella la carta dell'anno in Dashboard
+frontend/src/StatisticheDati.ts NumeroDellAnno -> frontend/src/RicercaStatistiche.tsx PerMese: diversa perche' e' il tipo di un numero; quella le misure di ogni mese nella Ricerca
+frontend/src/StatisticheDati.ts differenza -> frontend/src/StatisticheDati.ts Differenza: diversa perche' costruisce la differenza; quella ne e' il tipo
+frontend/src/StatisticheDati.ts differenza -> frontend/src/StatisticheAnno.tsx Quanto: diversa perche' ne scrive segno e parole; quella la disegna con la freccia
+frontend/src/StatisticheDati.ts differenza -> frontend/src/ImpostazioniNotifiche.tsx Scrivi: diversa perche' confronta due anni; quella e' cio' con cui le carte dei dispositivi scrivono
+frontend/src/StatisticheDati.ts differenza -> frontend/src/MancaAlPiano.tsx detto: diversa perche' confronta due anni; quella dice quanti dati mancano al piano
+frontend/src/StatisticheDati.ts differenza -> frontend/src/RicercaCurva.tsx piede: diversa perche' confronta due anni; quella scrive le date sotto una curva di luce
+frontend/src/StatisticheDati.ts Vista -> frontend/src/StatisticheCalendario.tsx Calendario: diversa perche' sono i numeri dell'anno; quella il suo calendario
+frontend/src/StatisticheDati.ts Vista -> frontend/src/StatisticheAnno.tsx LAnnoInUnColpo: diversa perche' e' il tipo dei dati; quella la carta che li mostra
+frontend/src/StatisticheDati.ts Vista -> frontend/src/StatisticheCielo.tsx Cielo: diversa perche' sono i numeri dell'anno; quella il cielo del sito
+frontend/src/StatisticheDati.ts Vista -> backend/astrolog/spine/stats_year.py StatsGlance: diversa perche' e' il tipo generato, senza il caso nullo; quella il modello da cui viene
+frontend/src/StatisticheDati.ts Vista -> backend/astrolog/spine/stats_year.py glance: diversa perche' e' il tipo generato; quella calcola quei numeri nel backend
+frontend/src/StatisticheDati.ts Totali -> frontend/src/PianoDellaNotteTotali.tsx PianoDellaNotteTotali: diversa perche' e' un periodo gia' ripreso in numeri; quella i totali di un piano da fare
+frontend/src/StatisticheDati.ts Totali -> frontend/src/CartaPrimaLettura.tsx CartaPrimaLettura: diversa perche' e' un tipo di numeri; quella la domanda della prima scansione
+frontend/src/StatisticheDati.ts Totali -> frontend/src/api/tipi.ts RigNumbers: diversa perche' sono notti, ore e frame di un periodo; quella i numeri ottici di un setup
+frontend/src/StatisticheDati.ts Totali -> backend/astrolog/spine/inventory.py _numbers: diversa perche' e' un tipo di totali; quella legge i numeri scritti di un setup
+frontend/src/StatisticheDati.ts Totali -> backend/astrolog/research/period_report.py Period: diversa perche' sono i numeri di un periodo; quella le sue due date, nella Ricerca
+frontend/src/StatisticheDati.ts percento -> frontend/src/PianoDellaNotteDati.ts percento: diversa perche' scrive un percento da leggere, o il trattino; quella una lunghezza per il foglio di stile
+frontend/src/StatisticheDati.ts percento -> frontend/src/PianoDellaNotteDati.ts posto: diversa perche' scrive un percento da leggere; quella dove sta uno strato del disegno
+frontend/src/StatisticheDati.ts percento -> frontend/src/SelezioneDati.ts Forma: diversa perche' scrive un percento; quella e' l'elenco dei modi di scrivere una misura
+frontend/src/StatisticheDati.ts percento -> frontend/src/DashboardLunaTelefono.tsx DashboardLunaTelefono: diversa perche' scrive un percento; quella e' la carta della Luna sul telefono
+frontend/src/StatisticheDati.ts percento -> frontend/src/componenti/Luna.tsx Luna: diversa perche' scrive un percento; quella disegna il disco della Luna
+frontend/src/StatisticheDati.ts numeriDellAnno -> frontend/src/StatisticheDati.ts NumeroDellAnno: diversa perche' li costruisce tutti e quattro; quella e' il tipo di uno
+frontend/src/StatisticheDati.ts numeriDellAnno -> frontend/src/StatisticheAnno.tsx Numero: diversa perche' prepara i testi; quella disegna un numero
+frontend/src/StatisticheDati.ts numeriDellAnno -> frontend/src/StatisticheAnno.tsx LAnnoInUnColpo: diversa perche' prepara i testi; quella e' la carta che li mostra
+frontend/src/StatisticheDati.ts numeriDellAnno -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' prepara i quattro testi; quella e' la carta dell'anno sul telefono
+frontend/src/StatisticheDati.ts numeriDellAnno -> frontend/src/RicercaReportPagine.tsx Numeri: diversa perche' prepara i numeri dei frame col confronto; quella disegna quelli della copertina di un report
+frontend/src/StatisticheDati.ts noteDellAnno -> frontend/src/StatisticheGrafico.tsx Note: diversa perche' scrive le note dell'anno; quella disegna note qualunque sotto una carta
+frontend/src/StatisticheDati.ts noteDellAnno -> frontend/src/RicercaDati.ts notaDellOggetto: diversa perche' dice fin dove arriva il confronto e il meteo che manca; quella perche' un oggetto vale la pena
+frontend/src/StatisticheDati.ts noteDellAnno -> frontend/src/RicercaDati.ts noteDellaCampagna: diversa perche' parla dell'anno e del suo meteo; quella di una campagna AAVSO
+frontend/src/StatisticheDati.ts noteDellAnno -> frontend/src/RicercaDati.ts noteDellaSupernova: diversa perche' parla dell'anno e del suo meteo; quella di una supernova
+frontend/src/StatisticheDati.ts noteDellAnno -> frontend/src/RicercaDati.ts noteDelPianeta: diversa perche' parla dell'anno e del suo meteo; quella di un esopianeta
+frontend/src/StatisticheDati.ts NotteDelCalendario -> frontend/src/StatisticheCalendario.tsx Calendario: diversa perche' e' una notte; quella l'anno intero che la contiene
+frontend/src/StatisticheDati.ts NotteDelCalendario -> frontend/src/StatisticheCielo.tsx Cielo: diversa perche' e' una notte del calendario; quella il cielo del sito
+frontend/src/StatisticheDati.ts NotteDelCalendario -> frontend/src/DashboardLuna.tsx Calendario: diversa perche' e' una notte passata coi suoi frame; quella il calendario della Luna, questo mese e il prossimo
+frontend/src/StatisticheDati.ts NotteDelCalendario -> frontend/src/DashboardLuna.tsx useCalendario: diversa perche' e' il tipo di una notte; quella chiede il calendario della Luna
+frontend/src/StatisticheDati.ts NotteDelCalendario -> frontend/src/StatisticheCalendario.tsx CalendarioDellAnno: diversa perche' e' il tipo di una notte; quella la carta che le disegna
+frontend/src/StatisticheDati.ts dettoDellaNotte -> frontend/src/StatisticheDati.ts dettoDelPunto: diversa perche' dice ore, Trasparenza e perche' non sei uscito; quella la misura dei frame di un setup
+frontend/src/StatisticheDati.ts dettoDellaNotte -> backend/astrolog/spine/stats_year.py StatsDay: diversa perche' scrive il testo di una notte; quella e' il modello dei suoi dati
+frontend/src/StatisticheDati.ts dettoDellaNotte -> frontend/src/StatisticheDati.ts ContenutoDelRiquadro: diversa perche' riempie il riquadro; quella ne e' il tipo
+frontend/src/StatisticheDati.ts dettoDellaNotte -> frontend/src/pagine.tsx PianoDellaNotte: diversa perche' scrive il testo di una notte passata; quella e' la pagina del piano
+frontend/src/StatisticheDati.ts dettoDellaNotte -> frontend/src/MeteoDati.ts CartaDellaNotte: diversa perche' scrive il testo di una notte passata; quella e' cio' che legge una carta del Meteo
+frontend/src/StatisticheDati.ts settimanaDelMese -> frontend/src/componenti/CalendarioNotti.tsx giorniNelMese: diversa perche' dice in che settimana dell'anno comincia un mese; quella quanti giorni ha
+frontend/src/StatisticheDati.ts settimanaDelMese -> frontend/src/componenti/CalendarioNotti.tsx titoloDelMese: diversa perche' da' un numero di colonna; quella scrive mese e anno
+frontend/src/StatisticheDati.ts settimanaDelMese -> frontend/src/SelezioneScelta.tsx Mese: diversa perche' da' la colonna di un mese; quella e' il mese mostrato da un calendario
+frontend/src/StatisticheDati.ts settimanaDelMese -> frontend/src/i18n/index.ts meseEAnno: diversa perche' da' la colonna di un mese; quella lo scrive con l'anno
+frontend/src/StatisticheDati.ts settimanaDelMese -> frontend/src/SelezioneScelta.tsx meseDi: diversa perche' da' la colonna di un mese; quella legge anno e mese da una data
+frontend/src/StatisticheDati.ts latoDelQuadretto -> frontend/src/StatisticheCalendario.tsx Quadretti: diversa perche' calcola il lato; quella disegna i quadretti
+frontend/src/StatisticheDati.ts latoDelQuadretto -> frontend/src/MisureSezioni.tsx Casella: diversa perche' calcola il lato di un quadretto; quella disegna una casella di tabella
+frontend/src/StatisticheDati.ts latoDelQuadretto -> frontend/src/cupola/conti.ts fra: diversa perche' calcola il lato dalla larghezza; quella tiene un numero fra due limiti, e questa la usa
+frontend/src/StatisticheDati.ts latoDelQuadretto -> frontend/src/StatisticheGrafico.tsx Colonna: diversa perche' calcola un lato; quella disegna una striscia di grafico
+frontend/src/StatisticheDati.ts latoDelQuadretto -> frontend/src/StatisticheCalendario.tsx Quadretto: diversa perche' calcola il lato; quella disegna una notte
+frontend/src/StatisticheDati.ts ORE_DEL_CALENDARIO -> frontend/src/Cupola.tsx tintaDelleOre: diversa perche' ha quattro passi dell'accento per il calendario; quella una tinta continua per gli anelli della cupola
+frontend/src/StatisticheDati.ts ORE_DEL_CALENDARIO -> frontend/src/ProgettiDati.ts sottoDelMosaico: diversa perche' sono quattro colori; quella scrive la riga di un mosaico
+frontend/src/StatisticheDati.ts ORE_DEL_CALENDARIO -> frontend/src/StatisticheDati.ts PASSI: diversa perche' colora quadretti senza testo; quella cinque caselle, col colore del testo che ci si legge
+frontend/src/StatisticheDati.ts ORE_DEL_CALENDARIO -> frontend/src/cupola/segni.ts segnaRiprese: diversa perche' sono quattro colori; quella disegna gli anelli delle riprese sulla cupola
+frontend/src/StatisticheDati.ts ORE_DEL_CALENDARIO -> frontend/src/StatisticheDati.ts NotteDelCalendario: diversa perche' sono i colori; quella il tipo della notte che li prende
+frontend/src/StatisticheDati.ts MisuraDeiFrame -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' e' il tipo della misura; quella ne scrive un valore
+frontend/src/StatisticheDati.ts MisuraDeiFrame -> frontend/src/Impostazioni.tsx SelezioneDeiFrame: diversa perche' e' una misura delle Statistiche; quella la sezione delle Impostazioni
+frontend/src/StatisticheDati.ts MisuraDeiFrame -> frontend/src/StatisticheStagioni.tsx LegendaDeiPassi: diversa perche' e' il tipo della misura; quella la legenda della griglia
+frontend/src/StatisticheDati.ts MisuraDeiFrame -> frontend/src/StatisticheStagioni.tsx notaDeiPixel: diversa perche' e' il tipo della misura; quella la nota sui pixel di setup diversi
+frontend/src/StatisticheDati.ts MisuraDeiFrame -> frontend/src/StatisticheDati.ts dettoDelPunto: diversa perche' e' il tipo della misura; quella scrive il riquadro di una notte
+frontend/src/StatisticheDati.ts valoreDellaMisura -> frontend/src/StatisticheDati.ts valoreDellaCasella: diversa perche' scrive una misura dei frame, coi pixel accanto; quella ogni misura delle stagioni, notti e ore comprese, senza pixel
+frontend/src/StatisticheDati.ts valoreDellaMisura -> frontend/src/StatisticheDati.ts valoreDellaLinea: diversa perche' scrive una misura coi pixel accanto; quella il valore di una casella, o il trattino
+frontend/src/StatisticheDati.ts valoreDellaMisura -> frontend/src/StatisticheDati.ts testoDellaCasella: diversa perche' scrive una misura dei frame; quella il testo di una casella, con due numeri per le notti
+frontend/src/StatisticheDati.ts valoreDellaMisura -> frontend/src/SelezioneDati.ts misuraDi: diversa perche' scrive un valore; quella dice come si scrive una misura della selezione
+frontend/src/StatisticheDati.ts valoreDellaMisura -> frontend/src/StatisticheDati.ts dettoDelPunto: diversa perche' scrive un valore; quella tutto il riquadro di una notte, e la chiama
+frontend/src/StatisticheDati.ts vuotiDietro -> frontend/src/StatisticheQualita.tsx Notti: diversa perche' ordina i punti; quella li disegna
+frontend/src/StatisticheDati.ts vuotiDietro -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' ordina i punti da disegnare; quella dice dove una linea passa a una certa x
+frontend/src/StatisticheDati.ts vuotiDietro -> frontend/src/api/statistiche.ts PuntiDellaLinea: diversa perche' ordina i punti delle notti; quella e' il tipo dei punti di una linea
+frontend/src/StatisticheDati.ts vuotiDietro -> frontend/src/api/statistiche.ts Capacita: diversa perche' ordina i punti; quella e' il tipo della risposta che li porta
+frontend/src/StatisticheDati.ts vuotiDietro -> frontend/src/ImpostazioniSitiBordi.tsx perBordo: diversa perche' ordina i punti di un grafico; quella conta a parole i punti dell'orizzonte
+frontend/src/StatisticheDati.ts dettoDelPunto -> frontend/src/StatisticheDati.ts dettoDellaCasella: diversa perche' dice una notte di un setup, con quartili e frame; quella un mese o una stagione
+frontend/src/StatisticheDati.ts dettoDelPunto -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' scrive tutto il riquadro; quella un valore solo
+frontend/src/StatisticheDati.ts dettoDelPunto -> frontend/src/StatisticheDati.ts dettoDellaNotte: diversa perche' dice la misura dei frame di un setup; quella ore, Trasparenza e perche' non sei uscito
+frontend/src/StatisticheDati.ts dettoDelPunto -> frontend/src/SelezioneDati.ts nomeMisura: diversa perche' scrive tutto il riquadro; quella il nome di una misura della selezione
+frontend/src/StatisticheDati.ts dettoDelPunto -> frontend/src/StatisticheStagioni.tsx cosaSiVede: diversa perche' scrive il riquadro di una notte; quella il sottotitolo delle Stagioni
+frontend/src/StatisticheDati.ts mediane -> frontend/src/StatisticheDati.ts dettoDelPunto: diversa perche' scrive le mediane di un periodo in una riga; quella il riquadro di una notte
+frontend/src/StatisticheDati.ts mediane -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' mette in fila due periodi; quella scrive un valore solo, e la chiama questa
+frontend/src/StatisticheDati.ts mediane -> frontend/src/TorreDati.ts misura: diversa perche' scrive le mediane di un periodo; quella una misura dell'ultimo frame dal vivo
+frontend/src/StatisticheDati.ts mediane -> backend/astrolog/spine/stats_quality.py StatsLegend: diversa perche' le scrive in parole; quella e' il modello che le porta
+frontend/src/StatisticheDati.ts mediane -> frontend/src/StatisticheQualita.tsx Capacita: diversa perche' scrive una riga della legenda; quella e' la carta
+frontend/src/StatisticheDati.ts dipendeDalSetup -> frontend/src/StatisticheStagioni.tsx notaDeiPixel: diversa perche' dice se la misura dipende dal setup; quella scrive la nota, e la chiama
+frontend/src/StatisticheDati.ts dipendeDalSetup -> frontend/src/StatisticheStagioni.tsx cosaSiVede: diversa perche' dice se la misura dipende dal setup; quella scrive il sottotitolo
+frontend/src/StatisticheDati.ts dipendeDalSetup -> frontend/src/StatisticheStagioni.tsx LaMisura: diversa perche' dice se la misura dipende dal setup; quella e' la tendina delle misure
+frontend/src/StatisticheDati.ts dipendeDalSetup -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' risponde si' o no; quella scrive un valore
+frontend/src/StatisticheDati.ts dipendeDalSetup -> frontend/src/api/statistiche.ts MisuraDelleStagioni: diversa perche' risponde si' o no per una misura; quella e' il tipo delle misure
+frontend/src/StatisticheDati.ts valoreDellaCasella -> frontend/src/StatisticheDati.ts testoDellaCasella: diversa perche' scrive un numero nella forma della misura; quella il testo della casella, che per le notti ne ha due
+frontend/src/StatisticheDati.ts valoreDellaCasella -> frontend/src/StatisticheDati.ts valoreDellaLinea: diversa perche' scrive un numero dato; quella prende il valore della casella, che puo' non esserci
+frontend/src/StatisticheDati.ts valoreDellaCasella -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' vale per ogni misura delle stagioni, senza pixel; quella per le misure dei frame, coi pixel
+frontend/src/StatisticheDati.ts valoreDellaCasella -> frontend/src/StatisticheDati.ts dettoDellaCasella: diversa perche' scrive un numero; quella tutto il riquadro, e la chiama
+frontend/src/StatisticheDati.ts valoreDellaCasella -> frontend/src/StatisticheStagioni.tsx LaMisura: diversa perche' scrive un numero; quella e' la tendina delle misure
+frontend/src/StatisticheDati.ts testoDellaCasella -> frontend/src/StatisticheDati.ts valoreDellaLinea: diversa perche' per le notti scrive le buone e le uscite; quella il solo valore disegnato
+frontend/src/StatisticheDati.ts testoDellaCasella -> frontend/src/StatisticheDati.ts valoreDellaCasella: diversa perche' scrive il testo della casella, due numeri per le notti; quella un numero, e la chiama questa
+frontend/src/StatisticheDati.ts testoDellaCasella -> frontend/src/StatisticheDati.ts dettoDellaCasella: diversa perche' scrive cio' che sta nella casella; quella il riquadro che si apre sopra
+frontend/src/StatisticheDati.ts testoDellaCasella -> frontend/src/api/statistiche.ts Casella: diversa perche' scrive il testo; quella e' il tipo della casella
+frontend/src/StatisticheDati.ts testoDellaCasella -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' scrive il testo di una casella; quella una misura dei frame, coi pixel
+frontend/src/StatisticheDati.ts valoreDellaLinea -> frontend/src/StatisticheDati.ts testoDellaCasella: diversa perche' scrive il solo valore disegnato; quella per le notti anche le buone
+frontend/src/StatisticheDati.ts valoreDellaLinea -> frontend/src/StatisticheDati.ts valoreDellaCasella: diversa perche' prende il valore di una casella che puo' non esserci; quella scrive un numero dato, e la chiama questa
+frontend/src/StatisticheDati.ts valoreDellaLinea -> frontend/src/StatisticheDati.ts dettoDellaCasella: diversa perche' scrive un valore; quella tutto il riquadro
+frontend/src/StatisticheDati.ts valoreDellaLinea -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' scrive il valore di una casella; quella una misura dei frame, coi pixel
+frontend/src/StatisticheDati.ts valoreDellaLinea -> frontend/src/StatisticheStagioni.tsx linea: diversa perche' scrive un valore; quella fa il tracciato di un anno
+frontend/src/StatisticheDati.ts perche -> backend/astrolog/spine/stats_seasons.py Empty: diversa perche' scrive il motivo in parole; quella e' l'elenco dei motivi nel backend
+frontend/src/StatisticheDati.ts perche -> backend/astrolog/spine/stats_seasons.py _of_seeing: diversa perche' scrive il motivo in parole; quella calcola la mediana del seeing
+frontend/src/StatisticheDati.ts perche -> backend/astrolog/spine/stats_seasons.py _why: diversa perche' scrive il motivo in parole; quella costruisce la casella che lo porta
+frontend/src/StatisticheDati.ts perche -> frontend/src/SelezioneDati.ts Motivo: diversa perche' dice perche' una casella e' vuota; quella perche' un frame si scarta
+frontend/src/StatisticheDati.ts perche -> backend/astrolog/weather/setups.py judged: diversa perche' dice perche' una casella e' vuota; quella giudica i setup col seeing previsto
+frontend/src/StatisticheDati.ts dettoDellaCasella -> frontend/src/StatisticheDati.ts testoDellaCasella: diversa perche' scrive il riquadro sopra; quella cio' che sta nella casella
+frontend/src/StatisticheDati.ts dettoDellaCasella -> frontend/src/StatisticheDati.ts valoreDellaLinea: diversa perche' scrive tutto il riquadro; quella un valore
+frontend/src/StatisticheDati.ts dettoDellaCasella -> frontend/src/StatisticheDati.ts valoreDellaCasella: diversa perche' scrive tutto il riquadro; quella un numero, e la chiama questa
+frontend/src/StatisticheDati.ts dettoDellaCasella -> frontend/src/StatisticheDati.ts dettoDelPunto: diversa perche' dice un mese o una stagione; quella una notte di un setup, con quartili e frame
+frontend/src/StatisticheDati.ts dettoDellaCasella -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' scrive tutto il riquadro; quella un valore solo
+frontend/src/StatisticheDati.ts PASSI -> frontend/src/StatisticheDati.ts ORE_DEL_CALENDARIO: diversa perche' ha cinque passi, col colore del testo leggibile sopra; quella quattro colori per quadretti senza testo
+frontend/src/StatisticheDati.ts PASSI -> frontend/src/Dashboard.tsx PerCominciare: diversa perche' sono i colori delle caselle; quella la carta dei primi passi
+frontend/src/StatisticheDati.ts PASSI -> frontend/src/MeteoNotteTelefono.tsx pillolaTelefono: diversa perche' colora un valore dal peggiore al migliore; quella un verdetto del Meteo
+frontend/src/StatisticheDati.ts PASSI -> frontend/src/componenti/Anello.tsx Dentro: diversa perche' sono i colori delle caselle; quella le parole dentro un anello
+frontend/src/StatisticheDati.ts PASSI -> frontend/src/StatisticheStagioni.tsx LegendaDeiPassi: diversa perche' sono i colori; quella la legenda che li mostra
+frontend/src/StatisticheDati.ts oreSullaPila -> frontend/src/StatisticheDati.ts inOre: diversa perche' scrive le ore; quella converte soltanto
+frontend/src/StatisticheDati.ts oreSullaPila -> frontend/src/i18n/index.ts minutiOOre: diversa perche' sta in una colonna stretta, un decimo e niente unita'; quella dice ore e minuti
+frontend/src/StatisticheDati.ts oreSullaPila -> frontend/src/StatisticheDati.ts oreIntere: diversa perche' tiene un decimo sotto le dieci ore e niente unita'; quella un totale intero con l'unita'
+frontend/src/StatisticheDati.ts oreSullaPila -> frontend/src/DashboardDati.ts orePosa: diversa perche' sta in una colonna stretta, e tace a zero; quella dice ore e minuti, o nessuna ora
+frontend/src/StatisticheDati.ts oreSullaPila -> frontend/src/ricercaVoci.ts quanto: diversa perche' scrive le sole ore di una pila; quella frame e ore di un oggetto trovato
+frontend/src/StatisticheDati.ts altoDelPezzo -> frontend/src/disegnoDelTreno.ts Treno: diversa perche' e' l'altezza di un filtro in una pila; quella i pezzi di un setup
+frontend/src/StatisticheDati.ts altoDelPezzo -> frontend/src/ricercaVoci.ts usoDi: diversa perche' e' un'altezza in pixel; quella le ore di uno strumento in parole
+frontend/src/StatisticheDati.ts altoDelPezzo -> frontend/src/AttrezzaturaIndice.tsx Pezzo: diversa perche' e' un'altezza in pixel; quella uno strumento dell'indice
+frontend/src/StatisticheDati.ts altoDelPezzo -> frontend/src/ricercaVoci.ts Pezzo: diversa perche' e' un'altezza in pixel; quella uno strumento trovato dalla ricerca
+frontend/src/StatisticheDati.ts altoDelPezzo -> frontend/src/PianoDellaNotteDati.ts titoloDellaParte: diversa perche' e' un'altezza in pixel; quella il titolo di una parte del piano
+frontend/src/StatisticheFiltri.tsx OrePerFiltro -> frontend/src/StatisticheCielo.tsx Cielo: diversa perche' sono le ore per filtro; quella il cielo del sito
+frontend/src/StatisticheFiltri.tsx OrePerFiltro -> frontend/src/StatisticheFiltri.tsx FiltroUsato: diversa perche' sono tutte le ore, per mese e per filtro; quella un filtro solo
+frontend/src/StatisticheFiltri.tsx OrePerFiltro -> frontend/src/StatisticheCalendario.tsx Calendario: diversa perche' sono le ore per filtro; quella il calendario dell'anno
+frontend/src/StatisticheFiltri.tsx OrePerFiltro -> frontend/src/StatisticheDati.ts NotteDelCalendario: diversa perche' sono le ore per filtro; quella una notte del calendario
+frontend/src/StatisticheFiltri.tsx OrePerFiltro -> frontend/src/FiltriUsati.tsx nomeDelFiltro: diversa perche' e' il tipo delle ore; quella scrive il nome di un filtro
+frontend/src/StatisticheFiltri.tsx FiltroUsato -> frontend/src/api/statistiche.ts SetupUsato: diversa perche' e' un filtro usato nel periodo; quella un setup usato al sito
+frontend/src/StatisticheFiltri.tsx FiltroUsato -> frontend/src/StatisticheFiltri.tsx coloreDi: diversa perche' e' il tipo di un filtro; quella ne da' il colore
+frontend/src/StatisticheFiltri.tsx FiltroUsato -> frontend/src/FiltriUsati.tsx nomeDelFiltro: diversa perche' e' il tipo di un filtro; quella ne scrive il nome
+frontend/src/StatisticheFiltri.tsx FiltroUsato -> frontend/src/StatisticheFiltri.tsx OrePerFiltro: diversa perche' e' un filtro solo; quella tutte le ore, per mese e per filtro
+frontend/src/StatisticheFiltri.tsx FiltroUsato -> frontend/src/PianoDellaNotteDati.ts nomeDelFiltro: diversa perche' e' il tipo di un filtro del periodo; quella scrive il nome di uno del piano
+frontend/src/StatisticheFiltri.tsx coloreDi -> frontend/src/StatisticheFiltri.tsx FiltroUsato: diversa perche' da' il colore; quella e' il tipo del filtro
+frontend/src/StatisticheFiltri.tsx coloreDi -> frontend/src/RicercaReport.tsx Parte: diversa perche' da' il colore di un filtro; quella e' una parte del report
+frontend/src/StatisticheFiltri.tsx coloreDi -> frontend/src/cupola/calore.ts Colore: diversa perche' da' il colore di un filtro; quella e' il tipo di un colore in rosso, verde e blu
+frontend/src/StatisticheFiltri.tsx coloreDi -> frontend/src/RicercaCurva.tsx VoceDiLegenda: diversa perche' da' il colore di un filtro; quella disegna una voce di legenda
+frontend/src/StatisticheFiltri.tsx coloreDi -> frontend/src/SezioneFiltri.tsx Filtro: diversa perche' da' il colore di un filtro noto; quella e' un filtro da confermare
+frontend/src/StatisticheFiltri.tsx PerFiltro -> frontend/src/StatisticheAnno.tsx OrePerNotte: diversa perche' e' la carta dei filtri; quella il grafico delle ore per notte
+frontend/src/StatisticheFiltri.tsx PerFiltro -> frontend/src/StatisticheFiltri.tsx Pile: diversa perche' e' la carta intera; quella il suo grafico
+frontend/src/StatisticheFiltri.tsx PerFiltro -> frontend/src/StatisticheStagioni.tsx Griglia: diversa perche' e' la carta dei filtri; quella la griglia dei mesi per anno
+frontend/src/StatisticheFiltri.tsx PerFiltro -> frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri: diversa perche' e' la carta intera; quella la sua tabella
+frontend/src/StatisticheFiltri.tsx PerFiltro -> frontend/src/StatisticheCalendario.tsx CalendarioDellAnno: diversa perche' e' la carta dei filtri; quella la carta del calendario
+frontend/src/StatisticheFiltri.tsx Pile -> frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri: diversa perche' disegna le ore a pile; quella le scrive in tabella
+frontend/src/StatisticheFiltri.tsx Pile -> frontend/src/StatisticheCalendario.tsx LegendaDelCalendario: diversa perche' disegna le pile; quella spiega i colori del calendario
+frontend/src/StatisticheFiltri.tsx Pile -> frontend/src/CupolaComandi.tsx VociDellaLegenda: diversa perche' disegna le ore per filtro; quella la legenda della cupola
+frontend/src/StatisticheFiltri.tsx Pile -> frontend/src/Progetti.tsx RigaDelProgetto: diversa perche' ha una pila per mese; quella e' la riga di un progetto nell'elenco
+frontend/src/StatisticheFiltri.tsx Pile -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' disegna le ore per filtro; quella e' la carta di stanotte
+frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' ha una riga per filtro; quella i numeri in testa a un riepilogo
+frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' ha una riga per filtro; quella una per notte di un oggetto
+frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri -> frontend/src/StatisticheFiltri.tsx Pile: diversa perche' scrive le ore in tabella; quella le disegna a pile
+frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' e' una tabella da leggere; quella un campo da scrivere
+frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' e' la tabella dei filtri; quella la carta di stanotte
+frontend/src/StatisticheFiltri.tsx PerSetup -> frontend/src/Statistiche.tsx Contenuto: diversa perche' e' la carta dei setup; quella mette in ordine tutte le carte
+frontend/src/StatisticheFiltri.tsx PerSetup -> frontend/src/StatisticheAnno.tsx OrePerNotte: diversa perche' scrive i numeri di ogni setup; quella disegna le ore di ogni notte
+frontend/src/StatisticheFiltri.tsx PerSetup -> frontend/src/StatisticheQualita.tsx Punti: diversa perche' scrive i numeri di ogni setup; quella disegna la qualita' notte per notte
+frontend/src/StatisticheFiltri.tsx PerSetup -> frontend/src/Statistiche.tsx qualeSetup: diversa perche' e' la carta dei setup; quella scrive il nome di uno nel titolo
+frontend/src/StatisticheFiltri.tsx PerSetup -> frontend/src/StatisticheAnno.tsx Volumi: diversa perche' scrive i numeri di ogni setup; quella disegna le ore nel tempo
+frontend/src/StatisticheFiltri.tsx UnSetup -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' un setup coi suoi numeri; quella l'elenco delle notti di un oggetto
+frontend/src/StatisticheFiltri.tsx UnSetup -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' un setup coi suoi numeri; quella i numeri in testa a un riepilogo
+frontend/src/StatisticheFiltri.tsx UnSetup -> frontend/src/NottiCarte.tsx Riga: diversa perche' e' un setup coi suoi numeri; quella una riga di A confronto fra notti
+frontend/src/StatisticheFiltri.tsx UnSetup -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' e' una casella da leggere; quella un campo da scrivere
+frontend/src/StatisticheFiltri.tsx UnSetup -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' dice l'uso di un setup e la sua FWHM; quella le tre mediane di un progetto
+frontend/src/StatisticheFiltri.tsx UnSetup -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' e' un setup coi suoi numeri; quella la carta degli oggetti di una notte
+frontend/src/StatisticheAnno.tsx LeNottiBuone -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' e' un numero da leggere; quella un campo da scrivere
+frontend/src/StatisticheAnno.tsx Numero -> frontend/src/NottiCarte.tsx Riga: diversa perche' e' un numero dell'anno; quella una riga di A confronto fra notti
+frontend/src/StatisticheDati.ts differenza -> frontend/src/contiDelSetup.ts SCARTO: diversa perche' confronta due anni con verso, segno e parole; quella scrive in mm lo scarto del backfocus
+frontend/src/StatisticheDati.ts NotteDelCalendario -> frontend/src/RicercaCurva.tsx notteDi: diversa perche' e' il tipo di una notte del calendario; quella scrive la notte di una misura
+frontend/src/StatisticheDati.ts dettoDelPunto -> frontend/src/StatisticheDati.ts valoreDellaCasella: diversa perche' scrive tutto il riquadro di una notte; quella il valore di una casella delle Stagioni
+frontend/src/StatisticheGrafico.tsx ConRiquadro -> frontend/src/StatisticheDati.ts PostoDelRiquadro: diversa perche' e' il disegno che apre il riquadro; quella il tipo del suo posto
+frontend/src/StatisticheGrafico.tsx ConRiquadro -> frontend/src/StatisticheGrafico.tsx Riquadro: diversa perche' sceglie la voce con puntatore, dito e tasti; quella disegna il riquadro
+frontend/src/StatisticheGrafico.tsx ConRiquadro -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' e' un disegno con un riquadro; quella una domanda di Da confermare sui luoghi
+frontend/src/StatisticheGrafico.tsx ConRiquadro -> frontend/src/StatisticheDati.ts postoSu: diversa perche' e' il disegno che apre il riquadro; quella ne calcola il posto
+frontend/src/StatisticheGrafico.tsx ConRiquadro -> frontend/src/PlannerInquadraSetup.tsx Riquadro: diversa perche' il riquadro segue la voce e non ferma la pagina; quella ha il velo e tiene il fuoco dentro
+frontend/src/StatisticheGrafico.tsx Riquadro -> frontend/src/StatisticheDati.ts ContenutoDelRiquadro: diversa perche' lo disegna; quella e' il tipo di cio' che dice
+frontend/src/StatisticheGrafico.tsx Riquadro -> frontend/src/StatisticheDati.ts PostoDelRiquadro: diversa perche' lo disegna; quella e' il tipo del suo posto
+frontend/src/StatisticheGrafico.tsx Riquadro -> frontend/src/StatisticheDati.ts RigaDelRiquadro: diversa perche' lo disegna; quella e' il tipo di una sua riga
+frontend/src/StatisticheGrafico.tsx Riquadro -> frontend/src/StatisticheGrafico.tsx ConRiquadro: diversa perche' disegna il riquadro; quella sceglie quando e su quale voce
+frontend/src/StatisticheGrafico.tsx Riquadro -> frontend/src/FiltriDelSetup.tsx RigaDelPosto: diversa perche' e' un riquadro sopra un grafico; quella un posto della ruota portafiltri
+frontend/src/StatisticheGrafico.tsx Scritta -> backend/astrolog/api/tonight_sky.py _sky_point: diversa perche' e' una parola a un punto del disegno; quella un punto della traccia, ora e altezza
+frontend/src/StatisticheGrafico.tsx Scritta -> frontend/src/RicercaCurva.tsx DisegnoDellaCurva: diversa perche' e' il tipo di una parola; quella disegna una curva di luce
+frontend/src/StatisticheGrafico.tsx Scritta -> frontend/src/ModuloDelPezzo.tsx Scritta: diversa perche' e' una parola su un disegno; quella i campi cambiati di uno strumento
+frontend/src/StatisticheGrafico.tsx Scritta -> frontend/src/TorreGrafico.tsx Cornice: diversa perche' e' il tipo di una parola; quella la cornice dei grafici della Torre
+frontend/src/StatisticheGrafico.tsx Scritta -> frontend/src/TorreGrafico.tsx DisegnoDelFuoco: diversa perche' e' il tipo di una parola; quella disegna l'ultimo autofocus
+frontend/src/StatisticheGrafico.tsx Scritta -> frontend/src/CieloFasce.tsx Confine: diversa perche' ha anche l'altezza e l'allineamento; quella e' un confine fra due fasce di buio, solo x
+frontend/src/StatisticheGrafico.tsx Grafico -> frontend/src/componenti/Grafico.tsx AsseDelGrafico: diversa perche' e' il grafico intero sull'asse del backend; quella tre parole a sinistra di un altro disegno
+frontend/src/StatisticheGrafico.tsx Grafico -> frontend/src/StatisticheAnno.tsx OrePerNotte: diversa perche' e' la cornice comune; quella un grafico che ci sta dentro
+frontend/src/StatisticheGrafico.tsx Grafico -> frontend/src/StatisticheCielo.tsx CieloPerOra: diversa perche' e' la cornice comune; quella un grafico che ci sta dentro
+frontend/src/StatisticheGrafico.tsx Grafico -> frontend/src/PianoDellaNotteTraccia.tsx TracciaDellaNotte: diversa perche' ha un asse di valori e un riquadro; quella le righe di una notte sulle ore
+frontend/src/StatisticheGrafico.tsx Grafico -> frontend/src/StatisticheDati.ts scala: diversa perche' disegna la cornice; quella calcola la sua scala
+frontend/src/StatisticheGrafico.tsx Etichetta -> frontend/src/Statistiche.tsx Scelta: diversa perche' e' una parola su un disegno; quella una tendina con la sua parola
+frontend/src/StatisticheGrafico.tsx Etichetta -> frontend/src/StatisticheFiltri.tsx TabellaDeiFiltri: diversa perche' e' una parola su un disegno; quella la tabella dei filtri
+frontend/src/StatisticheGrafico.tsx Etichetta -> frontend/src/StatisticheFiltri.tsx Pile: diversa perche' e' una parola su un disegno; quella le pile dei filtri
+frontend/src/StatisticheGrafico.tsx Etichetta -> frontend/src/StatisticheCalendario.tsx Quadretti: diversa perche' e' una parola su un disegno; quella le notti dell'anno
+frontend/src/StatisticheGrafico.tsx Etichetta -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' e' una parola su un disegno; quella le tre mediane di un progetto
+frontend/src/StatisticheGrafico.tsx Colonna -> frontend/src/StatisticheDati.ts barra: diversa perche' disegna la striscia che apre il riquadro; quella calcola i rettangoli di una barra
+frontend/src/StatisticheGrafico.tsx Colonna -> frontend/src/TorreGrafico.tsx py: diversa perche' disegna una striscia; quella porta un valore a un'altezza
+frontend/src/StatisticheGrafico.tsx Colonna -> frontend/src/StatisticheDati.ts postoSu: diversa perche' disegna una striscia; quella calcola il posto del riquadro
+frontend/src/StatisticheGrafico.tsx Colonna -> frontend/src/ProgettiDati.ts Voce: diversa perche' disegna una striscia di grafico; quella e' una riga di testo di un progetto
+frontend/src/StatisticheGrafico.tsx Colonna -> frontend/src/StatisticheDati.ts Scala: diversa perche' disegna una striscia; quella e' il tipo della scala
+frontend/src/StatisticheGrafico.tsx VoceDellaLegenda -> frontend/src/RicercaCurva.tsx VoceDiLegenda: diversa perche' il segno e' una linea, piena o tratteggiata; quella un pallino
+frontend/src/StatisticheGrafico.tsx VoceDellaLegenda -> frontend/src/MeteoNotte.tsx VoceDellaLegenda: diversa perche' ha una linea e il nome; quella i segni del foglio e una nota
+frontend/src/StatisticheGrafico.tsx VoceDellaLegenda -> frontend/src/componenti/CalendarioDelProgettoTelefono.tsx VoceLegenda: diversa perche' ha una linea e il nome; quella un segno sul suo fondo, nel telefono
+frontend/src/StatisticheGrafico.tsx VoceDellaLegenda -> frontend/src/StatisticheCalendario.tsx LegendaDelCalendario: diversa perche' e' una voce di linea; quella la legenda intera dei quadretti
+frontend/src/StatisticheGrafico.tsx VoceDellaLegenda -> frontend/src/CupolaComandi.tsx VociDellaLegenda: diversa perche' e' una voce di linea; quella tutte le voci della cupola
+frontend/src/StatisticheGrafico.tsx Testa -> frontend/src/ImpostazioniScansioni.tsx Testa: diversa perche' il titolo e' un h2 con la riga sotto sempre, e niente a destra; quella un titolo piu' piccolo, con bottoni a destra
+frontend/src/StatisticheGrafico.tsx Testa -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' il titolo di una carta; quella i numeri in testa a un riepilogo
+frontend/src/StatisticheGrafico.tsx Testa -> frontend/src/ImpostazioniSitiSito.tsx Riga: diversa perche' e' il titolo di una carta; quella una riga con valore e fonte
+frontend/src/StatisticheGrafico.tsx Testa -> frontend/src/componenti/Anello.tsx Dentro: diversa perche' e' il titolo di una carta; quella le parole dentro un anello
+frontend/src/StatisticheGrafico.tsx Testa -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' e' il titolo di una carta; quella le tre mediane di un progetto
+frontend/src/StatisticheGrafico.tsx InLettura -> frontend/src/Torre.tsx TorreDesktop: diversa perche' vale per una carta sola; quella e' la pagina della Torre
+frontend/src/StatisticheGrafico.tsx InLettura -> frontend/src/SelezioneDati.ts letta: diversa perche' mostra l'attesa o l'errore; quella da' i dati di una risposta o lancia l'errore
+frontend/src/StatisticheGrafico.tsx InLettura -> frontend/src/MisureDeiFrame.tsx letta: diversa perche' mostra l'attesa o l'errore; quella legge una scelta dal browser
+frontend/src/StatisticheGrafico.tsx InLettura -> frontend/src/ImpostazioniSitiBordi.tsx letta: diversa perche' mostra l'attesa o l'errore; quella legge la tabella dell'orizzonte
+frontend/src/StatisticheGrafico.tsx InLettura -> frontend/src/RicercaOrbita.tsx IlSistemaSolare: diversa perche' mostra l'attesa o l'errore; quella disegna le orbite
+frontend/src/StatisticheGrafico.tsx Note -> frontend/src/StatisticheDati.ts noteDellAnno: diversa perche' disegna note qualunque; quella scrive quelle dell'anno
+frontend/src/StatisticheGrafico.tsx Note -> frontend/src/RicercaDati.ts notaDellOggetto: diversa perche' disegna le note; quella scrive quella di un oggetto da riprendere
+frontend/src/StatisticheGrafico.tsx Note -> frontend/src/RicercaDati.ts noteDellaCampagna: diversa perche' disegna le note; quella scrive quelle di una campagna AAVSO
+frontend/src/StatisticheGrafico.tsx Note -> frontend/src/RicercaDati.ts noteDelPianeta: diversa perche' disegna le note; quella scrive quelle di un esopianeta
+frontend/src/StatisticheGrafico.tsx Note -> frontend/src/MeteoNotte.tsx legendaDi: diversa perche' disegna le note sotto una carta; quella dice cosa si vede nel grafico del Meteo
+frontend/src/StatisticheGrafico.tsx VoceDellaTendina -> frontend/src/StatisticheGrafico.tsx Tendina: diversa perche' e' il tipo di una voce; quella la tendina
+frontend/src/StatisticheGrafico.tsx VoceDellaTendina -> frontend/src/componenti/Filtri.tsx TendinaFiltri: diversa perche' e' una voce; quella una tendina intera di un gruppo di filtri
+frontend/src/StatisticheGrafico.tsx VoceDellaTendina -> frontend/src/StatisticheGrafico.tsx vociDi: diversa perche' e' il tipo; quella costruisce le voci da numeri
+frontend/src/StatisticheGrafico.tsx VoceDellaTendina -> frontend/src/ProgettiDati.ts Voce: diversa perche' v e' il valore che si sceglie; quella una riga da leggere, con un testo sotto
+frontend/src/StatisticheGrafico.tsx VoceDellaTendina -> frontend/src/componenti/Modulo.tsx TendinaDelModulo: diversa perche' e' il tipo di una voce; quella la tendina dei moduli
+frontend/src/StatisticheGrafico.tsx VoceDellaTendina -> frontend/src/PlannerInquadraStanotte.tsx Riga: diversa perche' v e' il valore che si sceglie, mai scritto; quella un'etichetta col valore che si legge
+frontend/src/StatisticheGrafico.tsx VoceDellaTendina -> frontend/src/MisureDati.ts Mediana: diversa perche' e' una voce da scegliere; quella un numero in testa, col perche' se manca
+frontend/src/StatisticheGrafico.tsx VoceDellaTendina -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' e' una voce da scegliere; quella i frame per giro di un filtro
+frontend/src/StatisticheGrafico.tsx VoceDellaTendina -> frontend/src/RiepilogoComune.tsx RigaSetup: diversa perche' e' una voce da scegliere; quella una riga della carta di un setup
+frontend/src/StatisticheGrafico.tsx vociDi -> frontend/src/RicercaReportPagine.tsx Numeri: diversa perche' fa voci di tendina da numeri; quella disegna i numeri di una copertina
+frontend/src/StatisticheGrafico.tsx vociDi -> frontend/src/StatisticheGrafico.tsx Tendina: diversa perche' prepara le voci; quella le mostra
+frontend/src/StatisticheGrafico.tsx vociDi -> frontend/src/StatisticheGrafico.tsx VoceDellaTendina: diversa perche' costruisce le voci; quella ne e' il tipo
+frontend/src/StatisticheGrafico.tsx vociDi -> frontend/src/CupolaDati.ts useMostra: diversa perche' fa voci di tendina; quella ricorda cosa e' acceso sulla cupola
+frontend/src/StatisticheGrafico.tsx vociDi -> frontend/src/cupola/segni.ts Voce: diversa perche' fa voci di tendina; quella e' un interruttore della cupola
+frontend/src/StatisticheGrafico.tsx Tendina -> frontend/src/componenti/Modulo.tsx TendinaDelModulo: diversa perche' e' tonda e porta da se' il suo nome; quella e' larga quanto il campo, con la freccia e l'etichetta fuori
+frontend/src/StatisticheGrafico.tsx Tendina -> frontend/src/RicercaMisure.tsx Tendina: diversa perche' le voci le da' chi la usa, anche senza Tutti; quella sceglie un numero e la prima voce e' sempre Tutti
+frontend/src/StatisticheGrafico.tsx Tendina -> frontend/src/StatisticheGrafico.tsx VoceDellaTendina: diversa perche' e' la tendina; quella il tipo di una sua voce
+frontend/src/StatisticheGrafico.tsx Tendina -> frontend/src/ProgettiTelefono.tsx TendinaOrdine: diversa perche' vale per ogni scelta delle Statistiche; quella solo per l'ordine dei progetti sul telefono
+frontend/src/StatisticheGrafico.tsx Tendina -> frontend/src/Statistiche.tsx Scelta: diversa perche' e' la sola tendina; quella ci mette davanti la sua parola, e la usa
+frontend/src/StatisticheQualita.tsx Coppia -> frontend/src/StatisticheQualita.tsx coppiaDi: diversa perche' e' il tipo; quella lo legge dalla risposta
+frontend/src/StatisticheQualita.tsx Coppia -> frontend/src/StatisticheQualita.tsx DueSetup: diversa perche' e' il tipo; quella le due tendine che la scelgono
+frontend/src/StatisticheQualita.tsx Coppia -> frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo: diversa perche' sono due setup a confronto; quella chiede se due nomi sono lo stesso pezzo
+frontend/src/StatisticheQualita.tsx Coppia -> frontend/src/SezioneStessoPezzo.tsx Coppia: diversa perche' sono due setup a confronto; quella due nomi che sembrano lo stesso pezzo
+frontend/src/StatisticheQualita.tsx Coppia -> frontend/src/StatisticheQualita.tsx noteDellaCapacita: diversa perche' e' il tipo; quella scrive le note sotto il grafico
+frontend/src/StatisticheQualita.tsx Capacita -> frontend/src/api/statistiche.ts Capacita: diversa perche' e' la carta; quella il tipo della risposta
+frontend/src/StatisticheQualita.tsx Capacita -> frontend/src/api/statistiche.ts DomandaCapacita: diversa perche' e' la carta; quella i parametri della domanda
+frontend/src/StatisticheQualita.tsx Capacita -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' la carta; quella il modello dei suoi dati
+frontend/src/StatisticheQualita.tsx Capacita -> frontend/src/StatisticheQualita.tsx CapacitaMisurata: diversa perche' dice anche che non c'e' ancora nessuna misura; quella c'e' solo coi frame misurati
+frontend/src/StatisticheQualita.tsx Capacita -> frontend/src/StatisticheQualita.tsx ConCosa: diversa perche' e' la carta; quella la tendina del confronto
+frontend/src/StatisticheQualita.tsx CapacitaMisurata -> frontend/src/StatisticheQualita.tsx Punti: diversa perche' ha le scelte e chiede i dati; quella disegna il grafico
+frontend/src/StatisticheQualita.tsx CapacitaMisurata -> frontend/src/StatisticheQualita.tsx DueSetup: diversa perche' e' la carta; quella le sue due tendine dei setup
+frontend/src/StatisticheQualita.tsx CapacitaMisurata -> frontend/src/StatisticheQualita.tsx ConCosa: diversa perche' e' la carta; quella la sua tendina del confronto
+frontend/src/StatisticheQualita.tsx CapacitaMisurata -> frontend/src/StatisticheQualita.tsx noteDellaCapacita: diversa perche' e' la carta; quella scrive le note sotto il grafico
+frontend/src/StatisticheQualita.tsx CapacitaMisurata -> frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo: diversa perche' e' una carta di grafico; quella una domanda di Da confermare
+frontend/src/StatisticheQualita.tsx ConCosa -> frontend/src/StatisticheQualita.tsx CapacitaMisurata: diversa perche' e' la tendina del confronto; quella la carta che la contiene
+frontend/src/StatisticheQualita.tsx ConCosa -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' sceglie anno o setup da confrontare; quella e' la notte di un setup nel piano
+frontend/src/StatisticheQualita.tsx ConCosa -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' e' una tendina; quella la colonna del dettaglio di un setup
+frontend/src/StatisticheQualita.tsx ConCosa -> backend/astrolog/api/statistics.py quality: diversa perche' e' una tendina; quella la rotta che risponde alla scelta
+frontend/src/StatisticheQualita.tsx ConCosa -> frontend/src/StatisticheQualita.tsx Capacita: diversa perche' e' la tendina del confronto; quella la carta
+frontend/src/StatisticheQualita.tsx coppiaDi -> frontend/src/StatisticheQualita.tsx Coppia: diversa perche' legge la coppia dalla risposta; quella ne e' il tipo
+frontend/src/StatisticheQualita.tsx coppiaDi -> frontend/src/StatisticheQualita.tsx DueSetup: diversa perche' legge la coppia; quella le due tendine che la scelgono
+frontend/src/StatisticheQualita.tsx coppiaDi -> frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo: diversa perche' legge due setup a confronto; quella chiede se due nomi sono lo stesso pezzo
+frontend/src/StatisticheQualita.tsx coppiaDi -> frontend/src/SezioneStessoPezzo.tsx Coppia: diversa perche' legge due setup a confronto; quella e' il tipo di due nomi che si somigliano
+frontend/src/StatisticheQualita.tsx coppiaDi -> frontend/src/StatisticheQualita.tsx CapacitaMisurata: diversa perche' legge la coppia; quella e' la carta che la usa
+frontend/src/StatisticheQualita.tsx cosaSiConfronta -> frontend/src/StatisticheQualita.tsx noteDellaCapacita: diversa perche' scrive il sottotitolo; quella le note, con la legenda dei punti e i frame esclusi
+frontend/src/StatisticheQualita.tsx cosaSiConfronta -> frontend/src/StatisticheQualita.tsx CapacitaMisurata: diversa perche' scrive il sottotitolo; quella e' la carta
+frontend/src/StatisticheQualita.tsx cosaSiConfronta -> frontend/src/StatisticheQualita.tsx DueSetup: diversa perche' scrive il sottotitolo; quella sono le tendine dei setup
+frontend/src/StatisticheQualita.tsx cosaSiConfronta -> frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo: diversa perche' scrive il sottotitolo di un grafico; quella e' una domanda di Da confermare
+frontend/src/StatisticheQualita.tsx cosaSiConfronta -> backend/astrolog/api/statistics.py quality: diversa perche' scrive il sottotitolo; quella e' la rotta dei dati
+frontend/src/StatisticheQualita.tsx DueSetup -> frontend/src/StatisticheQualita.tsx coppiaDi: diversa perche' sono le due tendine; quella legge la coppia scelta dalla risposta
+frontend/src/StatisticheQualita.tsx DueSetup -> frontend/src/StatisticheQualita.tsx CapacitaMisurata: diversa perche' sono le due tendine; quella la carta che le contiene
+frontend/src/StatisticheQualita.tsx DueSetup -> frontend/src/StatisticheQualita.tsx Coppia: diversa perche' sono le due tendine; quella il tipo di cio' che scelgono
+frontend/src/StatisticheQualita.tsx DueSetup -> frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo: diversa perche' sceglie due setup da confrontare; quella chiede se due nomi sono lo stesso pezzo
+frontend/src/StatisticheQualita.tsx DueSetup -> frontend/src/StatisticheQualita.tsx noteDellaCapacita: diversa perche' sono le due tendine; quella scrive le note sotto il grafico
+frontend/src/StatisticheQualita.tsx noteDellaCapacita -> frontend/src/StatisticheQualita.tsx cosaSiConfronta: diversa perche' scrive le note sotto; quella il sottotitolo
+frontend/src/StatisticheQualita.tsx noteDellaCapacita -> frontend/src/StatisticheQualita.tsx Punti: diversa perche' scrive le note; quella disegna il grafico che le ha sotto
+frontend/src/StatisticheQualita.tsx noteDellaCapacita -> frontend/src/StatisticheQualita.tsx CapacitaMisurata: diversa perche' scrive le note; quella e' la carta
+frontend/src/StatisticheQualita.tsx noteDellaCapacita -> frontend/src/StatisticheQualita.tsx DueSetup: diversa perche' scrive le note; quella sono le tendine dei setup
+frontend/src/StatisticheQualita.tsx noteDellaCapacita -> frontend/src/StatisticheDati.ts noteDellAnno: diversa perche' spiega i punti e i frame esclusi; quella fin dove arriva il confronto dell'anno
+frontend/src/StatisticheQualita.tsx Punti -> frontend/src/StatisticheQualita.tsx CapacitaMisurata: diversa perche' disegna il grafico; quella ha le scelte e chiede i dati
+frontend/src/StatisticheQualita.tsx Punti -> frontend/src/StatisticheFiltri.tsx PerSetup: diversa perche' disegna la qualita' notte per notte; quella scrive i numeri di ogni setup
+frontend/src/StatisticheQualita.tsx Punti -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' disegna la qualita' notte per notte; quella scrive i valori misurati di un setup
+frontend/src/StatisticheQualita.tsx Punti -> frontend/src/StatisticheAnno.tsx OreSommate: diversa perche' disegna la qualita' notte per notte; quella le ore sommate
+frontend/src/StatisticheQualita.tsx Punti -> frontend/src/StatisticheQualita.tsx noteDellaCapacita: diversa perche' disegna il grafico; quella ne scrive le note
+frontend/src/StatisticheQualita.tsx Notti -> frontend/src/FramePerFrame.tsx Svg: diversa perche' ha un punto per notte coi quartili, su due anni; quella un punto per frame, con oggetti e Luna
+frontend/src/StatisticheQualita.tsx Notti -> frontend/src/StatisticheCielo.tsx LineaDelCielo: diversa perche' disegna punti, quartili e mediane mobili; quella una linea di mesi
+frontend/src/StatisticheQualita.tsx Notti -> frontend/src/MeteoCielo.tsx LineeDelCielo: diversa perche' disegna la qualita' dei frame; quella le misure del meteo ora per ora
+frontend/src/StatisticheQualita.tsx Notti -> frontend/src/StatisticheDati.ts vuotiDietro: diversa perche' disegna le notti; quella mette in ordine i punti
+frontend/src/StatisticheQualita.tsx Notti -> frontend/src/ImpostazioniSitiOrizzonte.tsx Cielo: diversa perche' disegna le notti nel tempo; quella il cielo visto dall'alto
+frontend/src/StatisticheStagioni.tsx LeStagioni -> frontend/src/StatisticheStagioni.tsx cosaSiVede: diversa perche' e' la carta; quella ne scrive il sottotitolo
+frontend/src/StatisticheStagioni.tsx LeStagioni -> frontend/src/StatisticheStagioni.tsx Linee: diversa perche' e' la carta intera; quella la sua forma a linee
+frontend/src/StatisticheStagioni.tsx LeStagioni -> frontend/src/StatisticheStagioni.tsx LaMisura: diversa perche' e' la carta intera; quella la sua tendina delle misure
+frontend/src/StatisticheStagioni.tsx LeStagioni -> frontend/src/StatisticheQualita.tsx CapacitaMisurata: diversa perche' mostra mesi per anni; quella notte per notte
+frontend/src/StatisticheStagioni.tsx LeStagioni -> frontend/src/StatisticheStagioni.tsx LegendaDeiPassi: diversa perche' e' la carta intera; quella la legenda dei colori
+frontend/src/StatisticheStagioni.tsx annoAcceso -> frontend/src/Statistiche.tsx TestaDellaPagina: diversa perche' decide l'anno acceso nelle Stagioni; quella e' la testa della pagina
+frontend/src/StatisticheStagioni.tsx annoAcceso -> frontend/src/Statistiche.tsx LeScelte: diversa perche' decide l'anno acceso nelle Stagioni; quella disegna le tendine della pagina
+frontend/src/StatisticheStagioni.tsx annoAcceso -> frontend/src/StatisticheStagioni.tsx LAnnoScelto: diversa perche' decide quale anno; quella lo disegna
+frontend/src/StatisticheStagioni.tsx annoAcceso -> frontend/src/Statistiche.tsx qualeSetup: diversa perche' decide l'anno acceso; quella scrive il nome del setup
+frontend/src/StatisticheStagioni.tsx annoAcceso -> frontend/src/StatisticheDati.ts periodo: diversa perche' decide un anno; quella scrive il periodo in parole
+frontend/src/StatisticheStagioni.tsx cosaSiVede -> frontend/src/StatisticheStagioni.tsx LeStagioni: diversa perche' scrive il sottotitolo; quella e' la carta
+frontend/src/StatisticheStagioni.tsx cosaSiVede -> frontend/src/StatisticheDati.ts dipendeDalSetup: diversa perche' scrive il sottotitolo; quella dice se la misura dipende dal setup
+frontend/src/StatisticheStagioni.tsx cosaSiVede -> frontend/src/StatisticheDati.ts dettoDelPunto: diversa perche' scrive il sottotitolo delle Stagioni; quella il riquadro di una notte
+frontend/src/StatisticheStagioni.tsx cosaSiVede -> frontend/src/StatisticheStagioni.tsx notaDeiPixel: diversa perche' dice cosa sono i numeri; quella avverte che i pixel non si confrontano
+frontend/src/StatisticheStagioni.tsx cosaSiVede -> frontend/src/StatisticheStagioni.tsx LaMisura: diversa perche' scrive il sottotitolo; quella e' la tendina delle misure
+frontend/src/StatisticheStagioni.tsx notaDeiPixel -> frontend/src/StatisticheDati.ts dipendeDalSetup: diversa perche' scrive l'avviso; quella dice solo se la misura dipende dal setup
+frontend/src/StatisticheStagioni.tsx notaDeiPixel -> frontend/src/StatisticheStagioni.tsx cosaSiVede: diversa perche' avverte sui pixel; quella scrive il sottotitolo
+frontend/src/StatisticheStagioni.tsx notaDeiPixel -> frontend/src/StatisticheStagioni.tsx LaMisura: diversa perche' scrive un avviso; quella e' la tendina delle misure
+frontend/src/StatisticheStagioni.tsx notaDeiPixel -> frontend/src/StatisticheDati.ts MisuraDeiFrame: diversa perche' scrive un avviso; quella e' il tipo di una misura dei frame
+frontend/src/StatisticheStagioni.tsx notaDeiPixel -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' scrive un avviso; quella un valore
+frontend/src/StatisticheStagioni.tsx LaMisura -> frontend/src/api/statistiche.ts MisuraDelleStagioni: diversa perche' e' la tendina; quella il tipo delle misure che offre
+frontend/src/StatisticheStagioni.tsx LaMisura -> frontend/src/StatisticheStagioni.tsx LegendaDeiPassi: diversa perche' sceglie la misura; quella ne spiega i colori
+frontend/src/StatisticheStagioni.tsx LaMisura -> frontend/src/StatisticheDati.ts valoreDellaCasella: diversa perche' sceglie la misura; quella ne scrive un valore
+frontend/src/StatisticheStagioni.tsx LaMisura -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' sceglie la misura; quella ne scrive un valore coi pixel
+frontend/src/StatisticheStagioni.tsx LaMisura -> frontend/src/StatisticheDati.ts dipendeDalSetup: diversa perche' sceglie la misura; quella dice se dipende dal setup
+frontend/src/StatisticheStagioni.tsx LegendaDeiPassi -> frontend/src/StatisticheStagioni.tsx LaMisura: diversa perche' spiega i colori; quella sceglie la misura
+frontend/src/StatisticheStagioni.tsx LegendaDeiPassi -> frontend/src/StatisticheCalendario.tsx LegendaDelCalendario: diversa perche' ha cinque passi dal mese peggiore al migliore; quella quattro passi di ore e l'anello
+frontend/src/StatisticheStagioni.tsx LegendaDeiPassi -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' spiega i colori; quella scrive un valore
+frontend/src/StatisticheStagioni.tsx LegendaDeiPassi -> frontend/src/StatisticheDati.ts MisuraDeiFrame: diversa perche' spiega i colori; quella e' il tipo di una misura dei frame
+frontend/src/StatisticheStagioni.tsx LegendaDeiPassi -> frontend/src/StatisticheDati.ts valoreDellaCasella: diversa perche' spiega i colori; quella scrive il numero di una casella
+frontend/src/StatisticheStagioni.tsx RigaDellaGriglia -> frontend/src/StatisticheStagioni.tsx Griglia: diversa perche' e' il tipo di una riga; quella disegna tutta la griglia
+frontend/src/StatisticheStagioni.tsx RigaDellaGriglia -> frontend/src/StatisticheStagioni.tsx righeDellaGriglia: diversa perche' e' il tipo di una riga; quella le costruisce tutte
+frontend/src/StatisticheStagioni.tsx RigaDellaGriglia -> frontend/src/StatisticheStagioni.tsx NomeDellaRiga: diversa perche' e' la riga coi suoi mesi; quella ne scrive il nome
+frontend/src/StatisticheStagioni.tsx RigaDellaGriglia -> frontend/src/StatisticheStagioni.tsx linea: diversa perche' e' la riga coi suoi mesi; quella ne fa un tracciato
+frontend/src/StatisticheStagioni.tsx RigaDellaGriglia -> frontend/src/StatisticheDati.ts testoDellaCasella: diversa perche' e' una riga di caselle; quella scrive il testo di una
+frontend/src/StatisticheStagioni.tsx righeDellaGriglia -> frontend/src/StatisticheStagioni.tsx RigaDellaGriglia: diversa perche' costruisce le righe; quella e' il tipo di una
+frontend/src/StatisticheStagioni.tsx righeDellaGriglia -> frontend/src/ProgettiDati.ts durataDi: diversa perche' costruisce le righe della griglia; quella scrive una durata in anni e mesi
+frontend/src/StatisticheStagioni.tsx righeDellaGriglia -> frontend/src/StatisticheDati.ts postiDegliAnni: diversa perche' costruisce le righe della griglia; quella dice dove scrivere gli anni su un asse
+frontend/src/StatisticheStagioni.tsx righeDellaGriglia -> frontend/src/StatisticheDati.ts dettoDellaCasella: diversa perche' costruisce le righe della griglia; quella scrive il riquadro di una casella
+frontend/src/StatisticheStagioni.tsx Griglia -> frontend/src/StatisticheStagioni.tsx LeQuattro: diversa perche' ha i mesi per anni; quella le quattro stagioni sotto
+frontend/src/StatisticheStagioni.tsx Griglia -> frontend/src/StatisticheStagioni.tsx RigaDellaGriglia: diversa perche' disegna tutta la griglia; quella e' il tipo di una riga
+frontend/src/StatisticheStagioni.tsx Griglia -> frontend/src/StatisticheStagioni.tsx Linee: diversa perche' mostra i mesi in caselle; quella gli stessi a linee
+frontend/src/StatisticheStagioni.tsx Griglia -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' ha i mesi di ogni anno in caselle; quella e' la carta di un anno sul telefono
+frontend/src/StatisticheStagioni.tsx Griglia -> frontend/src/Anno.tsx Desktop: diversa perche' ha i mesi di ogni anno in caselle; quella le due carte di un anno in Dashboard
+frontend/src/StatisticheStagioni.tsx NomeDellaRiga -> frontend/src/StatisticheStagioni.tsx RigaDellaGriglia: diversa perche' scrive il nome della riga; quella e' il tipo della riga
+frontend/src/StatisticheStagioni.tsx NomeDellaRiga -> frontend/src/StatisticheStagioni.tsx Griglia: diversa perche' scrive il nome di una riga; quella disegna tutta la griglia
+frontend/src/StatisticheStagioni.tsx NomeDellaRiga -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' scrive un anno o la media; quella l'esito di una notte prevista
+frontend/src/StatisticheStagioni.tsx NomeDellaRiga -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' scrive il nome di una riga; quella e' la carta dell'anno sul telefono
+frontend/src/StatisticheStagioni.tsx NomeDellaRiga -> frontend/src/SelezioneRiquadro.tsx Riga: diversa perche' scrive il nome di una riga; quella una misura di un frame col suo giudizio
+frontend/src/StatisticheStagioni.tsx UnaCasella -> frontend/src/StatisticheStagioni.tsx Griglia: diversa perche' e' un mese; quella li dispone tutti
+frontend/src/StatisticheStagioni.tsx UnaCasella -> frontend/src/StatisticheStagioni.tsx LeQuattro: diversa perche' e' un mese; quella le quattro stagioni
+frontend/src/StatisticheStagioni.tsx UnaCasella -> frontend/src/PianoDellaNotteDati.ts nomeDelPasso: diversa perche' il passo e' un colore; quella il nome di un passo del piano
+frontend/src/StatisticheStagioni.tsx UnaCasella -> frontend/src/StatisticheFiltri.tsx Pile: diversa perche' e' un mese in una casella; quella le ore per filtro a pile
+frontend/src/StatisticheStagioni.tsx UnaCasella -> frontend/src/StatisticheCalendario.tsx Quadretto: diversa perche' e' un mese, col valore scritto; quella una notte, col solo colore
+frontend/src/StatisticheStagioni.tsx Linee -> frontend/src/StatisticheStagioni.tsx Griglia: diversa perche' mostra gli anni a linee; quella gli stessi in caselle
+frontend/src/StatisticheStagioni.tsx Linee -> frontend/src/StatisticheStagioni.tsx LAnnoScelto: diversa perche' disegna tutti gli anni e la media; quella il solo anno acceso
+frontend/src/StatisticheStagioni.tsx Linee -> frontend/src/Anno.tsx Desktop: diversa perche' disegna una misura di tutti gli anni; quella le ore di un anno in Dashboard
+frontend/src/StatisticheStagioni.tsx Linee -> frontend/src/RicercaMisure.tsx Giudizio: diversa perche' disegna gli anni a linee; quella il bersaglio dei residui
+frontend/src/StatisticheStagioni.tsx Linee -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' disegna una misura di tutti gli anni; quella e' la carta di un anno sul telefono
+frontend/src/StatisticheStagioni.tsx sulDisegno -> frontend/src/StatisticheStagioni.tsx linea: diversa perche' da' i punti dei mesi; quella ne fa il tracciato, e la chiama
+frontend/src/StatisticheStagioni.tsx sulDisegno -> frontend/src/StatisticheDati.ts valoreDellaCasella: diversa perche' da' numeri da disegnare; quella un testo da leggere
+frontend/src/StatisticheStagioni.tsx sulDisegno -> frontend/src/StatisticheStagioni.tsx LaMisura: diversa perche' da' i punti dei mesi; quella e' la tendina delle misure
+frontend/src/StatisticheStagioni.tsx sulDisegno -> frontend/src/StatisticheDati.ts testoDellaCasella: diversa perche' da' numeri da disegnare; quella il testo di una casella
+frontend/src/StatisticheStagioni.tsx sulDisegno -> frontend/src/StatisticheDati.ts valoreDellaLinea: diversa perche' da' numeri da disegnare; quella scrive il valore di un punto
+frontend/src/StatisticheStagioni.tsx linea -> frontend/src/StatisticheStagioni.tsx sulDisegno: diversa perche' fa il tracciato; quella ne da' i punti
+frontend/src/StatisticheStagioni.tsx linea -> frontend/src/StatisticheDati.ts valoreDellaLinea: diversa perche' fa il tracciato; quella scrive il valore di un punto
+frontend/src/StatisticheStagioni.tsx linea -> frontend/src/StatisticheDati.ts valoreDellaCasella: diversa perche' fa il tracciato; quella scrive il numero di una casella
+frontend/src/StatisticheStagioni.tsx linea -> frontend/src/StatisticheDati.ts testoDellaCasella: diversa perche' fa il tracciato; quella scrive il testo di una casella
+frontend/src/StatisticheStagioni.tsx linea -> frontend/src/api/statistiche.ts MisuraDelleStagioni: diversa perche' fa il tracciato; quella e' il tipo delle misure
+frontend/src/StatisticheStagioni.tsx LAnnoScelto -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' disegna una linea fra le altre; quella e' la carta dell'anno sul telefono
+frontend/src/StatisticheStagioni.tsx LAnnoScelto -> frontend/src/StatisticheStagioni.tsx Linee: diversa perche' disegna il solo anno acceso; quella tutti gli anni e la media
+frontend/src/StatisticheStagioni.tsx LAnnoScelto -> frontend/src/StatisticheStagioni.tsx annoAcceso: diversa perche' disegna l'anno; quella decide quale
+frontend/src/StatisticheStagioni.tsx LAnnoScelto -> frontend/src/Anno.tsx AnnoDellaDashboard: diversa perche' disegna una linea fra le altre; quella e' la carta dell'anno in Dashboard
+frontend/src/StatisticheStagioni.tsx LAnnoScelto -> frontend/src/Anno.tsx Desktop: diversa perche' disegna una linea fra le altre; quella le due carte dell'anno in Dashboard
+frontend/src/StatisticheStagioni.tsx LeQuattro -> frontend/src/StatisticheStagioni.tsx Griglia: diversa perche' ha le quattro stagioni; quella i mesi per anni
+frontend/src/StatisticheStagioni.tsx LeQuattro -> frontend/src/StatisticheDati.ts testoDellaCasella: diversa perche' disegna le stagioni; quella scrive il testo di una casella
+frontend/src/StatisticheStagioni.tsx LeQuattro -> frontend/src/api/statistiche.ts Casella: diversa perche' disegna le stagioni; quella e' il tipo di una casella
+frontend/src/StatisticheStagioni.tsx LeQuattro -> frontend/src/StatisticheDati.ts dettoDellaCasella: diversa perche' disegna le stagioni; quella scrive il riquadro di una casella
+frontend/src/StatisticheStagioni.tsx LeQuattro -> frontend/src/StatisticheStagioni.tsx UnaCasella: diversa perche' ha le quattro stagioni, col nome e i mesi; quella un mese della griglia
+frontend/src/i18n/index.ts giornoDellaSettimana -> frontend/src/i18n/index.ts giornoENumero: diversa perche' da' il solo nome del giorno; quella anche il numero, nell'ordine della lingua
+frontend/src/i18n/index.ts giornoDellaSettimana -> frontend/src/i18n/index.ts giornoDelMese: diversa perche' da' il giorno della settimana; quella il numero col mese
+frontend/src/i18n/index.ts giornoDellaSettimana -> frontend/src/i18n/index.ts giornoEMese: diversa perche' da' il solo nome del giorno; quella anche numero e mese
+frontend/src/i18n/index.ts giornoDellaSettimana -> frontend/src/i18n/index.ts giornoMeseAnno: diversa perche' da' il giorno della settimana; quella la data con l'anno
+frontend/src/i18n/index.ts giornoDellaSettimana -> frontend/src/NottiDati.ts giornoBreve: diversa perche' da' il solo nome del giorno da una data; quella nome e numero di una notte
+frontend/src/StatisticheDati.ts mesiDellAsse -> frontend/src/DashboardLuna.tsx oggiNelMese: diversa perche' conta i mesi di un asse; quella da' il giorno di oggi nel mese mostrato
+frontend/src/StatisticheDati.ts mesiDellAsse -> frontend/src/StatisticheDati.ts postiDegliAnni: diversa perche' conta i mesi dello stesso asse; quella dice dove scrivere gli anni
+frontend/src/StatisticheDati.ts mesiDellAsse -> frontend/src/ProgettiDati.ts durataDi: diversa perche' conta i mesi; quella scrive in parole mesi gia' contati
+frontend/src/StatisticheDati.ts mesiDellAsse -> frontend/src/StatisticheStagioni.tsx righeDellaGriglia: diversa perche' da' un numero di mesi; quella le righe della griglia delle stagioni
+frontend/src/StatisticheDati.ts mesiDellAsse -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' conta i mesi fra due anni; quella i minuti di una notte
+frontend/src/StatisticheDati.ts postiDegliAnni -> frontend/src/StatisticheDati.ts mesiDellAsse: diversa perche' dice dove scrivere gli anni; quella conta i mesi dello stesso asse
+frontend/src/StatisticheStagioni.tsx righeDellaGriglia -> frontend/src/StatisticheDati.ts mesiDellAsse: diversa perche' da' le righe della griglia delle stagioni; quella un numero di mesi
+frontend/src/StatisticheGrafico.tsx NessunaRipresa -> frontend/src/NottiTelefono.tsx NessunaTelefono: diversa perche' dice che il setup non ha notti nel periodo; quella che i criteri dell'elenco non ne lasciano, sul telefono
+frontend/src/StatisticheGrafico.tsx NessunaRipresa -> frontend/src/componenti/Ripresa.tsx Ripresa: diversa perche' dice che non c'e' nessuna ripresa; quella che ripresa permette la Luna
+frontend/src/StatisticheGrafico.tsx NessunaRipresa -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' e' una riga al posto di un grafico vuoto; quella e' la carta delle notti di un oggetto
+frontend/src/StatisticheGrafico.tsx NessunaRipresa -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' una riga al posto di un grafico vuoto; quella i numeri in testa a un riepilogo
+frontend/src/StatisticheGrafico.tsx NessunaRipresa -> frontend/src/MeteoCampionamento.tsx Campionamento: diversa perche' e' una riga al posto di un grafico vuoto; quella la carta del campionamento
 backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py _as_given: diversa perche' risponde al plugin e scrive anche il primo piano; per i blocchi in moto chiama _as_given
 backend/astrolog/spine/night_plan.py _as_given -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' riscrive i soli blocchi in moto accorciati, alla richiesta del plugin; le altre leggono, compongono o tolgono
 backend/astrolog/spine/night_plan.py _as_given -> backend/astrolog/spine/night_plan.py take_out: diversa perche' riscrive i soli blocchi in moto accorciati, alla richiesta del plugin; le altre leggono, compongono o tolgono
@@ -19823,3 +20611,23 @@ backend/astrolog/units.py bortle_to_propose -> backend/astrolog/api/statistics.p
 backend/astrolog/units.py bortle_to_propose -> backend/astrolog/api/sites.py dismiss_measured_sky: diversa perche' decide se proporre; quella scrive il rifiuto
 backend/astrolog/units.py bortle_to_propose -> backend/astrolog/api/tonight.py _site_sky: diversa perche' confronta misura e sito; quella legge il cielo del sito
 backend/astrolog/units.py bortle_to_propose -> backend/astrolog/api/models_statistics.py StatsBortle: diversa perche' e' la regola; quella e' la forma della risposta
+backend/astrolog/spine/stats_seasons.py _of_transparency -> backend/astrolog/spine/stats_year.py totals: diversa perche' da' la mediana di un mese; quella i totali di un periodo
+backend/astrolog/spine/stats_year.py totals -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' somma un periodo; quella descrive ogni notte dell'anno
+backend/astrolog/spine/stats_year.py totals -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' da' tutti i totali di un anno; quella una misura sola di un mese
+frontend/src/api/statistiche.ts MisuraDelleStagioni -> frontend/src/StatisticheDati.ts valoreDellaLinea: diversa perche' e' il tipo delle misure; quella ne scrive un valore
+frontend/src/StatisticheAnno.tsx LAnnoInUnColpo -> frontend/src/SelezioneScelta.tsx Resoconto: diversa perche' e' la carta dell'anno; quella il conto dei frame scelti
+frontend/src/StatisticheDati.ts MisuraDeiFrame -> frontend/src/StatisticheQualita.tsx nomeAlloZenit: diversa perche' e' il tipo; quella ne da' il nome nel menu
+frontend/src/StatisticheQualita.tsx nomeAlloZenit -> frontend/src/FramePerFrameDati.ts haZenit: diversa perche' scrive il nome; quella dice se la misura ha lo zenit
+frontend/src/StatisticheQualita.tsx nomeAlloZenit -> frontend/src/SelezioneDati.ts nomeMisura: diversa perche' ha le tre misure di Statistiche; quella le misure della Selezione
+frontend/src/StatisticheQualita.tsx nomeAlloZenit -> frontend/src/FramePerFrameDati.ts chiaveGrafico: diversa perche' da' un nome; quella la chiave del dato da disegnare
+frontend/src/StatisticheQualita.tsx nomeAlloZenit -> frontend/src/StatisticheDati.ts valoreDellaMisura: diversa perche' scrive il nome della misura; quella il suo valore
+frontend/src/StatisticheQualita.tsx nomeAlloZenit -> frontend/src/StatisticheDati.ts dettoDelPunto: diversa perche' e' la voce del menu; quella il riquadro di una notte
+frontend/src/StatisticheQualita.tsx cosaSiConfronta -> frontend/src/StatisticheQualita.tsx Punti: diversa perche' e' il sottotitolo; quella il grafico
+frontend/src/StatisticheQualita.tsx cosaSiConfronta -> frontend/src/StatisticheQualita.tsx Capacita: diversa perche' e' il sottotitolo; quella la carta che lo mostra
+frontend/src/StatisticheStagioni.tsx annoAcceso -> frontend/src/StatisticheStagioni.tsx nomeInFondo: diversa perche' sceglie l'anno; quella lo scrive in fondo alla linea
+frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/StatisticheStagioni.tsx LAnnoScelto: diversa perche' scrive l'anno; quella ne disegna linea e punti
+frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/RicercaDati.ts fileDeiCorti: diversa perche' posa una scritta; quella mette in file le notti dei passaggi corti
+frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' posa una scritta; quella e' una carta della Dashboard
+frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/StatisticheStagioni.tsx annoAcceso: diversa perche' scrive l'anno; quella lo sceglie
+frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/Anno.tsx AnnoDellaDashboard: diversa perche' posa una scritta; quella e' una carta della Dashboard
+frontend/src/StatisticheStagioni.tsx LAnnoScelto -> frontend/src/StatisticheStagioni.tsx nomeInFondo: diversa perche' disegna linea e punti; quella scrive l'anno

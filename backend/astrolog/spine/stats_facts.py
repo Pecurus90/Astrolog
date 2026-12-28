@@ -250,6 +250,14 @@ class StatsAxis:
     ticks: list[float]
 
 
+@dataclass(frozen=True, slots=True)
+class StatsSpot:
+    """A point of a line: 0-1 along the period, and its value."""
+
+    x: float
+    value: float
+
+
 # Round steps of an axis, times a power of ten [D tavola v139, Statistiche:281]
 _STEPS = (1.0, 2.0, 2.5, 5.0, 10.0)
 AMOUNT_PARTS = 4  # stretches of an axis, about [D tavola v139, Statistiche:343]

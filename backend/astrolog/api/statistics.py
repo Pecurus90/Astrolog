@@ -87,7 +87,8 @@ def statistics(  # noqa: PLR0913 - one parameter per choice of the page
     sites = stats_facts.sites(conn)
     if not sites and site is None:
         today = _clock(conn, None).today.isoformat()
-        return StatisticsOut(choices=StatsChoices(sites=[], years=[], rigs=[], today=today))
+        empty = StatsChoices(sites=[], years=[], rigs=[], today=today)
+        return StatisticsOut(choices=empty, measured=False, rigs=[])
     facts = _facts(conn, sites, site)
     shown, beside = _years(facts, year, compare, every=every_year, alone=no_compare)
     one = _rig(facts, rig)
