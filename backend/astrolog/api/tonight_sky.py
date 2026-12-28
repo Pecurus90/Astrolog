@@ -36,6 +36,8 @@ log = logging.getLogger(__name__)
 
 # Columns of `tonight_sky`: where and for which night the sky was computed, the reply, the dome.
 COLUMNS = ("site_id", "night_date", "latitude", "longitude", "timezone", "sky_json", "dome_json")
+# No home site or no zone: no sky to keep.
+_CLEAR = "DELETE FROM tonight_sky"
 
 
 def _iso(instant: datetime | None) -> str | None:
@@ -261,7 +263,7 @@ def rebuild(conn: sqlite3.Connection, site: Site | None, now: str | None = None)
     """The same two nights again, at once: what the Moon rule judged moves with it. Only this
     site's rows stay, so a former home site leaves nothing behind."""
     if site is None or not site.timezone:
-        conn.execute("DELETE FROM tonight_sky")
+        conn.execute(_CLEAR)
         return
     rows = []
     for night in _nights(site, now or now_iso()):

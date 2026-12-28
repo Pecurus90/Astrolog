@@ -18308,3 +18308,6 @@ backend/astrolog/spine/sky_objects.py _placed -> backend/astrolog/selection/read
 backend/astrolog/spine/sky_objects.py _placed -> backend/astrolog/api/research_register.py read_object: diversa perche' converte una riga del catalogo; quella e' una rotta del registro
 backend/astrolog/spine/sky_objects.py _placed -> backend/astrolog/api/models_review_groups.py Subject: diversa perche' converte una riga; quella e' un modello di Da confermare
 backend/astrolog/spine/sky_objects.py shot -> backend/astrolog/spine/mosaic_split.py _taken: diversa perche' elenca le riprese col posto; quella dice se una chiave e' di un mosaico
+backend/astrolog/api/kept_file.py answer -> frontend/src/componenti/Striscia.tsx NotteStriscia: diversa perche' e' una risposta HTTP; quella un componente della pagina
+backend/astrolog/api/kept_file.py answer -> frontend/src/MisureSezioni.tsx Riquadro: diversa perche' e' una risposta HTTP; quella un componente della pagina
+backend/astrolog/ephemeris/dome.py _turns -> backend/astrolog/research/others.py batch: diversa perche' gira il cielo su un sito; quella raccoglie misure da chiedere

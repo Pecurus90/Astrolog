@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16090 (funzioni 4574, componenti 772, costanti 3146, classi 1128, metodi 261, tipi 597, regole 5612).
+Voci: 16094 (funzioni 4574, componenti 772, costanti 3150, classi 1128, metodi 261, tipi 597, regole 5612).
 
 ## backend/astrolog/__main__.py
 
@@ -201,6 +201,9 @@ Voci: 16090 (funzioni 4574, componenti 772, costanti 3146, classi 1128, metodi 2
 
 ## backend/astrolog/api/kept_file.py
 
+- `_HAS` costante: The file's tag, and the one the page says it has.
+- `_KEPT` costante: Asked again at every use: the answer is a 304 while nothing changed.
+- `_TAG` costante: The file's tag, and the one the page says it has.
 - `answer` funzione: The file with its digest as ETag: asked again at every use, read and sent only when the page does not have it.
 
 ## backend/astrolog/api/live.py
@@ -1466,6 +1469,7 @@ Voci: 16090 (funzioni 4574, componenti 772, costanti 3146, classi 1128, metodi 2
 ## backend/astrolog/api/tonight_sky.py
 
 - `COLUMNS` costante: Columns of `tonight_sky`: where and for which night the sky was computed, the reply, the dome.
+- `_CLEAR` costante: No home site or no zone: no sky to keep.
 - `_highest_in` funzione: The highest point of a track inside the chart window; None if none falls in it.
 - `_highest_planet` funzione: The planet highest in the chart window among those risen; None if none rises.
 - `_iso` funzione: An instant as ISO 8601 text, None kept.
@@ -7855,7 +7859,7 @@ Voci: 16090 (funzioni 4574, componenti 772, costanti 3146, classi 1128, metodi 2
 - `_HELD` costante: Those the archive holds.
 - `_IN_VIEW` costante: In a box, as their labels have room; `IN_BOX` before the spacing.
 - `_OBJECTS` costante: The catalogue's objects with their label and their place.
-- `_WIDEST` costante: Half of the catalogue's widest object: how far outside a view one that enters it can be.
+- `_WIDEST` costante: half of the widest object, in degrees: how far outside a view one that enters it can be.
 - `_added` funzione: The objects added by name.
 - `_holds` funzione: Whether the object's ellipse holds the point, on the plane at its centre.
 - `_kept` funzione: Whether the filters keep it. A size nobody knows is not a small one.

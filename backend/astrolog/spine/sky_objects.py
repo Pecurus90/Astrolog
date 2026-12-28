@@ -7,6 +7,7 @@ import sqlite3
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from ..catalog.load import unit_vector
 from ..catalog.lookup import IN_BOX, Cone
 from ..catalog.sky_labels import WHOLE_SKY_DEG, SkyGroup
 from ..db import config
@@ -16,8 +17,8 @@ from . import planner_frame, planner_list
 from .planner_list import Criteria, Extent, SkyState
 from .project_panels import MOSAIC_MAX, OVERLAP_START_PCT, Framing, mosaic_side, unshift
 
-# Half of the catalogue's widest object: how far outside a view one that enters it can be.
-_WIDEST = "SELECT COALESCE(MAX(size_major_arcmin), 0) / 2 FROM catalog_entries"
+# [T] half of the widest object, in degrees: how far outside a view one that enters it can be.
+_WIDEST = f"SELECT COALESCE(MAX(size_major_arcmin), 0) / {2 * ARCMIN_PER_DEG} FROM catalog_entries"  # noqa: S608
 # The catalogue's objects with their label and their place.
 _OBJECTS = (
     "SELECT e.slug AS key, l.label, l.sky_group, l.spacing_deg, e.ra_deg, e.dec_deg,"
@@ -115,10 +116,10 @@ def _near(conn: sqlite3.Connection, s: Sight) -> Iterator[tuple[SkyObject, float
     the catalogue's whose label has room."""
     whole = Cone.around(s.ra_deg, s.dec_deg, WHOLE_SKY_DEG)
     for o in _added(conn):
-        sep = whole.separation_deg(Cone.around(o.ra_deg, o.dec_deg, 0).centre)
+        sep = whole.separation_deg(unit_vector(o.ra_deg, o.dec_deg))
         if sep is not None and sep <= s.radius_deg:
             yield o, sep
-    widest = conn.execute(_WIDEST).fetchone()[0] / ARCMIN_PER_DEG
+    widest = conn.execute(_WIDEST).fetchone()[0]
     circle = Cone.around(s.ra_deg, s.dec_deg, s.radius_deg + widest)
     for row in conn.execute(_IN_VIEW, (*circle.box(), s.spacing_deg)):
         o, place = _placed(row)

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 823; senza fonte: 0.
-Fonti: C norma: 344; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; T tecnico: 287.
+Valori: 824; senza fonte: 0.
+Fonti: C norma: 344; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; T tecnico: 288.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1886,6 +1886,12 @@ Fonti: C norma: 344; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; 
 |---|---|---|
 | MAX_BYTES | `256 * 1024` | T |
 | MARGIN_MAX_DEG | `45` | T |
+
+### spine/sky_objects.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _WIDEST | `f"SELECT COALESCE(MAX(size_major_arcmin), 0) / {2 * ARCMIN_PER_DEG}...` | T |
 
 ### spine/tower.py
 
