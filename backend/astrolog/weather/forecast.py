@@ -66,18 +66,22 @@ def source_of(model: str) -> str:
 
 
 def write_rows(
-    conn: sqlite3.Connection, site_id: int, sources: Sequence[str], rows: Iterable[NightRow]
+    conn: sqlite3.Connection,
+    site_id: int,
+    sources: Sequence[str],
+    rows: Iterable[NightRow],
+    since: str = "",
 ) -> None:
-    """All or nothing for these sources of the site: other sources, other sites and the observed
-    weather stay."""
+    """All or nothing for these sources of the site: other sources, other sites, the observed
+    weather and the nights before `since` stay."""
     marks = ", ".join("?" * len(sources))  # segnaposto-ok: the sources, the caller's constants
     replace_rows(
         conn,
         "weather_nights",
         COLUMNS,
         [astuple(r) for r in rows],
-        where=f"site_id = ? AND kind = ? AND source IN ({marks})",
-        args=(site_id, KIND, *sources),
+        where=f"site_id = ? AND kind = ? AND source IN ({marks}) AND night_date >= ?",
+        args=(site_id, KIND, *sources, since),
     )
 
 

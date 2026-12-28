@@ -7,6 +7,7 @@ import sqlite3
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 
+from ..db.night_weather import OF_THE_NIGHT
 from ..db.transaction import transaction
 from ..frame_type import FrameType
 from ..units import median_of
@@ -21,11 +22,11 @@ JOIN pipeline_sky AS s ON s.frame_id = f.id
 WHERE f.image_type = '{FrameType.LIGHT}' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
   AND s.fwhm_arcsec IS NOT NULL AND s.mid_utc IS NOT NULL
 """  # noqa: S608 - our constant
-# Observed hourly weather of each site's nights, per source
-_HOURS = """
-SELECT site_id, hourly_json FROM weather_nights WHERE kind = 'observed'
-ORDER BY site_id, night_date, source
-"""
+# Observed hourly weather of each site's nights with frames, per source
+_HOURS = f"""
+SELECT w.site_id, w.hourly_json FROM nights n JOIN weather_nights w ON {OF_THE_NIGHT}
+ORDER BY w.site_id, w.night_date, w.source
+"""  # noqa: S608 - a constant fragment
 _CLEAR = "DELETE FROM pipeline_setup_gusts"  # empties the per-setup gust limits
 # One setup's gust limits: calm FWHM (arcsec), uncertain and unusable gust (km/h), hours used
 _WRITE = (
@@ -55,7 +56,7 @@ def _gusts(conn: sqlite3.Connection) -> dict[_Hour, float]:
     """The archive's gust is the hour's instant ([C Open-Meteo Historical Weather API, hourly
     table: wind_gusts_10m "Instant"]); the first source of a night wins an hour."""
     found: dict[_Hour, float] = {}
-    for site_id, hourly in conn.execute(_HOURS):
+    for site_id, hourly in conn.execute(_HOURS, ("observed",)):
         for hour in json.loads(hourly):
             gust = hour.get("wind_gust_kmh")
             if gust is not None:

@@ -219,6 +219,8 @@ backfocus, setup, Deep sky.
 | il riassunto della notte in corso che legge Stanotte | `WeatherBriefOut`, `tonight.weather` | il meteo di stanotte | -- (e' `weather.state` (`ok`, `waiting`, `unknown`)) | -- |
 | il meteo vero di una notte passata, dall'archivio, definitivo dopo cinque giorni | `observed` (tipo di `weather_nights`), `open-meteo/archive` | lo storico, il cielo di quella notte | consuntivo | -- |
 | il cielo di una notte passata detto con le classi okta (WMO 2700, METAR), come il cielo del Meteo, ovunque e anche nelle Notti (Marco, 24/10/2026) | `sky_word` di una riga `observed` | Sereno / Nuvole sparse / Nuvoloso / Coperto | poco, parzialmente, molto nuvoloso (le classi del verdetto, superate), velato (dice nuvole alte, l'okta guarda la copertura) | -- |
+| una notte con Trasparenza da 70 al sito, ripresa o no; quelle in cui sei uscito sono sfruttate, quelle senza un frame da nessuna parte sono perse (ADR 0024) | `good`, `used`, `missed` (`spine/stats_year.py`) | notte buona, notti buone sfruttate, notte buona persa | notte riuscita, notte serena | -- |
+| le ore dei frame sul buio astronomico delle notti in cui sei uscito, una volta per setup (ADR 0024) | `dark_yield_pct` | resa del buio | efficienza, rendimento | -- |
 | se il cielo di una notte c'e', arriva, o non si puo' sapere | `weather.state` (`ok`, `waiting`, `unknown`) | -- | -- | -- |
 | la chiave personale di Meteoblue, per il seeing ora per ora; fuori esce solo come finisce | `meteoblue_key`, `hint` | chiave Meteoblue | password, token | -- |
 | il nome e la password che aprono AstroLog da un altro dispositivo, uno per AstroLog (ADR 0058) | `astrolog.login.account` | nome utente, password; la sezione e' Accesso | account, login, credenziali | -- |

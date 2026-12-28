@@ -67,6 +67,9 @@ PAGE_ROUTES = [
     "/api/v1/solver",
     "/api/v1/folders/path-info",
     "/api/v1/search?q=M",
+    "/api/v1/statistics",
+    "/api/v1/statistics/quality",
+    "/api/v1/statistics/seasons",
 ]
 
 

@@ -171,10 +171,21 @@ def test_the_desktop_sockets_take_every_address_and_nobody_shares_them():
 
 @pytest.mark.parametrize("host, da", [(None, "0.0.0.0"), ("127.0.0.1", "127.0.0.1")])  # noqa: S104
 def test_the_proxy_has_a_port_of_its_own_reached_from_this_pc_alone(host, da):
-    with socket.socket() as libera:
-        libera.bind(("127.0.0.1", 0))
-        porta = libera.getsockname()[1]
-    prese, del_proxy = desktop_sockets(host, porta)
+    # another program or test may take either port in between: then another pair
+    for _ in range(20):
+        with socket.socket() as libera:
+            libera.bind(("127.0.0.1", 0))
+            porta = libera.getsockname()[1]
+        try:
+            prese, del_proxy = desktop_sockets(host, porta)
+        except OSError:
+            continue
+        if del_proxy is not None:
+            break
+        for p in prese:
+            p.close()
+    else:
+        pytest.fail("no pair of free ports in 20 tries")
     try:
         assert del_proxy == porta + 1
         assert prese[0].getsockname() == (da, porta)

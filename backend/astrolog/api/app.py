@@ -91,6 +91,7 @@ from . import (
     sites,
     sky,
     sky_objects,
+    statistics,
     tonight,
     tonight_sky,
     tower,
@@ -236,7 +237,8 @@ def _weather_round(db_path: str, cadence: forecast.Cadence) -> None:
         log.exception("meteo: il giro della previsione e' caduto")
     try:
         # also without a home site, and apart, so a fallen forecast does not stop it
-        history.step(conn)
+        if history.step(conn) is None:  # the nights shot first, one call per round
+            history.fill(conn)
     except Exception:
         log.exception("meteo: il giro dello storico e' caduto")
     finally:
@@ -500,7 +502,7 @@ def create_app(  # noqa: PLR0913
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, site_horizon, sky,
-                   sky_objects, dome,
+                   sky_objects, dome, statistics,
                    settings,
                    settings_nina, nina_link, notifications, phones, login, night_setup, night_plan,
                    announced, night_events, tonight, tower, live, weather,

@@ -355,3 +355,52 @@ def test_the_weather_of_a_night_is_joined_in_one_place():
         if "w.night_date = n.night_date" in p.read_text(encoding="utf-8")
     ]
     assert scritte_qui == ["night_weather.py"]
+
+
+def test_the_nights_without_frames_of_the_years_you_shot_are_filled_from_the_first(db):
+    """Statistiche (ADR 0024): una notte buona in cui non sei uscito ha il suo meteo. Dalla prima
+    notte del sito, e solo negli anni con notti: il 2025, senza, non si chiede."""
+    notte(db, "2024-12-29")
+    notte(db, "2026-01-03")
+    finto = Finto(archivio(inizio="2024-12-01T00:00", giorni=800))
+    while history.fill(db, fetch=finto, now=datetime(2026, 1, 12, 10, 0, tzinfo=UTC)):
+        pass
+    assert [r["night_date"] for r in scritte(db)] == [
+        "2024-12-30", "2024-12-31", "2026-01-01", "2026-01-02", "2026-01-04", "2026-01-05",
+    ]  # fmt: skip
+    assert {r["source"] for r in scritte(db)} == {Source.ARCHIVE}
+
+
+def test_the_nights_without_frames_never_stop_the_nights_shot(db):
+    """Due giri, due conti: un rifiuto al riempimento non fa aspettare le notti riprese."""
+    notte(db, "2026-03-10")
+    assert history.fill(db, fetch=Finto("<html/>"), now=ADESSO) == "bad_answer"
+    assert history.fill(db, fetch=Finto(archivio()), now=ADESSO) is None
+    assert history.step(db, fetch=Finto(archivio()), now=ADESSO) == "ok"
+
+
+def test_a_filled_night_asks_nothing_twice_and_leaves_the_setups_gusts(db, monkeypatch):
+    chiamate = []
+    monkeypatch.setattr(history.setup_gusts, "rebuild", chiamate.append)
+    notte(db, "2026-09-18")
+    finto = Finto(archivio())
+    assert history.fill(db, fetch=finto, now=ADESSO) == "ok"
+    assert history.fill(db, fetch=finto, now=ADESSO) is None
+    assert (len(finto.chiesti), chiamate) == (1, [])
+    assert [r["night_date"] for r in scritte(db)] == ["2026-09-19", "2026-09-20"]
+
+
+def test_a_night_shot_left_behind_by_a_fallen_round_still_reaches_the_gusts(db, monkeypatch):
+    """Il riempimento non scrive le notti riprese: le scrive il loro giro, che rifa' le raffiche."""
+    chiamate = []
+    monkeypatch.setattr(history.setup_gusts, "rebuild", chiamate.append)
+    notte(db, "2026-09-18")
+    assert history.step(db, fetch=Finto("<html/>"), now=ADESSO) == "bad_answer"
+    dopo = ADESSO + timedelta(minutes=1)
+    assert history.step(db, fetch=Finto(archivio()), now=dopo) is None
+    assert history.fill(db, fetch=Finto(archivio()), now=dopo) == "ok"
+    assert chiamate == []
+    piu_tardi = ADESSO + timedelta(minutes=16)
+    assert history.step(db, fetch=Finto(archivio()), now=piu_tardi) == "ok"
+    assert chiamate == [db]
+    assert [r["night_date"] for r in scritte(db)] == ["2026-09-18", "2026-09-19", "2026-09-20"]

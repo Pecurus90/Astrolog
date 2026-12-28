@@ -1046,7 +1046,8 @@ CREATE TABLE weather_climate (
 -- contratto in `docs/domini/meteo.md`). Una riga per tipo -- la previsione o lo storico -- e per
 -- fonte: un modello di Open-Meteo, Meteoblue, CAMS. Non sta su `nights`, che spazza le
 -- notti senza frame: la notte di domani non ne ha ancora. Si tiene la serie ora per ora com'e'
--- arrivata; il riassunto (verdetto, ore utili) c'e' solo per lo storico, che le Notti leggono. La
+-- arrivata; il riassunto c'e' per lo storico (verdetto, ore utili: lo leggono Notti e Statistiche,
+-- anche delle notti senza frame) e per Meteoblue (il seeing medio della notte, Statistiche). La
 -- previsione si legge da `weather_view`, che unisce le fonti.
 CREATE TABLE weather_nights (
   site_id      INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
@@ -2847,6 +2848,48 @@ CREATE TABLE night_measure_groups (
 ) STRICT;
 CREATE UNIQUE INDEX night_measure_groups_key ON night_measure_groups
   (night_id, COALESCE(object_id, -1), COALESCE(filter_id, -1), unfiltered);
+
+-- RILEVATO. Le ore di Statistiche (statistiche.md): notte x setup x oggetto x filtro (NULL: non si
+-- sa), sui frame contati come Notti; scritte da `pipeline/night_rigs.py` con `night_measures`.
+CREATE TABLE night_rig_shots (
+  night_id      INTEGER NOT NULL REFERENCES nights (id) ON DELETE CASCADE,
+  rig_id        INTEGER REFERENCES rigs (id) ON DELETE CASCADE,
+  object_id     INTEGER REFERENCES objects (id) ON DELETE CASCADE,
+  filter_id     INTEGER REFERENCES filters (id) ON DELETE CASCADE,
+  frames        INTEGER NOT NULL CHECK (frames > 0),
+  integration_s REAL NOT NULL CHECK (integration_s >= 0),
+  untimed       INTEGER NOT NULL CHECK (untimed BETWEEN 0 AND frames)  -- senza posa scritta
+) STRICT;
+CREATE UNIQUE INDEX night_rig_shots_key ON night_rig_shots
+  (night_id, COALESCE(rig_id, -1), COALESCE(object_id, -1), COALESCE(filter_id, -1));
+
+-- RILEVATO. Le misure di una notte x setup, scritte con `night_rig_shots`: FWHM e HFD allo zenit,
+-- eccentricita', SQM con la Luna sotto -5 gradi e con la Luna sopra l'orizzonte (site_sky.py).
+CREATE TABLE night_rig_measures (
+  night_id   INTEGER NOT NULL REFERENCES nights (id) ON DELETE CASCADE,
+  rig_id     INTEGER REFERENCES rigs (id) ON DELETE CASCADE,
+  key        TEXT NOT NULL CHECK (key IN ('fwhm_zenith_arcsec', 'hfd_zenith_arcsec',
+    'eccentricity', 'sqm_dark', 'sqm_moon')),
+  measured   INTEGER NOT NULL CHECK (measured >= 0),
+  median     REAL,                                 -- NULL: solo frame senza massa d'aria
+  q1         REAL,                                 -- quartili di tipo 7 (units.quantile)
+  q3         REAL,
+  no_airmass INTEGER NOT NULL CHECK (no_airmass >= 0),  -- misurati, ma senza massa d'aria: fuori
+  CHECK ((median IS NULL) = (measured = 0) AND (median IS NULL) = (q1 IS NULL)
+    AND (q1 IS NULL) = (q3 IS NULL))
+) STRICT;
+CREATE UNIQUE INDEX night_rig_measures_key ON night_rig_measures
+  (night_id, COALESCE(rig_id, -1), key);
+
+-- RILEVATO. Il cielo senza Luna di una notte ora per ora (l'ora dell'orologio del sito), scritto
+-- con `night_rig_shots`: la curva della notte di Statistiche.
+CREATE TABLE night_sky_hours (
+  night_id INTEGER NOT NULL REFERENCES nights (id) ON DELETE CASCADE,
+  hour     INTEGER NOT NULL CHECK (hour BETWEEN 0 AND 23),
+  frames   INTEGER NOT NULL CHECK (frames > 0),
+  sqm      REAL NOT NULL,                          -- la mediana dei frame di quell'ora
+  PRIMARY KEY (night_id, hour)
+) STRICT;
 
 -- RILEVATO. Le misure di una riga dell'Archivio (oggetto fuori dai mosaici, o mosaico, o un suo
 -- pannello), per produzione o tutte, notte (NULL: tutte) e filtro; scritte con `night_measures`.

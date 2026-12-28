@@ -1,106 +1,118 @@
 {
  "/api/v1/settings": {
-  "misura_ms": 2.3,
+  "misura_ms": 4.2,
   "soglia_ms": 100
  },
  "/api/v1/backup": {
-  "misura_ms": 0.7,
+  "misura_ms": 1.3,
   "soglia_ms": 100
  },
  "/api/v1/review": {
-  "misura_ms": 31.1,
-  "soglia_ms": 125
+  "misura_ms": 25.6,
+  "soglia_ms": 103
  },
  "/api/v1/pipeline/status": {
-  "misura_ms": 2.5,
+  "misura_ms": 6.4,
   "soglia_ms": 100
  },
  "/api/v1/tonight": {
-  "misura_ms": 3.5,
-  "soglia_ms": 100
- },
- "/api/v1/nights?limit=1": {
-  "misura_ms": 37.0,
-  "soglia_ms": 148
- },
- "/api/v1/folders": {
-  "misura_ms": 3.6,
-  "soglia_ms": 100
- },
- "/api/v1/moon/calendar": {
-  "misura_ms": 2.3,
-  "soglia_ms": 100
- },
- "/api/v1/year": {
   "misura_ms": 5.2,
   "soglia_ms": 100
  },
+ "/api/v1/nights?limit=1": {
+  "misura_ms": 35.4,
+  "soglia_ms": 142
+ },
+ "/api/v1/folders": {
+  "misura_ms": 4.2,
+  "soglia_ms": 100
+ },
+ "/api/v1/moon/calendar": {
+  "misura_ms": 3.9,
+  "soglia_ms": 100
+ },
+ "/api/v1/year": {
+  "misura_ms": 6.2,
+  "soglia_ms": 100
+ },
  "/api/v1/weather": {
-  "misura_ms": 2.6,
+  "misura_ms": 4.3,
   "soglia_ms": 100
  },
  "/api/v1/nights?limit=20&offset=0": {
-  "misura_ms": 38.7,
-  "soglia_ms": 155
+  "misura_ms": 36.8,
+  "soglia_ms": 148
  },
  "/api/v1/nights?limit=7": {
-  "misura_ms": 37.4,
-  "soglia_ms": 150
+  "misura_ms": 34.3,
+  "soglia_ms": 138
  },
  "/api/v1/nights?limit=500": {
-  "misura_ms": 81.1,
-  "soglia_ms": 325
+  "misura_ms": 72.3,
+  "soglia_ms": 290
  },
  "/api/v1/nights/calendar?month={month}": {
-  "misura_ms": 2.9,
+  "misura_ms": 4.6,
   "soglia_ms": 100
  },
  "/api/v1/nights/{night}": {
-  "misura_ms": 3.2,
+  "misura_ms": 4.6,
   "soglia_ms": 100
  },
  "/api/v1/nights/{night}/measures": {
-  "misura_ms": 4.8,
+  "misura_ms": 6.4,
   "soglia_ms": 100
  },
  "/api/v1/archive?limit=20&offset=0&sort=name": {
-  "misura_ms": 5.8,
+  "misura_ms": 7.5,
   "soglia_ms": 100
  },
  "/api/v1/objects/{key}": {
-  "misura_ms": 7.3,
+  "misura_ms": 7.7,
   "soglia_ms": 100
  },
  "/api/v1/objects/{key}/measures": {
-  "misura_ms": 101.2,
-  "soglia_ms": 405
+  "misura_ms": 99.4,
+  "soglia_ms": 398
  },
  "/api/v1/gear": {
-  "misura_ms": 5.4,
+  "misura_ms": 6.3,
   "soglia_ms": 100
  },
  "/api/v1/review/objects/settled?limit=5&offset=0": {
-  "misura_ms": 12.5,
+  "misura_ms": 7.6,
   "soglia_ms": 100
  },
  "/api/v1/sites": {
-  "misura_ms": 2.4,
+  "misura_ms": 7.6,
   "soglia_ms": 100
  },
  "/api/v1/scans?limit=20&offset=0": {
-  "misura_ms": 2.5,
+  "misura_ms": 3.9,
   "soglia_ms": 100
  },
  "/api/v1/solver": {
-  "misura_ms": 2.2,
+  "misura_ms": 3.8,
   "soglia_ms": 100
  },
  "/api/v1/folders/path-info": {
-  "misura_ms": 0.7,
+  "misura_ms": 1.3,
   "soglia_ms": 100
  },
  "/api/v1/search?q=M": {
-  "misura_ms": 4.1,
+  "misura_ms": 10.7,
+  "soglia_ms": 100
+ },
+ "/api/v1/statistics": {
+  "misura_ms": 12.1,
+  "soglia_ms": 100
+ },
+ "/api/v1/statistics/quality": {
+  "misura_ms": 6.9,
+  "soglia_ms": 100
+ },
+ "/api/v1/statistics/seasons": {
+  "misura_ms": 14.6,
   "soglia_ms": 100
  }
 }

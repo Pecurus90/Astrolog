@@ -18,7 +18,7 @@ from ..db.transaction import transaction
 from ..ephemeris.horizon import MIN_POINTS
 from ..site_of import home_site
 from ..spine import counts, declarations, site_horizon, site_requeue
-from ..units import SQM_MAX, SQM_MIN, bortle_of
+from ..units import SQM_MAX, SQM_MIN, bortle_of, bortle_to_propose
 from ..weather import view
 from . import tonight_sky
 from .deps import get_db
@@ -61,19 +61,16 @@ LEFT JOIN site_sky_dismissed d ON d.site_id = s.id"""  # noqa: S608 - our fragme
 
 
 def _measured(data: dict[str, Any]) -> SiteSkyMeasured:
-    """Proposed when the measure is enough, of another class than the site's (none included),
-    and not the class the user dismissed."""
+    """The site's sky as its frames say it, and whether to propose it."""
     sqm = data.pop("m_sqm")
-    bortle = bortle_of(sqm)
     dismissed = data.pop("dismissed")
     missing = data.pop("m_missing")
     return SiteSkyMeasured(
         status="enough" if sqm is not None else missing or "too_few",
         nights=data.pop("m_nights") or 0, months=data.pop("m_months") or 0,
-        sqm=sqm, bortle=bortle, first_night=data.pop("m_first"), last_night=data.pop("m_last"),
-        propose=bortle is not None
-        and bortle != bortle_of(data["sky_sqm"])
-        and bortle != dismissed,
+        sqm=sqm, bortle=bortle_of(sqm), first_night=data.pop("m_first"),
+        last_night=data.pop("m_last"),
+        propose=bortle_to_propose(sqm, data["sky_sqm"], dismissed),
         month_marks=json.loads(marks) if (marks := data.pop("m_marks")) else [],
     )  # fmt: skip
 

@@ -196,6 +196,18 @@ MEASURES: tuple[Entry, ...] = (
     ),
 )
 
+
+class RigMeasure(StrEnum):
+    """What Statistics compares a night's setup on: seeing-bound sizes at the zenith, roundness,
+    and the sky with the Moon down (below -5 degrees) or up (over the horizon)."""
+
+    FWHM = "fwhm_zenith_arcsec"
+    HFD = "hfd_zenith_arcsec"
+    ECCENTRICITY = "eccentricity"
+    SQM_DARK = "sqm_dark"
+    SQM_MOON = "sqm_moon"
+
+
 # Where a frame's sky is brighter, clockwise from North (pipeline/sky_measure.sky_side).
 SkySide = Literal["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 # The eight sky sides in order, clockwise from North, 45 degrees each.

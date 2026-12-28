@@ -1,6 +1,7 @@
 """Writes the sky aloft per source; the upper wind arrives with the models, in the forecast. Each
 source is on its own: a silent or broken one keeps its old rows and stops none of the others."""
 
+import json
 import logging
 import sqlite3
 import zoneinfo
@@ -9,11 +10,11 @@ from datetime import UTC, datetime
 from typing import Any, cast
 
 from .. import net
-from ..clock import iso_z, night_of
+from ..clock import iso_z, night_of, night_window
 from ..db import config, troubles
 from ..db.troubles import What
 from ..site_of import Site
-from . import cams, meteoblue, nights
+from . import cams, meteoblue, nights, verdict
 from .fetches import Source
 from .forecast import KIND, NightRow, Outcome, Status, write_rows
 from .openmeteo import BadAnswerError, Series
@@ -42,6 +43,29 @@ def _parsed(source: Source, parse: Parse, answer: Any) -> Series | None:
         return None
 
 
+# The summary a source already wrote for a site's night, null before the seeing's.
+_SUMMARY = (
+    "SELECT summary_json FROM weather_nights"
+    " WHERE site_id = ? AND night_date = ? AND kind = ? AND source = ?"
+)
+
+
+def _night_seeing(
+    conn: sqlite3.Connection, site: Site, night: nights.Night, values: Series
+) -> str | None:
+    """The night's mean seeing in the dark, for Statistics. A series that starts inside the night
+    has lost its first hours: what was written before them stays."""
+    date, pairs = night
+    zone = cast("str", site.timezone)
+    old = conn.execute(_SUMMARY, (site.id, date, KIND, Source.METEOBLUE)).fetchone()
+    if old is not None and old[0] is not None and pairs[0][1] > night_window(date, zone)[0]:
+        return cast("str", old[0])
+    sky = nights.sky(site.latitude, site.longitude, [night], shares=False)
+    hours, _ = verdict.window(nights.hours(values[1], pairs, zoneinfo.ZoneInfo(zone), sky=sky))
+    mean = verdict.mean_of(hours, "seeing_arcsec")
+    return None if mean is None else json.dumps({"seeing_arcsec": mean})
+
+
 def _write(
     conn: sqlite3.Connection,
     site: Site,
@@ -49,24 +73,27 @@ def _write(
     series: Series | None,
     now: datetime,
 ) -> Outcome:
-    """Replaces a source's forecast nights for the site, tonight on; nothing usable: BAD_ANSWER."""
+    """Replaces a source's forecast nights for the site, tonight on; nothing usable: BAD_ANSWER.
+    The seeing of the nights gone by stays, for Statistics."""
     if series is None:
         return Outcome.BAD_ANSWER
     times, values = series
     zone = cast("str", site.timezone)  # the round asks the sky only after a forecast with a zone
     tz = zoneinfo.ZoneInfo(zone)
     current = night_of(now.astimezone(tz))
+    seeing = source == Source.METEOBLUE
     rows = []
     for night, pairs in nights.covered(zone, times, current, whole=False):
         hours = nights.hours(values, pairs, tz)
         if not nights.empty(hours):
+            told = _night_seeing(conn, site, (night, pairs), series) if seeing else None
             rows.append(
-                NightRow(site.id, night, KIND, source, iso_z(now), nights.hours_json(hours), None)
+                NightRow(site.id, night, KIND, source, iso_z(now), nights.hours_json(hours), told)
             )
     if not rows:
         log.info("meteo: una fonte del cielo non porta nessuna notte", extra={"source": source})
         return Outcome.BAD_ANSWER
-    write_rows(conn, site.id, [source], rows)
+    write_rows(conn, site.id, [source], rows, since=current if seeing else "")
     return Outcome.OK
 
 

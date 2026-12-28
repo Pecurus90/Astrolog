@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 261, tipi 643, regole 5621).
+Voci: 16480 (funzioni 4741, componenti 790, costanti 3246, classi 1171, metodi 268, tipi 643, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -755,6 +755,13 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `SolverOut` classe: Where the app takes the solver from, and **what** it deduced that from.
 - `ThemeNowOut` classe: The theme the automatic mode shows now at the home site, and when it next changes.
 
+## backend/astrolog/api/models_statistics.py
+
+- `StatisticsOut` classe: Statistics of a site; without nights only `choices`, empty.
+- `StatsBortle` classe: The site's measured Bortle, by the site's own rule; null class: too few nights.
+- `StatsChoices` classe: What can be chosen at the site.
+- `StatsChosen` classe: What the page shows, with every choice left open resolved.
+
 ## backend/astrolog/api/models_tonight.py
 
 - `ChartOut` classe: The span the night chart draws and the instants it marks.
@@ -1413,7 +1420,7 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `_enough_or_raise` funzione: Refuses a site whose sky the frames have not measured yet: 409 `site_sky_not_measured`.
 - `_horizon` funzione: A site's horizon, its columns taken out of the row: the file, the table of points and the profiles of the window they make; None without either.
 - `_make_default` funzione: Taken from the others before it is given, in the caller's transaction: the unique index does not tolerate even an instant with two homes.
-- `_measured` funzione: Proposed when the measure is enough, of another class than the site's (none included), and not the class the user dismissed.
+- `_measured` funzione: The site's sky as its frames say it, and whether to propose it.
 - `_name_taken_or_raise` funzione: Only the name index is the user's 409; any other broken rule is a fault, and stays one.
 - `_points` funzione: A table's points as the page lists them; the last two of an edge stay.
 - `_sky_key` funzione: Without the sky service's key nobody is asked: the sky is measured or chosen.
@@ -1455,6 +1462,18 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `_out` funzione: The fields of `SkyObjectOut`.
 - `sky_objects_at` funzione: Everything under a point of the sky: the objects whose ellipse holds it or whose centre is within `tolerance_deg`, also the ones the view has no room to name.
 - `sky_objects_in_view` funzione: The catalogue's objects over a view of the sky, as a road map names its towns: an object is there when the nearest one of its group that comes before it, larger and brighter, is at least `spacing_deg` away. Coming closer only adds. One whose centre is outside is there too if it enters the view; the objects added by name always are.
+
+## backend/astrolog/api/statistics.py
+
+- `_SKY` costante: A site's measured sky, the class it has and the proposal the user left
+- `_bortle` funzione: The class the measures say, with the site page's rule for proposing it.
+- `_clock` funzione: Tonight at the site, and the last night old enough for the archive.
+- `_facts` funzione: The asked site, or home, or the most used; 404 for a site without nights.
+- `_rig` funzione: A setup the site does not know is every setup.
+- `_years` funzione: The year asked or the last with nights; beside it the one asked or the one before.
+- `quality` funzione: One measure of the frames, a point per night and setup with its quartiles, FWHM and HFD at the zenith. Two years overlap on the day of the year; with `by_setup` two setups of the same period do, `first` and `second` or the two most used, and `rig` does not count. 404 `site_without_nights`.
+- `seasons` funzione: One measure in every month of every year, with the months' means and the four meteorological seasons (winter carries the December before). The sky's measures count every night with its weather, the frames' only those shot; an empty cell says why. 404 `site_without_nights`.
+- `statistics` funzione: A site's year at a glance, its calendar, hours, filters, setups and sky, beside another year.
 
 ## backend/astrolog/api/tonight.py
 
@@ -2308,6 +2327,7 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `Group` classe: The brief's groups (handoff/design-v59.md, 1.1), the tiles' among them.
 - `MEASURES` costante: Every measure a frame has: column, table, unit, group and why it may be NULL.
 - `NOT_MEASURES` costante: Columns that are no measure: keys, outcomes, words, times; the route sends the words apart.
+- `RigMeasure` classe: What Statistics compares a night's setup on: seeing-bound sizes at the zenith, roundness, and the sky with the Moon down (below -5 degrees) or up (over the horizon).
 - `SIDES` costante: The eight sky sides in order, clockwise from North, 45 degrees each.
 - `STARTS` costante: Brightness ladder (pipeline/transparency.py): windows of 50 ranks by decreasing flux, from these.
 - `Silent` classe: Why a measure has no value: its stage's outcome, or the measure's own reason.
@@ -3122,6 +3142,17 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `rebuild` funzione: All of it, in one transaction: whoever changes frames, files or nights calls it at its end (pipeline/run.py, spine/group.py, a camera's bias). The nights' and the Archive rows'.
 - `write` funzione: `rebuild` inside the caller's transaction: a project gesture moves frames in and out of the projects' medians and the Archive's object rows (`counts.ALONE`).
 
+## backend/astrolog/pipeline/night_rigs.py
+
+- `HOUR_COLUMNS` costante: The moonless sky of a night at one clock hour of the site
+- `MEASURE_COLUMNS` costante: One measure of a night's setup: frames with it, median, quartiles, frames without airmass.
+- `SHOT_COLUMNS` costante: One night's frames of a setup on an object with a filter; any of the three may be unknown.
+- `_RAW` costante: A zenith measure and the one it comes from: with the second alone the airmass is missing.
+- `_ZONES` costante: Each night's zone: the hour of the sky is the one on the clock there.
+- `_sky_of` funzione: Which sky a frame measures, by the site's own rule (`site_sky`): bias known, dark, not low. A Moon between -5 degrees and the horizon is neither down nor up.
+- `_spread` funzione: How many values, their median and quartiles; none at all when only the airmass misses.
+- `write` funzione: `frames`: the rows of `night_measures`, once each; inside the caller's transaction.
+
 ## backend/astrolog/pipeline/noise.py
 
 - `B3` costante: Five-tap smoothing kernel of the starlet transform
@@ -3496,7 +3527,7 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `_CLEAR` costante: empties the per-setup gust limits
 - `_FRAMES` costante: originals only: a copy is the same sky, it would vote twice; arcsec, so a setup's binnings agree
 - `_HALF_HOUR` costante: to the nearest whole hour
-- `_HOURS` costante: Observed hourly weather of each site's nights, per source
+- `_HOURS` costante: Observed hourly weather of each site's nights with frames, per source
 - `_WRITE` costante: One setup's gust limits: calm FWHM (arcsec), uncertain and unusable gust (km/h), hours used
 - `_fwhm_by_hour` funzione: Each frame at the nearest hour of its site, by its mid exposure.
 - `_gusts` funzione: The archive's gust is the hour's instant (); the first source of a night wins an hour.
@@ -7913,6 +7944,133 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `set_status` funzione: Write a frame's status and reason in one stage; ValueError on an unknown status.
 - `waiting_sql` funzione: The same predicate as `WAITING_SQL`, or `ready` and this count would disagree. `CROSS JOIN` starts from the marked frames, not from every queued stage row.
 
+## backend/astrolog/spine/stats_facts.py
+
+- `AMOUNT_PARTS` costante: stretches of an axis, about
+- `Clock` classe: When the page is asked: tonight's date, and the last night the archive can already give.
+- `Facts` classe: Everything of one site, by night date.
+- `Facts.of_rig` metodo: The shots of one setup, or of all without one.
+- `Facts.scale_of` metodo: A setup's measured scale, arcsec per pixel; None unknown.
+- `Facts.waiting` metodo: How many of these nights the archive has still to give: old enough, not refused, of a year with nights (`weather.history.fill` asks no other).
+- `Facts.years` metodo: The years with nights, oldest first.
+- `MIN_QUARTILES` costante: fewer frames have no band
+- `Measure` classe: One measure of a night's setup; `no_airmass` frames measured but left out.
+- `Period` classe: The days a page compares: a year, a year up to a day, or all of them.
+- `Period.__contains__` metodo: Whether a night date falls inside, both ends included.
+- `Period.days` metodo: Every date of the period, in order.
+- `Period.x` metodo: Where a night falls, 0-1: a year on the day of the year, so that two years overlap.
+- `SKY_PARTS` costante: the two small charts of the sky have fewer
+- `Shot` classe: One night's frames of a setup on an object with a filter.
+- `StatsAxis` classe: A chart's axis: its ends and the round values to write.
+- `StatsRig` classe: A setup used at the site; without an id, the frames whose setup is not known.
+- `StatsSite` classe: A site with nights, one at a time on the page: the good nights are of one place.
+- `Weather` classe: The observed sky of a night: Transparency 0-100 and whether it was good. Without one (the Sun never set, or no cloud given) the night has arrived all the same, and is not good.
+- `_ELSEWHERE` costante: Dates shot from another site: that night you were out, elsewhere.
+- `_LEAP_DAYS` costante: One place per day of a leap year, on every year's axis.
+- `_MEASURES` costante: A site's measures per night and setup.
+- `_REFUSED` costante: Nights the archive refused for good: no longer waited for.
+- `_SCALES` costante: The measured scale of each setup, arcsec per pixel.
+- `_SEEING` costante: The mean seeing Meteoblue forecast for a night, kept once it is gone by.
+- `_SHOTS` costante: A site's hours per night, setup, object and filter, with the dark of the night.
+- `_SITES` costante: Every site with nights: how many, the first, and whether it is home.
+- `_STEPS` costante: Round steps of an axis, times a power of ten
+- `_WEATHER` costante: The observed weather of every night of a site, shot or not.
+- `_rigs` funzione: The setups of the site with their titles and scales.
+- `axis_of` funzione: The round values around the data, about `parts` stretches; from zero for amounts.
+- `by_use` funzione: The setups or the filters of the shots, most hours first; the unknown one last.
+- `in_pixels` funzione: The median in pixels, each night on its own setup's scale; None with no scale known.
+- `of` funzione: `kind`: the observed rows of `weather_nights` (`weather.history.KIND`).
+- `period` funzione: A year's days up to tonight, or to `until` in the compared one; every year without one.
+- `sites` funzione: The sites with nights, home first, then the most used.
+
+## backend/astrolog/spine/stats_quality.py
+
+- `Asked` classe: What the chart is asked: the measure, the years or the two setups.
+- `KEYS` costante: Each one's rows.
+- `StatsLegend` classe: A setup of the chart with the median of its nights, and the compared year's.
+- `StatsLine` classe: A stretch of a setup's moving median over seven nights, `(x, value)`.
+- `StatsPoint` classe: A night of a setup; without quartiles under four frames.
+- `StatsQuality` classe: One measure of the frames, night by night.
+- `StatsSky` classe: The site's sky from the frames, whatever the setup: the sky is the place's.
+- `StatsSkyHour` classe: The mean moonless sky at an hour of the clock, mag/arcsec2.
+- `StatsSkyMonth` classe: The site's sky in a month, mag/arcsec2: Moon below -5 degrees, and over the horizon.
+- `_HOLE_DAYS` costante: Longest hole a line crosses, nearly a month
+- `_HOURS` costante: The moonless sky hour by hour, of a site's nights between two dates.
+- `_SIDE_NIGHTS` costante: Nights on each side in a setup's line: the median of seven
+- `_by_pair` funzione: The same period, one setup over the other.
+- `_by_year` funzione: The year, and the whole compared one behind it.
+- `_legend` funzione: A row per setup drawn, in the page's order of colours.
+- `_lines` funzione: Each setup's moving median; a hole stays a hole: no line over nights nobody measured.
+- `_moving` funzione: At each night, the median of the nights around it.
+- `_pair` funzione: The two setups chosen, or the two most used; never twice the same.
+- `_point` funzione: A night's measure placed on the axis.
+- `_sky_month` funzione: The medians of a month's nights.
+- `_stretches` funzione: Consecutive nights without a hole between them.
+- `quality` funzione: Two years overlap on the day of the year, never on the date (contract, "L'unita'").
+- `sky` funzione: Medians of the nights per month; the hours from noon, as the night runs.
+
+## backend/astrolog/spine/stats_seasons.py
+
+- `Empty` classe: Why a cell has no value.
+- `SEASONS` costante: "Meteorological seasons": three whole months, winter from December
+- `STEPS` costante: shades of the grid
+- `SeasonMeasure` classe: What the grid shows, one at a time.
+- `StatsCell` classe: A value with what is behind it, or why there is none.
+- `StatsSeasons` classe: Months by years, their means and the four seasons, winter first.
+- `StatsYear` classe: The twelve months of a year.
+- `_COUNTS` costante: Counted, not averaged: a month cut short would lower their mean
+- `_Grid` classe: What every cell of a request shares.
+- `_IN_PX` costante: sizes, that pixels say too
+- `_LOWER_IS_BETTER` costante: The smaller the better: the darkest step goes to the lowest value
+- `_OF_FRAMES` costante: The frames' measures and the row they come from
+- `_asked` funzione: Every date is of a year with nights: `weather.history.fill` asks no other's weather.
+- `_averaged` funzione: The arithmetic mean of cells of the same length; nothing out of nothing.
+- `_cell` funzione: One month's cell, or a season's over its years.
+- `_lived` funzione: The dates from the site's first night to tonight.
+- `_month` funzione: A calendar month.
+- `_month_mean` funzione: The mean of a month over the years; counts leave out the month under way, if others exist.
+- `_of_frames` funzione: The median of the nights' medians, each night and setup one vote.
+- `_of_seeing` funzione: The median of the kept seeing; none from before the app kept it, or simply not there.
+- `_of_transparency` funzione: The median Transparency of every night, shot or not: it is the site's sky.
+- `_season` funzione: A season over the years: counts per year, on whole seasons if there are any; measures all together. Winter carries the December before.
+- `_shade` funzione: Gives a cell its step, 0 the worst to 4 the best; one value alone takes the middle.
+- `_whole` funzione: The month is over, and the site was already in use.
+- `seasons` funzione: The steps go from the worst month to the best of the grid.
+
+## backend/astrolog/spine/stats_year.py
+
+- `CALENDAR_STEPS_H` costante: Hours from which a night's square is darker: the first step is under two
+- `DayKind` classe: What a night of the calendar was: out with the chosen setups, out otherwise, or not out.
+- `StatsBar` classe: Hours of a night, or of a month when every year shows.
+- `StatsCalendar` classe: A year night by night, with how many you were out and how many good ones went by.
+- `StatsDay` classe: One square of the calendar.
+- `StatsDifference` classe: How much more than the compared year, on the figures as shown: whole hours and points.
+- `StatsFilter` classe: A filter of the period; without a name, the frames naming none.
+- `StatsFilterBar` classe: A month 1-12, or a year when every year shows; the most used filter first.
+- `StatsFilterPart` classe: A filter's piece of a bar: its place in the rows, its height 0-1 on the tallest bar.
+- `StatsFilters` classe: The hours per filter: the rows and the stacked bars.
+- `StatsGlance` classe: The year at a glance, beside the compared one.
+- `StatsNewRig` classe: The first night of a setup new to the site.
+- `StatsRigUse` classe: A setup of the period: how much it was used and its median FWHM at the zenith.
+- `StatsRunning` classe: Hours added up along the year: `(x, seconds)` after each night, and where it stops.
+- `StatsTotals` classe: A period in numbers.
+- `StatsVolumes` classe: The hours along the period, each night and added up; the axes are in hours.
+- `_FILTERS` costante: Every filter's name and band.
+- `_bars` funzione: One bar per night, or per month: on its 15th, or on tonight before then.
+- `_day` funzione: One night's square: out, or why not.
+- `_difference` funzione: On rounded figures: the page never says 107 less 87 is 21.
+- `_filter_bars` funzione: Twelve months, or one bar per year; heights on the tallest.
+- `_new_rigs` funzione: The first night of each setup but the site's first: a jump explained, not an improvement.
+- `_running` funzione: The hours after each night.
+- `_seconds` funzione: The time of some shots, counted once already by `night_rigs`.
+- `calendar_of` funzione: The whole year, the nights to come included.
+- `compared` funzione: The other year, up to the same day while this one is not over.
+- `filters` funzione: Most hours first, so the stack keeps its longest piece on the common base.
+- `glance` funzione: The year at a glance and the one beside it.
+- `setups` funzione: Most hours first; the FWHM is the median of the nights' medians, each night one vote.
+- `totals` funzione: Dark counts once per night and setup, as the hours do: two setups have twice the dark.
+- `volumes` funzione: The compared year runs whole, its hours at the same day are said beside.
+
 ## backend/astrolog/spine/theme.py
 
 - `ThemeNow` classe: The theme shown now, dark or light, and the next change in the site's zone.
@@ -8133,9 +8291,9 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `_per_date` funzione: Frames, integration seconds and untimed frames per night date, both dates included.
 - `_row` funzione: One filter's share as a row of the list beside the ring.
 - `_rows` funzione: The list beside the ring: past five named filters the rest in one row, its hours and share summed; the frames naming none stay last.
-- `_same_day_before` funzione: The same day a year before; February 29 falls on the 28th.
 - `_shares` funzione: Whole percents that add up to 100: the leftover points go to the largest remainders (Hamilton's method), so the list and the ring never say 99 or 101.
 - `of` funzione: From January 1 to `today`, the night date of now at home. A night with frames but no timed frame is a night all the same.
+- `same_day` funzione: The same day of another year; February 29 falls on the 28th.
 
 ## backend/astrolog/sqm_shots.py
 
@@ -8186,6 +8344,7 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `angular_separations_deg` funzione: The same over numpy arrays, broadcast: one point against a catalogue or a night (#141).
 - `believable_sqm` funzione: An absurd estimate is neither saved nor shown: it is treated as no answer.
 - `bortle_of` funzione: Bortle class 1-9 of a sky brightness in mag/arcsec2, by ASTAP's floors; None without one.
+- `bortle_to_propose` funzione: Whether a measured sky is offered to its site: a class, not the site's (none included), not the one the user dismissed.
 - `field_deg` funzione: An unknown field is not invented: the solver would rather search by itself than search the wrong field.
 - `focal_buckets` funzione: Each group is anchored to its smallest value, so the result does not depend on order and 560 -> 570 -> 580 -> ... cannot chain two different optics. Representative: the median.
 - `focal_from_scale` funzione: The focal of the whole optical train, reducer included (ADR 0016); the pixel is the binned one, as `XPIXSZ`. Rounded to the millimetre: the measure spreads 0.2 %, the mm is below it.
@@ -8408,7 +8567,7 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `_rows` funzione: Each model's nights that carry a value, with each hour's sky band; the judgement is `view`'s, which joins the sky sources first.
 - `refresh` funzione: Asks the forecast for the site and writes it; a code says how it went. A silent or nightless answer deletes nothing: the previous forecast stays with its time.
 - `source_of` funzione: The source name a forecast model's rows carry: `open-meteo/<model>`.
-- `write_rows` funzione: All or nothing for these sources of the site: other sources, other sites and the observed weather stay.
+- `write_rows` funzione: All or nothing for these sources of the site: other sources, other sites, the observed weather and the nights before `since` stay.
 
 ## backend/astrolog/weather/history.py
 
@@ -8417,6 +8576,7 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `MAX_DAYS` costante: one call, at most a year
 - `URL` costante: Open-Meteo's archive of observed weather
 - `VARIABLES` costante: The forecast's quantities without the upper wind and the visibility: the archive has neither.
+- `_EVERY` costante: The other nights of a site, from its first one, in the years it has nights: a good night you did not shoot (ADR 0024). ERA5 starts in 1940. The shot ones stay to `step`, that redoes the gusts.
 - `_GUSTS_FALLEN` costante: Log: setup gusts not rewritten.
 - `_INSERT` costante: The history is final: a night already written is never touched.
 - `_MISSING` costante: Nights shot at a site with a zone, with no observed weather and not given up, by site and date.
@@ -8424,12 +8584,16 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 - `_Round` classe: What a round asks: `alone` after a failed round of many, `skipped_through` the last night failed alone, passed over until the nights after it run out.
 - `_count_refusal` funzione: The archive answered and had nothing for the night alone: one more day, once a day.
 - `_due_site` funzione: The first site with nights old enough for the reanalysis and no weather, and what to ask.
+- `_missing` funzione: The nights a walk still lacks, by site and date: the shot ones, or the others.
 - `_summary_json` funzione: The score and the clouds' okta word, written once: the Nights read them as they are.
+- `_walk` funzione: One call of a walk: asks its next nights, writes them and how it went.
 - `_write` funzione: Writes each wanted night the answer covers whole, hours and summary; else BAD_ANSWER.
 - `arrives_on` funzione: The day a young night's weather is asked; `None` once it is due, when only the service's answer is missing and a date would be a promise already broken.
 - `asked_from` funzione: The first night date (noon to noon, site zone) on which the archive is asked for `night`: a night ends the morning after, and that morning must be five days old.
+- `fill` funzione: As `step`, for the nights without frames; its own walk, so neither stops the other.
+- `last_due` funzione: The last night date the archive is asked for when tonight is `today`.
 - `parse` funzione: Hourly observed quantities from the archive's answer; BadAnswerError when incomplete.
-- `step` funzione: One call at most: the outcome, or `None` when there was nothing to ask or a failed round is still waiting.
+- `step` funzione: One call at most for the nights shot: the outcome, or `None` when there was nothing to ask or a failed round is still waiting.
 
 ## backend/astrolog/weather/judge.py
 
@@ -8559,10 +8723,12 @@ Voci: 16335 (funzioni 4679, componenti 790, costanti 3213, classi 1128, metodi 2
 
 - `ALL_SOURCES` costante: Every sky source; seeing comes only from Meteoblue, with the user's key.
 - `SOURCES` costante: The keyless sources -> the module that asks and reads each.
+- `_SUMMARY` costante: The summary a source already wrote for a site's night, null before the seeing's.
 - `_meteoblue` funzione: The outcome, recorded with its attempt; `None` without a key or before it is due.
+- `_night_seeing` funzione: The night's mean seeing in the dark, for Statistics. A series that starts inside the night has lost its first hours: what was written before them stays.
 - `_one` funzione: Asks one keyless sky source for the site and writes its nights; the outcome.
 - `_parsed` funzione: A source's answer read as hourly series; None, logged, when it is not one.
-- `_write` funzione: Replaces a source's forecast nights for the site, tonight on; nothing usable: BAD_ANSWER.
+- `_write` funzione: Replaces a source's forecast nights for the site, tonight on; nothing usable: BAD_ANSWER. The seeing of the nights gone by stays, for Statistics.
 - `refresh` funzione: `{source: outcome}`; Meteoblue is there only when it was asked.
 
 ## backend/astrolog/weather/verdict.py

@@ -210,6 +210,15 @@ def bortle_of(sqm: float | None) -> int | None:
     return 9
 
 
+def bortle_to_propose(
+    measured_sqm: float | None, site_sqm: float | None, dismissed: int | None
+) -> bool:
+    """Whether a measured sky is offered to its site: a class, not the site's (none included),
+    not the one the user dismissed."""
+    found = bortle_of(measured_sqm)
+    return found is not None and found not in (bortle_of(site_sqm), dismissed)
+
+
 def sqm_of_bortle(bortle: int) -> float | None:
     """Centre of class, so reading back gives same class. Class 1: natural sky, open above."""
     if bortle == 1:

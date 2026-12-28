@@ -148,10 +148,9 @@ def _by_month(shot: dict[str, sqlite3.Row], column: str = "integration_s") -> li
     return [round(s) for s in sums]
 
 
-def _same_day_before(today: dt.date) -> dt.date:
-    """The same day a year before; February 29 falls on the 28th."""
-    day = min(today.day, calendar.monthrange(today.year - 1, today.month)[1])
-    return dt.date(today.year - 1, today.month, day)
+def same_day(day: dt.date, year: int) -> dt.date:
+    """The same day of another year; February 29 falls on the 28th."""
+    return dt.date(year, day.month, min(day.day, calendar.monthrange(year, day.month)[1]))
 
 
 def _months(shot: dict[str, sqlite3.Row], then: list[int], today: dt.date) -> list[Month]:
@@ -230,7 +229,7 @@ def of(conn: sqlite3.Connection, today: dt.date) -> Year:
         sum(
             r["integration_s"]
             for d, r in before.items()
-            if d <= _same_day_before(today).isoformat()
+            if d <= same_day(today, previous).isoformat()
         )
     )
     # At least a whole month: one night on the first of January is one a month, not thirty-one.

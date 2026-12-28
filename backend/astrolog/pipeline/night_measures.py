@@ -16,6 +16,7 @@ from ..measure_read import sqm_silent
 from ..spine.announced_frames import NOT_STARS
 from ..spine.counts import ALONE, COUNTED
 from ..units import median, median_of, quantile
+from . import night_rigs
 
 TREND = 24  # points of the line under each tile [D tavola v76, MisureFrame:226]
 TREND_MIN = 4  # fewer values draw no line [D tavola v76, MisureFrame:226]
@@ -42,6 +43,7 @@ LEFT JOIN pipeline_sqm q ON q.frame_id = b.id"""
 # The frames the Nights page counts (spine/counts.py), with their measures while they lend.
 _FRAMES = f"""
 SELECT f.night_id, f.object_id, f.filter_id, f.mosaic_key, f.panel_id, g.optics_id, g.camera_id,
+       f.rig_id, f.exposure_s AS counted_s, k.mid_utc,
        {NEVER} AS skip_reason, b.id AS pipeline_frame_id, m.outcome, c.camera, c.gain,
        c.exposure_s, c.pier_side, {ALONE} AS alone, {VALUES}
 FROM frames f{JOINS}
@@ -159,7 +161,9 @@ def write(conn: sqlite3.Connection) -> None:
     replace_rows(conn, "camera_offsets", offsets, conn.execute(_OFFSETS).fetchall())
     nights: dict[GroupKey, _Group] = defaultdict(_Group)
     rows: dict[GroupKey, _Group] = defaultdict(_Group)
-    for row in conn.execute(_FRAMES).fetchall():
+    frames = conn.execute(_FRAMES).fetchall()
+    night_rigs.write(conn, frames)
+    for row in frames:
         why = _sqm_why(conn, row)
         for key in _keys_of(row["night_id"], row["object_id"], row["filter_id"]):
             _add(nights[key], row, why)

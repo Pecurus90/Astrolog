@@ -3044,6 +3044,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Statistics
+         * @description A site's year at a glance, its calendar, hours, filters, setups and sky, beside another year.
+         *
+         *     Every choice may be left out: the home site, the last year with nights, the one before it,
+         *     every setup. While the year is not over the compared one stops on the same day (`same_day`).
+         *     `every_year` shows them together, and `calendar_year` says which one the calendar draws.
+         *     404 `site_without_nights`: the asked site has no nights.
+         */
+        get: operations["statistics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/statistics/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Quality
+         * @description One measure of the frames, a point per night and setup with its quartiles, FWHM and HFD at
+         *     the zenith. Two years overlap on the day of the year; with `by_setup` two setups of the same
+         *     period do, `first` and `second` or the two most used, and `rig` does not count.
+         *     404 `site_without_nights`.
+         */
+        get: operations["quality"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/statistics/seasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Seasons
+         * @description One measure in every month of every year, with the months' means and the four
+         *     meteorological seasons (winter carries the December before). The sky's measures count every
+         *     night with its weather, the frames' only those shot; an empty cell says why.
+         *     404 `site_without_nights`.
+         */
+        get: operations["seasons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings": {
         parameters: {
             query?: never;
@@ -5786,6 +5857,12 @@ export interface components {
             day: number | null;
         };
         /**
+         * DayKind
+         * @description What a night of the calendar was: out with the chosen setups, out otherwise, or not out.
+         * @enum {string}
+         */
+        DayKind: "out" | "missed" | "other_setup" | "elsewhere" | "quiet" | "future";
+        /**
          * DayNight
          * @description One night in a calendar day: its id, its site, its weather verdict.
          */
@@ -6074,6 +6151,12 @@ export interface components {
          * @enum {string}
          */
         "Edge-Input": "low" | "high";
+        /**
+         * Empty
+         * @description Why a cell has no value.
+         * @enum {string}
+         */
+        Empty: "future" | "before" | "waiting" | "not_archived" | "not_out" | "not_measured" | "no_data";
         /**
          * EndEvent
          * @description What the night ends at, darkest first: astronomical dawn, nautical, civil, sunrise.
@@ -14635,6 +14718,12 @@ export interface components {
          */
         Season: "no_site" | "pending" | "never" | "good" | "waiting";
         /**
+         * SeasonMeasure
+         * @description What the grid shows, one at a time.
+         * @enum {string}
+         */
+        SeasonMeasure: "nights" | "transparency" | "seeing" | "fwhm" | "hfd" | "eccentricity" | "sqm" | "hours";
+        /**
          * Section
          * @description The parts of a report that can be left out.
          * @enum {string}
@@ -16417,6 +16506,507 @@ export interface components {
             site: string | null;
             counts: components["schemas"]["ReportCounts"];
             quality: components["schemas"]["ResidualsSummary"] | null;
+        };
+        /**
+         * StatisticsOut
+         * @description Statistics of a site; without nights only `choices`, empty.
+         */
+        StatisticsOut: {
+            choices: components["schemas"]["StatsChoices"];
+            chosen?: components["schemas"]["StatsChosen"] | null;
+            /**
+             * Measured
+             * @description Some frame of the site is measured.
+             * @default false
+             */
+            measured: boolean;
+            glance?: components["schemas"]["StatsGlance"] | null;
+            calendar?: components["schemas"]["StatsCalendar"] | null;
+            volumes?: components["schemas"]["StatsVolumes"] | null;
+            filters?: components["schemas"]["StatsFilters"] | null;
+            /** Rigs */
+            rigs?: components["schemas"]["StatsRigUse"][];
+            sky?: components["schemas"]["StatsSky"] | null;
+            bortle?: components["schemas"]["StatsBortle"] | null;
+        };
+        /**
+         * StatsAxis
+         * @description A chart's axis: its ends and the round values to write.
+         */
+        StatsAxis: {
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /** Ticks */
+            ticks: number[];
+        };
+        /**
+         * StatsBar
+         * @description Hours of a night, or of a month when every year shows.
+         */
+        StatsBar: {
+            /** At */
+            at: string;
+            /** X */
+            x: number;
+            /** Integration S */
+            integration_s: number;
+            /** Rigs */
+            rigs: (number | null)[];
+        };
+        /**
+         * StatsBortle
+         * @description The site's measured Bortle, by the site's own rule; null class: too few nights.
+         */
+        StatsBortle: {
+            /** Bortle */
+            bortle: number | null;
+            /** Nights */
+            nights: number;
+            /** Months */
+            months: number;
+            /**
+             * Propose
+             * @description The site has another class, or none: Settings offers it.
+             */
+            propose: boolean;
+        };
+        /**
+         * StatsCalendar
+         * @description A year night by night, with how many you were out and how many good ones went by.
+         */
+        StatsCalendar: {
+            /** Year */
+            year: number;
+            /** Nights */
+            nights: number;
+            /** Missed */
+            missed: number;
+            /** Waiting */
+            waiting: number;
+            /** Days */
+            days: components["schemas"]["StatsDay"][];
+        };
+        /**
+         * StatsCell
+         * @description A value with what is behind it, or why there is none.
+         */
+        StatsCell: {
+            /** Value */
+            value?: number | null;
+            /** Good */
+            good?: number | null;
+            /** Px */
+            px?: number | null;
+            /**
+             * Nights
+             * @default 0
+             */
+            nights: number;
+            /** Years */
+            years?: number | null;
+            /** Step */
+            step?: number | null;
+            empty?: components["schemas"]["Empty"] | null;
+        };
+        /**
+         * StatsChoices
+         * @description What can be chosen at the site.
+         */
+        StatsChoices: {
+            /**
+             * Sites
+             * @description Those with nights, home first.
+             */
+            sites: components["schemas"]["StatsSite"][];
+            /**
+             * Years
+             * @description The years with nights, oldest first.
+             */
+            years: number[];
+            /**
+             * Rigs
+             * @description Most hours first.
+             */
+            rigs: components["schemas"]["StatsRig"][];
+            /**
+             * Today
+             * @description Tonight's date at the site.
+             */
+            today: string;
+        };
+        /**
+         * StatsChosen
+         * @description What the page shows, with every choice left open resolved.
+         */
+        StatsChosen: {
+            /** Site */
+            site: number;
+            /**
+             * Year
+             * @description Null: every year together.
+             */
+            year: number | null;
+            /**
+             * Compare
+             * @description The year beside it; null: none.
+             */
+            compare: number | null;
+            /**
+             * Rig
+             * @description Null: every setup.
+             */
+            rig: number | null;
+        };
+        /**
+         * StatsDay
+         * @description One square of the calendar.
+         */
+        StatsDay: {
+            /** Date */
+            date: string;
+            kind: components["schemas"]["DayKind"];
+            /** Integration S */
+            integration_s: number;
+            /** Step */
+            step: number | null;
+            /** Transparency */
+            transparency: number | null;
+        };
+        /**
+         * StatsDifference
+         * @description How much more than the compared year, on the figures as shown: whole hours and points.
+         */
+        StatsDifference: {
+            /** Nights */
+            nights: number;
+            /** Hours */
+            hours: number;
+            /** Frames */
+            frames: number;
+            /** Dark Yield Points */
+            dark_yield_points: number | null;
+        };
+        /**
+         * StatsFilter
+         * @description A filter of the period; without a name, the frames naming none.
+         */
+        StatsFilter: {
+            /** Name */
+            name: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Integration S */
+            integration_s: number;
+            /** Frames */
+            frames: number;
+            /** Nights */
+            nights: number;
+        };
+        /**
+         * StatsFilterBar
+         * @description A month 1-12, or a year when every year shows; the most used filter first.
+         */
+        StatsFilterBar: {
+            /** At */
+            at: number;
+            /** Integration S */
+            integration_s: number;
+            /** Parts */
+            parts: components["schemas"]["StatsFilterPart"][];
+        };
+        /**
+         * StatsFilterPart
+         * @description A filter's piece of a bar: its place in the rows, its height 0-1 on the tallest bar.
+         */
+        StatsFilterPart: {
+            /** Row */
+            row: number;
+            /** Integration S */
+            integration_s: number;
+            /** Height */
+            height: number;
+        };
+        /**
+         * StatsFilters
+         * @description The hours per filter: the rows and the stacked bars.
+         */
+        StatsFilters: {
+            /** Rows */
+            rows: components["schemas"]["StatsFilter"][];
+            /** Bars */
+            bars: components["schemas"]["StatsFilterBar"][];
+        };
+        /**
+         * StatsGlance
+         * @description The year at a glance, beside the compared one.
+         */
+        StatsGlance: {
+            now: components["schemas"]["StatsTotals"];
+            before: components["schemas"]["StatsTotals"] | null;
+            more: components["schemas"]["StatsDifference"] | null;
+            /** Until */
+            until: string;
+            /** Same Day */
+            same_day: boolean;
+        };
+        /**
+         * StatsLegend
+         * @description A setup of the chart with the median of its nights, and the compared year's.
+         */
+        StatsLegend: {
+            /** Rig */
+            rig: number | null;
+            /** Median */
+            median: number | null;
+            /** Px */
+            px: number | null;
+            /** Before */
+            before: number | null;
+            /** Before Px */
+            before_px: number | null;
+        };
+        /**
+         * StatsLine
+         * @description A stretch of a setup's moving median over seven nights, `(x, value)`.
+         */
+        StatsLine: {
+            /** Rig */
+            rig: number | null;
+            /** Second */
+            second: boolean;
+            /** Points */
+            points: [
+                number,
+                number
+            ][];
+        };
+        /**
+         * StatsNewRig
+         * @description The first night of a setup new to the site.
+         */
+        StatsNewRig: {
+            /** Date */
+            date: string;
+            /** X */
+            x: number;
+            /** Rig */
+            rig: number;
+        };
+        /**
+         * StatsPoint
+         * @description A night of a setup; without quartiles under four frames.
+         */
+        StatsPoint: {
+            /** Date */
+            date: string;
+            /** X */
+            x: number;
+            /** Rig */
+            rig: number | null;
+            /** Second */
+            second: boolean;
+            /** Median */
+            median: number;
+            /** Px */
+            px: number | null;
+            /** Q1 */
+            q1: number | null;
+            /** Q3 */
+            q3: number | null;
+            /** Frames */
+            frames: number;
+        };
+        /**
+         * StatsQuality
+         * @description One measure of the frames, night by night.
+         */
+        StatsQuality: {
+            /** Points */
+            points: components["schemas"]["StatsPoint"][];
+            /** Lines */
+            lines: components["schemas"]["StatsLine"][];
+            /** Legend */
+            legend: components["schemas"]["StatsLegend"][];
+            axis: components["schemas"]["StatsAxis"] | null;
+            /** No Airmass */
+            no_airmass: number;
+            /** Rigs */
+            rigs: number[];
+            /** Pair */
+            pair: [
+                number,
+                number
+            ] | null;
+        };
+        /**
+         * StatsRig
+         * @description A setup used at the site; without an id, the frames whose setup is not known.
+         */
+        StatsRig: {
+            /** Id */
+            id: number | null;
+            /** Title */
+            title: string | null;
+            /** Slot */
+            slot: number;
+            /** Scale */
+            scale: number | null;
+        };
+        /**
+         * StatsRigUse
+         * @description A setup of the period: how much it was used and its median FWHM at the zenith.
+         */
+        StatsRigUse: {
+            /** Rig */
+            rig: number | null;
+            /** Integration S */
+            integration_s: number;
+            /** Frames */
+            frames: number;
+            /** Objects */
+            objects: number;
+            /** Nights */
+            nights: number;
+            /** Fwhm */
+            fwhm: number | null;
+            /** Fwhm In Px */
+            fwhm_in_px: number | null;
+        };
+        /**
+         * StatsRunning
+         * @description Hours added up along the year: `(x, seconds)` after each night, and where it stops.
+         */
+        StatsRunning: {
+            /** Points */
+            points: [
+                number,
+                number
+            ][];
+            /** Total S */
+            total_s: number;
+            /** Until X */
+            until_x: number;
+        };
+        /**
+         * StatsSeasons
+         * @description Months by years, their means and the four seasons, winter first.
+         */
+        StatsSeasons: {
+            /** Years */
+            years: components["schemas"]["StatsYear"][];
+            /** Means */
+            means: components["schemas"]["StatsCell"][];
+            /** Seasons */
+            seasons: components["schemas"]["StatsCell"][];
+            axis: components["schemas"]["StatsAxis"] | null;
+            /** Seeing Since */
+            seeing_since: string | null;
+        };
+        /**
+         * StatsSite
+         * @description A site with nights, one at a time on the page: the good nights are of one place.
+         */
+        StatsSite: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Home */
+            home: boolean;
+            /** Nights */
+            nights: number;
+            /** Opens */
+            opens: string;
+        };
+        /**
+         * StatsSky
+         * @description The site's sky from the frames, whatever the setup: the sky is the place's.
+         */
+        StatsSky: {
+            /** Dark */
+            dark: number | null;
+            /** Months */
+            months: components["schemas"]["StatsSkyMonth"][];
+            months_axis: components["schemas"]["StatsAxis"] | null;
+            /** Hours */
+            hours: components["schemas"]["StatsSkyHour"][];
+            hours_axis: components["schemas"]["StatsAxis"] | null;
+        };
+        /**
+         * StatsSkyHour
+         * @description The mean moonless sky at an hour of the clock, mag/arcsec2.
+         */
+        StatsSkyHour: {
+            /** Hour */
+            hour: number;
+            /** Dark */
+            dark: number;
+            /** Nights */
+            nights: number;
+        };
+        /**
+         * StatsSkyMonth
+         * @description The site's sky in a month, mag/arcsec2: Moon below -5 degrees, and over the horizon.
+         */
+        StatsSkyMonth: {
+            /** Month */
+            month: number;
+            /** Dark */
+            dark: number | null;
+            /** Moon */
+            moon: number | null;
+            /** Nights */
+            nights: number;
+        };
+        /**
+         * StatsTotals
+         * @description A period in numbers.
+         */
+        StatsTotals: {
+            /** Good */
+            good: number;
+            /** Used */
+            used: number;
+            /** Waiting */
+            waiting: number;
+            /** Nights */
+            nights: number;
+            /** Integration S */
+            integration_s: number;
+            /** Frames */
+            frames: number;
+            /** Dark Yield Pct */
+            dark_yield_pct: number | null;
+        };
+        /**
+         * StatsVolumes
+         * @description The hours along the period, each night and added up; the axes are in hours.
+         */
+        StatsVolumes: {
+            /** Monthly */
+            monthly: boolean;
+            /** Bars */
+            bars: components["schemas"]["StatsBar"][];
+            axis: components["schemas"]["StatsAxis"] | null;
+            /** New Rigs */
+            new_rigs: components["schemas"]["StatsNewRig"][];
+            running: components["schemas"]["StatsRunning"];
+            running_before: components["schemas"]["StatsRunning"] | null;
+            /** Before Same Day S */
+            before_same_day_s: number | null;
+            running_axis: components["schemas"]["StatsAxis"] | null;
+        };
+        /**
+         * StatsYear
+         * @description The twelve months of a year.
+         */
+        StatsYear: {
+            /** Year */
+            year: number;
+            /** Months */
+            months: components["schemas"]["StatsCell"][];
         };
         /**
          * Subject
@@ -23423,6 +24013,116 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShotObjects"];
+                };
+            };
+        };
+    };
+    statistics: {
+        parameters: {
+            query?: {
+                site?: number | null;
+                year?: number | null;
+                every_year?: boolean;
+                compare?: number | null;
+                no_compare?: boolean;
+                rig?: number | null;
+                calendar_year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatisticsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quality: {
+        parameters: {
+            query?: {
+                measure?: "fwhm" | "hfd" | "eccentricity";
+                site?: number | null;
+                year?: number | null;
+                every_year?: boolean;
+                compare?: number | null;
+                no_compare?: boolean;
+                rig?: number | null;
+                by_setup?: boolean;
+                first?: number | null;
+                second?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatsQuality"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seasons: {
+        parameters: {
+            query?: {
+                measure?: components["schemas"]["SeasonMeasure"];
+                site?: number | null;
+                rig?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatsSeasons"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -19197,3 +19197,629 @@ frontend/src/CupolaComandi.tsx ComandiDellaCupola -> frontend/src/CupolaCielo.ts
 frontend/src/CupolaDati.ts DatiDellaCupola -> frontend/src/Scansiona.tsx conSaltate: diversa perche' qui: The dome as the page holds it; quella: whether a scan command's answer carries the skipped folders
 frontend/src/CupolaBarra.tsx Comandi -> frontend/src/RicercaOrbita.tsx Passo: diversa perche' qui: An hour back, the running night, an hour on, now; quella: A step in time
 frontend/src/PlannerScheda.tsx dettoAdesso -> frontend/src/CupolaComandi.tsx AvvisoSottoOrizzonte: diversa perche' qui: "alto alle 21:40, verso est", or under the horizon at that hour; quella: The object chosen is under the horizon at the hour shown : when it is up, and the sphere, where the ground
+backend/astrolog/api/app.py _weather_round -> backend/astrolog/api/app.py _tonight_step: diversa perche' e' il giro intero del meteo; quella e' uno dei passi che chiama
+backend/astrolog/api/app.py _weather_round -> backend/astrolog/api/app.py _weather_scheduler: diversa perche' e' un giro solo; quella e' il thread che lo ripete a tempo
+backend/astrolog/api/app.py _weather_round -> backend/astrolog/api/tonight_sky.py follows: diversa perche' e' il giro del meteo; quella riscrive il cielo dopo un cambio dei siti
+backend/astrolog/api/app.py _weather_round -> backend/astrolog/api/app.py _tonight_at_start: diversa perche' gira a tempo e chiama i servizi; quella gira all'avvio, senza rete
+backend/astrolog/api/app.py _weather_round -> backend/astrolog/api/app.py _catalog_step: diversa perche' e' il giro intero del meteo; quella e' uno dei passi che chiama
+backend/astrolog/api/models_statistics.py StatsChosen -> backend/astrolog/api/models_year.py YearOut: diversa perche' porta solo le scelte risolte (sito, anni, setup); quella i conti dell'anno per la Dashboard
+backend/astrolog/api/models_statistics.py StatsChosen -> backend/astrolog/api/models_statistics.py StatsChoices: diversa perche' dice cio' che la pagina mostra; quella cio' che si puo' scegliere
+backend/astrolog/api/models_statistics.py StatsChosen -> backend/astrolog/spine/stats_year.py StatsFilterBar: diversa perche' porta le scelte risolte della pagina; quella una barra delle ore per filtro
+backend/astrolog/api/models_statistics.py StatsChosen -> backend/astrolog/api/models_research.py RoundsBlock: diversa perche' porta le scelte risolte della pagina; quella un blocco di pose della Ricerca
+backend/astrolog/api/models_statistics.py StatsChosen -> backend/astrolog/api/statistics.py statistics: diversa perche' e' un campo della risposta; quella e' la rotta che la compone
+backend/astrolog/api/models_statistics.py StatsChoices -> backend/astrolog/api/models_statistics.py StatisticsOut: diversa perche' e' il campo con siti, anni e setup fra cui scegliere; quella e' la risposta intera che lo contiene
+backend/astrolog/api/models_statistics.py StatsChoices -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' elenca cio' che si puo' scegliere; quella e' la prima notte di un setup sul grafico
+backend/astrolog/api/models_statistics.py StatsChoices -> backend/astrolog/api/models_statistics.py StatsChosen: diversa perche' dice cio' che si puo' scegliere; quella cio' che la pagina mostra
+backend/astrolog/api/models_statistics.py StatsChoices -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' elenca le scelte della pagina; quella e' il grafico di una misura
+backend/astrolog/api/models_statistics.py StatsChoices -> backend/astrolog/spine/stats_facts.py sites: diversa perche' e' la forma con siti, anni e setup; quella legge i soli siti che la riempiono
+backend/astrolog/api/models_statistics.py StatsBortle -> backend/astrolog/api/statistics.py _bortle: diversa perche' e' la forma della risposta; quella la riempie
+backend/astrolog/api/models_statistics.py StatsBortle -> frontend/src/MisureDati.ts bortleDelSito: diversa perche' porta la classe misurata con notti e proposta; quella prende la classe dichiarata del sito per una notte
+backend/astrolog/api/models_statistics.py StatsBortle -> backend/astrolog/spine/night_measures_read.py sky_verdict: diversa perche' porta la classe misurata del sito; quella giudica il cielo di una notte contro la classe
+backend/astrolog/api/models_statistics.py StatsBortle -> backend/astrolog/api/sites.py dismiss_measured_sky: diversa perche' riporta la proposta; quella e' il gesto che la rifiuta
+backend/astrolog/api/models_statistics.py StatsBortle -> backend/astrolog/units.py sqm_of_bortle: diversa perche' e' una forma della risposta; quella converte una classe in mag/arcsec2
+backend/astrolog/api/models_statistics.py StatisticsOut -> backend/astrolog/api/models_statistics.py StatsChoices: diversa perche' e' la risposta intera della pagina; quella ne e' il campo delle scelte
+backend/astrolog/api/models_statistics.py StatisticsOut -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' e' la risposta intera della pagina; quella ne e' il riquadro delle ore
+backend/astrolog/api/models_statistics.py StatisticsOut -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' e' la risposta intera della pagina; quella ne e' il riquadro del cielo
+backend/astrolog/api/models_statistics.py StatisticsOut -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' la risposta della pagina; quella e' la risposta di un'altra rotta, una misura per notte
+backend/astrolog/api/models_statistics.py StatisticsOut -> backend/astrolog/spine/stats_year.py StatsGlance: diversa perche' e' la risposta intera della pagina; quella ne e' il riquadro dell'anno in breve
+backend/astrolog/api/statistics.py _clock -> backend/astrolog/weather/history.py last_due: diversa perche' cerca stanotte nel fuso del sito e chiama quella per l'ultima notte dell'archivio
+backend/astrolog/api/statistics.py _clock -> backend/astrolog/spine/stats_facts.py of: diversa perche' da' solo le due date; quella legge tutto del sito e le riceve gia' fatte
+backend/astrolog/api/statistics.py _clock -> backend/astrolog/api/statistics.py _facts: diversa perche' da' le due date; quella sceglie il sito e la chiama
+backend/astrolog/api/statistics.py _clock -> backend/astrolog/spine/stats_facts.py Facts: diversa perche' calcola due date; quella e' la forma di tutto il sito
+backend/astrolog/api/statistics.py _clock -> backend/astrolog/spine/stats_facts.py Clock: diversa perche' riempie quella forma dal fuso del sito
+backend/astrolog/api/statistics.py _facts -> backend/astrolog/api/sites.py site_row: diversa perche' sceglie fra i siti con notti, anche senza id chiesto; quella legge una riga di un sito qualunque
+backend/astrolog/api/statistics.py _facts -> backend/astrolog/api/sites.py delete_site: diversa perche' legge un sito per le Statistiche; quella lo cancella
+backend/astrolog/api/statistics.py _facts -> backend/astrolog/api/sites.py set_default: diversa perche' legge un sito per le Statistiche; quella cambia il sito di casa
+backend/astrolog/api/statistics.py _facts -> backend/astrolog/site_of.py home_site: diversa perche' senza casa prende il sito piu' usato e vuole che abbia notti; quella da' solo la casa
+backend/astrolog/api/statistics.py _facts -> backend/astrolog/site_of.py sites: diversa perche' sceglie un sito solo e ne legge i dati; quella elenca tutti i siti dichiarati
+backend/astrolog/api/statistics.py _years -> backend/astrolog/api/statistics.py statistics: diversa perche' risolve solo i due anni; quella e' la rotta che la chiama
+backend/astrolog/api/statistics.py _years -> backend/astrolog/spine/stats_facts.py Facts.years: diversa perche' sceglie l'anno e quello accanto; quella elenca tutti gli anni fra cui sceglie
+backend/astrolog/api/statistics.py _years -> backend/astrolog/api/statistics.py quality: diversa perche' risolve solo i due anni; quella e' la rotta che la chiama
+backend/astrolog/api/statistics.py _years -> backend/astrolog/research/by_measure.py years: diversa perche' sceglie due anni di notti; quella elenca gli anni delle misure di Ricerca
+backend/astrolog/api/statistics.py _years -> backend/astrolog/spine/stats_seasons.py _asked: diversa perche' risolve la scelta degli anni; quella dice se il meteo di certe date e' stato chiesto
+backend/astrolog/api/statistics.py _rig -> backend/astrolog/spine/stats_facts.py Facts.of_rig: diversa perche' controlla che il sito conosca il setup; quella ne filtra le pose
+backend/astrolog/api/statistics.py _rig -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' controlla un id chiesto; quella e' la prima notte di un setup
+backend/astrolog/api/statistics.py _rig -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' vale solo per i setup usati al sito; quella legge il setup per i minimi del piano
+backend/astrolog/api/statistics.py _rig -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' controlla un id chiesto; quella legge campo e scala per il Planner
+backend/astrolog/api/statistics.py _rig -> backend/astrolog/api/statistics.py statistics: diversa perche' controlla un id chiesto; quella e' la rotta che la chiama
+backend/astrolog/api/statistics.py statistics -> backend/astrolog/api/statistics.py _years: diversa perche' e' la rotta della pagina; quella ne risolve solo gli anni
+backend/astrolog/api/statistics.py statistics -> backend/astrolog/spine/stats_year.py glance: diversa perche' e' la rotta che compone tutti i riquadri; quella ne fa uno
+backend/astrolog/api/statistics.py statistics -> backend/astrolog/spine/stats_facts.py period: diversa perche' e' la rotta della pagina; quella da' i giorni di un anno
+backend/astrolog/api/statistics.py statistics -> backend/astrolog/api/statistics.py quality: diversa perche' risponde con la pagina; quella con una misura dei frame, chiesta a parte
+backend/astrolog/api/statistics.py statistics -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' e' la rotta che compone tutti i riquadri; quella ne fa uno
+backend/astrolog/api/statistics.py _bortle -> backend/astrolog/api/models_statistics.py StatsBortle: diversa perche' riempie quella forma
+backend/astrolog/api/statistics.py _bortle -> backend/astrolog/api/tonight.py _site_sky: diversa perche' da' la classe misurata e se proporla; quella il cielo dichiarato del sito
+backend/astrolog/api/statistics.py _bortle -> backend/astrolog/units.py bortle_of: diversa perche' legge la misura del sito e la converte con quella
+backend/astrolog/api/statistics.py _bortle -> frontend/src/MisureDati.ts bortleDelSito: diversa perche' da' la classe misurata e se proporla; quella prende a schermo la classe dichiarata
+backend/astrolog/api/statistics.py _bortle -> backend/astrolog/units.py sqm_of_bortle: diversa perche' va da misura a classe con la proposta; quella fa la conversione opposta
+backend/astrolog/api/statistics.py quality -> backend/astrolog/api/statistics.py statistics: diversa perche' risponde con una misura dei frame; quella con la pagina intera
+backend/astrolog/api/statistics.py quality -> backend/astrolog/spine/stats_quality.py quality: diversa perche' e' la rotta che risolve le scelte; quella fa il grafico
+backend/astrolog/api/statistics.py quality -> backend/astrolog/api/statistics.py _years: diversa perche' e' la rotta; quella ne risolve solo gli anni
+backend/astrolog/api/statistics.py quality -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' la rotta; quella e' la forma della sua risposta
+backend/astrolog/api/statistics.py quality -> backend/astrolog/spine/stats_quality.py Asked: diversa perche' e' la rotta; quella tiene le scelte che passa al dominio
+backend/astrolog/api/statistics.py seasons -> backend/astrolog/spine/stats_seasons.py seasons: diversa perche' e' la rotta che risolve sito e setup; quella fa la griglia
+backend/astrolog/api/statistics.py seasons -> backend/astrolog/spine/stats_seasons.py StatsSeasons: diversa perche' e' la rotta; quella e' la forma della sua risposta
+backend/astrolog/api/statistics.py seasons -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' e' la rotta; quella fa una casella della griglia
+backend/astrolog/api/statistics.py seasons -> backend/astrolog/spine/stats_seasons.py _season: diversa perche' e' la rotta; quella fa la casella di una stagione
+backend/astrolog/api/statistics.py seasons -> backend/astrolog/spine/stats_seasons.py _Grid: diversa perche' e' la rotta; quella tiene cio' che le caselle condividono
+backend/astrolog/measure_list.py RigMeasure -> backend/astrolog/spine/stats_seasons.py SeasonMeasure: diversa perche' sono le chiavi scritte per notte e setup; quella le voci fra cui si sceglie nella griglia, meteo e ore comprese
+backend/astrolog/measure_list.py RigMeasure -> backend/astrolog/pipeline/airmass.py at_zenith: diversa perche' elenca le misure; quella ne porta una allo zenit
+backend/astrolog/measure_list.py RigMeasure -> backend/astrolog/pipeline/night_rigs.py _sky_of: diversa perche' elenca le misure; quella dice quale delle due del cielo tocca a un frame
+backend/astrolog/measure_list.py RigMeasure -> frontend/src/MisureDeiFrame.tsx sotto: diversa perche' elenca chiavi del database; quella scrive la riga sotto una misura a schermo
+backend/astrolog/measure_list.py RigMeasure -> backend/astrolog/selection/shots.py Shot.value: diversa perche' elenca le misure; quella legge il valore di un frame nella Selezione
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/pipeline/night_rigs.py write: diversa perche' scrive le misure per notte e chiama quella per le tabelle per setup, sugli stessi frame
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/selection/shots.py load: diversa perche' scrive le misure delle notti; quella legge i frame della Selezione
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/spine/announced_hours.py write: diversa perche' scrive le misure delle notti; quella le ore annunciate dal plugin
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/pipeline/frame_judgments.py rebuild: diversa perche' scrive mediane per notte; quella i giudizi di ogni frame
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/selection/rewrite.py _write: diversa perche' scrive le misure delle notti; quella i gruppi della Selezione
+backend/astrolog/pipeline/night_rigs.py write -> backend/astrolog/pipeline/night_measures.py write: diversa perche' scrive le tre tabelle per setup delle Statistiche; quella le misure della notte, e la chiama
+backend/astrolog/pipeline/night_rigs.py write -> backend/astrolog/selection/shots.py _shot: diversa perche' somma i frame per notte e setup; quella legge un frame per la Selezione
+backend/astrolog/pipeline/night_rigs.py write -> backend/astrolog/spine/archive_finished.py rows_of: diversa perche' scrive ore e misure per notte; quella dice quali righe dell'Archivio sono finite
+backend/astrolog/pipeline/night_rigs.py write -> backend/astrolog/spine/rigs.py _rig: diversa perche' scrive ore e misure per notte; quella legge la riga di un setup
+backend/astrolog/pipeline/night_rigs.py write -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' scrive ore e misure per notte; quella legge la riga di un setup
+backend/astrolog/pipeline/night_rigs.py _sky_of -> backend/astrolog/ephemeris/frames.py MoonAndSun: diversa perche' classifica il cielo di un frame da altezze gia' scritte; quella e' la forma di quelle altezze
+backend/astrolog/pipeline/night_rigs.py _sky_of -> backend/astrolog/spine/night_block.py moon_nearest_deg: diversa perche' guarda se la Luna e' sotto o sopra per un frame; quella la distanza minima da un oggetto nel piano
+backend/astrolog/pipeline/night_rigs.py _sky_of -> backend/astrolog/selection/rules.py starts_of: diversa perche' classifica il cielo di un frame; quella da' le soglie di partenza della Selezione
+backend/astrolog/pipeline/night_rigs.py _sky_of -> backend/astrolog/spine/night_timeline.py shooting: diversa perche' classifica un frame gia' fatto; quella taglia il buio della notte per tipo di filtro
+backend/astrolog/pipeline/night_rigs.py _sky_of -> backend/astrolog/api/planner.py planner_object_card: diversa perche' classifica il cielo di un frame; quella e' la rotta della scheda di un oggetto
+backend/astrolog/pipeline/night_rigs.py _spread -> backend/astrolog/units.py median_of: diversa perche' da' numero, mediana e quartili insieme, e usa quella per la mediana
+backend/astrolog/pipeline/night_rigs.py _spread -> backend/astrolog/robust.py _median_stage: diversa perche' riassume i valori come sono; quella ne scarta i lontani
+backend/astrolog/pipeline/night_rigs.py _spread -> backend/astrolog/units.py quantile: diversa perche' da' numero, mediana e quartili insieme, e usa quella per i quartili
+backend/astrolog/pipeline/night_rigs.py _spread -> backend/astrolog/pipeline/psf_fit.py winsorized_mean: diversa perche' da' mediana e quartili; quella una media con le code schiacciate
+backend/astrolog/pipeline/night_rigs.py _spread -> backend/astrolog/pipeline/site_sky.py _longest_hole: diversa perche' riassume dei valori; quella conta mesi vuoti di fila
+backend/astrolog/pipeline/setup_gusts.py _gusts -> backend/astrolog/weather/view.py _sky_by_hour: diversa perche' legge le raffiche osservate di ogni notte con frame; quella il cielo previsto di una notte
+backend/astrolog/pipeline/setup_gusts.py _gusts -> backend/astrolog/pipeline/setup_rules.py gust_limits: diversa perche' legge le raffiche; quella ne ricava i limiti di un setup
+backend/astrolog/pipeline/setup_gusts.py _gusts -> backend/astrolog/spine/tower_charts.py _on_the_hour: diversa perche' legge le raffiche per ora; quella arrotonda un istante all'ora
+backend/astrolog/pipeline/setup_gusts.py _gusts -> backend/astrolog/weather/judge.py hour_levels: diversa perche' legge le raffiche; quella giudica le misure di un'ora
+backend/astrolog/pipeline/setup_gusts.py _gusts -> backend/astrolog/weather/events.py _next: diversa perche' legge le raffiche per ora; quella da' l'ora dopo di una notte
+backend/astrolog/spine/stats_facts.py StatsSite -> backend/astrolog/api/sites.py delete_site: diversa perche' e' la forma di un sito con notti; quella cancella un sito
+backend/astrolog/spine/stats_facts.py StatsSite -> backend/astrolog/spine/stats_year.py StatsTotals: diversa perche' descrive un sito; quella i numeri di un periodo
+backend/astrolog/spine/stats_facts.py StatsSite -> backend/astrolog/api/statistics.py _facts: diversa perche' e' la forma di un sito; quella ne sceglie uno
+backend/astrolog/spine/stats_facts.py StatsSite -> backend/astrolog/pipeline/site_sky.py _nights_per_site: diversa perche' e' la forma di un sito; quella assegna i frame ai siti
+backend/astrolog/spine/stats_facts.py StatsSite -> backend/astrolog/api/models_search.py FoundSite: diversa perche' porta anche casa e prima notte, che i conti usano; quella e' un risultato della ricerca
+backend/astrolog/spine/stats_facts.py StatsRig -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' descrive un setup, col colore e la scala; quella ne segna la prima notte sul grafico
+backend/astrolog/spine/stats_facts.py StatsRig -> backend/astrolog/spine/stats_year.py StatsRigUse: diversa perche' descrive un setup del sito; quella quanto fu usato in un periodo
+backend/astrolog/spine/stats_facts.py StatsRig -> backend/astrolog/spine/stats_facts.py Facts.scale_of: diversa perche' e' la forma di un setup; quella ne legge la scala
+backend/astrolog/spine/stats_facts.py StatsRig -> backend/astrolog/spine/stats_quality.py StatsPoint: diversa perche' descrive un setup; quella una sua notte sul grafico
+backend/astrolog/spine/stats_facts.py StatsRig -> backend/astrolog/api/statistics.py _facts: diversa perche' e' la forma di un setup; quella sceglie il sito
+backend/astrolog/spine/stats_facts.py Shot -> backend/astrolog/api/models_review.py OfferFilter: diversa perche' sono i frame di una notte per setup, oggetto e filtro; quella le ore per filtro di un progetto da proporre
+backend/astrolog/spine/stats_facts.py Shot -> backend/astrolog/spine/tower.py TowerObject: diversa perche' viene dalle notti archiviate; quella e' l'oggetto della notte in corso
+backend/astrolog/spine/stats_facts.py Shot -> backend/astrolog/spine/stats_year.py StatsFilter: diversa perche' e' una riga di una notte; quella il totale di un filtro nel periodo
+backend/astrolog/spine/stats_facts.py Shot -> backend/astrolog/spine/tower.py night_of: diversa perche' e' una riga archiviata; quella legge la notte in corso
+backend/astrolog/spine/stats_facts.py Shot -> backend/astrolog/api/models_selection_view.py FilterCountOut: diversa perche' porta ore e frame di una notte; quella i frame da scartare per filtro
+backend/astrolog/spine/stats_facts.py Measure -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' la misura di una notte; quella il grafico di tutte
+backend/astrolog/spine/stats_facts.py Measure -> backend/astrolog/pipeline/measure.py MeasureResult: diversa perche' e' la mediana di una notte coi quartili; quella l'esito del lavoro di misura
+backend/astrolog/spine/stats_facts.py Measure -> backend/astrolog/selection/rewrite.py _group: diversa perche' e' una riga per notte e setup; quella compone un gruppo della Selezione
+backend/astrolog/spine/stats_facts.py Measure -> backend/astrolog/spine/stats_facts.py Shot: diversa perche' porta mediana e quartili di una misura; quella ore e frame per oggetto e filtro
+backend/astrolog/spine/stats_facts.py Measure -> backend/astrolog/selection/read.py _values: diversa perche' e' la misura di una notte; quella i valori di un frame
+backend/astrolog/spine/stats_facts.py Weather -> backend/astrolog/spine/project_ahead.py window_until: diversa perche' e' il cielo osservato di una notte; quella il mese in cui finisce la stagione di un progetto
+backend/astrolog/spine/stats_facts.py Weather -> backend/astrolog/api/models_weather.py WeatherSkyOut: diversa perche' tiene solo Trasparenza e se era buona, per contare; quella e' la forma del Meteo a schermo
+backend/astrolog/spine/stats_facts.py Weather -> backend/astrolog/spine/project_ahead.py back_month: diversa perche' e' il cielo osservato di una notte; quella il mese in cui un progetto torna
+backend/astrolog/spine/stats_facts.py Weather -> backend/astrolog/db/config.py moon_rule_holds: diversa perche' e' il cielo osservato di una notte; quella controlla la regola della Luna nelle Impostazioni
+backend/astrolog/spine/stats_facts.py Weather -> backend/astrolog/api/models_tonight.py NextGoodNightOut: diversa perche' e' una notte passata, osservata; quella la prossima notte buona prevista
+backend/astrolog/spine/stats_facts.py Clock -> backend/astrolog/weather/history.py last_due: diversa perche' tiene insieme stanotte e quella data; quella la calcola
+backend/astrolog/spine/stats_facts.py Clock -> backend/astrolog/api/statistics.py _clock: diversa perche' e' la forma; quella la riempie dal fuso del sito
+backend/astrolog/spine/stats_facts.py Clock -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' tiene due date; quella il piano chiesto dal plugin
+backend/astrolog/spine/stats_facts.py Clock -> backend/astrolog/weather/history.py arrives_on: diversa perche' tiene due date della pagina; quella dice quando arriva il meteo di una notte
+backend/astrolog/spine/stats_facts.py Clock -> backend/astrolog/site_of.py home_tonight: diversa perche' tiene stanotte del sito scelto con l'ultima notte dell'archivio; quella da' stanotte a casa
+backend/astrolog/spine/stats_facts.py Facts -> backend/astrolog/spine/stats_facts.py of: diversa perche' e' la forma dei dati di un sito; quella li legge
+backend/astrolog/spine/stats_facts.py Facts -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' tiene tutto di un sito; quella la prima notte di un setup
+backend/astrolog/spine/stats_facts.py Facts -> backend/astrolog/api/statistics.py _facts: diversa perche' e' la forma; quella sceglie il sito e la fa riempire
+backend/astrolog/spine/stats_facts.py Facts -> backend/astrolog/api/statistics.py _clock: diversa perche' tiene tutto di un sito; quella calcola le due date
+backend/astrolog/spine/stats_facts.py Facts -> backend/astrolog/spine/stats_year.py _day: diversa perche' tiene tutto di un sito; quella ne ricava una casella del calendario
+backend/astrolog/spine/stats_facts.py Facts.years -> backend/astrolog/research/by_measure.py years: diversa perche' sono gli anni con notti di un sito, dai dati gia' letti; quella interroga le misure di Ricerca
+backend/astrolog/spine/stats_facts.py Facts.years -> backend/astrolog/api/statistics.py _years: diversa perche' elenca gli anni; quella ne sceglie due
+backend/astrolog/spine/stats_facts.py Facts.years -> backend/astrolog/research/supernovae.py _may_be: diversa perche' elenca gli anni con notti; quella decide se una scoperta puo' essere una supernova
+backend/astrolog/spine/stats_facts.py Facts.years -> backend/astrolog/api/models_statistics.py StatsChoices: diversa perche' ricava gli anni; quella e' la forma che li porta alla pagina
+backend/astrolog/spine/stats_facts.py Facts.years -> backend/astrolog/spine/mosaic_split.py _fresh_key: diversa perche' elenca gli anni con notti; quella sceglie la chiave di un mosaico diviso
+backend/astrolog/spine/stats_facts.py Facts.of_rig -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' filtra le pose gia' lette; quella legge la riga di un setup
+backend/astrolog/spine/stats_facts.py Facts.of_rig -> backend/astrolog/spine/rigs.py _rig: diversa perche' filtra le pose gia' lette; quella legge la riga di un setup
+backend/astrolog/spine/stats_facts.py Facts.of_rig -> backend/astrolog/spine/gear_delete.py InRigError: diversa perche' filtra le pose gia' lette; quella e' l'errore di un pezzo che sta in un setup
+backend/astrolog/spine/stats_facts.py Facts.of_rig -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' filtra le pose gia' lette; quella legge il setup per il piano
+backend/astrolog/spine/stats_facts.py Facts.of_rig -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' filtra le pose gia' lette; quella legge campo e scala per il Planner
+backend/astrolog/spine/stats_facts.py Facts.scale_of -> backend/astrolog/units.py in_arcsec: diversa perche' cerca la scala misurata di un setup; quella converte una lunghezza
+backend/astrolog/spine/stats_facts.py Facts.scale_of -> backend/astrolog/pipeline/sqm.py Wcs.scale_arcsec: diversa perche' cerca la scala gia' scritta di un setup; quella la ricava dal WCS di un frame
+backend/astrolog/spine/stats_facts.py Facts.scale_of -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' cerca la scala di un setup; quella ricava i micron del pixel
+backend/astrolog/spine/stats_facts.py Facts.scale_of -> backend/astrolog/spine/rig_numbers.py _sampling: diversa perche' cerca la scala misurata; quella la calcola da focale e pixel
+backend/astrolog/spine/stats_facts.py Facts.scale_of -> backend/astrolog/spine/rig_numbers.py _sampling_number: diversa perche' cerca la scala misurata; quella compone il numero della scheda del setup
+backend/astrolog/spine/stats_facts.py Facts.waiting -> backend/astrolog/spine/stats_seasons.py _asked: diversa perche' conta le notti ancora senza meteo; quella dice se delle date sono tutte di anni chiesti
+backend/astrolog/spine/stats_facts.py Facts.waiting -> backend/astrolog/api/nights.py night_list: diversa perche' conta le notti ancora senza meteo; quella e' la rotta delle Notti
+backend/astrolog/spine/stats_facts.py Facts.waiting -> backend/astrolog/spine/stats_facts.py of: diversa perche' conta sui dati gia' letti; quella li legge
+backend/astrolog/spine/stats_facts.py Facts.waiting -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' conta le notti ancora senza meteo; quella fa il calendario e la chiama
+backend/astrolog/spine/stats_facts.py Facts.waiting -> backend/astrolog/api/models_search.py FoundSite: diversa perche' conta le notti ancora senza meteo; quella e' un sito trovato dalla ricerca
+backend/astrolog/spine/stats_facts.py sites -> backend/astrolog/site_of.py known_sites: diversa perche' da' solo i siti con notti, con quante e la prima; quella tutti i dichiarati
+backend/astrolog/spine/stats_facts.py sites -> backend/astrolog/api/statistics.py _facts: diversa perche' elenca i siti; quella ne sceglie uno
+backend/astrolog/spine/stats_facts.py sites -> backend/astrolog/spine/search.py _sites: diversa perche' elenca tutti i siti con notti; quella cerca per nome
+backend/astrolog/spine/stats_facts.py sites -> backend/astrolog/site_of.py named: diversa perche' elenca i siti con notti; quella ne trova uno per nome
+backend/astrolog/spine/stats_facts.py sites -> backend/astrolog/spine/backup.py _restore_sites: diversa perche' legge i siti; quella li riscrive da una copia
+backend/astrolog/spine/stats_facts.py of -> backend/astrolog/spine/stats_facts.py Facts: diversa perche' legge i dati; quella e' la loro forma
+backend/astrolog/spine/stats_facts.py of -> backend/astrolog/api/statistics.py _facts: diversa perche' legge un sito gia' scelto; quella lo sceglie e risponde 404
+backend/astrolog/spine/stats_facts.py of -> backend/astrolog/api/statistics.py _clock: diversa perche' legge tutto di un sito; quella solo le due date
+backend/astrolog/spine/stats_facts.py of -> backend/astrolog/spine/backup.py _restore_site: diversa perche' legge un sito; quella lo riscrive da una copia
+backend/astrolog/spine/stats_facts.py of -> frontend/src/api/tipi.ts WeatherOut: diversa perche' legge le notti passate di un sito; quella e' il tipo della previsione
+backend/astrolog/spine/stats_facts.py _rigs -> backend/astrolog/spine/project_read.py _rigs: diversa perche' ordina i setup per ore, con colore e scala; quella mappa chiave, id e titolo per i progetti
+backend/astrolog/spine/stats_facts.py _rigs -> backend/astrolog/spine/rigs.py titles: diversa perche' da' i setup di un sito e usa quella per i titoli
+backend/astrolog/spine/stats_facts.py _rigs -> backend/astrolog/spine/project_read.py found: diversa perche' da' i setup di un sito; quella quelli di un oggetto senza progetto
+backend/astrolog/spine/stats_facts.py _rigs -> backend/astrolog/spine/project_read.py offers: diversa perche' da' i setup di un sito; quella le coppie da proporre come progetto
+backend/astrolog/spine/stats_facts.py _rigs -> backend/astrolog/weather/judge.py table: diversa perche' da' i setup di un sito; quella le scale di giudizio del meteo
+backend/astrolog/spine/stats_facts.py by_use -> backend/astrolog/spine/stats_year.py _seconds: diversa perche' ordina setup o filtri per ore; quella somma il tempo
+backend/astrolog/spine/stats_facts.py by_use -> backend/astrolog/spine/planner_list.py shots: diversa perche' ordina pose gia' lette; quella interroga l'Archivio per oggetto di catalogo
+backend/astrolog/spine/stats_facts.py by_use -> backend/astrolog/pipeline/frame_judgments.py _by: diversa perche' ordina per ore e da' le chiavi; quella raggruppa i frame da giudicare
+backend/astrolog/spine/stats_facts.py by_use -> backend/astrolog/spine/project_read.py _offer_hours: diversa perche' ordina setup o filtri di un sito; quella legge le ore dei progetti da proporre
+backend/astrolog/spine/stats_facts.py by_use -> backend/astrolog/spine/stats_year.py filters: diversa perche' da' solo l'ordine; quella fa le righe e le barre, e la chiama
+backend/astrolog/spine/stats_facts.py Period -> backend/astrolog/spine/stats_facts.py period: diversa perche' e' la forma; quella la costruisce per un anno
+backend/astrolog/spine/stats_facts.py Period -> backend/astrolog/research/report_pages.py CalendarYear: diversa perche' e' un intervallo di giorni; quella le notti di un anno in un rapporto di Ricerca
+backend/astrolog/spine/stats_facts.py Period -> backend/astrolog/spine/stats_facts.py Period.x: diversa perche' e' la forma; quella ne mette una notte sull'asse
+backend/astrolog/spine/stats_facts.py Period -> backend/astrolog/research/by_measure.py Asked.row: diversa perche' e' un intervallo di giorni; quella prepara i parametri delle query di Ricerca
+backend/astrolog/spine/stats_facts.py Period -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' e' un intervallo di giorni; quella fa il calendario di un anno
+backend/astrolog/spine/stats_facts.py Period -> backend/astrolog/research/period_report.py Period: diversa perche' sa l'anno e mette le notti su un asse comune; quella e' il periodo chiesto a un rapporto, col suo nome
+backend/astrolog/spine/stats_facts.py Period.__contains__ -> backend/astrolog/spine/year.py _per_date: diversa perche' prova una data; quella interroga i frame per data
+backend/astrolog/spine/stats_facts.py Period.__contains__ -> backend/astrolog/research/report_pages.py _short: diversa perche' prova una data; quella dice se un periodo si disegna notte per notte
+backend/astrolog/spine/stats_facts.py Period.__contains__ -> backend/astrolog/api/models_review_apply.py UndatedEdit: diversa perche' prova una data; quella e' la risposta su una cartella senza data
+backend/astrolog/spine/stats_facts.py Period.__contains__ -> backend/astrolog/spine/group_store.py night: diversa perche' prova una data; quella legge la notte di un sito
+backend/astrolog/spine/stats_facts.py Period.__contains__ -> backend/astrolog/api/folders.py _contains: diversa perche' prova una data; quella rifiuta una cartella che ne contiene altre
+backend/astrolog/spine/stats_facts.py Period.x -> backend/astrolog/spine/year.py same_day: diversa perche' da' un posto 0-1 sull'asse; quella una data di un altro anno
+backend/astrolog/spine/stats_facts.py Period.x -> backend/astrolog/spine/stats_facts.py Period: diversa perche' mette una notte sull'asse; quella e' la forma che la contiene
+backend/astrolog/spine/stats_facts.py Period.x -> backend/astrolog/spine/search.py _day: diversa perche' da' un posto sull'asse; quella un modello di data per la ricerca
+backend/astrolog/spine/stats_facts.py Period.x -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' da' un posto sull'asse; quella fa il calendario di un anno
+backend/astrolog/spine/stats_facts.py Period.x -> backend/astrolog/api/models_search.py DateRead: diversa perche' da' un posto sull'asse; quella e' una data letta dal testo cercato
+backend/astrolog/spine/stats_facts.py Period.days -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' elenca le date di un periodo; quella dice ogni quanti giorni riosservare una stella
+backend/astrolog/spine/stats_facts.py Period.days -> backend/astrolog/research/report_pages.py _short: diversa perche' elenca le date; quella dice se un periodo si disegna notte per notte
+backend/astrolog/spine/stats_facts.py Period.days -> backend/astrolog/research/elements.py _period_d: diversa perche' elenca le date di un periodo; quella e' il periodo di un'orbita
+backend/astrolog/spine/stats_facts.py Period.days -> backend/astrolog/spine/stats_quality.py _by_pair: diversa perche' elenca le date; quella divide le misure fra due setup
+backend/astrolog/spine/stats_facts.py Period.days -> backend/astrolog/research/period_report.py periods: diversa perche' elenca le date di un periodo; quella i periodi fra cui scegliere un rapporto
+backend/astrolog/spine/stats_facts.py period -> backend/astrolog/spine/stats_year.py compared: diversa perche' da' i giorni di un anno; quella decide se fermare l'anno accanto allo stesso giorno, e la chiama
+backend/astrolog/spine/stats_facts.py period -> backend/astrolog/research/period_report.py periods: diversa perche' da' un anno di un sito; quella i periodi pronti di un rapporto di Ricerca
+backend/astrolog/spine/stats_facts.py period -> backend/astrolog/spine/stats_facts.py Period: diversa perche' costruisce quella forma per un anno
+backend/astrolog/spine/stats_facts.py period -> backend/astrolog/api/statistics.py statistics: diversa perche' da' i giorni di un anno; quella e' la rotta della pagina
+backend/astrolog/spine/stats_facts.py period -> backend/astrolog/research/report_pages.py CalendarYear: diversa perche' da' i giorni di un anno; quella e' un anno dentro un rapporto di Ricerca
+backend/astrolog/spine/stats_facts.py StatsAxis -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' e' l'asse di un grafico; quella il riquadro del cielo che ne ha due
+backend/astrolog/spine/stats_facts.py StatsAxis -> backend/astrolog/spine/stats_facts.py axis_of: diversa perche' e' la forma; quella la calcola dai valori
+backend/astrolog/spine/stats_facts.py StatsAxis -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' e' l'asse di un grafico; quella il riquadro delle ore che ne ha due
+backend/astrolog/spine/stats_facts.py StatsAxis -> backend/astrolog/spine/tower_charts.py _Axis: diversa perche' e' l'asse dei valori con le tacche; quella l'asse del tempo di una notte
+backend/astrolog/spine/stats_facts.py StatsAxis -> backend/astrolog/spine/asked_plan.py write: diversa perche' e' l'asse di un grafico; quella scrive il piano dato al plugin
+backend/astrolog/spine/stats_facts.py StatsAxis -> backend/astrolog/ephemeris/edges.py Edge: diversa perche' e' l'asse di un grafico; quella un bordo dell'orizzonte
+backend/astrolog/spine/stats_facts.py StatsAxis -> backend/astrolog/sky_maps.py Look: diversa perche' e' l'asse di un grafico; quella i livelli di una mappa del cielo
+backend/astrolog/spine/stats_facts.py axis_of -> backend/astrolog/spine/stats_facts.py StatsAxis: diversa perche' calcola quella forma dai valori
+backend/astrolog/spine/stats_facts.py axis_of -> backend/astrolog/spine/tower_charts.py _chart: diversa perche' sceglie tacche tonde intorno ai dati; quella disegna una misura della Torre sulla sua scala
+backend/astrolog/spine/stats_facts.py axis_of -> backend/astrolog/pipeline/pixel_stats.py _inside: diversa perche' sceglie le tacche di un asse; quella segna i pixel fra due valori
+backend/astrolog/spine/stats_facts.py axis_of -> backend/astrolog/site_of.py Site.covers: diversa perche' sceglie le tacche di un asse; quella dice se una direzione e' coperta
+backend/astrolog/spine/stats_facts.py axis_of -> backend/astrolog/robust.py Bounds: diversa perche' sceglie le tacche di un asse; quella e' un limite statistico
+backend/astrolog/spine/stats_facts.py in_pixels -> backend/astrolog/spine/stats_facts.py Facts.scale_of: diversa perche' fa la mediana in pixel e usa quella per la scala
+backend/astrolog/spine/stats_facts.py in_pixels -> backend/astrolog/robust.py relative_bounds: diversa perche' fa una mediana in pixel; quella i limiti intorno a una mediana
+backend/astrolog/spine/stats_facts.py in_pixels -> backend/astrolog/units.py in_arcsec: diversa perche' va da arcsec a pixel e fa la mediana di piu' notti; quella converte un valore nel verso opposto
+backend/astrolog/spine/stats_facts.py in_pixels -> backend/astrolog/weather/judge.py _axis: diversa perche' fa una mediana in pixel; quella l'asse di una misura del meteo
+backend/astrolog/spine/stats_facts.py in_pixels -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' fa una mediana in pixel; quella ricava i micron del pixel
+backend/astrolog/spine/stats_quality.py StatsPoint -> backend/astrolog/spine/stats_quality.py StatsLegend: diversa perche' e' una notte sul grafico; quella la riga di un setup con la mediana di tutte
+backend/astrolog/spine/stats_quality.py StatsPoint -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' e' una notte misurata coi quartili; quella segna solo quando arriva un setup
+backend/astrolog/spine/stats_quality.py StatsPoint -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' un punto; quella il grafico intero
+backend/astrolog/spine/stats_quality.py StatsPoint -> backend/astrolog/spine/stats_quality.py _point: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_quality.py StatsPoint -> backend/astrolog/spine/stats_facts.py StatsRig: diversa perche' e' una notte sul grafico; quella descrive un setup
+backend/astrolog/spine/stats_quality.py StatsLine -> backend/astrolog/spine/stats_quality.py _moving: diversa perche' e' la forma di un tratto; quella ne calcola i punti
+backend/astrolog/spine/stats_quality.py StatsLine -> backend/astrolog/spine/stats_quality.py _lines: diversa perche' e' la forma di un tratto; quella li fa tutti
+backend/astrolog/spine/stats_quality.py StatsLine -> backend/astrolog/spine/stats_quality.py StatsLegend: diversa perche' e' un tratto di mediana mobile; quella una riga della legenda
+backend/astrolog/spine/stats_quality.py StatsLine -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' e' un tratto di mediana mobile; quella la prima notte di un setup
+backend/astrolog/spine/stats_quality.py StatsLine -> backend/astrolog/spine/stats_quality.py StatsPoint: diversa perche' e' un tratto di mediana mobile; quella una notte sola coi quartili
+backend/astrolog/spine/stats_quality.py StatsLegend -> backend/astrolog/spine/stats_quality.py StatsPoint: diversa perche' riassume tutte le notti di un setup; quella ne porta una
+backend/astrolog/spine/stats_quality.py StatsLegend -> backend/astrolog/spine/stats_quality.py StatsLine: diversa perche' e' una riga della legenda; quella un tratto di mediana mobile
+backend/astrolog/spine/stats_quality.py StatsLegend -> backend/astrolog/spine/stats_year.py StatsGlance: diversa perche' e' la mediana di una misura per setup; quella i numeri dell'anno
+backend/astrolog/spine/stats_quality.py StatsLegend -> backend/astrolog/spine/stats_quality.py _moving: diversa perche' e' una riga della legenda; quella calcola la mediana mobile
+backend/astrolog/spine/stats_quality.py StatsLegend -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' e' una riga della legenda; quella la prima notte di un setup
+backend/astrolog/spine/stats_quality.py StatsQuality -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' e' il grafico di una misura dei frame; quella il grafico delle ore
+backend/astrolog/spine/stats_quality.py StatsQuality -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' e' una misura per setup, notte per notte; quella il cielo del sito per mese e ora
+backend/astrolog/spine/stats_quality.py StatsQuality -> backend/astrolog/api/models_statistics.py StatisticsOut: diversa perche' e' una misura chiesta a parte; quella e' la pagina
+backend/astrolog/spine/stats_quality.py StatsQuality -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' e' il grafico di una misura; quella la prima notte di un setup
+backend/astrolog/spine/stats_quality.py StatsQuality -> backend/astrolog/spine/stats_facts.py Measure: diversa perche' e' il grafico pronto; quella la riga letta di una notte
+backend/astrolog/spine/stats_quality.py Asked -> backend/astrolog/api/statistics.py quality: diversa perche' tiene le scelte gia' risolte; quella e' la rotta che le riceve
+backend/astrolog/spine/stats_quality.py Asked -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' sono le scelte di un grafico; quella il piano chiesto dal plugin
+backend/astrolog/spine/stats_quality.py Asked -> backend/astrolog/api/statistics.py _years: diversa perche' tiene le scelte; quella ne risolve gli anni
+backend/astrolog/spine/stats_quality.py Asked -> backend/astrolog/research/by_measure.py Asked: diversa perche' sono misura, anni e setup dei frame; quella i filtri delle misure di Ricerca
+backend/astrolog/spine/stats_quality.py Asked -> backend/astrolog/research/by_measure.py years: diversa perche' tiene le scelte di un grafico; quella elenca gli anni delle misure di Ricerca
+backend/astrolog/spine/stats_quality.py quality -> backend/astrolog/spine/stats_quality.py _by_pair: diversa perche' fa il grafico intero; quella ne divide le misure fra due setup
+backend/astrolog/spine/stats_quality.py quality -> backend/astrolog/spine/stats_quality.py _by_year: diversa perche' fa il grafico intero; quella ne divide le misure fra due anni
+backend/astrolog/spine/stats_quality.py quality -> backend/astrolog/api/statistics.py quality: diversa perche' fa il grafico; quella e' la rotta che risolve le scelte
+backend/astrolog/spine/stats_quality.py quality -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' fa il grafico di una misura; quella il calendario di un anno
+backend/astrolog/spine/stats_quality.py quality -> backend/astrolog/api/statistics.py statistics: diversa perche' fa il grafico di una misura; quella e' la rotta della pagina
+backend/astrolog/spine/stats_quality.py _pair -> backend/astrolog/spine/gear_numbers.py _used: diversa perche' sceglie due setup da confrontare; quella il pezzo di un setup da cui leggere un numero
+backend/astrolog/spine/stats_quality.py _pair -> backend/astrolog/login/sessions.py every: diversa perche' sceglie due setup; quella elenca i dispositivi entrati
+backend/astrolog/spine/stats_quality.py _pair -> backend/astrolog/research/objects.py stations: diversa perche' sceglie due setup; quella elenca le stazioni delle misure di Ricerca
+backend/astrolog/spine/stats_quality.py _pair -> backend/astrolog/spine/stats_quality.py Asked: diversa perche' risolve i due setup; quella tiene le scelte
+backend/astrolog/spine/stats_quality.py _pair -> backend/astrolog/spine/stats_quality.py quality: diversa perche' risolve i due setup; quella fa il grafico e la chiama
+backend/astrolog/spine/stats_quality.py _by_pair -> backend/astrolog/spine/stats_quality.py quality: diversa perche' divide le misure fra due setup; quella fa il grafico e la chiama
+backend/astrolog/spine/stats_quality.py _by_pair -> backend/astrolog/spine/stats_quality.py _by_year: diversa perche' mette due setup sullo stesso periodo; quella due anni dello stesso setup
+backend/astrolog/spine/stats_quality.py _by_pair -> backend/astrolog/spine/stats_facts.py Period.days: diversa perche' divide le misure fra due setup; quella elenca le date
+backend/astrolog/spine/stats_quality.py _by_pair -> backend/astrolog/spine/stats_year.py compared: diversa perche' divide le misure fra due setup; quella da' i giorni dell'anno accanto
+backend/astrolog/spine/stats_quality.py _by_pair -> backend/astrolog/spine/stats_seasons.py _asked: diversa perche' divide le misure fra due setup; quella dice se delle date sono di anni chiesti
+backend/astrolog/spine/stats_quality.py _by_year -> backend/astrolog/spine/stats_quality.py _by_pair: diversa perche' mette due anni uno sull'altro; quella due setup dello stesso periodo
+backend/astrolog/spine/stats_quality.py _by_year -> backend/astrolog/spine/stats_quality.py quality: diversa perche' divide le misure fra due anni; quella fa il grafico e la chiama
+backend/astrolog/spine/stats_quality.py _by_year -> backend/astrolog/spine/stats_facts.py period: diversa perche' divide le misure fra due anni e usa quella per i giorni
+backend/astrolog/spine/stats_quality.py _by_year -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' divide le misure fra due anni; quella fa il calendario di uno
+backend/astrolog/spine/stats_quality.py _by_year -> backend/astrolog/spine/stats_year.py compared: diversa perche' tiene l'anno accanto intero; quella lo ferma allo stesso giorno
+backend/astrolog/spine/stats_quality.py _point -> backend/astrolog/api/statistics.py quality: diversa perche' fa un punto; quella e' la rotta del grafico
+backend/astrolog/spine/stats_quality.py _point -> backend/astrolog/spine/stats_quality.py StatsPoint: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_quality.py _point -> backend/astrolog/spine/stats_year.py setups: diversa perche' fa il punto di una notte; quella riassume un setup sul periodo
+backend/astrolog/spine/stats_quality.py _point -> backend/astrolog/spine/stats_year.py _new_rigs: diversa perche' fa il punto di una notte; quella trova la prima notte dei setup
+backend/astrolog/spine/stats_quality.py _point -> backend/astrolog/spine/stats_quality.py quality: diversa perche' fa un punto; quella il grafico, e la chiama
+backend/astrolog/spine/stats_quality.py _lines -> backend/astrolog/spine/stats_quality.py StatsLine: diversa perche' fa tutti i tratti; quella e' la forma di uno
+backend/astrolog/spine/stats_quality.py _lines -> backend/astrolog/spine/stats_quality.py _stretches: diversa perche' fa le linee di ogni setup e usa quella per tagliare ai buchi
+backend/astrolog/spine/stats_quality.py _lines -> backend/astrolog/spine/stats_quality.py _moving: diversa perche' fa le linee di ogni setup e usa quella per la mediana mobile
+backend/astrolog/spine/stats_quality.py _lines -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' fa le linee; quella e' il grafico che le contiene
+backend/astrolog/spine/stats_quality.py _lines -> backend/astrolog/spine/stats_seasons.py _of_frames: diversa perche' fa mediane mobili notte per notte; quella una mediana sola per casella
+backend/astrolog/spine/stats_quality.py _moving -> backend/astrolog/spine/stats_quality.py StatsLine: diversa perche' calcola i punti; quella e' la forma del tratto
+backend/astrolog/spine/stats_quality.py _moving -> backend/astrolog/spine/stats_quality.py _lines: diversa perche' calcola un tratto; quella li fa tutti e la chiama
+backend/astrolog/spine/stats_quality.py _moving -> backend/astrolog/spine/stats_quality.py StatsLegend: diversa perche' calcola la mediana mobile; quella e' una riga della legenda
+backend/astrolog/spine/stats_quality.py _moving -> backend/astrolog/spine/stats_seasons.py _of_frames: diversa perche' fa una mediana per notte coi vicini; quella una sola per casella
+backend/astrolog/spine/stats_quality.py _moving -> backend/astrolog/units.py median: diversa perche' fa scorrere una finestra sulle notti; quella e' la mediana di un insieme
+backend/astrolog/spine/stats_quality.py _stretches -> backend/astrolog/spine/stats_quality.py _lines: diversa perche' taglia ai buchi; quella fa le linee e la chiama
+backend/astrolog/spine/stats_quality.py _stretches -> backend/astrolog/weather/events.py _stretches: diversa perche' taglia le notti dove manca quasi un mese; quella unisce ore con la stessa chiave
+backend/astrolog/spine/stats_quality.py _stretches -> backend/astrolog/spine/night_light.py _spans: diversa perche' taglia le notti ai buchi; quella unisce ore con la stessa parola
+backend/astrolog/spine/stats_quality.py _stretches -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' taglia ai buchi; quella e' il grafico
+backend/astrolog/spine/stats_quality.py _stretches -> backend/astrolog/pipeline/site_sky.py _month_index: diversa perche' taglia le notti ai buchi; quella numera i mesi
+backend/astrolog/spine/stats_quality.py _legend -> backend/astrolog/spine/stats_year.py setups: diversa perche' da' la mediana di una misura qualunque nei due anni; quella ore, notti e FWHM di un periodo
+backend/astrolog/spine/stats_quality.py _legend -> backend/astrolog/spine/stats_seasons.py _of_frames: diversa perche' fa una riga per setup; quella una casella di un mese
+backend/astrolog/spine/stats_quality.py _legend -> backend/astrolog/spine/stats_quality.py _by_year: diversa perche' riassume le misure; quella le divide fra due anni
+backend/astrolog/spine/stats_quality.py _legend -> backend/astrolog/spine/stats_year.py filters: diversa perche' fa le righe per setup di una misura; quella le ore per filtro
+backend/astrolog/spine/stats_quality.py _legend -> backend/astrolog/spine/stats_facts.py in_pixels: diversa perche' fa le righe della legenda e usa quella per i pixel
+backend/astrolog/spine/stats_quality.py StatsSkyMonth -> backend/astrolog/spine/stats_quality.py _sky_month: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_quality.py StatsSkyMonth -> backend/astrolog/api/models_site.py SkyMonthMark: diversa perche' porta la brillanza del mese, senza e con Luna; quella dice solo se il mese ha misure
+backend/astrolog/spine/stats_quality.py StatsSkyMonth -> backend/astrolog/spine/planner_object.py Month: diversa perche' e' il cielo di un mese; quella le ore visibili di un oggetto
+backend/astrolog/spine/stats_quality.py StatsSkyMonth -> backend/astrolog/api/nights.py night_month: diversa perche' e' il cielo di un mese; quella la rotta del calendario delle Notti
+backend/astrolog/spine/stats_quality.py StatsSkyMonth -> backend/astrolog/spine/stats_seasons.py _month: diversa perche' e' il cielo di un mese; quella ne da' i giorni
+backend/astrolog/spine/stats_quality.py StatsSkyHour -> backend/astrolog/weather/nights.py HourSky: diversa perche' e' la brillanza misurata a un'ora; quella la fascia di buio di un'ora di previsione
+backend/astrolog/spine/stats_quality.py StatsSkyHour -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' e' un'ora; quella il riquadro intero del cielo
+backend/astrolog/spine/stats_quality.py StatsSkyHour -> backend/astrolog/spine/tower_charts.py TowerHour: diversa perche' porta la brillanza a un'ora; quella una tacca dell'asse della Torre
+backend/astrolog/spine/stats_quality.py StatsSkyHour -> backend/astrolog/weather/view.py _sky_by_hour: diversa perche' e' misurata dai frame; quella legge la previsione
+backend/astrolog/spine/stats_quality.py StatsSkyHour -> backend/astrolog/weather/judge.py hour_levels: diversa perche' porta la brillanza a un'ora; quella giudica le misure del meteo
+backend/astrolog/spine/stats_quality.py StatsSky -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' e' il riquadro del cielo; quella il riquadro delle ore
+backend/astrolog/spine/stats_quality.py StatsSky -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' il cielo del sito per mese e ora; quella una misura per setup notte per notte
+backend/astrolog/spine/stats_quality.py StatsSky -> backend/astrolog/spine/stats_quality.py sky: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_quality.py StatsSky -> backend/astrolog/api/models_statistics.py StatisticsOut: diversa perche' e' un riquadro; quella la risposta che lo contiene
+backend/astrolog/spine/stats_quality.py StatsSky -> backend/astrolog/spine/stats_facts.py StatsAxis: diversa perche' e' un riquadro; quella un suo asse
+backend/astrolog/spine/stats_quality.py sky -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_quality.py sky -> backend/astrolog/spine/stats_year.py totals: diversa perche' fa le mediane del cielo; quella somma ore e notti
+backend/astrolog/spine/stats_quality.py sky -> backend/astrolog/spine/stats_year.py setups: diversa perche' fa il cielo del sito, senza setup; quella riassume ogni setup
+backend/astrolog/spine/stats_quality.py sky -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' fa il cielo per mese e ora; quella il calendario
+backend/astrolog/spine/stats_quality.py sky -> backend/astrolog/spine/stats_seasons.py _of_frames: diversa perche' fa il riquadro del cielo di un periodo; quella una casella della griglia
+backend/astrolog/spine/stats_quality.py _sky_month -> backend/astrolog/api/nights.py night_month: diversa perche' fa le mediane del cielo di un mese; quella e' la rotta del calendario delle Notti
+backend/astrolog/spine/stats_quality.py _sky_month -> backend/astrolog/spine/stats_quality.py StatsSkyMonth: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_quality.py _sky_month -> backend/astrolog/spine/stats_seasons.py _month: diversa perche' fa le mediane di un mese; quella ne da' i giorni
+backend/astrolog/spine/stats_quality.py _sky_month -> backend/astrolog/spine/planner_object.py Month: diversa perche' fa le mediane del cielo; quella e' la visibilita' di un oggetto
+backend/astrolog/spine/stats_quality.py _sky_month -> backend/astrolog/api/models_nights.py NightMonth: diversa perche' fa le mediane del cielo; quella e' un mese del calendario delle Notti
+backend/astrolog/spine/stats_seasons.py SeasonMeasure -> backend/astrolog/selection/shots.py Shot.value: diversa perche' elenca le voci della griglia; quella legge il valore di un frame
+backend/astrolog/spine/stats_seasons.py SeasonMeasure -> backend/astrolog/measure_list.py RigMeasure: diversa perche' sono le voci fra cui si sceglie, meteo, notti e ore comprese; quella le chiavi delle misure scritte
+backend/astrolog/spine/stats_seasons.py SeasonMeasure -> frontend/src/ProgettiDati.ts vociDelleMisure: diversa perche' elenca le voci della griglia; quella scrive le mediane di un progetto
+backend/astrolog/spine/stats_seasons.py SeasonMeasure -> backend/astrolog/api/models_projects.py ProjectMeasures: diversa perche' elenca le voci della griglia; quella porta le mediane di un progetto
+backend/astrolog/spine/stats_seasons.py SeasonMeasure -> backend/astrolog/spine/planner_object.py season_of: diversa perche' elenca le voci della griglia; quella da' la stagione di un oggetto
+backend/astrolog/spine/stats_seasons.py Empty -> backend/astrolog/spine/stats_seasons.py _of_seeing: diversa perche' elenca i motivi di una casella vuota; quella ne riempie una
+backend/astrolog/spine/stats_seasons.py Empty -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' elenca i motivi di una casella vuota; quella la calcola
+backend/astrolog/spine/stats_seasons.py Empty -> backend/astrolog/spine/nights.py empty: diversa perche' dice perche' una casella e' vuota; quella perche' l'archivio non ha notti
+backend/astrolog/spine/stats_seasons.py Empty -> backend/astrolog/research/reports.py _given: diversa perche' elenca i motivi di una casella vuota; quella legge un campo dell'AAVSO
+backend/astrolog/spine/stats_seasons.py Empty -> backend/astrolog/spine/stats_seasons.py StatsCell: diversa perche' e' il motivo; quella la casella che lo porta
+backend/astrolog/spine/stats_seasons.py StatsCell -> backend/astrolog/spine/stats_facts.py StatsSite: diversa perche' e' una casella della griglia; quella descrive un sito
+backend/astrolog/spine/stats_seasons.py StatsCell -> backend/astrolog/spine/stats_seasons.py _shade: diversa perche' e' la forma; quella le da' la tinta
+backend/astrolog/spine/stats_seasons.py StatsCell -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' e' la forma; quella la calcola
+backend/astrolog/spine/stats_seasons.py StatsCell -> backend/astrolog/spine/stats_year.py StatsTotals: diversa perche' e' un valore solo, o il motivo per cui manca; quella tutti i numeri di un periodo
+backend/astrolog/spine/stats_seasons.py StatsCell -> backend/astrolog/spine/stats_seasons.py _of_frames: diversa perche' e' la forma; quella la riempie dalle misure
+backend/astrolog/spine/stats_seasons.py StatsYear -> backend/astrolog/spine/stats_year.py StatsFilterBar: diversa perche' e' una riga di dodici caselle; quella una barra per filtro
+backend/astrolog/spine/stats_seasons.py StatsYear -> backend/astrolog/research/period_report.py _months_before: diversa perche' e' una riga della griglia; quella sposta una data di mesi
+backend/astrolog/spine/stats_seasons.py StatsYear -> backend/astrolog/research/by_measure.py Asked.row: diversa perche' e' una riga della griglia; quella prepara i parametri delle query di Ricerca
+backend/astrolog/spine/stats_seasons.py StatsYear -> backend/astrolog/spine/stats_year.py _filter_bars: diversa perche' e' una riga della griglia; quella fa le barre per filtro
+backend/astrolog/spine/stats_seasons.py StatsYear -> backend/astrolog/research/statistics.py _month_counts: diversa perche' e' una riga della griglia; quella conta le misure di Ricerca per mese
+backend/astrolog/spine/stats_seasons.py StatsSeasons -> backend/astrolog/api/statistics.py seasons: diversa perche' e' la forma della risposta; quella e' la rotta
+backend/astrolog/spine/stats_seasons.py StatsSeasons -> backend/astrolog/spine/stats_seasons.py seasons: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_seasons.py StatsSeasons -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' la griglia mesi per anni; quella una misura notte per notte
+backend/astrolog/spine/stats_seasons.py StatsSeasons -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' e' la griglia mesi per anni; quella il cielo di un periodo
+backend/astrolog/spine/stats_seasons.py StatsSeasons -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' e' la griglia mesi per anni; quella le ore di un periodo
+backend/astrolog/spine/stats_seasons.py _Grid -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' tiene cio' che le caselle condividono; quella ne calcola una
+backend/astrolog/spine/stats_seasons.py _Grid -> backend/astrolog/spine/stats_seasons.py seasons: diversa perche' tiene cio' che le caselle condividono; quella fa la griglia e la crea
+backend/astrolog/spine/stats_seasons.py _Grid -> backend/astrolog/api/statistics.py seasons: diversa perche' tiene cio' che le caselle condividono; quella e' la rotta
+backend/astrolog/spine/stats_seasons.py _Grid -> backend/astrolog/spine/normalize_rig.py Writing: diversa perche' serve a leggere la griglia; quella alle scritture dei setup di una scansione
+backend/astrolog/spine/stats_seasons.py _Grid -> backend/astrolog/spine/stats_seasons.py _season: diversa perche' tiene cio' che le caselle condividono; quella ne calcola una di stagione
+backend/astrolog/spine/stats_seasons.py seasons -> backend/astrolog/api/statistics.py seasons: diversa perche' fa la griglia; quella e' la rotta che risolve sito e setup
+backend/astrolog/spine/stats_seasons.py seasons -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' fa la griglia intera; quella una casella
+backend/astrolog/spine/stats_seasons.py seasons -> backend/astrolog/spine/stats_seasons.py StatsSeasons: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_seasons.py seasons -> backend/astrolog/spine/stats_seasons.py _Grid: diversa perche' fa la griglia; quella tiene cio' che le caselle condividono
+backend/astrolog/spine/stats_seasons.py seasons -> backend/astrolog/spine/stats_seasons.py _season: diversa perche' fa la griglia intera; quella la casella di una stagione
+backend/astrolog/spine/stats_seasons.py _month -> backend/astrolog/spine/moon_calendar.py nights_of: diversa perche' da' un mese qualunque come periodo; quella le date di questo mese e del prossimo per la Luna
+backend/astrolog/spine/stats_seasons.py _month -> backend/astrolog/api/models_year.py YearMonthOut: diversa perche' da' i giorni di un mese; quella e' una barra dell'anno della Dashboard
+backend/astrolog/spine/stats_seasons.py _month -> backend/astrolog/api/nights.py night_month: diversa perche' da' i giorni di un mese; quella e' la rotta del calendario delle Notti
+backend/astrolog/spine/stats_seasons.py _month -> backend/astrolog/research/report_pages.py _slot: diversa perche' da' i giorni di un mese; quella la barra in cui cade una notte
+backend/astrolog/spine/stats_seasons.py _month -> backend/astrolog/api/models_nights.py NightMonth: diversa perche' da' i giorni di un mese; quella e' un mese del calendario delle Notti
+backend/astrolog/spine/stats_seasons.py _whole -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' dice se un mese e' finito; quella ne calcola la casella
+backend/astrolog/spine/stats_seasons.py _whole -> backend/astrolog/spine/stats_seasons.py _lived: diversa perche' dice se un mese e' finito; quella elenca le date gia' vissute
+backend/astrolog/spine/stats_seasons.py _whole -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' dice se un mese e' finito; quella fa il calendario
+backend/astrolog/spine/stats_seasons.py _whole -> backend/astrolog/spine/stats_facts.py Period.days: diversa perche' dice se un mese e' finito; quella elenca le date
+backend/astrolog/spine/stats_seasons.py _whole -> backend/astrolog/spine/stats_quality.py _by_pair: diversa perche' dice se un mese e' finito; quella divide le misure fra due setup
+backend/astrolog/spine/stats_seasons.py _shade -> backend/astrolog/research/reports.py _given: diversa perche' da' la tinta a una casella; quella legge un campo dell'AAVSO
+backend/astrolog/spine/stats_seasons.py _shade -> backend/astrolog/spine/stats_seasons.py StatsCell: diversa perche' da' la tinta; quella e' la forma della casella
+backend/astrolog/spine/stats_seasons.py _shade -> backend/astrolog/spine/stats_seasons.py seasons: diversa perche' da' la tinta a una casella; quella fa la griglia e la chiama
+backend/astrolog/spine/stats_seasons.py _shade -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' da' la tinta; quella calcola il valore
+backend/astrolog/spine/stats_seasons.py _shade -> backend/astrolog/robust.py _kth_gap: diversa perche' da' la tinta a una casella; quella cerca una distanza fra coppie di valori
+backend/astrolog/spine/stats_seasons.py _lived -> backend/astrolog/api/research_report.py read_periods: diversa perche' elenca le date vissute al sito; quella e' la rotta dei periodi di un rapporto
+backend/astrolog/spine/stats_seasons.py _lived -> backend/astrolog/spine/stats_seasons.py _whole: diversa perche' elenca le date vissute; quella dice se un mese e' finito
+backend/astrolog/spine/stats_seasons.py _lived -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' elenca le date; quella calcola la casella e la chiama
+backend/astrolog/spine/stats_seasons.py _lived -> backend/astrolog/api/statistics.py _clock: diversa perche' elenca le date vissute; quella da' stanotte e l'ultima dell'archivio
+backend/astrolog/spine/stats_seasons.py _lived -> backend/astrolog/api/statistics.py _facts: diversa perche' elenca le date vissute; quella sceglie il sito
+backend/astrolog/spine/stats_seasons.py _asked -> backend/astrolog/spine/stats_facts.py Facts.waiting: diversa perche' dice se le date sono tutte di anni chiesti; quella conta le notti ancora senza meteo
+backend/astrolog/spine/stats_seasons.py _asked -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' dice se delle date sono di anni chiesti; quella fa il calendario
+backend/astrolog/spine/stats_seasons.py _asked -> backend/astrolog/api/statistics.py _years: diversa perche' dice se delle date sono di anni chiesti; quella risolve la scelta degli anni
+backend/astrolog/spine/stats_seasons.py _asked -> backend/astrolog/spine/stats_quality.py _by_year: diversa perche' dice se delle date sono di anni chiesti; quella divide le misure fra due anni
+backend/astrolog/spine/stats_seasons.py _asked -> backend/astrolog/api/statistics.py statistics: diversa perche' dice se delle date sono di anni chiesti; quella e' la rotta della pagina
+backend/astrolog/spine/stats_seasons.py _cell -> backend/astrolog/spine/stats_seasons.py _of_transparency: diversa perche' sceglie come riempire la casella; quella lo fa per la Trasparenza
+backend/astrolog/spine/stats_seasons.py _cell -> backend/astrolog/spine/stats_seasons.py _Grid: diversa perche' calcola una casella; quella tiene cio' che condividono
+backend/astrolog/spine/stats_seasons.py _cell -> backend/astrolog/spine/stats_seasons.py _season: diversa perche' calcola una casella su certi giorni; quella sceglie gli anni di una stagione e la chiama
+backend/astrolog/spine/stats_seasons.py _cell -> backend/astrolog/spine/stats_seasons.py seasons: diversa perche' calcola una casella; quella la griglia intera
+backend/astrolog/spine/stats_seasons.py _cell -> backend/astrolog/spine/stats_seasons.py _of_frames: diversa perche' sceglie come riempire la casella; quella lo fa per le misure dei frame
+backend/astrolog/spine/stats_seasons.py _of_transparency -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' fa la sola Trasparenza; quella sceglie la misura e la chiama
+backend/astrolog/spine/stats_seasons.py _of_transparency -> backend/astrolog/spine/stats_seasons.py _of_frames: diversa perche' conta ogni notte del sito dal meteo; quella solo le notti con frame misurati
+backend/astrolog/spine/stats_seasons.py _of_transparency -> backend/astrolog/spine/stats_seasons.py _of_seeing: diversa perche' una casella vuota aspetta l'archivio; quella non e' stata conservata prima di una data
+backend/astrolog/spine/stats_seasons.py _of_transparency -> frontend/src/MeteoMisure.tsx fattiDellaNotte: diversa perche' fa la mediana di un mese; quella mostra i fatti di una notte prevista
+backend/astrolog/spine/stats_seasons.py _of_transparency -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' fa la mediana di un mese; quella il calendario
+backend/astrolog/spine/stats_seasons.py _of_seeing -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' fa il solo seeing; quella sceglie la misura e la chiama
+backend/astrolog/spine/stats_seasons.py _of_seeing -> backend/astrolog/spine/stats_seasons.py _of_transparency: diversa perche' vuota dice da quando il seeing si conserva; quella se l'archivio deve ancora arrivare
+backend/astrolog/spine/stats_seasons.py _of_seeing -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' fa la mediana di un mese passato; quella scrive una nota sul seeing di stanotte
+backend/astrolog/spine/stats_seasons.py _of_seeing -> backend/astrolog/weather/setups.py judged: diversa perche' fa la mediana di un mese; quella giudica i setup col seeing previsto
+backend/astrolog/spine/stats_seasons.py _of_seeing -> backend/astrolog/levels.py sampling_of: diversa perche' fa la mediana di un mese; quella giudica il campionamento
+backend/astrolog/spine/stats_seasons.py _of_frames -> backend/astrolog/spine/stats_year.py setups: diversa perche' fa una casella di un mese o di una stagione; quella una riga per setup con ore e notti
+backend/astrolog/spine/stats_seasons.py _of_frames -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' fa le sole misure dei frame; quella sceglie la misura e la chiama
+backend/astrolog/spine/stats_seasons.py _of_frames -> backend/astrolog/spine/stats_quality.py _legend: diversa perche' fa una casella di un mese; quella una riga per setup
+backend/astrolog/spine/stats_seasons.py _of_frames -> backend/astrolog/spine/stats_seasons.py _of_transparency: diversa perche' conta le notti con frame misurati; quella ogni notte del sito dal meteo
+backend/astrolog/spine/stats_seasons.py _of_frames -> backend/astrolog/spine/stats_quality.py sky: diversa perche' fa una casella della griglia; quella il riquadro del cielo di un periodo
+backend/astrolog/spine/stats_seasons.py _averaged -> backend/astrolog/spine/research_moving.py _starts: diversa perche' fa la media di caselle; quella cerca dove puo' cominciare un blocco
+backend/astrolog/spine/stats_seasons.py _averaged -> backend/astrolog/research/supernovae.py _cells: diversa perche' fa la media di caselle; quella legge le celle di una tabella web
+backend/astrolog/spine/stats_seasons.py _averaged -> backend/astrolog/research/supernovae.py _rows: diversa perche' fa la media di caselle; quella legge le righe di una tabella web
+backend/astrolog/spine/stats_seasons.py _averaged -> backend/astrolog/pipeline/debayer.py pattern_of: diversa perche' fa la media di caselle; quella trova la matrice di Bayer
+backend/astrolog/spine/stats_seasons.py _averaged -> backend/astrolog/research/reports.py _aavso: diversa perche' fa la media di caselle; quella legge un'osservazione dell'AAVSO
+backend/astrolog/spine/stats_seasons.py _month_mean -> backend/astrolog/spine/stats_seasons.py _season: diversa perche' fa la media di un mese sugli anni; quella una stagione di tre mesi, col dicembre prima
+backend/astrolog/spine/stats_seasons.py _month_mean -> backend/astrolog/api/nights.py night_month: diversa perche' fa la media di un mese sugli anni; quella e' la rotta del calendario delle Notti
+backend/astrolog/spine/stats_seasons.py _month_mean -> backend/astrolog/spine/stats_seasons.py _month: diversa perche' fa una media; quella da' i giorni di un mese
+backend/astrolog/spine/stats_seasons.py _month_mean -> backend/astrolog/spine/planner_object.py Month: diversa perche' fa una media sugli anni; quella e' la visibilita' di un oggetto in un mese
+backend/astrolog/spine/stats_seasons.py _month_mean -> backend/astrolog/spine/stats_quality.py _sky_month: diversa perche' fa la media delle caselle sugli anni; quella le mediane del cielo di un mese
+backend/astrolog/spine/stats_seasons.py _season -> backend/astrolog/spine/stats_seasons.py _cell: diversa perche' sceglie gli anni di una stagione; quella calcola la casella
+backend/astrolog/spine/stats_seasons.py _season -> backend/astrolog/spine/stats_seasons.py _month_mean: diversa perche' fa tre mesi, col dicembre prima, e le misure tutte insieme; quella un mese solo
+backend/astrolog/spine/stats_seasons.py _season -> backend/astrolog/api/statistics.py seasons: diversa perche' fa la casella di una stagione; quella e' la rotta
+backend/astrolog/spine/stats_seasons.py _season -> backend/astrolog/spine/stats_seasons.py seasons: diversa perche' fa la casella di una stagione; quella la griglia intera
+backend/astrolog/spine/stats_seasons.py _season -> backend/astrolog/api/statistics.py _years: diversa perche' fa la casella di una stagione; quella risolve la scelta degli anni
+backend/astrolog/spine/stats_year.py _seconds -> backend/astrolog/spine/planner_list.py shots: diversa perche' somma il tempo di pose gia' lette; quella interroga l'Archivio per oggetto
+backend/astrolog/spine/stats_year.py _seconds -> backend/astrolog/spine/stats_facts.py by_use: diversa perche' somma il tempo; quella ordina setup o filtri
+backend/astrolog/spine/stats_year.py _seconds -> backend/astrolog/pipeline/frame_judgments.py _by: diversa perche' somma il tempo; quella raggruppa i frame da giudicare
+backend/astrolog/spine/stats_year.py _seconds -> backend/astrolog/spine/stats_facts.py Facts.of_rig: diversa perche' somma il tempo; quella filtra per setup
+backend/astrolog/spine/stats_year.py _seconds -> backend/astrolog/spine/stats_year.py totals: diversa perche' somma solo il tempo; quella tutti i numeri del periodo, e la chiama
+backend/astrolog/spine/stats_year.py StatsTotals -> backend/astrolog/spine/stats_facts.py StatsSite: diversa perche' sono i numeri di un periodo; quella descrive un sito
+backend/astrolog/spine/stats_year.py StatsTotals -> backend/astrolog/spine/stats_year.py totals: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_year.py StatsTotals -> backend/astrolog/spine/stats_year.py StatsFilter: diversa perche' e' il totale del periodo con notti buone e resa; quella la parte di un filtro
+backend/astrolog/spine/stats_year.py StatsTotals -> backend/astrolog/spine/stats_year.py StatsCalendar: diversa perche' sono i numeri del periodo; quella un anno giorno per giorno
+backend/astrolog/spine/stats_year.py StatsTotals -> backend/astrolog/spine/stats_facts.py Shot: diversa perche' e' il totale di un periodo; quella la riga di una notte
+backend/astrolog/spine/stats_year.py StatsDifference -> backend/astrolog/spine/stats_year.py _difference: diversa perche' e' la forma; quella la calcola
+backend/astrolog/spine/stats_year.py StatsDifference -> backend/astrolog/spine/stats_year.py StatsGlance: diversa perche' e' lo scarto fra due anni; quella il riquadro che lo contiene
+backend/astrolog/spine/stats_year.py StatsDifference -> backend/astrolog/spine/stats_quality.py StatsLegend: diversa perche' e' lo scarto di ore, notti e frame; quella la mediana di una misura per setup
+backend/astrolog/spine/stats_year.py StatsDifference -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' lo scarto fra due anni; quella il grafico di una misura
+backend/astrolog/spine/stats_year.py StatsDifference -> backend/astrolog/research/overview.py RegisterCounts: diversa perche' e' lo scarto fra due anni; quella conta le misure di Ricerca
+backend/astrolog/spine/stats_year.py StatsGlance -> backend/astrolog/spine/stats_year.py glance: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_year.py StatsGlance -> backend/astrolog/api/models_statistics.py StatisticsOut: diversa perche' e' un riquadro; quella la risposta che lo contiene
+backend/astrolog/spine/stats_year.py StatsGlance -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' sono i numeri dell'anno; quella le ore lungo l'anno
+backend/astrolog/spine/stats_year.py StatsGlance -> backend/astrolog/spine/stats_quality.py StatsLegend: diversa perche' sono i numeri dell'anno; quella la mediana di una misura per setup
+backend/astrolog/spine/stats_year.py StatsGlance -> backend/astrolog/api/statistics.py statistics: diversa perche' e' un riquadro; quella la rotta della pagina
+backend/astrolog/spine/stats_year.py _difference -> backend/astrolog/spine/stats_year.py StatsDifference: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_year.py _difference -> backend/astrolog/spine/stats_year.py StatsTotals: diversa perche' fa lo scarto fra due di quelle
+backend/astrolog/spine/stats_year.py _difference -> backend/astrolog/spine/stats_year.py totals: diversa perche' fa lo scarto fra due anni; quella i numeri di uno
+backend/astrolog/spine/stats_year.py _difference -> backend/astrolog/spine/stats_year.py StatsGlance: diversa perche' fa lo scarto; quella e' il riquadro che lo contiene
+backend/astrolog/spine/stats_year.py _difference -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' fa lo scarto fra due anni; quella le ore lungo l'anno
+backend/astrolog/spine/stats_year.py totals -> backend/astrolog/spine/stats_quality.py sky: diversa perche' somma ore, notti e resa; quella fa le mediane del cielo
+backend/astrolog/spine/stats_year.py totals -> backend/astrolog/spine/stats_year.py setups: diversa perche' fa il totale con notti buone e resa; quella una riga per setup
+backend/astrolog/spine/stats_year.py totals -> backend/astrolog/spine/stats_year.py filters: diversa perche' fa il totale con notti buone e resa; quella una riga per filtro
+backend/astrolog/spine/stats_year.py totals -> backend/astrolog/spine/catalog_sky.py _in_dark: diversa perche' somma il buio gia' scritto; quella segna i campioni di una curva nel buio
+backend/astrolog/spine/stats_year.py totals -> backend/astrolog/spine/stats_year.py StatsTotals: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_year.py compared -> backend/astrolog/spine/stats_facts.py period: diversa perche' decide se fermare l'anno accanto allo stesso giorno e chiama quella
+backend/astrolog/spine/stats_year.py compared -> backend/astrolog/api/statistics.py statistics: diversa perche' da' i giorni dell'anno accanto; quella e' la rotta della pagina
+backend/astrolog/spine/stats_year.py compared -> backend/astrolog/spine/stats_year.py glance: diversa perche' da' i giorni dell'anno accanto; quella i numeri dei due anni, e la chiama
+backend/astrolog/spine/stats_year.py compared -> backend/astrolog/research/period_report.py periods: diversa perche' da' i giorni dell'anno accanto; quella i periodi di un rapporto di Ricerca
+backend/astrolog/spine/stats_year.py compared -> backend/astrolog/spine/stats_year.py volumes: diversa perche' da' i giorni dell'anno accanto; quella le ore dei due anni, e la chiama
+backend/astrolog/spine/stats_year.py glance -> backend/astrolog/spine/stats_year.py StatsGlance: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_year.py glance -> backend/astrolog/api/statistics.py statistics: diversa perche' fa un riquadro; quella e' la rotta che li compone
+backend/astrolog/spine/stats_year.py glance -> backend/astrolog/spine/stats_year.py volumes: diversa perche' fa i numeri dei due anni; quella le ore lungo l'anno
+backend/astrolog/spine/stats_year.py glance -> backend/astrolog/spine/stats_year.py compared: diversa perche' fa i numeri dei due anni e usa quella per i giorni
+backend/astrolog/spine/stats_year.py glance -> backend/astrolog/spine/stats_facts.py period: diversa perche' fa i numeri dei due anni e usa quella per i giorni
+backend/astrolog/spine/stats_year.py DayKind -> backend/astrolog/spine/stats_year.py _day: diversa perche' elenca i tipi di giorno; quella ne sceglie uno
+backend/astrolog/spine/stats_year.py DayKind -> backend/astrolog/spine/tower.py _silent: diversa perche' elenca i tipi di giorno; quella dice dopo quanto un setup tace
+backend/astrolog/spine/stats_year.py DayKind -> backend/astrolog/spine/object_answer.py out_of_archive: diversa perche' elenca i tipi di giorno; quella i frame messi fuori dall'Archivio
+backend/astrolog/spine/stats_year.py DayKind -> backend/astrolog/spine/stats_year.py StatsCalendar: diversa perche' elenca i tipi di giorno; quella e' il calendario intero
+backend/astrolog/spine/stats_year.py DayKind -> backend/astrolog/api/selection_starts.py StartSetupsOut: diversa perche' elenca i tipi di giorno; quella i setup della Selezione
+backend/astrolog/spine/stats_year.py StatsDay -> backend/astrolog/spine/stats_year.py _day: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_year.py StatsDay -> backend/astrolog/api/models_nights.py CalendarDay: diversa perche' e' un giorno dell'anno, uscito o no, con le ore; quella un giorno del calendario delle Notti che ha notti
+backend/astrolog/spine/stats_year.py StatsDay -> backend/astrolog/spine/year.py same_day: diversa perche' e' una casella del calendario; quella una data di un altro anno
+backend/astrolog/spine/stats_year.py StatsDay -> backend/astrolog/spine/search.py _day: diversa perche' e' una casella del calendario; quella un modello di data per la ricerca
+backend/astrolog/spine/stats_year.py StatsDay -> backend/astrolog/api/models_nights.py DayNight: diversa perche' e' una casella del calendario anche senza notte; quella una notte col suo id
+backend/astrolog/spine/stats_year.py StatsCalendar -> backend/astrolog/api/models_selection_view.py NightOut: diversa perche' e' un anno giorno per giorno; quella una notte della Selezione
+backend/astrolog/spine/stats_year.py StatsCalendar -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_year.py StatsCalendar -> backend/astrolog/spine/stats_year.py StatsTotals: diversa perche' e' un anno giorno per giorno; quella i numeri di un periodo
+backend/astrolog/spine/stats_year.py StatsCalendar -> backend/astrolog/research/report_pages.py CalendarYear: diversa perche' porta ore, notti perse e meteo di ogni giorno; quella le notti di un rapporto di Ricerca
+backend/astrolog/spine/stats_year.py StatsCalendar -> backend/astrolog/spine/stats_seasons.py StatsYear: diversa perche' va giorno per giorno; quella e' una riga di dodici mesi
+backend/astrolog/spine/stats_year.py calendar_of -> backend/astrolog/api/statistics.py statistics: diversa perche' fa un riquadro; quella e' la rotta che li compone
+backend/astrolog/spine/stats_year.py calendar_of -> backend/astrolog/spine/stats_facts.py period: diversa perche' fa il calendario dell'anno intero, futuro compreso; quella da' i giorni fino a stanotte
+backend/astrolog/spine/stats_year.py calendar_of -> backend/astrolog/spine/stats_year.py volumes: diversa perche' fa il calendario; quella le ore lungo l'anno
+backend/astrolog/spine/stats_year.py calendar_of -> backend/astrolog/spine/stats_facts.py Period: diversa perche' fa il calendario; quella e' un intervallo di giorni
+backend/astrolog/spine/stats_year.py calendar_of -> backend/astrolog/research/report_pages.py CalendarYear: diversa perche' fa il calendario delle notti di ripresa; quella e' un anno di un rapporto di Ricerca
+backend/astrolog/spine/stats_year.py _day -> backend/astrolog/spine/stats_year.py StatsDay: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_year.py _day -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' fa un giorno; quella l'anno intero, e la chiama
+backend/astrolog/spine/stats_year.py _day -> backend/astrolog/spine/year.py same_day: diversa perche' fa una casella del calendario; quella una data di un altro anno
+backend/astrolog/spine/stats_year.py _day -> backend/astrolog/spine/search.py _day: diversa perche' fa una casella del calendario; quella un modello di data per la ricerca
+backend/astrolog/spine/stats_year.py _day -> backend/astrolog/clock.py _day_of: diversa perche' fa una casella del calendario; quella legge la data dal nome di una notte
+backend/astrolog/spine/stats_year.py StatsBar -> backend/astrolog/spine/stats_year.py StatsFilterBar: diversa perche' e' una notte coi setup usati, messa sull'asse; quella un mese diviso per filtro
+backend/astrolog/spine/stats_year.py StatsBar -> backend/astrolog/api/models_year.py YearMonthOut: diversa perche' e' una notte di un anno qualunque; quella un mese della Dashboard con quello dell'anno prima
+backend/astrolog/spine/stats_year.py StatsBar -> backend/astrolog/research/report_pages.py WorkBar: diversa perche' porta le ore di ripresa; quella le misure di Ricerca
+backend/astrolog/spine/stats_year.py StatsBar -> backend/astrolog/spine/year.py Month: diversa perche' e' una notte coi setup usati; quella un mese dell'anno in corso con le altezze gia' fatte
+backend/astrolog/spine/stats_year.py StatsBar -> backend/astrolog/spine/stats_seasons.py _month: diversa perche' e' una barra; quella da' i giorni di un mese
+backend/astrolog/spine/stats_year.py StatsBar -> backend/astrolog/spine/tower_charts.py TowerHour: diversa perche' e' una barra di ore di ripresa; quella una tacca dell'asse della Torre
+backend/astrolog/spine/stats_year.py StatsNewRig -> backend/astrolog/spine/stats_facts.py StatsRig: diversa perche' segna quando arriva un setup; quella lo descrive
+backend/astrolog/spine/stats_year.py StatsNewRig -> backend/astrolog/spine/stats_year.py _new_rigs: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_year.py StatsNewRig -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' la prima notte di un setup; quella il grafico di una misura
+backend/astrolog/spine/stats_year.py StatsNewRig -> backend/astrolog/spine/stats_facts.py Facts: diversa perche' e' la prima notte di un setup; quella tiene tutto di un sito
+backend/astrolog/spine/stats_year.py StatsNewRig -> backend/astrolog/api/models_statistics.py StatsChoices: diversa perche' e' la prima notte di un setup; quella elenca le scelte
+backend/astrolog/spine/stats_year.py StatsRunning -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' e' una linea delle ore sommate; quella il riquadro che ne ha due
+backend/astrolog/spine/stats_year.py StatsRunning -> backend/astrolog/spine/stats_year.py _running: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_year.py StatsRunning -> backend/astrolog/spine/stats_year.py StatsBar: diversa perche' sono le ore sommate fin li'; quella le ore di una notte
+backend/astrolog/spine/stats_year.py StatsRunning -> backend/astrolog/spine/stats_seasons.py StatsYear: diversa perche' e' una linea delle ore sommate; quella una riga di dodici mesi
+backend/astrolog/spine/stats_year.py StatsRunning -> backend/astrolog/spine/stats_year.py StatsFilterBar: diversa perche' e' una linea delle ore sommate; quella una barra per filtro
+backend/astrolog/spine/stats_year.py StatsVolumes -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' e' il riquadro delle ore; quella il riquadro del cielo
+backend/astrolog/spine/stats_year.py StatsVolumes -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' il riquadro delle ore; quella il grafico di una misura dei frame
+backend/astrolog/spine/stats_year.py StatsVolumes -> backend/astrolog/spine/stats_year.py StatsRunning: diversa perche' e' il riquadro intero; quella una sua linea
+backend/astrolog/spine/stats_year.py StatsVolumes -> backend/astrolog/api/models_statistics.py StatisticsOut: diversa perche' e' un riquadro; quella la risposta che lo contiene
+backend/astrolog/spine/stats_year.py StatsVolumes -> backend/astrolog/spine/stats_year.py volumes: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_year.py volumes -> backend/astrolog/spine/stats_year.py glance: diversa perche' fa le ore lungo l'anno; quella i numeri dei due anni
+backend/astrolog/spine/stats_year.py volumes -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' fa le ore lungo l'anno; quella il calendario
+backend/astrolog/spine/stats_year.py volumes -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_year.py volumes -> backend/astrolog/spine/stats_year.py compared: diversa perche' fa le ore lungo l'anno e usa quella per lo stesso giorno
+backend/astrolog/spine/stats_year.py volumes -> backend/astrolog/api/statistics.py statistics: diversa perche' fa un riquadro; quella e' la rotta che li compone
+backend/astrolog/spine/stats_year.py _bars -> backend/astrolog/spine/stats_year.py _filter_bars: diversa perche' fa una barra per notte coi setup; quella dodici mesi divisi per filtro
+backend/astrolog/spine/stats_year.py _bars -> backend/astrolog/spine/stats_year.py StatsFilters: diversa perche' fa le barre delle ore; quella e' il riquadro dei filtri
+backend/astrolog/spine/stats_year.py _bars -> backend/astrolog/spine/stats_year.py _running: diversa perche' fa le ore di ogni notte; quella le ore sommate
+backend/astrolog/spine/stats_year.py _bars -> backend/astrolog/spine/stats_year.py volumes: diversa perche' fa le sole barre; quella il riquadro, e la chiama
+backend/astrolog/spine/stats_year.py _bars -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' fa le barre; quella e' il riquadro che le contiene
+backend/astrolog/spine/stats_year.py _running -> backend/astrolog/spine/stats_year.py StatsRunning: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_year.py _running -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' fa una linea; quella e' il riquadro che la contiene
+backend/astrolog/spine/stats_year.py _running -> backend/astrolog/spine/stats_facts.py Period.days: diversa perche' somma le ore notte dopo notte; quella elenca le date
+backend/astrolog/spine/stats_year.py _running -> backend/astrolog/spine/stats_year.py volumes: diversa perche' fa una linea; quella il riquadro, e la chiama
+backend/astrolog/spine/stats_year.py _running -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' somma le ore notte dopo notte; quella dice ogni quanti giorni riosservare una stella
+backend/astrolog/spine/stats_year.py _new_rigs -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_year.py _new_rigs -> backend/astrolog/spine/stats_year.py setups: diversa perche' trova la prima notte dei setup; quella ne riassume l'uso
+backend/astrolog/spine/stats_year.py _new_rigs -> backend/astrolog/api/statistics.py _rig: diversa perche' trova la prima notte dei setup; quella controlla un id chiesto
+backend/astrolog/spine/stats_year.py _new_rigs -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' trova la prima notte dei setup; quella fa il calendario
+backend/astrolog/spine/stats_year.py _new_rigs -> backend/astrolog/spine/stats_facts.py Period.days: diversa perche' trova la prima notte dei setup; quella elenca le date
+backend/astrolog/spine/stats_year.py StatsFilter -> backend/astrolog/spine/night_measures_read.py filters: diversa perche' e' la riga di un filtro nel periodo; quella legge i filtri di una notte
+backend/astrolog/spine/stats_year.py StatsFilter -> backend/astrolog/pipeline/night_measures.py every_filter: diversa perche' e' la riga di un filtro; quella riconosce un gruppo su tutti i filtri
+backend/astrolog/spine/stats_year.py StatsFilter -> backend/astrolog/api/models_projects.py NotFoundFilter: diversa perche' e' un filtro con le sue ore; quella un filtro dei frame non trovati di un progetto
+backend/astrolog/spine/stats_year.py StatsFilter -> backend/astrolog/spine/stats_facts.py Shot: diversa perche' e' il totale di un filtro; quella la riga di una notte
+backend/astrolog/spine/stats_year.py StatsFilter -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' sono ore gia' fatte; quella i frame da fare in un blocco del piano
+backend/astrolog/spine/stats_year.py StatsFilter -> backend/astrolog/api/models_nights.py FilterFrames: diversa perche' porta anche ore e notti, che la riga mostra; quella solo filtro e frame
+backend/astrolog/spine/stats_year.py StatsFilterPart -> backend/astrolog/spine/stats_year.py _filter_bars: diversa perche' e' la forma di un pezzo; quella fa le barre
+backend/astrolog/spine/stats_year.py StatsFilterPart -> backend/astrolog/spine/stats_year.py StatsFilterBar: diversa perche' e' il pezzo di un filtro; quella la barra intera
+backend/astrolog/spine/stats_year.py StatsFilterPart -> backend/astrolog/spine/stats_year.py StatsFilters: diversa perche' e' il pezzo di una barra; quella il riquadro dei filtri
+backend/astrolog/spine/stats_year.py StatsFilterPart -> backend/astrolog/api/models_projects.py FilterBar: diversa perche' e' il pezzo di una barra impilata; quella il progresso di un filtro in un progetto
+backend/astrolog/spine/stats_year.py StatsFilterPart -> backend/astrolog/spine/stats_year.py StatsBar: diversa perche' e' il pezzo di un filtro; quella le ore di una notte
+backend/astrolog/spine/stats_year.py StatsFilterBar -> backend/astrolog/spine/stats_year.py StatsBar: diversa perche' e' un mese diviso per filtro; quella una notte coi setup, messa sull'asse
+backend/astrolog/spine/stats_year.py StatsFilterBar -> backend/astrolog/spine/stats_seasons.py StatsYear: diversa perche' e' una barra per filtro; quella una riga di dodici mesi
+backend/astrolog/spine/stats_year.py StatsFilterBar -> backend/astrolog/research/report_pages.py WorkBar: diversa perche' porta le ore per filtro; quella le misure di Ricerca
+backend/astrolog/spine/stats_year.py StatsFilterBar -> backend/astrolog/spine/stats_year.py StatsFilterPart: diversa perche' e' la barra intera; quella un suo pezzo
+backend/astrolog/spine/stats_year.py StatsFilterBar -> backend/astrolog/api/models_year.py YearMonthOut: diversa perche' e' un mese diviso per filtro; quella un mese con quello dell'anno prima
+backend/astrolog/spine/stats_year.py StatsFilters -> backend/astrolog/spine/stats_year.py StatsVolumes: diversa perche' e' il riquadro dei filtri; quella il riquadro delle ore
+backend/astrolog/spine/stats_year.py StatsFilters -> backend/astrolog/spine/stats_year.py StatsFilterBar: diversa perche' e' il riquadro; quella una sua barra
+backend/astrolog/spine/stats_year.py StatsFilters -> backend/astrolog/spine/stats_quality.py StatsQuality: diversa perche' e' il riquadro dei filtri; quella il grafico di una misura
+backend/astrolog/spine/stats_year.py StatsFilters -> backend/astrolog/api/models_statistics.py StatisticsOut: diversa perche' e' un riquadro; quella la risposta che lo contiene
+backend/astrolog/spine/stats_year.py StatsFilters -> backend/astrolog/spine/stats_quality.py StatsSky: diversa perche' e' il riquadro dei filtri; quella il riquadro del cielo
+backend/astrolog/spine/stats_year.py filters -> backend/astrolog/spine/stats_year.py setups: diversa perche' fa righe e barre per filtro; quella righe per setup, con oggetti e FWHM
+backend/astrolog/spine/stats_year.py filters -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' fa le ore per filtro; quella il calendario
+backend/astrolog/spine/stats_year.py filters -> backend/astrolog/spine/stats_year.py _filter_bars: diversa perche' fa le righe e chiama quella per le barre
+backend/astrolog/spine/stats_year.py filters -> backend/astrolog/spine/stats_year.py totals: diversa perche' fa una riga per filtro; quella il totale del periodo
+backend/astrolog/spine/stats_year.py filters -> backend/astrolog/api/statistics.py statistics: diversa perche' fa un riquadro; quella e' la rotta che li compone
+backend/astrolog/spine/stats_year.py _filter_bars -> backend/astrolog/spine/stats_year.py StatsFilterPart: diversa perche' fa le barre; quella e' la forma di un pezzo
+backend/astrolog/spine/stats_year.py _filter_bars -> backend/astrolog/spine/stats_seasons.py StatsYear: diversa perche' fa le barre per filtro; quella e' una riga della griglia
+backend/astrolog/spine/stats_year.py _filter_bars -> backend/astrolog/spine/stats_year.py StatsFilterBar: diversa perche' riempie quella forma
+backend/astrolog/spine/stats_year.py _filter_bars -> backend/astrolog/spine/stats_year.py filters: diversa perche' fa le sole barre; quella il riquadro, e la chiama
+backend/astrolog/spine/stats_year.py _filter_bars -> backend/astrolog/api/statistics.py statistics: diversa perche' fa le barre per filtro; quella e' la rotta della pagina
+backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/spine/stats_year.py setups: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' e' l'uso di un setup nel periodo; quella la sua prima notte
+backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/research/overview.py RegisterCounts: diversa perche' e' l'uso di un setup; quella conta le misure di Ricerca
+backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/spine/stats_facts.py StatsRig: diversa perche' e' l'uso di un setup nel periodo; quella lo descrive
+backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/pipeline/airmass.py at_zenith: diversa perche' e' l'uso di un setup; quella porta una misura allo zenit
+backend/astrolog/spine/stats_year.py setups -> backend/astrolog/spine/stats_year.py filters: diversa perche' fa righe per setup, con oggetti e FWHM; quella righe e barre per filtro
+backend/astrolog/spine/stats_year.py setups -> backend/astrolog/spine/stats_seasons.py _of_frames: diversa perche' fa una riga per setup con ore e notti; quella una casella di un mese
+backend/astrolog/spine/stats_year.py setups -> backend/astrolog/spine/stats_quality.py _legend: diversa perche' riassume l'uso di un setup in un periodo; quella la mediana di una misura nei due anni
+backend/astrolog/spine/stats_year.py setups -> backend/astrolog/spine/stats_facts.py Facts.of_rig: diversa perche' riassume i setup e usa quella per filtrarli
+backend/astrolog/spine/stats_year.py setups -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' fa una riga per setup; quella il calendario
+backend/astrolog/spine/year.py same_day -> backend/astrolog/spine/search.py _day: diversa perche' porta una data in un altro anno; quella fa un modello di data per la ricerca
+backend/astrolog/spine/year.py same_day -> backend/astrolog/spine/stats_facts.py Period.x: diversa perche' da' una data; quella un posto 0-1 sull'asse
+backend/astrolog/spine/year.py same_day -> backend/astrolog/research/period_report.py _months_before: diversa perche' cambia l'anno, avanti o indietro; quella torna indietro di un numero di mesi
+backend/astrolog/spine/year.py same_day -> frontend/src/RicercaReportDati.ts nomeDellaBarra: diversa perche' porta una data in un altro anno; quella scrive il nome sotto una barra
+backend/astrolog/spine/year.py same_day -> backend/astrolog/api/models_search.py DateRead: diversa perche' porta una data in un altro anno; quella e' una data letta dal testo cercato
+backend/astrolog/spine/year.py of -> backend/astrolog/spine/moon_calendar.py nights_of: diversa perche' fa i conti dell'anno della Dashboard; quella elenca le date del calendario della Luna
+backend/astrolog/spine/year.py of -> backend/astrolog/research/period_report.py periods: diversa perche' fa i conti dell'anno della Dashboard; quella i periodi di un rapporto di Ricerca
+backend/astrolog/spine/year.py of -> backend/astrolog/research/statistics.py _when: diversa perche' fa i conti dell'anno; quella dice dove sta un mese rispetto a oggi
+backend/astrolog/spine/year.py of -> backend/astrolog/spine/stats_facts.py period: diversa perche' fa i conti dell'anno di tutto l'archivio; quella da' solo i giorni di un anno
+backend/astrolog/spine/year.py of -> backend/astrolog/spine/year.py _months: diversa perche' fa i conti dell'anno; quella le sole barre dei mesi, e la chiama
+backend/astrolog/weather/fetches.py Source -> backend/astrolog/weather/forecast.py source_of: diversa perche' elenca le fonti fisse; quella compone il nome per ogni modello della previsione
+backend/astrolog/weather/fetches.py Source -> backend/astrolog/weather/fetches.py last: diversa perche' elenca le fonti; quella legge l'ultimo tentativo di una
+backend/astrolog/weather/fetches.py Source -> backend/astrolog/weather/sky.py _write: diversa perche' elenca le fonti; quella scrive le notti di una
+backend/astrolog/weather/fetches.py Source -> backend/astrolog/spine/night_view.py weather: diversa perche' elenca le fonti; quella fa la riga Meteo di una notte
+backend/astrolog/weather/fetches.py Source -> backend/astrolog/weather/openmeteo.py forecast_url: diversa perche' elenca le fonti; quella compone l'indirizzo della previsione
+backend/astrolog/weather/fetches.py record_pass -> backend/astrolog/weather/fetches.py last: diversa perche' scrive a che punto e' un giro dell'archivio; quella lo legge
+backend/astrolog/weather/fetches.py record_pass -> backend/astrolog/weather/history.py _Round: diversa perche' scrive a che punto e' un giro; quella e' la forma di cio' che si chiede
+backend/astrolog/weather/fetches.py record_pass -> backend/astrolog/weather/history.py _due_site: diversa perche' scrive a che punto e' un giro; quella sceglie il sito da chiedere
+backend/astrolog/weather/fetches.py record_pass -> backend/astrolog/weather/history.py _walk: diversa perche' scrive a che punto e' un giro; quella fa la chiamata, e la chiama
+backend/astrolog/weather/fetches.py record_pass -> backend/astrolog/weather/fetches.py record: diversa perche' segna le notti saltate del solo archivio; quella l'esito di ogni fonte
+backend/astrolog/weather/forecast.py write_rows -> frontend/src/Meteo.tsx Piede: diversa perche' scrive le notti di una fonte; quella mostra i crediti delle fonti
+backend/astrolog/weather/forecast.py write_rows -> backend/astrolog/weather/forecast.py _rows: diversa perche' scrive le righe; quella le compone
+backend/astrolog/weather/forecast.py write_rows -> backend/astrolog/weather/view.py rebuild: diversa perche' scrive le notti di una fonte; quella la vista giudicata del sito
+backend/astrolog/weather/forecast.py write_rows -> backend/astrolog/api/tonight_sky.py rebuild: diversa perche' scrive le notti di una fonte meteo; quella il cielo di stanotte
+backend/astrolog/weather/forecast.py write_rows -> backend/astrolog/pipeline/site_sky.py rebuild: diversa perche' scrive le notti di una fonte meteo; quella il cielo misurato dei siti
+backend/astrolog/weather/history.py last_due -> backend/astrolog/spine/moon_calendar.py nights_of: diversa perche' da' l'ultima notte chiesta all'archivio; quella le date del calendario della Luna
+backend/astrolog/weather/history.py last_due -> backend/astrolog/api/statistics.py _clock: diversa perche' da' l'ultima notte dell'archivio; quella la chiama con stanotte del sito
+backend/astrolog/weather/history.py last_due -> backend/astrolog/spine/stats_facts.py Clock: diversa perche' calcola una data; quella tiene le due date della pagina
+backend/astrolog/weather/history.py last_due -> backend/astrolog/research/period_report.py periods: diversa perche' da' l'ultima notte dell'archivio; quella i periodi di un rapporto di Ricerca
+backend/astrolog/weather/history.py last_due -> backend/astrolog/research/statistics.py _when: diversa perche' da' l'ultima notte dell'archivio; quella dice dove sta un mese rispetto a oggi
+backend/astrolog/weather/history.py _missing -> backend/astrolog/weather/history.py fill: diversa perche' elenca le notti senza meteo di un giro; quella fa il giro delle notti senza frame
+backend/astrolog/weather/history.py _missing -> backend/astrolog/weather/history.py _walk: diversa perche' elenca le notti senza meteo; quella le chiede al servizio
+backend/astrolog/weather/history.py _missing -> backend/astrolog/weather/fetches.py last: diversa perche' elenca le notti senza meteo; quella legge l'ultimo tentativo di una fonte
+backend/astrolog/weather/history.py _missing -> backend/astrolog/weather/fetches.py record_pass: diversa perche' elenca le notti senza meteo; quella scrive a che punto e' un giro
+backend/astrolog/weather/history.py _missing -> backend/astrolog/pipeline/changes.py _emptied: diversa perche' elenca le notti senza meteo; quella riconosce una cartella rimasta vuota
+backend/astrolog/weather/history.py _due_site -> backend/astrolog/weather/climate.py _due: diversa perche' sceglie sito e notti da chiedere all'archivio; quella dice se rifare il clima di un sito
+backend/astrolog/weather/history.py _due_site -> backend/astrolog/weather/fetches.py last: diversa perche' sceglie cosa chiedere e usa quella per l'ultimo tentativo
+backend/astrolog/weather/history.py _due_site -> backend/astrolog/weather/meteoblue.py due: diversa perche' sceglie notti passate da chiedere; quella dice se spendere crediti per la previsione
+backend/astrolog/weather/history.py _due_site -> backend/astrolog/weather/fetches.py failed_recently: diversa perche' sceglie cosa chiedere e usa quella per aspettare dopo un errore
+backend/astrolog/weather/history.py _due_site -> backend/astrolog/weather/history.py _walk: diversa perche' sceglie cosa chiedere; quella fa la chiamata, e la usa
+backend/astrolog/weather/history.py step -> backend/astrolog/weather/history.py fill: diversa perche' prende le notti riprese, che vengono prima; quella le altre. Il giro e' uno solo, _walk
+backend/astrolog/weather/history.py step -> backend/astrolog/weather/sky.py refresh: diversa perche' chiede l'archivio delle notti passate; quella le fonti del cielo previsto
+backend/astrolog/weather/history.py step -> backend/astrolog/place.py _ask: diversa perche' e' un giro dell'archivio meteo; quella chiede un luogo a un servizio
+backend/astrolog/weather/history.py step -> backend/astrolog/weather/climate.py step: diversa perche' chiede il meteo delle notti riprese; quella il vento medio di un anno
+backend/astrolog/weather/history.py step -> backend/astrolog/weather/rounds.py refresh: diversa perche' chiede l'archivio delle notti passate; quella la previsione
+backend/astrolog/weather/history.py fill -> backend/astrolog/weather/history.py step: diversa perche' prende le notti senza frame; quella le riprese, che vengono prima. Il giro e' uno solo, _walk
+backend/astrolog/weather/history.py fill -> backend/astrolog/weather/history.py _missing: diversa perche' fa il giro; quella elenca le notti che mancano
+backend/astrolog/weather/history.py fill -> backend/astrolog/weather/sky.py refresh: diversa perche' chiede l'archivio delle notti passate; quella le fonti del cielo previsto
+backend/astrolog/weather/history.py fill -> backend/astrolog/weather/history.py _walk: diversa perche' sceglie il giro delle notti senza frame e chiama quella
+backend/astrolog/weather/history.py fill -> backend/astrolog/weather/sky.py _one: diversa perche' chiede l'archivio delle notti passate; quella una fonte del cielo previsto
+backend/astrolog/weather/history.py _walk -> backend/astrolog/weather/climate.py step: diversa perche' avanza notte per notte e salta quelle rifiutate; quella rifa' il clima di un sito in una volta
+backend/astrolog/weather/history.py _walk -> backend/astrolog/weather/history.py _due_site: diversa perche' fa la chiamata e usa quella per scegliere cosa chiedere
+backend/astrolog/weather/history.py _walk -> backend/astrolog/weather/history.py _missing: diversa perche' fa la chiamata; quella elenca le notti che mancano
+backend/astrolog/weather/history.py _walk -> backend/astrolog/weather/fetches.py record_pass: diversa perche' fa la chiamata e usa quella per scrivere a che punto e'
+backend/astrolog/weather/history.py _walk -> backend/astrolog/weather/fetches.py last: diversa perche' fa la chiamata; quella legge l'ultimo tentativo
+backend/astrolog/weather/sky.py _night_seeing -> backend/astrolog/weather/sky.py _write: diversa perche' da' il seeing medio di una notte; quella scrive le notti di una fonte, e la chiama
+backend/astrolog/weather/sky.py _night_seeing -> backend/astrolog/weather/meteoblue.py drop_seeing: diversa perche' calcola il seeing da conservare; quella toglie quello di una chiave non piu' valida
+backend/astrolog/weather/sky.py _night_seeing -> backend/astrolog/spine/planner_frame.py seeing: diversa perche' fa la media nel buio di tutta la notte; quella nelle ore in cui un oggetto si vede
+backend/astrolog/weather/sky.py _night_seeing -> backend/astrolog/spine/group_store.py night: diversa perche' da' il seeing di una notte; quella legge la notte di un sito
+backend/astrolog/weather/sky.py _night_seeing -> backend/astrolog/weather/climate.py _night_means: diversa perche' fa la media del seeing previsto di una notte; quella il vento di ogni notte di un anno
+backend/astrolog/weather/sky.py _write -> backend/astrolog/weather/history.py _write: diversa perche' sostituisce la previsione da stanotte in poi; quella aggiunge notti osservate, che non si riscrivono
+backend/astrolog/weather/sky.py _write -> backend/astrolog/weather/sky.py _night_seeing: diversa perche' scrive le notti di una fonte e usa quella per il seeing medio
+backend/astrolog/weather/sky.py _write -> backend/astrolog/weather/forecast.py refresh: diversa perche' scrive una fonte del cielo gia' letta; quella chiede e scrive la previsione dei modelli
+backend/astrolog/weather/sky.py _write -> backend/astrolog/weather/meteoblue.py drop_seeing: diversa perche' scrive le notti di una fonte; quella toglie il seeing di una chiave non piu' valida
+backend/astrolog/weather/sky.py _write -> backend/astrolog/weather/sky.py _one: diversa perche' scrive le notti; quella chiede la fonte e la chiama
+backend/astrolog/api/sites.py _measured -> backend/astrolog/units.py bortle_to_propose: diversa perche' la usa: riempie la forma del sito
+backend/astrolog/api/sites.py _measured -> backend/astrolog/api/statistics.py _bortle: diversa perche' porta anche stato, estremi e tacche dei mesi; la regola della proposta e' in bortle_to_propose per tutte e due
+backend/astrolog/api/sites.py _measured -> backend/astrolog/pipeline/site_sky.py SkyLevel: diversa perche' legge la riga scritta; quella e' il calcolo
+backend/astrolog/api/sites.py _measured -> frontend/src/ImpostazioniSitiCielo.tsx ora: diversa perche' prepara la risposta; quella la scrive a schermo
+backend/astrolog/api/sites.py _measured -> backend/astrolog/api/tonight.py _site_sky: diversa perche' e' il cielo misurato dai frame; quello e' il cielo scritto nel sito
+backend/astrolog/api/statistics.py _bortle -> backend/astrolog/units.py bortle_to_propose: diversa perche' la usa: aggiunge classe, notti e mesi
+backend/astrolog/units.py bortle_to_propose -> backend/astrolog/api/sites.py _measured: diversa perche' e' solo la regola della proposta, che quella chiama
+backend/astrolog/units.py bortle_to_propose -> backend/astrolog/api/statistics.py _bortle: diversa perche' e' solo la regola della proposta, che quella chiama
+backend/astrolog/units.py bortle_to_propose -> backend/astrolog/api/sites.py dismiss_measured_sky: diversa perche' decide se proporre; quella scrive il rifiuto
+backend/astrolog/units.py bortle_to_propose -> backend/astrolog/api/tonight.py _site_sky: diversa perche' confronta misura e sito; quella legge il cielo del sito
+backend/astrolog/units.py bortle_to_propose -> backend/astrolog/api/models_statistics.py StatsBortle: diversa perche' e' la regola; quella e' la forma della risposta

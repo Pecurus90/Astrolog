@@ -1,5 +1,5 @@
-"""Observed weather of the nights you shot, from the Open-Meteo archive. One call per round, one
-site and at most a year, so a long archive fills without hammering the service."""
+"""Observed weather from the Open-Meteo archive: the nights you shot first (`step`), then the other
+nights of their years (`fill`, for Statistics). One call per round, one site, at most a year."""
 
 import json
 import logging
@@ -46,6 +46,28 @@ WHERE s.timezone IS NOT NULL AND NOT {GIVEN_UP} AND NOT EXISTS (
 ORDER BY n.site_id, n.night_date
 """  # noqa: S608 - a constant fragment
 
+# The other nights of a site, from its first one, in the years it has nights: a good night you did
+# not shoot (ADR 0024). ERA5 starts in 1940. The shot ones stay to `step`, that redoes the gusts.
+_EVERY = f"""
+WITH RECURSIVE n(site_id, night_date, ends) AS (
+  SELECT y.site_id, MAX(y.year || '-01-01', f.opens), MIN(y.year || '-12-31', ?)
+  FROM (SELECT DISTINCT site_id, substr(night_date, 1, 4) AS year FROM nights) y
+  JOIN (SELECT site_id, MIN(night_date) AS opens FROM nights GROUP BY site_id) f
+    ON f.site_id = y.site_id
+  WHERE y.year > '1940'
+  UNION ALL
+  SELECT site_id, date(night_date, '+1 day'), ends FROM n WHERE night_date < ends
+)
+SELECT n.site_id, n.night_date, s.latitude, s.longitude, s.timezone
+FROM n JOIN sites s ON s.id = n.site_id
+WHERE n.night_date <= n.ends AND s.timezone IS NOT NULL AND NOT {GIVEN_UP} AND NOT EXISTS (
+  SELECT 1 FROM weather_nights w WHERE {OF_THE_NIGHT}
+) AND NOT EXISTS (
+  SELECT 1 FROM nights o WHERE o.site_id = n.site_id AND o.night_date = n.night_date
+)
+ORDER BY n.site_id, n.night_date
+"""  # noqa: S608 - a constant fragment
+
 # The history is final: a night already written is never touched.
 _INSERT = (
     f"INSERT INTO weather_nights({', '.join(COLUMNS)})"
@@ -62,6 +84,11 @@ def asked_from(night: str) -> str:
     """The first night date (noon to noon, site zone) on which the archive is asked for `night`:
     a night ends the morning after, and that morning must be five days old."""
     return (date.fromisoformat(night) + timedelta(days=DELAY_DAYS + 1)).isoformat()
+
+
+def last_due(today: date) -> str:
+    """The last night date the archive is asked for when tonight is `today`."""
+    return (today - timedelta(days=DELAY_DAYS + 1)).isoformat()
 
 
 def arrives_on(night: str, timezone: str, now: datetime | None = None) -> str | None:
@@ -91,16 +118,23 @@ class _Round:
     skipped_through: str | None
 
 
-def _due_site(conn: sqlite3.Connection, now: datetime) -> _Round | None:
+def _missing(conn: sqlite3.Connection, walk: Source, now: datetime) -> list[sqlite3.Row]:
+    """The nights a walk still lacks, by site and date: the shot ones, or the others."""
+    if walk == Source.ARCHIVE:
+        return conn.execute(_MISSING, (KIND,)).fetchall()
+    return conn.execute(_EVERY, (now.date().isoformat(), KIND)).fetchall()
+
+
+def _due_site(conn: sqlite3.Connection, walk: Source, now: datetime) -> _Round | None:
     """The first site with nights old enough for the reanalysis and no weather, and what to ask."""
     per_site: dict[int, tuple[dict[str, Any], list[str]]] = {}
-    for r in conn.execute(_MISSING, (KIND,)):
+    for r in _missing(conn, walk, now):
         today = night_date(iso_z(now), r["timezone"])
         if today is None or today < asked_from(r["night_date"]):
             continue
         per_site.setdefault(r["site_id"], (dict(r), []))[1].append(r["night_date"])
     for site_id, (site, dates) in per_site.items():
-        attempt = fetches.last(conn, site_id, Source.ARCHIVE)
+        attempt = fetches.last(conn, site_id, walk)
         if fetches.failed_recently(attempt, now):
             continue
         through = attempt["skipped_through"] if attempt is not None else None
@@ -116,10 +150,23 @@ def _due_site(conn: sqlite3.Connection, now: datetime) -> _Round | None:
 def step(
     conn: sqlite3.Connection, *, fetch: net.Fetch | None = None, now: datetime | None = None
 ) -> Status | None:
-    """One call at most: the outcome, or `None` when there was nothing to ask or a failed round is
-    still waiting."""
-    moment = now or datetime.now(UTC)
-    due = _due_site(conn, moment)
+    """One call at most for the nights shot: the outcome, or `None` when there was nothing to ask or
+    a failed round is still waiting."""
+    return _walk(conn, Source.ARCHIVE, fetch, now or datetime.now(UTC))
+
+
+def fill(
+    conn: sqlite3.Connection, *, fetch: net.Fetch | None = None, now: datetime | None = None
+) -> Status | None:
+    """As `step`, for the nights without frames; its own walk, so neither stops the other."""
+    return _walk(conn, Source.ARCHIVE_EVERY, fetch, now or datetime.now(UTC))
+
+
+def _walk(
+    conn: sqlite3.Connection, walk: Source, fetch: net.Fetch | None, moment: datetime
+) -> Status | None:
+    """One call of a walk: asks its next nights, writes them and how it went."""
+    due = _due_site(conn, walk, moment)
     if due is None:
         return None
     site, dates = due.site, due.dates
@@ -138,14 +185,14 @@ def step(
     )
     answer, failure = net.ask_why(fetch or _fetch, query)
     outcome = failure or _write(conn, site, wanted, answer, moment)
-    fetches.record(conn, site["site_id"], Source.ARCHIVE, outcome, moment)
+    fetches.record(conn, site["site_id"], walk, outcome, moment)
     failed_alone = due.alone is not None and outcome != Outcome.OK
-    fetches.record_pass(
-        conn, site["site_id"], due.alone, due.alone if failed_alone else due.skipped_through
-    )
+    through = due.alone if failed_alone else due.skipped_through
+    fetches.record_pass(conn, site["site_id"], walk, due.alone, through)
     if due.alone is not None and outcome == Outcome.BAD_ANSWER:
         _count_refusal(conn, site, due.alone, moment)
-    if outcome == Outcome.OK:  # new hours of gust reach the setups' limits
+    # new hours of gust reach the setups' limits: only those of the nights shot
+    if outcome == Outcome.OK and walk == Source.ARCHIVE:
         try:
             setup_gusts.rebuild(conn)
         except Exception:  # the history is written: the round did not fall

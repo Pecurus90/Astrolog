@@ -220,3 +220,30 @@ def test_a_short_key_never_comes_out_whole():
     assert config.hint("abcd") == "..."
     assert config.hint("abcde") == "...bcde"
     assert config.hint(None) is None
+
+
+def _seeing_scritto(conn):
+    return {
+        r[0]: r[1]
+        for r in conn.execute(
+            "SELECT night_date, json_extract(summary_json, '$.seeing_arcsec') FROM weather_nights"
+            " WHERE source = 'meteoblue' ORDER BY night_date"
+        )
+    }
+
+
+def test_a_new_forecast_keeps_the_seeing_of_the_nights_gone_by(db):  # noqa: F811
+    """Le Statistiche leggono il seeing delle notti passate: una previsione nuova riscrive da
+    stanotte in poi, e la notte che e' gia' cominciata tiene la media delle sue ore intere."""
+    con_la_chiave(db)
+    sky.refresh(db, SITO, fetch=servizi(), now=ADESSO)
+    prima = _seeing_scritto(db)
+    assert set(prima.values()) == {0.9}
+    nuovo = servizi(**{"packages/seeing-1h": seeing(inizio="2026-09-28 00:00", valore=2.0)})
+    sky.refresh(db, SITO, fetch=nuovo, now=ADESSO + timedelta(days=2, hours=17))
+    dopo = _seeing_scritto(db)
+    notte_in_corso = "2026-09-27"
+    assert {d: v for d, v in dopo.items() if d <= notte_in_corso} == {
+        d: v for d, v in prima.items() if d <= notte_in_corso
+    }
+    assert {v for d, v in dopo.items() if d > notte_in_corso} == {2.0}

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 824; senza fonte: 0.
-Fonti: C norma: 344; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; T tecnico: 288.
+Valori: 835; senza fonte: 0.
+Fonti: C norma: 345; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 69; T tecnico: 290.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -390,6 +390,12 @@ Fonti: C norma: 344; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; 
 | SkyQuery.dec_deg | `Field(ge=-90, le=90)` | T |
 | SkyViewQuery.radius_deg | `Field(gt=0, le=180, description="From the centre to the view's corn...` | T |
 | SkyPointQuery.tolerance_deg | `Field(ge=0, le=10)` | T |
+
+### api/statistics.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _Year | `Annotated[int \| None, Query(ge=1900, le=9999)]` | T |
 
 ### api/weather.py
 
@@ -1893,6 +1899,36 @@ Fonti: C norma: 344; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; 
 |---|---|---|
 | _WIDEST | `f"SELECT COALESCE(MAX(size_major_arcmin), 0) / {2 * ARCMIN_PER_DEG}...` | T |
 
+### spine/stats_facts.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| MIN_QUARTILES | `4` | P ADR 0024 |
+| _LEAP_DAYS | `dt.date(2024, 12, 31).timetuple().tm_yday` | T |
+| _STEPS | `(1.0, 2.0, 2.5, 5.0, 10.0)` | D tavola v139, Statistiche:281 |
+| AMOUNT_PARTS | `4` | D tavola v139, Statistiche:343 |
+| SKY_PARTS | `3` | D tavola v139, Statistiche:428 |
+
+### spine/stats_quality.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _SIDE_NIGHTS | `3` | D tavola v139, Statistiche:396 |
+| _HOLE_DAYS | `26` | D tavola v139, Statistiche:395 |
+
+### spine/stats_seasons.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| STEPS | `5` | D tavola v139, Statistiche:480 |
+| SEASONS | `((12, 1, 2), (3, 4, 5), (6, 7, 8), (9, 10, 11))` | C NOAA NCEI, meteorological versus astronomical seasons |
+
+### spine/stats_year.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| CALENDAR_STEPS_H | `(2, 4, 6)` | P ADR 0024 |
+
 ### spine/tower.py
 
 | simbolo | valore | fonte |
@@ -2112,7 +2148,7 @@ Fonti: C norma: 344; U usanza: 16; D metodo: 89; M misura: 28; P decisione: 67; 
 | 0021 | L'attrezzatura porta i dati delle schede tecniche, e il setup ci calcola | in vigore; accettata, 18/10/2026 (Marco). ADR 0033: i programmi verificati sono due (ADR 0029). |  |
 | 0022 | Le misure dei frame: tutte, attestate, nel database, senza voto | in vigore in parte; accettata, 18/10/2026 (Marco); superata da ADR 0033 (stelle da `measure`), 0037 (SNR, zone, tilt), 0039 (Qn, eccentricita', oggetto basso, Bortle del sito), 0041 (tetto al fondo scala), 0042 (FWHM, eccentricita' e gradiente come Image Analysis, 30/10/2026), 0044 (il tilt di ASTAP accanto) e 0050 (limite del setup in quadratura, fuoco, niente fasce 2/3/4/5″). Ridotta il 26/10/2026: il metodo costruito, le misure sul vero e i testi stanno in `docs/domini/misure.md`. |  |
 | 0023 | Planner e Progetti: inquadratura, mosaico, setup di prova, filtri, modifiche | in vigore in parte; accettata, 18/10/2026 (Marco). Costruiti mosaico e orizzonte; carta del cielo (Aladin Lite), Sistema solare ed Eventi ai passi 45-45.2; il Sistema solare a video si decide di nuovo (ADR 0029). ADR 0033: nel piano della notte il meteo e' una striscia (ADR 0013). Superata la riga "Planetario e solare: nessun progetto" (Marco, 19/10/2026: si salvano in Progetti senza ore). I progetti nascono solo nel Planner (Marco, 24/10/2026). La spec sta in `docs/domini/planner.md` (24/10/2026). |  |
-| 0024 | Statistiche: i confronti nel tempo | in vigore in parte, non costruito (passo 46); accettata, 20/10/2026 (Marco); superata da ADR 0034 (qualita' della notte -> Trasparenza, seeing fuori, niente punti ripartiti). Sotto, `frame_wcs` e' oggi `pipeline_solutions`. |  |
+| 0024 | Statistiche: i confronti nel tempo | in vigore in parte, costruita al passo 46 (28/12/2026): casa delle regole `docs/domini/statistiche.md`, dove il meteo si chiede solo negli anni con notti e il buio conta una volta per setup; accettata, 20/10/2026 (Marco); superata da ADR 0034 (qualita' della notte -> Trasparenza, seeing fuori, niente punti ripartiti). Sotto, `frame_wcs` e' oggi `pipeline_solutions`. |  |
 | 0025 | Uno studio per ruoli: la pagina si collauda contro la tavola prima di Marco | in vigore in parte; accettata, 20/10/2026 (Marco, dal check di salute). Ruoli e |  |
 | 0026 | La pipeline usa cio' che ha gia': nome del file, posizione nell'header, effemeridi, notte | in vigore; accettata, 20/10/2026 (Marco, dal check di salute). Sotto, `spine/solve.py` e' |  |
 | 0027 | Ogni cosa una casa e un tetto: piano, idee, Issue; niente coda | in vigore in parte; accettata, 20/10/2026 (Marco). Proposta completa e fonti: |  |

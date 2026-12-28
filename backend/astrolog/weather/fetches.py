@@ -17,6 +17,7 @@ class Source(StrEnum):
     METEOBLUE = "meteoblue"
     FORECAST = "open-meteo/forecast"
     ARCHIVE = "open-meteo/archive"
+    ARCHIVE_EVERY = "open-meteo/archive-every"  # the walk of the nights without frames
     CLIMATE = "open-meteo/climate"
 
 
@@ -42,13 +43,17 @@ def record(
 
 
 def record_pass(
-    conn: sqlite3.Connection, site_id: int, alone: str | None, skipped_through: str | None
+    conn: sqlite3.Connection,
+    site_id: int,
+    source: Source,
+    alone: str | None,
+    skipped_through: str | None,
 ) -> None:
     """The archive's walk past nights it cannot give, after `record`."""
     conn.execute(
         "UPDATE weather_fetches SET alone_night = ?, skipped_through = ?"
         " WHERE site_id = ? AND source = ?",
-        (alone, skipped_through, site_id, Source.ARCHIVE),
+        (alone, skipped_through, site_id, source),
     )
 
 
