@@ -32,6 +32,9 @@ VOCI = [
     {"slug": "ngc-1499", "name": "NGC 1499", "common_name": "California Nebula",
      "ra": 60.2, "dec": 36.4, "constellation": "Per", "type_code": "EMISSION_NEBULA",
      "kind": "emission", "n": [["NGC", "1499"]]},
+    {"slug": "pre-71", "name": "Pre 71", "ra": 0.03, "dec": 29.95, "constellation": "And",
+     "type_code": "PLANETARY_NEBULA", "kind": "planetary", "candidate": True,
+     "n": [["Pre", "71"]]},
 ]  # fmt: skip
 
 
@@ -58,6 +61,12 @@ def test_an_alias_shows_the_designation_written(catalogo):
     """Who searched NGC 224 sees NGC 224, M 31 beside it (old lookup.py:167-178)."""
     row = planner_search.find(catalogo, "ngc224", limit=7).rows[0]
     assert (row.key, row.name, row.primary) == ("m-31", "NGC 224", "M 31")
+
+
+def test_a_discovery_no_spectrum_confirms_says_so(catalogo):
+    (dubbia,) = planner_search.find(catalogo, "Pre 71", limit=7).rows
+    assert dubbia.candidate is True
+    assert planner_search.find(catalogo, "m31", limit=7).rows[0].candidate is False
 
 
 def test_a_designation_the_parser_does_not_know_is_found_raw(catalogo):
