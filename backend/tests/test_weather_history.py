@@ -6,7 +6,7 @@ modelli, ore UTC senza fuso.
 """
 
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -388,6 +388,62 @@ def test_a_filled_night_asks_nothing_twice_and_leaves_the_setups_gusts(db, monke
     assert history.fill(db, fetch=finto, now=ADESSO) is None
     assert (len(finto.chiesti), chiamate) == (1, [])
     assert [r["night_date"] for r in scritte(db)] == ["2026-09-19", "2026-09-20"]
+
+
+def test_the_last_night_due_ends_five_days_ago():
+    """La stessa regola di `asked_from`, letta al contrario."""
+    ultima = history.last_due(date(2026, 9, 30))
+    assert ultima == "2026-09-24"
+    assert history.asked_from(ultima) == "2026-09-30"
+
+
+def test_the_archive_is_asked_for_the_place_of_the_site(db):
+    notte(db, "2026-03-10")
+    finto = Finto(archivio())
+    history.step(db, fetch=finto, now=ADESSO)
+    assert finto.chiesti[0].startswith(history.URL + "?")
+    assert "latitude=45.55" in finto.chiesti[0]
+    assert "longitude=11.5&" in finto.chiesti[0]
+
+
+def test_a_site_that_waits_or_is_too_recent_does_not_stop_the_next_one(db):
+    db.execute("UPDATE sites SET timezone = 'Europe/Rome' WHERE id = 2")
+    notte(db, "2026-09-24")
+    notte(db, "2026-03-10", sito=2)
+    assert history.step(db, fetch=Finto(archivio()), now=ADESSO) == "ok"
+    assert [r["site_id"] for r in scritte(db)] == [2]
+    notte(db, "2026-03-11")
+    notte(db, "2026-03-11", sito=2)
+    assert history.step(db, fetch=Finto("<html/>"), now=ADESSO) == "bad_answer"
+    assert history.step(db, fetch=Finto(archivio()), now=ADESSO) == "ok"
+    assert [r["site_id"] for r in scritte(db)] == [2, 2]
+
+
+def test_a_night_passed_over_stays_so_while_another_is_asked_alone(db):
+    """Il 10 fallisce da solo e si salta; poi la rete cade e il 20 si chiede da solo: il giro dopo
+    va avanti, non torna al 10."""
+    for data in ("2026-03-10", "2026-03-20", "2026-04-15"):
+        notte(db, data)
+    finto = Finto("<html/>", "<html/>", OSError(), archivio(), archivio())
+    for i in range(5):
+        history.step(db, fetch=finto, now=ADESSO + timedelta(minutes=16 * i))
+    assert "start_date=2026-04-14" in finto.chiesti[-1]
+    assert [r["night_date"] for r in scritte(db)] == ["2026-03-20", "2026-04-15"]
+
+
+def test_left_alone_both_walks_read_the_clock_in_utc(db, monkeypatch):
+    fusi = []
+
+    class Orologio(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            fusi.append(tz)
+            return ADESSO
+
+    monkeypatch.setattr(history, "datetime", Orologio)
+    assert history.step(db) is None
+    assert history.fill(db) is None
+    assert fusi == [UTC, UTC]
 
 
 def test_a_night_shot_left_behind_by_a_fallen_round_still_reaches_the_gusts(db, monkeypatch):

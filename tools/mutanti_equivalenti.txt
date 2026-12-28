@@ -315,3 +315,36 @@ astrolog.catalog.designation.x_parse__mutmut_1 1d4892d7fd nothing, blanks and No
 astrolog.catalog.designation.x_parse__mutmut_4 1d4892d7fd blanks go on as an empty name no pattern reads: None all the same
 astrolog.catalog.designation.x_other_keys__mutmut_6 65f17c4d48 no pattern reads XXXX, as none reads an empty name
 astrolog.ephemeris.dome.x__turns__mutmut_32 d8f30ce8c2 the signs are 1 or -1: dividing by one is multiplying by it
+astrolog.spine.stats_facts.x__rigs__mutmut_19 14fad23b11 no title is written for a missing setup: looking it up gives None all the same
+astrolog.spine.stats_facts.x_by_use__mutmut_10 11681bcf6c every setup starts one second later: the order is the same
+astrolog.spine.stats_facts.x_by_use__mutmut_19 11681bcf6c the missing setup is alone in its group and ids start from 1: no tie to break
+astrolog.spine.stats_facts.x_axis_of__mutmut_28 2980be1fd8 the limit is a hair under the step: no step is ever exactly on it
+astrolog.spine.stats_facts.x_axis_of__mutmut_48 2980be1fd8 the ticks have few decimals: six or seven clean the same rounding
+astrolog.spine.stats_year.x_calendar_of__mutmut_10 9efe49ffec the period's year only places a night on an axis: here only its days are read
+astrolog.spine.stats_year.x__day__mutmut_31 5c78b7fd52 the site's first night has frames: it never reaches this branch
+astrolog.spine.stats_year.x_volumes__mutmut_51 0d706c8316 one second is under a thousandth of an hour: the axis is the running total's
+astrolog.spine.stats_year.x__bars__mutmut_11 0290831ea0 the dict is an ordered set: only its keys are read
+astrolog.spine.stats_year.x__filter_bars__mutmut_14 1b175ecc44 a slice without a start starts from 0
+astrolog.spine.stats_year.x__filter_bars__mutmut_16 1b175ecc44 a slice without a start starts from 0
+astrolog.spine.stats_year.x__filter_bars__mutmut_42 1b175ecc44 with no hours at all there is no piece to give a height
+astrolog.spine.stats_quality.x__point__mutmut_23 21ec63e93e a measure without a median never gets here: the fallback is for the type
+astrolog.spine.stats_seasons.x__month__mutmut_9 4e981d5e71 the period's year only places a night on an axis: here only its days are read
+astrolog.spine.stats_seasons.x__cell__mutmut_10 37171ae60f a month starting tonight has tonight in it: it is not empty
+astrolog.spine.stats_seasons.x__of_seeing__mutmut_17 b280993d31 the first night with a seeing has one: it was answered above
+astrolog.spine.stats_seasons.x__month_mean__mutmut_5 b3a677aa20 one cell per year by construction: strict never speaks
+astrolog.spine.stats_seasons.x__month_mean__mutmut_8 b3a677aa20 one cell per year by construction: strict never speaks
+astrolog.spine.stats_seasons.x__month_mean__mutmut_9 b3a677aa20 one cell per year by construction: strict never speaks
+astrolog.spine.stats_seasons.x__season__mutmut_21 be3ae89e44 one more year is all to come: the seasons not lived are dropped
+astrolog.weather.sky.x__night_seeing__mutmut_33 efdb427f04 the zone only writes the hour's text: the mean reads the bands, looked up by instant
+astrolog.weather.sky.x__write__mutmut_4 22f4ce8324 cast returns its value whatever the type says
+astrolog.weather.sky.x__write__mutmut_8 22f4ce8324 cast returns its value whatever the type says
+astrolog.weather.sky.x__write__mutmut_9 22f4ce8324 cast returns its value whatever the type says
+astrolog.weather.sky.x__write__mutmut_21 22f4ce8324 None is as false as False
+astrolog.pipeline.setup_gusts.x__gusts__mutmut_15 8d51cd0d15 two instants with a zone are equal, and hash the same, in any zone
+astrolog.pipeline.night_measures.x_write__mutmut_3 74c3de87af SQLite reads a column's name in any case
+astrolog.pipeline.night_measures.x_write__mutmut_5 74c3de87af SQLite reads a column's name in any case
+astrolog.pipeline.night_measures.x_write__mutmut_7 74c3de87af SQLite reads a column's name in any case
+astrolog.pipeline.night_measures.x_write__mutmut_9 74c3de87af SQLite reads a column's name in any case
+astrolog.pipeline.night_measures.x_write__mutmut_85 74c3de87af SQLite reads a column's name in any case
+astrolog.pipeline.night_measures.x_write__mutmut_87 74c3de87af SQLite reads a column's name in any case
+astrolog.pipeline.night_measures.x_write__mutmut_89 74c3de87af SQLite reads a column's name in any case

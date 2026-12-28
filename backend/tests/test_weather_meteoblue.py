@@ -7,7 +7,8 @@ Le risposte finte hanno la forma di quelle vere, misurate il 26/9/2026 con una c
 import io
 import json
 import urllib.error
-from datetime import datetime, timedelta
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -247,3 +248,49 @@ def test_a_new_forecast_keeps_the_seeing_of_the_nights_gone_by(db):  # noqa: F81
         d: v for d, v in prima.items() if d <= notte_in_corso
     }
     assert {v for d, v in dopo.items() if d > notte_in_corso} == {2.0}
+    # the air has no summary, and its nights gone by are not kept
+    arie = [r for r in righe(db) if r["source"] == "cams"]
+    assert {r["summary_json"] for r in arie} == {None}
+    assert min(r["night_date"] for r in arie) == notte_in_corso
+
+
+def test_a_night_that_lost_its_first_hour_keeps_what_it_had(db):  # noqa: F811
+    """La notte del 25 comincia a mezzogiorno a Roma, le 10 UTC: una serie dalle 11 e' gia' in
+    ritardo, anche se in UTC non e' ancora mezzogiorno."""
+    con_la_chiave(db)
+    sky.refresh(db, SITO, fetch=servizi(), now=ADESSO)
+    tardi = Instradato(
+        **{
+            "air-quality": aria(inizio="2026-09-25T11:00"),
+            "packages/seeing-1h": seeing(inizio="2026-09-25 11:00", valore=2.0),
+        }
+    )
+    sky.refresh(db, SITO, fetch=tardi, now=ADESSO + timedelta(hours=12))
+    assert _seeing_scritto(db)["2026-09-25"] == 0.9
+    assert {r["summary_json"] for r in righe(db) if r["source"] == "cams"} == {None}
+
+
+def test_the_night_s_seeing_is_the_mean_of_its_dark(db):  # noqa: F811
+    """Il seeing del giorno non c'entra con la notte; una notte senza numeri nel buio non ne ha."""
+    con_la_chiave(db)
+    risposta_ = seeing()
+    ore = [int(t[11:13]) for t in risposta_["data_1h"]["time"]]
+    risposta_["data_1h"]["seeing_arcsec"] = [1.0 if h >= 18 or h < 5 else 9.0 for h in ore]
+    sky.refresh(db, SITO, fetch=servizi(**{"packages/seeing-1h": risposta_}), now=ADESSO)
+    assert _seeing_scritto(db)["2026-09-25"] == 1.0
+    risposta_["data_1h"]["seeing_arcsec"] = [None if h >= 18 or h < 5 else 9.0 for h in ore]
+    db.execute("DELETE FROM weather_nights")
+    dopo = ADESSO + timedelta(hours=12)
+    sky.refresh(db, SITO, fetch=servizi(**{"packages/seeing-1h": risposta_}), now=dopo)
+    scritti = [r["summary_json"] for r in righe(db) if r["source"] == "meteoblue"]
+    assert set(scritti) == {None}
+
+
+def test_tonight_is_the_site_s_even_across_the_world(db):  # noqa: F811
+    """Le 02 UTC del 25 sono le 14 ad Auckland: la notte del 25 e' cominciata, e le ore scritte
+    sono quelle del suo orologio."""
+    auckland = replace(SITO, timezone="Pacific/Auckland")
+    sky.refresh(db, auckland, fetch=servizi(), now=datetime(2026, 9, 25, 2, 0, tzinfo=UTC))
+    prima = next(r for r in righe(db) if r["source"] == "cams")
+    assert prima["night_date"] == "2026-09-25"
+    assert json.loads(prima["hourly_json"])[0]["at"] == "2026-09-25T12:00:00+12:00"

@@ -55,6 +55,17 @@ def test_the_averages_are_per_night_and_per_elapsed_month(conn):
     assert anno.per_month == 0.2  # gia' a un decimale, come la mostra lo schermo
 
 
+def test_the_average_counts_every_month_gone_by(conn):
+    assert year.of(conn, dt.date(2024, 5, 31)).per_month == 0.4  # 2 nights, 5 months
+
+
+def test_the_year_before_starts_on_its_first_night(conn):
+    posa(conn, quando="2023-01-01T21:00:00Z", esposizione=1800.0, hash_="primo")
+    corri(conn)
+    anno = year.of(conn, OGGI)
+    assert (anno.months[0].previous_s, anno.previous_same_period_s) == (1800, 1800)
+
+
 def test_in_the_first_month_the_average_divides_by_a_whole_month(conn):
     """Una notte il primo gennaio e' una notte al mese, non trentuno (Marco, 16/10/2026)."""
     posa(conn, quando="2025-01-01T21:00:00Z", esposizione=3600.0, hash_="capodanno")

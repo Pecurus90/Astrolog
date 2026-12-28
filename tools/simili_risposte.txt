@@ -20626,8 +20626,16 @@ frontend/src/StatisticheQualita.tsx cosaSiConfronta -> frontend/src/StatisticheQ
 frontend/src/StatisticheQualita.tsx cosaSiConfronta -> frontend/src/StatisticheQualita.tsx Capacita: diversa perche' e' il sottotitolo; quella la carta che lo mostra
 frontend/src/StatisticheStagioni.tsx annoAcceso -> frontend/src/StatisticheStagioni.tsx nomeInFondo: diversa perche' sceglie l'anno; quella lo scrive in fondo alla linea
 frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/StatisticheStagioni.tsx LAnnoScelto: diversa perche' scrive l'anno; quella ne disegna linea e punti
-frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/RicercaDati.ts fileDeiCorti: diversa perche' posa una scritta; quella mette in file le notti dei passaggi corti
+frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/RicercaDati.ts fileDeiCorti: diversa perche' posa una scritta; quella mette in file le barre corte
 frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/AnnoTelefono.tsx AnnoTelefono: diversa perche' posa una scritta; quella e' una carta della Dashboard
 frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/StatisticheStagioni.tsx annoAcceso: diversa perche' scrive l'anno; quella lo sceglie
 frontend/src/StatisticheStagioni.tsx nomeInFondo -> frontend/src/Anno.tsx AnnoDellaDashboard: diversa perche' posa una scritta; quella e' una carta della Dashboard
 frontend/src/StatisticheStagioni.tsx LAnnoScelto -> frontend/src/StatisticheStagioni.tsx nomeInFondo: diversa perche' disegna linea e punti; quella scrive l'anno
+backend/astrolog/spine/stats_seasons.py _season -> backend/astrolog/spine/stats_seasons.py StatsSeasons: diversa perche' calcola una stagione; quella e' la forma dell'intera risposta
+backend/astrolog/weather/nights.py hours -> backend/astrolog/weather/verdict.py Hour: diversa perche' costruisce le ore di una notte; quella e' la riga di un'ora, che lei usa
+backend/astrolog/weather/nights.py hours -> backend/astrolog/weather/verdict.py Hour.row: diversa perche' legge una fonte e ne fa ore; quella scrive un'ora nel JSON
+backend/astrolog/weather/nights.py hours -> backend/astrolog/weather/nights.py HourSky: diversa perche' costruisce le ore; quella e' la fascia di cielo di un'ora, che lei usa
+backend/astrolog/weather/nights.py hours -> backend/astrolog/weather/view.py _sky_by_hour: diversa perche' costruisce le ore di una fonte da scrivere; quella legge le fonti gia' scritte per la pagina
+backend/astrolog/weather/nights.py hours -> backend/astrolog/spine/night_sky.py NightSky.at: diversa perche' lavora sulle ore del meteo; quella da' l'istante di un punto della griglia
+backend/astrolog/weather/sky.py _night_seeing -> backend/astrolog/spine/planner_setups.py sky_seeing: diversa perche' scrive la media di tutto il buio della notte; quella legge il seeing delle ore in cui un oggetto si vede
+backend/astrolog/weather/sky.py _night_seeing -> backend/astrolog/api/tonight.py _next: diversa perche' fa la media del seeing; quella cerca la prossima notte con un evento della Luna

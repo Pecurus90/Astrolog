@@ -2,10 +2,9 @@
 on the source: a sky source whose series starts late still gives the night under way."""
 
 import json
-import zoneinfo
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, tzinfo
 from typing import Any
 
 from ..clock import night_window, spans_s
@@ -52,7 +51,7 @@ class HourSky:
 def hours(
     series: Mapping[str, Sequence[Any]],
     pairs: Sequence[tuple[int, datetime]],
-    tz: zoneinfo.ZoneInfo,
+    tz: tzinfo | None,
     sky: Mapping[datetime, HourSky] | None = None,
 ) -> list[Hour]:
     """`sky` adds each hour's band and shares, looked up by instant."""

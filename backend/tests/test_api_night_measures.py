@@ -289,7 +289,8 @@ def _sqm(body: dict) -> dict:
 def test_sky_brightness_of_a_set_without_l_or_colour_frames_says_so(conn, db_path, world) -> None:
     """Tavola MisureFrame 236: «nessun frame L o a colori in questa notte». Mono frames behind no
     filter written are not for sky brightness (ADR 0022): the set says it, not "no value"."""
-    spines = [world.shot(2.0, start=T1), world.shot(3.0, start=T2)]
+    m31 = world.object("M 31")
+    spines = [world.shot(2.0, start=T1, obj=m31), world.shot(3.0, start=T2, obj=m31)]
     night_measures.rebuild(conn)
     for spine in spines:
         _solved(conn, spine)
@@ -297,6 +298,8 @@ def test_sky_brightness_of_a_set_without_l_or_colour_frames_says_so(conn, db_pat
     conn.commit()
     sqm = _sqm(_get(db_path, world.night).json())
     assert (sqm["median"], sqm["silent"]) == (None, "sqm_not_this_filter")
+    row = conn.execute("SELECT DISTINCT silent FROM object_measures WHERE key = 'sqm'").fetchall()
+    assert [tuple(r) for r in row] == [("sqm_not_this_filter",)]
 
 
 def test_sky_brightness_of_colour_frames_without_bias_says_it_needs_it(

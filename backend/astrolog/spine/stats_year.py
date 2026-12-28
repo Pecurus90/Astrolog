@@ -370,7 +370,7 @@ def _filter_bars(
     for s in shots:
         hours[int(s.date[piece]), s.filter] += s.seconds
     sums = {at: sum(hours.get((at, f), 0.0) for f in order) for at in places}
-    top = max(sums.values(), default=0.0) or 1.0
+    top = max(sums.values()) or 1.0
     return [
         StatsFilterBar(
             at,

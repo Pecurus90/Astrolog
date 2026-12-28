@@ -56,12 +56,13 @@ def _night_seeing(
     """The night's mean seeing in the dark, for Statistics. A series that starts inside the night
     has lost its first hours: what was written before them stays."""
     date, pairs = night
-    zone = cast("str", site.timezone)
+    start, _ = night_window(date, site.timezone)
     old = conn.execute(_SUMMARY, (site.id, date, KIND, Source.METEOBLUE)).fetchone()
-    if old is not None and old[0] is not None and pairs[0][1] > night_window(date, zone)[0]:
-        return cast("str", old[0])
-    sky = nights.sky(site.latitude, site.longitude, [night], shares=False)
-    hours, _ = verdict.window(nights.hours(values[1], pairs, zoneinfo.ZoneInfo(zone), sky=sky))
+    told: str | None = None if old is None else old[0]
+    if told is not None and pairs[0][1] > start:
+        return told
+    sky = nights.sky(site.latitude, site.longitude, [night])
+    hours, _ = verdict.window(nights.hours(values[1], pairs, start.tzinfo, sky=sky))
     mean = verdict.mean_of(hours, "seeing_arcsec")
     return None if mean is None else json.dumps({"seeing_arcsec": mean})
 

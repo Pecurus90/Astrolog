@@ -141,6 +141,30 @@ def test_left_alone_it_shows_the_last_year_beside_the_one_before_at_home(banco, 
     assert chiedi("", 404, site=3)["detail"]["code"] == "site_without_nights"
 
 
+def test_the_choices_say_each_site_and_setup_in_full(banco, chiedi):
+    """Casa prima anche se usata meno; il setup senza nome dice i suoi due pezzi, chi non si sa
+    resta senza titolo e in fondo."""
+    banco.uscita("2026-05-01", 9, rig=None)
+    banco.uscita("2026-05-02", 1, rig=1)
+    banco.uscita("2026-05-02", 3, rig=2)
+    for giorno in ("2025-06-01", "2025-06-02", "2025-06-03"):
+        banco.uscita(giorno, 1, sito=2)
+    scelte = chiedi()["choices"]
+    assert scelte == {
+        "sites": [
+            {"id": 1, "name": "Casa", "home": True, "nights": 2, "opens": "2026-05-01"},
+            {"id": 2, "name": "Passo", "home": False, "nights": 3, "opens": "2025-06-01"},
+        ],
+        "years": [2026],
+        "rigs": [
+            {"id": 2, "title": "? · ?", "slot": 0, "scale": 1.0},
+            {"id": 1, "title": "? · ?", "slot": 1, "scale": 2.0},
+            {"id": None, "title": None, "slot": 2, "scale": None},
+        ],
+        "today": "2026-09-30",
+    }
+
+
 def test_the_good_nights_count_shot_or_not_and_say_how_many_you_used(banco, chiedi):
     """«18 su 31»: delle notti da 70 in su al sito, in quante sei uscito."""
     banco.uscita("2026-01-01", 3)
@@ -329,6 +353,15 @@ def test_the_filters_go_from_the_most_used_and_stack_on_it(banco, chiedi):
     assert [b["at"] for b in chiedi(every_year=True)["filters"]["bars"]] == [2026]
 
 
+def test_the_filters_are_of_the_year_and_the_setup_asked(banco, chiedi):
+    banco.uscita("2025-01-01", 9, filtro=2)
+    banco.uscita("2026-01-01", 2, filtro=1, frame=20)
+    banco.uscita("2026-01-02", 1, filtro=1, rig=2, frame=5)
+    assert chiedi(rig=1)["filters"]["rows"] == [
+        {"name": "Ha", "passband": "HA", "integration_s": 7200.0, "frames": 20, "nights": 1}
+    ]
+
+
 def test_each_setup_has_its_hours_and_its_fwhm_in_both_units(banco, chiedi):
     banco.uscita("2026-01-01", 2, fwhm_zenith_arcsec=3.0)
     banco.uscita("2026-01-02", 2, fwhm_zenith_arcsec=5.0)
@@ -398,6 +431,20 @@ def test_the_site_s_sky_per_month_and_per_hour(banco, chiedi):
     assert chiedi()["bortle"] == {"bortle": None, "nights": 0, "months": 0, "propose": False}
 
 
+def test_the_sky_of_the_year_asked_and_its_axes(banco, chiedi):
+    """Tre tratti per asse, meno degli altri grafici; mezzogiorno apre la notte."""
+    prima = banco.uscita("2024-01-01", 2, sqm_dark=15.0)
+    notte = banco.uscita("2025-10-01", 2, sqm_dark=21.0, sqm_moon=19.0)
+    for n, ora, sqm in ((prima, 5, 15.0), (notte, 11, 19.0), (notte, 12, 20.0), (notte, 23, 21.0)):
+        banco.conn.execute("INSERT INTO night_sky_hours VALUES (?, ?, 1, ?)", (n, ora, sqm))
+    cielo = chiedi(year=2025)["sky"]
+    asse = {"low": 19.0, "high": 21.0, "ticks": [19.0, 20.0, 21.0]}
+    assert (cielo["dark"], cielo["months_axis"], cielo["hours_axis"]) == (21.0, asse, asse)
+    assert [m["month"] for m in cielo["months"] if m["nights"]] == [10]
+    assert len(cielo["months"]) == 12
+    assert [h["hour"] for h in cielo["hours"]] == [12, 23, 11]
+
+
 def test_the_measured_bortle_is_offered_until_the_site_has_it(banco, chiedi):
     banco.uscita("2026-01-01", 2)
     banco.conn.execute(
@@ -408,6 +455,9 @@ def test_the_measured_bortle_is_offered_until_the_site_has_it(banco, chiedi):
     detto = chiedi()["bortle"]
     assert (detto["nights"], detto["months"], detto["propose"]) == (30, 6, True)
     banco.conn.execute("INSERT INTO site_sky_dismissed VALUES (1, ?)", (detto["bortle"],))
+    assert chiedi()["bortle"]["propose"] is False
+    banco.conn.execute("DELETE FROM site_sky_dismissed")
+    banco.conn.execute("UPDATE sites SET sky_sqm = 21.4, sky_source = 'scale' WHERE id = 1")
     assert chiedi()["bortle"]["propose"] is False
 
 
@@ -539,12 +589,29 @@ def test_an_axis_has_round_values_around_the_data(valori, zero, attesi):
     assert stats_facts.axis_of([]) is None
 
 
+def test_the_page_s_night_is_the_shown_site_s(banco, db_path, monkeypatch):
+    """Dalla rotta: alle 12 UTC a Phoenix e' ancora la notte prima, a Roma e' gia' quella dopo."""
+    banco.conn.execute("UPDATE sites SET timezone = 'America/Phoenix' WHERE id = 2")
+    banco.uscita("2026-09-01", 1, sito=2)
+    banco.conn.commit()
+    monkeypatch.setattr(statistics, "now_iso", lambda: "2026-09-30T12:00:00Z")
+    with TestClient(create_app(db_path), base_url="http://localhost") as c:
+        detto = c.get("/api/v1/statistics", params={"site": 2}).json()
+    assert detto["choices"]["today"] == "2026-09-29"
+
+
 def test_the_clock_is_the_site_s(banco, monkeypatch):
     """La notte di adesso al sito, non a casa: a mezzogiorno in punto cambia."""
     banco.conn.execute("UPDATE sites SET timezone = 'America/Phoenix' WHERE id = 2")
     monkeypatch.setattr(statistics, "now_iso", lambda: "2026-09-30T12:00:00Z")
-    monkeypatch.setattr(statistics, "home_tonight", lambda _c: OGGI)
+    monkeypatch.setattr(
+        statistics, "home_tonight", lambda c: OGGI if c is banco.conn else pytest.fail("no db")
+    )
     sito = SimpleNamespace(id=2)
     assert statistics._clock(banco.conn, sito).today == dt.date(2026, 9, 29)
     assert statistics._clock(banco.conn, SimpleNamespace(id=1)).settled == "2026-09-24"
     assert statistics._clock(banco.conn, None).today == OGGI
+    # a site without a zone takes home's night, not UTC's
+    banco.conn.execute("UPDATE sites SET timezone = NULL WHERE id = 2")
+    monkeypatch.setattr(statistics, "now_iso", lambda: "2026-12-01T12:00:00Z")
+    assert statistics._clock(banco.conn, sito).today == OGGI

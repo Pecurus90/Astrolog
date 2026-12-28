@@ -3,7 +3,8 @@ filtro, misure allo zenit, cielo con e senza Luna, scritte insieme alle misure d
 
 import pytest
 
-from astrolog.pipeline import night_measures
+from astrolog.measure_list import RigMeasure
+from astrolog.pipeline import night_measures, night_rigs
 from conftest import LATER
 from test_night_measures import _World
 
@@ -72,6 +73,12 @@ def test_a_night_s_hours_are_split_by_setup_object_and_filter(world):
     ]
 
 
+def test_every_untimed_frame_is_counted(world):
+    for seconds in (None, None, 60.0):
+        shot(world, seconds=seconds)
+    assert rows(world, "night_rig_shots", "frames, integration_s, untimed") == [(3, 60.0, 2)]
+
+
 def test_copies_and_frames_set_aside_do_not_count(world):
     """Gli stessi frame della pagina Notti."""
     first = shot(world)
@@ -110,13 +117,31 @@ def test_a_night_with_no_airmass_at_all_says_only_how_many(world):
 
 def test_the_sky_is_split_by_the_moon(world):
     """Sotto -5 gradi senza Luna, sopra l'orizzonte con la Luna; in mezzo, nessuna delle due."""
-    for moon, sqm in ((-20.0, 21.0), (-5.0, 20.5), (-1.0, 20.4), (0.0, 20.3), (30.0, 19.0)):
+    for moon, sqm in ((-20.0, 21.0), (-5.0, 20.5), (-1.0, 20.4), (0.0, 20.3), (0.5, 19.0)):
         sky(world, shot(world), moon_altitude_deg=moon, sqm=sqm)
-    found = rows(world, "night_rig_measures", "key, measured, median")
+    found = rows(world, "night_rig_measures", "key, measured, median, no_airmass")
     assert [r for r in found if r[0].startswith("sqm")] == [
-        ("sqm_dark", 1, 21.0),
-        ("sqm_moon", 1, 19.0),
+        ("sqm_dark", 1, 21.0, 0),
+        ("sqm_moon", 1, 19.0, 0),
     ]
+
+
+@pytest.mark.parametrize(
+    ("moon", "sky_"),
+    [
+        (-5.1, RigMeasure.SQM_DARK),
+        (-5.0, None),
+        (0.0, None),
+        (0.1, RigMeasure.SQM_MOON),
+        (None, None),
+    ],
+)
+def test_the_moon_s_two_limits(moon, sky_):
+    row = {
+        "sqm": 21.0, "bias_adu": 500.0, "sun_altitude_deg": -18.1, "altitude_deg": 30.1,
+        "moon_altitude_deg": moon,
+    }  # fmt: skip
+    assert night_rigs._sky_of(row) == sky_
 
 
 @pytest.mark.parametrize(

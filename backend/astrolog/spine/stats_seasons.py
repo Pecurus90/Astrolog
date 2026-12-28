@@ -264,7 +264,7 @@ def _season(grid: _Grid, months: Sequence[int]) -> StatsCell:
         and any(m.first.year in years for m in p)
     ]
     if grid.measure not in _COUNTS:
-        return _cell(grid, [m for p in lived for m in p]) if lived else _averaged([])
+        return _cell(grid, [m for p in lived for m in p]) if lived else _why(Empty.NO_DATA)
     whole = [p for p in lived if all(_whole(grid, m) for m in p)] or lived
     if grid.measure == SeasonMeasure.NIGHTS:  # a winter half in a year never asked stays out
         whole = [p for p in whole if _asked(grid.facts, _lived(grid.facts, p))] or whole
