@@ -311,3 +311,6 @@ astrolog.catalog.lookup.xǁConeǁseparation_deg__mutmut_11 d55489061f a measured
 astrolog.catalog.load.x_load_catalog__mutmut_71 126b5d81c3 the two lists come from the same entries, always as long: strict never speaks
 astrolog.catalog.load.x_load_catalog__mutmut_74 126b5d81c3 the two lists come from the same entries, always as long: strict never speaks
 astrolog.catalog.load.x_load_catalog__mutmut_75 126b5d81c3 the two lists come from the same entries, always as long: strict never speaks
+astrolog.catalog.designation.x_parse__mutmut_1 1d4892d7fd nothing, blanks and None go on as a name no pattern reads: None all the same
+astrolog.catalog.designation.x_parse__mutmut_4 1d4892d7fd blanks go on as an empty name no pattern reads: None all the same
+astrolog.catalog.designation.x_other_keys__mutmut_6 65f17c4d48 no pattern reads XXXX, as none reads an empty name

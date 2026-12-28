@@ -18051,6 +18051,9 @@ frontend/src/SezioneOggetti.tsx daDove -> backend/astrolog/api/review_online.py 
 frontend/src/SezioneOggetti.tsx daDove -> frontend/src/SezioneOggetti.tsx RigaOggetti: diversa perche' scrive una riga di testo; quella e' la scheda che la usa
 frontend/src/SezioneOggetti.tsx daDove -> backend/astrolog/api/sky_objects.py SkyObjects: diversa perche' scrive una riga di testo; quella e' la risposta degli oggetti sulla foto del cielo
 frontend/src/SezioneOggetti.tsx RigaOggetti -> frontend/src/RicercaRegistro.tsx useVaiAllaScheda: diversa perche' e' la scheda di Da confermare; quello porta a una scheda della Ricerca
+backend/astrolog/catalog/lookup.py _by_key -> backend/astrolog/catalog/load.py _entry_row: diversa perche' legge una voce per chiave; quella fa la riga da scrivere al caricamento
+backend/astrolog/catalog/lookup.py _by_key -> backend/astrolog/spine/object_answer.py catalog_target: diversa perche' cerca una chiave; quella risolve il bersaglio di una regola
+backend/astrolog/spine/object_candidates.py write -> backend/astrolog/spine/identify_store.py skies_near: diversa perche' scrive i candidati delle schede; quella legge i cieli vicini a una declinazione
 backend/astrolog/api/review_page.py _entry -> backend/astrolog/spine/identify_store.py object_by_slug: diversa perche' legge una voce del catalogo da cliccare; quella un oggetto dell'Archivio
 backend/astrolog/catalog/lookup.py other_readings -> backend/astrolog/catalog/lookup.py readings: diversa perche' da' solo gli altri significati; quella tutti, il primo compreso, e la chiama
 backend/astrolog/catalog/lookup.py readings -> backend/astrolog/spine/identify.py _named_by_rule: diversa perche' elenca i significati; quella decide il nome dopo le regole imparate

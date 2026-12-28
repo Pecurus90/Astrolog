@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16053 (funzioni 4557, componenti 772, costanti 3137, classi 1117, metodi 261, tipi 597, regole 5612).
+Voci: 16054 (funzioni 4557, componenti 772, costanti 3138, classi 1117, metodi 261, tipi 597, regole 5612).
 
 ## backend/astrolog/__main__.py
 
@@ -1635,6 +1635,7 @@ Voci: 16053 (funzioni 4557, componenti 772, costanti 3137, classi 1117, metodi 2
 - `Cone.separation_deg` metodo: Degrees from the centre; None in the box's corners, outside the circle.
 - `IN_BOX` costante: The box a cone narrows to, on the indexed unit vector; its values are `Cone.box`.
 - `_FIELDS` costante: columns read into a CatalogEntry
+- `_WITH_KEY` costante: The entry with one designation key. Module level: mutmut upper-cases SQL in functions.
 - `_by_key` funzione: The entry with this designation key; None if absent.
 - `_columns` funzione: SELECT list of the entry columns, each with an optional table prefix.
 - `by_designation` funzione: Also `is_primary`, whether the name searched is the entry's own: `NGC 224` and `M 31` are one object, and identify tells `exact_name` from `historic_name` by it.

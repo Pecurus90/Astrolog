@@ -299,8 +299,6 @@ def _seen_reading(
 ) -> NamedEntry | None:
     """The entry a name means where the sky sees it, the plain reading first: `Abell 31` over the
     planetary nebula is not the galaxy cluster."""
-    if not name or not cands:
-        return None
     seen = {c.slug for c in cands}
     return next((e for e in lookup.readings(conn, name) if e.slug in seen), None)
 

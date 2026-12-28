@@ -33,8 +33,7 @@ def names_by_slug(conn: sqlite3.Connection, slugs: Collection[str]) -> dict[str,
 def by_designation(conn: sqlite3.Connection, raw: str | None) -> NamedEntry | None:
     """Also `is_primary`, whether the name searched is the entry's own: `NGC 224` and `M 31` are
     one object, and identify tells `exact_name` from `historic_name` by it."""
-    key = designation.key(raw)
-    return _by_key(conn, key) if key else None
+    return _by_key(conn, designation.key(raw))
 
 
 def other_readings(conn: sqlite3.Connection, raw: str | None) -> list[NamedEntry]:
@@ -50,13 +49,16 @@ def readings(conn: sqlite3.Connection, raw: str | None) -> list[NamedEntry]:
     return [plain, *others] if plain else others
 
 
-def _by_key(conn: sqlite3.Connection, key: str) -> NamedEntry | None:
+# The entry with one designation key. Module level: mutmut upper-cases SQL in functions.
+_WITH_KEY = (
+    f"SELECT {_columns('e.')}, n.is_primary FROM catalog_entries e"  # noqa: S608 - constant columns
+    " JOIN catalog_names n ON n.slug = e.slug WHERE n.key = ?"
+)
+
+
+def _by_key(conn: sqlite3.Connection, key: str | None) -> NamedEntry | None:
     """The entry with this designation key; None if absent."""
-    row = conn.execute(
-        f"SELECT {_columns('e.')}, n.is_primary FROM catalog_entries e"  # noqa: S608 - constant columns
-        " JOIN catalog_names n ON n.slug = e.slug WHERE n.key = ?",
-        (key,),
-    ).fetchone()
+    row = conn.execute(_WITH_KEY, (key,)).fetchone()
     return NamedEntry(**dict(row)) if row else None
 
 

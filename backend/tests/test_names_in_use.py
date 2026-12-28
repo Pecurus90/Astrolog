@@ -6,8 +6,8 @@ import pytest
 
 from astrolog.api import review_page
 from astrolog.catalog import designation, lookup
-from astrolog.spine import identify, object_answer, planner_search
-from identify_bench import M31, corri, oggetto_di, posa
+from astrolog.spine import identify, object_answer, object_candidates, planner_search
+from identify_bench import M31, M45, corri, oggetto_di, posa
 
 # La planetaria Abell 31, nel Cancro: l'ammasso di galassie Abell 31 e' in Andromeda.
 ABELL_31 = (133.554781, 8.899652)
@@ -35,6 +35,8 @@ VUOTO = (0.0, 40.0)  # nel catalogo niente entro un campo di 0,3 gradi
         ("Kohoutek 3-92", ("PN K", "3-92")),
         ("Minkowski 1-92", ("PN M", "1-92")),
         ("PN M 1-92", ("PN M", "1-92")),
+        ("He 2-10a", ("He", "2-10A")),
+        ("Sh 2-155a", ("Sh2", "155A")),
         ("PN A66 31", ("PN Abell", "31")),
         ("PN Abell 31", ("PN Abell", "31")),
         ("Abell 31", ("Abell", "31")),
@@ -233,6 +235,68 @@ def test_a_short_form_is_believed_only_where_the_sky_sees_it(archivio):
     corri(archivio)
     assert oggetto_di(archivio, via_lattea)["catalog_slug"] == "m-31"
     assert oggetto_di(archivio, fishhook)["catalog_slug"] == "mandel-wilson-5"
+
+
+def test_the_pattern_of_a_list_takes_each_form_with_or_without_separators():
+    letto = designation._pattern(("Wolf-Rayet", "WR"))
+    for scritta in ("Wolf-Rayet 136", "wolf rayet136", "WolfRayet-136", "wr 0136"):
+        trovato = letto.match(scritta)
+        assert trovato is not None and trovato.group(1) == "136", scritta
+    assert letto.match("xWR 136") is None and letto.match("Wolf 136") is None
+    assert designation._pattern(("He",), designation._PARTS).match("He 2-10").group(2) == "10"
+
+
+def test_a_card_reads_every_field_of_its_candidates(archivio):
+    """Le schede dei frame detti "non e' un oggetto" portano il cielo che avevano."""
+    fuori = posa(archivio, obj="M 31", cielo=M31, hash_="a")
+    corri(archivio)
+    object_answer.declare_not_an_object(archivio, "m-31")
+    corri(archivio)
+    assert oggetto_di(archivio, fuori) is None
+    prima = review_page._candidates(archivio)["m-31"][0]
+    assert prima.model_dump() == {
+        "slug": "m-31", "name": "M 31", "common_name": "Andromeda Galaxy", "in_frame": True,
+        "type_code": "GALAXY", "source": "sky",
+    }  # fmt: skip
+    sotto = {c.in_frame for voci in review_page._candidates(archivio).values() for c in voci}
+    assert None not in sotto
+
+
+def test_a_doubted_body_is_the_first_answer_and_the_sky_follows(archivio):
+    luna = posa(archivio, obj="M 45", cielo=M45, hash_="a")
+    corri(archivio)
+    archivio.execute(
+        "UPDATE objects SET catalog_slug = 'body:moon', identity_confidence = 'low'"
+        " WHERE id = (SELECT object_id FROM frames WHERE id = ?)",
+        (luna,),
+    )
+    object_candidates.write(archivio)
+    righe = archivio.execute(
+        "SELECT rank, slug, in_frame FROM object_candidates WHERE object_key = 'body:moon'"
+        " ORDER BY rank"
+    ).fetchall()
+    assert tuple(righe[0]) == (0, "body:moon", 1)
+    assert [r["rank"] for r in righe] == list(range(len(righe)))
+    assert "m-45" in [r["slug"] for r in righe[1:]]
+
+
+def test_an_entry_found_online_is_one_to_click(archivio):
+    voce = review_page._entry(archivio, "pk-104-29-1")
+    assert voce.model_dump() == {
+        "slug": "pk-104-29-1", "name": "Jn 1", "common_name": None, "in_frame": None,
+        "type_code": "PLANETARY_NEBULA", "source": "online",
+    }  # fmt: skip
+    assert review_page._entry(archivio, "m-31").common_name == "Andromeda Galaxy"
+    assert review_page._entry(archivio, "non-c-e") is None
+
+
+def test_a_file_name_is_kept_if_it_moves_or_the_sky_sees_it(archivio):
+    visti = identify.candidates(archivio, _cielo(*ABELL_31), limit=None)
+    planetaria = lookup.by_designation(archivio, "PN Abell 31")
+    assert identify._file_name_kept(archivio, "Abell 31 LRGB", visti) == ("Abell 31", planetaria)
+    assert identify._file_name_kept(archivio, "12P", visti) == ("12P", None)
+    assert identify._file_name_kept(archivio, "M 31", visti) is None
+    assert identify._file_name_kept(archivio, None, visti) is None
 
 
 def test_a_short_form_alone_names_nothing_without_a_sky(archivio):

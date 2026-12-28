@@ -2,6 +2,11 @@
 vince; senza cielo il frame resta fra i senza nome, dove il nome si propone. Solo una designazione
 mobile decide da sola, come quella dell'header: per coordinate darebbe l'oggetto fisso dietro."""
 
+import pytest
+
+from astrolog.spine import declarations as decl
+from astrolog.spine import identify
+from astrolog.spine.object_answer import TargetKind
 from identify_bench import M31, M45, corri, nomi_di, oggetto_di, posa
 
 
@@ -58,6 +63,25 @@ def test_a_moving_designation_in_the_file_name_decides_by_itself(archivio):
         "file_name",
         "high",
     )
+
+
+@pytest.mark.parametrize(("nome", "cielo"), [("Foo", None), (None, None), ("Foo", M31)])
+def test_a_fingerprint_said_not_an_object_waits_only_for_the_sky(archivio, nome, cielo):
+    """La risposta data al gruppo sta sull'impronta: senza cielo vale, col cielo no (ADR 0014)."""
+    frame = posa(archivio, obj=nome, cielo=cielo, solve="failed")
+    (impronta,) = archivio.execute(
+        "SELECT fingerprint FROM pipeline_frames WHERE id = ?", (frame,)
+    ).fetchone()
+    chi = (decl.EntityType.FRAME, impronta, decl.FRAME_OBJECT)
+    decl.write_declaration(archivio, *chi, TargetKind.NONE)
+    list(identify.identify_frames(archivio))
+    if cielo:
+        assert oggetto_di(archivio, frame)["catalog_slug"] == "m-31"
+        return
+    assert oggetto_di(archivio, frame) is None
+    assert tuple(_stadio(archivio, frame)) == ("skipped", "not_an_object")
+    trovato = archivio.execute("SELECT found_key FROM frames WHERE id = ?", (frame,)).fetchone()[0]
+    assert trovato == nome
 
 
 def test_the_header_name_beats_the_file_name(archivio):

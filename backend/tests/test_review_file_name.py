@@ -7,6 +7,7 @@ risposta vale per tutti i suoi frame. E il prefisso del nome da' il tipo a chi l
 from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
+from astrolog.spine import object_candidates
 from conftest import db, populate, review, unnamed_cards, write_fits
 
 NOTTE = "2024-03-12"
@@ -63,6 +64,15 @@ def test_a_group_whose_files_disagree_proposes_nothing(db_path_col_catalogo, tmp
     _posa(tmp_path / "lib" / "a" / _nome("M82", 1), 1)
     with _pagina(db_path_col_catalogo, tmp_path / "lib") as c:
         assert _proposte(c) == []
+
+
+def test_a_group_that_disagrees_does_not_stop_the_others(db_path_col_catalogo, tmp_path):
+    for g, (ra, nomi) in enumerate([(20, "M81 M82"), (90, "M81 M81"), (160, "M81 M82")]):
+        for i, nome in enumerate(nomi.split()):
+            _posa(tmp_path / "lib" / str(g) / _nome(nome, 10 * g + i), 10 * g + i, RA=float(ra))
+    with _pagina(db_path_col_catalogo, tmp_path / "lib") as c, db(c) as conn:
+        (riga,) = object_candidates._file_name_proposals(conn)
+        assert (riga[1], riga[2], riga[-1]) == (0, "m-81", "file_name")
 
 
 def test_a_name_the_catalog_does_not_know_proposes_nothing(db_path_col_catalogo, tmp_path):

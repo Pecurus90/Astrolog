@@ -37,7 +37,7 @@ def write(conn: sqlite3.Connection) -> None:
     """Most likely first; all or nothing (`replace_rows`)."""
     skies: dict[str, dict[str, Any]] = {}
     for r in conn.execute(_OUT_SKIES).fetchall():
-        skies[r["key"]] = {k: r[k] for k in r.keys() if k != "key"}  # noqa: SIM118 - a Row
+        skies[r["key"]] = dict(r)
     no_sky = []
     for row in obj.identities(conn):
         if row["identity_confidence"] != DOUBT:
@@ -63,7 +63,7 @@ def write(conn: sqlite3.Connection) -> None:
     replace_rows(conn, "object_candidates", _COLUMNS, rows)
 
 
-def _meanings(conn: sqlite3.Connection, key: str, name: str) -> list[tuple[Any, ...]]:
+def _meanings(conn: sqlite3.Connection, key: str, name: str | None) -> list[tuple[Any, ...]]:
     """Every entry a short form may name (`Abell 31`: two), when no sky says which."""
     found = lookup.readings(conn, name) if lookup.other_readings(conn, name) else []
     return [(key, i, e.slug, e.name, e.common_name, None, _NAME) for i, e in enumerate(found)]
@@ -82,5 +82,5 @@ def _file_name_proposals(conn: sqlite3.Connection) -> list[tuple[Any, ...]]:
         if entry is not None:
             rows.append((key, 0, entry.slug, entry.name, entry.common_name, None, _FILE_NAME))
         else:
-            rows.extend(_meanings(conn, key, clean_object_name(names[0]) or ""))
+            rows.extend(_meanings(conn, key, clean_object_name(names[0])))
     return rows
