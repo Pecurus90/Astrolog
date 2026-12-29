@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 851; senza fonte: 0.
-Fonti: C norma: 356; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 71; T tecnico: 293.
+Valori: 859; senza fonte: 0.
+Fonti: C norma: 357; U usanza: 16; D metodo: 97; M misura: 28; P decisione: 72; T tecnico: 297.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -116,6 +116,15 @@ Fonti: C norma: 356; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 71; 
 | ListQuery.ra_min | `Field(None, ge=0, le=360, description="Round: from 300 to 30 crosse...` | T |
 | ListQuery.ra_max | `Field(None, ge=0, le=360)` | T |
 | ListQuery.constellation | `Field(None, max_length=3, description="IAU code.")` | C IAU constellation abbreviations: three letters |
+
+### api/models_planner_body_frame.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| BodyMosaicIn.overlap_pct | `Field(OVERLAP_START_PCT, ge=0, le=50)` | D tavola v139 PlannerSolare2 |
+| BodyFrameIn.factor | `ge=0.2,` | D tavola v139 PlannerSolare2: up to 5 |
+| BodyFrameIn.factor | `le=5,` | D tavola v139 PlannerSolare2: up to 5 |
+| BodyFrameIn.rotation_deg | `lt=360,` | T |
 
 ### api/models_planner_create.py
 
@@ -1557,6 +1566,19 @@ Fonti: C norma: 356; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 71; 
 | SOURCES | `"SHASSA-H3", 4, "jpeg", "SHASSA \u00b7 Swarthmore College", dec_max...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | SOURCES | `"WSSA", 7, "fits", "WISE 12 \u00b5m \u00b7 Meisner & Finkbeiner 201...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | _PER_FOLDER | `10_000` | C IVOA HiPS 1.0, 4.1: NorderK/DirD/NpixN, D = (N / 10000) * 10000 |
+
+### spine/body_frame.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| WAVELENGTH_NM | `PlanetaryFilter.NONE: 400, PlanetaryFilter.L: 550, PlanetaryFilter....` | P docs/domini/planner.md, tavola v139 PlannerSolare2: 400 nm without a filter |
+| WAVELENGTH_NM | `PlanetaryFilter.G: 530, PlanetaryFilter.B: 450, PlanetaryFilter.IR6...` | P docs/domini/planner.md, tavola v139 PlannerSolare2: 400 nm without a filter |
+| WAVELENGTH_NM | `PlanetaryFilter.CH4: 889, PlanetaryFilter.HA: 656, PlanetaryFilter....` | P docs/domini/planner.md, tavola v139 PlannerSolare2: 400 nm without a filter |
+| WAVELENGTH_NM | `PlanetaryFilter.CAK: 393,` | P docs/domini/planner.md, tavola v139 PlannerSolare2: 400 nm without a filter |
+| _RINGS_KM | `136775` | C NASA Saturnian Rings Fact Sheet |
+| _PANELS_MOST | `1000` | T |
+| _SIDE_POINTS | `720` | T |
+| _SAME_DIGITS | `9` | T |
 
 ### spine/body_sky.py
 

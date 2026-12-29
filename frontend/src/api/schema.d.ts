@@ -3067,6 +3067,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/bodies/{body}/frame": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Planner Body Frame
+         * @description The body in the field of a setup at an instant: whether it fits, how it is sampled for a
+         *     filter, how long a video may last, the panels of the Moon and of the Sun. A calculation on the
+         *     gesture's input, nothing written. 404 `no_rig`; 409 `no_field`: the rig lacks its field or
+         *     scale; 409 `no_site`; 422 `out_of_ephemeris`.
+         */
+        post: operations["planner_body_frame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/statistics": {
         parameters: {
             query?: never;
@@ -5108,6 +5131,42 @@ export interface components {
             red_spot_deg: number | null;
         };
         /**
+         * BodyFrameIn
+         * @description Request to frame a body: one setup, vera or di prova, its Barlow, filter and angle.
+         */
+        BodyFrameIn: {
+            /** Rig Id */
+            rig_id?: number | null;
+            /** @description Instead of `rig_id`. */
+            trial?: components["schemas"]["TrialIn"] | null;
+            /**
+             * At
+             * @description The instant, with its offset; null: now.
+             */
+            at?: string | null;
+            /**
+             * Factor
+             * @description Reducer below 1, Barlow above, in front of the setup's own.
+             * @default 1
+             */
+            factor: number;
+            /** @default none */
+            filter: components["schemas"]["PlanetaryFilter"];
+            /**
+             * Rotation Deg
+             * @description From North through East.
+             * @default 0
+             */
+            rotation_deg: number;
+            /**
+             * @description Read for the Moon and the Sun alone.
+             * @default {
+             *       "overlap_pct": 20
+             *     }
+             */
+            mosaic: components["schemas"]["BodyMosaicIn"];
+        };
+        /**
          * BodyHere
          * @description What depends on the site; the altitudes are geometric, without refraction.
          */
@@ -5152,6 +5211,19 @@ export interface components {
             altitude_deg: number;
             /** @description Null: no forecast for that hour. */
             seeing: components["schemas"]["BodySeeing"] | null;
+        };
+        /**
+         * BodyMosaicIn
+         * @description The mosaic of the Moon or of the Sun.
+         */
+        BodyMosaicIn: {
+            /** @description Null: the whole body, the Moon where it is lit. */
+            zone?: components["schemas"]["Zone"] | null;
+            /**
+             * Overlap Pct
+             * @default 20
+             */
+            overlap_pct: number;
         };
         /**
          * BodySeason
@@ -5864,6 +5936,7 @@ export interface components {
         CreateIn: {
             /** Rig Id */
             rig_id?: number | null;
+            /** @description Instead of `rig_id`. */
             trial?: components["schemas"]["TrialIn"] | null;
             /**
              * Camera
@@ -6039,6 +6112,19 @@ export interface components {
              * @description A filter's band: its colour.
              */
             passband?: string | null;
+        };
+        /**
+         * CriticalRatio
+         * @description The critical ratio, whether the setup reaches it (None: no ratio to judge), and the Barlow
+         *     on the bare setup that would.
+         */
+        CriticalRatio: {
+            /** Ratio */
+            ratio: number;
+            /** Reached */
+            reached: boolean | null;
+            /** Factor Needed */
+            factor_needed: number | null;
         };
         /**
          * CurvePoint
@@ -6790,38 +6876,6 @@ export interface components {
             in_rigs: components["schemas"]["PieceInRig"][];
             /** @description Null: it can be deleted. */
             delete_refused: components["schemas"]["DeleteRefused"] | null;
-        };
-        /**
-         * FilterOut
-         * @description A filter whose passband is unknown, to answer in To confirm: bands, frames, objects, rigs.
-         */
-        FilterOut: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Brand */
-            brand: string | null;
-            /** Model */
-            model: string | null;
-            /** Passband */
-            passband: string;
-            /** Is None */
-            is_none: boolean;
-            /** Bands */
-            bands: components["schemas"]["BandOut"][];
-            /** Frames */
-            frames: number;
-            /**
-             * Subjects
-             * @description The objects in the field, the most taken first.
-             */
-            subjects: components["schemas"]["Subject"][];
-            /**
-             * Rigs
-             * @description Optics and camera of its frames, most used first.
-             */
-            rigs: components["schemas"]["FrameRig"][];
         };
         /**
          * FilterRowIn
@@ -11529,6 +11583,21 @@ export interface components {
             done_pct: number | null;
         };
         /**
+         * Panels
+         * @description The grid that covers it, and its panels worth shooting in order, on the whole Moon from the
+         *     terminator: four corners each, the camera's top left first. `count` None: too many to list.
+         */
+        Panels: {
+            /** Cols */
+            cols: number;
+            /** Rows */
+            rows: number;
+            /** Count */
+            count: number | null;
+            /** Panels */
+            panels: components["schemas"]["Point"][][];
+        };
+        /**
          * Part
          * @description Start, a change before a block, closing: drawn dashed, with its steps.
          */
@@ -11885,6 +11954,12 @@ export interface components {
             highest?: components["schemas"]["SkyPointOut"] | null;
         };
         /**
+         * PlanetaryFilter
+         * @description The filters the critical ratio is known for; none, or a colour camera, counts as violet.
+         * @enum {string}
+         */
+        PlanetaryFilter: "none" | "l" | "r" | "g" | "b" | "ir685" | "ch4" | "ha" | "continuum" | "cak";
+        /**
          * PlannableSetup
          * @description One setup of the dropdown: id to send back as `setup_id`, name, the line under it.
          */
@@ -11973,6 +12048,64 @@ export interface components {
             /** @description Null for the Sun and the Moon. */
             season: components["schemas"]["BodySeason"] | null;
             here: components["schemas"]["BodyHere"] | null;
+        };
+        /**
+         * PlannerBodyFrame
+         * @description Answer of `POST /planner/bodies/{body}/frame`: numbers and shapes, computed.
+         */
+        PlannerBodyFrame: {
+            /** Rig Id */
+            rig_id: number | null;
+            /**
+             * Name
+             * @description Null: the trial setup.
+             */
+            name: string | null;
+            /**
+             * Focal Mm
+             * @description With the Barlow or the reducer, as all that follows.
+             */
+            focal_mm: number;
+            /** Pixel Um */
+            pixel_um: number;
+            /**
+             * Focal Ratio
+             * @description Null: no aperture written.
+             */
+            focal_ratio: number | null;
+            /** Scale Arcsec Px */
+            scale_arcsec_px: number;
+            /** Width Arcsec */
+            width_arcsec: number;
+            /** Height Arcsec */
+            height_arcsec: number;
+            /**
+             * Field
+             * @description The sensor on the body, four corners, at the angle.
+             */
+            field: components["schemas"]["Point"][];
+            /** Diameter Px */
+            diameter_px: number;
+            /**
+             * Fits
+             * @description The whole body in the short side, Saturn with its rings: at any angle.
+             */
+            fits: boolean;
+            critical: components["schemas"]["CriticalRatio"];
+            /**
+             * Longest Clip S
+             * @description Until the middle of the disc moves by a pixel; Mars, Jupiter and Saturn.
+             */
+            longest_clip_s: number | null;
+            /**
+             * Km Per Px
+             * @description In the middle of the disc; the Moon and the Sun.
+             */
+            km_per_px: number | null;
+            /** @description The Moon and the Sun; null for a planet. */
+            mosaic: components["schemas"]["Panels"] | null;
+            /** Filters */
+            filters: components["schemas"]["astrolog__api__models_planner_body_frame__FilterOut"][];
         };
         /**
          * PlannerCreate
@@ -12467,6 +12600,10 @@ export interface components {
             /** Per round */
             pose_per_giro: number;
         };
+        Point: [
+            number,
+            number
+        ];
         /**
          * PointOut
          * @description What a point would be as a site, before it is saved: nothing is written.
@@ -14183,7 +14320,7 @@ export interface components {
              */
             lookalikes: components["schemas"]["LookalikeOut"][];
             /** Filters */
-            filters: components["schemas"]["FilterOut"][];
+            filters: components["schemas"]["astrolog__api__models_review__FilterOut"][];
             /**
              * Rig Choices
              * @description The rigs among which one answers a card that asks the camera.
@@ -19691,6 +19828,20 @@ export interface components {
             rows: components["schemas"]["YearFilterRowOut"][];
         };
         /**
+         * Zone
+         * @description Two opposite corners of a rectangle drawn on the screen plane.
+         */
+        Zone: {
+            /** X0 */
+            x0: number;
+            /** Y0 */
+            y0: number;
+            /** X1 */
+            x1: number;
+            /** Y1 */
+            y1: number;
+        };
+        /**
          * Missing
          * @description The first datum a number lacks: which piece, rig or guide, and which card field the user
          *     should write.
@@ -19755,6 +19906,47 @@ export interface components {
              * @description Seconds of astronomical dark.
              */
             dark_s: number;
+        };
+        /**
+         * FilterOut
+         * @description A filter to choose and the wavelength its critical ratio is computed on.
+         */
+        astrolog__api__models_planner_body_frame__FilterOut: {
+            key: components["schemas"]["PlanetaryFilter"];
+            /** Wavelength Nm */
+            wavelength_nm: number;
+        };
+        /**
+         * FilterOut
+         * @description A filter whose passband is unknown, to answer in To confirm: bands, frames, objects, rigs.
+         */
+        astrolog__api__models_review__FilterOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Brand */
+            brand: string | null;
+            /** Model */
+            model: string | null;
+            /** Passband */
+            passband: string;
+            /** Is None */
+            is_none: boolean;
+            /** Bands */
+            bands: components["schemas"]["BandOut"][];
+            /** Frames */
+            frames: number;
+            /**
+             * Subjects
+             * @description The objects in the field, the most taken first.
+             */
+            subjects: components["schemas"]["Subject"][];
+            /**
+             * Rigs
+             * @description Optics and camera of its frames, most used first.
+             */
+            rigs: components["schemas"]["FrameRig"][];
         };
         /**
          * Edge
@@ -24315,6 +24507,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlannerBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_body_frame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                body: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BodyFrameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerBodyFrame"];
                 };
             };
             /** @description Validation Error */

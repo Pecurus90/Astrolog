@@ -21054,3 +21054,195 @@ backend/astrolog/spine/body_sky.py _Samples.can -> backend/astrolog/api/models_r
 backend/astrolog/spine/body_sky.py _samples -> backend/astrolog/spine/body_sky.py sky: diversa perche' campiona; quella raccoglie la risposta e la chiama
 backend/astrolog/spine/body_sky.py _forecast -> backend/astrolog/spine/planner_setups.py sky_seeing: diversa perche' tiene le ore di sei notti; quella la media di una notte
 backend/astrolog/spine/body_sky.py _forecast -> backend/astrolog/weather/sky.py _night_seeing: diversa perche' legge ore gia' scritte; quella riassume la notte appena scaricata
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn -> backend/astrolog/spine/body_frame.py Mosaic: diversa perche' ingresso validato dell'API; quella e' la forma pura dello spine e porta anche l'angolo
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn -> backend/astrolog/api/models_planner_body_frame.py BodyFrameIn: diversa perche' e' un campo della richiesta, non la richiesta
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn -> backend/astrolog/api/planner_body.py _mosaic: diversa perche' dati in ingresso, quella calcola
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn -> backend/astrolog/api/models_planner_frame.py FrameIn: diversa perche' zona sul disco; quella porta griglia scelta e centro sul cielo
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn -> backend/astrolog/spine/sky_objects.py least_mosaic: diversa perche' modello di richiesta, quella conta i pannelli di un oggetto fisso
+backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn: diversa perche' la richiesta intera, quella ne e' un campo
+backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' richiesta contro risposta
+backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/api/models_planner_frame.py FrameIn: diversa perche' un setup solo, istante, barlow e filtro; quella due setup, griglia e centro
+backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' richiesta contro risposta di un'altra rotta
+backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' voce della tendina, quella giudica il rapporto
+backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/spine/body_frame.py critical_ratio: diversa perche' voce della tendina, quella calcola
+backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' filtro e lunghezza d'onda, quella e' il giudizio
+backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/spine/body_frame.py PlanetaryFilter: diversa perche' usa l'enum come chiave e ci aggiunge i nanometri
+backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/api/models_projects.py NotFoundFilter: diversa perche' quella e' un filtro di frame non trovati
+backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' numeri del setup, quella e' l'aspetto del corpo
+backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame -> backend/astrolog/api/models_planner_frame.py SetupFrame: diversa perche' rapporto critico, video, km e Luna; quella gradi, seeing e griglia scelta
+backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' quella e' cielo e ora migliore, senza setup
+backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' quella e' la scheda di un oggetto del catalogo
+backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame -> backend/astrolog/api/models_planner_body_frame.py BodyFrameIn: diversa perche' risposta contro richiesta
+backend/astrolog/api/planner.py asked_setups -> backend/astrolog/api/rig_key.py rig_key_by_id: diversa perche' quella da' la chiave stabile, non i numeri del setup
+backend/astrolog/api/planner.py asked_setups -> frontend/src/api/planner.ts TrialIn: diversa perche' funzione contro tipo
+backend/astrolog/api/planner.py asked_setups -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' la chiama gia' e ne traduce gli errori in 404 e 409
+backend/astrolog/api/planner.py planner_object_frame -> backend/astrolog/api/planner_body.py _here: diversa perche' rotta gia' esistente, cambia solo la chiamata; quella e' il corpo nel cielo del sito
+backend/astrolog/api/planner.py planner_object_frame -> backend/astrolog/spine/sky_objects.py _holds: diversa perche' rotta gia' esistente; quella dice se un punto sta nell'ellisse
+backend/astrolog/api/planner.py planner_object_frame -> backend/astrolog/api/models_planner_frame.py PlannerFrame: diversa perche' PlannerFrame e' la sua risposta
+backend/astrolog/api/planner.py planner_object_frame -> backend/astrolog/api/models_planner_body.py BodySeeing: diversa perche' quella e' il seeing di un corpo
+backend/astrolog/api/planner.py planner_object_frame -> backend/astrolog/api/planner.py _setup_frame: diversa perche' la chiama gia' per ogni setup
+backend/astrolog/api/planner_body.py _instant -> backend/astrolog/api/tower.py _cards: diversa perche' quella compone le schede della Torre
+backend/astrolog/api/planner_body.py _instant -> backend/astrolog/notify/nina_alerts.py _since_s: diversa perche' quella conta i secondi trascorsi
+backend/astrolog/api/planner_body.py _instant -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' quella scrive un istante come testo
+backend/astrolog/api/planner_body.py _instant -> backend/astrolog/clock.py now_iso: diversa perche' la usa gia', e aggiunge il limite delle effemeridi
+backend/astrolog/api/planner_body.py _instant -> backend/astrolog/clock.py parse_iso: diversa perche' la usa gia' per leggere l'ora corrente
+backend/astrolog/api/planner_body.py planner_body -> backend/astrolog/spine/body_sky.py sky: diversa perche' rotta gia' esistente che la chiama; cambia solo l'istante estratto
+backend/astrolog/api/planner_body.py _optics -> backend/astrolog/spine/body_frame.py Optics: diversa perche' costruisce quella dal Setup del Planner
+backend/astrolog/api/planner_body.py _optics -> backend/astrolog/spine/body_frame.py fits: diversa perche' conversione, quella giudica se entra
+backend/astrolog/api/planner_body.py _optics -> backend/astrolog/api/planner_body.py planner_body_frame: diversa perche' un passo della rotta
+backend/astrolog/api/planner_body.py _optics -> backend/astrolog/units.py in_arcsec: diversa perche' da gradi a secondi d'arco per un setup intero, quella da pixel con la scala
+backend/astrolog/api/planner_body.py _optics -> backend/astrolog/pipeline/sqm.py Wcs.scale_arcsec: diversa perche' quella legge la scala dal WCS di un frame
+backend/astrolog/api/planner_body.py _mosaic -> backend/astrolog/api/planner_body.py planner_body_frame: diversa perche' un passo della rotta
+backend/astrolog/api/planner_body.py _mosaic -> backend/astrolog/spine/body_frame.py mosaic: diversa perche' la chiama coi dati dell'effemeride e della richiesta
+backend/astrolog/api/planner_body.py _mosaic -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn: diversa perche' calcolo contro dati in ingresso
+backend/astrolog/api/planner_body.py _mosaic -> backend/astrolog/spine/body_frame.py Disc: diversa perche' costruisce un Disc e lo passa
+backend/astrolog/api/planner_body.py _mosaic -> backend/astrolog/api/models_review_apply.py MosaicEdit: diversa perche' quella e' la risposta dell'utente su un mosaico proposto
+backend/astrolog/api/planner_body.py planner_body_frame -> backend/astrolog/api/planner_body.py _optics: diversa perche' la chiama
+backend/astrolog/api/planner_body.py planner_body_frame -> backend/astrolog/spine/body_frame.py fits: diversa perche' la chiama
+backend/astrolog/api/planner_body.py planner_body_frame -> backend/astrolog/api/planner_body.py _mosaic: diversa perche' la chiama
+backend/astrolog/api/planner_body.py planner_body_frame -> backend/astrolog/spine/body_frame.py Optics: diversa perche' rotta contro forma dei dati
+backend/astrolog/api/planner_body.py planner_body_frame -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' e' la sua risposta
+backend/astrolog/ephemeris/globe.py rotation_h -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' quella da' la chiave di un corpo
+backend/astrolog/ephemeris/globe.py rotation_h -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' quella e' una risposta API
+backend/astrolog/ephemeris/globe.py rotation_h -> backend/astrolog/api/projects.py _edit: diversa perche' quella modifica un progetto
+backend/astrolog/ephemeris/globe.py rotation_h -> backend/astrolog/vocab/bodies.py body_of_slug: diversa perche' quella legge una chiave
+backend/astrolog/ephemeris/globe.py rotation_h -> backend/astrolog/api/models_planner_body.py BodyAltitude: diversa perche' quella e' l'altezza di un corpo
+backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' insieme chiuso contro giudizio
+backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/spine/body_frame.py critical_ratio: diversa perche' e' il suo argomento
+backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' filtro contro risultato
+backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/api/models_planner_body_frame.py FilterOut: diversa perche' FilterOut lo usa come chiave
+backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/catalog/designation.py _planetary: diversa perche' quella legge sigle di nebulose planetarie
+backend/astrolog/spine/body_frame.py Optics -> backend/astrolog/api/planner_body.py _optics: diversa perche' quella la costruisce
+backend/astrolog/spine/body_frame.py Optics -> backend/astrolog/spine/rig_numbers.py _native_ratio: diversa perche' quella calcola il rapporto della sola ottica
+backend/astrolog/spine/body_frame.py Optics -> backend/astrolog/spine/rig_numbers.py _focal_ratio: diversa perche' il rapporto arriva gia' calcolato da li'
+backend/astrolog/spine/body_frame.py Optics -> backend/astrolog/spine/planner_setups.py Setup: diversa perche' secondi d'arco e barlow, senza seeing ne' nome; quella in gradi per il cielo profondo
+backend/astrolog/spine/body_frame.py Optics -> backend/astrolog/api/planner_body.py planner_body_frame: diversa perche' forma dei dati contro rotta
+backend/astrolog/spine/body_frame.py Optics.pixel_um -> backend/astrolog/units.py scale_arcsec_px: diversa perche' e' il conto inverso
+backend/astrolog/spine/body_frame.py Optics.pixel_um -> backend/astrolog/spine/rig_numbers.py _sampling: diversa perche' quella da' la scala dal pixel
+backend/astrolog/spine/body_frame.py Optics.pixel_um -> backend/astrolog/spine/stats_facts.py Facts.scale_of: diversa perche' quella legge la scala misurata
+backend/astrolog/spine/body_frame.py Optics.pixel_um -> backend/astrolog/units.py in_arcsec: diversa perche' quella converte una lunghezza da pixel a secondi d'arco
+backend/astrolog/spine/body_frame.py Optics.pixel_um -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' stesso conto, ma quella divide per il binning di una scala misurata e puo' dare None; qui scala e focale ci sono sempre e il binning non entra
+backend/astrolog/spine/body_frame.py Optics.with_factor -> backend/astrolog/pipeline/trails.py _binned: diversa perche' quella media blocchi di pixel
+backend/astrolog/spine/body_frame.py Optics.with_factor -> backend/astrolog/research/statistics.py Dependence: diversa perche' fattore statistico, non ottico
+backend/astrolog/spine/body_frame.py Optics.with_factor -> backend/astrolog/research/statistics.py quality: diversa perche' quella studia i residui
+backend/astrolog/spine/body_frame.py Optics.with_factor -> frontend/src/RicercaStatistiche.tsx nomeDellaFascia: diversa perche' quella scrive un'etichetta
+backend/astrolog/spine/body_frame.py Optics.with_factor -> backend/astrolog/spine/planner_setups.py trial_setup: diversa perche' quella parte dai dati digitati; questa mette la barlow davanti a un setup qualunque, anche vero
+backend/astrolog/spine/body_frame.py CriticalRatio -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' e' il suo risultato
+backend/astrolog/spine/body_frame.py CriticalRatio -> frontend/src/PlannerInquadraSetup.tsx rigaDelCampo: diversa perche' quella formatta una riga
+backend/astrolog/spine/body_frame.py CriticalRatio -> backend/astrolog/api/models_planner_body_frame.py FilterOut: diversa perche' giudizio contro voce di tendina
+backend/astrolog/spine/body_frame.py CriticalRatio -> backend/astrolog/spine/body_frame.py Optics: diversa perche' giudizio contro numeri del setup
+backend/astrolog/spine/body_frame.py CriticalRatio -> backend/astrolog/spine/body_frame.py critical_ratio: diversa perche' contiene quel numero e il giudizio
+backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' la formula sola, quella la chiama e giudica
+backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/api/models_planner_body_frame.py FilterOut: diversa perche' calcolo contro voce di tendina
+backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/catalog/designation.py _planetary: diversa perche' quella legge sigle
+backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' numero contro forma del giudizio
+backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/spine/body_frame.py PlanetaryFilter: diversa perche' lo prende come argomento
+backend/astrolog/spine/body_frame.py reached_ratio -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' lo restituisce
+backend/astrolog/spine/body_frame.py reached_ratio -> backend/astrolog/api/models_planner_body_frame.py FilterOut: diversa perche' giudizio contro voce di tendina
+backend/astrolog/spine/body_frame.py reached_ratio -> backend/astrolog/spine/body_frame.py critical_ratio: diversa perche' la chiama e aggiunge raggiunto e barlow
+backend/astrolog/spine/body_frame.py reached_ratio -> backend/astrolog/spine/body_frame.py PlanetaryFilter: diversa perche' lo prende come argomento
+backend/astrolog/spine/body_frame.py reached_ratio -> frontend/src/PlannerInquadraSetup.tsx rigaDelCampo: diversa perche' quella formatta una riga
+backend/astrolog/spine/body_frame.py longest_clip_s -> backend/astrolog/spine/body_frame.py km_per_px: diversa perche' secondi di video contro chilometri
+backend/astrolog/spine/body_frame.py longest_clip_s -> backend/astrolog/spine/body_frame.py width_arcsec: diversa perche' durata contro larghezza
+backend/astrolog/spine/body_frame.py longest_clip_s -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' ne riempie un campo
+backend/astrolog/spine/body_frame.py longest_clip_s -> backend/astrolog/api/planner_body.py planner_body_frame: diversa perche' la rotta la chiama
+backend/astrolog/spine/body_frame.py longest_clip_s -> backend/astrolog/units.py in_arcsec: diversa perche' quella converte una lunghezza
+backend/astrolog/spine/body_frame.py km_per_px -> backend/astrolog/units.py in_arcsec: diversa perche' chilometri alla distanza del corpo, non secondi d'arco
+backend/astrolog/spine/body_frame.py km_per_px -> backend/astrolog/spine/stats_facts.py Facts.scale_of: diversa perche' quella legge una scala misurata
+backend/astrolog/spine/body_frame.py km_per_px -> backend/astrolog/units.py scale_from_cd: diversa perche' quella ricava la scala dalla matrice CD
+backend/astrolog/spine/body_frame.py km_per_px -> backend/astrolog/pipeline/sqm.py Wcs.scale_arcsec: diversa perche' quella ricava la scala dal WCS
+backend/astrolog/spine/body_frame.py km_per_px -> backend/astrolog/spine/body_frame.py Optics.pixel_um: diversa perche' quella da' i micron del pixel
+backend/astrolog/spine/body_frame.py width_arcsec -> backend/astrolog/spine/body_frame.py fits: diversa perche' quella la chiama e confronta col campo
+backend/astrolog/spine/body_frame.py width_arcsec -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' larghezza del corpo; li' width_arcsec e' il campo
+backend/astrolog/spine/body_frame.py width_arcsec -> backend/astrolog/spine/body_frame.py longest_clip_s: diversa perche' larghezza contro durata
+backend/astrolog/spine/body_frame.py width_arcsec -> backend/astrolog/vocab/bodies.py body_named: diversa perche' quella riconosce un nome
+backend/astrolog/spine/body_frame.py fits -> backend/astrolog/api/planner_body.py _optics: diversa perche' giudizio contro conversione
+backend/astrolog/spine/body_frame.py fits -> backend/astrolog/api/planner_body.py planner_body_frame: diversa perche' la rotta la chiama
+backend/astrolog/spine/body_frame.py fits -> backend/astrolog/spine/body_frame.py width_arcsec: diversa perche' la chiama e confronta
+backend/astrolog/spine/body_frame.py fits -> backend/astrolog/spine/body_frame.py Optics: diversa perche' giudizio contro forma dei dati
+backend/astrolog/spine/body_frame.py fits -> backend/astrolog/units.py in_arcsec: diversa perche' quella converte
+backend/astrolog/spine/body_frame.py Disc -> backend/astrolog/spine/body_frame.py _inside: diversa perche' dati contro controllo sui punti
+backend/astrolog/spine/body_frame.py Disc -> backend/astrolog/api/planner_body.py _mosaic: diversa perche' quella lo costruisce
+backend/astrolog/spine/body_frame.py Disc -> backend/astrolog/spine/body_frame.py _edge: diversa perche' dati contro contorno calcolato
+backend/astrolog/spine/body_frame.py Disc -> backend/astrolog/spine/body_frame.py km_per_px: diversa perche' dati contro conversione
+backend/astrolog/spine/body_frame.py Zone -> backend/astrolog/spine/planner_frame.py panels: diversa perche' rettangolo dell'utente, quella disegna i pannelli
+backend/astrolog/spine/body_frame.py Zone -> backend/astrolog/spine/body_frame.py _panel: diversa perche' due angoli dati, quella ne calcola quattro
+backend/astrolog/spine/body_frame.py Zone -> backend/astrolog/spine/planner_frame.py _screen: diversa perche' quella e' un'inquadratura senza angolo
+backend/astrolog/spine/body_frame.py Zone -> backend/astrolog/spine/identify_geometry.py frame_shape: diversa perche' quella e' la forma di un frame sul cielo
+backend/astrolog/spine/body_frame.py Mosaic -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn: diversa perche' forma pura con l'angolo; quella valida l'ingresso, e lo spine non importa l'API
+backend/astrolog/spine/body_frame.py Mosaic -> backend/astrolog/spine/sky_objects.py least_mosaic: diversa perche' dati, quella calcola
+backend/astrolog/spine/body_frame.py Mosaic -> backend/astrolog/spine/project_offers.py _overlap: diversa perche' quella ricava la sovrapposizione dai frame
+backend/astrolog/spine/body_frame.py Mosaic -> backend/astrolog/api/models_planner_body_frame.py BodyFrameIn: diversa perche' solo il mosaico, non la richiesta
+backend/astrolog/spine/body_frame.py Panels -> backend/astrolog/spine/project_read.py panels_of: diversa perche' quella conta i pannelli di un progetto
+backend/astrolog/spine/body_frame.py Panels -> backend/astrolog/spine/planner_frame.py panels: diversa perche' risultato con griglia e conto; quella da' i soli angoli sulla sfera
+backend/astrolog/spine/body_frame.py Panels -> backend/astrolog/api/planner.py _panels: diversa perche' quella sceglie i pannelli di un progetto
+backend/astrolog/spine/body_frame.py Panels -> backend/astrolog/spine/mosaic.py _mosaics: diversa perche' quella legge i mosaici ripresi
+backend/astrolog/spine/body_frame.py Panels -> backend/astrolog/spine/night_view.py _empty_proposal: diversa perche' quella e' una proposta della notte
+backend/astrolog/spine/body_frame.py Panels -> backend/astrolog/api/sky_objects.py Mosaic: diversa perche' quella porta solo colonne e righe; qui anche i pannelli da riprendere, il conto e l'ordine
+backend/astrolog/spine/body_frame.py _turned -> backend/astrolog/pipeline/footprint.py position_angle: diversa perche' quella legge un angolo dalla matrice CD
+backend/astrolog/spine/body_frame.py _turned -> backend/astrolog/spine/planner_frame.py outline: diversa perche' quella disegna un'ellisse
+backend/astrolog/spine/body_frame.py _turned -> backend/astrolog/ephemeris/many.py _horizontal: diversa perche' quella da' altezza e azimut
+backend/astrolog/spine/body_frame.py _turned -> backend/astrolog/spine/identify_geometry.py in_axes: diversa perche' quella porta un punto (est, nord) negli assi del campo; qui schiere di punti (ovest, sud), nei due versi
+backend/astrolog/spine/body_frame.py _turned -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' quella proietta dal cielo al piano
+backend/astrolog/spine/body_frame.py _terminator -> backend/astrolog/spine/body_frame.py _edge: diversa perche' la curva sola, quella tutto il contorno
+backend/astrolog/spine/body_frame.py _terminator -> backend/astrolog/spine/body_frame.py _inside: diversa perche' quella la usa per il controllo
+backend/astrolog/spine/body_frame.py _terminator -> backend/astrolog/spine/body_frame.py Disc: diversa perche' calcolo contro dati
+backend/astrolog/spine/body_frame.py _terminator -> backend/astrolog/pipeline/psf_flux.py _rings: diversa perche' quella misura il fondo attorno alle stelle
+backend/astrolog/spine/body_frame.py _edge -> backend/astrolog/spine/body_frame.py _inside: diversa perche' punti del bordo contro punti dentro
+backend/astrolog/spine/body_frame.py _edge -> backend/astrolog/spine/body_frame.py Disc: diversa perche' calcolo contro dati
+backend/astrolog/spine/body_frame.py _edge -> backend/astrolog/spine/body_frame.py _terminator: diversa perche' la usa e ci aggiunge il lembo
+backend/astrolog/spine/body_frame.py _edge -> backend/astrolog/spine/body_frame.py mosaic: diversa perche' un suo passo
+backend/astrolog/spine/body_frame.py _inside -> backend/astrolog/spine/body_frame.py _edge: diversa perche' controllo contro contorno
+backend/astrolog/spine/body_frame.py _inside -> backend/astrolog/spine/body_frame.py Disc: diversa perche' controllo contro dati
+backend/astrolog/spine/body_frame.py _inside -> backend/astrolog/api/planner_body.py _mosaic: diversa perche' controllo contro chiamata della rotta
+backend/astrolog/spine/body_frame.py _inside -> backend/astrolog/notify/app_alerts.py Now.local: diversa perche' quella e' l'ora di casa
+backend/astrolog/spine/body_frame.py _grid -> backend/astrolog/robust.py _kth_gap: diversa perche' quella e' statistica robusta
+backend/astrolog/spine/body_frame.py _grid -> backend/astrolog/spine/project_panels.py mosaic_side: diversa perche' conto inverso: quanti pannelli per un tratto e dove; quella la lunghezza da un numero dato
+backend/astrolog/spine/body_frame.py _grid -> backend/astrolog/robust.py Bounds: diversa perche' quella e' un limite statistico
+backend/astrolog/spine/body_frame.py _grid -> backend/astrolog/site_of.py Site.covers: diversa perche' quella riguarda l'orizzonte del sito
+backend/astrolog/spine/body_frame.py _grid -> backend/astrolog/pipeline/pixel_stats.py _inside: diversa perche' quella marca valori di pixel
+backend/astrolog/spine/body_frame.py _panel -> backend/astrolog/spine/body_frame.py field: diversa perche' quella la chiama col centro a zero
+backend/astrolog/spine/body_frame.py _panel -> backend/astrolog/spine/planner_frame.py panels: diversa perche' piano del disco; quella passa per la sfera con la proiezione stereografica
+backend/astrolog/spine/body_frame.py _panel -> backend/astrolog/api/models_planner_frame.py SetupFrame: diversa perche' calcolo contro risposta API
+backend/astrolog/spine/body_frame.py _panel -> backend/astrolog/pipeline/footprint.py _corners: diversa perche' quella da' gli angoli di un'immagine sul cielo dal WCS
+backend/astrolog/spine/body_frame.py _panel -> backend/astrolog/spine/night_sky.py _centres: diversa perche' quella da' i centri dei pannelli di un progetto
+backend/astrolog/spine/body_frame.py field -> backend/astrolog/spine/body_frame.py _panel: diversa perche' la chiama gia', col centro del disco
+backend/astrolog/spine/body_frame.py field -> backend/astrolog/spine/planner_frame.py panels: diversa perche' un rettangolo sul disco, senza sfera
+backend/astrolog/spine/body_frame.py field -> backend/astrolog/spine/body_frame.py Disc: diversa perche' il sensore contro il disco
+backend/astrolog/spine/body_frame.py field -> backend/astrolog/spine/body_frame.py km_per_px: diversa perche' angoli contro chilometri
+backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/api/planner_body.py _mosaic: diversa perche' il calcolo puro, quella lo chiama
+backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/spine/project_offers.py mosaic_framing: diversa perche' quella ricava la griglia da frame gia' ripresi
+backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/spine/body_frame.py _edge: diversa perche' la chiama per il contorno
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near -> backend/astrolog/spine/body_frame.py _inside: diversa perche' rifiuta una zona lontana dal corpo; quella dice quali punti cadono su cio' che si riprende
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near -> backend/astrolog/notify/app_alerts.py Now.local: diversa perche' controlla coordinate; quella porta un istante nel fuso
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near -> backend/astrolog/spine/moon_calendar.py _in_zone: diversa perche' una zona del disco; quella un fuso orario
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near -> backend/astrolog/spine/body_sky.py sky: diversa perche' controlla un ingresso; quella calcola il cielo di un corpo
+backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near -> backend/astrolog/api/models_night_plan.py Span: diversa perche' un controllo; quella la forma di un tratto di tempo
+backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/spine/body_frame.py Mosaic: diversa perche' tutta la richiesta col setup; quella solo il mosaico voluto
+backend/astrolog/api/models_planner_create.py CreateIn -> backend/astrolog/api/models_planner_create.py PlannerCreate: diversa perche' la domanda di Crea; quella la risposta
+backend/astrolog/api/models_planner_create.py CreateIn -> backend/astrolog/api/models_planner.py FoundSetup: diversa perche' la domanda di Crea; quella un setup con cui l'oggetto e' gia' ripreso
+backend/astrolog/api/models_planner_create.py CreateIn -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' la domanda di Crea; quella la riga di un progetto salvato
+backend/astrolog/api/models_planner_create.py CreateIn -> backend/astrolog/api/models_planner_frame.py FrameIn: diversa perche' chiede ore e filtri; quella il campo sull'oggetto, con due setup
+backend/astrolog/api/models_planner_create.py CreateIn -> backend/astrolog/api/models_planner.py ListQuery: diversa perche' ore e filtri di un oggetto; quella i criteri di una lista
+backend/astrolog/api/models_planner_frame.py OneSetupIn -> backend/astrolog/api/models_planner_frame.py OneSetupIn._one_setup: diversa perche' la forma; quella il suo controllo
+backend/astrolog/api/models_planner_frame.py OneSetupIn -> backend/astrolog/api/planner.py asked_setups: diversa perche' la forma dell'ingresso; quella trova i setup chiesti
+backend/astrolog/api/models_planner_frame.py OneSetupIn -> frontend/src/api/planner.ts TrialIn: diversa perche' vero o di prova, uno dei due; quella il tipo generato del solo setup di prova
+backend/astrolog/api/models_planner_frame.py OneSetupIn -> backend/astrolog/notify/words.py trial: diversa perche' un ingresso dell'API; quella il testo di una notifica di prova
+backend/astrolog/api/models_planner_frame.py OneSetupIn -> backend/astrolog/spine/planner_create.py _reason: diversa perche' un ingresso; quella dice perche' manca uno schema
+backend/astrolog/api/models_planner_frame.py OneSetupIn._one_setup -> backend/astrolog/api/models_planner_frame.py OneSetupIn: diversa perche' il controllo; quella la forma che lo porta
+backend/astrolog/api/models_planner_frame.py OneSetupIn._one_setup -> backend/astrolog/api/planner.py asked_setups: diversa perche' controlla che ce ne sia uno; quella lo legge
+backend/astrolog/api/models_planner_frame.py OneSetupIn._one_setup -> frontend/src/api/planner.ts TrialIn: diversa perche' un controllo; quella un tipo generato
+backend/astrolog/api/models_planner_frame.py OneSetupIn._one_setup -> backend/astrolog/notify/words.py trial: diversa perche' un controllo; quella il testo di una notifica di prova
+backend/astrolog/api/models_planner_frame.py OneSetupIn._one_setup -> backend/astrolog/spine/planner_create.py _reason: diversa perche' un controllo d'ingresso; quella dice perche' manca uno schema
+backend/astrolog/api/planner.py asked_setups -> backend/astrolog/api/models_planner_frame.py OneSetupIn: diversa perche' trova i setup; quella e' la forma dell'ingresso
+backend/astrolog/api/planner.py asked_setups -> backend/astrolog/api/models_planner_frame.py OneSetupIn._one_setup: diversa perche' trova i setup; quella controlla che ce ne sia uno
+backend/astrolog/spine/body_frame.py width_arcsec -> backend/astrolog/api/planner_body.py planner_body_frame: diversa perche' solo quanto e' largo il corpo; quella tutta la risposta
+backend/astrolog/spine/body_frame.py Disc -> backend/astrolog/spine/body_frame.py field: diversa perche' il corpo; quella il rettangolo del sensore
+backend/astrolog/spine/body_frame.py Zone -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' la forma; quella ne controlla i limiti
+backend/astrolog/spine/body_frame.py Mosaic -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' la forma; quella controlla la zona in ingresso
+backend/astrolog/spine/body_frame.py _terminator -> backend/astrolog/spine/body_frame.py Panels: diversa perche' una curva sul disco; quella la griglia dei pannelli
+backend/astrolog/spine/body_frame.py _edge -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' disegna il contorno; quella rifiuta una zona lontana
+backend/astrolog/spine/body_frame.py _inside -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' dice quali punti sono dentro; quella rifiuta una zona lontana
+backend/astrolog/spine/body_frame.py field -> backend/astrolog/api/models_planner_frame.py SetupFrame: diversa perche' quattro angoli in secondi d'arco; quella tutto il campo su un oggetto del cielo profondo
+backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/spine/night_answer.py _edge: diversa perche' pannelli sul disco; quella un estremo della notte
+backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' calcola i pannelli; quella controlla la zona in ingresso

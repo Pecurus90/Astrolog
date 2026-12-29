@@ -6,13 +6,14 @@ import json
 from zoneinfo import ZoneInfo
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from astrolog.api import planner_body
 from astrolog.api.app import create_app
 from astrolog.db import config
 from astrolog.db.connect import connect
-from astrolog.ephemeris import RISESET_DEG, globe
+from astrolog.ephemeris import RISESET_DEG, bodies, globe
 from astrolog.spine import body_sky
 from astrolog.spine.planner_setups import SeeingState
 
@@ -361,6 +362,17 @@ def test_without_an_instant_it_is_now(conn, client):
 def test_the_next_24_hours_are_24_when_the_clock_changes(conn, corpo, at, meglio):
     _sito(conn)
     assert _chiedi(conn, corpo, at)["here"]["best"]["moment"]["at"] == meglio
+
+
+@pytest.mark.parametrize("giorni", [2, -2])
+def test_the_whole_answer_must_lie_in_the_ephemeris(giorni):
+    """A due giorni dai suoi estremi l'istante c'e', ma non le notti che seguono o precedono."""
+    primo, ultimo = bodies.covered()
+    istante = (primo if giorni > 0 else ultimo) + dt.timedelta(days=giorni)
+    assert bodies.covers(istante)
+    with pytest.raises(HTTPException) as fuori:
+        planner_body._instant(istante)
+    assert fuori.value.status_code == 422
 
 
 def test_an_instant_at_the_edge_of_the_calendar_is_refused_not_an_error(client):

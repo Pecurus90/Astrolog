@@ -66,6 +66,7 @@ from .models_planner_frame import (
     SensorList,
     SensorOut,
     SetupFrame,
+    TrialIn,
 )
 from .models_projects import NotFound, ProjectRow
 from .models_review import OnlineFound
@@ -213,13 +214,13 @@ def planner_object_card(
     )
 
 
-def _setups(conn: sqlite3.Connection, body: FrameIn) -> list[planner_setups.Setup]:
+def asked_setups(
+    conn: sqlite3.Connection, trial: TrialIn | None, rigs: list[int]
+) -> list[planner_setups.Setup]:
     """The setups to frame with: the trial setup first if sent, then each rig asked;
     404 `no_rig`, 409 `no_field`."""
-    out = (
-        [] if body.trial is None else [planner_setups.trial_setup(Trial(**body.trial.model_dump()))]
-    )
-    for rig_id in body.rigs:
+    out = [] if trial is None else [planner_setups.trial_setup(Trial(**trial.model_dump()))]
+    for rig_id in rigs:
         try:
             found = planner_setups.rig_setup(conn, rig_id)
         except planner_setups.NoFieldError:
@@ -306,7 +307,7 @@ def planner_object_frame(
         e.dec_deg if body.dec_deg is None else body.dec_deg,
         body.rotation_deg, body.cols, body.rows, body.overlap_pct,
     )  # fmt: skip
-    setups = _setups(conn, body)
+    setups = asked_setups(conn, body.trial, body.rigs)
     seeing, state = planner_setups.sky_seeing(conn, card)
     return PlannerFrame(
         outline=planner_frame.outline(shape, f),

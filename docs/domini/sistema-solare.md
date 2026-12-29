@@ -68,6 +68,34 @@ passaggio = il meridiano centrale la raggiunge; un errore di 1 grado vale 1,7 mi
 `GET /planner/bodies/{corpo}?at=` calcola sull'istante chiesto e non scrive nulla: l'istante lo
 sceglie l'utente, quindi non c'e' niente da scrivere prima (come l'orbita del registro, 44.6).
 
+## Nel campo del setup (`spine/body_frame.py`)
+
+`POST /planner/bodies/{corpo}/frame`: un setup vero o di prova, con barlow o riduttore, filtro,
+angolo. Regole e fonti dei giudizi in [`planner.md`](planner.md), *I giudizi*.
+
+- **Entra**: il corpo intero nel lato corto, quindi a qualunque angolo. **Saturno con gli anelli**:
+  2,27 volte il disco (NASA, bordo esterno dell'anello A).
+- **Rapporto critico** sulla lunghezza d'onda del filtro scelto (tavola v139: L 550, R 600, G 530,
+  B 450, IR 685, CH4 889, Hα 656, Continuum 540, CaK 393 nm; 400 senza filtro). Sotto, la barlow che
+  serve si conta sul setup nudo. Senza apertura non c'e' rapporto, quindi nessun giudizio.
+- **Video al massimo**: Marte, Giove, Saturno; il periodo viene dalla rotazione IAU, una casa sola.
+- **Km per pixel** al centro del disco: Luna e Sole.
+- **Pannelli** di Luna e Sole: la griglia piu' piccola che copre, centrata su cio' che si riprende;
+  un pannello che non ne terrebbe niente non si conta. **Luna intera**: solo la parte illuminata,
+  in ordine di distanza dal terminatore: prima i pannelli che attraversa, riga per riga, poi gli
+  altri dal piu' vicino alla curva. Zona e Sole: riga per riga. Oltre 1000 pannelli si dice solo
+  la griglia.
+- **Piano dello schermo**: secondi d'arco dal centro del disco, nord in alto, est a sinistra.
+
+| richiesta | prova |
+|---|---|
+| So se il corpo entra, e che barlow mi serve per il filtro che uso | `test_saturn_enters_with_its_rings`, `test_the_critical_ratio_is_two_pixels_over_the_wavelength`, `test_the_barlow_that_reaches_the_critical_ratio` |
+| So quanto puo' durare un video | `test_the_longest_video_moves_the_middle_by_a_pixel` |
+| Il mosaico copre tutto il disco, senza pannelli vuoti | `test_the_whole_disc_is_covered_and_the_empty_corners_are_not_shot`, `test_a_disc_smaller_than_the_field_is_one_panel_in_the_middle` |
+| Della Luna solo la parte illuminata, dal terminatore | `test_the_moon_is_shot_only_where_it_is_lit_from_the_terminator`, `test_the_lit_side_is_where_the_limb_says`, `test_past_the_quarter_the_terminator_is_beyond_the_middle`, `test_every_panel_the_terminator_crosses_comes_before_the_others` |
+| Una zona disegnata da me | `test_a_zone_is_covered_and_no_more` |
+| La camera girata gira i pannelli | `test_the_camera_turns_the_panels_from_north_to_east` |
+
 ## La pagina
 
 - In testa il corpo, data e ora (partenza adesso, o stanotte se e' giorno), il sito. Al centro il

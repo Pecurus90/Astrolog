@@ -251,6 +251,11 @@ def red_spot_passages(spot: RedSpot, start: dt.datetime, end: dt.datetime) -> li
     return [p for p in out if start <= p <= end]
 
 
+def rotation_h(body: Body) -> float:
+    """Hours a body takes to turn once among the stars, whichever way it turns."""
+    return 360 / abs(_SPIN[body][5]) * 24
+
+
 class SeasonKind(StrEnum):
     """What a planet's best season is called: opposition outside our orbit, elongation inside."""
 

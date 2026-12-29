@@ -13,8 +13,11 @@ from ..db.config import Preferences
 from ..ephemeris import RISESET_DEG, bodies, globe
 from ..ephemeris.bodies import Body
 from ..site_of import Site, home_site
-from ..spine import body_sky
+from ..spine import body_frame, body_sky
+from ..spine.body_frame import Disc, Mosaic, Optics, Panels
 from ..spine.planner_list import SkyState
+from ..spine.planner_setups import Setup
+from ..units import ARCSEC_PER_DEG
 from ..weather import judge
 from .deps import get_db
 from .models_planner_body import (
@@ -29,6 +32,12 @@ from .models_planner_body import (
     BodySeeing,
     PlannerBody,
 )
+from .models_planner_body_frame import (
+    BodyFrameIn,
+    FilterOut,
+    PlannerBodyFrame,
+)
+from .planner import asked_setups
 from .tonight_sky import sky_band
 
 router = APIRouter(prefix="/api/v1", tags=["planner"])
@@ -131,6 +140,16 @@ def _here(s: body_sky.BodySky, body: Body, prefs: Preferences, sun_deg: float) -
     )
 
 
+def _instant(at: dt.datetime | None) -> dt.datetime:
+    """The instant asked, or now; 422 `out_of_ephemeris`."""
+    now = at if at is not None else parse_iso(now_iso())
+    assert now is not None  # our own clock's text reads back
+    # the instant first: past the calendar's ends a sum is an error
+    if not (bodies.covers(now) and bodies.covers(now - _MARGIN) and bodies.covers(now + _MARGIN)):
+        raise HTTPException(status_code=422, detail={"code": "out_of_ephemeris"})
+    return now
+
+
 @router.get("/planner/bodies/{body}", response_model=PlannerBody)
 def planner_body(
     body: Body,
@@ -143,10 +162,7 @@ def planner_body(
     through its night, the best moment of the next 24 hours, the days that follow, the next
     opposition or elongation. A calculation on the gesture's instant, nothing written.
     422 `out_of_ephemeris`: an instant the planets are not known at."""
-    now = at if at is not None else parse_iso(now_iso())
-    assert now is not None  # our own clock's text reads back
-    if not (bodies.covers(now) and all(bodies.covers(now + d) for d in (-_MARGIN, _MARGIN))):
-        raise HTTPException(status_code=422, detail={"code": "out_of_ephemeris"})
+    now = _instant(at)
     prefs, home = config.read(conn), home_site(conn)
     if home is None or home.timezone is None:
         return PlannerBody(
@@ -171,4 +187,65 @@ def planner_body(
         face=_face(body, now, home, prefs),
         season=_season(body, now, zone),
         here=_here(sky, body, prefs, altitudes["sun"]),
+    )
+
+
+# The bodies wide enough for a mosaic, and near enough for a pixel in kilometres.
+_WIDE = frozenset({"sun", "moon"})
+
+
+def _optics(s: Setup) -> Optics:
+    """A Planner's setup as a body needs it, in arcsec."""
+    return Optics(
+        focal_mm=s.focal_mm,
+        scale_arcsec_px=s.scale_arcsec_px,
+        width_arcsec=s.width_deg * ARCSEC_PER_DEG,
+        height_arcsec=s.height_deg * ARCSEC_PER_DEG,
+        ratio=s.focal_ratio,
+    )
+
+
+def _mosaic(optics: Optics, body: Body, g: globe.Globe, asked: BodyFrameIn) -> Panels:
+    """The panels asked for, over the disc as it is lit."""
+    return body_frame.mosaic(
+        optics,
+        body,
+        Disc(g.diameter_arcsec, g.lit_fraction, g.bright_limb_deg),
+        Mosaic(asked.mosaic.zone, asked.mosaic.overlap_pct, asked.rotation_deg),
+    )
+
+
+@router.post("/planner/bodies/{body}/frame", response_model=PlannerBodyFrame)
+def planner_body_frame(
+    body: Body, asked: BodyFrameIn, conn: sqlite3.Connection = Depends(get_db)
+) -> PlannerBodyFrame:
+    """The body in the field of a setup at an instant: whether it fits, how it is sampled for a
+    filter, how long a video may last, the panels of the Moon and of the Sun. A calculation on the
+    gesture's input, nothing written. 404 `no_rig`; 409 `no_field`: the rig lacks its field or
+    scale; 409 `no_site`; 422 `out_of_ephemeris`."""
+    now, home = _instant(asked.at), home_site(conn)
+    if home is None:
+        raise HTTPException(status_code=409, detail={"code": "no_site"})
+    (setup,) = asked_setups(conn, asked.trial, [] if asked.rig_id is None else [asked.rig_id])
+    bare = _optics(setup)
+    optics = bare.with_factor(asked.factor)
+    g = globe.globes(body, [now], (home.latitude, home.longitude))[0]
+    wide = body in _WIDE
+    return PlannerBodyFrame(
+        rig_id=setup.rig_id,
+        name=setup.name,
+        focal_mm=optics.focal_mm,
+        pixel_um=optics.pixel_um,
+        focal_ratio=optics.ratio,
+        scale_arcsec_px=optics.scale_arcsec_px,
+        width_arcsec=optics.width_arcsec,
+        height_arcsec=optics.height_arcsec,
+        field=body_frame.field(optics, asked.rotation_deg),
+        diameter_px=g.diameter_arcsec / optics.scale_arcsec_px,
+        fits=body_frame.fits(optics, body, g.diameter_arcsec),
+        critical=body_frame.reached_ratio(optics, bare.ratio, asked.filter),
+        longest_clip_s=body_frame.longest_clip_s(body, g.diameter_arcsec, optics.scale_arcsec_px),
+        km_per_px=body_frame.km_per_px(optics.scale_arcsec_px, g.distance_km()) if wide else None,
+        mosaic=_mosaic(optics, body, g, asked) if wide else None,
+        filters=[FilterOut(key=k, wavelength_nm=nm) for k, nm in body_frame.WAVELENGTH_NM.items()],
     )

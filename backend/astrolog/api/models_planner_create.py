@@ -1,13 +1,13 @@
 """Crea of the Planner (planner.md, "Crea"; tavola v84 Planner:916-993): the proposal ready for
 the screen; the page sends it back as it changes, and saves through `/projects`."""
 
-from typing import Literal, Self
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, Field
 
 from ..spine.planner_create import GOAL_STEP_S, Scheme
 from ..spine.project_panels import MOSAIC_MAX
-from .models_planner_frame import TrialIn
+from .models_planner_frame import OneSetupIn
 from .models_projects import GoalRow, NotFound, Priority
 
 
@@ -22,13 +22,9 @@ class FilterRowIn(GoalRow):
     )
 
 
-class CreateIn(BaseModel):
+class CreateIn(OneSetupIn):
     """One of `rig_id` and `trial`."""
 
-    model_config = ConfigDict(extra="forbid")
-
-    rig_id: int | None = None
-    trial: TrialIn | None = None
     camera: Literal["mono", "color"] = Field(
         "mono", description="The trial setup's camera (tavola v84:954); a rig knows its own."
     )
@@ -46,13 +42,6 @@ class CreateIn(BaseModel):
     rows: int | None = Field(
         None, ge=1, le=MOSAIC_MAX, description="Null: the project's, else the frames' grid."
     )
-
-    @model_validator(mode="after")
-    def _one_setup(self) -> Self:
-        """Refuses a request with both `rig_id` and `trial`, or with neither."""
-        if (self.rig_id is None) == (self.trial is None):
-            raise ValueError("serve rig_id oppure trial, uno solo")
-        return self
 
 
 class SchemeOut(BaseModel):

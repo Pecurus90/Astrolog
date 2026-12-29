@@ -1,9 +1,9 @@
 """The object in the field (planner.md, "Il setup", "La carta", "I giudizi"): shapes and judgements
 ready for the screen. Plane: North up, East left; x toward West, y toward South, in arcmin."""
 
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..levels import SamplingClass
 from ..spine.planner_frame import Fit
@@ -30,6 +30,22 @@ class TrialIn(BaseModel):
         le=5000,  # [T] past any amateur aperture
         description="Null: no focal ratio.",
     )
+
+
+class OneSetupIn(BaseModel):
+    """A request on one setup: a rig of Attrezzatura or a trial one."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    rig_id: int | None = None
+    trial: TrialIn | None = Field(None, description="Instead of `rig_id`.")
+
+    @model_validator(mode="after")
+    def _one_setup(self) -> Self:
+        """Refuses a request with both `rig_id` and `trial`, or with neither."""
+        if (self.rig_id is None) == (self.trial is None):
+            raise ValueError("serve rig_id oppure trial, uno solo")
+        return self
 
 
 class FrameIn(BaseModel):

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16736 (funzioni 4834, componenti 845, costanti 3288, classi 1194, metodi 275, tipi 679, regole 5621).
+Voci: 16777 (funzioni 4853, componenti 845, costanti 3295, classi 1206, metodi 278, tipi 679, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -547,11 +547,18 @@ Voci: 16736 (funzioni 4834, componenti 845, costanti 3288, classi 1194, metodi 2
 - `BodySeeing` classe: The forecast seeing at the body's altitude, with the Meteo's word for it.
 - `PlannerBody` classe: Answer of `GET /planner/bodies/{body}`.
 
+## backend/astrolog/api/models_planner_body_frame.py
+
+- `BodyFrameIn` classe: Request to frame a body: one setup, vera or di prova, its Barlow, filter and angle.
+- `BodyMosaicIn` classe: The mosaic of the Moon or of the Sun.
+- `BodyMosaicIn._near` metodo: Within a degree of the disc's middle: a zone is drawn on the body.
+- `FilterOut` classe: A filter to choose and the wavelength its critical ratio is computed on.
+- `PlannerBodyFrame` classe: Answer of `POST /planner/bodies/{body}/frame`: numbers and shapes, computed.
+
 ## backend/astrolog/api/models_planner_create.py
 
 - `CreateFilter` classe: A filter Crea can add as a row: its name and canonical passband.
 - `CreateIn` classe: One of `rig_id` and `trial`.
-- `CreateIn._one_setup` metodo: Refuses a request with both `rig_id` and `trial`, or with neither.
 - `CreateRow` classe: One filter row of Crea: goal, exposure, binning and its start, done and left.
 - `CreateStart` classe: 'Partenza da Impostazioni > Planner'.
 - `FilterRowIn` classe: Binning left out: Impostazioni > N.I.N.A. (a row just added).
@@ -561,6 +568,8 @@ Voci: 16736 (funzioni 4834, componenti 845, costanti 3288, classi 1194, metodi 2
 ## backend/astrolog/api/models_planner_frame.py
 
 - `FrameIn` classe: Request to frame an object: rigs or a trial setup, angle, mosaic grid, centre, altitude.
+- `OneSetupIn` classe: A request on one setup: a rig of Attrezzatura or a trial one.
+- `OneSetupIn._one_setup` metodo: Refuses a request with both `rig_id` and `trial`, or with neither.
 - `PlannerFrame` classe: Answer of `POST /planner/object/{key}/frame`: the object's outline, each setup's field.
 - `SamplingOut` classe: A setup's sampling: class against the seeing, binned scale, largest fitting pixel.
 - `SensorGroup` classe: The sensors of one use as their makers declare it, largest first; `other`: none declared.
@@ -1037,8 +1046,8 @@ Voci: 16736 (funzioni 4834, componenti 845, costanti 3288, classi 1194, metodi 2
 - `_not_found` funzione: The nights whose announced frames no scan found; none without a project.
 - `_panels` funzione: Not sent: the panels held, as the hours done count every one.
 - `_setup_frame` funzione: One setup's framing of the object: field and mosaic size in degrees, scale, fit, panels and sampling for the seeing.
-- `_setups` funzione: The setups to frame with: the trial setup first if sent, then each rig asked; 404 `no_rig`, 409 `no_field`.
 - `_star_frames` funzione: The page moves the star rows together: the first one's frames per panel.
+- `asked_setups` funzione: The setups to frame with: the trial setup first if sent, then each rig asked; 404 `no_rig`, 409 `no_field`.
 - `create_setup` funzione: The setup, this object's project with it, the rig's title, and the panels the project or the frames without one hold (a confirmed mosaic's grid).
 - `list_row` funzione: A Planner list row for the API: the catalogue entry, tonight's visibility, shot, project.
 - `planner_add_found` funzione: Fly there: the object Sesame found for `name` joins the added objects.
@@ -1054,13 +1063,18 @@ Voci: 16736 (funzioni 4834, componenti 845, costanti 3288, classi 1194, metodi 2
 
 - `_MARGIN` costante: Further than this from the ephemeris' edges every sample of the answer is inside it.
 - `_QUARTER` costante: Degrees between a central meridian and the Sun's colongitude: 0 when it rises on the middle.
+- `_WIDE` costante: The bodies wide enough for a mosaic, and near enough for a pixel in kilometres.
 - `_best` funzione: The best moment and its stretch, minutes counted.
 - `_face` funzione: From the site: the Moon's parallax moves its libration by up to a degree.
 - `_here` funzione: The body in the site's sky.
+- `_instant` funzione: The instant asked, or now; 422 `out_of_ephemeris`.
 - `_minute` funzione: ISO to the minute, with its offset.
 - `_moment` funzione: An instant with the Meteo's word for its seeing.
+- `_mosaic` funzione: The panels asked for, over the disc as it is lit.
+- `_optics` funzione: A Planner's setup as a body needs it, in arcsec.
 - `_season` funzione: The next one with the body's size and phase that day.
 - `planner_body` funzione: The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is through its night, the best moment of the next 24 hours, the days that follow, the next opposition or elongation. A calculation on the gesture's instant, nothing written. 422 `out_of_ephemeris`: an instant the planets are not known at.
+- `planner_body_frame` funzione: The body in the field of a setup at an instant: whether it fits, how it is sampled for a filter, how long a video may last, the panels of the Moon and of the Sun. A calculation on the gesture's input, nothing written. 404 `no_rig`; 409 `no_field`: the rig lacks its field or scale; 409 `no_site`; 422 `out_of_ephemeris`.
 
 ## backend/astrolog/api/planner_stars.py
 
@@ -2019,6 +2033,7 @@ Voci: 16736 (funzioni 4834, componenti 845, costanti 3288, classi 1194, metodi 2
 - `jupiter_second_system` funzione: Jupiter's central meridian in System II, the one the Red Spot is given in; degrees.
 - `next_event` funzione: None for the Sun and the Moon, and past the ephemeris. From the Earth's centre.
 - `red_spot_passages` funzione: When it crosses the central meridian between two instants in UTC, to a few seconds.
+- `rotation_h` funzione: Hours a body takes to turn once among the stars, whichever way it turns.
 
 ## backend/astrolog/ephemeris/grid.py
 
@@ -5494,6 +5509,38 @@ Voci: 16736 (funzioni 4834, componenti 845, costanti 3288, classi 1194, metodi 2
 - `write` funzione: Whole and atomic: a crash mid-write leaves the previous file, never half of one. One writer at a time, read included: a scan's older read cannot land after the user's answer.
 - `write_if_new_sample` funzione: After a scan: rewritten only when a folder's sample is not the file's, so another machine recognises a folder read but never answered on. No file, or not a backup: left alone.
 - `write_quietly` funzione: After the user's answer is saved: a backup that cannot be written is logged, and the answer stands.
+
+## backend/astrolog/spine/body_frame.py
+
+- `CriticalRatio` classe: The critical ratio, whether the setup reaches it (None: no ratio to judge), and the Barlow on the bare setup that would.
+- `Disc` classe: The disc to cover: its size and which part of it is lit.
+- `Mosaic` classe: How the user wants it: the whole body or a zone, overlap, the camera's angle.
+- `Optics` classe: A setup's numbers as a body needs them; `ratio` None: no aperture written.
+- `Optics.pixel_um` metodo: The pixel behind scale and focal.
+- `Optics.with_factor` metodo: Behind a Barlow (over 1) or a reducer (under 1).
+- `Panels` classe: The grid that covers it, and its panels worth shooting in order, on the whole Moon from the terminator: four corners each, the camera's top left first. `count` None: too many to list.
+- `PlanetaryFilter` classe: The filters the critical ratio is known for; none, or a colour camera, counts as violet.
+- `WAVELENGTH_NM` costante: Middle of each filter's passband in nanometres, the shortest wavelength without one.
+- `Zone` classe: Two opposite corners of a rectangle drawn on the screen plane.
+- `_PANELS_MOST` costante: Past so many panels nobody shoots the mosaic: it is counted by its grid alone.
+- `_RINGS_KM` costante: The outer edge of Saturn's A ring in km, what must enter the field.
+- `_SAME_DIGITS` costante: Decimals that make two numbers of a computation the same.
+- `_SIDE_POINTS` costante: Points on each side of what is to be shot: 4 arcsec apart on the Moon.
+- `_TURNING` costante: The planets whose turning blurs a long video.
+- `_edge` funzione: The outline of what is to be shot, on the screen plane.
+- `_grid` funzione: Centres of the fewest panels that cover a stretch, evenly around its middle.
+- `_inside` funzione: Which points fall on what is to be shot.
+- `_panel` funzione: Four corners on the screen of a field whose centre is given in the camera's frame.
+- `_terminator` funzione: How far toward the bright limb the terminator is, at each distance from the line that joins limb and centre: in radii, negative past half.
+- `_turned` funzione: Points by two turned on the screen, where a growing angle goes from North to East, left.
+- `critical_ratio` funzione: Two pixels in the finest detail the aperture passes.
+- `field` funzione: The sensor in the middle of the disc: its four corners.
+- `fits` funzione: Whole in the short side, at any angle.
+- `km_per_px` funzione: What a pixel covers in the middle of the disc.
+- `longest_clip_s` funzione: Seconds in which the middle of the disc moves by a pixel, rounded down: it is a most.
+- `mosaic` funzione: The Moon only where it is lit, from the terminator, whose shadows move in half an hour; a zone and the Sun row by row. A panel that would hold nothing of it is not shot.
+- `reached_ratio` funzione: `optics` with its Barlow, `bare_ratio` without. The critical ratio is a least: from there up the sampling is full, never too much.
+- `width_arcsec` funzione: What must enter the field: Saturn with its rings.
 
 ## backend/astrolog/spine/body_names.py
 
