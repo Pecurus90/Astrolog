@@ -514,6 +514,12 @@ Fonti: C norma: 356; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 71; 
 | MAX_DECLINATION_DEG | `28.8` | C lunar standstill: declination up to 28.725 degrees, Wikipedia "Lunar standstill" |
 | CEILING_STEP_DEG | `15` | T |
 
+### ephemeris/airmass.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| SEEING_POWER | `0.6` | C ESO La Silla seeing, eso.org/sci/facilities/lasilla/astclim/seeing.html |
+
 ### ephemeris/bodies.py
 
 | simbolo | valore | fonte |
@@ -825,12 +831,6 @@ Fonti: C norma: 356; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 71; 
 | BRIGHT_AT_OPPOSITION | `12.0` | U BAA Computing Section, asteroid charts |
 | DEFAULT_G | `0.15` | C Bowell et al. 1989: G when none was measured |
 | NEAR_EARTH_Q_AU | `1.3` | C CNEOS: a near-Earth object has perihelion under 1.3 au |
-
-### pipeline/airmass.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| SEEING_POWER | `0.6` | C ESO La Silla seeing, eso.org/sci/facilities/lasilla/astclim/seeing.html |
 
 ### pipeline/altitude.py
 

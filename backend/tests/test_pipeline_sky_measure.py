@@ -6,9 +6,9 @@ import threading
 
 import pytest
 
+from astrolog.ephemeris.airmass import airmass_of, apparent_altitude, at_zenith
 from astrolog.ephemeris.frames import moon_and_sun
 from astrolog.ephemeris.in_field import mid_exposure
-from astrolog.pipeline.airmass import airmass_of, apparent_altitude, at_zenith
 from astrolog.pipeline.altitude import observed
 from astrolog.pipeline.footprint import position_angle
 from astrolog.pipeline.measure import measure_root

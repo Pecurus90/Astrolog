@@ -47,13 +47,12 @@ def _minute(at: dt.datetime) -> str:
 
 def _moment(m: body_sky.Moment) -> BodyMoment:
     """An instant with the Meteo's word for its seeing."""
-    level = judge.level(judge.SCALES[judge.Measure.SEEING], m.seeing_arcsec)
-    known = m.seeing_arcsec is not None and level is not None
-    return BodyMoment(
-        at=_minute(m.at),
-        altitude_deg=m.altitude_deg,
-        seeing=BodySeeing(arcsec=m.seeing_arcsec, level=level) if known else None,
-    )
+    arcsec = m.seeing_arcsec
+    level = judge.level(judge.SCALES[judge.Measure.SEEING], arcsec)
+    seeing = None
+    if arcsec is not None and level is not None:
+        seeing = BodySeeing(arcsec=arcsec, level=level)
+    return BodyMoment(at=_minute(m.at), altitude_deg=m.altitude_deg, seeing=seeing)
 
 
 def _face(body: Body, at: dt.datetime, site: Site, prefs: Preferences) -> BodyFace:

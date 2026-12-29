@@ -9,11 +9,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..db.transaction import transaction
+from ..ephemeris.airmass import airmass_of, apparent_altitude, at_zenith
 from ..ephemeris.frames import MoonAndSun, moon_and_sun
 from ..ephemeris.in_field import mid_exposure
 from ..measure_list import SIDES, SkySide
 from ..units import in_arcsec
-from .airmass import airmass_of, apparent_altitude, at_zenith
 from .altitude import Observed, observed
 from .footprint import position_angle
 from .scan import busy

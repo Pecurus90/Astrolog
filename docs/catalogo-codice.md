@@ -1897,6 +1897,13 @@ Voci: 16733 (funzioni 4832, componenti 845, costanti 3288, classi 1194, metodi 2
 - `SYNODIC_MONTH_DAYS` costante: Mean synodic month: the age's scale.
 - `TRACK_STEP_MIN` costante: drawn curve needs far fewer points than the search. Multiple of GRID_STEP_MIN: the stride is an integer division, so the points would drift off the step.
 
+## backend/astrolog/ephemeris/airmass.py
+
+- `SEEING_POWER` costante: Seeing at the zenith = measured / airmass^0.6 (Kolmogorov).
+- `airmass_of` funzione: Pickering 2002 on the apparent altitude ; finite at the horizon, None under it.
+- `apparent_altitude` funzione: Raised by the refraction, Saemundsson at 1010 hPa and 10 C ; under -1 degree no lift: the formula bends, all is set.
+- `at_zenith` funzione: FWHM or HFD as at the zenith: value / X^0.6.
+
 ## backend/astrolog/ephemeris/bodies.py
 
 - `ALL` costante: every body, in the order above
@@ -2708,13 +2715,6 @@ Voci: 16733 (funzioni 4832, componenti 845, costanti 3288, classi 1194, metodi 2
 - `refresh` funzione: Rows new or changed, or `None` when the round failed and nothing was written.
 - `step` funzione: One round if the user turned the orbits on and one is due (or asked now).
 - `worth_keeping` funzione: An asteroid that reaches the BAA's limit at its best opposition: Sun at q, Earth one au nearer, phase zero. Pluto always.
-
-## backend/astrolog/pipeline/airmass.py
-
-- `SEEING_POWER` costante: Seeing at the zenith = measured / airmass^0.6 (Kolmogorov).
-- `airmass_of` funzione: Pickering 2002 on the apparent altitude ; finite at the horizon, None under it.
-- `apparent_altitude` funzione: Raised by the refraction, Saemundsson at 1010 hPa and 10 C ; under -1 degree no lift: the formula bends, all is set.
-- `at_zenith` funzione: FWHM or HFD as at the zenith: value / X^0.6.
 
 ## backend/astrolog/pipeline/altitude.py
 

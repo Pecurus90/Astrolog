@@ -426,7 +426,7 @@ ignore_imports = ["astrolog.api.folders -> astrolog.pipeline.walk",
 # Mappa, passo 4: la scheda e' una funzione pura, si rifa' su tutti gli header senza database.
 name = "leggere un file e farne la scheda e' puro: niente database"
 type = "forbidden"
-source_modules = ["astrolog.pipeline.card", "astrolog.pipeline.sky", "astrolog.pipeline.values", "astrolog.pipeline.scanner", "astrolog.pipeline.fingerprint", "astrolog.pipeline.walk", "astrolog.pipeline.footprint", "astrolog.pipeline.airmass", "astrolog.pipeline.altitude", "astrolog.pipeline.pixels", "astrolog.pipeline.stars", "astrolog.pipeline.detect", "astrolog.pipeline.preview"]
+source_modules = ["astrolog.pipeline.card", "astrolog.pipeline.sky", "astrolog.pipeline.values", "astrolog.pipeline.scanner", "astrolog.pipeline.fingerprint", "astrolog.pipeline.walk", "astrolog.pipeline.footprint", "astrolog.pipeline.altitude", "astrolog.pipeline.pixels", "astrolog.pipeline.stars", "astrolog.pipeline.detect", "astrolog.pipeline.preview"]
 forbidden_modules = ["sqlite3", "astrolog.db"]
 
 [[tool.importlinter.contracts]]

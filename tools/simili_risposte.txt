@@ -20051,7 +20051,7 @@ backend/astrolog/api/statistics.py seasons -> backend/astrolog/spine/stats_seaso
 backend/astrolog/api/statistics.py seasons -> backend/astrolog/spine/stats_seasons.py _season: diversa perche' e' la rotta; quella fa la casella di una stagione
 backend/astrolog/api/statistics.py seasons -> backend/astrolog/spine/stats_seasons.py _Grid: diversa perche' e' la rotta; quella tiene cio' che le caselle condividono
 backend/astrolog/measure_list.py RigMeasure -> backend/astrolog/spine/stats_seasons.py SeasonMeasure: diversa perche' sono le chiavi scritte per notte e setup; quella le voci fra cui si sceglie nella griglia, meteo e ore comprese
-backend/astrolog/measure_list.py RigMeasure -> backend/astrolog/pipeline/airmass.py at_zenith: diversa perche' elenca le misure; quella ne porta una allo zenit
+backend/astrolog/measure_list.py RigMeasure -> backend/astrolog/ephemeris/airmass.py at_zenith: diversa perche' elenca le misure; quella ne porta una allo zenit
 backend/astrolog/measure_list.py RigMeasure -> backend/astrolog/pipeline/night_rigs.py _sky_of: diversa perche' elenca le misure; quella dice quale delle due del cielo tocca a un frame
 backend/astrolog/measure_list.py RigMeasure -> frontend/src/MisureDeiFrame.tsx sotto: diversa perche' elenca chiavi del database; quella scrive la riga sotto una misura a schermo
 backend/astrolog/measure_list.py RigMeasure -> backend/astrolog/selection/shots.py Shot.value: diversa perche' elenca le misure; quella legge il valore di un frame nella Selezione
@@ -20529,7 +20529,7 @@ backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/spine/stats
 backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/spine/stats_year.py StatsNewRig: diversa perche' e' l'uso di un setup nel periodo; quella la sua prima notte
 backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/research/overview.py RegisterCounts: diversa perche' e' l'uso di un setup; quella conta le misure di Ricerca
 backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/spine/stats_facts.py StatsRig: diversa perche' e' l'uso di un setup nel periodo; quella lo descrive
-backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/pipeline/airmass.py at_zenith: diversa perche' e' l'uso di un setup; quella porta una misura allo zenit
+backend/astrolog/spine/stats_year.py StatsRigUse -> backend/astrolog/ephemeris/airmass.py at_zenith: diversa perche' e' l'uso di un setup; quella porta una misura allo zenit
 backend/astrolog/spine/stats_year.py setups -> backend/astrolog/spine/stats_year.py filters: diversa perche' fa righe per setup, con oggetti e FWHM; quella righe e barre per filtro
 backend/astrolog/spine/stats_year.py setups -> backend/astrolog/spine/stats_seasons.py _of_frames: diversa perche' fa una riga per setup con ore e notti; quella una casella di un mese
 backend/astrolog/spine/stats_year.py setups -> backend/astrolog/spine/stats_quality.py _legend: diversa perche' riassume l'uso di un setup in un periodo; quella la mediana di una misura nei due anni
@@ -20933,7 +20933,7 @@ backend/astrolog/spine/body_sky.py _site_altaz -> backend/astrolog/ephemeris/moo
 backend/astrolog/spine/body_sky.py _site_altaz -> backend/astrolog/spine/body_sky.py altitudes_now: diversa perche' un corpo su molti istanti; quella tutti i corpi a uno, e la usa
 backend/astrolog/spine/body_sky.py _site_altaz -> backend/astrolog/ephemeris/moon.py altitudes: diversa perche' altezza e azimut di ogni corpo; quella la sola altezza della Luna
 backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/pipeline/sky_measure.py _with_altitudes: diversa perche' seeing previsto a un'altezza; quella le altezze dei frame
-backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/pipeline/airmass.py at_zenith: diversa perche' dallo zenit all'altezza, ora per ora; quella il verso opposto su una misura. Stessa costante SEEING_POWER
+backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/ephemeris/airmass.py at_zenith: diversa perche' dallo zenit all'altezza, ora per ora; quella il verso opposto su una misura. Stessa costante SEEING_POWER
 backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/spine/body_sky.py _forecast: diversa perche' applica la previsione ai campioni; quella la legge
 backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/selection/read.py _values: diversa perche' seeing previsto; quella valori misurati dei frame
 backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/spine/night_light.py of: diversa perche' seeing previsto; quella la luce del cielo di una notte
@@ -21016,3 +21016,19 @@ backend/astrolog/spine/body_sky.py _seeing_state -> backend/astrolog/spine/plann
 backend/astrolog/spine/body_sky.py _seeing_state -> backend/astrolog/weather/setups.py judged: diversa perche' dice se il seeing c'e'; quella giudica i setup
 backend/astrolog/spine/body_sky.py _seeing_state -> backend/astrolog/spine/body_sky.py _Samples.best: diversa perche' dice perche' il seeing manca; quella sceglie il campione
 backend/astrolog/spine/body_sky.py altitudes_now -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' calcola nove altezze; quella e' la forma di tutta la risposta
+backend/astrolog/api/planner_body.py _moment -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' riempie un campo dell'API; quella scrive la riga a schermo
+backend/astrolog/ephemeris/airmass.py apparent_altitude -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' alza un'altezza con la rifrazione; quella scrive un angolo a schermo
+backend/astrolog/ephemeris/airmass.py apparent_altitude -> backend/astrolog/pipeline/sky_measure.py apparent_altitude_of: diversa perche' fa il conto; quella lo chiama per un frame
+backend/astrolog/ephemeris/airmass.py apparent_altitude -> backend/astrolog/db/config.py moon_rule: diversa perche' la rifrazione; quella le soglie della Luna
+backend/astrolog/ephemeris/airmass.py apparent_altitude -> backend/astrolog/units.py radius_deg: diversa perche' la rifrazione; quella il raggio di un campo
+backend/astrolog/ephemeris/airmass.py apparent_altitude -> backend/astrolog/ephemeris/airmass.py airmass_of: diversa perche' da' l'altezza vista; quella ne ricava la massa d'aria
+backend/astrolog/ephemeris/airmass.py airmass_of -> backend/astrolog/pipeline/sky_measure.py apparent_altitude_of: diversa perche' la massa d'aria; quella l'altezza vista di un frame
+backend/astrolog/ephemeris/airmass.py airmass_of -> backend/astrolog/api/models_planner.py SkyTrackPoint: diversa perche' un conto; quella la forma di un punto della curva
+backend/astrolog/ephemeris/airmass.py airmass_of -> frontend/src/RicercaDati.ts bloccoEAltezza: diversa perche' un conto; quella una riga di testo
+backend/astrolog/ephemeris/airmass.py airmass_of -> backend/astrolog/spine/tower.py Card.altitude_deg: diversa perche' parte dall'altezza; quella la legge dallo stato di N.I.N.A.
+backend/astrolog/ephemeris/airmass.py airmass_of -> backend/astrolog/site_of.py Site.horizon_at: diversa perche' l'aria attraversata; quella il bordo del sito in una direzione
+backend/astrolog/ephemeris/airmass.py at_zenith -> backend/astrolog/pipeline/sky_measure.py _with_altitudes: diversa perche' riporta un valore allo zenit; quella scrive le altezze dei frame
+backend/astrolog/ephemeris/airmass.py at_zenith -> backend/astrolog/measure_list.py RigMeasure: diversa perche' un conto; quella le misure di un setup
+backend/astrolog/ephemeris/airmass.py at_zenith -> backend/astrolog/spine/body_sky.py _seeing: diversa perche' toglie il peso dell'aria a una misura; quella lo mette a una previsione, ora per ora
+backend/astrolog/ephemeris/airmass.py at_zenith -> backend/astrolog/spine/stats_year.py StatsRigUse: diversa perche' un conto; quella l'uso di un setup nell'anno
+backend/astrolog/ephemeris/airmass.py at_zenith -> backend/astrolog/selection/shots.py Shot: diversa perche' un conto; quella la forma di un frame della Selezione

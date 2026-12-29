@@ -34,8 +34,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 import sep  # pyright: ignore[reportMissingImports] -- compiled module, no stubs
 
 from astrolog.astap import Run, find_exe
+from astrolog.ephemeris.airmass import airmass_of
 from astrolog.pipeline import stars
-from astrolog.pipeline.airmass import airmass_of
 from astrolog.pipeline.card import PierSide, read_card
 from astrolog.pipeline.debayer import pattern_of
 from astrolog.pipeline.pixels import Pixels, read_pixels

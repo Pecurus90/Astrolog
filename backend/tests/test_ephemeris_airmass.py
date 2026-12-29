@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from astrolog.pipeline.airmass import airmass_of, apparent_altitude, at_zenith
+from astrolog.ephemeris.airmass import airmass_of, apparent_altitude, at_zenith
 
 
 @pytest.mark.parametrize(

@@ -51,7 +51,7 @@ passaggio = il meridiano centrale la raggiunge; un errore di 1 grado vale 1,7 mi
 ## L'ora migliore (`spine/body_sky.py`)
 
 - **Seeing all'altezza** = previsto · X^0,6 (Kolmogorov), con la massa d'aria di
-  `pipeline/airmass.py`. **Meteoblue non scrive a quale altezza si riferisce** (pagine e documenti
+  `ephemeris/airmass.py`. **Meteoblue non scrive a quale altezza si riferisce** (pagine e documenti
   letti il 29/12/2026): si prende allo zenit, come i seeing pubblicati dagli osservatori.
 - Vince il seeing piu' basso, **solo se ogni ora utile ha la sua previsione**: una previsione a
   meta' sceglierebbe fra le ore che copre. Se no, il punto piu' alto, e lo stato dice perche'

@@ -14,10 +14,10 @@ from ..clock import night_of, night_window
 from ..db import config
 from ..db.config import Preferences
 from ..ephemeris import RISESET_DEG, bodies, globe, sun, target
+from ..ephemeris.airmass import SEEING_POWER, airmass_of, apparent_altitude
 from ..ephemeris.bodies import Body
 from ..ephemeris.grid import night_grid
 from ..ephemeris.many import horizon_many
-from ..pipeline.airmass import SEEING_POWER, airmass_of
 from ..site_of import Site
 from .planner_setups import SeeingState
 from .project_tonight import HALF_HOUR, forecast_hours
@@ -171,7 +171,7 @@ def _seeing(
     for i, t in enumerate(instants):
         gap = np.abs(known - t.timestamp())
         k = int(np.argmin(gap))
-        airmass = airmass_of(float(altitude[i]))
+        airmass = airmass_of(apparent_altitude(float(altitude[i])))
         if gap[k] <= HALF_HOUR.total_seconds() and airmass is not None:
             out[i] = values[k] * airmass**SEEING_POWER
     return out

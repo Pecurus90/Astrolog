@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 
 from astrolog.astap import Run
-from astrolog.pipeline.airmass import airmass_of
+from astrolog.ephemeris.airmass import airmass_of
 from astrolog.pipeline.pixels import Pixels, read_pixels
 from astrolog.pipeline.scanner import read_header
 from astrolog.pipeline.sqm import Wcs, calibrate, sky_brightness
