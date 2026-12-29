@@ -28,6 +28,12 @@ const ZOOM = 1.5
 /** The choice open over the sky. */
 export type Aperto = "corpo" | "setup" | "mosaico" | null
 
+// the two commands that open a choice, each with its own width
+const APRE = {
+  corpo: "al-bottone al-bottone--tenue al-c-planner-solare__riga-39",
+  setup: "al-bottone al-bottone--tenue al-c-planner-solare__riga-40",
+} as const
+
 /** A command that opens a choice under it. */
 function Apre({
   posto,
@@ -37,7 +43,7 @@ function Apre({
   onApri,
   children,
 }: {
-  posto: "39" | "40"
+  posto: keyof typeof APRE
   aperto: boolean
   aria?: string
   acceso?: boolean
@@ -47,7 +53,7 @@ function Apre({
   return (
     <button
       type="button"
-      className={`al-bottone al-bottone--tenue al-c-planner-solare__riga-${posto}`}
+      className={`${APRE[posto]}`}
       onClick={onApri}
       aria-haspopup="dialog"
       aria-expanded={aperto}
@@ -82,7 +88,7 @@ export function ComandiSopra({
     <div className="al-c-planner-solare__strato-17 al-tinta--testo">
       <span className="al-c-planner-solare__riga-38">
         <Apre
-          posto="39"
+          posto="corpo"
           aperto={aperto === "corpo"}
           aria={t("solar.body.change", { corpo: nome })}
           onApri={() => onApri("corpo")}
@@ -96,7 +102,7 @@ export function ComandiSopra({
           </span>
         </Apre>
         <Apre
-          posto="40"
+          posto="setup"
           aperto={aperto === "setup"}
           acceso={setup.prova !== null}
           onApri={() => onApri("setup")}

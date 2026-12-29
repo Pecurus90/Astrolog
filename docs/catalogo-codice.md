@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16982 (funzioni 4934, componenti 875, costanti 3351, classi 1217, metodi 284, tipi 700, regole 5621).
+Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 284, tipi 700, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -11008,6 +11008,7 @@ Voci: 16982 (funzioni 4934, componenti 875, costanti 3351, classi 1217, metodi 2
 
 ## frontend/src/PlannerSolareComandi.tsx
 
+- `APRE` costante: the two commands that open a choice, each with its own width
 - `Aperto` tipo: The choice open over the sky.
 - `Apre` componente: A command that opens a choice under it.
 - `ComandiSopra` componente: Over the body: which body, which setup, the Sun's light, the zoom.

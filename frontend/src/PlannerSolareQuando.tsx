@@ -277,7 +277,11 @@ function Prossime({
         <button
           key={g.date}
           type="button"
-          className={`al-tessera al-tessera--piccola al-tessera--riga${i === 0 ? " al-tessera--scelta" : ""}`}
+          className={
+            i === 0
+              ? "al-tessera al-tessera--piccola al-tessera--riga al-tessera--scelta"
+              : "al-tessera al-tessera--piccola al-tessera--riga"
+          }
           aria-pressed={i === 0}
           aria-disabled={g.best === null || undefined}
           onClick={() => g.best && onOra(g.best.at)}

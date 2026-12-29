@@ -22107,3 +22107,6 @@ frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/PlannerSolar
 frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/PlannerSolareTesti.ts notaDelSoleVicino: diversa perche' le righe di avviso sotto i numeri; quella: l'avviso di giorno per Mercurio e Venere
 frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' le righe di avviso sotto i numeri; quella: the Moon, the Sun and the planets
 frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' le righe di avviso sotto i numeri; quella: la sezione del cielo del Sistema solare coi comandi
+frontend/src/PlannerSolareComandi.tsx ComandiSopra -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' la barra sopra il corpo; quella: l'elenco che si apre da un suo pulsante
+frontend/src/PlannerSolareQuando.tsx Prossime -> frontend/src/componenti/TesseraMisura.tsx TesseraMisura: diversa perche' elenco di giorni da scegliere; quella: una misura sola, che non si sceglie
+frontend/src/PlannerSolareQuando.tsx CartaDelQuando -> frontend/src/PlannerSolareQuando.tsx CurvaDelCorpo: diversa perche' la carta intera; quella: il grafico che ci sta dentro

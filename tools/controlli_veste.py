@@ -84,6 +84,8 @@ MATTONI_CHE_PARLANO = {
     "frontend/src/Cupola.tsx",
     "frontend/src/CupolaCielo.tsx",
     "frontend/src/CupolaComandi.tsx",
+    # the body: board v139 (PlannerSolare2 18-19) draws crater name and field note in words, no sign
+    "frontend/src/PlannerSolareScena.tsx",
 }
 
 
