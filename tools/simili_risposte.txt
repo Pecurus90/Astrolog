@@ -21032,3 +21032,25 @@ backend/astrolog/ephemeris/airmass.py at_zenith -> backend/astrolog/measure_list
 backend/astrolog/ephemeris/airmass.py at_zenith -> backend/astrolog/spine/body_sky.py _seeing: diversa perche' toglie il peso dell'aria a una misura; quella lo mette a una previsione, ora per ora
 backend/astrolog/ephemeris/airmass.py at_zenith -> backend/astrolog/spine/stats_year.py StatsRigUse: diversa perche' un conto; quella l'uso di un setup nell'anno
 backend/astrolog/ephemeris/airmass.py at_zenith -> backend/astrolog/selection/shots.py Shot: diversa perche' un conto; quella la forma di un frame della Selezione
+backend/astrolog/ephemeris/globe.py _overhead -> backend/astrolog/ephemeris/globe.py _spin: diversa perche' dice chi sta sopra quale punto; quella da' polo e meridiano da cui si parte
+backend/astrolog/ephemeris/globe.py _overhead -> backend/astrolog/ephemeris/globe.py jupiter_second_system: diversa perche' vale per ogni corpo e direzione; quella la chiama per Giove nel Sistema II
+backend/astrolog/ephemeris/globe.py _tops -> backend/astrolog/ephemeris/globe.py next_event: diversa perche' trova tutte le elongazioni massime; quella prende la prossima
+backend/astrolog/ephemeris/globe.py _tops -> backend/astrolog/ephemeris/globe.py _oppositions: diversa perche' cerca un massimo; quella un passaggio per 180 gradi
+backend/astrolog/ephemeris/globe.py _tops -> backend/astrolog/ephemeris/globe.py Season: diversa perche' le cerca; quella ne e' la forma
+backend/astrolog/ephemeris/globe.py _tops -> backend/astrolog/pipeline/timeouts.py _t_quantile: diversa perche' un massimo nel cielo; quella un quantile statistico
+backend/astrolog/ephemeris/globe.py _tops -> backend/astrolog/api/models_planner_body.py BodySeason: diversa perche' le cerca; quella e' la forma della risposta
+backend/astrolog/ephemeris/globe.py _oppositions -> backend/astrolog/ephemeris/globe.py next_event: diversa perche' trova tutte le opposizioni; quella prende la prossima
+backend/astrolog/ephemeris/globe.py _oppositions -> backend/astrolog/ephemeris/globe.py _signed: diversa perche' cerca un istante; quella riporta un angolo fra -180 e 180
+backend/astrolog/ephemeris/globe.py _oppositions -> backend/astrolog/ephemeris/globe.py _tops: diversa perche' cerca un passaggio per 180 gradi; quella un massimo
+backend/astrolog/ephemeris/globe.py _oppositions -> backend/astrolog/spine/planner_object.py season_of: diversa perche' un pianeta contro il Sole; quella i mesi buoni di un oggetto fisso
+backend/astrolog/ephemeris/globe.py _oppositions -> backend/astrolog/weather/openmeteo.py forecast_url: diversa perche' un conto nel cielo; quella un indirizzo web
+backend/astrolog/ephemeris/globe.py next_event -> backend/astrolog/ephemeris/globe.py _oppositions: diversa perche' sceglie la prossima; quella le elenca
+backend/astrolog/ephemeris/globe.py next_event -> backend/astrolog/ephemeris/moon.py age_days: diversa perche' guarda avanti per un pianeta; quella conta i giorni dalla Luna nuova
+backend/astrolog/spine/body_sky.py _Samples.can -> backend/astrolog/spine/body_sky.py _Samples.usable: diversa perche' dice di un campione; quella elenca quelli utili fra due istanti
+backend/astrolog/spine/body_sky.py _Samples.can -> backend/astrolog/spine/backup.py _folder: diversa perche' un campione del cielo; quella una cartella del backup
+backend/astrolog/spine/body_sky.py _Samples.can -> backend/astrolog/api/folders.py _Probe.run: diversa perche' un campione del cielo; quella prova una cartella
+backend/astrolog/spine/body_sky.py _Samples.can -> backend/astrolog/notify/research_alerts.py _still: diversa perche' un campione del cielo; quella se un avviso vale ancora
+backend/astrolog/spine/body_sky.py _Samples.can -> backend/astrolog/api/models_review.py CardOnline: diversa perche' un conto; quella la forma di una scheda
+backend/astrolog/spine/body_sky.py _samples -> backend/astrolog/spine/body_sky.py sky: diversa perche' campiona; quella raccoglie la risposta e la chiama
+backend/astrolog/spine/body_sky.py _forecast -> backend/astrolog/spine/planner_setups.py sky_seeing: diversa perche' tiene le ore di sei notti; quella la media di una notte
+backend/astrolog/spine/body_sky.py _forecast -> backend/astrolog/weather/sky.py _night_seeing: diversa perche' legge ore gia' scritte; quella riassume la notte appena scaricata

@@ -131,6 +131,10 @@ class _Samples:
             None if np.isnan(seeing) else seeing,
         )
 
+    def can(self, i: int) -> bool:
+        """Whether it can be shot at the i-th sample."""
+        return bool(self.margin[i] > 0)
+
     def usable(self, lo: dt.datetime, hi: dt.datetime) -> np.ndarray:
         """The samples between the two where it can be shot."""
         inside = np.array([lo <= t < hi for t in self.instants])
@@ -188,7 +192,7 @@ def _samples(
     span_h = (span[1] - span[0]) / dt.timedelta(hours=1)
     instants = night_grid(span[0], hours=span_h, step_min=_STEP_MIN)
     altitude, azimuth = _site_altaz(body, instants, site)
-    sun_alt = altitude if body == "sun" else _site_altaz("sun", instants, site)[0]
+    sun_alt = _site_altaz("sun", instants, site)[0]
     floor = np.full(len(instants), float(lowest_deg))
     if site.horizon is not None:
         floor = np.maximum(floor, horizon_many(site.horizon, azimuth))
@@ -200,17 +204,15 @@ def _samples(
     return _Samples(instants, altitude, floor, margin, sun_alt, _seeing(hours, instants, altitude))
 
 
-def _forecast(
-    conn: sqlite3.Connection, site: Site, start: dt.datetime, end: dt.datetime
-) -> dict[dt.datetime, float]:
-    """The hours of seeing between two instants, by their hour in UTC."""
-    day, last = start.date() - dt.timedelta(days=1), end.date()
+def _forecast(conn: sqlite3.Connection, site: Site, first: str) -> dict[dt.datetime, float]:
+    """Every hour of seeing the windows may read: their nights, and the one before `first`, whose
+    morning belongs to a day that starts at midnight."""
     out = {}
-    while day <= last:
-        for h in forecast_hours(conn, site.id, day.isoformat()):
+    for k in range(-1, DAYS):
+        night = dt.date.fromisoformat(first) + dt.timedelta(days=k)
+        for h in forecast_hours(conn, site.id, night.isoformat()):
             if h.get("seeing_arcsec") is not None:
-                out[dt.datetime.fromisoformat(h["at"]).astimezone(dt.UTC)] = h["seeing_arcsec"]
-        day += dt.timedelta(days=1)
+                out[dt.datetime.fromisoformat(h["at"])] = h["seeing_arcsec"]
     return out
 
 
@@ -220,9 +222,7 @@ def _best(s: _Samples, at: dt.datetime, zone: dt.tzinfo) -> Best | None:
     if i is None:
         return None
     here = s.instants[i]
-    starts, ends = next(
-        (lo, hi) for lo, hi in target.above(s.instants, s.margin.tolist()) if lo <= here <= hi
-    )
+    starts, ends = next(t for t in target.above(s.instants, s.margin.tolist()) if t[1] >= here)
     return Best(s.moment(i, zone), max(starts, at).astimezone(zone), ends.astimezone(zone))
 
 
@@ -239,8 +239,8 @@ def _passages(s: _Samples, w: _Window, prefs: Preferences, zone: dt.tzinfo) -> l
     """The Red Spot's in the window, each at its nearest sample's altitude."""
     out = []
     for at in globe.red_spot_passages(red_spot(prefs), w.start, w.end):
-        i = min(round((at - s.instants[0]) / dt.timedelta(minutes=_STEP_MIN)), len(s.instants) - 1)
-        out.append(Passage(at.astimezone(zone), float(s.altitude[i]), bool(s.margin[i] > 0)))
+        i = round((at - s.instants[0]) / dt.timedelta(minutes=_STEP_MIN))
+        out.append(Passage(at.astimezone(zone), float(s.altitude[i]), s.can(i)))
     return out
 
 
@@ -250,11 +250,11 @@ def sky(conn: sqlite3.Connection, site: Site, body: Body, at: dt.datetime) -> Bo
     zone = zoneinfo.ZoneInfo(str(site.timezone))
     windows = _windows(body, at.astimezone(zone))
     at = at.astimezone(dt.UTC)  # hours are summed here: the site's clock may repeat or skip one
-    end = max(windows[-1].end, at + _LOOK_AHEAD)
-    hours = _forecast(conn, site, windows[0].start, end)
-    s = _samples(body, site, prefs.planner_solar_alt_deg, hours, (windows[0].start, end))
+    hours = _forecast(conn, site, windows[0].date)
+    s = _samples(
+        body, site, prefs.planner_solar_alt_deg, hours, (windows[0].start, windows[-1].end)
+    )
     best = _best(s, at, zone)
-    found = [s.best(max(w.start, at), w.end) for w in windows]
     drawn = [i for i, t in enumerate(s.instants) if t <= windows[0].end][::_CURVE_EVERY]
     altitude, azimuth = _site_altaz(body, [at], site)
     lit = drawn[-1] + 1
@@ -265,11 +265,10 @@ def sky(conn: sqlite3.Connection, site: Site, body: Body, at: dt.datetime) -> Bo
         seeing_state=_seeing_state(prefs, s, at),
         days=[
             (w.date, None if i is None else s.moment(i, zone))
-            for w, i in zip(windows, found, strict=True)
+            for w in windows
+            for i in [s.best(max(w.start, at), w.end)]
         ],
-        curve=[
-            CurvePoint(s.moment(i, zone), float(s.floor[i]), bool(s.margin[i] > 0)) for i in drawn
-        ],
+        curve=[CurvePoint(s.moment(i, zone), float(s.floor[i]), s.can(i)) for i in drawn],
         bands=sun.bands_of(s.instants[:lit], s.sun[:lit].tolist(), zone),
         passages=_passages(s, windows[0], prefs, zone) if body == "jupiter" else [],
     )

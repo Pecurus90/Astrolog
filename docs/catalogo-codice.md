@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16733 (funzioni 4832, componenti 845, costanti 3288, classi 1194, metodi 274, tipi 679, regole 5621).
+Voci: 16736 (funzioni 4834, componenti 845, costanti 3288, classi 1194, metodi 275, tipi 679, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -2007,16 +2007,18 @@ Voci: 16733 (funzioni 4832, componenti 845, costanti 3288, classi 1194, metodi 2
 - `_WESTWARD` costante: Longitudes grow westward where the body turns eastward, so the central meridian grows in time; the Sun's and the Moon's grow eastward.
 - `_dot` funzione: Column by column.
 - `_elongations` funzione: Ecliptic longitude from the Sun (-180 to 180) and separation, degrees.
+- `_oppositions` funzione: Where an outer planet, slower than the Sun, falls through 180 degrees from it.
 - `_overhead` funzione: Where on the body `towards` stands overhead: longitude eastward and centric latitude.
 - `_seen` funzione: Light time in, aberration not: 20" at most, under a hundredth of a degree on the body.
-- `_signed` funzione: Between -180 and 180.
+- `_signed` funzione: Over -180, up to 180.
 - `_sky_angle` funzione: Position angle of a direction seen along `line`: from `north` through east, 0-360.
 - `_spin` funzione: The pole as unit vectors (3 by instant) and the prime meridian in degrees, `days` of TDB from J2000 at the body.
+- `_tops` funzione: The greatest elongations among daily samples, each on the parabola of the three around it.
 - `_unit` funzione: Columns brought to length one.
 - `globes` funzione: From the site when given, else from the Earth's centre: for the Moon a degree of libration and almost 2% of the diameter. The body is seen as it was when its light left.
 - `jupiter_second_system` funzione: Jupiter's central meridian in System II, the one the Red Spot is given in; degrees.
 - `next_event` funzione: None for the Sun and the Moon, and past the ephemeris. From the Earth's centre.
-- `red_spot_passages` funzione: When it crosses the central meridian between two instants, to a few seconds.
+- `red_spot_passages` funzione: When it crosses the central meridian between two instants in UTC, to a few seconds.
 
 ## backend/astrolog/ephemeris/grid.py
 
@@ -5521,11 +5523,12 @@ Voci: 16733 (funzioni 4832, componenti 845, costanti 3288, classi 1194, metodi 2
 - `_Samples` classe: The whole stretch the answer reads: UTC instants, and an array each.
 - `_Samples.all_forecast` metodo: Every one has its seeing: half a forecast would choose the hours it covers.
 - `_Samples.best` metodo: The sample with the least seeing where every usable one has it, else the highest. None: it cannot be shot between the two.
+- `_Samples.can` metodo: Whether it can be shot at the i-th sample.
 - `_Samples.moment` metodo: The i-th sample, in the site's zone.
 - `_Samples.usable` metodo: The samples between the two where it can be shot.
 - `_Window` classe: A night or a day of the site: its date there, its start and its end in UTC.
 - `_best` funzione: The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on.
-- `_forecast` funzione: The hours of seeing between two instants, by their hour in UTC.
+- `_forecast` funzione: Every hour of seeing the windows may read: their nights, and the one before `first`, whose morning belongs to a day that starts at midnight.
 - `_passages` funzione: The Red Spot's in the window, each at its nearest sample's altitude.
 - `_samples` funzione: One pass on the ephemeris for the curve, the best moment and the days.
 - `_seeing` funzione: The nearest hour's forecast, taken as at the zenith, worsened by the air mass.

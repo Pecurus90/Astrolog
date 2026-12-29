@@ -3,12 +3,13 @@
 
 import datetime as dt
 import math
-from zoneinfo import ZoneInfo
+from dataclasses import astuple
 
 import numpy as np
 import pytest
+from skyfield.framelib import ecliptic_frame
 
-from astrolog.ephemeris import globe
+from astrolog.ephemeris import bodies, globe
 
 # body, instant UTC, lit %, diameter ", centre longitude and latitude, Sun's longitude and
 # latitude, axis position angle, distance au, elongation (+ evening, - morning)
@@ -191,23 +192,75 @@ def test_a_greatest_elongation_hours_away_is_still_the_next(body):
     assert after.at - top.at > dt.timedelta(days=20)
 
 
-@pytest.mark.parametrize("longitude", [91, 60])
-def test_the_red_spot_passes_the_same_in_the_night_the_clock_changes(longitude):
-    """Noon to noon in Rome, 25 hours: the wall clock lost an hour, or the last passage."""
-    spot = globe.RedSpot(longitude_deg=longitude, on=dt.date(2026, 6, 1), drift_deg_month=1.75)
-    start = dt.datetime(2026, 10, 24, 12, tzinfo=ZoneInfo("Europe/Rome"))
-    end = dt.datetime(2026, 10, 25, 12, tzinfo=ZoneInfo("Europe/Rome"))
-    passages = globe.red_spot_passages(spot, start, end)
-    assert passages == globe.red_spot_passages(
-        spot, start.astimezone(dt.UTC), end.astimezone(dt.UTC)
-    )
-    for p in passages:
-        assert _apart(globe.jupiter_second_system([p])[0], spot.at(p)) < 0.05
+def test_every_passage_of_the_red_spot_is_found_wherever_the_search_starts():
+    """Ventisette ore da ogni ora del giorno: nessun passaggio perso agli estremi, ne' doppio."""
+    spot = globe.RedSpot(longitude_deg=91, on=dt.date(2026, 6, 1), drift_deg_month=1.75)
+    turn = dt.timedelta(hours=9, minutes=56)
+    for hour in range(24):
+        start = dt.datetime(2027, 2, 11, tzinfo=dt.UTC) + dt.timedelta(hours=hour)
+        end = start + dt.timedelta(hours=27)
+        found = globe.red_spot_passages(spot, start, end)
+        assert found[0] - start < turn and end - found[-1] < turn
+        assert len(found) in (2, 3)
+        assert all(
+            abs(b - a - turn) < dt.timedelta(minutes=2)
+            for a, b in zip(found, found[1:], strict=False)
+        )
 
 
 def test_the_moon_and_the_sun_have_no_opposition_to_wait_for():
     assert globe.next_event("moon", _at("2026-12-29T00")) is None
     assert globe.next_event("sun", _at("2026-12-29T00")) is None
+
+
+@pytest.mark.parametrize("body", ["mars", "jupiter", "saturn", "uranus", "neptune"])
+def test_an_opposition_is_the_instant_the_longitudes_are_half_a_turn_apart(body):
+    event = globe.next_event(body, _at("2026-12-29T00"))
+    assert event is not None
+    ahead, apart = globe._elongations(body, [event.at])
+    assert abs(ahead[0]) == pytest.approx(180, abs=0.01)
+    # the sample of the day before: at most a degree of the Sun's motion away
+    assert event.elongation_deg == pytest.approx(apart[0], abs=1.2)
+
+
+def test_past_the_ephemeris_there_is_no_next_season():
+    """DE421 ends in October 2053: two years before, the search would run off it."""
+    assert globe.next_event("jupiter", _at("2052-06-01T00")) is None
+
+
+def test_many_instants_answer_as_one_by_one():
+    instants = [_at("2026-10-01T00"), _at("2027-02-19T12"), _at("2028-01-15T18")]
+    for body in ("moon", "mars", "sun"):
+        together = np.array([astuple(g) for g in globe.globes(body, instants)])
+        alone = np.array([astuple(globe.globes(body, [t])[0]) for t in instants])
+        assert together == pytest.approx(alone)
+
+
+def test_the_site_moves_the_elongation_and_not_the_sun_over_the_moon():
+    """Horizons `000@399`: from Greenwich the Moon is 123.4391 degrees from the Sun."""
+    site, instant = (51.4773207, 0.0), _at("2026-10-01T00")
+    here = globe.globes("moon", [instant], site)[0]
+    centre = globe.globes("moon", [instant])[0]
+    assert here.elongation_deg == pytest.approx(-123.4391, abs=0.02)
+    assert here.sun_meridian_deg == pytest.approx(centre.sun_meridian_deg, abs=1e-4)
+    seen = bodies.observed("moon", [instant], site)
+    sun = bodies.observed("sun", [instant], site)
+    assert -here.elongation_deg == pytest.approx(seen.separation_from(sun).degrees[0], abs=1e-7)
+    ahead, _ = globe._elongations("moon", [instant], site)
+    lon = [b.frame_latlon(ecliptic_frame)[1].degrees[0] for b in (seen, sun)]
+    assert ahead[0] == pytest.approx((lon[0] - lon[1] + 180) % 360 - 180, abs=1e-7)
+    jupiter = globe.jupiter_second_system
+    assert 0 < abs(jupiter([instant], site)[0] - jupiter([instant])[0]) < 0.01
+
+
+def test_an_angle_is_signed_from_minus_to_plus_half_a_turn():
+    angles = np.array([0, 10, -10, 180, 190, -190, 350, 725])
+    assert globe._signed(angles).tolist() == [0, 10, -10, 180, -170, 170, -10, 5]
+
+
+def test_the_distance_is_told_in_kilometres_too():
+    g = globe.globes("moon", [_at("2026-10-01T00")])[0]
+    assert g.distance_km() == pytest.approx(0.00247030450157 * 149597870.7, rel=1e-5)
 
 
 def test_no_instants_no_globes():

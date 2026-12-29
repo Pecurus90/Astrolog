@@ -8,9 +8,13 @@ from zoneinfo import ZoneInfo
 import pytest
 from fastapi.testclient import TestClient
 
+from astrolog.api import planner_body
 from astrolog.api.app import create_app
 from astrolog.db import config
 from astrolog.db.connect import connect
+from astrolog.ephemeris import RISESET_DEG, globe
+from astrolog.spine import body_sky
+from astrolog.spine.planner_setups import SeeingState
 
 pytestmark = pytest.mark.usefixtures("offline")
 CORPO = "/api/v1/planner/bodies/{}"
@@ -42,10 +46,9 @@ def client(conn, db_path):
         yield c
 
 
-def _chiedi(client, corpo, at=SERA):
-    r = client.get(CORPO.format(corpo), params={"at": at})
-    assert r.status_code == 200, r.text
-    return r.json()
+def _chiedi(conn, corpo, at=SERA):
+    """La rotta chiamata direttamente, come la vede la pagina: i mutanti della CI la seguono."""
+    return planner_body.planner_body(corpo, _ora(at), conn).model_dump(mode="json")
 
 
 def _ora(testo):
@@ -67,15 +70,15 @@ def _previsione(conn, notte, seeing):
     conn.commit()
 
 
-def test_without_a_site_the_page_knows_why(client):
-    r = _chiedi(client, "jupiter")
+def test_without_a_site_the_page_knows_why(conn):
+    r = _chiedi(conn, "jupiter")
     assert r["state"] == "no_site"
     assert r["here"] is None and r["face"] is None and r["bodies"] == []
 
 
-def test_a_site_without_a_zone_has_no_night(conn, client):
+def test_a_site_without_a_zone_has_no_night(conn):
     _sito(conn, timezone=None)
-    r = _chiedi(client, "jupiter")
+    r = _chiedi(conn, "jupiter")
     assert (r["state"], r["site"], r["timezone"]) == ("no_site", "Casa", None)
 
 
@@ -86,10 +89,10 @@ def test_an_unknown_body_and_an_instant_without_offset_are_refused(client):
     assert (r.status_code, r.json()["detail"]["code"]) == (422, "out_of_ephemeris")
 
 
-def test_jupiter_at_opposition_is_best_at_its_transit(conn, client):
+def test_jupiter_at_opposition_is_best_at_its_transit(conn):
     """Senza previsione vince il punto piu' alto: declinazione +15,2 (Horizons), quindi 60,2."""
     _sito(conn)
-    r = _chiedi(client, "jupiter")
+    r = _chiedi(conn, "jupiter")
     qui = r["here"]
     meglio = qui["best"]
     assert r["state"] == "ready"
@@ -107,12 +110,12 @@ def test_jupiter_at_opposition_is_best_at_its_transit(conn, client):
     assert r["season"]["kind"] == "opposition"
 
 
-def test_the_seeing_chooses_the_hour_and_worsens_with_the_air_mass(conn, client):
+def test_the_seeing_chooses_the_hour_and_worsens_with_the_air_mass(conn):
     _sito(conn)
     config.write(conn, "meteoblue_key", "una-chiave")
     _previsione(conn, "2027-02-11", lambda t: 1.0 if t.hour == 3 else 3.0)
     _previsione(conn, "2027-02-12", lambda _t: 3.0)
-    qui = _chiedi(client, "jupiter")["here"]
+    qui = _chiedi(conn, "jupiter")["here"]
     meglio = qui["best"]["moment"]
     assert qui["seeing_state"] == "known"
     assert dt.time(2, 30) <= _ora(meglio["at"]).time() <= dt.time(3, 30)
@@ -122,35 +125,35 @@ def test_the_seeing_chooses_the_hour_and_worsens_with_the_air_mass(conn, client)
     assert meglio["seeing"]["level"] == "go"
 
 
-def test_half_a_forecast_does_not_choose_the_hour(conn, client):
+def test_half_a_forecast_does_not_choose_the_hour(conn):
     """Un'ora sola prevista, la peggiore: vince lo stesso il punto piu' alto."""
     _sito(conn)
     config.write(conn, "meteoblue_key", "una-chiave")
     _previsione(conn, "2027-02-11", lambda t: 1.0 if t.hour == 21 else None)
-    qui = _chiedi(client, "jupiter")["here"]
+    qui = _chiedi(conn, "jupiter")["here"]
     assert _ora(qui["best"]["moment"]["at"]).hour in (0, 23)
     assert qui["seeing_state"] == "no_forecast"
 
 
-def test_a_forecast_on_the_highest_point_alone_did_not_choose_it(conn, client):
+def test_a_forecast_on_the_highest_point_alone_did_not_choose_it(conn):
     """Previste le 23, le 0 e le 3, la migliore: vince il piu' alto, e lo stato non dice seeing."""
     _sito(conn)
     config.write(conn, "meteoblue_key", "una-chiave")
     _previsione(conn, "2027-02-11", lambda t: {23: 3.0, 0: 3.0, 3: 1.0}.get(t.hour))
-    qui = _chiedi(client, "jupiter")["here"]
+    qui = _chiedi(conn, "jupiter")["here"]
     assert _ora(qui["best"]["moment"]["at"]).hour in (0, 23)
     assert qui["best"]["moment"]["seeing"]["arcsec"] > 3
     assert qui["seeing_state"] == "no_forecast"
 
 
-def test_a_night_body_waits_for_the_sun_to_set_and_venus_does_not(conn, client):
+def test_a_night_body_waits_for_the_sun_to_set_and_venus_does_not(conn):
     """Venere il 3/1/2027 e' a 47 gradi dal Sole, di mattina: si riprende anche a Sole alto."""
     _sito(conn)
-    giove = _chiedi(client, "jupiter", "2027-02-11T12:30:00+01:00")["here"]
+    giove = _chiedi(conn, "jupiter", "2027-02-11T12:30:00+01:00")["here"]
     assert not any(p["usable"] for p in giove["curve"] if 9 <= _ora(p["at"]).hour < 17)
     config.write(conn, "planner_solar_alt_deg", 20)  # a 45 gradi nord Venere culmina a 28
     conn.commit()
-    venere = _chiedi(client, "venus", "2027-01-03T06:00:00+01:00")
+    venere = _chiedi(conn, "venus", "2027-01-03T06:00:00+01:00")
     assert venere["here"]["daylight"] is False
     ore = {_ora(p["at"]).hour for p in venere["here"]["curve"] if p["usable"]}
     assert {8, 9, 10} & ore
@@ -159,30 +162,30 @@ def test_a_night_body_waits_for_the_sun_to_set_and_venus_does_not(conn, client):
     assert _ora(venere["here"]["curve"][0]["at"]).time() == dt.time(0)
 
 
-def test_five_days_ahead_the_first_only_with_what_is_left(conn, client):
+def test_five_days_ahead_the_first_only_with_what_is_left(conn):
     _sito(conn)
-    giorni = _chiedi(client, "sun", "2027-02-11T18:30:00+01:00")["here"]["days"]
+    giorni = _chiedi(conn, "sun", "2027-02-11T18:30:00+01:00")["here"]["days"]
     assert [g["date"] for g in giorni] == [f"2027-02-{d}" for d in range(11, 16)]
     # a Sole tramontato oggi non resta niente; domani culmina verso le 12:30, a 31 gradi
     assert giorni[0]["best"] is None
     assert _ora(giorni[1]["best"]["at"]).hour == 12
-    notti = _chiedi(client, "jupiter", "2027-02-12T03:00:00+01:00")["here"]["days"]
+    notti = _chiedi(conn, "jupiter", "2027-02-12T03:00:00+01:00")["here"]["days"]
     assert notti[0]["date"] == "2027-02-11"
     assert _ora(notti[0]["best"]["at"]) == _ora("2027-02-12T03:00:00+01:00")
 
 
-def test_the_lowest_altitude_is_the_settings_one(conn, client):
+def test_the_lowest_altitude_is_the_settings_one(conn):
     _sito(conn)
     config.write(conn, "planner_solar_alt_deg", 70)
     conn.commit()
-    r = _chiedi(client, "jupiter")
+    r = _chiedi(conn, "jupiter")
     assert r["here"]["best"] is None
     assert r["here"]["seeing_state"] == "not_visible"
     assert all(g["best"] is None for g in r["here"]["days"])
     assert r["min_altitude_deg"] == 70
 
 
-def test_the_site_edges_cut_the_window(conn, client):
+def test_the_site_edges_cut_the_window(conn):
     """Un muro alto 50 gradi a est e un tetto a 60: si riprende solo fra i due."""
     _sito(conn)
     muro = [[0, 0], [90, 50], [179, 50], [180, 0], [360, 0]]
@@ -192,62 +195,148 @@ def test_the_site_edges_cut_the_window(conn, client):
         (json.dumps({"floor": muro, "ceiling": tetto}),),
     )
     conn.commit()
-    usabili = [p for p in _chiedi(client, "jupiter")["here"]["curve"] if p["usable"]]
+    usabili = [p for p in _chiedi(conn, "jupiter")["here"]["curve"] if p["usable"]]
     assert usabili
     assert all(30 <= p["floor_deg"] <= p["altitude_deg"] <= 60 for p in usabili)
-    assert any(p["floor_deg"] > 45 for p in _chiedi(client, "jupiter")["here"]["curve"])
+    assert any(p["floor_deg"] > 45 for p in _chiedi(conn, "jupiter")["here"]["curve"])
 
 
-def test_the_face_of_the_moon_and_of_jupiter(conn, client):
+def test_the_face_of_the_moon_and_of_jupiter(conn):
     _sito(conn)
-    luna = _chiedi(client, "moon")["face"]
+    luna = _chiedi(conn, "moon")["face"]
     # primo quarto il 14/2/2027: tre giorni prima il Sole sorge a est del centro
     assert 0 < luna["lit_pct"] < 50
     assert 300 < luna["colongitude_deg"] < 360
     assert luna["distance_km"] == pytest.approx(luna["distance_au"] * 149597870.7)
     assert luna["second_system_deg"] is None and luna["red_spot_deg"] is None
-    giove = _chiedi(client, "jupiter")["face"]
+    giove = _chiedi(conn, "jupiter")["face"]
     # 91 gradi al 1/6/2026, 1,75 al mese: otto mesi e un terzo dopo
     assert giove["red_spot_deg"] == pytest.approx(91 + 1.75 * 8.38, abs=0.1)
     assert giove["flattening"] == pytest.approx(0.0649, abs=1e-4)
     assert giove["colongitude_deg"] is None
 
 
-def test_the_red_spot_passes_when_the_disc_says_so(conn, client):
+def test_the_face_is_the_one_of_the_site_in_percent(conn):
     _sito(conn)
-    passaggi = _chiedi(client, "jupiter")["here"]["red_spot"]
+    config.write(conn, "planner_spot_deg", 359)
+    quando = _ora("2027-02-20T20:00:00+01:00")
+    for corpo in ("moon", "jupiter"):
+        faccia = _chiedi(conn, corpo, "2027-02-20T20:00:00+01:00")["face"]
+        vera = globe.globes(corpo, [quando], (45.0, 11.0))[0]
+        assert faccia["meridian_deg"] == pytest.approx(vera.meridian_deg, abs=1e-9)
+        assert faccia["lit_pct"] == pytest.approx(vera.lit_fraction * 100)
+        if corpo == "moon":  # quasi piena: il Sole e' gia' oltre i 90 gradi di colongitudine zero
+            somma = faccia["colongitude_deg"] + faccia["sun_meridian_deg"]
+            assert somma == pytest.approx(90) or somma == pytest.approx(450)
+            assert 0 <= faccia["colongitude_deg"] < 360
+        else:
+            assert faccia["second_system_deg"] == pytest.approx(
+                globe.jupiter_second_system([quando], (45.0, 11.0))[0], abs=1e-9
+            )
+            assert faccia["red_spot_deg"] == pytest.approx(359 + 1.75 * 8.68 - 360, abs=0.1)
+
+
+def test_the_colongitude_stays_within_a_turn_past_full_moon(conn):
+    """Luna del 25/2/2027, calante: il Sole le sta sopra a ovest, 90 - 330 fa 120."""
+    _sito(conn)
+    faccia = _chiedi(conn, "moon", "2027-02-25T04:00:00+01:00")["face"]
+    assert faccia["sun_meridian_deg"] > 270
+    assert faccia["colongitude_deg"] == pytest.approx(450 - faccia["sun_meridian_deg"])
+
+
+def test_the_season_tells_the_body_of_that_day_in_the_site_zone(conn):
+    _sito(conn, timezone="Asia/Kolkata")
+    stagione = _chiedi(conn, "venus", "2026-12-29T00:00:00+00:00")["season"]
+    allora = _ora(stagione["at"])
+    assert allora.utcoffset() == dt.timedelta(hours=5, minutes=30)
+    vera = globe.globes("venus", [allora])[0]
+    assert stagione["lit_pct"] == pytest.approx(vera.lit_fraction * 100, abs=0.01)
+    assert stagione["diameter_arcsec"] == pytest.approx(vera.diameter_arcsec, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    ("altezza", "serve"), [(0, False), (0.5, True), (34.9, True), (35, False), (-1, False)]
+)
+def test_the_corrector_serves_from_the_horizon_to_its_altitude(conn, altezza, serve):
+    cielo = body_sky.BodySky(altezza, 180, None, SeeingState.NOT_VISIBLE, [], [], [], [])
+    qui = planner_body._here(cielo, "mars", config.read(conn), RISESET_DEG)
+    assert qui.corrector is serve
+    assert qui.daylight is False  # tramontato proprio adesso
+
+
+def test_the_curve_carries_its_seeing(conn):
+    _sito(conn)
+    _previsione(conn, "2027-02-11", lambda _t: 2.0)
+    curva = _chiedi(conn, "jupiter")["here"]["curve"]
+    su = [p for p in curva if p["altitude_deg"] > 0]
+    assert all(p["seeing_arcsec"] > 2 for p in su[1:-1])
+
+
+@pytest.mark.parametrize(
+    ("chiave", "valore", "detto"),
+    [
+        ("planner_nessuna", 1, "sconosciuta: planner_nessuna"),
+        ("planner_adc_deg", "35", "planner_adc_deg vuole int, non '35'"),
+        ("theme_mode", "viola", "theme_mode vuole uno di"),
+        ("planner_spot_on", "20261001", "planner_spot_on vuole YYYY-MM-DD, non '20261001'"),
+        ("planner_adc_deg", 91, "^planner_adc_deg$"),
+        ("planner_adc_deg", -1, "^planner_adc_deg$"),
+        ("planner_new_min", 45, "planner_new_min vuole un multiplo di 30, non 45"),
+    ],
+)
+def test_a_refused_setting_says_which_and_why(conn, chiave, valore, detto):
+    with pytest.raises((KeyError, ValueError), match=detto):
+        config.write(conn, chiave, valore)
+
+
+def test_a_setting_takes_the_ends_of_its_range_and_its_step(conn):
+    for chiave, valore in (
+        ("planner_adc_deg", 0),
+        ("planner_adc_deg", 90),
+        ("planner_new_min", 90),
+    ):
+        config.write(conn, chiave, valore)
+        assert getattr(config.read(conn), chiave) == valore
+    config.write(conn, "user_name", "Ada")
+    config.write(conn, "user_name", None)
+    assert config.read(conn).user_name is None
+
+
+def test_the_red_spot_passes_when_the_disc_says_so(conn):
+    _sito(conn)
+    passaggi = _chiedi(conn, "jupiter")["here"]["red_spot"]
     assert 2 <= len(passaggi) <= 3
     for p in passaggi:
-        faccia = _chiedi(client, "jupiter", p["at"])["face"]
+        faccia = _chiedi(conn, "jupiter", p["at"])["face"]
         scarto = (faccia["second_system_deg"] - faccia["red_spot_deg"] + 180) % 360 - 180
         assert abs(scarto) < 0.7  # l'ora e' al minuto: 0,6 gradi
     alti = [p for p in passaggi if p["usable"]]
     assert alti and all(p["altitude_deg"] >= 30 for p in alti)
-    assert _chiedi(client, "mars")["here"]["red_spot"] == []
+    assert _chiedi(conn, "mars")["here"]["red_spot"] == []
 
 
-def test_the_night_the_clock_changes_counts_its_true_minutes(conn, client):
+def test_the_night_the_clock_changes_counts_its_true_minutes(conn):
     """25 ottobre 2026, l'ora si ripete: la finestra dura quanto dicono i suoi due orari."""
     _sito(conn)
-    meglio = _chiedi(client, "moon", "2026-10-24T20:00:00+02:00")["here"]["best"]
+    meglio = _chiedi(conn, "moon", "2026-10-24T20:00:00+02:00")["here"]["best"]
     inizio, fine = _ora(meglio["starts_at"]), _ora(meglio["ends_at"])
     assert inizio.utcoffset() != fine.utcoffset()
     assert meglio["minutes"] == pytest.approx((fine - inizio).total_seconds() / 60, abs=1)
 
 
-def test_low_bodies_ask_for_the_corrector_the_sun_never(conn, client):
+def test_low_bodies_ask_for_the_corrector_the_sun_never(conn):
     _sito(conn)
-    bassa = _chiedi(client, "jupiter", "2027-02-11T19:00:00+01:00")["here"]
+    bassa = _chiedi(conn, "jupiter", "2027-02-11T19:00:00+01:00")["here"]
     assert 0 < bassa["altitude_deg"] < 35 and bassa["corrector"] is True
-    assert _chiedi(client, "jupiter", "2027-02-12T00:30:00+01:00")["here"]["corrector"] is False
-    sole = _chiedi(client, "sun", "2027-02-11T10:00:00+01:00")["here"]
+    assert _chiedi(conn, "jupiter", "2027-02-12T00:30:00+01:00")["here"]["corrector"] is False
+    sole = _chiedi(conn, "sun", "2027-02-11T10:00:00+01:00")["here"]
     assert 0 < sole["altitude_deg"] < 35
     assert sole["corrector"] is False and sole["daylight"] is True
 
 
-def test_every_body_can_be_chosen_with_its_altitude(conn, client):
+def test_every_body_can_be_chosen_with_its_altitude(conn):
     _sito(conn)
-    r = _chiedi(client, "jupiter")
+    r = _chiedi(conn, "jupiter")
     assert len(r["bodies"]) == 9
     altezze = {b["key"]: b for b in r["bodies"]}
     assert altezze["jupiter"]["altitude_deg"] == pytest.approx(r["here"]["altitude_deg"])
@@ -269,9 +358,9 @@ def test_without_an_instant_it_is_now(conn, client):
         ("sun", "2027-03-27T12:30:00+01:00", "2027-03-28T13:20+02:00"),
     ],
 )
-def test_the_next_24_hours_are_24_when_the_clock_changes(conn, client, corpo, at, meglio):
+def test_the_next_24_hours_are_24_when_the_clock_changes(conn, corpo, at, meglio):
     _sito(conn)
-    assert _chiedi(client, corpo, at)["here"]["best"]["moment"]["at"] == meglio
+    assert _chiedi(conn, corpo, at)["here"]["best"]["moment"]["at"] == meglio
 
 
 def test_an_instant_at_the_edge_of_the_calendar_is_refused_not_an_error(client):

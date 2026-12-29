@@ -3,7 +3,7 @@ meridian and the Sun over it; the Red Spot's passages; the next opposition or el
 
 import datetime as dt
 import math
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -15,6 +15,7 @@ from ..units import ARCSEC_PER_DEG
 from . import bodies
 from .bodies import Body
 from .grid import between
+from .horizon import FULL_TURN
 
 # Equatorial radii, km. [C IAU WGCCRE 2015, Archinal et al. 2018, table 4; NAIF pck00011.tpc]
 RADIUS_KM: dict[Body, float] = {
@@ -131,9 +132,9 @@ def _overhead(
     pole: np.ndarray, w: np.ndarray, towards: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
     """Where on the body `towards` stands overhead: longitude eastward and centric latitude."""
-    node = _unit(np.cross([0, 0, 1], pole, axis=0))
+    node = _unit(np.stack([-pole[1], pole[0], np.zeros_like(w)]))
     lon = np.degrees(np.arctan2(_dot(towards, np.cross(pole, node, axis=0)), _dot(towards, node)))
-    return (lon - w) % 360, np.degrees(np.arcsin(np.clip(_dot(towards, pole), -1, 1)))
+    return (lon - w) % 360, np.degrees(np.arcsin(_dot(towards, pole)))
 
 
 def _sky_angle(line: np.ndarray, north: np.ndarray, towards: np.ndarray) -> np.ndarray:
@@ -144,8 +145,8 @@ def _sky_angle(line: np.ndarray, north: np.ndarray, towards: np.ndarray) -> np.n
 
 
 def _signed(degrees: np.ndarray) -> np.ndarray:
-    """Between -180 and 180."""
-    return (degrees + 180) % 360 - 180
+    """Over -180, up to 180."""
+    return 180 - (180 - degrees) % 360
 
 
 def _elongations(
@@ -238,17 +239,15 @@ class RedSpot:
 
 
 def red_spot_passages(spot: RedSpot, start: dt.datetime, end: dt.datetime) -> list[dt.datetime]:
-    """When it crosses the central meridian between two instants, to a few seconds."""
-    # in a site's zone a sum follows the wall clock, an hour off the night it changes
-    start, end = start.astimezone(dt.UTC), end.astimezone(dt.UTC)
-    rate = _SECOND_SYSTEM[1] - spot.drift_deg_month / _MONTH_DAYS
-    away = (spot.at(start) - jupiter_second_system([start])[0]) % 360
+    """When it crosses the central meridian between two instants in UTC, to a few seconds."""
+    rate = _SECOND_SYSTEM[1]
+    away = (spot.at(start) - jupiter_second_system([start])[0]) % FULL_TURN
     out = []
     while (at := start + dt.timedelta(days=away / rate)) <= end:
-        # the rate leaves out the Earth's own motion: one step on the true meridian closes it
+        # the rate leaves out drift and Earth's motion: one step on the true meridian closes it
         off = float(_signed(np.asarray(spot.at(at) - jupiter_second_system([at])[0])))
         out.append(at + dt.timedelta(days=off / rate))
-        away += 360
+        away += FULL_TURN
     return [p for p in out if start <= p <= end]
 
 
@@ -268,30 +267,32 @@ class Season:
     elongation_deg: float
 
 
+def _tops(days: Sequence[dt.datetime], ahead: np.ndarray, apart: np.ndarray) -> Iterator[Season]:
+    """The greatest elongations among daily samples, each on the parabola of the three around it."""
+    rising = np.diff(apart) > 0
+    for i in (np.flatnonzero(rising[:-1] & ~rising[1:]) + 1).tolist():
+        low, mid, high = apart[i - 1 : i + 2]
+        shift = (low - high) / (2 * (low - 2 * mid + high))
+        at = days[i] + dt.timedelta(days=float(shift))
+        yield Season(SeasonKind.ELONGATION, at, float(math.copysign(mid, ahead[i])))
+
+
+def _oppositions(
+    days: Sequence[dt.datetime], ahead: np.ndarray, apart: np.ndarray
+) -> Iterator[Season]:
+    """Where an outer planet, slower than the Sun, falls through 180 degrees from it."""
+    past = ahead % 360 - 180
+    for i in np.flatnonzero(np.diff(np.sign(past)) < 0).tolist():
+        at = between(days[i], days[i + 1], float(past[i] / (past[i] - past[i + 1])))
+        yield Season(SeasonKind.OPPOSITION, at, float(apart[i]))
+
+
 def next_event(body: Body, after: dt.datetime) -> Season | None:
     """None for the Sun and the Moon, and past the ephemeris. From the Earth's centre."""
     # a top needs a sample before it: from the day before, or one a few hours away is lost
-    first = after - dt.timedelta(days=1) if body in _INNER else after
-    last = first + dt.timedelta(days=_SEASON_DAYS)
-    if body in {"sun", "moon"} or not (bodies.covers(first) and bodies.covers(last)):
+    days = [after + dt.timedelta(days=d) for d in range(-1, _SEASON_DAYS)]
+    if body == "moon" or not all(bodies.covers(d) for d in days):
         return None
-    days = [first + dt.timedelta(days=d) for d in range(_SEASON_DAYS + 1)]
     ahead, apart = _elongations(body, days)
-    if body in _INNER:
-        tops = np.flatnonzero((apart[1:-1] > apart[:-2]) & (apart[1:-1] >= apart[2:])) + 1
-        for i in tops.tolist():
-            # the top of the parabola through the three days around it
-            low, mid, high = apart[i - 1 : i + 2]
-            shift = (low - high) / (2 * (low - 2 * mid + high))
-            at = days[i] + dt.timedelta(days=float(shift))
-            if at >= after:
-                return Season(SeasonKind.ELONGATION, at, float(math.copysign(mid, ahead[i])))
-        return None
-    # past 180 the longitude from the Sun jumps from -180 to 180: seen from there it is a zero
-    past = _signed(ahead - 180)
-    cross = np.flatnonzero((past[:-1] > 0) & (past[1:] <= 0) & (past[:-1] - past[1:] < 180))
-    if not len(cross):
-        return None
-    i = int(cross[0])
-    at = between(days[i], days[i + 1], float(past[i] / (past[i] - past[i + 1])))
-    return Season(SeasonKind.OPPOSITION, at, float(apart[i]))
+    found = _tops(days, ahead, apart) if body in _INNER else _oppositions(days, ahead, apart)
+    return next((s for s in found if s.at >= after), None)

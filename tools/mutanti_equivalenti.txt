@@ -348,3 +348,11 @@ astrolog.pipeline.night_measures.x_write__mutmut_9 74c3de87af SQLite reads a col
 astrolog.pipeline.night_measures.x_write__mutmut_85 74c3de87af SQLite reads a column's name in any case
 astrolog.pipeline.night_measures.x_write__mutmut_87 74c3de87af SQLite reads a column's name in any case
 astrolog.pipeline.night_measures.x_write__mutmut_89 74c3de87af SQLite reads a column's name in any case
+astrolog.ephemeris.globe.x_red_spot_passages__mutmut_13 9b60a328d3 a passage on the very microsecond the stretch ends
+astrolog.ephemeris.globe.x_red_spot_passages__mutmut_28 9b60a328d3 a passage on the very microsecond the stretch starts
+astrolog.ephemeris.globe.x_red_spot_passages__mutmut_29 9b60a328d3 a passage on the very microsecond the stretch ends
+astrolog.ephemeris.globe.x__tops__mutmut_3 f38dd102e5 two days with the same elongation to the last bit
+astrolog.ephemeris.globe.x_next_event__mutmut_9 8c70109feb one more day before: what it finds there is dropped as past
+astrolog.ephemeris.globe.x_next_event__mutmut_41 8c70109feb an event on the very microsecond asked
+astrolog.spine.body_sky.x__forecast__mutmut_7 4462c234fd one more night before: no window reads its hours
+astrolog.spine.body_sky.x_sky__mutmut_13 cdffffda57 the computer's own fixed offset: sums and comparisons are the same

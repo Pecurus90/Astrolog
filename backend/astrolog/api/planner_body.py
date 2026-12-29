@@ -48,10 +48,10 @@ def _minute(at: dt.datetime) -> str:
 def _moment(m: body_sky.Moment) -> BodyMoment:
     """An instant with the Meteo's word for its seeing."""
     arcsec = m.seeing_arcsec
-    level = judge.level(judge.SCALES[judge.Measure.SEEING], arcsec)
     seeing = None
-    if arcsec is not None and level is not None:
-        seeing = BodySeeing(arcsec=arcsec, level=level)
+    if arcsec is not None:  # a number always has its word
+        level = judge.level(judge.SCALES[judge.Measure.SEEING], arcsec)
+        seeing = BodySeeing(arcsec=arcsec, level=level)  # pyright: ignore[reportArgumentType]
     return BodyMoment(at=_minute(m.at), altitude_deg=m.altitude_deg, seeing=seeing)
 
 
