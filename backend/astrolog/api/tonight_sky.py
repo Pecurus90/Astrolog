@@ -45,7 +45,7 @@ def _iso(instant: datetime | None) -> str | None:
     return instant.isoformat() if instant else None
 
 
-def _sky_band(band: sun.SkyBand) -> SkyBandOut:
+def sky_band(band: sun.SkyBand) -> SkyBandOut:
     """A band of the night's sky (day, a twilight, dark) for the reply, with start and end."""
     return SkyBandOut(
         starts_at=band.starts_at.isoformat(),
@@ -167,7 +167,7 @@ def sky_of(conn: sqlite3.Connection, home: Site, the_night: str) -> TonightOut |
         site=None,
         # in UTC: added on the wall clock, a clock-change night would end an hour off
         night_ends_at=(window_start.astimezone(UTC) + timedelta(hours=window_hours)).isoformat(),
-        sky_bands=[_sky_band(f) for f in bands],
+        sky_bands=[sky_band(f) for f in bands],
         dark_s=dark_s,
         moonless_dark=[
             DarkStretchOut(starts_at=a.isoformat(), ends_at=b.isoformat())

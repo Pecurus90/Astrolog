@@ -20639,3 +20639,380 @@ backend/astrolog/weather/nights.py hours -> backend/astrolog/weather/view.py _sk
 backend/astrolog/weather/nights.py hours -> backend/astrolog/spine/night_sky.py NightSky.at: diversa perche' lavora sulle ore del meteo; quella da' l'istante di un punto della griglia
 backend/astrolog/weather/sky.py _night_seeing -> backend/astrolog/spine/planner_setups.py sky_seeing: diversa perche' scrive la media di tutto il buio della notte; quella legge il seeing delle ore in cui un oggetto si vede
 backend/astrolog/weather/sky.py _night_seeing -> backend/astrolog/api/tonight.py _next: diversa perche' fa la media del seeing; quella cerca la prossima notte con un evento della Luna
+backend/astrolog/api/app.py create_app -> backend/astrolog/__main__.py main: diversa perche' monta l'app; quella legge l'ambiente e la avvia
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/phones.py _card: diversa perche' costruisce l'app; quella ne e' un pezzo
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/app.py _lifespan: diversa perche' monta l'app; quella avvia e chiude i thread
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/access.py refusal: diversa perche' costruisce l'app; quella decide chi entra
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/backup.py restore_backup: diversa perche' monta l'app; quella ripristina le risposte
+backend/astrolog/api/models_planner_body.py BodyFace -> backend/astrolog/api/planner_body.py _face: diversa perche' e' la forma JSON; quella la riempie
+backend/astrolog/api/models_planner_body.py BodyFace -> backend/astrolog/ephemeris/globe.py Globe: diversa perche' forma dell'API con km, colongitudine e Macchia Rossa; quella e' il risultato puro del calcolo
+backend/astrolog/api/models_planner_body.py BodyFace -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' il disco di un corpo; quella la scheda di un oggetto del cielo profondo
+backend/astrolog/api/models_planner_body.py BodyFace -> backend/astrolog/api/sky_objects.py SkyQuery: diversa perche' una risposta sul disco; quella i filtri di una domanda
+backend/astrolog/api/models_planner_body.py BodyFace -> backend/astrolog/api/models_dome.py DomeBody: diversa perche' l'aspetto a un istante; quella il cammino nella notte
+backend/astrolog/api/models_planner_body.py BodySeeing -> backend/astrolog/api/planner_body.py _moment: diversa perche' e' la forma; quella la riempie
+backend/astrolog/api/models_planner_body.py BodySeeing -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' solo il seeing col giudizio; quella l'istante che lo contiene
+backend/astrolog/api/models_planner_body.py BodySeeing -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' dato dell'API; quella una riga di testo a schermo
+backend/astrolog/api/models_planner_body.py BodySeeing -> backend/astrolog/weather/setups.py judged: diversa perche' forma di un valore; quella giudica i setup
+backend/astrolog/api/models_planner_body.py BodySeeing -> backend/astrolog/spine/body_sky.py _seeing_state: diversa perche' porta il valore; quella dice se c'e' o perche' manca
+backend/astrolog/api/models_planner_body.py BodyMoment -> backend/astrolog/api/planner_body.py _moment: diversa perche' e' la forma; quella la riempie
+backend/astrolog/api/models_planner_body.py BodyMoment -> backend/astrolog/api/models_planner_body.py BodySeeing: diversa perche' l'istante intero; quella il solo seeing dentro
+backend/astrolog/api/models_planner_body.py BodyMoment -> backend/astrolog/spine/body_sky.py Moment: diversa perche' forma JSON col giudizio del seeing; quella il dato interno
+backend/astrolog/api/models_planner_body.py BodyMoment -> backend/astrolog/api/planner_body.py _here: diversa perche' forma di un istante; quella compone tutta la parte del sito
+backend/astrolog/api/models_planner_body.py BodyMoment -> backend/astrolog/api/models_planner_body.py BodyAltitude: diversa perche' un istante di un corpo; quella un corpo della lista all'istante chiesto
+backend/astrolog/api/models_planner_body.py BodyMoment -> backend/astrolog/api/models_tonight.py SkyPointOut: diversa perche' porta anche il seeing giudicato; quella solo l'altezza della Luna
+backend/astrolog/api/models_planner_body.py BodyMoment -> backend/astrolog/api/models_weather.py WeatherMoonPointOut: diversa perche' porta anche il seeing giudicato; quella la Luna del Meteo
+backend/astrolog/api/models_planner_body.py BodyMoment -> backend/astrolog/ephemeris/moon.py TrackPoint: diversa perche' forma dell'API col seeing; quella un campione interno
+backend/astrolog/api/models_planner_body.py BodyMoment -> backend/astrolog/ephemeris/target.py Highest: diversa perche' forma dell'API col seeing; quella il culmine di un oggetto fisso
+backend/astrolog/api/models_planner_body.py BodyBest -> backend/astrolog/spine/body_sky.py Best: diversa perche' forma JSON coi minuti contati; quella il dato interno
+backend/astrolog/api/models_planner_body.py BodyBest -> backend/astrolog/api/planner_body.py _best: diversa perche' e' la forma; quella la riempie
+backend/astrolog/api/models_planner_body.py BodyBest -> backend/astrolog/spine/body_sky.py _best: diversa perche' e' la forma; quella cerca il momento
+backend/astrolog/api/models_planner_body.py BodyBest -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' il momento con la sua finestra; quella il solo istante
+backend/astrolog/api/models_planner_body.py BodyBest -> backend/astrolog/api/models_tonight.py DarkStretchOut: diversa perche' finestra attorno a un momento migliore; quella un tratto di buio
+backend/astrolog/api/models_planner_body.py BodyDay -> backend/astrolog/api/models_planner_body.py BodySeason: diversa perche' una notte col suo momento; quella la prossima opposizione
+backend/astrolog/api/models_planner_body.py BodyDay -> backend/astrolog/spine/search.py _day: diversa perche' forma dell'API; quella un modello di ricerca SQL
+backend/astrolog/api/models_planner_body.py BodyDay -> backend/astrolog/spine/year.py same_day: diversa perche' forma dell'API; quella sposta una data d'anno
+backend/astrolog/api/models_planner_body.py BodyDay -> backend/astrolog/spine/stats_year.py _day: diversa perche' notte futura di un corpo; quella un quadrato delle Statistiche
+backend/astrolog/api/models_planner_body.py BodyDay -> backend/astrolog/api/models_review_apply.py UndatedEdit: diversa perche' una risposta; quella una correzione in ingresso
+backend/astrolog/api/models_planner_body.py BodyCurvePoint -> backend/astrolog/spine/body_sky.py CurvePoint: diversa perche' forma JSON piatta; quella il dato interno
+backend/astrolog/api/models_planner_body.py BodyCurvePoint -> backend/astrolog/api/models_night_plan.py AltitudePoint: diversa perche' ha seeing, bordo e uso; quella l'altezza di un blocco del piano
+backend/astrolog/api/models_planner_body.py BodyCurvePoint -> backend/astrolog/spine/tower.py Card.altitude_deg: diversa perche' un punto calcolato; quella legge la curva scritta col piano
+backend/astrolog/api/models_planner_body.py BodyCurvePoint -> backend/astrolog/api/planner_body.py _here: diversa perche' forma di un punto; quella compone la risposta
+backend/astrolog/api/models_planner_body.py BodyCurvePoint -> backend/astrolog/api/models_planner_body.py BodyAltitude: diversa perche' un istante della curva; quella un corpo da scegliere
+backend/astrolog/api/models_planner_body.py BodyCurvePoint -> backend/astrolog/spine/body_sky.py Moment: diversa perche' ha anche bordo e uso, per l'API; quella il dato interno
+backend/astrolog/api/models_planner_body.py BodyCurvePoint -> backend/astrolog/spine/body_sky.py Passage: diversa perche' un campione della curva; quella un passaggio della Macchia Rossa
+backend/astrolog/api/models_planner_body.py BodySeason -> backend/astrolog/ephemeris/globe.py Season: diversa perche' forma JSON con diametro e fase quel giorno; quella il solo evento
+backend/astrolog/api/models_planner_body.py BodySeason -> backend/astrolog/ephemeris/globe.py SeasonKind: diversa perche' la risposta; quella i due nomi possibili, usati qui
+backend/astrolog/api/models_planner_body.py BodySeason -> backend/astrolog/api/planner_body.py _season: diversa perche' e' la forma; quella la riempie
+backend/astrolog/api/models_planner_body.py BodySeason -> backend/astrolog/api/models_planner_body.py BodyDay: diversa perche' la prossima opposizione; quella una notte delle cinque
+backend/astrolog/api/models_planner_body.py BodySeason -> backend/astrolog/pipeline/field.py Elongation: diversa perche' elongazione dal Sole; quella stelle allungate nel frame
+backend/astrolog/api/models_planner_body.py BodyAltitude -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' una riga della lista; quella tutta la risposta
+backend/astrolog/api/models_planner_body.py BodyAltitude -> backend/astrolog/spine/body_sky.py altitudes_now: diversa perche' e' la forma; quella calcola le altezze
+backend/astrolog/api/models_planner_body.py BodyAltitude -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' un corpo della lista; quella un istante col seeing
+backend/astrolog/api/models_planner_body.py BodyAltitude -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' forma dell'API; quella compone una chiave
+backend/astrolog/api/models_planner_body.py BodyAltitude -> backend/astrolog/api/models_planner_body.py BodyCurvePoint: diversa perche' un corpo adesso; quella un punto della curva
+backend/astrolog/api/models_planner_body.py BodyAltitude -> backend/astrolog/spine/body_sky.py Passage: diversa perche' un corpo adesso; quella un passaggio della Macchia Rossa
+backend/astrolog/api/models_planner_body.py BodyHere -> backend/astrolog/spine/body_sky.py BodySky: diversa perche' forma JSON con correttore e giorno; quella il dato interno
+backend/astrolog/api/models_planner_body.py BodyHere -> backend/astrolog/api/planner_body.py _here: diversa perche' e' la forma; quella la riempie
+backend/astrolog/api/models_planner_body.py BodyHere -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' la parte che dipende dal sito; quella tutta la risposta
+backend/astrolog/api/models_planner_body.py BodyHere -> backend/astrolog/ephemeris/bodies.py body_altitudes: diversa perche' forma dell'API; quella calcola altezze
+backend/astrolog/api/models_planner_body.py BodyHere -> backend/astrolog/api/models_planner_body.py BodyCurvePoint: diversa perche' tutto il cielo del sito; quella un punto della sua curva
+backend/astrolog/api/models_planner_body.py PlannerBody -> backend/astrolog/api/planner_body.py planner_body: diversa perche' e' la forma; quella e' la rotta
+backend/astrolog/api/models_planner_body.py PlannerBody -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' forma dell'API; quella compone una chiave
+backend/astrolog/api/models_planner_body.py PlannerBody -> backend/astrolog/api/models_planner_body.py BodyAltitude: diversa perche' tutta la risposta; quella una riga della lista
+backend/astrolog/api/models_planner_body.py PlannerBody -> backend/astrolog/api/planner_body.py _here: diversa perche' forma intera; quella riempie la parte del sito
+backend/astrolog/api/models_planner_body.py PlannerBody -> backend/astrolog/spine/body_sky.py altitudes_now: diversa perche' forma dell'API; quella calcola le altezze
+backend/astrolog/api/planner_body.py _minute -> backend/astrolog/spine/night_view.py at: diversa perche' scrive al minuto un istante gia' nel fuso; quella porta l'istante nel fuso del sito
+backend/astrolog/api/planner_body.py _minute -> backend/astrolog/units.py whole_minutes: diversa perche' testo ISO di un istante; quella arrotonda una durata
+backend/astrolog/api/planner_body.py _minute -> backend/astrolog/weather/events.py _event: diversa perche' solo il testo; quella costruisce un evento
+backend/astrolog/api/planner_body.py _minute -> backend/astrolog/spine/nina_computers.py _date: diversa perche' solo il testo; quella scrive nel database l'ora della chiamata
+backend/astrolog/api/planner_body.py _minute -> backend/astrolog/place.py utc_offset_minutes: diversa perche' testo di un istante; quella lo scarto del fuso
+backend/astrolog/api/planner_body.py _moment -> backend/astrolog/api/models_planner_body.py BodySeeing: diversa perche' riempie; quella e' la forma
+backend/astrolog/api/planner_body.py _moment -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' riempie; quella e' la forma
+backend/astrolog/api/planner_body.py _moment -> backend/astrolog/spine/body_sky.py Moment: diversa perche' mette in forma per l'API; quella e' il dato
+backend/astrolog/api/planner_body.py _moment -> backend/astrolog/spine/body_sky.py _Samples.moment: diversa perche' mette in forma e giudica; quella prende un campione
+backend/astrolog/api/planner_body.py _face -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' riempie; quella e' la forma
+backend/astrolog/api/planner_body.py _face -> backend/astrolog/ephemeris/globe.py Globe: diversa perche' mette in forma; quella e' il risultato del calcolo
+backend/astrolog/api/planner_body.py _face -> backend/astrolog/api/planner_body.py _here: diversa perche' il disco; quella il cielo del sito
+backend/astrolog/api/planner_body.py _face -> backend/astrolog/ephemeris/globe.py globes: diversa perche' mette in forma cio' che quella calcola, e la usa
+backend/astrolog/api/planner_body.py _face -> backend/astrolog/research/reports.py _place: diversa perche' il disco di un corpo; quella legge un posto nel cielo
+backend/astrolog/api/planner_body.py _season -> backend/astrolog/spine/planner_object.py season_of: diversa perche' opposizione o elongazione di un pianeta; quella i mesi buoni di un oggetto fisso
+backend/astrolog/api/planner_body.py _season -> backend/astrolog/api/models_planner_body.py BodySeason: diversa perche' riempie; quella e' la forma
+backend/astrolog/api/planner_body.py _season -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' riempie un pezzo; quella tutta la forma
+backend/astrolog/api/planner_body.py _season -> backend/astrolog/ephemeris/globe.py Season: diversa perche' mette in forma; quella e' il dato
+backend/astrolog/api/planner_body.py _season -> backend/astrolog/ephemeris/globe.py SeasonKind: diversa perche' mette in forma; quella i due nomi
+backend/astrolog/api/planner_body.py _best -> backend/astrolog/spine/body_sky.py _best: diversa perche' mette in forma e conta i minuti; quella cerca il momento
+backend/astrolog/api/planner_body.py _best -> backend/astrolog/spine/body_sky.py Best: diversa perche' mette in forma; quella e' il dato
+backend/astrolog/api/planner_body.py _best -> backend/astrolog/api/models_planner_body.py BodyBest: diversa perche' riempie; quella e' la forma
+backend/astrolog/api/planner_body.py _best -> backend/astrolog/spine/planner_create.py _nights: diversa perche' un momento da mostrare; quella le notti per finire un progetto
+backend/astrolog/api/planner_body.py _best -> backend/astrolog/spine/night_compose.py _longest: diversa perche' mette in forma; quella il tratto piu' lungo del piano
+backend/astrolog/api/planner_body.py _here -> backend/astrolog/spine/body_sky.py BodySky: diversa perche' mette in forma; quella e' il dato
+backend/astrolog/api/planner_body.py _here -> backend/astrolog/api/models_planner_body.py BodyHere: diversa perche' riempie; quella e' la forma
+backend/astrolog/api/planner_body.py _here -> backend/astrolog/api/planner.py planner_object_frame: diversa perche' il corpo nel cielo del sito; quella un oggetto nel campo dei setup
+backend/astrolog/api/planner_body.py _here -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' riempie tutta la parte del sito; quella la forma di un istante
+backend/astrolog/api/planner_body.py _here -> backend/astrolog/spine/body_sky.py sky: diversa perche' mette in forma; quella calcola
+backend/astrolog/api/planner_body.py planner_body -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' la rotta; quella e' la forma
+backend/astrolog/api/planner_body.py planner_body -> backend/astrolog/spine/body_sky.py altitudes_now: diversa perche' la rotta; quella le altezze che usa
+backend/astrolog/api/planner_body.py planner_body -> backend/astrolog/api/planner_body.py _here: diversa perche' la rotta intera; quella un suo pezzo
+backend/astrolog/api/planner_body.py planner_body -> backend/astrolog/api/models_planner_body.py BodyAltitude: diversa perche' la rotta; quella la forma di una riga
+backend/astrolog/api/planner_body.py planner_body -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' la rotta; quella compone una chiave
+backend/astrolog/api/tonight_sky.py sky_band -> backend/astrolog/spine/night_view.py _band_view: diversa perche' fascia del cielo; quella una banda di filtro con le sue righe
+backend/astrolog/api/tonight_sky.py sky_band -> frontend/src/api/tipi.ts Band: diversa perche' fascia del cielo; quella la lettera di un filtro
+backend/astrolog/api/tonight_sky.py sky_band -> backend/astrolog/ephemeris/sun.py SkyBand: diversa perche' mette in forma per l'API; quella e' il dato
+backend/astrolog/api/tonight_sky.py sky_band -> backend/astrolog/spine/night_sky.py _band_at: diversa perche' mette in forma; quella trova la fascia di un istante
+backend/astrolog/api/tonight_sky.py sky_band -> backend/astrolog/api/models_review_apply.py BandIn: diversa perche' fascia del cielo; quella la banda di un filtro scritta a mano
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' tutta la risposta; quella la sola Luna nel buio
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' la risposta di Stanotte; quella i campi del riassunto del Meteo
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/night_timeline.py shooting: diversa perche' la risposta di Stanotte; quella taglia il buio con la regola della Luna
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py CalendarNight: diversa perche' calcola la risposta; quella una notte del calendario lunare
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' tutta la risposta; quella divide il buio alla Luna
+backend/astrolog/db/config.py Preferences -> backend/astrolog/api/models.py ScanEvent: diversa perche' le impostazioni salvate; quella l'avanzamento di una scansione
+backend/astrolog/db/config.py Preferences -> backend/astrolog/notify/app_alerts.py Alert: diversa perche' un campo per ogni preferenza; quella i soli avvisi
+backend/astrolog/db/config.py Preferences -> frontend/src/pagine.tsx Planner: diversa perche' le impostazioni salvate; quella carica la pagina Planner
+backend/astrolog/db/config.py Preferences -> backend/astrolog/spine/night_compose.py _Run: diversa perche' le impostazioni salvate; quella lo stato di una composizione della notte
+backend/astrolog/db/config.py Preferences -> backend/astrolog/api/models_planner_create.py CreateStart: diversa perche' tutte le impostazioni; quella i soli valori di partenza di un progetto
+backend/astrolog/db/config.py write -> backend/astrolog/db/config.py read: diversa perche' scrive e valida; quella legge
+backend/astrolog/db/config.py write -> backend/astrolog/db/config.py Key: diversa perche' scrive un valore; quella descrive la chiave
+backend/astrolog/db/config.py write -> backend/astrolog/selection/trash.py _value: diversa perche' scrive nel database; quella legge il registro di Windows
+backend/astrolog/db/config.py write -> backend/astrolog/measure_read.py _value: diversa perche' scrive una preferenza; quella legge una misura
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/api/tonight_sky.py dome_of: diversa perche' calcola da un istante e un posto; quella parte dal sito e mette in forma
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/ephemeris/dome.py DomeNight: diversa perche' calcola; quella e' la forma
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/ephemeris/bodies.py sampled_night: diversa perche' giri e tracce di nove corpi; quella l'altezza di uno solo
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/ephemeris/grid.py night_grid: diversa perche' tutta la notte della cupola; quella solo gli istanti, usata qui
+backend/astrolog/ephemeris/dome.py night -> backend/astrolog/ephemeris/planets.py night_tracks: diversa perche' posto fra le stelle di nove corpi e giro del cielo; quella la sola altezza dei pianeti
+backend/astrolog/ephemeris/globe.py Globe -> backend/astrolog/api/planner_body.py _face: diversa perche' il dato; quella lo mette in forma
+backend/astrolog/ephemeris/globe.py Globe -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' dato puro del calcolo; quella la forma dell'API con campi in piu'
+backend/astrolog/ephemeris/globe.py Globe -> backend/astrolog/research/reports.py _place: diversa perche' il disco di un corpo; quella legge un posto nel cielo
+backend/astrolog/ephemeris/globe.py Globe -> backend/astrolog/spine/project_panels.py Framing: diversa perche' il disco di un corpo; quella l'inquadratura di un mosaico
+backend/astrolog/ephemeris/globe.py Globe -> backend/astrolog/spine/sky_objects.py SkyObject: diversa perche' il disco di un corpo; quella un oggetto del catalogo sulla foto
+backend/astrolog/ephemeris/globe.py Globe.distance_km -> frontend/src/TuttoDellaNotte.tsx distanza: diversa perche' da unita' astronomiche a km; quella testo in anni luce
+backend/astrolog/ephemeris/globe.py Globe.distance_km -> backend/astrolog/spine/night_detail.py _facts: diversa perche' una conversione; quella i fatti di un oggetto per la notte
+backend/astrolog/ephemeris/globe.py Globe.distance_km -> backend/astrolog/api/models_night_detail.py Distance: diversa perche' una conversione; quella la forma di una distanza in anni luce
+backend/astrolog/ephemeris/globe.py Globe.distance_km -> backend/astrolog/catalog/load.py parsecs: diversa perche' da unita' astronomiche a km; quella arrotonda parsec del catalogo
+backend/astrolog/ephemeris/globe.py Globe.distance_km -> backend/astrolog/pipeline/trails.py _Hough: diversa perche' una conversione; quella cerca scie nei pixel
+backend/astrolog/ephemeris/globe.py _spin -> backend/astrolog/ephemeris/many.py _unit: diversa perche' polo e meridiano IAU nel tempo; quella solo gradi in vettori
+backend/astrolog/ephemeris/globe.py _spin -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' rotazione di un corpo; quella proiezione gnomonica
+backend/astrolog/ephemeris/globe.py _spin -> backend/astrolog/units.py angular_separations_deg: diversa perche' rotazione di un corpo; quella distanze fra posti nel cielo
+backend/astrolog/ephemeris/globe.py _spin -> backend/astrolog/ephemeris/frames.py directions: diversa perche' polo che si muove e meridiano; quella i centri dei frame in vettori
+backend/astrolog/ephemeris/globe.py _spin -> backend/astrolog/spine/research_events.py light_time_d: diversa perche' rotazione di un corpo; quella il tempo luce
+backend/astrolog/ephemeris/globe.py _unit -> backend/astrolog/sky_maps.py Tiles: diversa perche' normalizza vettori; quella file di mappe sul disco
+backend/astrolog/ephemeris/globe.py _unit -> backend/astrolog/ephemeris/globe.py _dot: diversa perche' normalizza; quella moltiplica
+backend/astrolog/ephemeris/globe.py _unit -> backend/astrolog/ephemeris/many.py _unit: diversa perche' porta a lunghezza uno vettori qualunque; quella crea vettori da gradi
+backend/astrolog/ephemeris/globe.py _unit -> frontend/src/api/registro.ts Importato: diversa perche' normalizza vettori; quella l'esito di un import
+backend/astrolog/ephemeris/globe.py _unit -> backend/astrolog/ephemeris/globe.py _Seen: diversa perche' un conto; quella un dato
+backend/astrolog/ephemeris/globe.py _dot -> backend/astrolog/pipeline/psf_fit.py Fitted: diversa perche' prodotto scalare; quella le stelle misurate
+backend/astrolog/ephemeris/globe.py _dot -> backend/astrolog/spine/research_visits.py Over: diversa perche' prodotto scalare; quella il cammino di una stella
+backend/astrolog/ephemeris/globe.py _dot -> backend/astrolog/spine/body_sky.py _Samples: diversa perche' prodotto scalare; quella i campioni della risposta
+backend/astrolog/ephemeris/globe.py _dot -> backend/astrolog/spine/research_moving.py _Track: diversa perche' prodotto scalare; quella il cammino di un oggetto mobile
+backend/astrolog/ephemeris/globe.py _dot -> backend/astrolog/ephemeris/globe.py _overhead: diversa perche' prodotto scalare; quella longitudine e latitudine sul corpo, e la usa
+backend/astrolog/ephemeris/globe.py _overhead -> backend/astrolog/ephemeris/globe.py _sky_angle: diversa perche' un punto sul corpo; quella un angolo sul cielo
+backend/astrolog/ephemeris/globe.py _overhead -> backend/astrolog/ephemeris/globe.py _dot: diversa perche' un punto sul corpo; quella il prodotto scalare che usa
+backend/astrolog/ephemeris/globe.py _overhead -> backend/astrolog/ephemeris/globe.py globes: diversa perche' un passo del conto; quella tutta la faccia, e la usa
+backend/astrolog/ephemeris/globe.py _overhead -> backend/astrolog/pipeline/psf_fit.py Fitted: diversa perche' un punto sul corpo; quella le stelle misurate
+backend/astrolog/ephemeris/globe.py _overhead -> backend/astrolog/ephemeris/nbody.py _accel: diversa perche' geometria di un corpo; quella accelerazioni di gravita'
+backend/astrolog/ephemeris/globe.py _sky_angle -> backend/astrolog/pipeline/footprint.py position_angle: diversa perche' da vettori nello spazio; quella dai pixel con la matrice CD
+backend/astrolog/ephemeris/globe.py _sky_angle -> backend/astrolog/spine/planner_list.py Extent.angle_deg: diversa perche' calcola un angolo; quella legge quello del catalogo
+backend/astrolog/ephemeris/globe.py _sky_angle -> backend/astrolog/spine/project_panels.py Framing: diversa perche' calcola un angolo; quella un'inquadratura
+backend/astrolog/ephemeris/globe.py _sky_angle -> backend/astrolog/ephemeris/many.py _horizontal: diversa perche' angolo dal nord celeste; quella altezza e azimut
+backend/astrolog/ephemeris/globe.py _sky_angle -> backend/astrolog/pipeline/sky_measure.py sky_side: diversa perche' calcola l'angolo; quella lo dice come punto cardinale
+backend/astrolog/ephemeris/globe.py _signed -> backend/astrolog/pipeline/psf_fit.py folded: diversa perche' da -180 a 180; quella assi da 0 a 180
+backend/astrolog/ephemeris/globe.py _signed -> backend/astrolog/ephemeris/many.py Sky: diversa perche' piega un angolo; quella i dati del cielo
+backend/astrolog/ephemeris/globe.py _signed -> frontend/src/cupola/conti.ts svolta: diversa perche' in Python su array per le effemeridi; quella muove la vista nel browser
+backend/astrolog/ephemeris/globe.py _signed -> backend/astrolog/spine/project_offers.py _axial_gap: diversa perche' angolo col segno; quella scarto fra assi, da 0 a 90
+backend/astrolog/ephemeris/globe.py _signed -> backend/astrolog/ephemeris/globe.py _elongations: diversa perche' piega un angolo; quella le elongazioni, e la usa
+backend/astrolog/ephemeris/globe.py _elongations -> backend/astrolog/ephemeris/moon.py _offsets_and_elongations: diversa perche' ogni corpo, anche dal sito, differenza col segno; quella solo la Luna dal centro della Terra
+backend/astrolog/ephemeris/globe.py _elongations -> backend/astrolog/ephemeris/globe.py globes: diversa perche' la sola elongazione; quella tutta la faccia, e la usa
+backend/astrolog/ephemeris/globe.py _elongations -> backend/astrolog/ephemeris/frames.py _from_site: diversa perche' distanza dal Sole; quella la Luna rispetto ai frame
+backend/astrolog/ephemeris/globe.py _elongations -> backend/astrolog/ephemeris/moon.py _ecliptic_longitudes: diversa perche' differenza dal Sole e separazione; quella la sola longitudine di un corpo
+backend/astrolog/ephemeris/globe.py _Seen -> backend/astrolog/ephemeris/globe.py _seen: diversa perche' il dato; quella lo calcola
+backend/astrolog/ephemeris/globe.py _Seen -> backend/astrolog/ephemeris/globe.py _spin: diversa perche' dove sta il corpo; quella come e' girato
+backend/astrolog/ephemeris/globe.py _Seen -> backend/astrolog/ephemeris/minor.py _Sky.look: diversa perche' il dato di un corpo grande; quella cerca corpi minori nel campo
+backend/astrolog/ephemeris/globe.py _Seen -> backend/astrolog/spine/research_events.py light_time_d: diversa perche' un dato; quella il tempo luce di una stella
+backend/astrolog/ephemeris/globe.py _Seen -> backend/astrolog/spine/research_events.py _seen_from_earth: diversa perche' un dato; quella corregge le date di minimi e transiti
+backend/astrolog/ephemeris/globe.py _seen -> backend/astrolog/ephemeris/globe.py _Seen: diversa perche' calcola; quella e' la forma
+backend/astrolog/ephemeris/globe.py _seen -> backend/astrolog/ephemeris/globe.py globes: diversa perche' il primo passo; quella tutta la faccia, e la usa
+backend/astrolog/ephemeris/globe.py _seen -> backend/astrolog/ephemeris/in_field.py bodies_seen: diversa perche' posto e giorni di un corpo; quella i corpi dentro un frame
+backend/astrolog/ephemeris/globe.py _seen -> backend/astrolog/ephemeris/minor.py _Sky.look: diversa perche' un corpo grande da DE421; quella corpi minori dalle orbite
+backend/astrolog/ephemeris/globe.py _seen -> backend/astrolog/ephemeris/in_field.py BodySeen: diversa perche' calcola un posto; quella un corpo trovato in un frame
+backend/astrolog/ephemeris/globe.py globes -> backend/astrolog/ephemeris/globe.py _elongations: diversa perche' tutta la faccia; quella la sola elongazione, usata qui
+backend/astrolog/ephemeris/globe.py globes -> backend/astrolog/ephemeris/in_field.py bodies_seen: diversa perche' la faccia di un corpo; quella i corpi dentro un frame
+backend/astrolog/ephemeris/globe.py globes -> backend/astrolog/ephemeris/frames.py moon_and_sun: diversa perche' la faccia di un corpo; quella Luna e Sole per ogni frame
+backend/astrolog/ephemeris/globe.py globes -> backend/astrolog/api/planner_body.py _face: diversa perche' calcola; quella mette in forma
+backend/astrolog/ephemeris/globe.py globes -> backend/astrolog/api/models_dome.py DomeBody: diversa perche' calcola la faccia; quella la forma di un cammino
+backend/astrolog/ephemeris/globe.py jupiter_second_system -> backend/astrolog/spine/body_sky.py Passage: diversa perche' il meridiano a un istante; quella un passaggio gia' trovato
+backend/astrolog/ephemeris/globe.py jupiter_second_system -> backend/astrolog/ephemeris/globe.py red_spot_passages: diversa perche' il meridiano; quella cerca i passaggi, e la usa
+backend/astrolog/ephemeris/globe.py jupiter_second_system -> backend/astrolog/api/planner_body.py _face: diversa perche' calcola; quella mette in forma
+backend/astrolog/ephemeris/globe.py jupiter_second_system -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' calcola; quella e' la forma
+backend/astrolog/ephemeris/globe.py jupiter_second_system -> backend/astrolog/ephemeris/globe.py globes: diversa perche' il Sistema II di Giove; quella la faccia nel Sistema III
+backend/astrolog/ephemeris/globe.py RedSpot -> backend/astrolog/spine/body_sky.py red_spot: diversa perche' il dato; quella lo legge dalle Impostazioni
+backend/astrolog/ephemeris/globe.py RedSpot -> backend/astrolog/spine/body_sky.py _passages: diversa perche' dove sta la Macchia; quella i passaggi della notte con l'altezza
+backend/astrolog/ephemeris/globe.py RedSpot -> backend/astrolog/ephemeris/globe.py red_spot_passages: diversa perche' dove sta la Macchia; quella quando passa
+backend/astrolog/ephemeris/globe.py RedSpot -> backend/astrolog/research/mpc_pages.py Spot: diversa perche' la Macchia di Giove; quella un posto su una pagina dell'MPC
+backend/astrolog/ephemeris/globe.py RedSpot -> backend/astrolog/ephemeris/globe.py RedSpot.at: diversa perche' la classe; quella il suo metodo
+backend/astrolog/ephemeris/globe.py RedSpot.at -> backend/astrolog/clock.py to_jd: diversa perche' longitudine con la deriva; quella un giorno giuliano
+backend/astrolog/ephemeris/globe.py RedSpot.at -> backend/astrolog/clock.py instant: diversa perche' longitudine con la deriva; quella legge un istante
+backend/astrolog/ephemeris/globe.py RedSpot.at -> backend/astrolog/ephemeris/globe.py RedSpot: diversa perche' il metodo; quella la sua classe
+backend/astrolog/ephemeris/globe.py RedSpot.at -> backend/astrolog/ephemeris/moon.py azimuth_deg: diversa perche' longitudine su Giove; quella l'azimut della Luna
+backend/astrolog/ephemeris/globe.py RedSpot.at -> backend/astrolog/spine/project_sky.py Nights.moon_apart_deg: diversa perche' longitudine su Giove; quella la distanza dalla Luna
+backend/astrolog/ephemeris/globe.py red_spot_passages -> backend/astrolog/spine/body_sky.py red_spot: diversa perche' cerca i passaggi; quella legge le Impostazioni
+backend/astrolog/ephemeris/globe.py red_spot_passages -> backend/astrolog/spine/body_sky.py _passages: diversa perche' solo gli istanti; quella aggiunge altezza e uso dal sito
+backend/astrolog/ephemeris/globe.py red_spot_passages -> backend/astrolog/ephemeris/globe.py jupiter_second_system: diversa perche' cerca i passaggi; quella il meridiano, usata qui
+backend/astrolog/ephemeris/globe.py red_spot_passages -> backend/astrolog/ephemeris/globe.py RedSpot: diversa perche' quando passa; quella dove sta
+backend/astrolog/ephemeris/globe.py red_spot_passages -> backend/astrolog/spine/body_sky.py Passage: diversa perche' calcola gli istanti; quella la forma di uno
+backend/astrolog/ephemeris/globe.py SeasonKind -> backend/astrolog/ephemeris/globe.py Season: diversa perche' i due nomi; quella l'evento che ne porta uno
+backend/astrolog/ephemeris/globe.py SeasonKind -> backend/astrolog/api/models_planner_body.py BodySeason: diversa perche' i due nomi; quella la forma dell'API che li usa
+backend/astrolog/ephemeris/globe.py SeasonKind -> backend/astrolog/api/planner_body.py _season: diversa perche' i due nomi; quella mette in forma
+backend/astrolog/ephemeris/globe.py SeasonKind -> backend/astrolog/pipeline/field.py Elongation: diversa perche' elongazione dal Sole; quella stelle allungate
+backend/astrolog/ephemeris/globe.py SeasonKind -> backend/astrolog/spine/planner_object.py season_of: diversa perche' i due nomi; quella i mesi buoni di un oggetto
+backend/astrolog/ephemeris/globe.py Season -> backend/astrolog/api/models_planner_body.py BodySeason: diversa perche' il dato; quella la forma dell'API con diametro e fase
+backend/astrolog/ephemeris/globe.py Season -> backend/astrolog/ephemeris/globe.py SeasonKind: diversa perche' l'evento; quella i due nomi
+backend/astrolog/ephemeris/globe.py Season -> backend/astrolog/pipeline/field.py Elongation: diversa perche' elongazione dal Sole; quella stelle allungate
+backend/astrolog/ephemeris/globe.py Season -> backend/astrolog/ephemeris/moon.py _lit: diversa perche' un evento; quella la frazione illuminata della Luna
+backend/astrolog/ephemeris/globe.py Season -> backend/astrolog/api/planner_body.py _season: diversa perche' il dato; quella lo mette in forma
+backend/astrolog/ephemeris/globe.py Season -> backend/astrolog/ephemeris/moon.py PhaseEvent: diversa perche' opposizione o elongazione di un pianeta; quella una fase della Luna
+backend/astrolog/ephemeris/globe.py Season -> backend/astrolog/api/models_tower.py TowerNext: diversa perche' evento di un pianeta; quella il prossimo blocco nella Torre
+backend/astrolog/ephemeris/globe.py Season -> backend/astrolog/spine/tower.py Next: diversa perche' evento di un pianeta; quella il prossimo blocco nella Torre
+backend/astrolog/ephemeris/globe.py next_event -> backend/astrolog/weather/openmeteo.py forecast_url: diversa perche' cerca un'opposizione; quella un indirizzo del meteo
+backend/astrolog/ephemeris/globe.py next_event -> backend/astrolog/api/planner_body.py _season: diversa perche' calcola; quella mette in forma
+backend/astrolog/ephemeris/globe.py next_event -> backend/astrolog/spine/stats_facts.py Period.days: diversa perche' cerca un evento; quella i giorni di un periodo
+backend/astrolog/ephemeris/globe.py next_event -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' cerca un evento; quella ogni quanti giorni riprendere una variabile
+backend/astrolog/ephemeris/target.py target_night -> backend/astrolog/ephemeris/target.py TargetNight: diversa perche' conta la notte di un oggetto; quella e' la risposta
+backend/astrolog/ephemeris/target.py target_night -> backend/astrolog/spine/project_seasons.py _months: diversa perche' una notte sola; quella i mesi
+backend/astrolog/ephemeris/target.py target_night -> backend/astrolog/spine/body_sky.py _samples: diversa perche' un oggetto fisso in una notte; quella un corpo che si muove, col seeing, su piu' giorni
+backend/astrolog/ephemeris/target.py target_night -> backend/astrolog/spine/catalog_sky.py _write_points: diversa perche' un oggetto solo; quella scrive il catalogo intero
+backend/astrolog/ephemeris/target.py target_night -> backend/astrolog/ephemeris/many.py visible_s_many: diversa perche' un oggetto coi suoi tratti; quella i soli secondi di molti
+backend/astrolog/ephemeris/target.py above -> backend/astrolog/ephemeris/many.py visible_s_many: diversa perche' da' i tratti; quella i soli secondi di molti oggetti insieme
+backend/astrolog/ephemeris/target.py above -> backend/astrolog/ephemeris/many.py transits: diversa perche' tratti sopra zero; quella il passaggio al meridiano
+backend/astrolog/ephemeris/target.py above -> backend/astrolog/ephemeris/many.py _seconds: diversa perche' tratti; quella istanti in secondi
+backend/astrolog/ephemeris/target.py above -> backend/astrolog/notify/nina_alerts.py _news_from: diversa perche' tratti di cielo; quella avvisi di N.I.N.A.
+backend/astrolog/ephemeris/target.py above -> backend/astrolog/ephemeris/sun.py sky_bands: diversa perche' tratti sopra una soglia; quella le fasce di giorno, crepuscoli e buio
+backend/astrolog/ephemeris/target.py intersect -> backend/astrolog/spine/planner_frame.py _touches: diversa perche' da' i tratti comuni; quella dice se un'ora ne tocca uno
+backend/astrolog/ephemeris/target.py intersect -> backend/astrolog/ephemeris/moon.py stretches: diversa perche' incrocia due liste; quella i tratti di una condizione
+backend/astrolog/ephemeris/target.py intersect -> backend/astrolog/ephemeris/moon.py _join: diversa perche' incrocia; quella unisce tratti vicini
+backend/astrolog/ephemeris/target.py intersect -> backend/astrolog/weather/judge.py _spans: diversa perche' incrocia due liste; quella raggruppa ore del meteo
+backend/astrolog/ephemeris/target.py intersect -> backend/astrolog/spine/project_tonight.py overlap_s: diversa perche' da' i tratti; quella i secondi in comune
+backend/astrolog/spine/body_sky.py Moment -> backend/astrolog/spine/body_sky.py _Samples.moment: diversa perche' il dato; quella lo costruisce da un campione
+backend/astrolog/spine/body_sky.py Moment -> backend/astrolog/api/planner_body.py _moment: diversa perche' il dato; quella lo mette in forma
+backend/astrolog/spine/body_sky.py Moment -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' il dato interno; quella la forma dell'API col giudizio
+backend/astrolog/spine/body_sky.py Moment -> backend/astrolog/ephemeris/moon.py TrackPoint: diversa perche' porta anche il seeing; quella la sola altezza
+backend/astrolog/spine/body_sky.py Moment -> backend/astrolog/api/models_planner_body.py BodySeeing: diversa perche' l'istante; quella il seeing giudicato
+backend/astrolog/spine/body_sky.py Moment -> backend/astrolog/api/models_tonight.py SkyPointOut: diversa perche' dato interno col seeing; quella la Luna nell'API
+backend/astrolog/spine/body_sky.py Moment -> backend/astrolog/api/models_weather.py WeatherMoonPointOut: diversa perche' dato interno col seeing; quella la Luna del Meteo
+backend/astrolog/spine/body_sky.py Moment -> backend/astrolog/ephemeris/target.py Highest: diversa perche' un istante qualunque col seeing; quella il culmine di un oggetto
+backend/astrolog/spine/body_sky.py Moment -> backend/astrolog/api/models_planner_body.py BodyCurvePoint: diversa perche' il dato interno; quella la forma di un punto della curva
+backend/astrolog/spine/body_sky.py Best -> backend/astrolog/api/models_planner_body.py BodyBest: diversa perche' il dato interno; quella la forma dell'API coi minuti
+backend/astrolog/spine/body_sky.py Best -> backend/astrolog/api/planner_body.py _best: diversa perche' il dato; quella lo mette in forma
+backend/astrolog/spine/body_sky.py Best -> backend/astrolog/spine/body_sky.py _best: diversa perche' il dato; quella lo calcola
+backend/astrolog/spine/body_sky.py Best -> backend/astrolog/spine/tower_charts.py _Axis.inside: diversa perche' un dato; quella sceglie i punti di un grafico
+backend/astrolog/spine/body_sky.py Best -> backend/astrolog/api/models_tonight.py DarkStretchOut: diversa perche' momento con la finestra; quella un tratto di buio
+backend/astrolog/spine/body_sky.py Best -> backend/astrolog/ephemeris/sun.py SkyBand: diversa perche' momento con la finestra; quella una fascia del cielo
+backend/astrolog/spine/body_sky.py CurvePoint -> backend/astrolog/api/models_planner_body.py BodyCurvePoint: diversa perche' il dato interno; quella la forma dell'API
+backend/astrolog/spine/body_sky.py CurvePoint -> backend/astrolog/spine/tower.py Card.altitude_deg: diversa perche' un punto calcolato; quella legge la curva del piano
+backend/astrolog/spine/body_sky.py CurvePoint -> backend/astrolog/api/models_night_plan.py AltitudePoint: diversa perche' ha seeing, bordo e uso; quella l'altezza di un blocco
+backend/astrolog/spine/body_sky.py CurvePoint -> backend/astrolog/api/planner_body.py _here: diversa perche' il dato; quella compone la risposta
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/ephemeris/globe.py jupiter_second_system: diversa perche' un passaggio; quella il meridiano a un istante
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/ephemeris/globe.py red_spot_passages: diversa perche' la forma; quella trova gli istanti
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/api/planner_body.py _face: diversa perche' un passaggio; quella mette in forma il disco
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/spine/body_sky.py _passages: diversa perche' la forma; quella la riempie
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/spine/body_sky.py red_spot: diversa perche' un passaggio; quella legge le Impostazioni
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/api/models_tonight.py SkyPointOut: diversa perche' passaggio della Macchia con l'uso; quella la Luna di Stanotte
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/api/models_weather.py WeatherMoonPointOut: diversa perche' passaggio della Macchia con l'uso; quella la Luna del Meteo
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/ephemeris/moon.py TrackPoint: diversa perche' passaggio della Macchia con l'uso; quella un campione di altezza
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/ephemeris/target.py Highest: diversa perche' passaggio della Macchia con l'uso; quella il culmine di un oggetto
+backend/astrolog/spine/body_sky.py Passage -> backend/astrolog/api/models_planner_body.py BodyCurvePoint: diversa perche' passaggio della Macchia; quella un punto della curva
+backend/astrolog/spine/body_sky.py BodySky -> backend/astrolog/api/planner_body.py _here: diversa perche' il dato; quella lo mette in forma
+backend/astrolog/spine/body_sky.py BodySky -> backend/astrolog/api/models_planner_body.py BodyHere: diversa perche' il dato interno; quella la forma dell'API con correttore e giorno
+backend/astrolog/spine/body_sky.py BodySky -> backend/astrolog/spine/body_sky.py sky: diversa perche' il dato; quella lo calcola
+backend/astrolog/spine/body_sky.py BodySky -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' tutto il cielo del corpo; quella un istante
+backend/astrolog/spine/body_sky.py BodySky -> backend/astrolog/api/models_planner_body.py BodySeeing: diversa perche' tutto il cielo del corpo; quella il solo seeing
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/spine/night_frame.py night_of: diversa perche' data coi suoi bordi; quella la notte di un frame
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/spine/tower_charts.py _Axis.__init__: diversa perche' data coi suoi bordi; quella l'asse di un grafico
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/spine/project_sky.py Nights._midnight: diversa perche' data coi suoi bordi; quella la mezzanotte di una notte
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/api/models_night_plan.py Span: diversa perche' interna, con la data; quella un tratto nell'API del piano
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/api/models_night_plan.py Band: diversa perche' una notte con la data; quella una fascia del piano
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' una notte con la data; quella una fascia per il plugin
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/api/models_night_plan.py ShootingSpan: diversa perche' una notte con la data; quella un tratto di ripresa
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/api/models_night_plan.py WeatherStretch: diversa perche' una notte con la data; quella un tratto di meteo
+backend/astrolog/spine/body_sky.py _windows -> backend/astrolog/clock.py night_window: diversa perche' cinque notti o giorni civili; quella una notte sola, usata qui
+backend/astrolog/spine/body_sky.py _windows -> backend/astrolog/spine/night_calendar.py month: diversa perche' cinque notti avanti; quella il calendario di un mese
+backend/astrolog/spine/body_sky.py _windows -> backend/astrolog/spine/stats_facts.py Period.x: diversa perche' finestre nel tempo; quella un posto sull'asse delle Statistiche
+backend/astrolog/spine/body_sky.py _windows -> backend/astrolog/spine/night_frame.py night_of: diversa perche' cinque finestre; quella la notte di un frame
+backend/astrolog/spine/body_sky.py _Samples -> backend/astrolog/spine/body_sky.py _samples: diversa perche' il dato; quella lo calcola
+backend/astrolog/spine/body_sky.py _Samples -> backend/astrolog/spine/research_moving.py _Track: diversa perche' altezza, margine e seeing di un corpo; quella il cammino di un oggetto dell'MPC
+backend/astrolog/spine/body_sky.py _Samples -> backend/astrolog/spine/night_sky.py NightSky: diversa perche' campioni di un corpo su piu' giorni; quella Sole e Luna di una notte
+backend/astrolog/spine/body_sky.py _Samples -> backend/astrolog/spine/research_visits.py Over: diversa perche' campioni col seeing; quella quando una stella e' alta
+backend/astrolog/spine/body_sky.py _Samples.moment -> backend/astrolog/spine/body_sky.py Moment: diversa perche' costruisce; quella e' la forma
+backend/astrolog/spine/body_sky.py _Samples.moment -> backend/astrolog/api/planner_body.py _moment: diversa perche' prende un campione; quella mette in forma e giudica
+backend/astrolog/spine/body_sky.py _Samples.moment -> backend/astrolog/clock.py in_zone: diversa perche' un campione con altezza e seeing; quella solo il fuso
+backend/astrolog/spine/body_sky.py _Samples.moment -> backend/astrolog/spine/body_sky.py _seeing_state: diversa perche' un campione; quella lo stato della previsione
+backend/astrolog/spine/body_sky.py _Samples.moment -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' costruisce il dato interno; quella la forma dell'API
+backend/astrolog/spine/body_sky.py _Samples.best -> backend/astrolog/spine/body_sky.py _seeing_state: diversa perche' sceglie l'istante; quella dice lo stato della previsione
+backend/astrolog/spine/body_sky.py _Samples.best -> backend/astrolog/spine/night_compose.py exposure_s: diversa perche' sceglie un istante; quella conta secondi di posa
+backend/astrolog/spine/body_sky.py _Samples.best -> backend/astrolog/spine/night_compose.py _ok: diversa perche' sceglie un istante; quella dice se un'ora va bene per il piano
+backend/astrolog/spine/body_sky.py _site_altaz -> backend/astrolog/spine/body_sky.py _samples: diversa perche' solo il posto; quella bordi, Sole e seeing, e la usa
+backend/astrolog/spine/body_sky.py _site_altaz -> backend/astrolog/ephemeris/moon.py azimuth_deg: diversa perche' altezza e azimut di ogni corpo; quella il solo azimut della Luna
+backend/astrolog/spine/body_sky.py _site_altaz -> backend/astrolog/spine/body_sky.py altitudes_now: diversa perche' un corpo su molti istanti; quella tutti i corpi a uno, e la usa
+backend/astrolog/spine/body_sky.py _site_altaz -> backend/astrolog/ephemeris/moon.py altitudes: diversa perche' altezza e azimut di ogni corpo; quella la sola altezza della Luna
+backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/pipeline/sky_measure.py _with_altitudes: diversa perche' seeing previsto a un'altezza; quella le altezze dei frame
+backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/pipeline/airmass.py at_zenith: diversa perche' dallo zenit all'altezza, ora per ora; quella il verso opposto su una misura. Stessa costante SEEING_POWER
+backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/spine/body_sky.py _forecast: diversa perche' applica la previsione ai campioni; quella la legge
+backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/selection/read.py _values: diversa perche' seeing previsto; quella valori misurati dei frame
+backend/astrolog/spine/body_sky.py _seeing -> backend/astrolog/spine/night_light.py of: diversa perche' seeing previsto; quella la luce del cielo di una notte
+backend/astrolog/spine/body_sky.py _samples -> backend/astrolog/spine/body_sky.py _site_altaz: diversa perche' tutti i campioni; quella il solo posto, usata qui
+backend/astrolog/spine/body_sky.py _samples -> backend/astrolog/spine/catalog_sky.py _floor: diversa perche' tutti i campioni; quella il solo bordo. Stessa horizon_many sotto
+backend/astrolog/spine/body_sky.py _samples -> backend/astrolog/api/planner_body.py _here: diversa perche' calcola; quella mette in forma
+backend/astrolog/spine/body_sky.py _samples -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' un corpo che si muove, anche di giorno e col seeing; quella il catalogo di oggetti fissi col Sole giu'
+backend/astrolog/spine/body_sky.py _forecast -> backend/astrolog/spine/night_light.py read: diversa perche' seeing ora per ora di piu' notti; quella la luce del cielo scritta
+backend/astrolog/spine/body_sky.py _forecast -> backend/astrolog/spine/planner_frame.py seeing: diversa perche' le ore una per una; quella la media delle ore visibili
+backend/astrolog/spine/body_sky.py _forecast -> backend/astrolog/api/models_planner_body.py BodySeeing: diversa perche' legge la previsione; quella la forma di un valore
+backend/astrolog/spine/body_sky.py _best -> backend/astrolog/api/planner_body.py _best: diversa perche' cerca il momento; quella lo mette in forma
+backend/astrolog/spine/body_sky.py _best -> backend/astrolog/spine/body_sky.py Best: diversa perche' calcola; quella e' la forma
+backend/astrolog/spine/body_sky.py _best -> backend/astrolog/api/models_planner_body.py BodyBest: diversa perche' calcola; quella la forma dell'API
+backend/astrolog/spine/body_sky.py _best -> backend/astrolog/spine/night_compose.py _longest: diversa perche' il tratto attorno al momento migliore; quella il tratto piu' lungo del piano
+backend/astrolog/spine/body_sky.py _best -> backend/astrolog/spine/planner_create.py _nights: diversa perche' un momento; quella le notti per finire un progetto
+backend/astrolog/spine/body_sky.py red_spot -> backend/astrolog/ephemeris/globe.py RedSpot: diversa perche' legge le Impostazioni; quella e' il dato
+backend/astrolog/spine/body_sky.py red_spot -> backend/astrolog/spine/body_sky.py _passages: diversa perche' dove sta la Macchia; quella quando passa, e la usa
+backend/astrolog/spine/body_sky.py red_spot -> backend/astrolog/ephemeris/globe.py red_spot_passages: diversa perche' legge le Impostazioni; quella cerca i passaggi
+backend/astrolog/spine/body_sky.py red_spot -> backend/astrolog/spine/stats_facts.py StatsSpot: diversa perche' la Macchia di Giove; quella un punto delle Statistiche
+backend/astrolog/spine/body_sky.py red_spot -> backend/astrolog/spine/body_sky.py Passage: diversa perche' dove sta la Macchia; quella la forma di un passaggio
+backend/astrolog/spine/body_sky.py _passages -> backend/astrolog/spine/body_sky.py red_spot: diversa perche' i passaggi; quella la posizione dalle Impostazioni, usata qui
+backend/astrolog/spine/body_sky.py _passages -> backend/astrolog/ephemeris/globe.py red_spot_passages: diversa perche' aggiunge altezza e uso dal sito; quella solo gli istanti, usata qui
+backend/astrolog/spine/body_sky.py _passages -> backend/astrolog/ephemeris/globe.py RedSpot: diversa perche' i passaggi; quella dove sta la Macchia
+backend/astrolog/spine/body_sky.py _passages -> backend/astrolog/spine/body_sky.py Passage: diversa perche' riempie; quella e' la forma
+backend/astrolog/spine/body_sky.py sky -> backend/astrolog/api/planner_body.py _here: diversa perche' calcola; quella mette in forma
+backend/astrolog/spine/body_sky.py sky -> backend/astrolog/spine/body_sky.py BodySky: diversa perche' calcola; quella e' la forma
+backend/astrolog/spine/body_sky.py sky -> backend/astrolog/spine/body_sky.py _samples: diversa perche' tutta la risposta; quella i campioni, usata qui
+backend/astrolog/spine/body_sky.py sky -> backend/astrolog/api/planner_body.py planner_body: diversa perche' il calcolo; quella la rotta che lo chiama
+backend/astrolog/spine/body_sky.py _seeing_state -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' lo stato dal backend; quella il suo testo a schermo
+backend/astrolog/spine/body_sky.py _seeing_state -> backend/astrolog/spine/planner_setups.py sky_seeing: diversa perche' sul momento migliore di un corpo; quella sulla media della notte di una scheda. Stesso SeeingState
+backend/astrolog/spine/body_sky.py altitudes_now -> backend/astrolog/ephemeris/moon.py altitudes: diversa perche' nove corpi a un istante; quella la Luna su molti istanti
+backend/astrolog/spine/body_sky.py altitudes_now -> backend/astrolog/ephemeris/sun.py altitudes: diversa perche' nove corpi a un istante; quella il Sole su molti istanti
+backend/astrolog/spine/body_sky.py altitudes_now -> backend/astrolog/api/models_planner_body.py BodyAltitude: diversa perche' calcola; quella e' la forma
+backend/astrolog/spine/body_sky.py altitudes_now -> backend/astrolog/api/planner_body.py planner_body: diversa perche' le altezze della lista; quella la rotta che le chiede
+backend/astrolog/api/models_planner_body.py BodyBest -> backend/astrolog/api/planner_body.py _here: diversa perche' e' la forma del momento migliore; quella riempie tutto cio' che dipende dal sito
+backend/astrolog/api/planner_body.py _moment -> backend/astrolog/weather/setups.py judged: diversa perche' da' la parola del Meteo a un'ora; quella giudica i setup sulla notte
+backend/astrolog/db/config.py write -> backend/astrolog/site_of.py _said_name: diversa perche' controlla e scrive una preferenza; quella ripulisce il nome di un sito
+backend/astrolog/ephemeris/bodies.py altaz -> backend/astrolog/ephemeris/bodies.py body_altitudes: diversa perche' da' le due coordinate; quella ne prende una da qui
+backend/astrolog/ephemeris/bodies.py altaz -> backend/astrolog/ephemeris/bodies.py body_azimuths: diversa perche' da' le due coordinate; quella ne prende una da qui
+backend/astrolog/ephemeris/bodies.py altaz -> backend/astrolog/ephemeris/frames.py _from_site: diversa perche' vale per ogni corpo; quella misura la Luna contro il centro di un frame
+backend/astrolog/ephemeris/bodies.py altaz -> backend/astrolog/spine/body_sky.py _site_altaz: diversa perche' fa il conto; quella lo chiama col sito e ne fa array
+backend/astrolog/ephemeris/bodies.py altaz -> backend/astrolog/ephemeris/many.py fixed_altaz: diversa perche' un corpo che si muove; quella un punto fisso del cielo
+backend/astrolog/ephemeris/bodies.py body_altitudes -> backend/astrolog/ephemeris/bodies.py body_azimuths: diversa perche' l'altezza; quella l'azimut, tutte e due da `altaz`
+backend/astrolog/ephemeris/bodies.py body_altitudes -> backend/astrolog/ephemeris/moon.py altitudes: diversa perche' vale per ogni corpo; quella la chiama per la Luna
+backend/astrolog/ephemeris/bodies.py body_altitudes -> backend/astrolog/ephemeris/sun.py altitudes: diversa perche' vale per ogni corpo; quella la chiama per il Sole
+backend/astrolog/ephemeris/bodies.py body_altitudes -> backend/astrolog/ephemeris/bodies.py sampled_night: diversa perche' istanti qualunque; quella costruisce la griglia della notte e poi la chiama
+backend/astrolog/ephemeris/bodies.py body_altitudes -> backend/astrolog/spine/body_sky.py altitudes_now: diversa perche' un corpo a molti istanti; quella tutti i corpi a un istante, chiamando questa
+backend/astrolog/ephemeris/bodies.py body_azimuths -> backend/astrolog/ephemeris/bodies.py body_altitudes: diversa perche' l'azimut; quella l'altezza, tutte e due da `altaz`
+backend/astrolog/ephemeris/bodies.py body_azimuths -> backend/astrolog/ephemeris/bodies.py sampled_night: diversa perche' l'azimut a istanti qualunque; quella la griglia della notte con l'altezza
+backend/astrolog/ephemeris/bodies.py body_azimuths -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' una direzione nel cielo; quella la chiave di un oggetto
+backend/astrolog/ephemeris/bodies.py body_azimuths -> backend/astrolog/spine/body_sky.py _site_altaz: diversa perche' solo l'azimut, come lista; quella le due coordinate come array
+backend/astrolog/ephemeris/bodies.py body_azimuths -> backend/astrolog/ephemeris/bodies.py altaz: diversa perche' ne prende una coordinata; quella fa il conto delle due
+backend/astrolog/ephemeris/globe.py _elongations -> backend/astrolog/ephemeris/sun.py altitudes: diversa perche' la distanza dal Sole nel cielo; quella l'altezza del Sole
+backend/astrolog/ephemeris/globe.py next_event -> backend/astrolog/spine/body_sky.py _windows: diversa perche' cerca un'opposizione fra ottocento giorni; quella taglia i cinque giorni della risposta
+backend/astrolog/spine/body_sky.py Best -> backend/astrolog/spine/night_compose.py _longest: diversa perche' e' la forma del momento col suo tratto; quella conta gli spazi del tratto piu' lungo
+backend/astrolog/spine/body_sky.py CurvePoint -> backend/astrolog/spine/body_sky.py _Samples.best: diversa perche' e' la forma di un punto disegnato; quella sceglie il campione migliore
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/spine/body_sky.py _forecast: diversa perche' e' la forma di un giorno; quella legge le ore di seeing
+backend/astrolog/spine/body_sky.py _Window -> backend/astrolog/spine/group.py _lent: diversa perche' e' la forma di un giorno; quella presta un sito ai frame senza
+backend/astrolog/spine/body_sky.py _windows -> backend/astrolog/spine/body_sky.py _forecast: diversa perche' taglia i giorni; quella legge le ore di seeing fra due istanti
+backend/astrolog/spine/body_sky.py _Samples -> backend/astrolog/spine/body_sky.py _Samples.usable: diversa perche' e' la classe; quella un suo metodo
+backend/astrolog/spine/body_sky.py _Samples.usable -> backend/astrolog/spine/body_sky.py _Samples.best: diversa perche' dice quali campioni valgono; quella ne sceglie uno
+backend/astrolog/spine/body_sky.py _Samples.usable -> backend/astrolog/spine/body_sky.py _Samples: diversa perche' e' un metodo; quella la classe
+backend/astrolog/spine/body_sky.py _Samples.usable -> backend/astrolog/ephemeris/many.py _at: diversa perche' sceglie campioni; quella interpola l'altezza fra due
+backend/astrolog/spine/body_sky.py _Samples.usable -> backend/astrolog/spine/body_sky.py _samples: diversa perche' sceglie fra i campioni; quella li calcola
+backend/astrolog/spine/body_sky.py _Samples.usable -> backend/astrolog/ephemeris/many.py visible_s_many: diversa perche' da' gli indici utili; quella i secondi visibili di molti oggetti
+backend/astrolog/spine/body_sky.py _Samples.all_forecast -> backend/astrolog/spine/body_sky.py _seeing_state: diversa perche' e' la verifica; quella la usa per dire lo stato
+backend/astrolog/spine/body_sky.py _Samples.all_forecast -> backend/astrolog/spine/body_sky.py _Samples.best: diversa perche' e' la verifica; quella la usa per scegliere
+backend/astrolog/spine/body_sky.py _Samples.all_forecast -> backend/astrolog/api/models_planner_body.py BodySeeing: diversa perche' dice se la previsione copre tutto; quella porta un valore
+backend/astrolog/spine/body_sky.py _Samples.all_forecast -> backend/astrolog/spine/night_compose.py exposure_s: diversa perche' una verifica sul seeing; quella somma ore pesate sulla trasparenza
+backend/astrolog/spine/body_sky.py _Samples.all_forecast -> backend/astrolog/spine/planner_setups.py SeeingState: diversa perche' una verifica; quella l'elenco degli stati
+backend/astrolog/spine/body_sky.py _Samples.best -> backend/astrolog/spine/body_sky.py _Samples.usable: diversa perche' ne sceglie uno; quella dice quali valgono
+backend/astrolog/spine/body_sky.py _Samples.best -> backend/astrolog/spine/body_sky.py _Samples.all_forecast: diversa perche' sceglie; quella e' la verifica che usa
+backend/astrolog/spine/body_sky.py _site_altaz -> backend/astrolog/ephemeris/many.py fixed_altaz_paired: diversa perche' un corpo che si muove; quella un punto fisso per ogni istante
+backend/astrolog/spine/body_sky.py _samples -> backend/astrolog/spine/project_sky.py Nights.__init__: diversa perche' campiona un corpo; quella tiene il sito e le soglie per i progetti
+backend/astrolog/spine/body_sky.py _forecast -> backend/astrolog/spine/body_sky.py _windows: diversa perche' legge le ore di seeing; quella taglia i giorni
+backend/astrolog/spine/body_sky.py _forecast -> backend/astrolog/spine/body_sky.py _Window: diversa perche' legge le ore di seeing; quella e' la forma di un giorno
+backend/astrolog/spine/body_sky.py _passages -> backend/astrolog/spine/body_sky.py sky: diversa perche' solo la Macchia Rossa; quella tutta la risposta, che la chiama
+backend/astrolog/spine/body_sky.py sky -> backend/astrolog/api/models_night_plan.py Span: diversa perche' calcola la risposta di un corpo; quella e' la forma di un tratto
+backend/astrolog/spine/body_sky.py _seeing_state -> backend/astrolog/spine/planner_setups.py SeeingState: diversa perche' sceglie lo stato; quella ne e' l'elenco
+backend/astrolog/spine/body_sky.py _seeing_state -> backend/astrolog/weather/setups.py judged: diversa perche' dice se il seeing c'e'; quella giudica i setup
+backend/astrolog/spine/body_sky.py _seeing_state -> backend/astrolog/spine/body_sky.py _Samples.best: diversa perche' dice perche' il seeing manca; quella sceglie il campione
+backend/astrolog/spine/body_sky.py altitudes_now -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' calcola nove altezze; quella e' la forma di tutta la risposta

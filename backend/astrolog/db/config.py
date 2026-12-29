@@ -3,6 +3,7 @@ look of the value: a user named "2024" stays text."""
 
 import sqlite3
 from dataclasses import dataclass
+from datetime import date
 from typing import Any, NamedTuple
 
 from ..clock import now_iso
@@ -25,6 +26,7 @@ def _fraction(pct: float) -> str:
     return f"{pct / 100:.2f}".replace(".", ",")
 
 
+_SPOT = "Sky & Telescope, da JUPOS"  # where the Red Spot's place comes from
 _YOURS = "nessuna convenzione: scegli tu"  # source of a factory value no convention fixes
 # Frames shot beyond each hundred asked, the rejects' margin.
 # [C Target Scheduler, Exposure Throttle: 125% of the desired exposures are taken]
@@ -117,6 +119,14 @@ KEYS: dict[str, Key] = {
     "planner_margin_pct": Key(int, _MARGIN_PCT, "Target Scheduler, Exposure Throttle"),
     # Adatti al mio setup (carta.md): under this share of the short side an object is lost in it.
     "planner_small_pct": Key(int, 10, _YOURS),  # [P docs/domini/planner.md]
+    # The Solar system (sistema-solare.md): the lowest altitude, the corrector.
+    # [C airmass 2, 30 degrees, as a low object: ADR 0022]
+    "planner_solar_alt_deg": Key(int, 30, "massa d'aria 2"),
+    "planner_adc_deg": Key(int, 35, "BAA, M. Lewis 2021"),  # [U M. Lewis, JBAA 131(5), 2021]
+    # The Red Spot, System II: where, on what day, its drift in hundredths of a degree a month.
+    "planner_spot_deg": Key(int, 91, _SPOT),  # [U Sky & Telescope, from JUPOS]
+    "planner_spot_on": Key(str, "2026-06-01", _SPOT),
+    "planner_spot_drift": Key(int, 175, _SPOT),  # [U Sky & Telescope, from JUPOS]
     # The Moon per object (planner.md, "Luna per oggetto"): distance at full Moon, half of it
     # so many days away from full. [C Target Scheduler GetMoonAvoidanceLorentzianSeparation]
     "moon_broad_deg": Key(int, 120, "ACP e Telescopius"),  # [U ACP, Telescopius]
@@ -208,6 +218,11 @@ class Preferences:
     planner_stars_s: int
     planner_margin_pct: int
     planner_small_pct: int
+    planner_solar_alt_deg: int
+    planner_adc_deg: int
+    planner_spot_deg: int
+    planner_spot_on: str
+    planner_spot_drift: int
     moon_broad_deg: int
     moon_broad_days: int
     moon_oiii_deg: int
@@ -296,6 +311,10 @@ RANGES = {
     "planner_stars_s": (1, 1800),
     "planner_margin_pct": (0, 100),
     "planner_small_pct": (1, 100),
+    "planner_solar_alt_deg": (0, 90),
+    "planner_adc_deg": (0, 90),
+    "planner_spot_deg": (0, 360),
+    "planner_spot_drift": (-1000, 1000),
     "moon_broad_deg": (0, 180),
     "moon_broad_days": (1, 15),
     "moon_oiii_deg": (0, 180),
@@ -305,6 +324,8 @@ RANGES = {
     "moon_narrow_days": (1, 15),
     "nina_dither_every": (1, 100),
 }
+# Keys whose text is a day, `YYYY-MM-DD`.
+DAYS = frozenset({"planner_spot_on"})
 # Crea splits the hours in half hours: a start off the step never sums.
 STEPS = {"planner_new_min": 30}  # [D tavola v84 Planner:922]
 # What a project's good months are computed from (`spine/project_seasons.py`).
@@ -389,6 +410,8 @@ def write(conn: sqlite3.Connection, key: str, value: object) -> None:
         raise ValueError(f"{key} vuole {kind.__name__}, non {value!r}")
     if value is not None and key in CHOICES and value not in CHOICES[key]:
         raise ValueError(f"{key} vuole uno di {CHOICES[key]}, non {value!r}")
+    if value is not None and key in DAYS and date.fromisoformat(str(value)).isoformat() != value:
+        raise ValueError(f"{key} vuole YYYY-MM-DD, non {value!r}")
     if isinstance(value, int) and key in RANGES and not RANGES[key][0] <= value <= RANGES[key][1]:
         raise OutOfRangeError(key)
     if isinstance(value, int) and key in STEPS and value % STEPS[key]:

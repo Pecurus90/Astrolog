@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 268, tipi 679, regole 5621).
+Voci: 16733 (funzioni 4832, componenti 845, costanti 3288, classi 1194, metodi 274, tipi 679, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -534,6 +534,19 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 - `SkyTrackPoint` classe: A point of an object's path tonight: its altitude and azimuth, and the horizon under it.
 - `SkyWhere` classe: Where an object stands at one instant: altitude, azimuth and the compass sector.
 
+## backend/astrolog/api/models_planner_body.py
+
+- `BodyAltitude` classe: A body to choose, and how high it is at the instant asked.
+- `BodyBest` classe: The best moment of the next 24 hours: the least seeing where all the hours have a forecast, else the highest; and the unbroken stretch around it.
+- `BodyCurvePoint` classe: The altitude every quarter of an hour.
+- `BodyDay` classe: A night by the date of its evening; for the Sun, Mercury and Venus a day.
+- `BodyFace` classe: How the body looks from the site at the instant asked.
+- `BodyHere` classe: What depends on the site; the altitudes are geometric, without refraction.
+- `BodyMoment` classe: An instant to shoot at.
+- `BodySeason` classe: The next opposition, or the greatest elongation of Mercury and Venus.
+- `BodySeeing` classe: The forecast seeing at the body's altitude, with the Meteo's word for it.
+- `PlannerBody` classe: Answer of `GET /planner/bodies/{body}`.
+
 ## backend/astrolog/api/models_planner_create.py
 
 - `CreateFilter` classe: A filter Crea can add as a row: its name and canonical passband.
@@ -1037,6 +1050,18 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 - `planner_search_name` funzione: Objects of the catalogue and added ones whose designation or common name matches `q`; the Criteri do not count.
 - `planner_sensors` funzione: Our list of sensors for the trial setup, grouped by the use the makers declare (planner.md, "Il setup"): `first` opens on that group (Planetario in the solar system, Solare with the Sun), `other` last. A sensor of two uses sits in both groups.
 
+## backend/astrolog/api/planner_body.py
+
+- `_MARGIN` costante: Further than this from the ephemeris' edges every sample of the answer is inside it.
+- `_QUARTER` costante: Degrees between a central meridian and the Sun's colongitude: 0 when it rises on the middle.
+- `_best` funzione: The best moment and its stretch, minutes counted.
+- `_face` funzione: From the site: the Moon's parallax moves its libration by up to a degree.
+- `_here` funzione: The body in the site's sky.
+- `_minute` funzione: ISO to the minute, with its offset.
+- `_moment` funzione: An instant with the Meteo's word for its seeing.
+- `_season` funzione: The next one with the body's size and phase that day.
+- `planner_body` funzione: The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is through its night, the best moment of the next 24 hours, the days that follow, the next opposition or elongation. A calculation on the gesture's instant, nothing written. 422 `out_of_ephemeris`: an instant the planets are not known at.
+
 ## backend/astrolog/api/planner_stars.py
 
 - `_OF` costante: A project's object and rig key.
@@ -1496,12 +1521,12 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 - `_nights` funzione: Tonight and the next: at the site's noon the next is already written.
 - `_planet` funzione: A planet's night: its name, its track, and its rise, set and highest point inside the chart window.
 - `_shooting` funzione: Moonless and Moon-up stretches in time order, each with its band; neighbours of one band join, so a dim Moon rising adds no seam.
-- `_sky_band` funzione: A band of the night's sky (day, a twilight, dark) for the reply, with start and end.
 - `_sky_point` funzione: A track point for the reply: instant and altitude in degrees.
 - `_written` funzione: Nights whose sky is written for where the site is now and in its zone.
 - `dome_of` funzione: The dome's night: the sky's turns over the site and the bodies' tracks, noon to noon.
 - `follows` funzione: After the sites changed, outside their transaction: a sky that fails is logged and left to the round, it does not undo the saved site.
 - `rebuild` funzione: The same two nights again, at once: what the Moon rule judged moves with it. Only this site's rows stay, so a former home site leaves nothing behind.
+- `sky_band` funzione: A band of the night's sky (day, a twilight, dark) for the reply, with start and end.
 - `sky_of` funzione: The route's reply minus what it reads (site, weather, next phases); phase at midnight, not noon. `None` when the zone composes no midnight: the computation would raise.
 - `step` funzione: Rewrites only when tonight or the next night is missing for where the site is now; True when it did. Without a site or a zone there is no sky to compute.
 
@@ -1755,6 +1780,7 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 
 - `AHEAD_KEYS` costante: What its group and next night are computed from, besides its months (`spine/project_ahead.py`).
 - `CHOICES` costante: Keys whose value must be one of a closed list.
+- `DAYS` costante: Keys whose text is a day, `YYYY-MM-DD`.
 - `KEYS` costante: Every preference key: its type, factory value and where that value comes from.
 - `Key` classe: One preference key: the type of its value, the factory value and where that value comes from.
 - `LANGUAGE` costante: Its change renames the Moon's and the planets' objects (`spine.body_names`).
@@ -1775,6 +1801,7 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 - `VIEW_KEYS` costante: What the forecast view is written from besides the Moon rule: a planet culminates from it.
 - `WEATHER_MODELS` costante: A weather model outside this list would give an empty page with no reason.
 - `_MARGIN_PCT` costante: Frames shot beyond each hundred asked, the rejects' margin.
+- `_SPOT` costante: where the Red Spot's place comes from
 - `_YOURS` costante: source of a factory value no convention fixes
 - `_fraction` funzione: ING writes the Moon as a lit fraction: 25 -> "0,25", Italian comma.
 - `ahead_values` funzione: The `AHEAD_KEYS` values in key order: a project's group and its tonight are rewritten when they change.
@@ -1872,10 +1899,11 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 
 ## backend/astrolog/ephemeris/bodies.py
 
+- `ALL` costante: every body, in the order above
 - `_DAY_S` costante: A day in seconds.
 - `_TARGET` costante: DE421 has the giants only as barycentres; their moons move them by milliarcseconds.
-- `_altaz` funzione: Topocentric (the Moon's parallax is nearly a degree), geometric: no refraction.
 - `_timescale` funzione: Skyfield's time scale, built once from its bundled tables.
+- `altaz` funzione: Topocentric (the Moon's parallax is nearly a degree), geometric: no refraction.
 - `as_times` funzione: One `Time` for the whole list. An instant without a zone is refused, never read as UTC. Nutation IAU 2000B: half the cost of 2000A, within 1 mas (IERS Conventions 2010, 5.5.1).
 - `astrometric` funzione: Light time in, aberration not: from the site (lat, lon East +) when given, else geocentric.
 - `barycentre_au` funzione: From the Earth's centre to the solar system's barycentre, au: x, y, z by instant.
@@ -1949,6 +1977,40 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 - `conic` funzione: The points of the orbit of a body with this place and speed, (n, 3), as far as `reach_au`; and whether that is all of it.
 - `seen` funzione: The body of an orbit among the planets at an instant, a TT Julian day inside DE421.
 
+## backend/astrolog/ephemeris/globe.py
+
+- `FLATTENING` costante: How much shorter the polar radius is, as a fraction of the equatorial.
+- `Globe` classe: A body's face at an instant. Longitudes as its maps count them; angles on the sky from the north of date through east; `elongation_deg` negative before dawn, positive after sunset.
+- `Globe.distance_km` metodo: The same distance in kilometres.
+- `RADIUS_KM` costante: Equatorial radii, km.
+- `RedSpot` classe: Where the Red Spot was measured, System II, and how fast it drifts westward.
+- `RedSpot.at` metodo: Its longitude at an instant, from midnight UTC of the day it was measured.
+- `Season` classe: The next opposition, or greatest elongation, with its elongation from the Sun.
+- `SeasonKind` classe: What a planet's best season is called: opposition outside our orbit, elongation inside.
+- `_CENTURY_DAYS` costante: Days of a Julian century, the unit of the pole's drift.
+- `_INNER` costante: Inside our orbit: they never reach opposition.
+- `_J2000_JD` costante: Julian day of the epoch the rotations start from.
+- `_MONTH_DAYS` costante: Days of the month the Red Spot's drift is given in: a twelfth of the Julian year.
+- `_MOON_TERMS` costante: The Moon's terms: angle at J2000 and its rate a day, then the sine, cosine and sine they weigh in the three above.
+- `_SEASON_DAYS` costante: A planet's seasons come back within this many days: Mars is the slowest, 780.
+- `_SECOND_SYSTEM` costante: Jupiter's System II, the belts' and the Red Spot's: meridian at J2000 and rate a day.
+- `_SLOW_TERMS` costante: The largest long-period terms of Mars and Neptune, same columns with the rate a century: the others stay under 0.001 degrees.
+- `_SPIN` costante: Pole's right ascension and declination, then the prime meridian: value at J2000 and rate, a century for the pole and a day for the meridian.
+- `_Seen` classe: A body as its light left it: place in au and distance, days of TDB from J2000 there, and the north of date as unit vectors.
+- `_WESTWARD` costante: Longitudes grow westward where the body turns eastward, so the central meridian grows in time; the Sun's and the Moon's grow eastward.
+- `_dot` funzione: Column by column.
+- `_elongations` funzione: Ecliptic longitude from the Sun (-180 to 180) and separation, degrees.
+- `_overhead` funzione: Where on the body `towards` stands overhead: longitude eastward and centric latitude.
+- `_seen` funzione: Light time in, aberration not: 20" at most, under a hundredth of a degree on the body.
+- `_signed` funzione: Between -180 and 180.
+- `_sky_angle` funzione: Position angle of a direction seen along `line`: from `north` through east, 0-360.
+- `_spin` funzione: The pole as unit vectors (3 by instant) and the prime meridian in degrees, `days` of TDB from J2000 at the body.
+- `_unit` funzione: Columns brought to length one.
+- `globes` funzione: From the site when given, else from the Earth's centre: for the Moon a degree of libration and almost 2% of the diameter. The body is seen as it was when its light left.
+- `jupiter_second_system` funzione: Jupiter's central meridian in System II, the one the Red Spot is given in; degrees.
+- `next_event` funzione: None for the Sun and the Moon, and past the ephemeris. From the Earth's centre.
+- `red_spot_passages` funzione: When it crosses the central meridian between two instants, to a few seconds.
+
 ## backend/astrolog/ephemeris/grid.py
 
 - `between` funzione: The instant at `fraction` of the way from `t0` to `t1`: crossings are interpolated.
@@ -2012,7 +2074,7 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 - `highest_many` funzione: Per object, the highest inside the allowed sky: the edges of each stretch, the samples inside, and a parabola through the top one, which on a 3-minute grid sits up to a sample off.
 - `horizon_many` funzione: `horizon.altitude_at` on an array: the same broken line, modulo a turn.
 - `transits` funzione: Per object, the local hour angle passing zero from east to west, interpolated; None if it does not inside the instants.
-- `visible_s_many` funzione: Seconds with a positive margin inside the allowed sky, per object: the margin straight between samples, as `target._above` interpolates its edges.
+- `visible_s_many` funzione: Seconds with a positive margin inside the allowed sky, per object: the margin straight between samples, as `target.above` interpolates its edges.
 
 ## backend/astrolog/ephemeris/minor.py
 
@@ -2160,11 +2222,11 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 - `Night` classe: A night's window (`clock.night_window`) at a site.
 - `Target` classe: ICRS J2000, as catalogues give them.
 - `TargetNight` classe: One target over a night: transit, highest point, visible spans and their total seconds.
-- `_above` funzione: Stretches with a positive margin, edges interpolated between samples.
 - `_floor` funzione: Lowest usable altitude at an azimuth: the minimum, or the site horizon there if higher.
-- `_intersect` funzione: Overlaps of two lists of time spans, sorted.
 - `_local` funzione: A span moved into the zone of `start`.
 - `_top` funzione: Highest usable altitude at an azimuth: the site's roof there, else no limit.
+- `above` funzione: Stretches with a positive margin, edges interpolated between samples.
+- `intersect` funzione: Overlaps of two lists of time spans, sorted.
 - `target_night` funzione: `sky` are the stretches the shooter accepts (`sun.sky_spans`). Visible means inside them, above the higher of the minimum and the horizon there, under the site's ceiling (planner.md).
 
 ## backend/astrolog/events.py
@@ -5443,6 +5505,36 @@ Voci: 16653 (funzioni 4802, componenti 845, costanti 3266, classi 1172, metodi 2
 - `builtin_name` funzione: The name of an app key: a body in the app's language, a minor body as the MPC writes it, an added object as its header did. `None`: not one, or one the local tables do not hold.
 - `follow_language` funzione: Each body object's primary name in the current language; the old one stays beside it. Returns how many moved. A name another object holds is left there, and logged.
 - `name_now` funzione: A body's name in the app's current language.
+
+## backend/astrolog/spine/body_sky.py
+
+- `Best` classe: The best moment ahead and the unbroken stretch around it.
+- `BodySky` classe: A body from the site at an instant and after it.
+- `CurvePoint` classe: A sample of the drawn curve: `floor_deg` the lowest usable altitude in that direction.
+- `DAYS` costante: the days ahead, the one of the instant first
+- `Moment` classe: An instant in the site's zone, the altitude then and the seeing at that altitude.
+- `Passage` classe: The Red Spot on Jupiter's central meridian; `usable`: Jupiter can be shot then.
+- `_BY_DAY` costante: Shot in full daylight too: their day runs midnight to midnight, or noon would cut it in two.
+- `_CURVE_EVERY` costante: of the samples above: a point every quarter of an hour
+- `_LOOK_AHEAD` costante: How far ahead the best moment is looked for.
+- `_STEP_MIN` costante: the best instant to five minutes
+- `_Samples` classe: The whole stretch the answer reads: UTC instants, and an array each.
+- `_Samples.all_forecast` metodo: Every one has its seeing: half a forecast would choose the hours it covers.
+- `_Samples.best` metodo: The sample with the least seeing where every usable one has it, else the highest. None: it cannot be shot between the two.
+- `_Samples.moment` metodo: The i-th sample, in the site's zone.
+- `_Samples.usable` metodo: The samples between the two where it can be shot.
+- `_Window` classe: A night or a day of the site: its date there, its start and its end in UTC.
+- `_best` funzione: The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on.
+- `_forecast` funzione: The hours of seeing between two instants, by their hour in UTC.
+- `_passages` funzione: The Red Spot's in the window, each at its nearest sample's altitude.
+- `_samples` funzione: One pass on the ephemeris for the curve, the best moment and the days.
+- `_seeing` funzione: The nearest hour's forecast, taken as at the zenith, worsened by the air mass.
+- `_seeing_state` funzione: Whether the seeing chose the best moment, or why not.
+- `_site_altaz` funzione: Altitude and azimuth in degrees, one per instant.
+- `_windows` funzione: `DAYS` of them, the one holding `at` first; `at` in the site's zone, or a day of the clock change would be an hour off.
+- `altitudes_now` funzione: Every body's altitude at an instant, for the list to choose from.
+- `red_spot` funzione: Where the Red Spot is, as the Impostazioni say it.
+- `sky` funzione: What the page shows of a body at `at`; the site must have its zone.
 
 ## backend/astrolog/spine/camera_sky.py
 

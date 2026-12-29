@@ -3044,6 +3044,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/bodies/{body}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Body
+         * @description The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is
+         *     through its night, the best moment of the next 24 hours, the days that follow, the next
+         *     opposition or elongation. A calculation on the gesture's instant, nothing written.
+         *     422 `out_of_ephemeris`: an instant the planets are not known at.
+         */
+        get: operations["planner_body"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/statistics": {
         parameters: {
             query?: never;
@@ -4950,6 +4973,209 @@ export interface components {
             setup_name: string | null;
             /** Rows */
             rows: components["schemas"]["SummaryRowOut"][];
+        };
+        /**
+         * BodyAltitude
+         * @description A body to choose, and how high it is at the instant asked.
+         */
+        BodyAltitude: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /** Altitude Deg */
+            altitude_deg: number;
+            /**
+             * Usable
+             * @description Over the lowest altitude of the settings.
+             */
+            usable: boolean;
+        };
+        /**
+         * BodyBest
+         * @description The best moment of the next 24 hours: the least seeing where all the hours have a forecast,
+         *     else the highest; and the unbroken stretch around it.
+         */
+        BodyBest: {
+            moment: components["schemas"]["BodyMoment"];
+            /** Starts At */
+            starts_at: string;
+            /** Ends At */
+            ends_at: string;
+            /** Minutes */
+            minutes: number;
+        };
+        /**
+         * BodyCurvePoint
+         * @description The altitude every quarter of an hour.
+         */
+        BodyCurvePoint: {
+            /** At */
+            at: string;
+            /** Altitude Deg */
+            altitude_deg: number;
+            /**
+             * Floor Deg
+             * @description The lowest it can be shot at in that direction.
+             */
+            floor_deg: number;
+            /** Usable */
+            usable: boolean;
+            /** Seeing Arcsec */
+            seeing_arcsec: number | null;
+        };
+        /**
+         * BodyDay
+         * @description A night by the date of its evening; for the Sun, Mercury and Venus a day.
+         */
+        BodyDay: {
+            /** Date */
+            date: string;
+            /** @description Null: never up enough, or already over. */
+            best: components["schemas"]["BodyMoment"] | null;
+        };
+        /**
+         * BodyFace
+         * @description How the body looks from the site at the instant asked.
+         */
+        BodyFace: {
+            /** Distance Au */
+            distance_au: number;
+            /** Distance Km */
+            distance_km: number;
+            /** Diameter Arcsec */
+            diameter_arcsec: number;
+            /**
+             * Flattening
+             * @description How much shorter the polar diameter is, 0 to 1.
+             */
+            flattening: number;
+            /**
+             * Lit Pct
+             * @description Of the disc, 0 to 100; the Sun's is 100.
+             */
+            lit_pct: number;
+            /**
+             * Elongation Deg
+             * @description From the Sun: positive in the evening sky, negative in the morning one.
+             */
+            elongation_deg: number;
+            /**
+             * Meridian Deg
+             * @description Longitude in the middle of the disc, as the body's maps count it: the Moon's libration, the Sun's L0, the central meridian of a planet (Jupiter's in System III).
+             */
+            meridian_deg: number;
+            /**
+             * Latitude Deg
+             * @description Latitude in the middle of the disc, centric: the Moon's libration, the Sun's B0; Saturn's is the tilt of the rings, negative when their south face is seen.
+             */
+            latitude_deg: number;
+            /**
+             * Axis Deg
+             * @description Position angle of the north pole; the Sun's P.
+             */
+            axis_deg: number;
+            /**
+             * Sun Meridian Deg
+             * @description Longitude where the Sun is overhead.
+             */
+            sun_meridian_deg: number;
+            /**
+             * Sun Latitude Deg
+             * @description Latitude where the Sun is overhead.
+             */
+            sun_latitude_deg: number;
+            /**
+             * Bright Limb Deg
+             * @description Position angle of the middle of the lit limb.
+             */
+            bright_limb_deg: number;
+            /**
+             * Colongitude Deg
+             * @description The Moon's: 0 at first quarter, 90 full, 180 last quarter. Null elsewhere.
+             */
+            colongitude_deg: number | null;
+            /**
+             * Second System Deg
+             * @description Jupiter's central meridian in System II, the Red Spot's. Null elsewhere.
+             */
+            second_system_deg: number | null;
+            /**
+             * Red Spot Deg
+             * @description The Red Spot's longitude in System II that day, from the settings.
+             */
+            red_spot_deg: number | null;
+        };
+        /**
+         * BodyHere
+         * @description What depends on the site; the altitudes are geometric, without refraction.
+         */
+        BodyHere: {
+            /** Altitude Deg */
+            altitude_deg: number;
+            /** Azimuth Deg */
+            azimuth_deg: number;
+            /**
+             * Corrector
+             * @description A planet or the Moon up but under the altitude where the atmospheric dispersion corrector serves.
+             */
+            corrector: boolean;
+            /**
+             * Daylight
+             * @description The Sun is up at the instant asked.
+             */
+            daylight: boolean;
+            /** @description Null: never up enough in the next 24 hours. */
+            best: components["schemas"]["BodyBest"] | null;
+            seeing_state: components["schemas"]["SeeingState"];
+            /** Days */
+            days: components["schemas"]["BodyDay"][];
+            /** Curve */
+            curve: components["schemas"]["BodyCurvePoint"][];
+            /** Bands */
+            bands: components["schemas"]["SkyBandOut"][];
+            /**
+             * Red Spot
+             * @description Jupiter's, in the curve's hours.
+             */
+            red_spot: components["schemas"]["Passage"][];
+        };
+        /**
+         * BodyMoment
+         * @description An instant to shoot at.
+         */
+        BodyMoment: {
+            /** At */
+            at: string;
+            /** Altitude Deg */
+            altitude_deg: number;
+            /** @description Null: no forecast for that hour. */
+            seeing: components["schemas"]["BodySeeing"] | null;
+        };
+        /**
+         * BodySeason
+         * @description The next opposition, or the greatest elongation of Mercury and Venus.
+         */
+        BodySeason: {
+            kind: components["schemas"]["SeasonKind"];
+            /** At */
+            at: string;
+            /** Elongation Deg */
+            elongation_deg: number;
+            /** Diameter Arcsec */
+            diameter_arcsec: number;
+            /** Lit Pct */
+            lit_pct: number;
+        };
+        /**
+         * BodySeeing
+         * @description The forecast seeing at the body's altitude, with the Meteo's word for it.
+         */
+        BodySeeing: {
+            /** Arcsec */
+            arcsec: number;
+            level: components["schemas"]["Verdict"];
         };
         /**
          * Brightness
@@ -11342,6 +11568,21 @@ export interface components {
             /** N */
             n: number | null;
         };
+        /**
+         * Passage
+         * @description The Red Spot on Jupiter's central meridian; `usable`: Jupiter can be shot then.
+         */
+        Passage: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Altitude Deg */
+            altitude_deg: number;
+            /** Usable */
+            usable: boolean;
+        };
         Password: string;
         /**
          * PathInfo
@@ -11702,6 +11943,36 @@ export interface components {
              * @description The added object's key, `added:` and its key.
              */
             key: string;
+        };
+        /**
+         * PlannerBody
+         * @description Answer of `GET /planner/bodies/{body}`.
+         */
+        PlannerBody: {
+            /** @description `ready`, or `no_site`: no home site or no time zone. */
+            state: components["schemas"]["SkyState"];
+            /**
+             * Body
+             * @enum {string}
+             */
+            body: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /** At */
+            at: string | null;
+            /** Site */
+            site: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /**
+             * Min Altitude Deg
+             * @description The lowest altitude of the settings.
+             */
+            min_altitude_deg: number;
+            /** Bodies */
+            bodies: components["schemas"]["BodyAltitude"][];
+            face: components["schemas"]["BodyFace"] | null;
+            /** @description Null for the Sun and the Moon. */
+            season: components["schemas"]["BodySeason"] | null;
+            here: components["schemas"]["BodyHere"] | null;
         };
         /**
          * PlannerCreate
@@ -14717,6 +14988,12 @@ export interface components {
          * @enum {string}
          */
         Season: "no_site" | "pending" | "never" | "good" | "waiting";
+        /**
+         * SeasonKind
+         * @description What a planet's best season is called: opposition outside our orbit, elongation inside.
+         * @enum {string}
+         */
+        SeasonKind: "opposition" | "elongation";
         /**
          * SeasonMeasure
          * @description What the grid shows, one at a time.
@@ -24013,6 +24290,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShotObjects"];
+                };
+            };
+        };
+    };
+    planner_body: {
+        parameters: {
+            query?: {
+                /** @description The instant, with its offset; without it, now. */
+                at?: string | null;
+            };
+            header?: never;
+            path: {
+                body: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -1,0 +1,93 @@
+# Il Sistema solare nel Planner -- contratto
+
+**Quando e come riprendere un corpo**: Sole, Luna, Mercurio, Venere, Marte, Giove, Saturno, Urano,
+Nettuno. L'ora migliore, com'e' il disco, quanto sta nel campo. Aspetto: tavola v139
+`componenti/PlannerSolare2.dc.html`. Le soglie stanno in [`planner.md`](planner.md), *Le soglie
+dell'utente*; numeri della ripresa e consigli in *I giudizi* e *I consigli*, stesso documento.
+Eventi (ISS, eclissi, occultazioni): passo 45.2.
+
+## Cosa chiede l'utente
+
+| richiesta | prova |
+|---|---|
+| Diametro, fase, elongazione, asse e longitudine al centro sono quelli di JPL Horizons | `test_each_body_shows_the_face_horizons_says`, `test_the_bright_limb_faces_the_sun` |
+| La librazione e' quella vista dal mio sito, non dal centro della Terra | `test_the_moon_from_a_site_is_not_the_moon_from_the_centre_of_the_earth` |
+| I conti tornano con gli esempi di Meeus | `test_the_worked_examples_of_meeus`, `test_jupiter_second_system_is_the_one_of_meeus` |
+| Quando passa la Macchia Rossa, coi valori delle Impostazioni | `test_the_red_spot_crosses_the_meridian_when_the_second_system_reaches_it`, `test_the_red_spot_drifts_from_the_day_it_was_measured`, `test_the_red_spot_passes_when_the_disc_says_so` |
+| La notte del cambio d'ora passaggi e durata della finestra restano giusti | `test_the_red_spot_passes_the_same_in_the_night_the_clock_changes`, `test_the_night_the_clock_changes_counts_its_true_minutes` |
+| La prossima opposizione, o la massima elongazione di Mercurio e Venere, anche a poche ore | `test_the_next_best_season_of_a_planet`, `test_a_greatest_elongation_hours_away_is_still_the_next`, `test_the_moon_and_the_sun_have_no_opposition_to_wait_for` |
+| L'ora migliore delle prossime 24 ore: il seeing previsto col peso dell'altezza; senza, il punto piu' alto | `test_the_seeing_chooses_the_hour_and_worsens_with_the_air_mass`, `test_half_a_forecast_does_not_choose_the_hour`, `test_jupiter_at_opposition_is_best_at_its_transit` |
+| Di giorno solo il Sole, Mercurio e Venere | `test_a_night_body_waits_for_the_sun_to_set_and_venus_does_not` |
+| Contano l'altezza minima delle Impostazioni e i bordi del mio sito | `test_the_lowest_altitude_is_the_settings_one`, `test_the_site_edges_cut_the_window` |
+| Le prossime notti, ognuna con la sua ora | `test_five_days_ahead_the_first_only_with_what_is_left` |
+| Senza sito, o senza fuso, la pagina dice perche' | `test_without_a_site_the_page_knows_why`, `test_a_site_without_a_zone_has_no_night` |
+
+## La faccia di un corpo (`ephemeris/globe.py`)
+
+- **Rotazione IAU, non le serie di Meeus** (29/12/2026, supera «Meeus cap. 29, 42, 43, 45, 53»): polo e
+  meridiano di IAU WGCCRE 2015 (Archinal et al. 2018), una formula sola per nove corpi, la stessa
+  di Horizons. La Luna usa la serie 2009, che il rapporto 2015 rimanda alle effemeridi numeriche.
+  Meeus resta come seconda prova. Costanti lette in `pck00011.tpc` del NAIF. Scarto da Horizons
+  sotto 0,02 gradi; la Luna 0,05; diametri entro un decimillesimo.
+- Il corpo si vede **com'era quando la luce e' partita**: per Giove 40 minuti sono 24 gradi.
+- **Dal sito**: la parallasse sposta la librazione fino a un grado e il diametro di quasi il 2%.
+- Longitudini come le mappe del corpo: verso ovest per Mercurio, Marte, Giove, Saturno, Nettuno;
+  verso est per Sole, Luna, Venere, Urano. Latitudini **centriche**; Horizons e Meeus danno le
+  grafiche, piu' alte sui pianeti schiacciati (Saturno fino a 5 gradi).
+- **Elongazione** col segno: positiva la sera, negativa la mattina.
+- **Colongitudine** della Luna = 90 - longitudine del Sole sulla Luna.
+- **Anelli di Saturno**: l'inclinazione e' la latitudine al centro del disco; sud verso di noi se
+  negativa.
+- **Meridiano di Giove**: Sistema III nella faccia; Sistema II (43,3 + 870,270 gradi al giorno) per
+  la Macchia Rossa. Meeus ci somma la fase, noi no: il meridiano e' il mezzo del disco intero.
+
+## La Macchia Rossa
+
+Longitudine, giorno della misura e deriva sono Impostazioni (91° Sistema II al 1/6/2026, 1,75° al
+mese: Sky & Telescope, da JUPOS): la Macchia si muove, e chi osserva aggiorna i tre numeri. Un
+passaggio = il meridiano centrale la raggiunge; un errore di 1 grado vale 1,7 minuti. Fascia di
+±50 minuti sulla curva (Sky & Telescope).
+
+## L'ora migliore (`spine/body_sky.py`)
+
+- **Seeing all'altezza** = previsto · X^0,6 (Kolmogorov), con la massa d'aria di
+  `pipeline/airmass.py`. **Meteoblue non scrive a quale altezza si riferisce** (pagine e documenti
+  letti il 29/12/2026): si prende allo zenit, come i seeing pubblicati dagli osservatori.
+- Vince il seeing piu' basso, **solo se ogni ora utile ha la sua previsione**: una previsione a
+  meta' sceglierebbe fra le ore che copre. Se no, il punto piu' alto, e lo stato dice perche'
+  (`no_key`, `no_forecast`), anche se quel punto ha la sua previsione.
+- **Utile** = sopra il piu' alto fra altezza minima e bordo basso, sotto il bordo alto, e col Sole
+  sotto l'orizzonte; Sole, Mercurio e Venere a qualunque ora.
+- La **finestra** e' il tratto continuo attorno all'ora migliore, dall'istante scelto in poi.
+- **Notti**: cinque, la prima e' quella dell'istante, con cio' che ne resta. Da mezzogiorno a
+  mezzogiorno; per Sole, Mercurio e Venere il giorno da mezzanotte a mezzanotte, che il mezzogiorno
+  taglierebbe a meta'.
+- Altezze geometriche, senza rifrazione, come il resto dell'app.
+- **ADC**: Luna e pianeti sopra l'orizzonte e sotto la soglia delle Impostazioni; il Sole mai.
+
+`GET /planner/bodies/{corpo}?at=` calcola sull'istante chiesto e non scrive nulla: l'istante lo
+sceglie l'utente, quindi non c'e' niente da scrivere prima (come l'orbita del registro, 44.6).
+
+## La pagina
+
+- In testa il corpo, data e ora (partenza adesso, o stanotte se e' giorno), il sito. Al centro il
+  corpo col rettangolo del sensore, ruotabile 0-180°; setup vero o di prova.
+- **Si salvano in Progetti, senza ore da raggiungere** (Marco, 19/10/2026): «Salva come progetto»,
+  campi in [`piano-della-notte.md`](piano-della-notte.md) (*Sistema solare*). AstroLog non guida
+  montatura ne' camera, e i video (SER, AVI) non entrano nell'archivio.
+- **Immagini**, ognuna col suo credito visibile: Luna HiPS `CDS/P/Moon/LROC-WAC-100m` (pubblico
+  dominio, LROC/ASU), zoomabile, nome IAU del cratere al clic (planetary-features del CDS); Sole
+  l'immagine del giorno da Helioviewer, SDO HMI luce bianca o GONG Hα, con «Courtesy of NASA/SDO <!-- software-ok -->
+  and the AIA, EVE, and HMI science teams» o il ringraziamento NSO; senza rete un disco grigio in
+  scala; pianeti una foto per corpo in scala, Hubble OPAL (CC BY 4.0) e NASA, licenza controllata
+  sulla pagina, «Foto per la scala: l'aspetto della notte cambia.». Giove e Marte girati al
+  meridiano dell'ora scelta.
+- **Mosaico di Luna e Sole**: pannelli fissati sul corpo (come Moon Panorama Maker), «Intero» o
+  «Zona»; sulla Luna solo la parte illuminata, e la stima dei pannelli usa lo stesso conto.
+  Sovrapposizione 20% di partenza (nessuno standard). Ordine: prima il terminatore («Il
+  terminatore cambia in circa 30 minuti: riprendilo per primo.», Omegon). Rotazione della camera
+  entro 10° o restano buchi.
+- **Una domanda, un giudizio**: «entra intero» si dice sotto «Campo», non sotto il diametro.
+- Numeri: diametro in ″ e in px, scala, campo, rapporto del setup e critico del filtro, per Luna e
+  Sole «km per pixel» e numero di pannelli.
+- Giove senza un passaggio utile: «Nessun passaggio con Giove sopra {altezza minima}°.».

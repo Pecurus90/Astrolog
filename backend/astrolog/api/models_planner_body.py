@@ -1,0 +1,139 @@
+"""The Planner's Solar system (docs/domini/sistema-solare.md). Instants are ISO with the site's
+offset; angles on the sky go from the north of date through east."""
+
+from pydantic import BaseModel, Field
+
+from ..ephemeris.bodies import Body
+from ..ephemeris.globe import SeasonKind
+from ..levels import Verdict
+from ..spine.body_sky import Passage
+from ..spine.planner_list import SkyState
+from ..spine.planner_setups import SeeingState
+from .models_weather import SkyBandOut
+
+
+class BodyFace(BaseModel):
+    """How the body looks from the site at the instant asked."""
+
+    distance_au: float
+    distance_km: float
+    diameter_arcsec: float
+    flattening: float = Field(description="How much shorter the polar diameter is, 0 to 1.")
+    lit_pct: float = Field(description="Of the disc, 0 to 100; the Sun's is 100.")
+    elongation_deg: float = Field(
+        description="From the Sun: positive in the evening sky, negative in the morning one."
+    )
+    meridian_deg: float = Field(
+        description="Longitude in the middle of the disc, as the body's maps count it: the Moon's "
+        "libration, the Sun's L0, the central meridian of a planet (Jupiter's in System III)."
+    )
+    latitude_deg: float = Field(
+        description="Latitude in the middle of the disc, centric: the Moon's libration, the Sun's "
+        "B0; Saturn's is the tilt of the rings, negative when their south face is seen."
+    )
+    axis_deg: float = Field(description="Position angle of the north pole; the Sun's P.")
+    sun_meridian_deg: float = Field(description="Longitude where the Sun is overhead.")
+    sun_latitude_deg: float = Field(description="Latitude where the Sun is overhead.")
+    bright_limb_deg: float = Field(description="Position angle of the middle of the lit limb.")
+    colongitude_deg: float | None = Field(
+        description="The Moon's: 0 at first quarter, 90 full, 180 last quarter. Null elsewhere."
+    )
+    second_system_deg: float | None = Field(
+        description="Jupiter's central meridian in System II, the Red Spot's. Null elsewhere."
+    )
+    red_spot_deg: float | None = Field(
+        description="The Red Spot's longitude in System II that day, from the settings."
+    )
+
+
+class BodySeeing(BaseModel):
+    """The forecast seeing at the body's altitude, with the Meteo's word for it."""
+
+    arcsec: float
+    level: Verdict
+
+
+class BodyMoment(BaseModel):
+    """An instant to shoot at."""
+
+    at: str
+    altitude_deg: float
+    seeing: BodySeeing | None = Field(description="Null: no forecast for that hour.")
+
+
+class BodyBest(BaseModel):
+    """The best moment of the next 24 hours: the least seeing where all the hours have a forecast,
+    else the highest; and the unbroken stretch around it."""
+
+    moment: BodyMoment
+    starts_at: str
+    ends_at: str
+    minutes: int
+
+
+class BodyDay(BaseModel):
+    """A night by the date of its evening; for the Sun, Mercury and Venus a day."""
+
+    date: str
+    best: BodyMoment | None = Field(description="Null: never up enough, or already over.")
+
+
+class BodyCurvePoint(BaseModel):
+    """The altitude every quarter of an hour."""
+
+    at: str
+    altitude_deg: float
+    floor_deg: float = Field(description="The lowest it can be shot at in that direction.")
+    usable: bool
+    seeing_arcsec: float | None
+
+
+class BodySeason(BaseModel):
+    """The next opposition, or the greatest elongation of Mercury and Venus."""
+
+    kind: SeasonKind
+    at: str
+    elongation_deg: float
+    diameter_arcsec: float
+    lit_pct: float
+
+
+class BodyAltitude(BaseModel):
+    """A body to choose, and how high it is at the instant asked."""
+
+    key: Body
+    altitude_deg: float
+    usable: bool = Field(description="Over the lowest altitude of the settings.")
+
+
+class BodyHere(BaseModel):
+    """What depends on the site; the altitudes are geometric, without refraction."""
+
+    altitude_deg: float
+    azimuth_deg: float
+    corrector: bool = Field(
+        description="A planet or the Moon up but under the altitude where the atmospheric "
+        "dispersion corrector serves."
+    )
+    daylight: bool = Field(description="The Sun is up at the instant asked.")
+    best: BodyBest | None = Field(description="Null: never up enough in the next 24 hours.")
+    seeing_state: SeeingState
+    days: list[BodyDay]
+    curve: list[BodyCurvePoint]
+    bands: list[SkyBandOut]
+    red_spot: list[Passage] = Field(description="Jupiter's, in the curve's hours.")
+
+
+class PlannerBody(BaseModel):
+    """Answer of `GET /planner/bodies/{body}`."""
+
+    state: SkyState = Field(description="`ready`, or `no_site`: no home site or no time zone.")
+    body: Body
+    at: str | None
+    site: str | None
+    timezone: str | None
+    min_altitude_deg: int = Field(description="The lowest altitude of the settings.")
+    bodies: list[BodyAltitude]
+    face: BodyFace | None
+    season: BodySeason | None = Field(description="Null for the Sun and the Moon.")
+    here: BodyHere | None

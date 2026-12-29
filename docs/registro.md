@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 835; senza fonte: 0.
-Fonti: C norma: 345; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 69; T tecnico: 290.
+Valori: 851; senza fonte: 0.
+Fonti: C norma: 356; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 71; T tecnico: 293.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -236,6 +236,13 @@ Fonti: C norma: 345; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 69; 
 | planner_search_name(q=) | `Query("", max_length=200)` | T |
 | planner_search_name(limit=) | `Query(7, ge=1, le=20)` | D tavola v84 Planner:749: 7 on the desktop |
 
+### api/planner_body.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _QUARTER | `90` | C Meeus, Astronomical Algorithms, 2nd ed., ch. 53 |
+| _MARGIN | `dt.timedelta(days=body_sky.DAYS + 2)` | T |
+
 ### api/plugin_values.py
 
 | simbolo | valore | fonte |
@@ -455,6 +462,10 @@ Fonti: C norma: 345; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 69; 
 | KEYS | `"planner_stars_frames": Key(int, 20, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"planner_stars_s": Key(int, 30, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"planner_small_pct": Key(int, 10, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_solar_alt_deg": Key(int, 30, "massa d'aria 2"),` | C airmass 2, 30 degrees, as a low object: ADR 0022 |
+| KEYS | `"planner_adc_deg": Key(int, 35, "BAA, M. Lewis 2021"),` | U M. Lewis, JBAA 131(5), 2021 |
+| KEYS | `"planner_spot_deg": Key(int, 91, _SPOT),` | U Sky & Telescope, from JUPOS |
+| KEYS | `"planner_spot_drift": Key(int, 175, _SPOT),` | U Sky & Telescope, from JUPOS |
 | KEYS | `"moon_broad_deg": Key(int, 120, "ACP e Telescopius"),` | U ACP, Telescopius; C Target Scheduler GetMoonAvoidanceLorentzianSeparation |
 | KEYS | `"moon_broad_days": Key(int, 10, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
 | KEYS | `"moon_oiii_deg": Key(int, 90, "Telescopius"),` | U Telescopius |
@@ -477,6 +488,10 @@ Fonti: C norma: 345; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 69; 
 | RANGES | `"planner_stars_s": (1, 1800),` | T |
 | RANGES | `"planner_margin_pct": (0, 100),` | T |
 | RANGES | `"planner_small_pct": (1, 100),` | T |
+| RANGES | `"planner_solar_alt_deg": (0, 90),` | T |
+| RANGES | `"planner_adc_deg": (0, 90),` | T |
+| RANGES | `"planner_spot_deg": (0, 360),` | T |
+| RANGES | `"planner_spot_drift": (-1000, 1000),` | T |
 | RANGES | `"moon_broad_deg": (0, 180),` | T |
 | RANGES | `"moon_broad_days": (1, 15),` | T |
 | RANGES | `"moon_oiii_deg": (0, 180),` | T |
@@ -529,6 +544,40 @@ Fonti: C norma: 345; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 69; 
 | BEYOND | `2.0` | T |
 | NAMED_FROM | `0.17` | P the board's: forty of its 235 units |
 | _MINUTES_A_DAY | `1440` | U |
+
+### ephemeris/globe.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| RADIUS_KM | `"sun": 695700, "moon": 1737.4, "mercury": 2440.53, "venus": 6051.8,...` | C IAU WGCCRE 2015, Archinal et al. 2018, table 4; NAIF pck00011.tpc |
+| RADIUS_KM | `"jupiter": 71492, "saturn": 60268, "uranus": 25559, "neptune": 24764,` | C IAU WGCCRE 2015, Archinal et al. 2018, table 4; NAIF pck00011.tpc |
+| FLATTENING | `"sun": 0, "moon": 0, "mercury": 1 - 2438.26 / 2440.53, "venus": 0,` | C as above |
+| FLATTENING | `"mars": 1 - 3376.20 / 3396.19, "jupiter": 1 - 66854 / 71492, "satur...` | C as above |
+| FLATTENING | `"uranus": 1 - 24973 / 25559, "neptune": 1 - 24341 / 24764,` | C as above |
+| _SPIN | `"sun": (286.13, 0, 63.87, 0, 84.176, 14.1844),` | C IAU WGCCRE 2015, tables 1-2; the Moon 2009 |
+| _SPIN | `"moon": (269.9949, 0.0031, 66.5392, 0.0130, 38.3213, 13.17635815),` | C IAU WGCCRE 2015, tables 1-2; the Moon 2009 |
+| _SPIN | `"mercury": (281.0103, -0.0328, 61.4155, -0.0049, 329.5988, 6.1385108),` | C IAU WGCCRE 2015, tables 1-2; the Moon 2009 |
+| _SPIN | `"venus": (272.76, 0, 67.16, 0, 160.20, -1.4813688),` | C IAU WGCCRE 2015, tables 1-2; the Moon 2009 |
+| _SPIN | `"mars": (317.269202, -0.10927547, 54.432516, -0.05827105, 176.04986...` | C IAU WGCCRE 2015, tables 1-2; the Moon 2009 |
+| _SPIN | `"jupiter": (268.056595, -0.006499, 64.495303, 0.002413, 284.95, 870...` | C IAU WGCCRE 2015, tables 1-2; the Moon 2009 |
+| _SPIN | `"saturn": (40.589, -0.036, 83.537, -0.004, 38.90, 810.7939024),` | C IAU WGCCRE 2015, tables 1-2; the Moon 2009 |
+| _SPIN | `"uranus": (257.311, 0, -15.175, 0, 203.81, -501.1600928),` | C IAU WGCCRE 2015, tables 1-2; the Moon 2009 |
+| _SPIN | `"neptune": (299.36, 0, 43.46, 0, 249.978, 541.1397757),` | C IAU WGCCRE 2015, tables 1-2; the Moon 2009 |
+| _MOON_TERMS | `(125.045, -0.0529921, -3.8787, 1.5419, 3.5610), (250.089, -0.105984...` | C IAU WGCCRE 2009, table 2, E1-E13 |
+| _MOON_TERMS | `(260.008, 13.0120009, 0.0700, -0.0278, -0.0642), (176.625, 13.34071...` | C IAU WGCCRE 2009, table 2, E1-E13 |
+| _MOON_TERMS | `(357.529, 0.9856003, 0, 0, 0.0252), (311.589, 26.4057084, 0.0072, -...` | C IAU WGCCRE 2009, table 2, E1-E13 |
+| _MOON_TERMS | `(134.963, 13.0649930, 0, 0.0009, -0.0047), (276.617, 0.3287146, 0, ...` | C IAU WGCCRE 2009, table 2, E1-E13 |
+| _MOON_TERMS | `(34.226, 1.7484877, 0, 0, 0.0028), (15.134, -0.1589763, -0.0052, 0....` | C IAU WGCCRE 2009, table 2, E1-E13 |
+| _MOON_TERMS | `(119.743, 0.0036096, 0, 0, 0.0040), (239.961, 0.1643573, 0, 0, 0.00...` | C IAU WGCCRE 2009, table 2, E1-E13 |
+| _MOON_TERMS | `(25.053, 12.9590088, 0.0043, -0.0009, -0.0044),` | C IAU WGCCRE 2009, table 2, E1-E13 |
+| _SLOW_TERMS | `"mars": ((79.398797, 0.5042615, 0.419057, 0, 0), (166.325722, 0.504...` | C IAU WGCCRE 2015, tables 1-2 |
+| _SLOW_TERMS | `(95.391654, 0.5042615, 0, 0, 0.584542)),` | C IAU WGCCRE 2015, tables 1-2 |
+| _SLOW_TERMS | `"neptune": ((357.85, 52.316, 0.70, -0.51, -0.48),),` | C IAU WGCCRE 2015, tables 1-2 |
+| _SECOND_SYSTEM | `(43.3, 870.270)` | C IAU WGCCRE 2015, table 1, note on Jupiter's systems I and II |
+| _J2000_JD | `2451545.0` | C IAU: the epoch J2000.0 |
+| _CENTURY_DAYS | `36525` | C IAU |
+| _MONTH_DAYS | `365.25 / 12` | C IAU |
+| _SEASON_DAYS | `800` | C NASA Planetary Fact Sheet, synodic periods |
 
 ### ephemeris/horizon.py
 
@@ -1508,6 +1557,15 @@ Fonti: C norma: 345; U usanza: 16; D metodo: 95; M misura: 28; P decisione: 69; 
 | SOURCES | `"SHASSA-H3", 4, "jpeg", "SHASSA \u00b7 Swarthmore College", dec_max...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | SOURCES | `"WSSA", 7, "fits", "WISE 12 \u00b5m \u00b7 Meisner & Finkbeiner 201...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | _PER_FOLDER | `10_000` | C IVOA HiPS 1.0, 4.1: NorderK/DirD/NpixN, D = (N / 10000) * 10000 |
+
+### spine/body_sky.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _STEP_MIN | `5` | T |
+| _CURVE_EVERY | `3` | T |
+| DAYS | `5` | P docs/domini/sistema-solare.md |
+| _LOOK_AHEAD | `dt.timedelta(hours=24)` | P docs/domini/sistema-solare.md |
 
 ### spine/catalog_sky.py
 

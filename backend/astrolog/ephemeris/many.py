@@ -127,7 +127,7 @@ def visible_s_many(
     sky: Sequence[tuple[dt.datetime, dt.datetime]],
 ) -> np.ndarray:
     """Seconds with a positive margin inside the allowed sky, per object: the margin straight
-    between samples, as `target._above` interpolates its edges."""
+    between samples, as `target.above` interpolates its edges."""
     t = _seconds(instants)
     first = instants[0]
     total = np.zeros(margins.shape[1])

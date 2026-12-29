@@ -6,7 +6,7 @@ import datetime as dt
 import functools
 from collections.abc import Sequence
 from importlib.resources import files
-from typing import Literal
+from typing import Literal, get_args
 
 import numpy as np
 from skyfield.api import load, load_file, wgs84
@@ -22,6 +22,7 @@ from .grid import night_grid, require_zone
 Body = Literal[
     "sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"
 ]  # fmt: skip
+ALL: tuple[Body, ...] = get_args(Body)  # every body, in the order above
 
 # A day in seconds.
 _DAY_S = 24 * SECONDS_PER_HOUR  # [C ISO 8601: a day is 24 hours]
@@ -118,7 +119,7 @@ def observed(
     return astrometric(body, instants, site).apparent()
 
 
-def _altaz(
+def altaz(
     body: Body, instants: Sequence[dt.datetime], latitude: float, longitude: float
 ) -> tuple[list[float], list[float]]:
     """Topocentric (the Moon's parallax is nearly a degree), geometric: no refraction."""
@@ -130,14 +131,14 @@ def body_altitudes(
     body: Body, instants: Sequence[dt.datetime], latitude: float, longitude: float
 ) -> list[float]:
     """Refraction lives in `RISESET_DEG`, a threshold, not in the altitude."""
-    return _altaz(body, instants, latitude, longitude)[0]
+    return altaz(body, instants, latitude, longitude)[0]
 
 
 def body_azimuths(
     body: Body, instants: Sequence[dt.datetime], latitude: float, longitude: float
 ) -> list[float]:
     """Degrees east of north."""
-    return _altaz(body, instants, latitude, longitude)[1]
+    return altaz(body, instants, latitude, longitude)[1]
 
 
 def sampled_night(

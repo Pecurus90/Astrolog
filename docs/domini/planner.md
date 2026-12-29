@@ -179,8 +179,8 @@ Nessun giudizio d'insieme. Un giudizio solo dove una fonte fissa il confine o Ma
   catalogo nel campo o mosaico ruotato; senza angolo cerchio del maggiore, senza dimensione niente.
 - **Ore visibili stanotte** contro le ore del progetto: numeri, senza giudizio.
 - **Momento migliore**: seeing previsto peggiorato con la massa d'aria, FWHM ∝ X^(3/5) (Roddier
-  1981); se il seeing Meteoblue e' gia' riferito all'altezza, non si corregge due volte (da
-  verificare al porting). Pillola verde «✓ migliore»; se anche l'ora migliore ha seeing cattivo lo
+  1981); il seeing Meteoblue si prende allo zenit
+  ([`sistema-solare.md`](sistema-solare.md)). Pillola verde «✓ migliore»; se anche l'ora migliore ha seeing cattivo lo
   dice il seeing, non la pillola.
 - **Campionamento planetario**: rapporto focale critico = 2 × pixel / lunghezza d'onda (Nyquist sul
   taglio della diffrazione), lunghezza d'onda del filtro, 400 nm senza filtro o a colori (Marco).
@@ -221,43 +221,12 @@ pubblica la pratica; senza giudizio, niente consiglio. Testi approvati:
 
 ### Il modo Sistema solare
 
-- Mercurio, Venere, Marte, Giove, Saturno, Urano, Nettuno, Luna e Sole, col setup vero o di prova.
-  In testa il corpo, data e ora (partenza adesso, o stanotte se e' giorno), il sito. Al centro il
-  corpo col rettangolo del sensore nelle coordinate del corpo, ruotabile 0-180°.
-- **Si salvano in Progetti, senza ore da raggiungere** (Marco, 19/10/2026): «Salva come progetto»,
-  campi in [`piano-della-notte.md`](piano-della-notte.md) (*Sistema solare*). AstroLog non guida
-  montatura ne' camera, e i video (SER, AVI) non entrano nell'archivio.
-- **Immagini**, ognuna col suo credito visibile: Luna HiPS `CDS/P/Moon/LROC-WAC-100m` (pubblico
-  dominio, LROC/ASU), zoomabile, nome IAU del cratere al clic (planetary-features del CDS); Sole
-  l'immagine del giorno da Helioviewer, SDO HMI luce bianca o GONG Hα, con «Courtesy of NASA/SDO <!-- software-ok -->
-  and the AIA, EVE, and HMI science teams» o il ringraziamento NSO; senza rete un disco grigio in
-  scala; pianeti una foto per corpo in scala, Hubble OPAL (CC BY 4.0) e NASA, licenza controllata
-  sulla pagina, «Foto per la scala: l'aspetto della notte cambia.».
-- Diametro apparente = 2 · atan(raggio / distanza) alla data (raggi NASA Planetary Fact Sheet);
-  accanto la prossima opposizione (Mercurio e Venere: massima elongazione).
-- **Calcoli nostri, senza librerie nuove**: fase, terminatore, colongitudine, librazione e asse
-  della Luna (Meeus cap. 53), P, B0, L0 del Sole (cap. 29), anelli di Saturno (cap. 45); test
-  contro JPL Horizons (quantita' 10, 13, 14, 15, 17).
-- **Mosaico di Luna e Sole**: pannelli fissati sul corpo (come Moon Panorama Maker), «Intero» o
-  «Zona»; sulla Luna solo la parte illuminata, e la stima dei pannelli usa lo stesso conto.
-  Sovrapposizione 20% di partenza (nessuno standard). Ordine: prima il terminatore («Il
-  terminatore cambia in circa 30 minuti: riprendilo per primo.», Omegon). Rotazione della camera
-  entro 10° o restano buchi.
-- **Una domanda, un giudizio**: «entra intero» si dice sotto «Campo», non sotto il diametro.
-- Numeri: diametro in ″ e in px, scala, campo, rapporto del setup e critico del filtro, per Luna e
-  Sole «km per pixel» e numero di pannelli.
+Corpi, ora migliore, disco, mosaico, immagini: [`sistema-solare.md`](sistema-solare.md).
 
-### Eventi e Macchia Rossa (Marco, 19/10/2026)
+### Eventi (Marco, 19/10/2026)
 
-Si disegnano ora, si costruiscono dopo il resto del Planner.
+Macchia Rossa e meridiano di Marte: [`sistema-solare.md`](sistema-solare.md).
 
-- **Macchia Rossa**, con Giove: i passaggi al meridiano centrale nella notte (Sistema II, Meeus
-  cap. 43; Project Pluto, circa un minuto), ognuno con una fascia di ±50 minuti sulla curva (Sky &
-  Telescope). Longitudine come Impostazione con data e deriva: **91° al 1/6/2026, 1.75° al mese**
-  (Sky & Telescope, da JUPOS). Disco di Giove girato al meridiano dell'ora scelta. Nessun
-  passaggio alto: «Nessun passaggio con Giove sopra {altezza minima}°.».
-- **Meridiano centrale di Marte** (Meeus cap. 42): numero e disco girato; mappa pubblica, licenza
-  controllata.
 - **Modo Eventi**, per il sito attivo, in lista per data dal piu' vicino; Criteri a pillole «Tutti
   · ISS · Eclissi · Occultazioni»; periodo in tendina, partenza da scegliere col backend:
   - **transiti della ISS su Sole e Luna**: ora al secondo, durata, diametro della ISS, larghezza

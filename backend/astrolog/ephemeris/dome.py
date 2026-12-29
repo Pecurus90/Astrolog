@@ -4,7 +4,6 @@ site, and where the Sun, the Moon and the planets stand among the stars."""
 import datetime as dt
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import get_args
 
 import numpy as np
 from scipy.spatial.transform import Rotation  # pyright: ignore[reportMissingTypeStubs]
@@ -61,5 +60,5 @@ def night(start: dt.datetime, latitude: float, longitude: float, hours: float) -
     return DomeNight(
         instants=instants,
         turns=_turns(instants, latitude, longitude),
-        tracks={b: _track(b, instants, latitude, longitude) for b in get_args(bodies.Body)},
+        tracks={b: _track(b, instants, latitude, longitude) for b in bodies.ALL},
     )

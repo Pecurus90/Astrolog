@@ -74,7 +74,7 @@ def target_night(  # noqa: PLR0913
         min(alt - _floor(min_altitude_deg, horizon, az), _top(ceiling, az) - alt)
         for alt, az in zip(alts, azs, strict=True)
     ]
-    visible = tuple(_local(s, start) for s in _intersect(_above(instants, margins), sky))
+    visible = tuple(_local(s, start) for s in intersect(above(instants, margins), sky))
     (top,) = many.highest_many(instants, np.array(alts)[:, None], sky)
     (transit,) = many.transits(instants, np.array(has)[:, None])
     return TargetNight(
@@ -102,7 +102,7 @@ def _local(span: Span, start: dt.datetime) -> Span:
     return span[0].astimezone(start.tzinfo), span[1].astimezone(start.tzinfo)
 
 
-def _above(instants: Sequence[dt.datetime], margins: Sequence[float]) -> list[Span]:
+def above(instants: Sequence[dt.datetime], margins: Sequence[float]) -> list[Span]:
     """Stretches with a positive margin, edges interpolated between samples."""
     out: list[Span] = []
     since = instants[0] if margins[0] > 0 else None
@@ -122,7 +122,7 @@ def _above(instants: Sequence[dt.datetime], margins: Sequence[float]) -> list[Sp
     return out
 
 
-def _intersect(a: Sequence[Span], b: Sequence[Span]) -> list[Span]:
+def intersect(a: Sequence[Span], b: Sequence[Span]) -> list[Span]:
     """Overlaps of two lists of time spans, sorted."""
     out = []
     for a0, a1 in a:
