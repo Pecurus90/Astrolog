@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16777 (funzioni 4853, componenti 845, costanti 3295, classi 1206, metodi 278, tipi 679, regole 5621).
+Voci: 16779 (funzioni 4855, componenti 845, costanti 3295, classi 1206, metodi 278, tipi 679, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -549,10 +549,10 @@ Voci: 16777 (funzioni 4853, componenti 845, costanti 3295, classi 1206, metodi 2
 
 ## backend/astrolog/api/models_planner_body_frame.py
 
+- `BodyFilter` classe: A filter to choose and the wavelength its critical ratio is computed on.
 - `BodyFrameIn` classe: Request to frame a body: one setup, vera or di prova, its Barlow, filter and angle.
 - `BodyMosaicIn` classe: The mosaic of the Moon or of the Sun.
 - `BodyMosaicIn._near` metodo: Within a degree of the disc's middle: a zone is drawn on the body.
-- `FilterOut` classe: A filter to choose and the wavelength its critical ratio is computed on.
 - `PlannerBodyFrame` classe: Answer of `POST /planner/bodies/{body}/frame`: numbers and shapes, computed.
 
 ## backend/astrolog/api/models_planner_create.py
@@ -5527,10 +5527,12 @@ Voci: 16777 (funzioni 4853, componenti 845, costanti 3295, classi 1206, metodi 2
 - `_SAME_DIGITS` costante: Decimals that make two numbers of a computation the same.
 - `_SIDE_POINTS` costante: Points on each side of what is to be shot: 4 arcsec apart on the Moon.
 - `_TURNING` costante: The planets whose turning blurs a long video.
+- `_centres` funzione: Of so many panels, evenly around the middle.
 - `_edge` funzione: The outline of what is to be shot, on the screen plane.
-- `_grid` funzione: Centres of the fewest panels that cover a stretch, evenly around its middle.
 - `_inside` funzione: Which points fall on what is to be shot.
+- `_needed` funzione: The fewest panels that cover a stretch; a rounding over a whole number asks no more.
 - `_panel` funzione: Four corners on the screen of a field whose centre is given in the camera's frame.
+- `_step` funzione: From a panel to the next.
 - `_terminator` funzione: How far toward the bright limb the terminator is, at each distance from the line that joins limb and centre: in radii, negative past half.
 - `_turned` funzione: Points by two turned on the screen, where a growing angle goes from North to East, left.
 - `critical_ratio` funzione: Two pixels in the finest detail the aperture passes.

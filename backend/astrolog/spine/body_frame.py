@@ -205,11 +205,20 @@ def _inside(points: np.ndarray, disc: Disc, zone: Zone | None) -> np.ndarray:
     return (across**2 + down**2 <= 1) & (-down >= _terminator(across, disc.lit_fraction))
 
 
-def _grid(low: float, high: float, side: float, overlap_pct: float) -> np.ndarray:
-    """Centres of the fewest panels that cover a stretch, evenly around its middle."""
-    step = side * (1 - overlap_pct / 100)
-    count = 1 + max(0, math.ceil(round((high - low - side) / step, _SAME_DIGITS)))
-    return (low + high) / 2 + (np.arange(count) - (count - 1) / 2) * step
+def _step(side: float, overlap_pct: float) -> float:
+    """From a panel to the next."""
+    return side * (1 - overlap_pct / 100)
+
+
+def _needed(stretch: float, side: float, overlap_pct: float) -> int:
+    """The fewest panels that cover a stretch; a rounding over a whole number asks no more."""
+    beyond = (stretch - side) / _step(side, overlap_pct)
+    return 1 + max(0, math.ceil(round(beyond, _SAME_DIGITS)))
+
+
+def _centres(middle: float, count: int, side: float, overlap_pct: float) -> np.ndarray:
+    """Of so many panels, evenly around the middle."""
+    return middle + (np.arange(count) - (count - 1) / 2) * _step(side, overlap_pct)
 
 
 def _panel(optics: Optics, centre: np.ndarray, rotation_deg: float) -> list[Point]:
@@ -230,10 +239,15 @@ def mosaic(optics: Optics, body: Body, disc: Disc, asked: Mosaic) -> Panels:
     shown = disc if body == "moon" else replace(disc, lit_fraction=1)
     edge = _turned(_edge(shown, asked.zone), -asked.rotation_deg)
     w, h = optics.width_arcsec, optics.height_arcsec
-    (left, top), (right, bottom) = edge.min(axis=0), edge.max(axis=0)
-    xs, ys = _grid(left, right, w, asked.overlap_pct), _grid(top, bottom, h, asked.overlap_pct)
-    if len(xs) * len(ys) > _PANELS_MOST:
-        return Panels(len(xs), len(ys), None, [])
+    low, high = edge.min(axis=0), edge.max(axis=0)
+    cols, rows = (
+        _needed(float(high[i] - low[i]), side, asked.overlap_pct) for i, side in enumerate((w, h))
+    )
+    if cols * rows > _PANELS_MOST:  # before any of them takes memory
+        return Panels(cols, rows, None, [])
+    middle = (low + high) / 2
+    xs = _centres(middle[0], cols, w, asked.overlap_pct)
+    ys = _centres(middle[1], rows, h, asked.overlap_pct)
     centres = np.array([(x, y) for y in ys for x in xs])
     away = np.abs(edge[None, :, :] - centres[:, None, :])
     # how far each point of the edge stays out of each panel, zero inside it
@@ -247,4 +261,4 @@ def mosaic(optics: Optics, body: Body, disc: Disc, asked: Mosaic) -> Panels:
         near = from_shadow.round(_SAME_DIGITS).tolist()
         centres = centres[sorted(range(len(near)), key=near.__getitem__)]
     drawn = [_panel(optics, c, asked.rotation_deg) for c in centres]
-    return Panels(len(xs), len(ys), len(drawn), drawn)
+    return Panels(cols, rows, len(drawn), drawn)

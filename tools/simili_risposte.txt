@@ -21063,11 +21063,11 @@ backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolo
 backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' richiesta contro risposta
 backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/api/models_planner_frame.py FrameIn: diversa perche' un setup solo, istante, barlow e filtro; quella due setup, griglia e centro
 backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' richiesta contro risposta di un'altra rotta
-backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' voce della tendina, quella giudica il rapporto
-backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/spine/body_frame.py critical_ratio: diversa perche' voce della tendina, quella calcola
-backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' filtro e lunghezza d'onda, quella e' il giudizio
-backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/spine/body_frame.py PlanetaryFilter: diversa perche' usa l'enum come chiave e ci aggiunge i nanometri
-backend/astrolog/api/models_planner_body_frame.py FilterOut -> backend/astrolog/api/models_projects.py NotFoundFilter: diversa perche' quella e' un filtro di frame non trovati
+backend/astrolog/api/models_planner_body_frame.py BodyFilter -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' voce della tendina, quella giudica il rapporto
+backend/astrolog/api/models_planner_body_frame.py BodyFilter -> backend/astrolog/spine/body_frame.py critical_ratio: diversa perche' voce della tendina, quella calcola
+backend/astrolog/api/models_planner_body_frame.py BodyFilter -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' filtro e lunghezza d'onda, quella e' il giudizio
+backend/astrolog/api/models_planner_body_frame.py BodyFilter -> backend/astrolog/spine/body_frame.py PlanetaryFilter: diversa perche' usa l'enum come chiave e ci aggiunge i nanometri
+backend/astrolog/api/models_planner_body_frame.py BodyFilter -> backend/astrolog/api/models_projects.py NotFoundFilter: diversa perche' quella e' un filtro di frame non trovati
 backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' numeri del setup, quella e' l'aspetto del corpo
 backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame -> backend/astrolog/api/models_planner_frame.py SetupFrame: diversa perche' rapporto critico, video, km e Luna; quella gradi, seeing e griglia scelta
 backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' quella e' cielo e ora migliore, senza setup
@@ -21110,7 +21110,7 @@ backend/astrolog/ephemeris/globe.py rotation_h -> backend/astrolog/api/models_pl
 backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' insieme chiuso contro giudizio
 backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/spine/body_frame.py critical_ratio: diversa perche' e' il suo argomento
 backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' filtro contro risultato
-backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/api/models_planner_body_frame.py FilterOut: diversa perche' FilterOut lo usa come chiave
+backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/api/models_planner_body_frame.py BodyFilter: diversa perche' FilterOut lo usa come chiave
 backend/astrolog/spine/body_frame.py PlanetaryFilter -> backend/astrolog/catalog/designation.py _planetary: diversa perche' quella legge sigle di nebulose planetarie
 backend/astrolog/spine/body_frame.py Optics -> backend/astrolog/api/planner_body.py _optics: diversa perche' quella la costruisce
 backend/astrolog/spine/body_frame.py Optics -> backend/astrolog/spine/rig_numbers.py _native_ratio: diversa perche' quella calcola il rapporto della sola ottica
@@ -21129,16 +21129,16 @@ backend/astrolog/spine/body_frame.py Optics.with_factor -> frontend/src/RicercaS
 backend/astrolog/spine/body_frame.py Optics.with_factor -> backend/astrolog/spine/planner_setups.py trial_setup: diversa perche' quella parte dai dati digitati; questa mette la barlow davanti a un setup qualunque, anche vero
 backend/astrolog/spine/body_frame.py CriticalRatio -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' e' il suo risultato
 backend/astrolog/spine/body_frame.py CriticalRatio -> frontend/src/PlannerInquadraSetup.tsx rigaDelCampo: diversa perche' quella formatta una riga
-backend/astrolog/spine/body_frame.py CriticalRatio -> backend/astrolog/api/models_planner_body_frame.py FilterOut: diversa perche' giudizio contro voce di tendina
+backend/astrolog/spine/body_frame.py CriticalRatio -> backend/astrolog/api/models_planner_body_frame.py BodyFilter: diversa perche' giudizio contro voce di tendina
 backend/astrolog/spine/body_frame.py CriticalRatio -> backend/astrolog/spine/body_frame.py Optics: diversa perche' giudizio contro numeri del setup
 backend/astrolog/spine/body_frame.py CriticalRatio -> backend/astrolog/spine/body_frame.py critical_ratio: diversa perche' contiene quel numero e il giudizio
 backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' la formula sola, quella la chiama e giudica
-backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/api/models_planner_body_frame.py FilterOut: diversa perche' calcolo contro voce di tendina
+backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/api/models_planner_body_frame.py BodyFilter: diversa perche' calcolo contro voce di tendina
 backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/catalog/designation.py _planetary: diversa perche' quella legge sigle
 backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' numero contro forma del giudizio
 backend/astrolog/spine/body_frame.py critical_ratio -> backend/astrolog/spine/body_frame.py PlanetaryFilter: diversa perche' lo prende come argomento
 backend/astrolog/spine/body_frame.py reached_ratio -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' lo restituisce
-backend/astrolog/spine/body_frame.py reached_ratio -> backend/astrolog/api/models_planner_body_frame.py FilterOut: diversa perche' giudizio contro voce di tendina
+backend/astrolog/spine/body_frame.py reached_ratio -> backend/astrolog/api/models_planner_body_frame.py BodyFilter: diversa perche' giudizio contro voce di tendina
 backend/astrolog/spine/body_frame.py reached_ratio -> backend/astrolog/spine/body_frame.py critical_ratio: diversa perche' la chiama e aggiunge raggiunto e barlow
 backend/astrolog/spine/body_frame.py reached_ratio -> backend/astrolog/spine/body_frame.py PlanetaryFilter: diversa perche' lo prende come argomento
 backend/astrolog/spine/body_frame.py reached_ratio -> frontend/src/PlannerInquadraSetup.tsx rigaDelCampo: diversa perche' quella formatta una riga
@@ -21246,3 +21246,20 @@ backend/astrolog/spine/body_frame.py _inside -> backend/astrolog/api/models_plan
 backend/astrolog/spine/body_frame.py field -> backend/astrolog/api/models_planner_frame.py SetupFrame: diversa perche' quattro angoli in secondi d'arco; quella tutto il campo su un oggetto del cielo profondo
 backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/spine/night_answer.py _edge: diversa perche' pannelli sul disco; quella un estremo della notte
 backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' calcola i pannelli; quella controlla la zona in ingresso
+backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame -> backend/astrolog/api/planner_body.py planner_body_frame: diversa perche' e' la forma della risposta; quella la calcola
+backend/astrolog/spine/body_frame.py _step -> backend/astrolog/spine/project_panels.py mosaic_side: diversa perche' da un pannello al successivo; quella il lato di tutta la griglia
+backend/astrolog/spine/body_frame.py _step -> backend/astrolog/spine/project_panels.py offsets: diversa perche' un passo solo, in secondi d'arco; quella i centri di una griglia gia' scelta, in gradi
+backend/astrolog/spine/body_frame.py _step -> backend/astrolog/spine/project_offers.py _overlap: diversa perche' dalla sovrapposizione il passo; quella dal passo la sovrapposizione dei frame
+backend/astrolog/spine/body_frame.py _step -> backend/astrolog/spine/planner_list.py rig_field: diversa perche' un passo fra pannelli; quella il campo di un setup
+backend/astrolog/spine/body_frame.py _step -> backend/astrolog/spine/body_frame.py _centres: diversa perche' il passo; quella lo usa per mettere i centri
+backend/astrolog/spine/body_frame.py _needed -> backend/astrolog/spine/project_panels.py mosaic_side: diversa perche' da quanto coprire al numero di pannelli; quella dal numero al lato
+backend/astrolog/spine/body_frame.py _needed -> backend/astrolog/spine/body_frame.py _step: diversa perche' conta i pannelli; quella e' il passo che usa
+backend/astrolog/spine/body_frame.py _needed -> backend/astrolog/spine/planner_list.py rig_field: diversa perche' conta pannelli; quella il campo di un setup
+backend/astrolog/spine/body_frame.py _needed -> backend/astrolog/spine/sky_objects.py least_mosaic: diversa perche' un lato, in chiuso e senza tetto; quella prova le griglie fino a 6 per un'ellisse girata
+backend/astrolog/spine/body_frame.py _needed -> backend/astrolog/api/sky_objects.py Mosaic: diversa perche' un conto; quella la forma di una griglia
+backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/spine/body_frame.py _step: diversa perche' mette i centri; quella e' il passo fra loro
+backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/robust.py _kth_gap: diversa perche' posti di pannelli; quella uno scarto fra valori ordinati
+backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/spine/project_panels.py mosaic_side: diversa perche' i centri; quella il lato di tutta la griglia
+backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/spine/body_frame.py mosaic: diversa perche' una riga di centri; quella tutto il mosaico
+backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/spine/project_offers.py mosaic_framing: diversa perche' posti sul disco; quella l'inquadratura di un mosaico riconosciuto
+backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/spine/body_frame.py _centres: diversa perche' tutto il mosaico; quella una riga di centri

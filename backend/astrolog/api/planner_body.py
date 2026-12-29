@@ -33,8 +33,8 @@ from .models_planner_body import (
     PlannerBody,
 )
 from .models_planner_body_frame import (
+    BodyFilter,
     BodyFrameIn,
-    FilterOut,
     PlannerBodyFrame,
 )
 from .planner import asked_setups
@@ -247,5 +247,5 @@ def planner_body_frame(
         longest_clip_s=body_frame.longest_clip_s(body, g.diameter_arcsec, optics.scale_arcsec_px),
         km_per_px=body_frame.km_per_px(optics.scale_arcsec_px, g.distance_km()) if wide else None,
         mosaic=_mosaic(optics, body, g, asked) if wide else None,
-        filters=[FilterOut(key=k, wavelength_nm=nm) for k, nm in body_frame.WAVELENGTH_NM.items()],
+        filters=[BodyFilter(key=k, wavelength_nm=nm) for k, nm in body_frame.WAVELENGTH_NM.items()],
     )

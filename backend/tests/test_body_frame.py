@@ -307,3 +307,7 @@ def test_too_many_panels_are_counted_and_not_drawn():
     m = body_frame.mosaic(minuscolo, "sun", PIENA, Mosaic())
     assert m.panels == [] and m.count is None
     assert m.cols == m.rows == 238
+    # un pixel assurdo: la griglia si conta senza costruirla
+    assurdo = body_frame.Optics(20000, 1e-9, 1e-9, 1e-9, 80)
+    m = body_frame.mosaic(assurdo, "sun", PIENA, Mosaic())
+    assert m.panels == [] and m.cols > 1e12

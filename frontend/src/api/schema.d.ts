@@ -5131,6 +5131,15 @@ export interface components {
             red_spot_deg: number | null;
         };
         /**
+         * BodyFilter
+         * @description A filter to choose and the wavelength its critical ratio is computed on.
+         */
+        BodyFilter: {
+            key: components["schemas"]["PlanetaryFilter"];
+            /** Wavelength Nm */
+            wavelength_nm: number;
+        };
+        /**
          * BodyFrameIn
          * @description Request to frame a body: one setup, vera or di prova, its Barlow, filter and angle.
          */
@@ -6876,6 +6885,38 @@ export interface components {
             in_rigs: components["schemas"]["PieceInRig"][];
             /** @description Null: it can be deleted. */
             delete_refused: components["schemas"]["DeleteRefused"] | null;
+        };
+        /**
+         * FilterOut
+         * @description A filter whose passband is unknown, to answer in To confirm: bands, frames, objects, rigs.
+         */
+        FilterOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Brand */
+            brand: string | null;
+            /** Model */
+            model: string | null;
+            /** Passband */
+            passband: string;
+            /** Is None */
+            is_none: boolean;
+            /** Bands */
+            bands: components["schemas"]["BandOut"][];
+            /** Frames */
+            frames: number;
+            /**
+             * Subjects
+             * @description The objects in the field, the most taken first.
+             */
+            subjects: components["schemas"]["Subject"][];
+            /**
+             * Rigs
+             * @description Optics and camera of its frames, most used first.
+             */
+            rigs: components["schemas"]["FrameRig"][];
         };
         /**
          * FilterRowIn
@@ -12105,7 +12146,7 @@ export interface components {
             /** @description The Moon and the Sun; null for a planet. */
             mosaic: components["schemas"]["Panels"] | null;
             /** Filters */
-            filters: components["schemas"]["astrolog__api__models_planner_body_frame__FilterOut"][];
+            filters: components["schemas"]["BodyFilter"][];
         };
         /**
          * PlannerCreate
@@ -14320,7 +14361,7 @@ export interface components {
              */
             lookalikes: components["schemas"]["LookalikeOut"][];
             /** Filters */
-            filters: components["schemas"]["astrolog__api__models_review__FilterOut"][];
+            filters: components["schemas"]["FilterOut"][];
             /**
              * Rig Choices
              * @description The rigs among which one answers a card that asks the camera.
@@ -19906,47 +19947,6 @@ export interface components {
              * @description Seconds of astronomical dark.
              */
             dark_s: number;
-        };
-        /**
-         * FilterOut
-         * @description A filter to choose and the wavelength its critical ratio is computed on.
-         */
-        astrolog__api__models_planner_body_frame__FilterOut: {
-            key: components["schemas"]["PlanetaryFilter"];
-            /** Wavelength Nm */
-            wavelength_nm: number;
-        };
-        /**
-         * FilterOut
-         * @description A filter whose passband is unknown, to answer in To confirm: bands, frames, objects, rigs.
-         */
-        astrolog__api__models_review__FilterOut: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Brand */
-            brand: string | null;
-            /** Model */
-            model: string | null;
-            /** Passband */
-            passband: string;
-            /** Is None */
-            is_none: boolean;
-            /** Bands */
-            bands: components["schemas"]["BandOut"][];
-            /** Frames */
-            frames: number;
-            /**
-             * Subjects
-             * @description The objects in the field, the most taken first.
-             */
-            subjects: components["schemas"]["Subject"][];
-            /**
-             * Rigs
-             * @description Optics and camera of its frames, most used first.
-             */
-            rigs: components["schemas"]["FrameRig"][];
         };
         /**
          * Edge

@@ -52,7 +52,7 @@ class BodyFrameIn(OneSetupIn):
     )
 
 
-class FilterOut(BaseModel):
+class BodyFilter(BaseModel):
     """A filter to choose and the wavelength its critical ratio is computed on."""
 
     key: PlanetaryFilter
@@ -81,4 +81,4 @@ class PlannerBodyFrame(BaseModel):
     )
     km_per_px: float | None = Field(description="In the middle of the disc; the Moon and the Sun.")
     mosaic: Panels | None = Field(description="The Moon and the Sun; null for a planet.")
-    filters: list[FilterOut]
+    filters: list[BodyFilter]
