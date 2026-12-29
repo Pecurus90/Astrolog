@@ -175,6 +175,37 @@ def test_five_days_ahead_the_first_only_with_what_is_left(conn):
     assert _ora(notti[0]["best"]["at"]) == _ora("2027-02-12T03:00:00+01:00")
 
 
+def test_the_sun_too_low_has_its_highest_hour_all_the_same(conn):
+    """A fine dicembre a 45 gradi nord culmina a 21,7: sotto soglia, ma si riprende lo stesso."""
+    _sito(conn)
+    qui = _chiedi(conn, "sun", "2026-12-29T08:00:00+01:00")["here"]
+    meglio = qui["best"]
+    assert meglio["low"] is True
+    assert meglio["moment"] == qui["highest"]
+    assert meglio["moment"]["altitude_deg"] == pytest.approx(21.7, abs=0.3)
+    assert _ora(meglio["moment"]["at"]).hour == 12
+    # la finestra e' quella in cui il sito lo vede, da adesso al tramonto
+    assert _ora(meglio["starts_at"]).hour == 8
+    assert _ora(meglio["ends_at"]).hour == 16
+    assert all(_ora(g["best"]["at"]).hour == 12 for g in qui["days"])
+    sera = _chiedi(conn, "sun", "2026-12-29T18:00:00+01:00")["here"]
+    # tramontato, ma oggi e' sorto: la riga del giorno non dice "non sorge"
+    assert sera["days"][0]["best"] is None
+    assert sera["days"][0]["highest"] == qui["days"][0]["highest"]
+    assert _ora(sera["best"]["moment"]["at"]).day == 30
+
+
+def test_the_sun_high_enough_and_the_others_low_keep_the_usable_rule(conn):
+    _sito(conn)
+    assert _chiedi(conn, "sun", "2027-06-21T08:00:00+02:00")["here"]["best"]["low"] is False
+    assert _chiedi(conn, "jupiter")["here"]["best"]["low"] is False
+    config.write(conn, "planner_solar_alt_deg", 40)
+    conn.commit()
+    venere = _chiedi(conn, "venus", "2026-12-29T03:00:00+01:00")["here"]
+    assert venere["best"] is None
+    assert venere["highest"]["altitude_deg"] == pytest.approx(30.3, abs=0.5)
+
+
 def test_the_lowest_altitude_is_the_settings_one(conn):
     _sito(conn)
     config.write(conn, "planner_solar_alt_deg", 70)
@@ -272,7 +303,7 @@ def test_the_season_tells_the_body_of_that_day_in_the_site_zone(conn):
     ("altezza", "serve"), [(0, False), (0.5, True), (34.9, True), (35, False), (-1, False)]
 )
 def test_the_corrector_serves_from_the_horizon_to_its_altitude(conn, altezza, serve):
-    cielo = body_sky.BodySky(altezza, 180, None, SeeingState.NOT_VISIBLE, [], [], [], [])
+    cielo = body_sky.BodySky(altezza, 180, None, None, SeeingState.NOT_VISIBLE, [], [], [], [])
     qui = planner_body._here(cielo, "mars", config.read(conn), RISESET_DEG)
     assert qui.corrector is serve
     assert qui.daylight is False  # tramontato proprio adesso

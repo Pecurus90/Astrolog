@@ -5,6 +5,8 @@ export const enParole = {
   "band.oiii": "OIII",
   "scan.duplicates": "{n} duplicates",
   "scan.duplicates.one": "1 duplicate",
+  "ui.mosaic.panels": "mosaic of {n} panels",
+  "ui.nights.next": "The next nights",
   "ui.word.all": "all",
   "ui.word.allFilters": "All filters",
   "ui.word.automatic": "Automatic",

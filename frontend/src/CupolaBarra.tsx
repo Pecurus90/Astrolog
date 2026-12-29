@@ -6,6 +6,7 @@ import type { Ora } from "./CupolaOra"
 import { fra, misto, type Notte } from "./cupola/conti"
 import { type Chiave, giornoEMese, numero, oraNelFuso, t } from "./i18n"
 import { trattiDelBuio } from "./Stanotte"
+import { ORA_MS } from "./tempo"
 
 // [T] Planner v139 `VOLTA`: the Sun's altitude each tone `--volta-1..8` stands for
 const VOLTA = [8, 2, -1, -4, -8, -12, -15.5, -18.5]
@@ -79,10 +80,9 @@ function disegnoDellaBarra(notte: Notte, { da, a }: Pick<Ora, "da" | "a">, zona:
     sopra = su
   }
 
-  const ORA = 3_600_000
   const ore = []
   // zones off by half an hour have their own whole hours
-  for (let x = Math.ceil(da / (ORA / 4)) * (ORA / 4); x <= a; x += ORA / 4) {
+  for (let x = Math.ceil(da / (ORA_MS / 4)) * (ORA_MS / 4); x <= a; x += ORA_MS / 4) {
     const scritta = oraNelFuso(x, zona)
     if (scritta.endsWith(":00")) ore.push({ x: pc(x), l: scritta.slice(0, 2) })
   }
@@ -222,13 +222,12 @@ export function CupolaBarra({
 
 // An hour back, the running night, an hour on, now.
 function Comandi({ ora }: { ora: Ora }) {
-  const ORA = 3_600_000
   return (
     <div className="al-riga al-spazio-2">
       <button
         type="button"
         className="al-bottone al-bottone--tenue al-bottone--icona"
-        onClick={() => ora.metti(ora.t - ORA)}
+        onClick={() => ora.metti(ora.t - ORA_MS)}
         aria-label={t("planner.time.before")}
       >
         {"\u22121 h"}
@@ -245,7 +244,7 @@ function Comandi({ ora }: { ora: Ora }) {
       <button
         type="button"
         className="al-bottone al-bottone--tenue al-bottone--icona"
-        onClick={() => ora.metti(ora.t + ORA)}
+        onClick={() => ora.metti(ora.t + ORA_MS)}
         aria-label={t("planner.time.after")}
       >
         {"+1 h"}

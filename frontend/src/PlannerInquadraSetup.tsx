@@ -92,16 +92,19 @@ export function notaDelSeeing(campo: PlannerFrame | undefined, sito: string): st
   return t(`planner.setup.seeing.${campo.seeing_state}` as Chiave)
 }
 
-// [T] Planner v139 174-188: the three popovers' places, Setup and Setup virtuale under the top
-// bar, Mosaico above the ruler (the phone moves them in vecchio/telefono.css until step 48)
+// [T] Planner v139 174-188, PlannerSolare2 31-38: the popovers' places, under the top bar,
+// Mosaico above the ruler (the phone moves them in vecchio/telefono.css until step 48)
 const POSTI = {
   setup: "al-pannello al-pannello--sopra al-plan__strato-43 al-entra",
   prova: "al-pannello al-pannello--sopra al-plan__strato-44 al-entra",
   mosaico: "al-pannello al-pannello--sopra al-plan__strato-45 al-entra",
+  corpo: "al-c-planner-solare__strato-24 al-fondo--carta al-ombra-3 al-tinta--testo",
+  setupSolare: "al-c-planner-solare__strato-25 al-fondo--carta al-ombra-3 al-tinta--testo",
+  mosaicoSolare: "al-c-planner-solare__strato-26 al-fondo--carta al-ombra-3 al-tinta--testo",
 } as const
 
 /** The veil and the box of a popover: a click on the veil closes, Esc too, Tab stays inside. */
-function Riquadro({
+export function Riquadro({
   onChiudi,
   posto,
   aria,
@@ -246,6 +249,38 @@ export interface Prova {
   camera: "mono" | "color"
 }
 
+/** The sensors we know, grouped by what they are made for. */
+export function TendinaDeiSensori({
+  gruppi,
+  scelto,
+  onScelto,
+}: {
+  gruppi: { use: Use; sensors: SensorOut[] }[]
+  scelto: string | null
+  onScelto: (id: string) => void
+}) {
+  return (
+    <label className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
+      {t("ui.word.sensor")}
+      <select
+        className="al-tendina al-tendina--piena"
+        value={scelto ?? ""}
+        onChange={(e) => onScelto(e.target.value)}
+      >
+        {gruppi.map((g) => (
+          <optgroup key={g.use} label={maiuscola(t(USO[g.use]))}>
+            {g.sensors.map((s) => (
+              <option key={`${g.use}-${s.id}`} value={s.id}>
+                {t("planner.trial.sensor.v", { nome: s.name, px: alPiu(s.pixel_um, 2) })}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 /** **Setup virtuale** (tavola v139 Planner 179-187): focal, reducer, sensor, camera; never
  *  saved. */
 export function SetupVirtuale({
@@ -304,24 +339,11 @@ export function SetupVirtuale({
           </span>
         </span>
       </div>
-      <label className="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">
-        {t("ui.word.sensor")}
-        <select
-          className="al-tendina al-tendina--piena"
-          value={prova.sensore ?? ""}
-          onChange={(e) => onProva({ ...prova, sensore: e.target.value })}
-        >
-          {gruppi.map((g) => (
-            <optgroup key={g.use} label={maiuscola(t(USO[g.use]))}>
-              {g.sensors.map((s) => (
-                <option key={`${g.use}-${s.id}`} value={s.id}>
-                  {t("planner.trial.sensor.v", { nome: s.name, px: alPiu(s.pixel_um, 2) })}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
+      <TendinaDeiSensori
+        gruppi={gruppi}
+        scelto={prova.sensore}
+        onScelto={(sensore) => onProva({ ...prova, sensore })}
+      />
       {vuoto && (
         <span className="al-testo al-testo--nota al-testo--tenue">
           {t("planner.trial.sensors.none")}

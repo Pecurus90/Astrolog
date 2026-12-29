@@ -6,6 +6,8 @@ export const itParole = {
   "band.oiii": "OIII",
   "scan.duplicates": "{n} duplicati",
   "scan.duplicates.one": "1 duplicato",
+  "ui.mosaic.panels": "mosaico di {n} pannelli",
+  "ui.nights.next": "Le prossime notti",
   "ui.word.all": "tutti",
   "ui.word.allFilters": "Tutti i filtri",
   "ui.word.automatic": "Automatico",

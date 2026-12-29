@@ -21,6 +21,7 @@ import { itRegistro } from "./it-registro"
 import { itRicerca } from "./it-ricerca"
 import { itSelezione } from "./it-selezione"
 import { itSito } from "./it-sito"
+import { itSolare } from "./it-solare"
 import { itSolver } from "./it-solver"
 import { itStanotte } from "./it-stanotte"
 import { itStatistiche } from "./it-statistiche"
@@ -44,6 +45,7 @@ export const it = {
   ...itArchivio,
   ...itGuscio,
   ...itSito,
+  ...itSolare,
   ...itSolver,
   ...itComponenti,
   ...itTelaio,

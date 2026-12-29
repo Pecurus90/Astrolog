@@ -31,10 +31,10 @@ export function LeNottiTelefono({ d, detto }: { d: TestaDelMeteo; detto: Previsi
   const [lungo, setLungo] = useState(false)
   const { quando, stato, conModello, conAggiorna, occupato, aggiorna } = d
   return (
-    <Carta formato="telefono" etichetta={t("meteo.title")} ritardo={0} padding="20px 0" gap="14">
+    <Carta formato="telefono" etichetta={t("ui.nights.next")} ritardo={0} padding="20px 0" gap="14">
       <div className="al-meteo__colonna-15">
         <div className="al-meteo__riga-17">
-          <span className="al-meteo__blocco-11">{t("meteo.title")}</span>
+          <span className="al-meteo__blocco-11">{t("ui.nights.next")}</span>
           <span className="al-meteo__riga-18">
             {conModello && <MenuDelModelloTelefono detto={detto} scegli={d.scegliModello} />}
             {conAggiorna && (

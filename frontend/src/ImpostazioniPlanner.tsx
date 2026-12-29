@@ -9,7 +9,7 @@ import { Tema, type Formato } from "./componenti/Tema"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { altezza } from "./ImpostazioniLuna"
 import type { Range } from "./api/tipi"
-import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
+import { type Chiave, giornoMeseAnno, numero, numeroNelCampo, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
 // A saved setting as `GET /settings` sends it; missing or null when never written.
@@ -19,10 +19,18 @@ type Valore = string | number | null | undefined
 type Scrivi = (values: Record<string, number | string>) => void
 
 /**
- * A threshold of the board's `SG`: hours are stored in minutes, so `scala` 60. `passo` is the
+ * A threshold of the board's `SG`: hours are stored in minutes, so `scala` 60;
+ * the Red Spot's drift in hundredths, so 100. `passo` is the
  * stored multiple the backend wants (`config.STEPS`).
  */
-type Soglia = { k: string; l: Chiave; fonte: Chiave; u: Chiave; scala: 1 | 60; passo?: number }
+type Soglia = {
+  k: string
+  l: Chiave
+  fonte: Chiave
+  u: Chiave
+  scala: 1 | 60 | 100
+  passo?: number
+}
 
 // Planner thresholds in Settings: altitude, time above it, good months, new project's hours, subs.
 const SOGLIE: readonly Soglia[] = [
@@ -92,6 +100,40 @@ const SOGLIE: readonly Soglia[] = [
   },
 ]
 
+// The Solar system's thresholds: usable altitude, dispersion corrector, the Red Spot's place.
+const SOGLIE_SOLARI: readonly Soglia[] = [
+  {
+    k: "planner_solar_alt_deg",
+    l: "settings.planner.solar.alt",
+    fonte: "settings.planner.alt.source",
+    u: "unit.deg",
+    scala: 1,
+  },
+  {
+    k: "planner_adc_deg",
+    l: "settings.planner.solar.adc",
+    fonte: "settings.planner.solar.adc.source",
+    u: "unit.deg",
+    scala: 1,
+  },
+  {
+    k: "planner_spot_deg",
+    l: "settings.planner.solar.spot",
+    fonte: "settings.planner.solar.spot.source",
+    u: "unit.deg",
+    scala: 1,
+  },
+  {
+    k: "planner_spot_drift",
+    l: "settings.planner.solar.drift",
+    fonte: "settings.planner.solar.spot.source",
+    u: "settings.planner.solar.drift.unit",
+    scala: 100,
+  },
+]
+// The day the Red Spot was at that longitude.
+const GIORNO_MACCHIA = "planner_spot_on"
+
 // The board's `luna.bersaglio` rows, one per `vocab.filters.MoonBand`.
 const BANDE: readonly { b: string; l: Chiave; fonte: Chiave }[] = [
   { b: "broad", l: "settings.planner.moon.broad", fonte: "settings.planner.moon.broad.source" },
@@ -144,6 +186,22 @@ export function Planner() {
       <div className={tel ? "al-colonna al-spazio-4" : "al-imp__griglia-2"}>
         <CartaSoglie
           formato={formato}
+          soglie={SOGLIE}
+          titolo={t("nav.planner")}
+          sotto={t("settings.planner.sub")}
+          letture={t("settings.planner.readers")}
+          values={values}
+          factory={factory}
+          misura={misura}
+          manda={manda}
+        />
+        <CartaSoglie
+          formato={formato}
+          soglie={SOGLIE_SOLARI}
+          giorno={GIORNO_MACCHIA}
+          titolo={t("ui.word.solarSystem")}
+          sotto={t("settings.planner.solar.sub")}
+          letture={t("settings.planner.solar.readers")}
           values={values}
           factory={factory}
           misura={misura}
@@ -190,12 +248,30 @@ function Testa({ tel, tit, sub }: { tel: boolean; tit: string; sub?: string }) {
 }
 
 // Planner thresholds card: a field per threshold with default and source, and a reset.
-function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
+function CartaSoglie({
+  formato,
+  soglie,
+  giorno,
+  titolo,
+  sotto,
+  letture,
+  values,
+  factory,
+  misura,
+  manda,
+}: Dati & {
+  soglie: readonly Soglia[]
+  /** A setting that is a day, written under the thresholds. */
+  giorno?: string
+  titolo: string
+  sotto: string
+  letture: string
+}) {
   const tel = formato === "telefono"
   const [scritti, setScritti] = useState<Record<string, string>>(() =>
-    Object.fromEntries(SOGLIE.map((s) => [s.k, nelCampo(values[s.k], s.scala)])),
+    Object.fromEntries(soglie.map((s) => [s.k, nelCampo(values[s.k], s.scala)])),
   )
-  const righe = SOGLIE.map((s) => {
+  const righe = soglie.map((s) => {
     const m = misura(s.k)
     const n = letto(scritti[s.k] ?? "", s.scala, m, s.passo)
     const err = Number.isNaN(n) ? fuori(m, s.scala) : ""
@@ -208,12 +284,17 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
     if (s.passo) setScritti((v) => ({ ...v, [s.k]: nelCampo(n, s.scala) }))
     if (n !== Number(values[s.k])) manda({ [s.k]: n })
   }
-  const diverse = SOGLIE.filter((s) => Number(values[s.k]) !== Number(factory[s.k]))
+  const cambiate =
+    soglie.some((s) => Number(values[s.k]) !== Number(factory[s.k])) ||
+    (giorno !== undefined && values[giorno] !== factory[giorno])
   const rimetti = () => {
-    setScritti(Object.fromEntries(SOGLIE.map((s) => [s.k, nelCampo(factory[s.k], s.scala)])))
-    manda(Object.fromEntries(SOGLIE.map((s) => [s.k, Number(factory[s.k])])))
+    setScritti(Object.fromEntries(soglie.map((s) => [s.k, nelCampo(factory[s.k], s.scala)])))
+    manda({
+      ...Object.fromEntries(soglie.map((s) => [s.k, Number(factory[s.k])])),
+      ...(giorno && { [giorno]: String(factory[giorno]) }),
+    })
   }
-  const bottone = diverse.length > 0 && (
+  const bottone = cambiate && (
     <a
       href="#"
       onClick={gesto(rimetti)}
@@ -227,8 +308,8 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
     </a>
   )
   return (
-    <CartaImpostazioni formato={formato} colonne={12} gap={0} etichetta={t("nav.planner")}>
-      <Testa tel={tel} tit={t("nav.planner")} sub={t("settings.planner.sub")} />
+    <CartaImpostazioni formato={formato} colonne={12} gap={0} etichetta={titolo}>
+      <Testa tel={tel} tit={titolo} sub={sotto} />
       {righe.map(({ s, n, err, p0, cambiato }) => {
         const unita = t(s.u, { n: "" }).trim()
         const fonte = t("settings.planner.start", {
@@ -287,11 +368,33 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
           </div>
         )
       })}
+      {giorno && (
+        <Riga
+          l={t("settings.planner.solar.spotOn")}
+          s={t("settings.planner.start", {
+            v: giornoMeseAnno(String(factory[giorno]), true),
+            fonte: t("settings.planner.solar.spot.source"),
+          })}
+        >
+          <input
+            type="date"
+            className="al-campo"
+            aria-label={t("settings.planner.solar.spotOn")}
+            key={String(values[giorno] ?? "")}
+            defaultValue={String(values[giorno] ?? "")}
+            // a year typed by hand passes through 0002: saved when one leaves
+            onBlur={(e) => {
+              const g = e.target.value
+              if (g && g !== values[giorno]) manda({ [giorno]: g })
+            }}
+          />
+        </Riga>
+      )}
       {tel ? (
         bottone
       ) : (
         <span className="al-imp__riga-21 al-separato al-testo al-testo--testo">
-          <span>{t("settings.planner.readers")}</span>
+          <span>{letture}</span>
           {bottone}
         </span>
       )}

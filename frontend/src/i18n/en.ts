@@ -24,6 +24,7 @@ import { enRegistro } from "./en-registro"
 import { enRicerca } from "./en-ricerca"
 import { enSelezione } from "./en-selezione"
 import { enSito } from "./en-sito"
+import { enSolare } from "./en-solare"
 import { enSolver } from "./en-solver"
 import { enStanotte } from "./en-stanotte"
 import { enStatistiche } from "./en-statistiche"
@@ -46,6 +47,7 @@ export const en = {
   ...enOggetto,
   ...enGuscio,
   ...enSito,
+  ...enSolare,
   ...enSolver,
   ...enMeteo,
   ...enComponenti,

@@ -53,9 +53,9 @@ const lontani = (a: Posto, b: Posto) => {
   return ra >= FERMO || Math.abs(a.dec - b.dec) >= FERMO
 }
 // a framing rotation rounded to whole degrees and wrapped into one half turn
-const giro = (r: number) => ((Math.round(r) % GIRO) + GIRO) % GIRO
+export const giro = (r: number) => ((Math.round(r) % GIRO) + GIRO) % GIRO
 // the field the backend writes from focal and sensor, not the one measured on solved frames
-const haCampo = (r: Rig) => r.numbers?.field.width != null && r.numbers.field.height != null
+export const haCampo = (r: Rig) => r.numbers?.field.width != null && r.numbers.field.height != null
 
 /**
  * State and names of Planner > Inquadratura, shared by the desktop page and the phone sheet:

@@ -5131,6 +5131,11 @@ export interface components {
             ends_at: string;
             /** Minutes */
             minutes: number;
+            /**
+             * Low
+             * @description Under the lowest usable altitude, the Sun alone: its highest point all the same, and the stretch in which the site sees it.
+             */
+            low: boolean;
         };
         /**
          * BodyCurvePoint
@@ -5160,6 +5165,8 @@ export interface components {
             date: string;
             /** @description Null: never up enough, or already over. */
             best: components["schemas"]["BodyMoment"] | null;
+            /** @description Where it gets, however low, with the sky dark if it needs it, past hours of that day too; null: never up. */
+            highest: components["schemas"]["BodyMoment"] | null;
         };
         /**
          * BodyFace
@@ -5304,6 +5311,8 @@ export interface components {
             daylight: boolean;
             /** @description Null: never up enough in the next 24 hours. */
             best: components["schemas"]["BodyBest"] | null;
+            /** @description As a day's, in the next 24 hours. */
+            highest: components["schemas"]["BodyMoment"] | null;
             seeing_state: components["schemas"]["SeeingState"];
             /** Days */
             days: components["schemas"]["BodyDay"][];

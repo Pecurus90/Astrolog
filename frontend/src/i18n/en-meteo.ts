@@ -105,7 +105,6 @@ export const enMeteo = {
   // La licenza Copernicus chiede queste parole, con l'anno dei dati, e la frase sulla responsabilita'.
   "weather.attribution.cams":
     "Aerosol and dust: Generated using Copernicus Atmosphere Monitoring Service information {anno}. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.",
-  "meteo.title": "The next nights",
   "meteo.refresh.label": "Refresh the forecast",
   "meteo.model.label": "Model: {m}",
   "meteo.model.failed": "Model change failed: AstroLog is not responding. {m} stays.",

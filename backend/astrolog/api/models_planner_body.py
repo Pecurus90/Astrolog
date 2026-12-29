@@ -73,6 +73,10 @@ class BodyBest(BaseModel):
     starts_at: str
     ends_at: str
     minutes: int
+    low: bool = Field(
+        description="Under the lowest usable altitude, the Sun alone: its highest point all the "
+        "same, and the stretch in which the site sees it."
+    )
 
 
 class BodyDay(BaseModel):
@@ -80,6 +84,10 @@ class BodyDay(BaseModel):
 
     date: str
     best: BodyMoment | None = Field(description="Null: never up enough, or already over.")
+    highest: BodyMoment | None = Field(
+        description="Where it gets, however low, with the sky dark if it needs it, past hours of "
+        "that day too; null: never up."
+    )
 
 
 class BodyCurvePoint(BaseModel):
@@ -121,6 +129,7 @@ class BodyHere(BaseModel):
     )
     daylight: bool = Field(description="The Sun is up at the instant asked.")
     best: BodyBest | None = Field(description="Null: never up enough in the next 24 hours.")
+    highest: BodyMoment | None = Field(description="As a day's, in the next 24 hours.")
     seeing_state: SeeingState
     days: list[BodyDay]
     curve: list[BodyCurvePoint]

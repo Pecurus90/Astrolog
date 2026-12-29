@@ -154,7 +154,7 @@ export function pezzi(r: Riga): Pezzi {
   const nome = r.name ?? r.key
   const mosaico = r.panels !== null
   const comune =
-    r.common_name ?? (mosaico ? t("archive.mosaic.of", { n: numero(r.panels ?? 0) }) : "")
+    r.common_name ?? (mosaico ? t("ui.mosaic.panels", { n: numero(r.panels ?? 0) }) : "")
   const tipo = tipoDi(r)
   const sub = [
     tipo ? t(tipo) : t("archive.unknown.type"),

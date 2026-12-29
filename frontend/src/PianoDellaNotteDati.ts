@@ -3,6 +3,7 @@ import type { AzionePiano, PianoPagina } from "./api/pianoDellaNotte"
 import { ESITO, type EsitoNotte, PAROLA } from "./componenti/esito"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { type Chiave, minutiOOre, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import { MINUTO_MS } from "./tempo"
 
 /**
  * The words and places of the **Piano della notte** (board v100+v101): every number comes
@@ -29,8 +30,6 @@ type Luna = components["schemas"]["PlanMoon"]
 // A stretch of the dark by the Moon rule: the strip under the Moon.
 type Tratto = components["schemas"]["ShootingSpan"]
 
-// A minute in the milliseconds of `Date`.
-export const MINUTO_MS = 60_000
 // [T] Piano della notte v100 `ticks`: a tick every hour of the axis
 const ORA_MIN = 60
 

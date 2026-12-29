@@ -101,6 +101,16 @@ export const enImpostazioni = {
   "settings.planner.start": "default {v} · {fonte}", // glifo-ok: testo della tavola
   "settings.planner.changed": "· changed", // glifo-ok: testo della tavola
   "settings.planner.readers": "The Planner, Projects and the Night plan read these values.",
+  "settings.planner.solar.sub": "usable altitude, dispersion, Red Spot",
+  "settings.planner.solar.alt": "Lowest altitude, Solar system",
+  "settings.planner.solar.adc": "Dispersion corrector (ADC): needed below",
+  "settings.planner.solar.adc.source": "BAA, M. Lewis 2021",
+  "settings.planner.solar.spot": "Red Spot: longitude, System II",
+  "settings.planner.solar.spot.source": "Sky & Telescope, from JUPOS",
+  "settings.planner.solar.spotOn": "Red Spot: day of the longitude",
+  "settings.planner.solar.drift": "Red Spot: drift in longitude",
+  "settings.planner.solar.drift.unit": "{n} \u00b0/month",
+  "settings.planner.solar.readers": "The Planner reads these values in the Solar system.",
   "settings.planner.reset": "Restore the default values",
   "settings.planner.hours": "{n} h",
   "settings.planner.pct": "{n} %",

@@ -58,6 +58,12 @@ passaggio = il meridiano centrale la raggiunge; un errore di 1 grado vale 1,7 mi
   (`no_key`, `no_forecast`), anche se quel punto ha la sua previsione.
 - **Utile** = sopra il piu' alto fra altezza minima e bordo basso, sotto il bordo alto, e col Sole
   sotto l'orizzonte; Sole, Mercurio e Venere a qualunque ora.
+- **Mai abbastanza alto**: `highest` dice il punto piu' alto e la sua ora, a cielo scuro se al corpo
+  serve e dove il sito lo vede (oltre i suoi bordi).
+- **Il Sole ha sempre la sua ora** (Marco 29/12/2026): se resta sotto la soglia vale il punto piu'
+  alto, con l'avviso (`best.low`): non c'e' un'altra notte da aspettare, e d'inverno a 45° nord sta
+  sempre sotto 30°. La finestra e' allora quella in cui il sito lo vede.
+  Di un giorno vale anche il punto gia' passato: la sera il Sole non «non sorge».
 - La **finestra** e' il tratto continuo attorno all'ora migliore, dall'istante scelto in poi.
 - **Notti**: cinque, la prima e' quella dell'istante, con cio' che ne resta. Da mezzogiorno a
   mezzogiorno; per Sole, Mercurio e Venere il giorno da mezzanotte a mezzanotte, che il mezzogiorno
@@ -98,7 +104,8 @@ angolo. Regole e fonti dei giudizi in [`planner.md`](planner.md), *I giudizi*.
 
 ## La pagina
 
-- In testa il corpo, data e ora (partenza adesso, o stanotte se e' giorno), il sito. Al centro il
+- In testa il corpo; nella carta «Quando» data, ora e sito. Si parte da adesso; di giorno Luna e
+  pianeti della notte partono da stanotte, da quando sono utili (se non lo sono mai, da adesso). Al centro il
   corpo col rettangolo del sensore, ruotabile 0-180°; setup vero o di prova.
 - **Si salvano in Progetti, senza ore da raggiungere** (Marco, 19/10/2026): «Salva come progetto»,
   campi in [`piano-della-notte.md`](piano-della-notte.md) (*Sistema solare*). AstroLog non guida
@@ -143,3 +150,5 @@ avvolgere sul disco mostra asse, fase e meridiano veri dell'ora scelta, anche se
 | Tocco la Luna e leggo il nome | `test_a_click_on_the_moon_says_its_name`, `test_a_place_on_the_disc_is_the_place_on_the_moon`, `test_a_click_finds_the_smallest_feature_that_holds_it` |
 | Vedo il Sole di oggi; senza rete l'ultimo visto | `test_the_last_picture_is_brought_and_kept_with_its_instant`, `test_without_network_the_kept_one_and_a_try_a_minute`, `test_it_is_asked_once_an_hour_each_light_on_its_own` |
 | Ogni immagine dice di chi e' | `test_every_picture_says_who_to_thank_and_the_notice_has_it` |
+| Il Sole basso ha lo stesso la sua ora | `test_the_sun_too_low_has_its_highest_hour_all_the_same` |
+| Un corpo che resta basso dice quanto sale e quando | `test_the_sun_high_enough_and_the_others_low_keep_the_usable_rule`, `test_the_highest_is_said_even_when_too_low_and_only_with_the_sky_open` |

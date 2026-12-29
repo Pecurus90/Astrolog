@@ -4,6 +4,7 @@ import { useListaPlanner, useOggettoPlanner } from "./api/planner"
 import { useCornicePiena } from "./cornicePiena"
 import { useProgetti } from "./api/progetti"
 import type { Vista } from "./api/cupola"
+import type { Corpo } from "./api/solare"
 import { CieloCriteri, type DatiDeiCriteri } from "./CieloCriteri"
 import {
   CieloLista,
@@ -23,25 +24,27 @@ import { Tema } from "./componenti/Tema"
 import { CupolaCielo } from "./CupolaCielo"
 import { campoDelVolo, useCupola } from "./CupolaDati"
 import type { Motore } from "./cupola/motore"
-import { type Chiave, oreEMinuti, t, maiuscola } from "./i18n"
+import { oreEMinuti, t, maiuscola } from "./i18n"
 import { PlannerCerca } from "./PlannerCerca"
 import { PlannerInquadra, type SetupInUso } from "./PlannerInquadra"
 import type { Prova } from "./PlannerInquadraSetup"
 import { PlannerInquadraTelefono } from "./PlannerInquadraTelefono"
 import { CRITERI_DI_PARTENZA, type Criteri, domanda, riassunto } from "./PlannerDati"
 import { PlannerScheda } from "./PlannerScheda"
+import { PlannerSolare } from "./PlannerSolare"
+import { CORPI, chiaveDelCorpo, corpoDellaChiave } from "./PlannerSolareDati"
 import { ErroreDeiProgetti } from "./ProgettiPezzi"
 import { usePreferenze } from "./preferenze"
 import { useStanotte } from "./Stanotte"
 
 // [T] "Mostra tutti": the route has no ceiling, this one is above any catalogue's rows
 const TUTTE = 1_000_000
-// Planner mode switch (deep sky, solar system, events), each with whether it is available
-const MODI: readonly [Chiave, boolean][] = [
-  ["planner.mode.deep", true],
-  ["ui.word.solarSystem", false],
-  ["planner.mode.events", false],
-]
+// Planner mode switch (deep sky, solar system, events), a null key where the mode is not there yet
+const MODI = [
+  { k: "deep", l: "planner.mode.deep" },
+  { k: "solar", l: "ui.word.solarSystem" },
+  { k: null, l: "planner.mode.events" },
+] as const
 // The sky's height: the night's bar stays on the screen (Marco 28/12). [T] Planner v139 898 `altD`
 // for the Inquadratura; the phone keeps v84's
 const ALTEZZA = {
@@ -100,6 +103,8 @@ export function Planner() {
   }
 
   const scelto = indirizzo.get("sel")
+  // the Solar system has its own address: the body is the mode
+  const corpo = tel ? null : corpoDellaChiave(indirizzo.get("corpo"))
   const piano = indirizzo.get("piano")
   // `setup`: the rig the plan opens on (Archivio, Progetti); `p`: a project, read once
   const setupScritto = Number(indirizzo.get("setup"))
@@ -126,7 +131,7 @@ export function Planner() {
   const inquadra = piano !== null && piano === scelto && oggetto.data !== undefined
   const qui = scelto !== null ? (oggetto.data ?? null) : null
   const cupola = useCupola({
-    accesa: !tel && !inquadra,
+    accesa: !tel && !inquadra && corpo === null,
     stanotte,
     righe: lista.data?.rows,
     scelto: qui?.row ?? null,
@@ -170,8 +175,17 @@ export function Planner() {
     setIndirizzo(dopo, { replace: true })
   }, [daProgetto, progettiLetti, progettoDaAprire, indirizzo, setIndirizzo])
 
+  const vaiAlCorpo = (c: Corpo | null) => {
+    annullaVolo()
+    const dopo = new URLSearchParams(indirizzo)
+    for (const k of ["sel", "piano", "corpo"]) dopo.delete(k)
+    if (c) dopo.set("corpo", chiaveDelCorpo(c))
+    setIndirizzo(dopo, { replace: true })
+  }
   const scegli = (key: string) => {
-    segna(key, null)
+    const c = corpoDellaChiave(key)
+    if (c) vaiAlCorpo(c)
+    else segna(key, null)
     setQ("")
     setCercaAperta(false)
     setCercaTel(false)
@@ -492,26 +506,41 @@ export function Planner() {
                 classe="al-scelta--sottili"
                 etichetta={t("planner.modes")}
                 formato={formato}
-                opzioni={MODI.map(([k, attivo]) => ({ l: t(k), sel: attivo, no: !attivo }))}
+                opzioni={MODI.map(({ k, l }) => ({
+                  l: t(l),
+                  sel: k === (corpo ? "solar" : "deep"),
+                  no: k === null || (k === "solar" && tel),
+                  on: () => vaiAlCorpo(k === "solar" ? (corpo ?? CORPI[0] ?? null) : null),
+                }))}
               />
             </div>
           )}
-          <section
-            aria-label={
-              inquadra && oggetto.data
-                ? t("planner.plan.aria", { id: oggetto.data.row.name })
-                : sito
-                  ? t("planner.sky", { sito })
-                  : t("planner.sky.noSite")
-            }
-            className="al-plan__blocco-2 al-cielo al-tinta--cielo-testo al-carattere al-angolo-5 al-plan__blocco-7"
-            style={
-              { "--plan-height": inquadra ? ALTEZZA.inquadra : ALTEZZA[formato] } as CSSProperties
-            }
-            data-mostra="true"
-          >
-            {dentro}
-          </section>
+          {corpo ? (
+            <PlannerSolare
+              corpo={corpo}
+              setupIniziale={setupIniziale}
+              altezza={ALTEZZA.desktop}
+              onCorpo={vaiAlCorpo}
+              onSito={() => void vai("/impostazioni/siti")}
+            />
+          ) : (
+            <section
+              aria-label={
+                inquadra && oggetto.data
+                  ? t("planner.plan.aria", { id: oggetto.data.row.name })
+                  : sito
+                    ? t("planner.sky", { sito })
+                    : t("planner.sky.noSite")
+              }
+              className="al-plan__blocco-2 al-cielo al-tinta--cielo-testo al-carattere al-angolo-5 al-plan__blocco-7"
+              style={
+                { "--plan-height": inquadra ? ALTEZZA.inquadra : ALTEZZA[formato] } as CSSProperties
+              }
+              data-mostra="true"
+            >
+              {dentro}
+            </section>
+          )}
           {tel && listaTel && !inquadra && (
             <Carta formato="telefono">
               <div ref={testaLista} className="al-riga al-tra al-spazio-3">
@@ -530,7 +559,7 @@ export function Planner() {
               {laLista}
             </Carta>
           )}
-          {avvisi.length > 0 && !(tel && inquadra) && (
+          {avvisi.length > 0 && !corpo && !(tel && inquadra) && (
             <div className="al-comune__griglia-3">
               {avvisi.map((a, i) => (
                 <div key={i} className="al-foglio__carta--larga">

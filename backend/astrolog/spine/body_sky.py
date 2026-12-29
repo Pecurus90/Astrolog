@@ -29,6 +29,8 @@ DAYS = 5  # [P docs/domini/sistema-solare.md] the days ahead, the one of the ins
 _LOOK_AHEAD = dt.timedelta(hours=24)
 # Shot in full daylight too: their day runs midnight to midnight, or noon would cut it in two.
 _BY_DAY = frozenset({"sun", "mercury", "venus"})
+# [D sistema-solare.md] The Sun has a best hour every day: there is no other night to wait for.
+_ANY_ALTITUDE = frozenset({"sun"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,15 +44,23 @@ class Moment:
 
 @dataclass(frozen=True, slots=True)
 class Best:
-    """The best moment ahead and the unbroken stretch around it."""
+    """The best moment ahead and the unbroken stretch around it; `low`: under the lowest usable
+    altitude, said of the Sun alone."""
 
     moment: Moment
     starts_at: dt.datetime
     ends_at: dt.datetime
+    low: bool = False
 
 
-# A night by the date it starts on, or a day, and its best moment; None: it is never up enough.
-type Day = tuple[str, Moment | None]
+@dataclass(frozen=True, slots=True)
+class Day:
+    """A night by the date it starts on, or a day: `best` None, never up enough; `highest` where it
+    gets while the sky is good for it, past hours too, None: never over the horizon then."""
+
+    starts_on: str
+    best: Moment | None
+    highest: Moment | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +88,7 @@ class BodySky:
     altitude_deg: float
     azimuth_deg: float
     best: Best | None
+    highest: Moment | None
     seeing_state: SeeingState
     days: list[Day]
     curve: list[CurvePoint]
@@ -119,6 +130,7 @@ class _Samples:
     altitude: np.ndarray
     floor: np.ndarray
     margin: np.ndarray  # over 0 where it can be shot
+    seen: np.ndarray  # over 0 where the site sees it, however low, and the sky is good for it
     sun: np.ndarray
     seeing: np.ndarray  # nan where not forecast or under the horizon
 
@@ -139,6 +151,12 @@ class _Samples:
         """The samples between the two where it can be shot."""
         inside = np.array([lo <= t < hi for t in self.instants])
         return np.flatnonzero(inside & (self.margin > 0))
+
+    def highest(self, lo: dt.datetime, hi: dt.datetime) -> int | None:
+        """The sample where it is highest among those where the site sees it, however low."""
+        inside = np.array([lo <= t < hi for t in self.instants])
+        up = np.flatnonzero(inside & (self.seen > 0))
+        return int(up[np.argmax(self.altitude[up])]) if len(up) else None
 
     def all_forecast(self, usable: np.ndarray) -> bool:
         """Every one has its seeing: half a forecast would choose the hours it covers."""
@@ -193,15 +211,18 @@ def _samples(
     instants = night_grid(span[0], hours=span_h, step_min=_STEP_MIN)
     altitude, azimuth = _site_altaz(body, instants, site)
     sun_alt = _site_altaz("sun", instants, site)[0]
-    floor = np.full(len(instants), float(lowest_deg))
+    edge = np.zeros(len(instants))
     if site.horizon is not None:
-        floor = np.maximum(floor, horizon_many(site.horizon, azimuth))
-    margin = altitude - floor
+        edge = np.maximum(edge, horizon_many(site.horizon, azimuth))
+    room = np.full(len(instants), np.inf)  # how far from what hides it: a roof, the day
     if site.ceiling is not None:
-        margin = np.minimum(margin, horizon_many(site.ceiling, azimuth) - altitude)
+        room = np.minimum(room, horizon_many(site.ceiling, azimuth) - altitude)
     if body not in _BY_DAY:
-        margin = np.minimum(margin, RISESET_DEG - sun_alt)
-    return _Samples(instants, altitude, floor, margin, sun_alt, _seeing(hours, instants, altitude))
+        room = np.minimum(room, RISESET_DEG - sun_alt)
+    floor = np.maximum(edge, float(lowest_deg))
+    margin, seen = (np.minimum(altitude - low, room) for low in (floor, edge))
+    seeing = _seeing(hours, instants, altitude)
+    return _Samples(instants, altitude, floor, margin, seen, sun_alt, seeing)
 
 
 def _forecast(conn: sqlite3.Connection, site: Site, first: str) -> dict[dt.datetime, float]:
@@ -216,14 +237,19 @@ def _forecast(conn: sqlite3.Connection, site: Site, first: str) -> dict[dt.datet
     return out
 
 
-def _best(s: _Samples, at: dt.datetime, zone: dt.tzinfo) -> Best | None:
-    """The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on."""
-    i = s.best(at, at + _LOOK_AHEAD)
+def _best(s: _Samples, at: dt.datetime, zone: dt.tzinfo, *, low: bool) -> Best | None:
+    """The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on. `low`:
+    never up enough, the highest point stands for it."""
+    i, margin, under = s.best(at, at + _LOOK_AHEAD), s.margin, False
+    if i is None and low:
+        i, margin, under = s.highest(at, at + _LOOK_AHEAD), s.seen, True
     if i is None:
         return None
     here = s.instants[i]
-    starts, ends = next(t for t in target.above(s.instants, s.margin.tolist()) if t[1] >= here)
-    return Best(s.moment(i, zone), max(starts, at).astimezone(zone), ends.astimezone(zone))
+    starts, ends = next(t for t in target.above(s.instants, margin.tolist()) if t[1] >= here)
+    return Best(
+        s.moment(i, zone), max(starts, at).astimezone(zone), ends.astimezone(zone), low=under
+    )
 
 
 def red_spot(prefs: Preferences) -> globe.RedSpot:
@@ -244,6 +270,20 @@ def _passages(s: _Samples, w: _Window, prefs: Preferences, zone: dt.tzinfo) -> l
     return out
 
 
+def _day(s: _Samples, w: _Window, at: dt.datetime, zone: dt.tzinfo, *, low: bool) -> Day:
+    """The best of what is left of a window from `at` on; `low` as in `_best`."""
+    lo = max(w.start, at)
+    # how high it gets is the whole day's: past the top it did rise
+    best, top = s.best(lo, w.end), s.highest(w.start, w.end)
+    if best is None and low:
+        best = s.highest(lo, w.end)
+    return Day(
+        w.date,
+        None if best is None else s.moment(best, zone),
+        None if top is None else s.moment(top, zone),
+    )
+
+
 def sky(conn: sqlite3.Connection, site: Site, body: Body, at: dt.datetime) -> BodySky:
     """What the page shows of a body at `at`; the site must have its zone."""
     prefs = config.read(conn)
@@ -254,7 +294,9 @@ def sky(conn: sqlite3.Connection, site: Site, body: Body, at: dt.datetime) -> Bo
     s = _samples(
         body, site, prefs.planner_solar_alt_deg, hours, (windows[0].start, windows[-1].end)
     )
-    best = _best(s, at, zone)
+    low = body in _ANY_ALTITUDE
+    best = _best(s, at, zone, low=low)
+    top = s.highest(at, at + _LOOK_AHEAD)
     drawn = [i for i, t in enumerate(s.instants) if t <= windows[0].end][::_CURVE_EVERY]
     altitude, azimuth = _site_altaz(body, [at], site)
     lit = drawn[-1] + 1
@@ -262,12 +304,9 @@ def sky(conn: sqlite3.Connection, site: Site, body: Body, at: dt.datetime) -> Bo
         altitude_deg=float(altitude[0]),
         azimuth_deg=float(azimuth[0]),
         best=best,
+        highest=None if top is None else s.moment(top, zone),
         seeing_state=_seeing_state(prefs, s, at),
-        days=[
-            (w.date, None if i is None else s.moment(i, zone))
-            for w in windows
-            for i in [s.best(max(w.start, at), w.end)]
-        ],
+        days=[_day(s, w, at, zone, low=low) for w in windows],
         curve=[CurvePoint(s.moment(i, zone), float(s.floor[i]), s.can(i)) for i in drawn],
         bands=sun.bands_of(s.instants[:lit], s.sun[:lit].tolist(), zone),
         passages=_passages(s, windows[0], prefs, zone) if body == "jupiter" else [],

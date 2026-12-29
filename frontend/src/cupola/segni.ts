@@ -331,7 +331,8 @@ function segnaCorpi({ d, m, f }: Penna) {
   for (const corpo of CORPI) {
     const b = d.notte.corpo(corpo, d.t)
     const p = b && m.cielo(b.ra, b.dec)
-    if (p && f.libero(p, [-12, -12, 90, 22])) f.metti(p, `c:${corpo}`, { tipo: "corpo", corpo })
+    if (p && f.libero(p, [-12, -12, 90, 22]))
+      f.metti(p, `c:${corpo}`, { tipo: "corpo", corpo }, `body:${corpo}`)
   }
 }
 

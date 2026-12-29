@@ -8,6 +8,7 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { RigaElenco } from "./componenti/RigaElenco"
 import { type Chiave, cielo, numero, t } from "./i18n"
 import { tipoECostellazione } from "./PlannerDati"
+import { chiaveDelCorpo, corpiPerNome, nomeDelCorpo } from "./PlannerSolareDati"
 import { tipoDi } from "./RigaDellArchivio"
 
 // [D tavola v84 Planner:749] six results on the phone; the desktop's seven are the route's default
@@ -66,7 +67,21 @@ export function PlannerCerca({
 }) {
   const [attiva, setAttiva] = useState(0)
   const nomi = useCercaNome(q, telefono ? RISULTATI_TELEFONO : undefined)
-  const voci = q.trim() ? (nomi.data?.rows ?? []) : []
+  // the bodies of the Solar system first: they are not in the catalogue
+  const voci = [
+    ...(telefono ? [] : corpiPerNome(q)).map((c) => ({
+      key: chiaveDelCorpo(c),
+      titolo: nomeDelCorpo(c),
+      nome: null,
+      info: t("ui.word.solarSystem"),
+    })),
+    ...(q.trim() ? (nomi.data?.rows ?? []) : []).map((r) => ({
+      key: r.key,
+      titolo: r.name,
+      nome: r.common_name,
+      info: tipoECostellazione(r),
+    })),
+  ]
   const fermo = useDopo(q, PAUSA_ONLINE_MS)
   const senza = q.trim() !== "" && nomi.isSuccess && !nomi.isPlaceholderData && voci.length === 0
   const online = useCercaOnline(fermo, senza && fermo === q)
@@ -172,9 +187,9 @@ export function PlannerCerca({
                   id={`${RISULTATI}-${i}`}
                   ruolo="option"
                   attiva={i === qui}
-                  titolo={r.name}
-                  nome={r.common_name}
-                  info={tipoECostellazione(r)}
+                  titolo={r.titolo}
+                  nome={r.nome}
+                  info={r.info}
                   onScegli={() => onScegli(r.key)}
                 />
               ))}

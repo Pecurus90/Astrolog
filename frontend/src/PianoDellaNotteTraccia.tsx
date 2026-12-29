@@ -18,12 +18,12 @@ import {
   type Asse,
   curveDellaLuna,
   larghezza,
-  MINUTO_MS,
   percento,
   quota,
   RIPRESA,
   tacche,
 } from "./PianoDellaNotteDati"
+import { MINUTO_MS } from "./tempo"
 
 // [T] Piano della notte v100 `met.lab`: a Meteo stretch under 6% of the axis has no word
 const METEO_PAROLA_PCT = 6

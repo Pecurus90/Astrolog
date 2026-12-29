@@ -26,13 +26,14 @@ def _tra(minuti):
     return ORA + dt.timedelta(minutes=minuti)
 
 
-def _campioni(altezze, seeing, margini=None):
+def _campioni(altezze, seeing, margini=None, buio=None):
     n = len(altezze)
     return body_sky._Samples(
         [_tra(5 * i) for i in range(n)],
         np.array(altezze, dtype=float),
         np.full(n, 30.0),
         np.array(altezze if margini is None else margini, dtype=float),
+        np.where([True] * n if buio is None else buio, altezze, -1.0),
         np.full(n, -20.0),
         np.array(seeing, dtype=float),
     )
@@ -55,6 +56,14 @@ def test_a_sample_that_cannot_be_shot_is_not_chosen_nor_its_forecast_missed():
     s = _campioni([40, 50, 60, 55], [1.5, 1.2, NAN, 1.3], margini=[1, 0, -1, 1])
     assert s.usable(_tra(0), _tra(20)).tolist() == [0, 3]
     assert s.best(_tra(0), _tra(20)) == 3
+
+
+def test_the_highest_is_said_even_when_too_low_and_only_with_the_sky_open():
+    s = _campioni([10, 21, 28, -3], [NAN] * 4, margini=[-9] * 4, buio=[True, True, False, True])
+    assert s.best(_tra(0), _tra(20)) is None
+    assert s.highest(_tra(0), _tra(20)) == 1
+    assert s.highest(_tra(0), _tra(5)) == 0  # la fine del tratto resta fuori
+    assert s.highest(_tra(10), _tra(20)) is None  # chiaro, poi sotto l'orizzonte
 
 
 def test_the_end_of_the_stretch_is_out_and_its_start_is_in():
@@ -103,13 +112,13 @@ def test_a_night_runs_noon_to_noon_and_a_day_midnight_to_midnight():
 def test_the_stretch_is_the_one_around_the_best_from_the_instant_on():
     """Due tratti: 0-10 e 20-35 minuti; il migliore e' nel secondo."""
     s = _campioni([40, 41, 39, 20, 50, 60, 55, 20], [NAN] * 8, [10, 11, 9, -10, 20, 30, 25, -10])
-    meglio = body_sky._best(s, ORA, ROMA)
+    meglio = body_sky._best(s, ORA, ROMA, low=False)
     assert meglio is not None
     assert meglio.moment.at == _tra(25)
     assert _tra(15) < meglio.starts_at < _tra(20)
     assert _tra(30) < meglio.ends_at < _tra(35)
     assert meglio.starts_at.utcoffset() == meglio.ends_at.utcoffset() == dt.timedelta(hours=1)
-    dopo = body_sky._best(s, _tra(22), ROMA)
+    dopo = body_sky._best(s, _tra(22), ROMA, low=False)
     assert dopo is not None and dopo.starts_at == _tra(22)
 
 
@@ -173,7 +182,7 @@ def test_every_instant_is_told_in_the_zone_of_the_site(conn):
     assert meglio is not None and cielo.passages
     detti = [
         meglio.moment.at, meglio.starts_at, meglio.ends_at,
-        *(m.at for _, m in cielo.days if m), *(p.moment.at for p in cielo.curve),
+        *(m.at for d in cielo.days for m in [d.best] if m), *(p.moment.at for p in cielo.curve),
         *(p.at for p in cielo.passages), *(b.starts_at for b in cielo.bands),
     ]  # fmt: skip
     assert {t.utcoffset() for t in detti} == {dt.timedelta(hours=5, minutes=30)}
@@ -197,8 +206,8 @@ def test_every_day_has_its_best_and_its_seeing(conn, corpo, ora):
     _previsione(conn, [f"2027-02-{d}" for d in range(10, 16)], 1.0)
     cielo = body_sky.sky(conn, CASA, corpo, dt.datetime(2027, 2, 11, ora, tzinfo=ROMA))
     assert len(cielo.days) == body_sky.DAYS
-    assert all(m is not None and m.seeing_arcsec is not None for _, m in cielo.days)
-    assert all(m.at.date().isoformat() >= giorno for giorno, m in cielo.days if m)
+    assert all(d.best is not None and d.best.seeing_arcsec is not None for d in cielo.days)
+    assert all(d.best.at.date().isoformat() >= d.starts_on for d in cielo.days if d.best)
     assert all(p.moment.seeing_arcsec for p in cielo.curve if p.moment.altitude_deg > 0)
 
 
@@ -226,7 +235,7 @@ def test_a_body_can_be_shot_only_over_its_margin():
 
 def test_the_best_may_be_the_last_sample():
     s = _campioni([40, 50], [NAN, NAN])
-    meglio = body_sky._best(s, ORA, ROMA)
+    meglio = body_sky._best(s, ORA, ROMA, low=False)
     assert meglio is not None and meglio.moment.at == meglio.ends_at == _tra(5)
 
 

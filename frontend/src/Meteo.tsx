@@ -320,11 +320,11 @@ function LeNotti(props: Omit<Parameters<typeof testaDelMeteo>[0], never> & { for
   const { detto, quando, stato } = d
   // [T] Meteo.dc.html 21-32
   return (
-    <Carta etichetta={t("meteo.title")} colonne={12} ritardo={0} padding="s-6 s-7 s-7" gap="s-5">
+    <Carta etichetta={t("ui.nights.next")} colonne={12} ritardo={0} padding="s-6 s-7 s-7" gap="s-5">
       <div className="al-riga al-riga--in-basso al-tra al-spazio-6">
         <div className="al-colonna al-spazio-2 al-riducibile">
           <span className="al-testo al-testo--titolo-grande al-testo--forte">
-            {t("meteo.title")}
+            {t("ui.nights.next")}
           </span>
           {quando.lungo && (
             <span className="al-testo al-testo--piccolo al-testo--tenue">{quando.lungo}</span>

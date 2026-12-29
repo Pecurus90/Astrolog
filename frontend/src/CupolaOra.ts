@@ -4,7 +4,7 @@ import type { TonightOut as Stanotte } from "./api/tipi"
 import { fra, type Notte } from "./cupola/conti"
 import { PASSO_DEL_PERCORSO, type PassoDelPercorso, type Sulla } from "./cupola/segni"
 import { oraNelFuso } from "./i18n"
-import { MINUTO_MS as MINUTO } from "./PianoDellaNotteDati"
+import { MINUTO_MS as MINUTO } from "./tempo"
 
 // [T] Planner v139 `gira`: two minutes of sky every fiftieth of a second
 const PASSO = 2 * MINUTO

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 283, tipi 679, regole 5621).
+Voci: 16982 (funzioni 4934, componenti 875, costanti 3351, classi 1217, metodi 284, tipi 700, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -1067,6 +1067,7 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `_best` funzione: The best moment and its stretch, minutes counted.
 - `_face` funzione: From the site: the Moon's parallax moves its libration by up to a degree.
 - `_here` funzione: The body in the site's sky.
+- `_maybe` funzione: The same, or none.
 - `_minute` funzione: ISO to the minute, with its offset.
 - `_moment` funzione: An instant with the Meteo's word for its seeing.
 - `_mosaic` funzione: The panels asked for, over the disc as it is lit.
@@ -5590,12 +5591,14 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 
 ## backend/astrolog/spine/body_sky.py
 
-- `Best` classe: The best moment ahead and the unbroken stretch around it.
+- `Best` classe: The best moment ahead and the unbroken stretch around it; `low`: under the lowest usable altitude, said of the Sun alone.
 - `BodySky` classe: A body from the site at an instant and after it.
 - `CurvePoint` classe: A sample of the drawn curve: `floor_deg` the lowest usable altitude in that direction.
 - `DAYS` costante: the days ahead, the one of the instant first
+- `Day` classe: A night by the date it starts on, or a day: `best` None, never up enough; `highest` where it gets while the sky is good for it, past hours too, None: never over the horizon then.
 - `Moment` classe: An instant in the site's zone, the altitude then and the seeing at that altitude.
 - `Passage` classe: The Red Spot on Jupiter's central meridian; `usable`: Jupiter can be shot then.
+- `_ANY_ALTITUDE` costante: The Sun has a best hour every day: there is no other night to wait for.
 - `_BY_DAY` costante: Shot in full daylight too: their day runs midnight to midnight, or noon would cut it in two.
 - `_CURVE_EVERY` costante: of the samples above: a point every quarter of an hour
 - `_LOOK_AHEAD` costante: How far ahead the best moment is looked for.
@@ -5604,10 +5607,12 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `_Samples.all_forecast` metodo: Every one has its seeing: half a forecast would choose the hours it covers.
 - `_Samples.best` metodo: The sample with the least seeing where every usable one has it, else the highest. None: it cannot be shot between the two.
 - `_Samples.can` metodo: Whether it can be shot at the i-th sample.
+- `_Samples.highest` metodo: The sample where it is highest among those where the site sees it, however low.
 - `_Samples.moment` metodo: The i-th sample, in the site's zone.
 - `_Samples.usable` metodo: The samples between the two where it can be shot.
 - `_Window` classe: A night or a day of the site: its date there, its start and its end in UTC.
-- `_best` funzione: The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on.
+- `_best` funzione: The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on. `low`: never up enough, the highest point stands for it.
+- `_day` funzione: The best of what is left of a window from `at` on; `low` as in `_best`.
 - `_forecast` funzione: Every hour of seeing the windows may read: their nights, and the one before `first`, whose morning belongs to a day that starts at midnight.
 - `_passages` funzione: The Red Spot's in the window, each at its nearest sample's altitude.
 - `_samples` funzione: One pass on the ephemeris for the curve, the best moment and the days.
@@ -9829,12 +9834,14 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `CartaRighe` componente: A card of the board's `plCarte`: rows label, control, source; a note at the foot.
 - `CartaSoglie` componente: Planner thresholds card: a field per threshold with default and source, and a reset.
 - `Dati` tipo: What every Planner settings card gets: values, factory values, ranges, and the save.
+- `GIORNO_MACCHIA` costante: The day the Red Spot was at that longitude.
 - `NOMI_CREPUSCOLO` costante: Label key of each twilight choice: astronomical or nautical.
 - `Planner` componente: **Planner** (tavola Impostazioni v82, 191-203 and 400-412): the thresholds of good months and next nights, the Moon per filter band, the narrowband twilight. Ranges, factory values and choices come from the backend (`config.KEYS`); a change rewrites the projects there.
 - `Riga` componente: Line of a Planner settings card: label, control, then its default or note.
 - `SOGLIE` costante: Planner thresholds in Settings: altitude, time above it, good months, new project's hours, subs.
+- `SOGLIE_SOLARI` costante: The Solar system's thresholds: usable altitude, dispersion corrector, the Red Spot's place.
 - `Scrivi` tipo: Saves some settings at once (`PATCH /settings`); projects, tonight, planner, weather and selection then read again.
-- `Soglia` tipo: A threshold of the board's `SG`: hours are stored in minutes, so `scala` 60. `passo` is the stored multiple the backend wants (`config.STEPS`).
+- `Soglia` tipo: A threshold of the board's `SG`: hours are stored in minutes, so `scala` 60; the Red Spot's drift in hundredths, so 100. `passo` is the stored multiple the backend wants (`config.STEPS`).
 - `TWILIGHT` costante: Setting of the twilight allowed for narrowband in the Planner's night.
 - `Testa` componente: Title of a Planner settings card, its subtitle beside it on desktop only.
 - `Valore` tipo: A saved setting as `GET /settings` sends it; missing or null when never written.
@@ -10540,7 +10547,6 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `Conflitto` tipo: A broken rule on a block.
 - `Fai` tipo: An action on the plan, sent and answered with the whole plan.
 - `Luna` tipo: The Moon row: lit at midnight and its track.
-- `MINUTO_MS` costante: A minute in the milliseconds of `Date`.
 - `ORA_MIN` costante: Piano della notte v100 `ticks`: a tick every hour of the axis
 - `PALETTA` costante: tema.js `pal`: the projects' tints, by the API's index (`Proposal.colour`)
 - `PARTE` costante: The part's name: Avvio, Cambio, Chiusura.
@@ -10656,7 +10662,7 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 
 - `ALTEZZA` costante: The sky's height: the night's bar stays on the screen (Marco 28/12). Planner v139 898 `altD` for the Inquadratura; the phone keeps v84's
 - `DESTRA_DELLA_SCHEDA` costante: the phone's card, over its sky
-- `MODI` costante: Planner mode switch (deep sky, solar system, events), each with whether it is available
+- `MODI` costante: Planner mode switch (deep sky, solar system, events), a null key where the mode is not there yet
 - `Planner` componente: **Planner > Cielo profondo** (tavola v139 Planner 15-98), the Cielo mode: search, Criteri, the three lists, the chosen object's card, its night and its year, over the dome (carta.md, "La cupola"). The phone has no dome yet (step 44.3.2.11): its controls sit on the sky's ground. - **Nothing is counted here**: hours, windows, highest, months come from `/planner/*`. - **The chosen object is in the address** (`?sel=`), as the tavola's `sel`.
 - `TUTTE` costante: "Mostra tutti": the route has no ceiling, this one is above any catalogue's rows
 - `impostazione` funzione: A setting's number: the user's, else the factory's, else 0 while settings load.
@@ -10885,7 +10891,7 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `FATTORI` costante: Planner v84 952: the reducers and Barlows offered
 - `FIT` costante: pill outcome of how the object fits the field: fits, fits rotated, out, unknown
 - `Fit` tipo: How the object fits a setup's field: fits, fits rotated, out, or unknown.
-- `POSTI` costante: Planner v139 174-188: the three popovers' places, Setup and Setup virtuale under the top bar, Mosaico above the ruler (the phone moves them in vecchio/telefono.css until step 48)
+- `POSTI` costante: Planner v139 174-188, PlannerSolare2 31-38: the popovers' places, under the top bar, Mosaico above the ruler (the phone moves them in vecchio/telefono.css until step 48)
 - `PillolaDelCampo` componente: The fit as a pill: word and sign, never the colour alone.
 - `Prova` tipo: The trial setup as typed: focal, reducer or Barlow factor, chosen sensor, mono or colour.
 - `RigaSetup` tipo: A rig in the Setup popover: its field on the object, its project and frames, if chosen.
@@ -10894,6 +10900,7 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `SceltaDelMosaico` componente: **Mosaico** (tavola v139 Planner 188-192): columns and rows as counters, overlap, the whole field and the fit.
 - `SceltaDelSetup` componente: **Setup** popover (tavola v139 Planner 174-178): each rig as an answer with its field, fit and sampling; the seeing; the second setup to compare; the trial setup.
 - `SetupVirtuale` componente: **Setup virtuale** (tavola v139 Planner 179-187): focal, reducer, sensor, camera; never saved.
+- `TendinaDeiSensori` componente: The sensors we know, grouped by what they are made for.
 - `USO` costante: each sensor group's name: the words the Planner's modes and catalogues say too
 - `Use` tipo: What a sensor is made for (deep sky, planetary, solar, other): groups the trial's sensors.
 - `campionamento` funzione: The sampling word as Meteo says it, and the advice of planner.md "I consigli".
@@ -10992,6 +10999,162 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `W` costante: Planner v84 791: 300 x 90, from -10 to 90 degrees
 - `Y` funzione: y on the card's altitude curve of an altitude in degrees, clamped to -10..90
 - `dettoAdesso` funzione: "alto alle 21:40, verso est", or under the horizon at that hour
+
+## frontend/src/PlannerSolare.tsx
+
+- `Cielo` componente: The body in its sky, with the commands over and under it and the choice that is open.
+- `Fianco` componente: When and how to shoot it, beside the sky; on the Sun the filter comes first.
+- `PlannerSolare` componente: **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md): the body as it is from the home site at an instant, through a setup, and when to shoot it. The numbers are the backend's; here the hour, the setup and the look are chosen.
+
+## frontend/src/PlannerSolareComandi.tsx
+
+- `Aperto` tipo: The choice open over the sky.
+- `Apre` componente: A command that opens a choice under it.
+- `ComandiSopra` componente: Over the body: which body, which setup, the Sun's light, the zoom.
+- `ComandiSotto` componente: The ruler and the mosaic's tile, under the body.
+- `SceltaDelCorpo` componente: The bodies, each with its altitude at the hour looked at.
+- `SceltaDelMosaico` componente: **Mosaico** (tavola v139 PlannerSolare2 34-38): on or off, the whole body or a zone drawn on it, the overlap, how many panels.
+- `SceltaDelSetup` componente: The rigs of Attrezzatura and the trial setup.
+- `ZOOM` costante: how much a press on the zoom buttons counts
+- `notaDelMosaico` funzione: What to know before shooting the panels.
+
+## frontend/src/PlannerSolareDati.ts
+
+- `ALBA_H` costante: the hours that part the night from the day, and the day from the evening
+- `ATTORNO` costante: the same with the field around it: how much air is left
+- `CAMPO_ENORME` costante: PlannerSolare2 `grande`: a field so many times the planet starts close to it
+- `CORPI` costante: PlannerSolare2 `ORD`: the bodies to choose, the two wide ones first
+- `INTERNI` costante: Shot also in daylight: the notice of how near the Sun they are is theirs.
+- `LARGHI` costante: The bodies that take a mosaic and say the kilometres of a pixel.
+- `MEZZO_GIRO` costante: Half a turn, degrees.
+- `NUBI` costante: a cloud fades toward the limb, a ground does not
+- `Punto` tipo: A place on the plane of the disc: arcsec from its middle, West and South.
+- `SERA_H` costante: from here on it is the evening
+- `SGUARDO` costante: The start: the whole body in the middle.
+- `Sguardo` tipo: Where the sky is looked from: zoom over the start, and the body moved from the middle, px.
+- `TINTA` costante: the sheet's colour of each body, for the ones without a map
+- `VICINO` costante: how much of the sky's side the body takes at the start, close to it or with the field around
+- `ZOOM` costante: PlannerSolare2 `zoomIn`: closest look, on the Moon and on the others
+- `altezzaScritta` funzione: The altitude now, or that it is not up.
+- `angolo` funzione: Arcminutes from a minute up, else arcseconds.
+- `centro` funzione: The middle of a panel.
+- `chiaveDelCorpo` funzione: "body:mars", as the dome and the search name a body among the objects.
+- `cimaDelCampo` funzione: The highest point of the sensor on the plane: its label goes over it.
+- `coloreDelCorpo` funzione: The sheet's colour as three numbers 0-1.
+- `conSegno` funzione: An angle of the whole turn as degrees either side of zero.
+- `corpiPerNome` funzione: The bodies whose name begins as what is written, from three letters.
+- `corpoDellaChiave` funzione: The body of such a key; null for an object of the catalogue.
+- `durataDelVideo` funzione: "150 s" as "2 min 30 s", rounded down to ten seconds from a minute up.
+- `estremi` funzione: The field's rectangle around its middle, arcsec: how far it reaches.
+- `fraseDelMomento` funzione: When the best moment is, how high, and the stretch around it; or how high it gets.
+- `giornoDetto` funzione: Now, this evening, tonight, today or tomorrow, seen from the clock; further, the date.
+- `nomeDelCorpo` funzione: A body's name.
+- `nottata` funzione: The date a night or a day at the site belongs to: before eight it is still the night before.
+- `partenza` funzione: Where the page of a body starts: null, now; by day a body of the night from when it can be shot tonight, or its best hour's stretch would be cut.
+- `poligono` funzione: Points of the plane as an SVG polygon, from the middle of the disc.
+- `quando` funzione: The instant's day and hour at the site, in words.
+- `rettangolo` funzione: A zone as an SVG rectangle, whichever corner it was started from.
+- `scalaDiPartenza` funzione: Pixels per arcsec before the zoom, and how many times the field is the planet when it starts out of sight.
+- `sottoDelCorpo` funzione: Under the body's name: phase and side of the Sun, or distance.
+- `sottoIlGiorno` funzione: Under a day's hour: the altitude, or why there is no hour and how high it gets.
+- `spostato` funzione: An instant moved by milliseconds, as the API takes it.
+- `terminatore` funzione: The terminator on a disc of radius `r` around the origin, with the bright limb up; the turn that puts it at its place, degrees clockwise.
+- `vistaDelGlobo` funzione: The face as the globe draws it, at its place.
+- `zonaFra` funzione: A zone from corner to corner, no further from the middle than the disc is wide, `largo`: the backend refuses one that leaves the body.
+- `zoomEntro` funzione: How far one may zoom on this body.
+
+## frontend/src/PlannerSolareGesti.ts
+
+- `COMANDI` costante: px the commands take over the sky and the ruler with the credit under it: the body between them
+- `FERMO_PX` costante: a press that moves less than this is a click
+- `Misure` tipo: Width and height of the sky, px.
+- `Posto` tipo: The disc on the screen: its middle and its radius, px.
+- `RUOTA` costante: how much a notch of the wheel zooms
+- `SOTTO` costante: how far from the middle of the box the sky's own middle is, px
+- `Vista` tipo: What `useVista` gives.
+- `useMisure` funzione: The sky's box, its size followed as the window changes.
+- `useRotella` funzione: The wheel zooms and the page stays still: React's own wheel is passive.
+- `useTrascina` funzione: The pointer over the sky: a drag moves it, or draws the zone of the mosaic; a still press is a click, `onTocco` with its place in arcsec from the middle of the disc.
+- `useVista` funzione: Where the body and the sensor are drawn, and at how many px per arcsec.
+
+## frontend/src/PlannerSolareGlobo.ts
+
+- `MAPPA` costante: the unit of each texture
+- `PIXEL` costante: x right and y up on the sky seen from Earth, z toward us; the body's axis lies in the y-z plane
+- `STRISCIA` costante: The texture unit of the rings.
+- `VERTICI` costante: One triangle over the whole canvas: the globe is all in the pixel shader.
+- `VistaDelGlobo` tipo: What a frame is drawn from: the disc's place in pixels and the body's face.
+- `creaGlobo` funzione: A globe on a canvas; null where there is no WebGL 2.
+- `versoIlSole` funzione: The Sun's direction in the disc's frame, the body's north up: right, up, toward us.
+
+## frontend/src/PlannerSolareQuando.tsx
+
+- `ASSE` costante: the altitudes written beside the curve
+- `CartaDelQuando` componente: **Quando** (tavola v139 PlannerSolare2 45-55): the best moment of the next day and its stretch, the altitude's curve, the hour one looks at, the days ahead, the next opposition or elongation.
+- `CurvaDelCorpo` componente: The altitude through the night or the day: twilights, the lowest usable, the good stretch thicker, now, the best moment, the Red Spot's passages; a click takes the hour there.
+- `FONTE` costante: what chose the best moment, when it is not a missing forecast
+- `Migliore` componente: The best moment of the next day: its hour, its seeing, the stretch around it.
+- `Nuvoletta` componente: What the curve says where one points: hour, altitude, seeing.
+- `PillolaDelSeeing` componente: The seeing at the body's altitude, with the Meteo's word and sign.
+- `Prossime` componente: The days ahead: each night's best hour, altitude and seeing; a click goes there.
+- `SOTTO` funzione: under the horizon the curve is not drawn
+- `Stagione` componente: The next opposition, or greatest elongation, and what the body is like then.
+- `Tratto` componente: An upright line of the curve: now, or dashed the best moment; nothing outside the chart.
+- `Y` funzione: PlannerSolare2 `yC`: 0 to 90 degrees on a 200-high box
+- `fonteDelMomento` funzione: What chose the best moment.
+
+## frontend/src/PlannerSolareRipresa.tsx
+
+- `Barlow` componente: The Barlow or the reducer: a number to write, a tenth at a time with the buttons.
+- `CartaDellaRipresa` componente: **Ripresa** (tavola v139 PlannerSolare2 56-66): the body through the setup, Barlow and filter, and what to be careful of. Without a setup it says so.
+- `FATTORE` costante: PlannerSolare2 `barlow`: from the shortest reducer to the longest Barlow, a tenth a step
+- `ProvaDelSolare` componente: **Setup virtuale**: focal, aperture and sensor, only to look.
+
+## frontend/src/PlannerSolareScena.tsx
+
+- `Avvertenza` componente: Over the sky: the field is out of sight, or the Sun's picture did not come.
+- `Globo` componente: The globe's canvas: the map and the rings brought once, then a frame at every change.
+- `NomeToccato` componente: The name of what was touched on the Moon, over its place.
+- `Pannelli` componente: The panels of the mosaic, numbered in the order to shoot them.
+- `RITAGLIO` costante: the clip that keeps only the Sun's disc of its picture
+- `ScenaDelCorpo` componente: **The body in the field** (tavola v139 PlannerSolare2 14-19): the globe as it is at that instant, the sensor over it, the mosaic; dragged, zoomed, and on the Moon touched for a name.
+- `Segni` componente: Over the body: the Moon's terminator, the sensor or the panels, the zone, North and East.
+- `Sensore` componente: The sensor with the setup's name: it keeps its place, the body moves under it.
+- `Sole` componente: The Sun of today, solar north turned to its place; without a picture the grey disc stays.
+- `Terminatore` componente: The Moon's terminator over the globe.
+- `useImmaginePronta` funzione: A picture ready to wrap; null while it comes or when there is none.
+
+## frontend/src/PlannerSolareStato.ts
+
+- `Chi` tipo: The setup of the question: one of Attrezzatura or the trial.
+- `MOSAICO` costante: The mosaic a body starts with: off, the whole of it.
+- `Mosaico` tipo: The mosaic as chosen.
+- `PROVA` costante: the trial setup at the start: a C9.25 with a planetary camera, a small refractor for the Sun
+- `PianoSolare` tipo: What `usePianoSolare` gives to the page's parts.
+- `ProvaSolare` tipo: The trial setup as typed: kept only while the page is open.
+- `SOVRAPPOSIZIONE` costante: PlannerSolare2 `ovMeno`: the overlap moves by five, up to half a panel.
+- `contoDeiPannelli` funzione: "31 pannelli su 4 x 8", or that they are too many.
+- `provaChiesta` funzione: The trial setup as the backend asks it; null while a number is missing.
+- `useCampoScelto` funzione: The body through the setup, as the choices ask it; null: not yet, or no setup.
+- `useCredito` funzione: Who made the picture on the disc; for the Sun also when. Null: nothing to thank for.
+- `useOra` funzione: The hour looked at; null: the page follows the clock. Until one is chosen it starts where the body does, decided once: at dusk or dawn an open page must not jump.
+- `usePianoSolare` funzione: The body, the hour, the setup and what is asked of them; the answers of the backend.
+- `useProva` funzione: The trial setup typed here, with our sensors made for this body first.
+- `useRigConCampo` funzione: The rigs of Attrezzatura with a field, and the one in use: the asked one, else the first.
+- `useScelte` funzione: What is chosen on the page of a body: hour, Barlow, filter, angle, mosaic, look.
+- `useSetupSolare` funzione: The setup in use: a rig of Attrezzatura, or the trial one.
+
+## frontend/src/PlannerSolareTesti.ts
+
+- `ANGOLI` costante: The angles observers write down for this body.
+- `Voce` tipo: A number of the Ripresa: its label, itself, a verdict and a line under it.
+- `notaDelSoleVicino` funzione: By day a planet inside our orbit is near the Sun: never look for it by eye.
+- `notaDellaMacchia` funzione: The Red Spot's passages one can shoot, or that there are none.
+- `noteDellaRipresa` funzione: The lines under the numbers: what to be careful of, the angles, the advice of planner.md.
+- `voceDelCampo` funzione: The field and whether the body is whole in it, else in how many panels.
+- `voceDelRapporto` funzione: The setup's focal ratio against the critical one of the filter.
+- `voceDellaScala` funzione: Arcsec per pixel; under it kilometres on the Moon and the Sun, else pixel and focal.
+- `vociDellaRipresa` funzione: What the setup makes of the body: size, scale, field, focal ratio, longest video.
 
 ## frontend/src/PrimoAvvioCornice.tsx
 
@@ -12430,7 +12593,7 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `useCreaPlanner` funzione: Crea's proposal for this object and setup (`POST .../create`): name, best month, rows.
 - `useListaPlanner` funzione: A list of tonight, as the sky round wrote it (`GET /planner/list`).
 - `useOggettoPlanner` funzione: One object's card tonight and over the year (`GET /planner/object/{key}`).
-- `useSensori` funzione: Our sensors for the trial setup, deep sky first (`GET /planner/sensors`).
+- `useSensori` funzione: Our sensors for the trial setup, those made for `primo` first (`GET /planner/sensors`).
 - `useSetupDellAttrezzatura` funzione: Attrezzatura's rigs, as Progetti's Modifica reads them.
 
 ## frontend/src/api/previsione.ts
@@ -12581,6 +12744,24 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 
 - `useSiti` funzione: I siti dichiarati: li leggono Stanotte e le Impostazioni, con la stessa chiave della cache.
 
+## frontend/src/api/solare.ts
+
+- `CampoChiesto` tipo: Body of `POST /planner/bodies/{body}/frame`: one setup, its Barlow, filter, angle, mosaic.
+- `CampoDelCorpo` tipo: Its answer: the body in the field, sampling, longest video, panels.
+- `Corpo` tipo: The Sun, the Moon or a planet: the bodies the Solar system mode plans.
+- `CorpoDalSito` tipo: The body in the site's sky: altitude, best moment, days, curve.
+- `DatiDelCorpo` tipo: Answer of `GET /planner/bodies/{body}`: how it looks, when to shoot it, from the home site.
+- `Faccia` tipo: How the body looks at the instant asked.
+- `FiltroPlanetario` tipo: The filter the critical ratio is computed for.
+- `LuceDelSole` tipo: The two lights the Sun's picture comes in.
+- `ZonaDelMosaico` tipo: A rectangle drawn on the disc, by two opposite corners.
+- `useCampoDelCorpo` funzione: The body in a setup's field; asked only when there is a setup.
+- `useCorpo` funzione: A body at an instant; `at` null: now, asked again every minute.
+- `useMappa` funzione: A map by its file's name, in the browser's memory; null: this body has none.
+- `useMappeDeiCorpi` funzione: The maps shipped with the app and who to thank for each.
+- `useNomeDellaLuna` funzione: What is under a click on the Moon; null: nothing clicked.
+- `useSoleDiOggi` funzione: The Sun's last picture in a light; null: not looking at the Sun.
+
 ## frontend/src/api/statistiche.ts
 
 - `Asse` tipo: An axis with its round values.
@@ -12637,7 +12818,6 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `OGNI_MS` costante: how often the open page reads the night again: a change is sent at once (ACCORDO)
 - `RigaDiario` tipo: A line of the diary, with whose it is.
 - `SchedaTorre` tipo: A setup's night.
-- `TESTA_OGNI_MS` costante: how often the round mark does, on every page
 - `Torre` tipo: The control tower: a card per setup and the night's diary.
 - `useDiarioDellaNotte` funzione: What the plugin told of a saved night.
 - `useFotoTorre` funzione: The picture of the setup's last frame; null while it is read or without one.
@@ -13442,6 +13622,10 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 
 - `enSito` costante: I testi di **un sito**: i campi, la ricerca del posto, le coordinate. File suo perche' li usano in due -- il primo avvio, dove il sito nasce, e le Impostazioni, dove si corregge. Erano sotto `wizard.site.*`, che sulla pagina delle Impostazioni sarebbe stato un nome che mente.
 
+## frontend/src/i18n/en-solare.ts
+
+- `enSolare` costante: The Planner's Solar system in English.
+
 ## frontend/src/i18n/en-solver.ts
 
 - `enSolver` costante: I testi del **riconoscitore**: cosa cambia senza, dove si prende, e dove dirgli che sta. File suo perche' li usano in due -- il primo avvio, che li mostra **solo** a chi ASTAP non ce l'ha, e la sezione *Il riconoscitore* delle Impostazioni, dove si guarda e si corregge sempre. Erano sotto `wizard.solver.*`, che fuori dal primo avvio sarebbe stato un nome che mente.
@@ -13620,6 +13804,10 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 ## frontend/src/i18n/it-sito.ts
 
 - `itSito` costante: I testi di **un sito**: i campi, la ricerca del posto, le coordinate. File suo perche' li usano in due -- il primo avvio, dove il sito nasce, e le Impostazioni, dove si corregge. Erano sotto `wizard.site.*`, che sulla pagina delle Impostazioni sarebbe stato un nome che mente.
+
+## frontend/src/i18n/it-solare.ts
+
+- `itSolare` costante: I testi del **Planner**, Sistema solare, dalla tavola v139 (`handoff/desktop/pagine/componenti/PlannerSolare2.dc.html`) e da `sistema-solare.md`.
 
 ## frontend/src/i18n/it-solver.ts
 
@@ -19427,6 +19615,12 @@ Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 2
 - `[data-segno-scheda="giro"]` regola: The phone tab's ring while the scan works: accent border, one side open, turning.
 - `[data-segno-scheda]` regola: The scan's mark on the phone's Altro tab: the turning ring, or the amber «!».
 - `a` regola: Old-copy links take the text's colour (the argine reverts them to the browser's); the scope ends at .foglio-nuovo, so a delivery link keeps its own underline and colour.
+
+## frontend/src/tempo.ts
+
+- `GIORNO_MS` costante: A day of 24 hours in milliseconds.
+- `MINUTO_MS` costante: A minute in milliseconds.
+- `ORA_MS` costante: An hour in milliseconds.
 
 ## frontend/src/vociDellaScheda.ts
 

@@ -2395,6 +2395,32 @@ salvo quelle che questa cambia. In piu':
 - **Telefono non rotto** (passo 48): stessa pagina, la lente in alto a sinistra apre la ricerca,
   la lista sotto il cielo in una Carta; la Luna dei Criteri resta due per riga (`vecchio/telefono.css`).
 
+## Planner -- Sistema solare (passo 45.1.4, tavola v139 PlannerSolare2, 29/12)
+
+- **Ripresa consigliata, Sequenza.** Tavola: tempi e fotogrammi consigliati. App: tolti, nessuna
+  fonte pubblica li regge; resta la riga su posa e fotogrammi al secondo.
+- **Lune di Giove, Salva come progetto.** Non ancora: passi 45.2 e 45.1.5.
+- **Curva dell'altezza.** Tavola: 14 ore. App: tutta la notte da mezzogiorno a mezzogiorno; per Sole,
+  Mercurio e Venere il giorno. Ore scritte ogni tre.
+- **Globo.** Tavola: foto fissa. App: mappa avvolta sul disco, con asse, fase e meridiano dell'ora.
+- **Corpo fra i comandi.** Tavola: 24 px sotto il centro, il righello lo copre. App: centrato fra i
+  comandi e il righello, intero.
+- **Seeing del momento migliore.** Tavola: accanto all'ora. App: riga sotto, o andava a capo.
+- **Sole.** App: «I prossimi giorni», non notti; Luce bianca e Hα cambiano insieme foto e filtro dei
+  numeri (Marco 29/12).
+- **Corpo che resta basso.** Tavola: «non sale», la sera «tramontato». App: quanto sale e a che ora;
+  la riga di oggi dice quanto e' salito.
+  Il Sole ha lo stesso il momento migliore, con la pillola «basso» (Marco 29/12).
+- **Ora di partenza.** Tavola: adesso. App: di giorno Luna e pianeti della notte partono da stanotte,
+  da quando sono utili.
+- **Sito.** Tavola: assente. App: il nome sotto data e ora.
+- **Mosaico, zona.** App: il gesto si ferma a un diametro dal centro del disco.
+- **Setup virtuale.** App: anche l'apertura, che serve al rapporto focale.
+- **Tema chiaro.** Tavola: comandi sul cielo bianchi su bianco. App: testo scuro; la barra del
+  righello resta scura, anche nel Cielo profondo (difetto corretto).
+- **Righello e riquadri.** App: gli stessi pezzi del Cielo profondo.
+- **Impostazioni, Planner.** App: una carta in piu', le soglie del Sistema solare.
+
 ## Tutte le pagine -- una parola, una chiave (44.3.2.5 ultimo commit, Marco 20/12)
 
 Ogni parola che piu' pagine dicono ha una chiave sola (`i18n/it-parole.ts`); la maiuscola a

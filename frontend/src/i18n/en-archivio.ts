@@ -52,7 +52,6 @@ export const enArchivio = {
   "archive.unknown.constellation": "Constellation not available",
   "archive.unknown.filters": "Filters not available",
   "archive.mosaic.badge": "mosaic \u00b7 {n} panels",
-  "archive.mosaic.of": "mosaic of {n} panels",
   "archive.card.aria": "{nome}, {ore}, open the summary",
   "archive.list.kind": "type and constellation",
   "archive.list.mosaic": "mosaic \u00b7 {n}",

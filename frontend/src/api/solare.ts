@@ -1,0 +1,128 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
+
+import { t } from "../i18n"
+import { api } from "./client"
+import { useImmagine } from "./immagine"
+import type { components } from "./schema"
+import { MINUTO_MS } from "../tempo"
+
+/** The Sun, the Moon or a planet: the bodies the Solar system mode plans. */
+export type Corpo = components["schemas"]["PlannerBody"]["body"]
+/** Answer of `GET /planner/bodies/{body}`: how it looks, when to shoot it, from the home site. */
+export type DatiDelCorpo = components["schemas"]["PlannerBody"]
+/** How the body looks at the instant asked. */
+export type Faccia = components["schemas"]["BodyFace"]
+/** The body in the site's sky: altitude, best moment, days, curve. */
+export type CorpoDalSito = components["schemas"]["BodyHere"]
+/** Body of `POST /planner/bodies/{body}/frame`: one setup, its Barlow, filter, angle, mosaic. */
+export type CampoChiesto = components["schemas"]["BodyFrameIn"]
+/** Its answer: the body in the field, sampling, longest video, panels. */
+export type CampoDelCorpo = components["schemas"]["PlannerBodyFrame"]
+/** The two lights the Sun's picture comes in. */
+export type LuceDelSole = components["schemas"]["SunLight"]
+/** A rectangle drawn on the disc, by two opposite corners. */
+export type ZonaDelMosaico = NonNullable<NonNullable<CampoChiesto["mosaic"]>["zone"]>
+/** The filter the critical ratio is computed for. */
+export type FiltroPlanetario = CampoDelCorpo["filters"][number]["key"]
+
+/** A body at an instant; `at` null: now, asked again every minute. */
+export function useCorpo(corpo: Corpo, at: string | null, acceso = true) {
+  return useQuery({
+    enabled: acceso,
+    queryKey: ["planner", "body", corpo, at],
+    // the next hour of the same body takes the place of this one, never another body's
+    placeholderData: (prima: DatiDelCorpo | undefined) =>
+      prima?.body === corpo ? prima : undefined,
+    // left open, the page follows the sky; a chosen instant stays as it is
+    refetchInterval: at === null ? MINUTO_MS : false,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/planner/bodies/{body}", {
+        params: { path: { body: corpo }, query: at === null ? {} : { at } },
+      })
+      if (error) throw new Error(t("state.unreachable"))
+      return data
+    },
+  })
+}
+
+/** The body in a setup's field; asked only when there is a setup. */
+export function useCampoDelCorpo(corpo: Corpo, chiesto: CampoChiesto, acceso: boolean) {
+  return useQuery({
+    queryKey: ["planner", "body-frame", corpo, chiesto],
+    enabled: acceso,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error } = await api.POST("/api/v1/planner/bodies/{body}/frame", {
+        params: { path: { body: corpo } },
+        body: chiesto,
+      })
+      if (error) throw new Error(t("state.unreachable"))
+      return { ...data, body: corpo } as CampoDelCorpo & { body: Corpo }
+    },
+  })
+}
+
+/** The maps shipped with the app and who to thank for each. */
+export function useMappeDeiCorpi() {
+  return useQuery({
+    queryKey: ["planner", "globes"],
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/planner/globes")
+      if (error) throw new Error(t("state.unreachable"))
+      return data
+    },
+  })
+}
+
+/** A map by its file's name, in the browser's memory; null: this body has none. */
+export function useMappa(url: string | null): string | null {
+  const file = url?.split("/").at(-1) ?? null
+  return useImmagine(file, (signal) =>
+    api.GET("/api/v1/planner/globes/{file}", {
+      params: { path: { file: file as "moon.webp" } },
+      parseAs: "blob",
+      signal,
+    }),
+  )
+}
+
+/** The Sun's last picture in a light; null: not looking at the Sun. */
+export function useSoleDiOggi(luce: LuceDelSole | null) {
+  const sole = useQuery({
+    queryKey: ["planner", "sun", luce],
+    enabled: luce !== null,
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/planner/sun/{light}", {
+        params: { path: { light: luce ?? "white" } },
+      })
+      if (error) throw new Error(t("state.unreachable"))
+      return data
+    },
+  })
+  const foto = useImmagine(sole.data && luce ? sole.data.url : null, (signal) =>
+    api.GET("/api/v1/planner/sun/{light}/picture", {
+      params: { path: { light: luce ?? "white" } },
+      parseAs: "blob",
+      signal,
+    }),
+  )
+  return { dati: sole.data ?? null, foto, manca: sole.isError }
+}
+
+/** What is under a click on the Moon; null: nothing clicked. */
+export function useNomeDellaLuna(punto: { x: number; y: number } | null, at: string | null) {
+  return useQuery({
+    queryKey: ["planner", "moon-name", punto, at],
+    enabled: punto !== null,
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/planner/moon/name", {
+        params: { query: { x: punto?.x ?? 0, y: punto?.y ?? 0, ...(at === null ? {} : { at }) } },
+      })
+      if (error) throw new Error(t("state.unreachable"))
+      return data.feature
+    },
+  })
+}

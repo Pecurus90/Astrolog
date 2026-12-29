@@ -81,7 +81,7 @@ export function altezzaDelMese(visibili: number, minimo: number): string {
 }
 
 /** The night's frame of a curve: x of an instant over the track's span, 0..larghezza. */
-export function asseDellaNotte(track: readonly Punto[], larghezza: number) {
+export function asseDellaNotte(track: readonly Pick<Punto, "at">[], larghezza: number) {
   const t0 = Date.parse(track[0]?.at ?? "")
   const t1 = Date.parse(track[track.length - 1]?.at ?? "")
   const x = (istante: string) =>
@@ -101,7 +101,7 @@ export function buioSulGrafico(
 }
 
 /** Every `ogni`-th whole hour of the track, as a label at its share of the width. */
-export function oreDellAsse(track: readonly Punto[], ogni: number) {
+export function oreDellAsse(track: readonly Pick<Punto, "at">[], ogni: number) {
   const { x } = asseDellaNotte(track, 100)
   return track
     .filter((p) => p.at.slice(14, 16) === "00")

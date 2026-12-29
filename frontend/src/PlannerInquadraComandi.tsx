@@ -1,6 +1,7 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef } from "react"
 
 import type { SetupFrame } from "./api/planner"
+import { Tema } from "./componenti/Tema"
 import { gradi, t, maiuscola } from "./i18n"
 import { PillolaDelCampo } from "./PlannerInquadraSetup"
 
@@ -53,58 +54,63 @@ export function RigaDellaRotazione({
 }: {
   rot: number
   onRuota: (gradi: number) => void
-  /** The grid, columns by rows. */
-  mosaico: string
+  /** The grid, columns by rows, or how many panels; null: no mosaic for what is framed. */
+  mosaico: string | null
   mosaicoAperto: boolean
   onMosaico: () => void
 }) {
   const righello = useRighello(rot, onRuota)
   return (
-    <div
-      role="group"
-      aria-label={t("planner.frame.rotation.group")}
-      className="al-plan__strato-36 al-fondo--carta al-tinta--testo al-angolo-5"
-    >
-      <span className="al-plan__colonna-17 al-interlinea-stretta">
-        <span className="al-testo al-testo--nota al-testo--su-cielo">
-          {t("planner.frame.rotation")}
-        </span>
-        <b className="al-testo al-testo--grande al-testo--forte">{gradi(rot)}</b>
-      </span>
+    // over a sky that is dark in every theme: its marks are white
+    <Tema modo="scuro">
       <div
-        role="slider"
-        tabIndex={0}
-        aria-label={t("planner.frame.rotation.ruler")}
-        aria-valuemin={0}
-        aria-valuemax={GIRO - 1}
-        aria-valuenow={Math.round(rot)}
-        {...righello.gesti}
-        className="al-plan__blocco-15 al-contorno-fuori"
+        role="group"
+        aria-label={t("planner.frame.rotation.group")}
+        className="al-plan__strato-36 al-fondo--carta al-tinta--testo al-angolo-5"
       >
-        <span
-          aria-hidden="true"
-          className="al-plan__strato-37 al-righello al-plan__blocco-28"
-          style={{ "--plan-background-position": righello.posizione } as CSSProperties}
-        />
-        <span
-          aria-hidden="true"
-          className="al-plan__strato-38 al-angolo-0 al-fondo--cielo-accento"
-        />
-      </div>
-      <button
-        type="button"
-        className="al-bottone al-bottone--tenue al-bottone--tessera al-bottone--mosaico"
-        onClick={onMosaico}
-        aria-haspopup="dialog"
-        aria-expanded={mosaicoAperto}
-        aria-label={t("planner.frame.mosaic.aria", { m: mosaico })}
-      >
-        <span className="al-testo al-testo--nota al-testo--su-cielo">
-          {maiuscola(t("ui.word.mosaic"))}
+        <span className="al-plan__colonna-17 al-interlinea-stretta">
+          <span className="al-testo al-testo--nota al-testo--su-cielo">
+            {t("planner.frame.rotation")}
+          </span>
+          <b className="al-testo al-testo--grande al-testo--forte">{gradi(rot)}</b>
         </span>
-        <b className="al-testo al-testo--medio al-testo--forte">{mosaico}</b>
-      </button>
-    </div>
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label={t("planner.frame.rotation.ruler")}
+          aria-valuemin={0}
+          aria-valuemax={GIRO - 1}
+          aria-valuenow={Math.round(rot)}
+          {...righello.gesti}
+          className="al-plan__blocco-15 al-contorno-fuori"
+        >
+          <span
+            aria-hidden="true"
+            className="al-plan__strato-37 al-righello al-plan__blocco-28"
+            style={{ "--plan-background-position": righello.posizione } as CSSProperties}
+          />
+          <span
+            aria-hidden="true"
+            className="al-plan__strato-38 al-angolo-0 al-fondo--cielo-accento"
+          />
+        </div>
+        {mosaico !== null && (
+          <button
+            type="button"
+            className="al-bottone al-bottone--tenue al-bottone--tessera al-bottone--mosaico"
+            onClick={onMosaico}
+            aria-haspopup="dialog"
+            aria-expanded={mosaicoAperto}
+            aria-label={t("planner.frame.mosaic.aria", { m: mosaico })}
+          >
+            <span className="al-testo al-testo--nota al-testo--su-cielo">
+              {maiuscola(t("ui.word.mosaic"))}
+            </span>
+            <b className="al-testo al-testo--medio al-testo--forte">{mosaico}</b>
+          </button>
+        )}
+      </div>
+    </Tema>
   )
 }
 

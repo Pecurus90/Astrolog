@@ -64,6 +64,11 @@ def _moment(m: body_sky.Moment) -> BodyMoment:
     return BodyMoment(at=_minute(m.at), altitude_deg=m.altitude_deg, seeing=seeing)
 
 
+def _maybe(m: body_sky.Moment | None) -> BodyMoment | None:
+    """The same, or none."""
+    return None if m is None else _moment(m)
+
+
 def _face(body: Body, at: dt.datetime, site: Site, prefs: Preferences) -> BodyFace:
     """From the site: the Moon's parallax moves its libration by up to a degree."""
     place = (site.latitude, site.longitude)
@@ -118,6 +123,7 @@ def _best(best: body_sky.Best | None) -> BodyBest | None:
         starts_at=_minute(best.starts_at),
         ends_at=_minute(best.ends_at),
         minutes=round(seconds_between(best.starts_at, best.ends_at) / 60),
+        low=best.low,
     )
 
 
@@ -129,8 +135,12 @@ def _here(s: body_sky.BodySky, body: Body, prefs: Preferences, sun_deg: float) -
         corrector=body != "sun" and 0 < s.altitude_deg < prefs.planner_adc_deg,
         daylight=sun_deg > RISESET_DEG,
         best=_best(s.best),
+        highest=_maybe(s.highest),
         seeing_state=s.seeing_state,
-        days=[BodyDay(date=date, best=None if m is None else _moment(m)) for date, m in s.days],
+        days=[
+            BodyDay(date=d.starts_on, best=_maybe(d.best), highest=_maybe(d.highest))
+            for d in s.days
+        ],
         curve=[
             BodyCurvePoint(
                 at=_minute(p.moment.at),

@@ -51,7 +51,6 @@ export const itArchivio = {
   "archive.unknown.constellation": "Costellazione non disponibile",
   "archive.unknown.filters": "Filtri non disponibili",
   "archive.mosaic.badge": "mosaico \u00b7 {n} pannelli",
-  "archive.mosaic.of": "mosaico di {n} pannelli",
   "archive.card.aria": "{nome}, {ore}, apri il riepilogo",
   "archive.list.kind": "tipo e costellazione",
   "archive.list.mosaic": "mosaico \u00b7 {n}",

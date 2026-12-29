@@ -116,7 +116,6 @@ export const itMeteo = {
   "weather.attribution.cams":
     "Aerosol e polveri: Generated using Copernicus Atmosphere Monitoring Service information {anno}. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.",
   // La pagina della tavola v82.
-  "meteo.title": "Le prossime notti",
   "meteo.refresh.label": "Aggiorna la previsione",
   "meteo.model.label": "Modello: {m}",
   "meteo.model.failed": "Cambio del modello non riuscito: AstroLog non risponde. Resta {m}.",

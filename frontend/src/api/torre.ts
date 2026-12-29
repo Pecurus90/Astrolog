@@ -4,6 +4,7 @@ import { t } from "../i18n"
 import { api } from "./client"
 import { useImmagine } from "./immagine"
 import type { components } from "./schema"
+import { MINUTO_MS } from "../tempo"
 
 /** The control tower: a card per setup and the night's diary. */
 export type Torre = components["schemas"]["Tower"]
@@ -24,8 +25,6 @@ export type GraficoTorre = components["schemas"]["TowerChart"]
 const OGNI_MS = 5_000
 // how often an open chart does: it moves frame by frame
 const GRAFICI_OGNI_MS = 15_000
-// how often the round mark does, on every page
-const TESTA_OGNI_MS = 60_000
 
 /** The page, read again while it is in sight. */
 export function useTorre() {
@@ -50,7 +49,7 @@ export function useTestaDellaTorre() {
       if (error) throw new Error(t("tower.failed"))
       return data
     },
-    refetchInterval: TESTA_OGNI_MS,
+    refetchInterval: MINUTO_MS,
   })
 }
 

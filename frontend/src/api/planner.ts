@@ -185,15 +185,18 @@ export function useCreaPlanner(key: string, domanda: CreateIn, attiva = true) {
   })
 }
 
-/** Our sensors for the trial setup, deep sky first (`GET /planner/sensors`). */
-export function useSensori(attiva: boolean) {
+/** Our sensors for the trial setup, those made for `primo` first (`GET /planner/sensors`). */
+export function useSensori(
+  attiva: boolean,
+  primo: "deep_sky" | "planetary" | "solar" = "deep_sky",
+) {
   return useQuery({
-    queryKey: ["planner", "sensors"],
+    queryKey: ["planner", "sensors", primo],
     enabled: attiva,
     staleTime: Infinity,
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/planner/sensors", {
-        params: { query: { first: "deep_sky" } },
+        params: { query: { first: primo } },
       })
       if (error) throw new Error(t("state.unreachable"))
       return data

@@ -630,7 +630,17 @@ la pagina non c'e' ancora.
 inquadri, scrivi le ore per filtro e lo salvi come **progetto**. E' il posto unico dove un progetto
 nasce e si completa: ci arrivi anche da *Progetti* (*Reinquadra* e *Scrivi l'obiettivo*), dalla
 *Dashboard* (*Crea un progetto*) e da un oggetto dell'*Archivio*. Per ora il Planner fa il
-**Cielo profondo**; *Sistema solare* ed *Eventi* sono in testa ma spenti (vedi *Cosa non fa ancora*).
+**Cielo profondo** e, sul computer, il **Sistema solare**; *Eventi* è in testa ma spento (vedi *Cosa non fa ancora*).
+
+**Il Sistema solare.** Scegli il corpo (Luna, Sole o un pianeta) dal pulsante in alto a sinistra, dalla ricerca o
+toccandolo nel cielo: lo vedi com'è a quell'ora dal tuo sito, con la fase e l'asse veri, dentro il campo del tuo
+setup. Di giorno, Luna e pianeti si aprono già su stanotte; *Adesso* riporta all'ora attuale. A destra leggi **il momento migliore** delle prossime 24 ore, la curva dell'altezza e le prossime notti (per il
+Sole, i prossimi giorni); se il corpo resta basso, leggi quanto sale e quando, e per il Sole hai lo stesso l'ora più alta. Un clic sulla curva porta lì l'ora.
+Sotto, la **Ripresa**: diametro in pixel, scala, campo, rapporto focale contro quello critico del filtro, durata massima
+del video; la Barlow o il riduttore li provi lì stesso, e anche un *Setup virtuale*. Per il **Sole** scegli *Luce
+bianca* o *Hα*: cambiano insieme la foto di oggi e il filtro dei conti. Per Luna e Sole il **Mosaico** conta i
+pannelli, su tutto il disco o su una zona che disegni. Sulla Luna, un clic dice il nome del cratere. Le soglie stanno in
+*Impostazioni*, *Planner*.
 
 **Il cielo di stanotte.** Sul computer, mentre cerchi, vedi il cielo sopra il tuo sito in tre modi: **Cupola**, da
 fuori, con la metà davanti aperta per guardarci dentro; **Dentro**, come dal tuo posto di osservazione, col tuo
@@ -1810,7 +1820,7 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
 - **Nella Dashboard** il grafico non ha ancora la vista dei progetti, con le loro curve.
 - **Nel Planner, sul telefono**, manca la cupola col cielo di stanotte, e
   l'inquadratura mostra lo schema alla scala vera, senza la foto del cielo e senza spostare il
-  centro. *Sistema solare* ed *Eventi* non ci sono ancora, e il cielo del catalogo si calcola solo per il
+  centro. Il *Sistema solare* c'è solo sul computer e non si salva ancora come progetto; *Eventi* non c'è ancora, e il cielo del catalogo si calcola solo per il
   sito di casa.
 - **Gli avvisi dicono com'e' andata anche senza il colore**: ogni messaggio dell'app porta un
   tondo con la sua forma -- con una spunta se e' andata bene, un punto esclamativo se c'e' un

@@ -48,6 +48,7 @@ import {
   t,
 } from "./i18n"
 import { useAggiorna } from "./api/previsione"
+import { ORA_MS } from "./tempo"
 
 // One weather measure of a forecast night (cloud, seeing, wind, ...) as the backend judged it.
 type Misura = NotteMeteo["measures"][number]
@@ -291,12 +292,12 @@ export function Curva({ notte: n }: { notte: NotteMeteo }) {
   const t0 = Date.parse(ore[0]?.at ?? "")
   const luna = (n.moon_track ?? [])
     .map((p, i) => {
-      const x = ((Date.parse(p.at) - t0) / 3_600_000 + 0.5) * passo
+      const x = ((Date.parse(p.at) - t0) / ORA_MS + 0.5) * passo
       return puntoDellaLinea(i > 0, x, y(quotaSulloZenit(p.altitude_deg)))
     })
     .join(" ")
   // the dark's edges to the minute, as the board's lines and hours (20:48, 05:48)
-  const quota100 = (iso: string) => ((Date.parse(iso) - t0) / (ore.length * 3_600_000)) * 100
+  const quota100 = (iso: string) => ((Date.parse(iso) - t0) / (ore.length * ORA_MS)) * 100
   const scuri = (n.sky_bands ?? []).filter((b) => b.kind === "dark")
   const buio = scuri[0]?.starts_at
   const fine = scuri[scuri.length - 1]?.ends_at

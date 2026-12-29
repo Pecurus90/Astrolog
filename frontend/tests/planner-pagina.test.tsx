@@ -41,7 +41,7 @@ const righe = () => [
 const bottoneCriteri = () => screen.findByRole("link", { name: /^Criteri/ })
 
 describe("la pagina e i modi", () => {
-  it("cielo profondo acceso, gli altri due spenti; la carta porta il nome del sito", async () => {
+  it("cielo profondo acceso, Eventi spento; la carta porta il nome del sito", async () => {
     await apriPlanner()
     const modi = await screen.findByRole("radiogroup", { name: "Cosa pianifichi" })
     const voci = within(modi).getAllByRole("radio")
@@ -53,7 +53,7 @@ describe("la pagina e i modi", () => {
       ]),
     ).toEqual([
       ["Cielo profondo", "true", null],
-      ["Sistema solare", "false", "true"],
+      ["Sistema solare", "false", null],
       ["Eventi", "false", "true"],
     ])
     expect(screen.getByRole("region", { name: "Carta del cielo da Cima Ekar" })).toBeDefined()

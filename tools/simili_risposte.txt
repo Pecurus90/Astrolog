@@ -21441,3 +21441,669 @@ backend/astrolog/ephemeris/globe.py eastward -> backend/astrolog/ephemeris/bodie
 backend/astrolog/ephemeris/globe.py eastward -> backend/astrolog/api/planner_body.py _face: diversa perche' gira il verso di una longitudine; quella raccoglie tutto l'aspetto del corpo e la chiama
 backend/astrolog/sun_pictures.py SunPictures -> backend/astrolog/api/planner_globes.py planner_sun_picture: diversa perche' tiene le foto; quella e' la rotta che ne manda una
 backend/astrolog/sun_pictures.py SunPictures._bring -> backend/astrolog/api/planner_globes.py planner_sun_picture: diversa perche' chiede al servizio; quella manda la foto dal disco
+backend/astrolog/api/models_planner_body.py BodyDay -> backend/astrolog/spine/body_sky.py Day: diversa perche' e' la forma JSON; quella e' la riga del dominio con le date vere
+backend/astrolog/api/models_planner_body.py BodyDay -> backend/astrolog/api/models_planner_body.py BodyHere: diversa perche' un giorno solo; quella e' tutto il cielo del sito e li contiene
+backend/astrolog/api/models_planner_body.py BodyHere -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' tutto il cielo; quella e' un istante
+backend/astrolog/api/models_planner_body.py BodyHere -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' il corpo nel cielo; quella e' l'aspetto del disco
+backend/astrolog/api/planner_body.py _maybe -> backend/astrolog/spine/tower_charts.py _Axis.inside: diversa perche' traduce un momento che puo' mancare; quella taglia ai bordi di un asse
+backend/astrolog/api/planner_body.py _maybe -> backend/astrolog/api/planner_body.py _here: diversa perche' un momento solo; quella compone tutto il cielo
+backend/astrolog/api/planner_body.py _maybe -> backend/astrolog/api/models_planner_body.py BodyMoment: diversa perche' funzione che lo da' o null; quella e' il modello
+backend/astrolog/api/planner_body.py _maybe -> backend/astrolog/clock.py in_zone: diversa perche' traduce un momento; quella cambia fuso a una data
+backend/astrolog/api/planner_body.py _maybe -> backend/astrolog/api/plugin_values.py _instant: diversa perche' scrive una risposta; quella controlla un istante del plugin
+backend/astrolog/api/planner_body.py _here -> backend/astrolog/api/planner_body.py planner_body: diversa perche' una parte della risposta; quella e' la rotta
+backend/astrolog/spine/body_sky.py Day -> backend/astrolog/api/models_planner_body.py BodyDay: diversa perche' dominio con date vere; quella e' la forma JSON
+backend/astrolog/spine/body_sky.py Day -> backend/astrolog/spine/body_sky.py _day: diversa perche' il dato; quella lo calcola
+backend/astrolog/spine/body_sky.py Day -> backend/astrolog/api/planner_body.py _best: diversa perche' un giorno; quella traduce la finestra delle 24 ore
+backend/astrolog/spine/body_sky.py Day -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' un dato; quella scrive una frase
+backend/astrolog/spine/body_sky.py BodySky -> backend/astrolog/api/planner_body.py planner_body: diversa perche' un dato; quella e' la rotta
+backend/astrolog/spine/body_sky.py _Samples.highest -> backend/astrolog/api/tonight_sky.py _highest_planet: diversa perche' l'ora piu' alta di un corpo; quella sceglie fra i pianeti
+backend/astrolog/spine/body_sky.py _Samples.highest -> backend/astrolog/spine/catalog_sky.py _highest: diversa perche' un corpo mobile, anche di giorno e sotto soglia; quella migliaia di oggetti fissi dentro i bordi
+backend/astrolog/spine/body_sky.py _Samples.highest -> backend/astrolog/ephemeris/target.py Highest: diversa perche' cerca l'indice; quella e' la riga di un risultato
+backend/astrolog/spine/body_sky.py _Samples.highest -> backend/astrolog/ephemeris/target.py TargetNight: diversa perche' un metodo; quella e' la notte di un bersaglio fisso
+backend/astrolog/spine/body_sky.py _day -> backend/astrolog/api/planner_body.py _best: diversa perche' calcola un giorno; quella traduce per l'API
+backend/astrolog/spine/body_sky.py _day -> backend/astrolog/spine/body_sky.py _best: diversa perche' una finestra del calendario; quella le 24 ore dopo, col tratto continuo
+backend/astrolog/spine/body_sky.py _day -> frontend/src/PlannerSolareQuando.tsx Migliore: diversa perche' calcola; quella disegna
+backend/astrolog/spine/body_sky.py sky -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' il cielo di un corpo; quella controlla una zona disegnata
+frontend/src/api/planner.ts useSensori -> backend/astrolog/api/planner.py planner_sensors: diversa perche' la chiamata dal browser; quella e' la rotta
+frontend/src/api/planner.ts useSensori -> frontend/src/api/planner.ts useListaPlanner: diversa perche' legge i sensori; quella gli oggetti di stanotte
+frontend/src/api/planner.ts useSensori -> frontend/src/PlannerInquadraSetup.tsx Use: diversa perche' una lettura; quella e' il tipo del gruppo
+frontend/src/api/planner.ts useSensori -> backend/astrolog/api/models_planner_frame.py SensorList: diversa perche' la chiamata; quella e' la forma della risposta
+frontend/src/api/planner.ts useSensori -> frontend/src/api/registro.ts useSerieDiLuce: diversa perche' sensori; quella le luminosita' del registro
+frontend/src/api/solare.ts Corpo -> frontend/src/PlannerSolareDati.ts nomeDelCorpo: diversa perche' il tipo; quella ne scrive il nome
+frontend/src/api/solare.ts Corpo -> frontend/src/api/solare.ts DatiDelCorpo: diversa perche' la chiave del corpo; quella e' la risposta
+frontend/src/api/solare.ts Corpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' il tipo; quella e' il riquadro di scelta
+frontend/src/api/solare.ts Corpo -> frontend/src/api/solare.ts useCorpo: diversa perche' il tipo; quella e' la lettura
+frontend/src/api/solare.ts Corpo -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' il tipo; quella chiede il campo
+frontend/src/api/solare.ts DatiDelCorpo -> frontend/src/api/solare.ts Corpo: diversa perche' la risposta; quella e' solo la chiave
+frontend/src/api/solare.ts DatiDelCorpo -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' il tipo; quella e' la colonna che lo mostra
+frontend/src/api/solare.ts DatiDelCorpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' il tipo; quella e' il riquadro
+frontend/src/api/solare.ts DatiDelCorpo -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' il tipo; quella e' la pagina
+frontend/src/api/solare.ts DatiDelCorpo -> frontend/src/api/solare.ts useCorpo: diversa perche' il tipo; quella e' la lettura che lo da'
+frontend/src/api/solare.ts Faccia -> frontend/src/disegnoDelTreno.ts Quaderno.faccia: diversa perche' l'aspetto di un corpo; quella disegna un anello su una lente
+frontend/src/api/solare.ts Faccia -> frontend/src/PlannerSolareScena.tsx Terminatore: diversa perche' il tipo; quella ne disegna una linea
+frontend/src/api/solare.ts Faccia -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' la parte del disco; quella e' la risposta intera
+frontend/src/api/solare.ts Faccia -> backend/astrolog/api/planner_body.py planner_body: diversa perche' un tipo; quella e' la rotta
+frontend/src/api/solare.ts Faccia -> backend/astrolog/api/models_planner_body.py BodyAltitude: diversa perche' il disco; quella e' l'altezza nell'elenco
+frontend/src/api/solare.ts CorpoDalSito -> backend/astrolog/api/planner_body.py _here: diversa perche' il tipo generato; quella lo riempie nel backend
+frontend/src/api/solare.ts CorpoDalSito -> frontend/src/PlannerSolareDati.ts chiaveDelCorpo: diversa perche' un tipo; quella scrive una chiave
+frontend/src/api/solare.ts CorpoDalSito -> frontend/src/api/solare.ts useCorpo: diversa perche' un tipo; quella e' la lettura
+frontend/src/api/solare.ts CorpoDalSito -> frontend/src/api/solare.ts Corpo: diversa perche' i dati dal sito; quella e' la chiave
+frontend/src/api/solare.ts CorpoDalSito -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' il cielo del sito; quella chiede il campo del setup
+frontend/src/api/solare.ts CampoChiesto -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' il corpo della domanda; quella la manda
+frontend/src/api/solare.ts CampoChiesto -> frontend/src/api/planner.ts FrameIn: diversa perche' un setup con Barlow e filtro; quella due setup e il centro in cielo
+frontend/src/api/solare.ts CampoChiesto -> backend/astrolog/api/models_planner_body_frame.py BodyFrameIn: diversa perche' il suo nome nel frontend, dall'OpenAPI
+frontend/src/api/solare.ts CampoChiesto -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' una domanda; quella e' un'altra risposta
+frontend/src/api/solare.ts CampoChiesto -> frontend/src/api/solare.ts CampoDelCorpo: diversa perche' la domanda; quella e' la risposta
+frontend/src/api/solare.ts CampoDelCorpo -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' il tipo; quella lo legge
+frontend/src/api/solare.ts CampoDelCorpo -> frontend/src/api/solare.ts DatiDelCorpo: diversa perche' il corpo nel setup; quella dal sito
+frontend/src/api/solare.ts CampoDelCorpo -> frontend/src/api/solare.ts Corpo: diversa perche' i numeri del campo; quella e' la chiave
+frontend/src/api/solare.ts CampoDelCorpo -> frontend/src/api/solare.ts useCorpo: diversa perche' un tipo; quella e' un'altra lettura
+frontend/src/api/solare.ts CampoDelCorpo -> frontend/src/PlannerSolareDati.ts chiaveDelCorpo: diversa perche' un tipo; quella scrive una chiave
+frontend/src/api/solare.ts LuceDelSole -> frontend/src/api/solare.ts useSoleDiOggi: diversa perche' il tipo; quella legge la foto in quella luce
+frontend/src/api/solare.ts LuceDelSole -> backend/astrolog/sun_pictures.py SunLight: diversa perche' il suo nome nel frontend, dall'OpenAPI
+frontend/src/api/solare.ts LuceDelSole -> frontend/src/PlannerSolareStato.ts usePianoSolare: diversa perche' un tipo; quella e' lo stato della pagina
+frontend/src/api/solare.ts LuceDelSole -> frontend/src/DashboardNotte.tsx vistaDi: diversa perche' due luci del Sole; quella sceglie la vista del grafico
+frontend/src/api/solare.ts LuceDelSole -> frontend/src/api/registro.ts SerieDiLuce: diversa perche' luce bianca o Halpha; quella e' una serie fotometrica
+frontend/src/api/solare.ts ZonaDelMosaico -> frontend/src/PlannerSolareStato.ts Mosaico: diversa perche' il rettangolo; quella tutte le scelte del mosaico
+frontend/src/api/solare.ts ZonaDelMosaico -> backend/astrolog/spine/body_frame.py Zone: diversa perche' il suo nome nel frontend, dall'OpenAPI
+frontend/src/api/solare.ts ZonaDelMosaico -> frontend/src/PlannerSolareComandi.tsx notaDelMosaico: diversa perche' un tipo; quella sceglie una nota
+frontend/src/api/solare.ts ZonaDelMosaico -> frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico: diversa perche' un tipo; quella e' il riquadro
+frontend/src/api/solare.ts ZonaDelMosaico -> frontend/src/SezioneMosaici.tsx RigaMosaici: diversa perche' una zona sul disco; quella chiede se e' un mosaico dell'archivio
+frontend/src/api/solare.ts FiltroPlanetario -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' la chiave del filtro; quella giudica il rapporto
+frontend/src/api/solare.ts FiltroPlanetario -> frontend/src/PlannerSolareTesti.ts voceDelRapporto: diversa perche' un tipo; quella scrive il rapporto
+frontend/src/api/solare.ts FiltroPlanetario -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' la chiave; quella e' il risultato
+frontend/src/api/solare.ts FiltroPlanetario -> backend/astrolog/api/models_planner_body_frame.py BodyFilter: diversa perche' solo la chiave; quella ha anche la lunghezza d'onda
+frontend/src/api/solare.ts FiltroPlanetario -> frontend/src/FiltriUsati.tsx nomeDelFiltro: diversa perche' filtri planetari; quella nomina i filtri dell'archivio
+frontend/src/api/solare.ts useCorpo -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' il corpo dal sito; quella il corpo nel setup, altra rotta
+frontend/src/api/solare.ts useCorpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' una lettura; quella e' il riquadro
+frontend/src/api/solare.ts useCorpo -> frontend/src/PlannerSolareDati.ts chiaveDelCorpo: diversa perche' una lettura; quella scrive una chiave
+frontend/src/api/solare.ts useCorpo -> frontend/src/api/solare.ts DatiDelCorpo: diversa perche' la lettura; quella e' il suo tipo
+frontend/src/api/solare.ts useCorpo -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' chiede all'API; quella disegna nella cupola
+frontend/src/api/solare.ts useCampoDelCorpo -> frontend/src/api/solare.ts useCorpo: diversa perche' il corpo nel setup; quella dal sito
+frontend/src/api/solare.ts useCampoDelCorpo -> frontend/src/PlannerSolareDati.ts chiaveDelCorpo: diversa perche' una lettura; quella scrive una chiave
+frontend/src/api/solare.ts useCampoDelCorpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' una lettura; quella e' il riquadro
+frontend/src/api/solare.ts useCampoDelCorpo -> frontend/src/api/solare.ts CampoDelCorpo: diversa perche' la lettura; quella e' il tipo della risposta
+frontend/src/api/solare.ts useCampoDelCorpo -> frontend/src/api/solare.ts CampoChiesto: diversa perche' la lettura; quella e' il tipo della domanda
+frontend/src/api/solare.ts useMappeDeiCorpi -> frontend/src/api/cielo.ts useMappeDelCielo: diversa perche' mappe dei pianeti; quella le mappe del cielo per declinazione
+frontend/src/api/solare.ts useMappeDeiCorpi -> frontend/src/api/planner.ts useListaPlanner: diversa perche' mappe; quella gli oggetti di stanotte
+frontend/src/api/solare.ts useMappeDeiCorpi -> frontend/src/api/cupola.ts useCartaDelCielo: diversa perche' superfici dei corpi; quella le stelle fisse
+frontend/src/api/solare.ts useMappeDeiCorpi -> frontend/src/api/solare.ts useNomeDellaLuna: diversa perche' l'elenco delle mappe; quella un nome sotto il tocco
+frontend/src/api/solare.ts useMappeDeiCorpi -> frontend/src/api/statistiche.ts useStatistiche: diversa perche' mappe; quella le statistiche
+frontend/src/api/solare.ts useMappa -> frontend/src/ArchivioAnteprime.tsx useFoto: diversa perche' altra rotta; tutte e due passano da useImmagine
+frontend/src/api/solare.ts useMappa -> frontend/src/api/registro.ts useTogliFile: diversa perche' legge una mappa; quella toglie un file
+frontend/src/api/solare.ts useMappa -> backend/astrolog/api/page.py _root_file: diversa perche' lettura dal browser; quella serve i file della pagina
+frontend/src/api/solare.ts useMappa -> frontend/src/api/registro.ts manda: diversa perche' legge; quella carica un file
+frontend/src/api/solare.ts useMappa -> frontend/src/api/registro.ts FileLetto: diversa perche' una lettura; quella e' un tipo del registro
+frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/api/solare.ts LuceDelSole: diversa perche' la lettura; quella e' il tipo della luce
+frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/PlannerSolareStato.ts usePianoSolare: diversa perche' solo la foto; quella e' tutto lo stato
+frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/DashboardNotte.tsx vistaDi: diversa perche' legge una foto; quella sceglie una vista
+frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/api/registro.ts useSerieDiLuce: diversa perche' foto del Sole; quella luminosita' misurate
+frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/PlannerSolareStato.ts useCredito: diversa perche' la foto; quella ne scrive il credito
+frontend/src/api/solare.ts useNomeDellaLuna -> frontend/src/api/cielo.ts useOggettiSotto: diversa perche' un cratere sul disco; quella gli oggetti del cielo per coordinate
+frontend/src/api/solare.ts useNomeDellaLuna -> frontend/src/api/planner.ts useListaPlanner: diversa perche' un nome; quella una lista
+frontend/src/api/solare.ts useNomeDellaLuna -> frontend/src/api/statistiche.ts useStatistiche: diversa perche' un nome lunare; quella le statistiche
+frontend/src/api/solare.ts useNomeDellaLuna -> frontend/src/api/cupola.ts useCieloRipreso: diversa perche' un nome lunare; quella cio' che l'archivio ha ripreso
+frontend/src/api/solare.ts useNomeDellaLuna -> frontend/src/api/cupola.ts useCartaDelCielo: diversa perche' un nome lunare; quella le stelle fisse
+frontend/src/api/torre.ts useTestaDellaTorre -> frontend/src/api/statistiche.ts useStatistiche: diversa perche' la Torre; quella le statistiche
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' mette i corpi nella cupola; quella li elenca
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/PlannerSolareDati.ts corpoDellaChiave: diversa perche' disegna; quella legge una chiave
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/PlannerSolareDati.ts nomeDelCorpo: diversa perche' disegna; quella scrive il nome
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' disegna nella cupola; quella e' la colonna della pagina
+frontend/src/cupola/segni.ts segnaCorpi -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' tutti i corpi in cielo; quella un corpo nel campo
+frontend/src/CupolaBarra.tsx disegnoDellaBarra -> frontend/src/PlannerSolareDati.ts altezzaScritta: diversa perche' un disegno; quella scrive un'altezza
+frontend/src/CupolaBarra.tsx Comandi -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' muove il cielo della cupola; quella e' la carta di un corpo
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/DashboardLunaTelefono.tsx DashboardLunaTelefono: diversa perche' il meteo di una notte; quella la carta della Luna
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/DashboardNotte.tsx Grafico: diversa perche' grafico piccolo della trasparenza; quella il grafico grande di stanotte
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' un grafico; quella la carta intera
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/Cupola.tsx tintaDelleOre: diversa perche' un grafico; quella un colore della cupola
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' il meteo; quella la Luna
+frontend/src/ImpostazioniPlanner.tsx Soglia -> frontend/src/ImpostazioniPlanner.tsx letto: diversa perche' il tipo; quella legge il campo
+frontend/src/ImpostazioniPlanner.tsx Soglia -> frontend/src/TorreParole.ts chiave: diversa perche' una soglia; quella una chiave del dizionario
+frontend/src/ImpostazioniPlanner.tsx Soglia -> frontend/src/MisureDati.ts chiaveIn: diversa perche' una soglia; quella la chiave di una misura
+frontend/src/ImpostazioniPlanner.tsx Soglia -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' un tipo; quella scrive una misura
+frontend/src/ImpostazioniPlanner.tsx Soglia -> backend/astrolog/spine/body_sky.py red_spot: diversa perche' il campo a schermo; quella legge le tre impostazioni
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniPlanner.tsx CartaSoglie: diversa perche' la sezione; quella e' una sua carta
+frontend/src/ImpostazioniPlanner.tsx Planner -> backend/astrolog/api/settings.py _out: diversa perche' la pagina; quella la risposta dell'API
+frontend/src/ImpostazioniPlanner.tsx CartaSoglie -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' una carta di soglie col ripristino; quella una riga
+frontend/src/ImpostazioniPlanner.tsx CartaSoglie -> frontend/src/ImpostazioniNinaNotte.tsx Fila: diversa perche' una carta; quella una riga di N.I.N.A.
+frontend/src/PlannerCerca.tsx PlannerCerca -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' una ricerca; quella la carta di un progetto
+frontend/src/PlannerCerca.tsx PlannerCerca -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' una ricerca; quella modifica un progetto
+frontend/src/PlannerDati.ts asseDellaNotte -> frontend/src/PlannerDati.ts oreDellAsse: diversa perche' da' la x di un istante; quella le etichette delle ore
+frontend/src/PlannerDati.ts asseDellaNotte -> frontend/src/PlannerDati.ts puntoDiAdesso: diversa perche' l'asse; quella il punto dell'ora
+frontend/src/PlannerDati.ts asseDellaNotte -> frontend/src/PlannerDati.ts percorso: diversa perche' l'asse; quella la linea
+frontend/src/PlannerDati.ts asseDellaNotte -> frontend/src/PlannerDati.ts Punto: diversa perche' una funzione; quella un tipo
+frontend/src/PlannerDati.ts asseDellaNotte -> backend/astrolog/ephemeris/moon.py TrackPoint: diversa perche' una funzione del disegno; quella un punto della Luna
+frontend/src/PlannerDati.ts oreDellAsse -> frontend/src/PlannerDati.ts asseDellaNotte: diversa perche' le etichette; quella la x
+frontend/src/PlannerDati.ts oreDellAsse -> frontend/src/PianoDellaNotteDati.ts tacche: diversa perche' dai punti di un percorso; quella dall'asse in minuti del piano
+frontend/src/PlannerDati.ts oreDellAsse -> frontend/src/PlannerDati.ts Punto: diversa perche' una funzione; quella un tipo
+frontend/src/PlannerDati.ts oreDellAsse -> frontend/src/PianoDellaNotteDati.ts minutiDellAsse: diversa perche' etichette; quella la lunghezza dell'asse
+frontend/src/PlannerDati.ts oreDellAsse -> frontend/src/PianoDellaNotteLinea.tsx inizioSotto: diversa perche' etichette; quella dove cade il puntatore
+frontend/src/PlannerInquadraSetup.tsx TendinaDeiSensori -> backend/astrolog/api/models_planner_frame.py SensorList: diversa perche' la tendina; quella la risposta che mostra
+frontend/src/PlannerInquadraSetup.tsx TendinaDeiSensori -> backend/astrolog/vocab/sensors.py Group: diversa perche' la tendina; quella un gruppo del vocabolario
+frontend/src/PlannerInquadraSetup.tsx TendinaDeiSensori -> backend/astrolog/api/planner.py planner_sensors: diversa perche' la tendina; quella la rotta
+frontend/src/PlannerInquadraSetup.tsx TendinaDeiSensori -> frontend/src/PlannerInquadraSetup.tsx Use: diversa perche' la tendina; quella il tipo del gruppo
+frontend/src/PlannerInquadraSetup.tsx TendinaDeiSensori -> frontend/src/RicercaMisure.tsx Tendina: diversa perche' sensori a gruppi; quella una tendina semplice delle misure
+frontend/src/PlannerInquadraSetup.tsx SetupVirtuale -> frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare: diversa perche' focale, riduttore e camera; quella focale e apertura, la tendina e' condivisa
+frontend/src/PlannerInquadraSetup.tsx SetupVirtuale -> frontend/src/PlannerSolareStato.ts useProva: diversa perche' un componente; quella lo stato della prova solare
+frontend/src/PlannerInquadraSetup.tsx SetupVirtuale -> frontend/src/PlannerSolareComandi.tsx SceltaDelSetup: diversa perche' i campi; quella l'elenco
+frontend/src/PlannerSolare.tsx Cielo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' il riquadro del cielo; quella un suo popup
+frontend/src/PlannerSolare.tsx Cielo -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' il cielo; quella la colonna a destra
+frontend/src/PlannerSolare.tsx Cielo -> frontend/src/PlannerSolareComandi.tsx ComandiSopra: diversa perche' il contenitore; quella la barra in alto
+frontend/src/PlannerSolare.tsx Cielo -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' una meta'; quella la pagina
+frontend/src/PlannerSolare.tsx Fianco -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' la colonna; quella la pagina
+frontend/src/PlannerSolare.tsx Fianco -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' la colonna; quella la scelta del corpo
+frontend/src/PlannerSolare.tsx Fianco -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' la colonna; quella il cielo
+frontend/src/PlannerSolare.tsx Fianco -> frontend/src/PlannerSolareComandi.tsx ComandiSopra: diversa perche' la colonna; quella i comandi
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' la pagina; quella una sua parte
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/PlannerSolareStato.ts usePianoSolare: diversa perche' la pagina; quella il suo stato
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' la pagina; quella una sua parte
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' la pagina; quella un popup
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/api/solare.ts DatiDelCorpo: diversa perche' la pagina; quella un tipo
+frontend/src/PlannerSolareDati.ts chiaveDelCorpo -> frontend/src/PlannerSolareDati.ts corpoDellaChiave: diversa perche' scrive la chiave; quella la legge
+frontend/src/PlannerSolareDati.ts chiaveDelCorpo -> frontend/src/api/solare.ts useCorpo: diversa perche' una chiave; quella una lettura
+frontend/src/PlannerSolareDati.ts chiaveDelCorpo -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' una chiave; quella una lettura
+frontend/src/PlannerSolareDati.ts chiaveDelCorpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' una chiave; quella un popup
+frontend/src/PlannerSolareDati.ts chiaveDelCorpo -> frontend/src/PlannerSolareDati.ts nomeDelCorpo: diversa perche' la chiave dell'indirizzo; quella il nome a schermo
+frontend/src/PlannerSolareDati.ts corpoDellaChiave -> frontend/src/PlannerSolareDati.ts chiaveDelCorpo: diversa perche' legge la chiave; quella la scrive
+frontend/src/PlannerSolareDati.ts corpoDellaChiave -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' legge una chiave; quella disegna
+frontend/src/PlannerSolareDati.ts corpoDellaChiave -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' legge una chiave; quella un popup
+frontend/src/PlannerSolareDati.ts corpoDellaChiave -> frontend/src/PlannerSolareDati.ts nomeDelCorpo: diversa perche' da chiave a corpo; quella da corpo a nome
+frontend/src/PlannerSolareDati.ts corpoDellaChiave -> frontend/src/TorreParole.ts chiave: diversa perche' un corpo; quella una chiave del dizionario
+frontend/src/PlannerSolareDati.ts nomeDelCorpo -> frontend/src/api/solare.ts Corpo: diversa perche' il nome; quella il tipo
+frontend/src/PlannerSolareDati.ts nomeDelCorpo -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' il nome; quella disegna
+frontend/src/PlannerSolareDati.ts nomeDelCorpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' il nome; quella un popup che lo usa
+frontend/src/PlannerSolareDati.ts nomeDelCorpo -> frontend/src/PlannerSolareDati.ts chiaveDelCorpo: diversa perche' il nome a schermo; quella la chiave
+frontend/src/PlannerSolareDati.ts nomeDelCorpo -> frontend/src/Cupola.tsx Corpo: diversa perche' una parola; quella il segno di un corpo nella cupola
+frontend/src/PlannerSolareDati.ts corpiPerNome -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' cerca per nome; quella disegna
+frontend/src/PlannerSolareDati.ts corpiPerNome -> frontend/src/SezioneOggetti.tsx stessoNome: diversa perche' inizio del nome di un corpo; quella confronta due nomi d'oggetto
+frontend/src/PlannerSolareDati.ts corpiPerNome -> frontend/src/scritto.ts numeroScritto: diversa perche' cerca un nome; quella legge un numero
+frontend/src/PlannerSolareDati.ts corpiPerNome -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' una ricerca; quella un popup
+frontend/src/PlannerSolareDati.ts corpiPerNome -> frontend/src/PlannerSolareDati.ts corpoDellaChiave: diversa perche' dal testo scritto; quella dalla chiave esatta
+frontend/src/PlannerSolareDati.ts angolo -> frontend/src/RicercaOggettiDati.ts secondi: diversa perche' passa ai primi da 60 secondi e ha un decimale; quella due decimali, sempre secondi
+frontend/src/PlannerSolareDati.ts angolo -> frontend/src/StatisticheDati.ts inDueUnita: diversa perche' un angolo; quella un tempo
+frontend/src/PlannerSolareDati.ts angolo -> frontend/src/StatisticheDati.ts inOre: diversa perche' un angolo; quella ore
+frontend/src/PlannerSolareDati.ts angolo -> frontend/src/i18n/index.ts minutiOOre: diversa perche' un angolo; quella una durata
+frontend/src/PlannerSolareDati.ts angolo -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' un angolo; quella ore fatte su ore volute
+frontend/src/PlannerSolareDati.ts sottoDelCorpo -> frontend/src/PlannerSolareTesti.ts notaDelSoleVicino: diversa perche' fase e distanza; quella un avviso di sicurezza
+frontend/src/PlannerSolareDati.ts sottoDelCorpo -> frontend/src/PlannerSolareQuando.tsx Stagione: diversa perche' com'e' ora; quella alla prossima opposizione
+frontend/src/PlannerSolareDati.ts sottoDelCorpo -> backend/astrolog/ephemeris/moon.py _lit: diversa perche' scrive; quella calcola la parte illuminata
+frontend/src/PlannerSolareDati.ts sottoDelCorpo -> frontend/src/PlannerSolareComandi.tsx notaDelMosaico: diversa perche' riga del corpo; quella la nota del mosaico
+frontend/src/PlannerSolareDati.ts sottoDelCorpo -> frontend/src/api/solare.ts Corpo: diversa perche' una frase; quella un tipo
+frontend/src/PlannerSolareDati.ts altezzaScritta -> frontend/src/ImpostazioniSitiOrizzonte.tsx altezzaA: diversa perche' scrive l'altezza di un corpo; quella legge il profilo dell'orizzonte
+frontend/src/PlannerSolareDati.ts altezzaScritta -> frontend/src/StatisticheGrafico.tsx Scritta: diversa perche' una parola; quella un testo del grafico
+frontend/src/PlannerSolareDati.ts altezzaScritta -> frontend/src/RicercaDati.ts bloccoEAltezza: diversa perche' l'altezza ora; quella un blocco della notte
+frontend/src/PlannerSolareDati.ts altezzaScritta -> frontend/src/AnnoTelefono.tsx altezza: diversa perche' gradi in cielo; quella l'altezza di una barra
+frontend/src/PlannerSolareDati.ts altezzaScritta -> frontend/src/RicercaCurva.tsx DisegnoDellaCurva: diversa perche' una parola; quella un grafico
+frontend/src/PlannerSolareDati.ts spostato -> frontend/src/PlannerInquadraSchema.tsx spostato: diversa perche' sposta un istante; quella un'ellisse sullo schermo
+frontend/src/PlannerSolareDati.ts spostato -> backend/astrolog/clock.py now_iso: diversa perche' sposta un istante dato; quella l'ora di adesso
+frontend/src/PlannerSolareDati.ts spostato -> frontend/src/DashboardNotte.tsx asseDi: diversa perche' un istante; quella un asse
+frontend/src/PlannerSolareDati.ts spostato -> frontend/src/PianoDellaNotteDati.ts quota: diversa perche' un istante; quella una posizione sull'asse
+frontend/src/PlannerSolareDati.ts spostato -> backend/astrolog/clock.py parse_iso: diversa perche' sposta; quella legge
+frontend/src/PlannerSolareDati.ts quando -> frontend/src/ProgettiDati.ts giornoMeseAnnoDi: diversa perche' giorno della settimana e ora; quella solo la data, anche vuota
+frontend/src/PlannerSolareDati.ts quando -> frontend/src/i18n/index.ts numeroDelGiorno: diversa perche' compone la frase; quella il numero del giorno
+frontend/src/PlannerSolareDati.ts quando -> frontend/src/i18n/index.ts giornoIso: diversa perche' la usa; quella taglia la data
+frontend/src/PlannerSolareDati.ts quando -> frontend/src/ArchivioProgetto.tsx quando: diversa perche' un istante con l'ora; quella il periodo di un progetto
+frontend/src/PlannerSolareDati.ts quando -> frontend/src/i18n/index.ts annoIso: diversa perche' la frase; quella l'anno
+frontend/src/PlannerSolareDati.ts giornoDetto -> frontend/src/i18n/index.ts numeroDelGiorno: diversa perche' parola relativa; quella un numero
+frontend/src/PlannerSolareDati.ts giornoDetto -> frontend/src/PlannerSolareDati.ts quando: diversa perche' oggi, stasera o domani; quella la data intera
+frontend/src/PlannerSolareDati.ts fraseDelMomento -> backend/astrolog/api/planner_body.py _best: diversa perche' scrive la frase; quella traduce il dato
+frontend/src/PlannerSolareDati.ts fraseDelMomento -> frontend/src/PlannerSolareQuando.tsx Migliore: diversa perche' il testo; quella il pezzo che lo mostra
+frontend/src/PlannerSolareDati.ts fraseDelMomento -> backend/astrolog/spine/body_sky.py _best: diversa perche' scrive; quella calcola
+frontend/src/PlannerSolareDati.ts sottoIlGiorno -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' un giorno in breve; quella la frase intera
+frontend/src/PlannerSolareDati.ts sottoIlGiorno -> frontend/src/api/solare.ts CorpoDalSito: diversa perche' una scritta; quella un tipo
+frontend/src/PlannerSolareDati.ts sottoIlGiorno -> backend/astrolog/api/planner_body.py _here: diversa perche' una scritta; quella la risposta
+frontend/src/PlannerSolareDati.ts conSegno -> frontend/src/PlannerInquadraStato.ts giro: diversa perche' porta fra -180 e 180; quella fra 0 e 360, intera
+frontend/src/PlannerSolareDati.ts conSegno -> frontend/src/StatisticheCielo.tsx inMezzo: diversa perche' un angolo; quella il mezzo di un mese
+frontend/src/PlannerSolareDati.ts conSegno -> frontend/src/cupola/conti.ts dopo: diversa perche' un angolo; quella un conto della cupola
+frontend/src/PlannerSolareDati.ts conSegno -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' un numero; quella un giro di pose del piano
+frontend/src/PlannerSolareDati.ts conSegno -> frontend/src/TelaioTelefono.tsx SegnoDellaScheda: diversa perche' un numero; quella un segno del menu
+frontend/src/PlannerSolareDati.ts estremi -> frontend/src/PlannerSolareDati.ts scalaDiPartenza: diversa perche' l'ingombro del campo; quella ne ricava la scala
+frontend/src/PlannerSolareDati.ts estremi -> frontend/src/SezioneAttrezzatura.tsx campoDa: diversa perche' l'ingombro di un poligono girato; quella il campo di un setup
+frontend/src/PlannerSolareDati.ts estremi -> frontend/src/PlannerInquadraSetup.tsx sottoDelSetup: diversa perche' un conto di disegno; quella una riga di testo
+frontend/src/PlannerSolareDati.ts estremi -> frontend/src/PlannerSolareDati.ts rettangolo: diversa perche' misura il sensore; quella la zona come SVG
+frontend/src/PlannerSolareDati.ts estremi -> frontend/src/PlannerInquadraSetup.tsx Campo: diversa perche' un conto; quella un campo da scrivere
+frontend/src/PlannerSolareDati.ts scalaDiPartenza -> frontend/src/PlannerSolareDati.ts estremi: diversa perche' la scala; quella l'ingombro
+frontend/src/PlannerSolareDati.ts scalaDiPartenza -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' un conto; quella un popup
+frontend/src/PlannerSolareDati.ts scalaDiPartenza -> frontend/src/PlannerSolareScena.tsx Avvertenza: diversa perche' dice quante volte; quella lo scrive a schermo
+frontend/src/PlannerSolareDati.ts scalaDiPartenza -> frontend/src/PlannerSolareScena.tsx ScenaDelCorpo: diversa perche' un conto; quella la scena
+frontend/src/PlannerSolareDati.ts scalaDiPartenza -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' un conto; quella una lettura
+frontend/src/PlannerSolareDati.ts coloreDelCorpo -> frontend/src/cupola/calore.ts Colore: diversa perche' legge un colore del foglio; quella un tipo
+frontend/src/PlannerSolareDati.ts coloreDelCorpo -> frontend/src/Cupola.tsx tinta: diversa perche' tre numeri 0-1 per WebGL di un corpo; quella le tinte della cupola
+frontend/src/PlannerSolareDati.ts coloreDelCorpo -> frontend/src/scritto.ts numeroScritto: diversa perche' un colore; quella un numero scritto
+frontend/src/PlannerSolareDati.ts coloreDelCorpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' un colore; quella un popup
+frontend/src/PlannerSolareDati.ts coloreDelCorpo -> frontend/src/componenti/Carta.tsx passi: diversa perche' un colore; quella gli spazi di una carta
+frontend/src/PlannerSolareDati.ts vistaDelGlobo -> frontend/src/PlannerSolareScena.tsx Globo: diversa perche' prepara i numeri; quella la tela
+frontend/src/PlannerSolareDati.ts vistaDelGlobo -> frontend/src/PlannerSolareScena.tsx ScenaDelCorpo: diversa perche' prepara i numeri; quella la scena
+frontend/src/PlannerSolareDati.ts vistaDelGlobo -> frontend/src/PlannerSolareGlobo.ts VistaDelGlobo: diversa perche' la funzione; quella il suo tipo
+frontend/src/PlannerSolareDati.ts vistaDelGlobo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' numeri; quella un popup
+frontend/src/PlannerSolareDati.ts vistaDelGlobo -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' un globo; quella i segni in cielo
+frontend/src/PlannerSolareDati.ts terminatore -> backend/astrolog/spine/body_frame.py _terminator: diversa perche' scrive l'arco SVG; quella ordina i pannelli
+frontend/src/PlannerSolareDati.ts terminatore -> backend/astrolog/spine/body_frame.py _edge: diversa perche' un tratto SVG; quella punti del bordo illuminato
+frontend/src/PlannerSolareDati.ts terminatore -> frontend/src/PlannerSolareGlobo.ts versoIlSole: diversa perche' una linea; quella la direzione della luce per lo shader
+frontend/src/PlannerSolareDati.ts terminatore -> frontend/src/PlannerSolareScena.tsx Terminatore: diversa perche' il conto; quella lo disegna
+frontend/src/PlannerSolareDati.ts terminatore -> frontend/src/PlannerSolareDati.ts conSegno: diversa perche' una linea; quella un angolo
+frontend/src/PlannerSolareDati.ts Punto -> frontend/src/PlannerInquadraSchema.tsx Punto: diversa perche' oggetto x,y in secondi d'arco; quella una coppia dell'API in primi
+frontend/src/PlannerSolareDati.ts Punto -> backend/astrolog/ephemeris/globe.py place_on_disc: diversa perche' un tipo; quella un conto
+frontend/src/PlannerSolareDati.ts Punto -> frontend/src/RicercaCurva.tsx Punto: diversa perche' un posto sul disco; quella una misura della curva
+frontend/src/PlannerSolareDati.ts Punto -> frontend/src/api/cielo.ts useOggettiSotto: diversa perche' un tipo; quella una lettura
+frontend/src/PlannerSolareDati.ts Punto -> backend/astrolog/spine/body_frame.py km_per_px: diversa perche' un tipo; quella un conto
+frontend/src/PlannerSolareDati.ts Punto -> frontend/src/cielo/messaggi.ts Scarto: diversa perche' piano del disco in secondi d'arco; quella pixel nei messaggi della cornice
+frontend/src/PlannerSolareDati.ts Punto -> frontend/src/disegnoDelTreno.ts Asse: diversa perche' un posto sul disco; quella un asse del disegno del treno
+frontend/src/PlannerSolareDati.ts Punto -> frontend/src/disegnoDelTreno.ts CameraDellOag: diversa perche' un posto sul disco; quella una camera disegnata
+frontend/src/PlannerSolareDati.ts Punto -> backend/astrolog/research/by_measure.py TargetDot: diversa perche' un posto sul disco; quella un punto del bersaglio delle misure
+frontend/src/PlannerSolareDati.ts Punto -> backend/astrolog/spine/tower_charts.py TowerFocusPoint: diversa perche' un posto sul disco; quella un punto della messa a fuoco
+frontend/src/PlannerSolareDati.ts Sguardo -> frontend/src/PlannerSolareDati.ts zoomEntro: diversa perche' il tipo; quella limita lo zoom
+frontend/src/PlannerSolareDati.ts Sguardo -> frontend/src/PlannerSolareGesti.ts useRotella: diversa perche' il tipo; quella il gesto
+frontend/src/PlannerSolareDati.ts Sguardo -> frontend/src/componenti/VistaFrame.tsx VistaFrame: diversa perche' un tipo; quella il visore di un frame
+frontend/src/PlannerSolareDati.ts Sguardo -> frontend/src/PlannerSolareComandi.tsx ComandiSopra: diversa perche' un tipo; quella i comandi
+frontend/src/PlannerSolareDati.ts Sguardo -> frontend/src/PlannerSolareGesti.ts useVista: diversa perche' zoom e spostamento; quella ne ricava i pixel
+frontend/src/PlannerSolareDati.ts zoomEntro -> frontend/src/componenti/VistaFrame.tsx VistaFrame: diversa perche' limiti per corpo; quella un visore con i suoi
+frontend/src/PlannerSolareDati.ts zoomEntro -> frontend/src/PlannerSolareDati.ts Sguardo: diversa perche' una funzione; quella il tipo
+frontend/src/PlannerSolareDati.ts zoomEntro -> frontend/src/SelezioneAnteprima.tsx Quadro: diversa perche' un limite; quella un'anteprima
+frontend/src/PlannerSolareDati.ts zoomEntro -> frontend/src/PlannerSolareComandi.tsx ComandiSopra: diversa perche' un limite; quella i comandi che lo usano
+frontend/src/PlannerSolareDati.ts zoomEntro -> frontend/src/componenti/VistaFrame.tsx scatole: diversa perche' un limite; quella le misure del visore
+frontend/src/PlannerSolareDati.ts rettangolo -> frontend/src/FramePerFrameDati.ts rettangolo: diversa perche' una zona da due angoli; quella una barra del grafico
+frontend/src/PlannerSolareDati.ts rettangolo -> frontend/src/FramePerFrameDati.ts Rettangolo: diversa perche' una funzione; quella il tipo della barra
+frontend/src/PlannerSolareDati.ts rettangolo -> backend/astrolog/spine/project_panels.py shift: diversa perche' la zona come SVG; quella sposta un pannello
+frontend/src/PlannerSolareDati.ts rettangolo -> frontend/src/disegnoDelTreno.ts Quaderno.bb: diversa perche' la zona; quella l'ingombro del treno
+frontend/src/PlannerSolareDati.ts rettangolo -> frontend/src/PlannerSolareDati.ts estremi: diversa perche' la zona; quella il sensore attorno al centro
+frontend/src/PlannerSolareDati.ts cimaDelCampo -> frontend/src/TorreGrafico.tsx py: diversa perche' il punto piu' alto di un poligono; quella la y di un grafico
+frontend/src/PlannerSolareDati.ts cimaDelCampo -> frontend/src/PlannerSolareDati.ts centro: diversa perche' la cima; quella il mezzo
+frontend/src/PlannerSolareDati.ts cimaDelCampo -> frontend/src/StatisticheDati.ts barra: diversa perche' la cima; quella una barra
+frontend/src/PlannerSolareDati.ts cimaDelCampo -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' un minimo; quella interpola una linea
+frontend/src/PlannerSolareDati.ts cimaDelCampo -> frontend/src/PlannerSolareDati.ts poligono: diversa perche' un numero; quella i punti SVG
+frontend/src/PlannerSolareDati.ts poligono -> frontend/src/PlannerInquadraSchema.tsx poligono: diversa perche' attorno all'origine, il posto lo da' il gruppo SVG; quella vuole una Disposizione col centro in pixel
+frontend/src/PlannerSolareDati.ts poligono -> frontend/src/PlannerSolareDati.ts centro: diversa perche' i punti; quella il mezzo
+frontend/src/PlannerSolareDati.ts poligono -> frontend/src/StatisticheDati.ts scalini: diversa perche' un poligono; quella una linea a gradini
+frontend/src/PlannerSolareDati.ts poligono -> frontend/src/PlannerSolareDati.ts cimaDelCampo: diversa perche' i punti; quella la cima
+frontend/src/PlannerSolareDati.ts poligono -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' un poligono; quella interpola
+frontend/src/PlannerSolareDati.ts centro -> frontend/src/DashboardNotte.tsx sullaLinea: diversa perche' la media dei punti; quella interpola fra due
+frontend/src/PlannerSolareDati.ts centro -> frontend/src/PlannerSolareDati.ts cimaDelCampo: diversa perche' il mezzo; quella la cima
+frontend/src/PlannerSolareDati.ts centro -> frontend/src/PlannerSolareDati.ts poligono: diversa perche' il mezzo; quella i punti
+frontend/src/PlannerSolareDati.ts centro -> frontend/src/api/statistiche.ts PuntiDellaLinea: diversa perche' un conto; quella un tipo
+frontend/src/PlannerSolareDati.ts centro -> frontend/src/ImpostazioniSitiBordi.tsx perBordo: diversa perche' il mezzo; quella divide i punti per bordo
+frontend/src/PlannerSolareDati.ts durataDelVideo -> frontend/src/i18n/index.ts durata: diversa perche' per difetto ai dieci secondi, perche' e' un massimo; quella arrotonda una durata trascorsa
+frontend/src/PlannerSolareDati.ts durataDelVideo -> frontend/src/PlannerSolareTesti.ts vociDellaRipresa: diversa perche' una scritta; quella tutte le voci
+frontend/src/PlannerSolareDati.ts durataDelVideo -> frontend/src/ProgettiDati.ts durataDi: diversa perche' secondi di un video; quella ore di un progetto
+frontend/src/PlannerSolareDati.ts durataDelVideo -> frontend/src/ImpostazioniSitiSito.tsx scarto: diversa perche' una durata; quella una distanza fra siti
+frontend/src/PlannerSolareDati.ts durataDelVideo -> frontend/src/Domanda.tsx rigaDeiFrame: diversa perche' una durata; quella una riga di frame
+frontend/src/PlannerSolareGlobo.ts VistaDelGlobo -> backend/astrolog/spine/body_frame.py Disc: diversa perche' tutto cio' che serve allo shader; quella solo diametro e luce per i pannelli
+frontend/src/PlannerSolareGlobo.ts VistaDelGlobo -> frontend/src/PlannerSolareDati.ts vistaDelGlobo: diversa perche' il tipo; quella lo riempie
+frontend/src/PlannerSolareGlobo.ts VistaDelGlobo -> backend/astrolog/spine/body_frame.py _edge: diversa perche' un tipo; quella un conto
+frontend/src/PlannerSolareGlobo.ts VistaDelGlobo -> backend/astrolog/spine/body_frame.py _inside: diversa perche' un tipo; quella un conto
+frontend/src/PlannerSolareGlobo.ts VistaDelGlobo -> backend/astrolog/api/planner_globes.py SunToday: diversa perche' un globo; quella la foto del Sole
+frontend/src/PlannerSolareGlobo.ts creaGlobo -> frontend/src/cupola/scena.ts calore: diversa perche' un corpo con mappa e anelli; quella le ore sulla cupola
+frontend/src/PlannerSolareGlobo.ts creaGlobo -> frontend/src/cupola/scena.ts Valori: diversa perche' una funzione; quella un tipo della cupola
+frontend/src/PlannerSolareGlobo.ts creaGlobo -> frontend/src/cupola/scena.ts viaLattea: diversa perche' un corpo; quella la Via Lattea
+frontend/src/PlannerSolareGlobo.ts creaGlobo -> frontend/src/PlannerSolareScena.tsx Globo: diversa perche' il motore WebGL; quella il componente che lo usa
+frontend/src/PlannerSolareGlobo.ts creaGlobo -> frontend/src/cupola/scena.ts luce: diversa perche' un globo; quella la luce della cupola
+frontend/src/PlannerSolareGlobo.ts versoIlSole -> frontend/src/cupola/conti.ts giroFra: diversa perche' un vettore di luce; quella un angolo fra due direzioni
+frontend/src/PlannerSolareGlobo.ts versoIlSole -> frontend/src/PlannerSolareDati.ts terminatore: diversa perche' un vettore; quella una linea SVG
+frontend/src/PlannerSolareGlobo.ts versoIlSole -> backend/astrolog/ephemeris/globe.py place_on_disc: diversa perche' dove sta il Sole; quella dove sta un punto della superficie
+frontend/src/PlannerSolareGlobo.ts versoIlSole -> frontend/src/PlannerInquadraSegni.ts altezza: diversa perche' un vettore; quella l'altezza di un'etichetta
+frontend/src/PlannerSolareGlobo.ts versoIlSole -> frontend/src/PlannerInquadraPosti.ts postiDelCampo: diversa perche' un vettore; quella i posti delle etichette
+frontend/src/PlannerSolareQuando.tsx Y -> frontend/src/MeteoCielo.tsx y: diversa perche' gradi fino allo zenit; quella percentuali
+frontend/src/PlannerSolareQuando.tsx Y -> frontend/src/PlannerInquadraStanotte.tsx Y: diversa perche' riquadro da 200 con margini della tavola; quella altra altezza e taglio ai bordi
+frontend/src/PlannerSolareQuando.tsx Y -> frontend/src/FramePerFrameDati.ts haZenit: diversa perche' una y; quella un si' o no
+frontend/src/PlannerSolareQuando.tsx Y -> frontend/src/ImpostazioniSitiOrizzonte.tsx raggio: diversa perche' una y; quella un raggio del disegno tondo
+frontend/src/PlannerSolareQuando.tsx Y -> frontend/src/disegnoDellaLuna.ts quotaSulloZenit: diversa perche' pixel del grafico; quella una percentuale
+frontend/src/PlannerSolareQuando.tsx SOTTO -> frontend/src/api/cielo.ts OggettoSotto: diversa perche' dice se e' sotto l'orizzonte; quella un tipo
+frontend/src/PlannerSolareQuando.tsx SOTTO -> backend/astrolog/api/models_planner.py SkyTrackPoint: diversa perche' un si' o no; quella un punto
+frontend/src/PlannerSolareQuando.tsx SOTTO -> frontend/src/DashboardNotte.tsx sottoOrizzonte: diversa perche' un si' o no per tagliare la linea; quella scrive l'altezza
+frontend/src/PlannerSolareQuando.tsx SOTTO -> frontend/src/TorreDati.ts evento: diversa perche' un si' o no; quella un evento della Torre
+frontend/src/PlannerSolareQuando.tsx SOTTO -> backend/astrolog/spine/body_sky.py CurvePoint: diversa perche' un si' o no; quella un punto della curva
+frontend/src/PlannerSolareQuando.tsx PillolaDelSeeing -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' una pillola col giudizio; quella una nota sul setup
+frontend/src/PlannerSolareQuando.tsx PillolaDelSeeing -> backend/astrolog/weather/setups.py judged: diversa perche' mostra; quella giudica
+frontend/src/PlannerSolareQuando.tsx PillolaDelSeeing -> backend/astrolog/api/models_planner_body.py BodySeeing: diversa perche' mostra; quella il dato
+frontend/src/PlannerSolareQuando.tsx PillolaDelSeeing -> backend/astrolog/api/planner_body.py _moment: diversa perche' mostra; quella traduce
+frontend/src/PlannerSolareQuando.tsx PillolaDelSeeing -> backend/astrolog/spine/body_sky.py _seeing_state: diversa perche' mostra il valore; quella dice perche' manca
+frontend/src/PlannerSolareQuando.tsx Tratto -> frontend/src/CieloFasceTelefono.tsx FasceDelCielo: diversa perche' una riga verticale; quella le fasce del crepuscolo
+frontend/src/PlannerSolareQuando.tsx Tratto -> frontend/src/PlannerScheda.tsx SegnoDellOra: diversa perche' anche tratteggiata e a colore, su un altro riquadro; quella solo l'ora mostrata
+frontend/src/PlannerSolareQuando.tsx Tratto -> frontend/src/MeteoCielo.tsx LineeDelCielo: diversa perche' una riga; quella le linee del buio
+frontend/src/PlannerSolareQuando.tsx Tratto -> frontend/src/FramePerFrame.tsx Svg: diversa perche' una riga; quella un grafico
+frontend/src/PlannerSolareQuando.tsx Tratto -> frontend/src/componenti/Grafico.tsx LineaDelGrafico: diversa perche' una riga verticale; quella la linea di una serie
+frontend/src/PlannerSolareQuando.tsx Nuvoletta -> frontend/src/MeteoCielo.tsx FiloDelCielo: diversa perche' ora, altezza e seeing di un corpo; quella il filo del meteo
+frontend/src/PlannerSolareQuando.tsx Nuvoletta -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' la nuvoletta; quella la carta
+frontend/src/PlannerSolareQuando.tsx Nuvoletta -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' la nuvoletta; quella un popup
+frontend/src/PlannerSolareQuando.tsx Nuvoletta -> frontend/src/PlannerSolareQuando.tsx CurvaDelCorpo: diversa perche' la nuvoletta; quella la curva
+frontend/src/PlannerSolareQuando.tsx Nuvoletta -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' la nuvoletta; quella la colonna
+frontend/src/PlannerSolareQuando.tsx CurvaDelCorpo -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' la curva; quella la carta
+frontend/src/PlannerSolareQuando.tsx CurvaDelCorpo -> frontend/src/PlannerSolareQuando.tsx Nuvoletta: diversa perche' la curva; quella la nuvoletta
+frontend/src/PlannerSolareQuando.tsx CurvaDelCorpo -> frontend/src/DashboardNotte.tsx Grafico: diversa perche' un corpo, con soglia, Macchia Rossa e clic sull'ora; quella le serie di stanotte, i pezzi sono condivisi
+frontend/src/PlannerSolareQuando.tsx CurvaDelCorpo -> frontend/src/PlannerInquadraStanotte.tsx Curva: diversa perche' un corpo mobile con clic; quella un oggetto fisso, solo da guardare
+frontend/src/PlannerSolareQuando.tsx CurvaDelCorpo -> frontend/src/DashboardNotte.tsx momentoDi: diversa perche' un grafico; quella una frase
+frontend/src/PlannerSolareQuando.tsx Prossime -> frontend/src/PlannerSolareQuando.tsx Migliore: diversa perche' cinque giorni; quella il momento migliore
+frontend/src/PlannerSolareQuando.tsx Prossime -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' una parte; quella la carta
+frontend/src/PlannerSolareQuando.tsx Prossime -> frontend/src/componenti/Avviso.tsx Avviso: diversa perche' una lista di giorni; quella un avviso
+frontend/src/PlannerSolareQuando.tsx Prossime -> frontend/src/componenti/CardMeteo.tsx CardMeteo: diversa perche' l'ora di un corpo per giorno; quella il meteo di una notte
+frontend/src/PlannerSolareQuando.tsx Prossime -> frontend/src/CupolaBarra.tsx Comandi: diversa perche' giorni; quella ore della cupola
+frontend/src/PlannerSolareQuando.tsx Migliore -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' il pezzo; quella il testo
+frontend/src/PlannerSolareQuando.tsx Migliore -> backend/astrolog/api/planner_body.py _best: diversa perche' mostra; quella traduce il dato
+frontend/src/PlannerSolareQuando.tsx Migliore -> frontend/src/PlannerSolareQuando.tsx Prossime: diversa perche' un momento; quella cinque giorni
+frontend/src/PlannerSolareQuando.tsx Stagione -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' una parte; quella la carta
+frontend/src/PlannerSolareQuando.tsx Stagione -> backend/astrolog/ephemeris/globe.py Season: diversa perche' mostra; quella il dato
+frontend/src/PlannerSolareQuando.tsx Stagione -> backend/astrolog/api/models_planner_body.py BodySeason: diversa perche' mostra; quella la forma JSON
+frontend/src/PlannerSolareQuando.tsx Stagione -> backend/astrolog/api/planner_body.py _season: diversa perche' mostra; quella compone la risposta
+frontend/src/PlannerSolareQuando.tsx Stagione -> backend/astrolog/ephemeris/globe.py SeasonKind: diversa perche' mostra; quella opposizione o elongazione
+frontend/src/PlannerSolareQuando.tsx CartaDelQuando -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' una carta; quella la colonna
+frontend/src/PlannerSolareQuando.tsx CartaDelQuando -> frontend/src/PlannerSolareQuando.tsx Stagione: diversa perche' la carta; quella una parte
+frontend/src/PlannerSolareQuando.tsx CartaDelQuando -> frontend/src/CupolaBarra.tsx Comandi: diversa perche' l'ora di un corpo chiesta al backend; quella muove la cupola
+frontend/src/PlannerSolareQuando.tsx CartaDelQuando -> frontend/src/PlannerSolareQuando.tsx Migliore: diversa perche' la carta; quella una parte
+frontend/src/PlannerSolareRipresa.tsx Barlow -> frontend/src/PlannerSolareRipresa.tsx CartaDellaRipresa: diversa perche' un campo; quella la carta
+frontend/src/PlannerSolareRipresa.tsx Barlow -> frontend/src/MeteoMisure.tsx Fattore: diversa perche' un ingrandimento da scrivere; quella un fattore del meteo da leggere
+frontend/src/PlannerSolareRipresa.tsx Barlow -> frontend/src/PlannerInquadraSetup.tsx Prova: diversa perche' un campo; quella un tipo
+frontend/src/PlannerSolareRipresa.tsx Barlow -> frontend/src/RicercaNotte.tsx EditorDelBlocco: diversa perche' un campo; quella un editor di blocchi
+frontend/src/PlannerSolareRipresa.tsx Barlow -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' vale solo a pagina aperta, coi passi; quella salva un'impostazione
+frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare -> frontend/src/PlannerSolareStato.ts useProva: diversa perche' i campi; quella lo stato
+frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' focale e apertura; quella riduttore e camera, la tendina e' condivisa
+frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare -> frontend/src/PlannerSolareStato.ts ProvaSolare: diversa perche' i campi; quella il tipo
+frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare -> frontend/src/PlannerSolareStato.ts provaChiesta: diversa perche' i campi; quella la domanda al backend
+frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare -> frontend/src/ImpostazioniNotifiche.tsx Prova: diversa perche' un setup di prova; quella una notifica di prova
+frontend/src/PlannerSolareRipresa.tsx CartaDellaRipresa -> frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare: diversa perche' la carta; quella una parte
+frontend/src/PlannerSolareRipresa.tsx CartaDellaRipresa -> frontend/src/PlannerSolareComandi.tsx ComandiSopra: diversa perche' i numeri; quella i comandi sul cielo
+frontend/src/PlannerSolareRipresa.tsx CartaDellaRipresa -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' una carta; quella la colonna
+frontend/src/PlannerSolareRipresa.tsx CartaDellaRipresa -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' un corpo nel setup; quella i dati del setup in Attrezzatura
+frontend/src/PlannerSolareRipresa.tsx CartaDellaRipresa -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' una carta; quella una riga di impostazione
+frontend/src/PlannerSolareScena.tsx useImmaginePronta -> frontend/src/api/immagine.ts useImmagine: diversa perche' decodifica per WebGL; quella scarica con la chiave
+frontend/src/PlannerSolareScena.tsx useImmaginePronta -> frontend/src/SelezioneAnteprima.tsx usePrecarica: diversa perche' una da avvolgere; quella le vicine in anticipo
+frontend/src/PlannerSolareScena.tsx useImmaginePronta -> frontend/src/cupola/scena.ts pronta: diversa perche' un'immagine; quella la scena della cupola
+frontend/src/PlannerSolareScena.tsx useImmaginePronta -> frontend/src/PlannerInquadraCielo.ts useCornice: diversa perche' un'immagine; quella la cornice di Aladin
+frontend/src/PlannerSolareScena.tsx useImmaginePronta -> frontend/src/ArchivioAnteprime.tsx FotoParte: diversa perche' un hook; quella una foto a schermo
+frontend/src/PlannerSolareScena.tsx Globo -> frontend/src/PlannerSolareDati.ts vistaDelGlobo: diversa perche' la tela; quella i numeri
+frontend/src/PlannerSolareScena.tsx Globo -> frontend/src/PlannerSolareScena.tsx ScenaDelCorpo: diversa perche' solo il globo; quella tutta la scena
+frontend/src/PlannerSolareScena.tsx Globo -> frontend/src/PlannerSolareGesti.ts useVista: diversa perche' disegna; quella dice dove
+frontend/src/PlannerSolareScena.tsx Globo -> frontend/src/PlannerSolareStato.ts useCredito: diversa perche' disegna; quella scrive il credito
+frontend/src/PlannerSolareScena.tsx Globo -> frontend/src/PlannerSolareGesti.ts useMisure: diversa perche' disegna; quella misura il riquadro
+frontend/src/PlannerSolareScena.tsx Sole -> frontend/src/PlannerSolareGesti.ts Posto: diversa perche' disegna il Sole; quella un tipo
+frontend/src/PlannerSolareScena.tsx Sole -> frontend/src/cielo/messaggi.ts Posto: diversa perche' disegna il Sole; quella un tipo dei messaggi
+frontend/src/PlannerSolareScena.tsx Sole -> frontend/src/DashboardNotte.tsx vistaDi: diversa perche' disegna il Sole; quella sceglie una vista
+frontend/src/PlannerSolareScena.tsx Sole -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' disegna il Sole; quella una domanda sui luoghi
+frontend/src/PlannerSolareScena.tsx Sole -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' disegna il Sole; quella un posto della ruota
+frontend/src/PlannerSolareScena.tsx Pannelli -> frontend/src/PlannerSolareScena.tsx Segni: diversa perche' solo i pannelli; quella tutti i segni
+frontend/src/PlannerSolareScena.tsx Pannelli -> frontend/src/PlannerSolareScena.tsx Sensore: diversa perche' il mosaico numerato; quella un sensore solo
+frontend/src/PlannerSolareScena.tsx Pannelli -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' disegna; quella un popup
+frontend/src/PlannerSolareScena.tsx Pannelli -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' disegna; quella legge
+frontend/src/PlannerSolareScena.tsx Pannelli -> frontend/src/api/solare.ts CampoDelCorpo: diversa perche' disegna; quella un tipo
+frontend/src/PlannerSolareScena.tsx Terminatore -> frontend/src/api/solare.ts Faccia: diversa perche' disegna; quella un tipo
+frontend/src/PlannerSolareScena.tsx Terminatore -> frontend/src/PlannerSolareScena.tsx Segni: diversa perche' una linea; quella tutti i segni
+frontend/src/PlannerSolareScena.tsx Terminatore -> frontend/src/disegnoDelTreno.ts Quaderno.faccia: diversa perche' l'ombra della Luna; quella un anello su una lente
+frontend/src/PlannerSolareScena.tsx Terminatore -> frontend/src/PlannerSolareDati.ts terminatore: diversa perche' il disegno; quella il conto
+frontend/src/PlannerSolareScena.tsx Terminatore -> frontend/src/PlannerSolareScena.tsx ScenaDelCorpo: diversa perche' una linea; quella la scena
+frontend/src/PlannerSolareScena.tsx Sensore -> frontend/src/PlannerSolareGesti.ts Vista: diversa perche' disegna; quella un tipo
+frontend/src/PlannerSolareScena.tsx Sensore -> frontend/src/PlannerSolareScena.tsx Segni: diversa perche' il sensore; quella tutti i segni
+frontend/src/PlannerSolareScena.tsx Sensore -> frontend/src/PlannerSolareScena.tsx Pannelli: diversa perche' uno fermo al centro; quella il mosaico fissato sul corpo
+frontend/src/PlannerSolareScena.tsx Sensore -> frontend/src/PlannerSolareScena.tsx NomeToccato: diversa perche' il sensore; quella il nome di un cratere
+frontend/src/PlannerSolareScena.tsx Sensore -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' disegna; quella legge oggetti
+frontend/src/PlannerSolareScena.tsx Segni -> frontend/src/PlannerSolareScena.tsx ScenaDelCorpo: diversa perche' i segni sopra; quella la scena intera
+frontend/src/PlannerSolareScena.tsx Segni -> frontend/src/PlannerSolareScena.tsx Sensore: diversa perche' tutti; quella uno
+frontend/src/PlannerSolareScena.tsx Segni -> frontend/src/PlannerSolareScena.tsx Pannelli: diversa perche' tutti; quella i pannelli
+frontend/src/PlannerSolareScena.tsx Segni -> frontend/src/PlannerSolareScena.tsx Terminatore: diversa perche' tutti; quella una linea
+frontend/src/PlannerSolareScena.tsx Segni -> frontend/src/PlannerSolareGesti.ts useVista: diversa perche' disegna; quella dice dove
+frontend/src/PlannerSolareScena.tsx NomeToccato -> frontend/src/PlannerSolareGesti.ts Vista: diversa perche' un'etichetta; quella un tipo
+frontend/src/PlannerSolareScena.tsx NomeToccato -> frontend/src/PlannerSolareScena.tsx Sensore: diversa perche' il nome di un cratere; quella il sensore
+frontend/src/PlannerSolareScena.tsx NomeToccato -> frontend/src/PlannerSolareScena.tsx ScenaDelCorpo: diversa perche' un'etichetta; quella la scena
+frontend/src/PlannerSolareScena.tsx NomeToccato -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' mostra un nome; quella legge oggetti
+frontend/src/PlannerSolareScena.tsx NomeToccato -> frontend/src/SelezioneScelta.tsx Resoconto: diversa perche' un nome lunare; quella il resoconto della selezione
+frontend/src/PlannerSolareScena.tsx Avvertenza -> frontend/src/PlannerSolareScena.tsx ScenaDelCorpo: diversa perche' un messaggio; quella la scena
+frontend/src/PlannerSolareScena.tsx Avvertenza -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' un messaggio; quella la colonna
+frontend/src/PlannerSolareScena.tsx Avvertenza -> frontend/src/PlannerSolareDati.ts scalaDiPartenza: diversa perche' scrive; quella conta
+frontend/src/PlannerSolareScena.tsx Avvertenza -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' un messaggio; quella la pagina
+frontend/src/PlannerSolareScena.tsx Avvertenza -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' un messaggio; quella un popup
+frontend/src/PlannerSolareScena.tsx ScenaDelCorpo -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' il corpo e i gesti; quella ci mette attorno i comandi
+frontend/src/PlannerSolareScena.tsx ScenaDelCorpo -> frontend/src/PlannerSolareScena.tsx Segni: diversa perche' la scena; quella i segni sopra
+frontend/src/PlannerSolareScena.tsx ScenaDelCorpo -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' la scena; quella la colonna
+frontend/src/PlannerSolareScena.tsx ScenaDelCorpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' la scena; quella un popup
+frontend/src/PlannerSolareScena.tsx ScenaDelCorpo -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' la scena; quella la pagina
+backend/astrolog/api/models_planner_body.py BodyBest -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' forma JSON dell'ora migliore di un corpo; quella: la frase del momento migliore di un corpo
+backend/astrolog/api/planner_body.py _best -> backend/astrolog/spine/body_sky.py _day: diversa perche' l'ora migliore delle 24 ore di un corpo, con la sua finestra; quella: il meglio di cio' che resta di un giorno solo
+backend/astrolog/api/planner_body.py _best -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' l'ora migliore delle 24 ore di un corpo, con la sua finestra; quella: la frase del momento migliore di un corpo
+backend/astrolog/api/planner_body.py _best -> frontend/src/PlannerSolareQuando.tsx Migliore: diversa perche' l'ora migliore delle 24 ore di un corpo, con la sua finestra; quella: la testa della carta Quando
+backend/astrolog/spine/body_sky.py Best -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' la riga di dominio dell'ora migliore con la finestra; quella: la frase del momento migliore di un corpo
+backend/astrolog/spine/body_sky.py Best -> backend/astrolog/spine/body_sky.py _day: diversa perche' la riga di dominio dell'ora migliore con la finestra; quella: il meglio di cio' che resta di un giorno solo
+backend/astrolog/spine/body_sky.py Day -> backend/astrolog/spine/body_sky.py _best: diversa perche' la riga di dominio di un giorno di un corpo; quella: l'ora migliore delle 24 ore di un corpo, con la sua finestra
+backend/astrolog/spine/body_sky.py _Samples -> backend/astrolog/spine/catalog_sky.py _Night: diversa perche' i campioni di un corpo solo, con margine e seeing; quella: One night's sky for the catalogue
+backend/astrolog/spine/body_sky.py _Samples.highest -> backend/astrolog/spine/body_sky.py _Samples: diversa perche' il campione piu' alto fra quelli visti dal sito; quella: i campioni di un corpo solo, con margine e seeing
+backend/astrolog/spine/body_sky.py _samples -> backend/astrolog/site_of.py Site.horizon_at: diversa perche' calcola i campioni di un corpo con bordi, buio e seeing; quella: The low edge as altitude by azimuth, or None without one
+backend/astrolog/spine/body_sky.py _best -> backend/astrolog/spine/body_sky.py _day: diversa perche' l'ora migliore delle 24 ore di un corpo, con la sua finestra; quella: il meglio di cio' che resta di un giorno solo
+backend/astrolog/spine/body_sky.py _best -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' l'ora migliore delle 24 ore di un corpo, con la sua finestra; quella: la frase del momento migliore di un corpo
+backend/astrolog/spine/body_sky.py _day -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' il meglio di cio' che resta di un giorno solo; quella: la frase del momento migliore di un corpo
+backend/astrolog/spine/body_sky.py _day -> frontend/src/PlannerSolareQuando.tsx fonteDelMomento: diversa perche' il meglio di cio' che resta di un giorno solo; quella: che cosa ha scelto l'ora migliore
+backend/astrolog/spine/body_sky.py sky -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' calcola tutto il cielo di un corpo; quella: Answer of `GET /planner/bodies/{body}`
+frontend/src/ImpostazioniPlanner.tsx CartaSoglie -> frontend/src/ImpostazioniPlanner.tsx Planner: diversa perche' una carta di soglie, usata due volte; quella: **Planner** (tavola Impostazioni v82, 191-203 and 400-412)
+frontend/src/PlannerInquadraComandi.tsx RigaDellaRotazione -> frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico: diversa perche' il righello comune col mosaico; quella: mosaico su un disco
+frontend/src/PlannerInquadraComandi.tsx RigaDellaRotazione -> frontend/src/PlannerSolareComandi.tsx ComandiSotto: diversa perche' il righello comune col mosaico; quella: passa rotazione e conto dei pannelli del corpo al righello comune
+frontend/src/PlannerInquadraSetup.tsx Riquadro -> frontend/src/PlannerSolareComandi.tsx Apre: diversa perche' velo e scatola di una scelta sul cielo; quella: un pulsante con la freccia che apre una scelta
+frontend/src/PlannerInquadraSetup.tsx Riquadro -> frontend/src/StatisticheGrafico.tsx ConRiquadro: diversa perche' velo e scatola di una scelta sul cielo; quella: A drawing whose voices (`data-voce`) open one short box
+frontend/src/PlannerInquadraStato.ts giro -> frontend/src/cupola/conti.ts dopo: diversa perche' porta un angolo di rotazione dentro mezzo giro; quella: `a` after `b`
+frontend/src/PlannerInquadraStato.ts giro -> frontend/src/PianoDellaNotteBlocco.tsx Giro: diversa perche' porta un angolo di rotazione dentro mezzo giro; quella: A filter's frames per round in the block
+frontend/src/PlannerInquadraStato.ts giro -> frontend/src/cupola/conti.ts Giro: diversa perche' porta un angolo di rotazione dentro mezzo giro; quella: A unit quaternion x, y, z, w, as three.js and the backend write it
+frontend/src/PlannerInquadraStato.ts giro -> frontend/src/cupola/conti.ts contrario: diversa perche' porta un angolo di rotazione dentro mezzo giro; quella: The turn the other way
+frontend/src/PlannerInquadraStato.ts giro -> frontend/src/PlannerSolareDati.ts conSegno: diversa perche' porta un angolo di rotazione dentro mezzo giro; quella: An angle of the whole turn as degrees either side of zero
+frontend/src/PlannerInquadraStato.ts haCampo -> frontend/src/api/tipi.ts RigNumbers: diversa perche' dice se un setup ha il campo scritto; quella: A rig's derived numbers
+frontend/src/PlannerInquadraStato.ts haCampo -> frontend/src/PlannerInquadraSetup.tsx Campo: diversa perche' dice se un setup ha il campo scritto; quella: The field and scale shared by a rig's field and the trial setup's
+frontend/src/PlannerInquadraStato.ts haCampo -> frontend/src/api/planner.ts ErroreCampo: diversa perche' dice se un setup ha il campo scritto; quella: Why the field has no answer
+frontend/src/PlannerInquadraStato.ts haCampo -> frontend/src/SezioneAttrezzatura.tsx campoDa: diversa perche' dice se un setup ha il campo scritto; quella: a number as a form field writes it, empty when missing
+frontend/src/PlannerInquadraStato.ts haCampo -> frontend/src/contiDelSetup.ts campo: diversa perche' dice se un setup ha il campo scritto; quella: field-of-view row
+frontend/src/PlannerSolare.tsx Cielo -> frontend/src/PlannerSolareComandi.tsx ComandiSotto: diversa perche' la sezione del cielo del Sistema solare coi comandi; quella: passa rotazione e conto dei pannelli del corpo al righello comune
+frontend/src/PlannerSolare.tsx Fianco -> frontend/src/PlannerSolareDati.ts partenza: diversa perche' la colonna a destra del Sistema solare; quella: l'ora da cui la pagina di un corpo parte
+frontend/src/PlannerSolareComandi.tsx Aperto -> frontend/src/PlannerSolareComandi.tsx ComandiSotto: diversa perche' quale scelta e' aperta sul cielo del Sistema solare; quella: passa rotazione e conto dei pannelli del corpo al righello comune
+frontend/src/PlannerSolareComandi.tsx Aperto -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' quale scelta e' aperta sul cielo del Sistema solare; quella: la sezione del cielo del Sistema solare coi comandi
+frontend/src/PlannerSolareComandi.tsx Aperto -> frontend/src/FinestraDellOggetto.tsx Aperto: diversa perche' quale scelta e' aperta sul cielo del Sistema solare; quella: The object whose window is open
+frontend/src/PlannerSolareComandi.tsx Aperto -> frontend/src/DettaglioSetup.tsx Aperto: diversa perche' quale scelta e' aperta sul cielo del Sistema solare; quella: What is open in the rig's detail
+frontend/src/PlannerSolareComandi.tsx Aperto -> frontend/src/TelaioComune.tsx Comandi: diversa perche' quale scelta e' aperta sul cielo del Sistema solare; quella: Il telaio condiviso fra desktop e telefono
+frontend/src/PlannerSolareComandi.tsx Apre -> frontend/src/PlannerInquadraTelefonoRighello.tsx BottoneMini: diversa perche' un pulsante con la freccia che apre una scelta; quella: One glass pill of the folded ruler
+frontend/src/PlannerSolareComandi.tsx Apre -> frontend/src/PlannerSolareComandi.tsx ComandiSopra: diversa perche' un pulsante con la freccia che apre una scelta; quella: la barra sopra il corpo
+frontend/src/PlannerSolareComandi.tsx Apre -> frontend/src/PlannerInquadraSetup.tsx Riquadro: diversa perche' un pulsante con la freccia che apre una scelta; quella: The veil and the box of a popover
+frontend/src/PlannerSolareComandi.tsx Apre -> frontend/src/Domanda.tsx Nota: diversa perche' un pulsante con la freccia che apre una scelta; quella: Una nota sotto le scelte (tavola v139, 68)
+frontend/src/PlannerSolareComandi.tsx Apre -> frontend/src/RiepilogoComune.tsx UnSetup: diversa perche' un pulsante con la freccia che apre una scelta; quella: one setup's tile
+frontend/src/PlannerSolareComandi.tsx ComandiSopra -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' la barra sopra il corpo: corpo, setup, luce, zoom; quella: la colonna a destra del Sistema solare
+frontend/src/PlannerSolareComandi.tsx ComandiSopra -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' la barra sopra il corpo: corpo, setup, luce, zoom; quella: la sezione del cielo del Sistema solare coi comandi
+frontend/src/PlannerSolareComandi.tsx ComandiSopra -> frontend/src/PlannerSolareRipresa.tsx CartaDellaRipresa: diversa perche' la barra sopra il corpo: corpo, setup, luce, zoom; quella: **Ripresa** (tavola v139 PlannerSolare2 56-66)
+frontend/src/PlannerSolareComandi.tsx ComandiSopra -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' la barra sopra il corpo: corpo, setup, luce, zoom; quella: **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md)
+frontend/src/PlannerSolareComandi.tsx ComandiSopra -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' la barra sopra il corpo: corpo, setup, luce, zoom; quella: la carta intera del quando di un corpo
+frontend/src/PlannerSolareComandi.tsx ComandiSotto -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' passa rotazione e conto dei pannelli del corpo al righello comune; quella: la sezione del cielo del Sistema solare coi comandi
+frontend/src/PlannerSolareComandi.tsx ComandiSotto -> frontend/src/PlannerSolareComandi.tsx Aperto: diversa perche' passa rotazione e conto dei pannelli del corpo al righello comune; quella: quale scelta e' aperta sul cielo del Sistema solare
+frontend/src/PlannerSolareComandi.tsx ComandiSotto -> frontend/src/PlannerInquadraComandi.tsx RigaDellaRotazione: diversa perche' passa rotazione e conto dei pannelli del corpo al righello comune; quella: **Rotazione e mosaico** (tavola v139 Planner 157-164)
+frontend/src/PlannerSolareComandi.tsx ComandiSotto -> frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico: diversa perche' passa rotazione e conto dei pannelli del corpo al righello comune; quella: mosaico su un disco
+frontend/src/PlannerSolareComandi.tsx ComandiSotto -> frontend/src/PlannerSolareStato.ts useScelte: diversa perche' passa rotazione e conto dei pannelli del corpo al righello comune; quella: tutte le scelte della pagina di un corpo
+frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' l'elenco dei corpi con la loro altezza; quella: la sezione del cielo del Sistema solare coi comandi
+frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' l'elenco dei corpi con la loro altezza; quella: la colonna a destra del Sistema solare
+frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' l'elenco dei corpi con la loro altezza; quella: the Moon, the Sun and the planets
+frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' l'elenco dei corpi con la loro altezza; quella: **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md)
+frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo -> frontend/src/api/solare.ts useCorpo: diversa perche' l'elenco dei corpi con la loro altezza; quella: A body at an instant
+frontend/src/PlannerSolareComandi.tsx SceltaDelSetup -> frontend/src/PlannerInquadraSetup.tsx SceltaDelSetup: diversa perche' setup e prova per un corpo, senza progetto ne' frame; quella: **Setup** popover (tavola v139 Planner 174-178)
+frontend/src/PlannerSolareComandi.tsx SceltaDelSetup -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' setup e prova per un corpo, senza progetto ne' frame; quella: **Setup virtuale** (tavola v139 Planner 179-187)
+frontend/src/PlannerSolareComandi.tsx SceltaDelSetup -> frontend/src/PlannerInquadra.tsx BottoneSetup: diversa perche' setup e prova per un corpo, senza progetto ne' frame; quella: "Setup {nome}" with its caret, the Setup popover's opener
+frontend/src/PlannerSolareComandi.tsx SceltaDelSetup -> frontend/src/ImpostazioniNinaNotte.tsx NotteDelSetup: diversa perche' setup e prova per un corpo, senza progetto ne' frame; quella: The chosen setup's night
+frontend/src/PlannerSolareComandi.tsx SceltaDelSetup -> frontend/src/PlannerInquadra.tsx SetupInUso: diversa perche' setup e prova per un corpo, senza progetto ne' frame; quella: The setup in use
+frontend/src/PlannerSolareComandi.tsx notaDelMosaico -> frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico: diversa perche' la riga di consiglio sotto i pannelli; quella: mosaico su un disco
+frontend/src/PlannerSolareComandi.tsx notaDelMosaico -> frontend/src/PlannerSolareStato.ts Mosaico: diversa perche' la riga di consiglio sotto i pannelli; quella: le scelte del mosaico su un disco
+frontend/src/PlannerSolareComandi.tsx notaDelMosaico -> frontend/src/PlannerSolareComandi.tsx ComandiSotto: diversa perche' la riga di consiglio sotto i pannelli; quella: passa rotazione e conto dei pannelli del corpo al righello comune
+frontend/src/PlannerSolareComandi.tsx notaDelMosaico -> frontend/src/SezioneMosaici.tsx Mosaico: diversa perche' la riga di consiglio sotto i pannelli; quella: A region shot in side-by-side panels, proposed as a mosaic
+frontend/src/PlannerSolareComandi.tsx notaDelMosaico -> frontend/src/PlannerSolareStato.ts contoDeiPannelli: diversa perche' la riga di consiglio sotto i pannelli; quella: scrive quanti pannelli e su che griglia
+frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico -> frontend/src/PlannerInquadraSetup.tsx SceltaDelMosaico: diversa perche' mosaico su un disco: intero o una zona, sovrapposizione; quella: **Mosaico** (tavola v139 Planner 188-192)
+frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico -> frontend/src/PlannerSolareComandi.tsx notaDelMosaico: diversa perche' mosaico su un disco: intero o una zona, sovrapposizione; quella: la riga di consiglio sotto i pannelli
+frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico -> frontend/src/PlannerSolareStato.ts Mosaico: diversa perche' mosaico su un disco: intero o una zona, sovrapposizione; quella: le scelte del mosaico su un disco
+frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico -> frontend/src/PlannerInquadraComandi.tsx RigaDellaRotazione: diversa perche' mosaico su un disco: intero o una zona, sovrapposizione; quella: **Rotazione e mosaico** (tavola v139 Planner 157-164)
+frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico -> frontend/src/PlannerSolareComandi.tsx ComandiSotto: diversa perche' mosaico su un disco: intero o una zona, sovrapposizione; quella: passa rotazione e conto dei pannelli del corpo al righello comune
+frontend/src/PlannerSolareDati.ts partenza -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' l'ora da cui la pagina di un corpo parte; quella: la colonna a destra del Sistema solare
+frontend/src/PlannerSolareDati.ts partenza -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' l'ora da cui la pagina di un corpo parte; quella: l'elenco dei corpi con la loro altezza
+frontend/src/PlannerSolareDati.ts partenza -> frontend/src/api/solare.ts DatiDelCorpo: diversa perche' l'ora da cui la pagina di un corpo parte; quella: Answer of `GET /planner/bodies/{body}`: how it looks, when to shoot it, from the home site
+frontend/src/PlannerSolareDati.ts partenza -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' l'ora da cui la pagina di un corpo parte; quella: **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md)
+frontend/src/PlannerSolareDati.ts partenza -> frontend/src/api/solare.ts useCorpo: diversa perche' l'ora da cui la pagina di un corpo parte; quella: A body at an instant
+frontend/src/PlannerSolareDati.ts nottata -> frontend/src/PianoDellaNotteDati.ts spostaIso: diversa perche' a quale notte appartiene un istante; quella: An instant moved by minutes, written with the same offset it came with (the site's)
+frontend/src/PlannerSolareDati.ts nottata -> frontend/src/PlannerSolareDati.ts giornoDetto: diversa perche' a quale notte appartiene un istante; quella: un istante a parole visto dall'orologio
+frontend/src/PlannerSolareDati.ts nottata -> frontend/src/cielo/messaggi.ts Scarto: diversa perche' a quale notte appartiene un istante; quella: Px from the field's centre, x to the right and y down
+frontend/src/PlannerSolareDati.ts nottata -> backend/astrolog/spine/group_store.py night: diversa perche' a quale notte appartiene un istante; quella: A site's night on a date, with the zone it was cut in
+frontend/src/PlannerSolareDati.ts nottata -> frontend/src/contiDelSetup.ts SCARTO: diversa perche' a quale notte appartiene un istante; quella: a backfocus difference in mm with its sign
+frontend/src/PlannerSolareDati.ts giornoDetto -> frontend/src/PianoDellaNotteDati.ts spostaIso: diversa perche' un istante a parole visto dall'orologio: stanotte, domani; quella: An instant moved by minutes, written with the same offset it came with (the site's)
+frontend/src/PlannerSolareDati.ts giornoDetto -> frontend/src/PlannerSolareDati.ts nottata: diversa perche' un istante a parole visto dall'orologio: stanotte, domani; quella: a quale notte appartiene un istante
+frontend/src/PlannerSolareDati.ts giornoDetto -> frontend/src/i18n/index.ts giornoIso: diversa perche' un istante a parole visto dall'orologio: stanotte, domani; quella: `2026-09-16T...` -> `2026-09-16`
+frontend/src/PlannerSolareDati.ts fraseDelMomento -> backend/astrolog/spine/body_sky.py _day: diversa perche' la frase del momento migliore di un corpo; quella: il meglio di cio' che resta di un giorno solo
+frontend/src/PlannerSolareDati.ts fraseDelMomento -> frontend/src/PlannerSolareQuando.tsx fonteDelMomento: diversa perche' la frase del momento migliore di un corpo; quella: che cosa ha scelto l'ora migliore
+frontend/src/PlannerSolareDati.ts sottoIlGiorno -> frontend/src/PlannerSolareQuando.tsx Migliore: diversa perche' la riga sotto l'ora di un giorno; quella: la testa della carta Quando
+frontend/src/PlannerSolareDati.ts sottoIlGiorno -> backend/astrolog/spine/body_sky.py _day: diversa perche' la riga sotto l'ora di un giorno; quella: il meglio di cio' che resta di un giorno solo
+frontend/src/PlannerSolareDati.ts zonaFra -> frontend/src/PlannerSolareStato.ts Mosaico: diversa perche' la zona fra due punti, fermata vicino al disco; quella: le scelte del mosaico su un disco
+frontend/src/PlannerSolareDati.ts zonaFra -> frontend/src/PlannerSolareDati.ts zoomEntro: diversa perche' la zona fra due punti, fermata vicino al disco; quella: How far one may zoom on this body
+frontend/src/PlannerSolareDati.ts zonaFra -> frontend/src/PlannerSolareDati.ts scalaDiPartenza: diversa perche' la zona fra due punti, fermata vicino al disco; quella: Pixels per arcsec before the zoom, and how many times the field is the planet when it starts out of sight
+frontend/src/PlannerSolareDati.ts zonaFra -> frontend/src/PlannerSolareDati.ts rettangolo: diversa perche' la zona fra due punti, fermata vicino al disco; quella: A zone as an SVG rectangle, whichever corner it was started from
+frontend/src/PlannerSolareDati.ts zonaFra -> frontend/src/api/solare.ts ZonaDelMosaico: diversa perche' la zona fra due punti, fermata vicino al disco; quella: A rectangle drawn on the disc, by two opposite corners
+frontend/src/PlannerSolareGesti.ts Misure -> frontend/src/RiepilogoComune.tsx MisureNelRiepilogo: diversa perche' larghezza e altezza del cielo in px; quella: Le misure dei frame nel riepilogo
+frontend/src/PlannerSolareGesti.ts Misure -> frontend/src/bande.ts MisureMancanti: diversa perche' larghezza e altezza del cielo in px; quella: The backend's filter sizes missing from MISURE_DEL_FILTRO: must stay `never`
+frontend/src/PlannerSolareGesti.ts Misure -> frontend/src/TiltCurvatura.tsx Disegno: diversa perche' larghezza e altezza del cielo in px; quella: sensor outline with HFD circles at centre and corners, labelled when drawn large
+frontend/src/PlannerSolareGesti.ts Misure -> frontend/src/MisureSezioni.tsx PerFiltro: diversa perche' larghezza e altezza del cielo in px; quella: "Per filter" table
+frontend/src/PlannerSolareGesti.ts Misure -> frontend/src/RicercaOggettiDati.ts rigaDellOggetto: diversa perche' larghezza e altezza del cielo in px; quella: "8 misure in 2 notti, dal 2 nov al 18 nov": the window's first line
+frontend/src/PlannerSolareGesti.ts Misure -> frontend/src/componenti/VistaFrame.tsx FotoDelFrame: diversa perche' larghezza e altezza del cielo in px; quella: A frame's picture as decoded
+frontend/src/PlannerSolareGesti.ts Misure -> frontend/src/componenti/Scheletro.tsx BloccoScheletro: diversa perche' larghezza e altezza del cielo in px; quella: A grey block
+frontend/src/PlannerSolareGesti.ts Posto -> frontend/src/cielo/messaggi.ts Posto: diversa perche' centro e raggio del disco in px; quella: A place on the sky, J2000 degrees
+frontend/src/PlannerSolareGesti.ts Posto -> frontend/src/PlannerSolareScena.tsx Sole: diversa perche' centro e raggio del disco in px; quella: The Sun of today, solar north turned to its place
+frontend/src/PlannerSolareGesti.ts Posto -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' centro e raggio del disco in px; quella: review question for frames shot outside any site
+frontend/src/PlannerSolareGesti.ts Posto -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' centro e raggio del disco in px; quella: a place of the setup's wheel, as the API sends it
+frontend/src/PlannerSolareGesti.ts Posto -> frontend/src/cupola/segni.ts foglio: diversa perche' centro e raggio del disco in px; quella: The page being written
+frontend/src/PlannerSolareGesti.ts Posto -> frontend/src/PlannerInquadraSchema.tsx Disposizione: diversa perche' centro e raggio del disco in px; quella: A layout of the backend's plane (arcmin, x toward West, y toward South) on the box
+frontend/src/PlannerSolareGesti.ts useMisure -> frontend/src/componenti/Finestra.tsx useApertura: diversa perche' segue larghezza e altezza del cielo; quella: A window's panel
+frontend/src/PlannerSolareGesti.ts useMisure -> frontend/src/PlannerSolareGesti.ts useRotella: diversa perche' segue larghezza e altezza del cielo; quella: la rotella che ingrandisce il corpo
+frontend/src/PlannerSolareGesti.ts useMisure -> frontend/src/PlannerInquadraCielo.ts useCornice: diversa perche' segue larghezza e altezza del cielo; quella: Aladin's frame
+frontend/src/PlannerSolareGesti.ts useMisure -> frontend/src/colonna.ts useLarghezza: diversa perche' segue larghezza e altezza del cielo; quella: La larghezza misurata di un contenitore, e il `ref` da dargli
+frontend/src/PlannerSolareGesti.ts useMisure -> frontend/src/PlannerSolareGesti.ts Misure: diversa perche' segue larghezza e altezza del cielo; quella: larghezza e altezza del cielo in px
+frontend/src/PlannerSolareGesti.ts useVista -> frontend/src/PlannerSolareScena.tsx ScenaDelCorpo: diversa perche' dove e a che scala si disegna il corpo; quella: **The body in the field** (tavola v139 PlannerSolare2 14-19)
+frontend/src/PlannerSolareGesti.ts useVista -> frontend/src/PlannerSolareDati.ts scalaDiPartenza: diversa perche' dove e a che scala si disegna il corpo; quella: Pixels per arcsec before the zoom, and how many times the field is the planet when it starts out of sight
+frontend/src/PlannerSolareGesti.ts useVista -> frontend/src/PlannerSolareScena.tsx Segni: diversa perche' dove e a che scala si disegna il corpo; quella: Over the body
+frontend/src/PlannerSolareGesti.ts useVista -> frontend/src/PlannerSolareDati.ts Sguardo: diversa perche' dove e a che scala si disegna il corpo; quella: Where the sky is looked from
+frontend/src/PlannerSolareGesti.ts useVista -> frontend/src/api/solare.ts Faccia: diversa perche' dove e a che scala si disegna il corpo; quella: How the body looks at the instant asked
+frontend/src/PlannerSolareGesti.ts Vista -> frontend/src/api/cielo.ts useOggettiDelCielo: diversa perche' cio' che useVista da'; quella: The objects to draw over a view
+frontend/src/PlannerSolareGesti.ts Vista -> frontend/src/PlannerInquadraOggetti.ts useInVista: diversa perche' cio' che useVista da'; quella: The objects of the view, with tonight's state
+frontend/src/PlannerSolareGesti.ts Vista -> frontend/src/Archivio.tsx Vista: diversa perche' cio' che useVista da'; quella: The view shown, kept in the address
+frontend/src/PlannerSolareGesti.ts Vista -> frontend/src/PlannerSolareScena.tsx Sensore: diversa perche' cio' che useVista da'; quella: The sensor with the setup's name
+frontend/src/PlannerSolareGesti.ts Vista -> frontend/src/PlannerSolareScena.tsx NomeToccato: diversa perche' cio' che useVista da'; quella: The name of what was touched on the Moon, over its place
+frontend/src/PlannerSolareGesti.ts useRotella -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' la rotella che ingrandisce il corpo; quella: 'mono / ruota 7 filtri', "a colori / senza ruota", 'mono / ruota' (a wheel, slots not known)
+frontend/src/PlannerSolareGesti.ts useRotella -> frontend/src/PlannerSolareDati.ts Sguardo: diversa perche' la rotella che ingrandisce il corpo; quella: Where the sky is looked from
+frontend/src/PlannerSolareGesti.ts useRotella -> frontend/src/PartiDelSetup.tsx senzaRuota: diversa perche' la rotella che ingrandisce il corpo; quella: The wheel's one more voice
+frontend/src/PlannerSolareGesti.ts useRotella -> backend/astrolog/spine/night_setup.py _wheel: diversa perche' la rotella che ingrandisce il corpo; quella: The setup's wheel
+frontend/src/PlannerSolareGesti.ts useRotella -> frontend/src/PlannerSolareStato.ts useScelte: diversa perche' la rotella che ingrandisce il corpo; quella: tutte le scelte della pagina di un corpo
+frontend/src/PlannerSolareGesti.ts useTrascina -> frontend/src/PlannerInquadraComandi.tsx useRighello: diversa perche' trascina il corpo o disegna la zona; quella: The ruler's gestures, drag and keys, and where its ticks sit
+frontend/src/PlannerSolareGesti.ts useTrascina -> frontend/src/PlannerInquadraSchema.tsx Maniglia: diversa perche' trascina il corpo o disegna la zona; quella: The round handle on the field
+frontend/src/PlannerSolareGesti.ts useTrascina -> frontend/src/cupola/motore.ts gesti: diversa perche' trascina il corpo o disegna la zona; quella: Drag, pinch, wheel and tap on the canvas
+frontend/src/PlannerSolareGesti.ts useTrascina -> frontend/src/PlannerInquadraCielo.ts useCielo: diversa perche' trascina il corpo o disegna la zona; quella: The photographed sky under the field (carta.md)
+frontend/src/PlannerSolareGesti.ts useTrascina -> frontend/src/PianoDellaNotteTrascina.ts useTrascina: diversa perche' trascina il corpo o disegna la zona; quella: A block moved by pointer or by keys, on both timelines
+frontend/src/PlannerSolareQuando.tsx fonteDelMomento -> frontend/src/PlannerSolareQuando.tsx Migliore: diversa perche' che cosa ha scelto l'ora migliore; quella: la testa della carta Quando
+frontend/src/PlannerSolareQuando.tsx fonteDelMomento -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' che cosa ha scelto l'ora migliore; quella: la frase del momento migliore di un corpo
+frontend/src/PlannerSolareQuando.tsx fonteDelMomento -> backend/astrolog/api/planner_body.py _best: diversa perche' che cosa ha scelto l'ora migliore; quella: l'ora migliore delle 24 ore di un corpo, con la sua finestra
+frontend/src/PlannerSolareQuando.tsx fonteDelMomento -> backend/astrolog/spine/body_sky.py _day: diversa perche' che cosa ha scelto l'ora migliore; quella: il meglio di cio' che resta di un giorno solo
+frontend/src/PlannerSolareQuando.tsx fonteDelMomento -> backend/astrolog/spine/body_sky.py _best: diversa perche' che cosa ha scelto l'ora migliore; quella: l'ora migliore delle 24 ore di un corpo, con la sua finestra
+frontend/src/PlannerSolareQuando.tsx Migliore -> frontend/src/PlannerSolareQuando.tsx fonteDelMomento: diversa perche' la testa della carta Quando: ora, pillole, frase; quella: che cosa ha scelto l'ora migliore
+frontend/src/PlannerSolareQuando.tsx Migliore -> backend/astrolog/spine/body_sky.py _day: diversa perche' la testa della carta Quando: ora, pillole, frase; quella: il meglio di cio' che resta di un giorno solo
+frontend/src/PlannerSolareQuando.tsx CartaDelQuando -> frontend/src/PlannerSolareQuando.tsx Prossime: diversa perche' la carta intera del quando di un corpo; quella: The days ahead
+frontend/src/PlannerSolareStato.ts ProvaSolare -> frontend/src/PlannerSolareStato.ts provaChiesta: diversa perche' setup di prova con l'apertura, senza riduttore ne' camera; quella: la prova scritta come la chiede il backend
+frontend/src/PlannerSolareStato.ts ProvaSolare -> frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare: diversa perche' setup di prova con l'apertura, senza riduttore ne' camera; quella: **Setup virtuale**: focal, aperture and sensor, only to look
+frontend/src/PlannerSolareStato.ts ProvaSolare -> frontend/src/PlannerSolareStato.ts useProva: diversa perche' setup di prova con l'apertura, senza riduttore ne' camera; quella: lo stato della prova coi sensori
+frontend/src/PlannerSolareStato.ts ProvaSolare -> frontend/src/PlannerInquadraSetup.tsx Prova: diversa perche' setup di prova con l'apertura, senza riduttore ne' camera; quella: The trial setup as typed
+frontend/src/PlannerSolareStato.ts ProvaSolare -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' setup di prova con l'apertura, senza riduttore ne' camera; quella: **Setup virtuale** (tavola v139 Planner 179-187)
+frontend/src/PlannerSolareStato.ts Mosaico -> frontend/src/api/solare.ts ZonaDelMosaico: diversa perche' le scelte del mosaico su un disco; quella: A rectangle drawn on the disc, by two opposite corners
+frontend/src/PlannerSolareStato.ts Mosaico -> frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico: diversa perche' le scelte del mosaico su un disco; quella: mosaico su un disco
+frontend/src/PlannerSolareStato.ts Mosaico -> frontend/src/PlannerSolareComandi.tsx notaDelMosaico: diversa perche' le scelte del mosaico su un disco; quella: la riga di consiglio sotto i pannelli
+frontend/src/PlannerSolareStato.ts Mosaico -> frontend/src/SezioneMosaici.tsx RigaMosaici: diversa perche' le scelte del mosaico su un disco; quella: review question for a sky region shot in panels
+frontend/src/PlannerSolareStato.ts Mosaico -> frontend/src/PlannerSolareStato.ts useScelte: diversa perche' le scelte del mosaico su un disco; quella: tutte le scelte della pagina di un corpo
+frontend/src/PlannerSolareStato.ts Chi -> backend/astrolog/api/models_planner_frame.py OneSetupIn: diversa perche' il setup della domanda: vero o di prova; quella: A request on one setup
+frontend/src/PlannerSolareStato.ts Chi -> frontend/src/api/planner.ts TrialIn: diversa perche' il setup della domanda: vero o di prova; quella: Inquadra's trial setup
+frontend/src/PlannerSolareStato.ts Chi -> frontend/src/PlannerSolareStato.ts useSetupSolare: diversa perche' il setup della domanda: vero o di prova; quella: il setup in uso per un corpo, vero o di prova
+frontend/src/PlannerSolareStato.ts Chi -> backend/astrolog/api/models_planner_frame.py OneSetupIn._one_setup: diversa perche' il setup della domanda: vero o di prova; quella: Refuses a request with both `rig_id` and `trial`, or with neither
+frontend/src/PlannerSolareStato.ts Chi -> frontend/src/PlannerSolareStato.ts useCampoScelto: diversa perche' il setup della domanda: vero o di prova; quella: chiede il campo con le scelte fatte
+frontend/src/PlannerSolareStato.ts provaChiesta -> frontend/src/PlannerSolareStato.ts ProvaSolare: diversa perche' la prova scritta come la chiede il backend; quella: setup di prova con l'apertura, senza riduttore ne' camera
+frontend/src/PlannerSolareStato.ts provaChiesta -> frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare: diversa perche' la prova scritta come la chiede il backend; quella: **Setup virtuale**: focal, aperture and sensor, only to look
+frontend/src/PlannerSolareStato.ts provaChiesta -> frontend/src/PlannerSolareStato.ts useProva: diversa perche' la prova scritta come la chiede il backend; quella: lo stato della prova coi sensori
+frontend/src/PlannerSolareStato.ts provaChiesta -> frontend/src/PlannerInquadraSetup.tsx Prova: diversa perche' la prova scritta come la chiede il backend; quella: The trial setup as typed
+frontend/src/PlannerSolareStato.ts provaChiesta -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' la prova scritta come la chiede il backend; quella: **Setup virtuale** (tavola v139 Planner 179-187)
+frontend/src/PlannerSolareStato.ts useRigConCampo -> backend/astrolog/spine/night_detail.py _rigs: diversa perche' i setup col campo e quello in uso, per un corpo; quella: The night's rigs with the frames and hours each took
+frontend/src/PlannerSolareStato.ts useRigConCampo -> backend/astrolog/spine/gear_delete.py InRigError.__init__: diversa perche' i setup col campo e quello in uso, per un corpo; quella: Keeps the rigs made of the piece
+frontend/src/PlannerSolareStato.ts useRigConCampo -> backend/astrolog/spine/project_read.py _rigs: diversa perche' i setup col campo e quello in uso, per un corpo; quella: Rig key -> (rig id, its title)
+frontend/src/PlannerSolareStato.ts useRigConCampo -> frontend/src/api/planner.ts useSetupDellAttrezzatura: diversa perche' i setup col campo e quello in uso, per un corpo; quella: Attrezzatura's rigs, as Progetti's Modifica reads them
+frontend/src/PlannerSolareStato.ts useRigConCampo -> frontend/src/PlannerSolareStato.ts useSetupSolare: diversa perche' i setup col campo e quello in uso, per un corpo; quella: il setup in uso per un corpo, vero o di prova
+frontend/src/PlannerSolareStato.ts useProva -> frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare: diversa perche' lo stato della prova coi sensori; quella: **Setup virtuale**: focal, aperture and sensor, only to look
+frontend/src/PlannerSolareStato.ts useProva -> frontend/src/PlannerSolareStato.ts provaChiesta: diversa perche' lo stato della prova coi sensori; quella: la prova scritta come la chiede il backend
+frontend/src/PlannerSolareStato.ts useProva -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' lo stato della prova coi sensori; quella: **Setup virtuale** (tavola v139 Planner 179-187)
+frontend/src/PlannerSolareStato.ts useProva -> frontend/src/PlannerSolareStato.ts ProvaSolare: diversa perche' lo stato della prova coi sensori; quella: setup di prova con l'apertura, senza riduttore ne' camera
+frontend/src/PlannerSolareStato.ts useProva -> frontend/src/ImpostazioniNotifiche.tsx Prova: diversa perche' lo stato della prova coi sensori; quella: How a try went for a device
+frontend/src/PlannerSolareStato.ts useSetupSolare -> frontend/src/PlannerInquadra.tsx SetupInUso: diversa perche' il setup in uso per un corpo, vero o di prova; quella: The setup in use
+frontend/src/PlannerSolareStato.ts useSetupSolare -> frontend/src/PlannerSolareRipresa.tsx ProvaDelSolare: diversa perche' il setup in uso per un corpo, vero o di prova; quella: **Setup virtuale**: focal, aperture and sensor, only to look
+frontend/src/PlannerSolareStato.ts useSetupSolare -> frontend/src/PlannerSolareStato.ts useProva: diversa perche' il setup in uso per un corpo, vero o di prova; quella: lo stato della prova coi sensori
+frontend/src/PlannerSolareStato.ts useSetupSolare -> frontend/src/PlannerInquadraStato.ts useInquadra: diversa perche' il setup in uso per un corpo, vero o di prova; quella: State and names of Planner > Inquadratura, shared by the desktop page and the phone sheet
+frontend/src/PlannerSolareStato.ts useSetupSolare -> frontend/src/PlannerSolareComandi.tsx SceltaDelSetup: diversa perche' il setup in uso per un corpo, vero o di prova; quella: setup e prova per un corpo, senza progetto ne' frame
+frontend/src/PlannerSolareStato.ts useOra -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' l'ora guardata, decisa una volta sola; quella: l'elenco dei corpi con la loro altezza
+frontend/src/PlannerSolareStato.ts useOra -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' l'ora guardata, decisa una volta sola; quella: the Moon, the Sun and the planets
+frontend/src/PlannerSolareStato.ts useOra -> frontend/src/api/solare.ts useCorpo: diversa perche' l'ora guardata, decisa una volta sola; quella: A body at an instant
+frontend/src/PlannerSolareStato.ts useOra -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' l'ora guardata, decisa una volta sola; quella: The body in a setup's field
+frontend/src/PlannerSolareStato.ts useOra -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' l'ora guardata, decisa una volta sola; quella: la sezione del cielo del Sistema solare coi comandi
+frontend/src/PlannerSolareStato.ts useScelte -> frontend/src/PlannerSolareComandi.tsx ComandiSotto: diversa perche' tutte le scelte della pagina di un corpo; quella: passa rotazione e conto dei pannelli del corpo al righello comune
+frontend/src/PlannerSolareStato.ts useScelte -> frontend/src/PlannerSolareStato.ts Mosaico: diversa perche' tutte le scelte della pagina di un corpo; quella: le scelte del mosaico su un disco
+frontend/src/PlannerSolareStato.ts useScelte -> frontend/src/SezioneMosaici.tsx RigaMosaici: diversa perche' tutte le scelte della pagina di un corpo; quella: review question for a sky region shot in panels
+frontend/src/PlannerSolareStato.ts useScelte -> frontend/src/PlannerSolareStato.ts useCampoScelto: diversa perche' tutte le scelte della pagina di un corpo; quella: chiede il campo con le scelte fatte
+frontend/src/PlannerSolareStato.ts useScelte -> frontend/src/PlannerSolareComandi.tsx notaDelMosaico: diversa perche' tutte le scelte della pagina di un corpo; quella: la riga di consiglio sotto i pannelli
+frontend/src/PlannerSolareStato.ts useCampoScelto -> frontend/src/PlannerSolareStato.ts usePianoSolare: diversa perche' chiede il campo con le scelte fatte; quella: mette insieme scelte e risposte della pagina
+frontend/src/PlannerSolareStato.ts useCampoScelto -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' chiede il campo con le scelte fatte; quella: The body in a setup's field
+frontend/src/PlannerSolareStato.ts useCampoScelto -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' chiede il campo con le scelte fatte; quella: l'elenco dei corpi con la loro altezza
+frontend/src/PlannerSolareStato.ts useCampoScelto -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' chiede il campo con le scelte fatte; quella: la colonna a destra del Sistema solare
+frontend/src/PlannerSolareStato.ts useCampoScelto -> frontend/src/api/solare.ts useCorpo: diversa perche' chiede il campo con le scelte fatte; quella: A body at an instant
+frontend/src/PlannerSolareStato.ts usePianoSolare -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' mette insieme scelte e risposte della pagina; quella: **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md)
+frontend/src/PlannerSolareStato.ts usePianoSolare -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' mette insieme scelte e risposte della pagina; quella: la colonna a destra del Sistema solare
+frontend/src/PlannerSolareStato.ts usePianoSolare -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' mette insieme scelte e risposte della pagina; quella: The body in a setup's field
+frontend/src/PlannerSolareStato.ts usePianoSolare -> frontend/src/PlannerSolareStato.ts useCampoScelto: diversa perche' mette insieme scelte e risposte della pagina; quella: chiede il campo con le scelte fatte
+frontend/src/PlannerSolareStato.ts usePianoSolare -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' mette insieme scelte e risposte della pagina; quella: l'elenco dei corpi con la loro altezza
+frontend/src/PlannerSolareStato.ts PianoSolare -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' il tipo di cio' che usePianoSolare da'; quella: **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md)
+frontend/src/PlannerSolareStato.ts PianoSolare -> frontend/src/api/pianoDellaNotte.ts useAzioneSulPiano: diversa perche' il tipo di cio' che usePianoSolare da'; quella: An action on the plan
+frontend/src/PlannerSolareStato.ts PianoSolare -> frontend/src/RicercaNotte.tsx AvvisiDelPiano: diversa perche' il tipo di cio' che usePianoSolare da'; quella: What left the plan by itself, and why the last action was refused
+frontend/src/PlannerSolareStato.ts PianoSolare -> frontend/src/PianoDellaNotteLinea.tsx PianoDellaNotteLinea: diversa perche' il tipo di cio' che usePianoSolare da'; quella: "La notte" (board v100)
+frontend/src/PlannerSolareStato.ts PianoSolare -> frontend/src/api/pianoDellaNotte.ts PianoPagina: diversa perche' il tipo di cio' che usePianoSolare da'; quella: The night plan as the page reads it (`POST /stanotte/piano/pagina`)
+frontend/src/PlannerSolareStato.ts contoDeiPannelli -> frontend/src/PlannerSolareTesti.ts voceDelCampo: diversa perche' scrive quanti pannelli e su che griglia; quella: scrive il campo e se il corpo entra
+frontend/src/PlannerSolareStato.ts contoDeiPannelli -> frontend/src/PlannerInquadraQui.tsx nelCampo: diversa perche' scrive quanti pannelli e su che griglia; quella: How it sits in the setup's field
+frontend/src/PlannerSolareStato.ts contoDeiPannelli -> frontend/src/PlannerInquadraPose.tsx frameDi: diversa perche' scrive quanti pannelli e su che griglia; quella: A row's frames to shoot
+frontend/src/PlannerSolareStato.ts contoDeiPannelli -> frontend/src/PlannerSolareComandi.tsx notaDelMosaico: diversa perche' scrive quanti pannelli e su che griglia; quella: la riga di consiglio sotto i pannelli
+frontend/src/PlannerSolareStato.ts contoDeiPannelli -> frontend/src/PlannerInquadraSegni.ts testo: diversa perche' scrive quanti pannelli e su che griglia; quella: What a label says
+frontend/src/PlannerSolareStato.ts useCredito -> frontend/src/PlannerSolareStato.ts usePianoSolare: diversa perche' di chi e' la foto sul disco; quella: mette insieme scelte e risposte della pagina
+frontend/src/PlannerSolareStato.ts useCredito -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' di chi e' la foto sul disco; quella: la colonna a destra del Sistema solare
+frontend/src/PlannerSolareStato.ts useCredito -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' di chi e' la foto sul disco; quella: la sezione del cielo del Sistema solare coi comandi
+frontend/src/PlannerSolareStato.ts useCredito -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' di chi e' la foto sul disco; quella: l'elenco dei corpi con la loro altezza
+frontend/src/PlannerSolareStato.ts useCredito -> frontend/src/api/solare.ts useSoleDiOggi: diversa perche' di chi e' la foto sul disco; quella: The Sun's last picture in a light
+frontend/src/PlannerSolareTesti.ts Voce -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' un numero della Ripresa col suo giudizio; quella: The outcome pill of a forecast night, or "senza meteo"
+frontend/src/PlannerSolareTesti.ts Voce -> frontend/src/ProgettiDati.ts Voce: diversa perche' un numero della Ripresa col suo giudizio; quella: A row of "Le notti" and "Le misure": label, value, the line under it
+frontend/src/PlannerSolareTesti.ts Voce -> frontend/src/PianoDellaNotteDati.ts verdettoDellaNotte: diversa perche' un numero della Ripresa col suo giudizio; quella: The site line's verdict
+frontend/src/PlannerSolareTesti.ts Voce -> frontend/src/MisureDati.ts EsitoDelGruppo: diversa perche' un numero della Ripresa col suo giudizio; quella: L'esito di un gruppo accanto alla sua riga (tavola, MisureFrame 333)
+frontend/src/PlannerSolareTesti.ts Voce -> frontend/src/DashboardMeteo.tsx Voce: diversa perche' un numero della Ripresa col suo giudizio; quella: A label under the small chart
+frontend/src/PlannerSolareTesti.ts Voce -> frontend/src/Stanotte.tsx Riga: diversa perche' un numero della Ripresa col suo giudizio; quella: A row of the Tonight panel (site, Moon, weather)
+frontend/src/PlannerSolareTesti.ts Voce -> frontend/src/PlannerInquadraStanotte.tsx Riga: diversa perche' un numero della Ripresa col suo giudizio; quella: A label and value row under the curve
+frontend/src/PlannerSolareTesti.ts Voce -> frontend/src/StatisticheGrafico.tsx VoceDellaTendina: diversa perche' un numero della Ripresa col suo giudizio; quella: One value of a menu, and its words
+frontend/src/PlannerSolareTesti.ts voceDellaScala -> frontend/src/PlannerInquadraSetup.tsx campoEScala: diversa perche' scrive la scala con km o pixel e focale; quella: Field and scale written, the setup's and the trial's
+frontend/src/PlannerSolareTesti.ts voceDellaScala -> backend/astrolog/spine/body_frame.py Optics.pixel_um: diversa perche' scrive la scala con km o pixel e focale; quella: The pixel behind scale and focal
+frontend/src/PlannerSolareTesti.ts voceDellaScala -> backend/astrolog/spine/stats_facts.py Facts.scale_of: diversa perche' scrive la scala con km o pixel e focale; quella: A setup's measured scale, arcsec per pixel
+frontend/src/PlannerSolareTesti.ts voceDellaScala -> backend/astrolog/units.py in_arcsec: diversa perche' scrive la scala con km o pixel e focale; quella: A length in pixels as arcsec, by the scale in arcsec per pixel
+frontend/src/PlannerSolareTesti.ts voceDellaScala -> backend/astrolog/spine/rig_numbers.py _sampling: diversa perche' scrive la scala con km o pixel e focale; quella: The imaging camera's scale on the rig's focal, arcsec/px
+frontend/src/PlannerSolareTesti.ts voceDelCampo -> frontend/src/PlannerSolareStato.ts contoDeiPannelli: diversa perche' scrive il campo e se il corpo entra; quella: scrive quanti pannelli e su che griglia
+frontend/src/PlannerSolareTesti.ts voceDelCampo -> frontend/src/PlannerInquadraPose.tsx frameDi: diversa perche' scrive il campo e se il corpo entra; quella: A row's frames to shoot
+frontend/src/PlannerSolareTesti.ts voceDelCampo -> frontend/src/PlannerSolareScena.tsx Pannelli: diversa perche' scrive il campo e se il corpo entra; quella: The panels of the mosaic, numbered in the order to shoot them
+frontend/src/PlannerSolareTesti.ts voceDelCampo -> frontend/src/PlannerInquadraSetup.tsx Fit: diversa perche' scrive il campo e se il corpo entra; quella: How the object fits a setup's field
+frontend/src/PlannerSolareTesti.ts voceDelCampo -> frontend/src/PlannerInquadraSegni.ts testo: diversa perche' scrive il campo e se il corpo entra; quella: What a label says
+frontend/src/PlannerSolareTesti.ts voceDelRapporto -> backend/astrolog/spine/body_frame.py reached_ratio: diversa perche' scrive il rapporto focale contro il critico; quella: `optics` with its Barlow, `bare_ratio` without
+frontend/src/PlannerSolareTesti.ts voceDelRapporto -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' scrive il rapporto focale contro il critico; quella: The critical ratio, whether the setup reaches it (None
+frontend/src/PlannerSolareTesti.ts voceDelRapporto -> frontend/src/PlannerInquadraSetup.tsx rigaDelCampo: diversa perche' scrive il rapporto focale contro il critico; quella: Field, scale and focal ratio, as the setup's card (ADR 0021)
+frontend/src/PlannerSolareTesti.ts voceDelRapporto -> backend/astrolog/api/models_planner_body_frame.py BodyFilter: diversa perche' scrive il rapporto focale contro il critico; quella: A filter to choose and the wavelength its critical ratio is computed on
+frontend/src/PlannerSolareTesti.ts voceDelRapporto -> backend/astrolog/spine/rig_numbers.py _focal_ratio: diversa perche' scrive il rapporto focale contro il critico; quella: The rig's focal ratio
+frontend/src/PlannerSolareTesti.ts vociDellaRipresa -> frontend/src/api/solare.ts CampoDelCorpo: diversa perche' l'elenco dei numeri della Ripresa; quella: Its answer
+frontend/src/PlannerSolareTesti.ts vociDellaRipresa -> frontend/src/PlannerSolareTesti.ts voceDellaScala: diversa perche' l'elenco dei numeri della Ripresa; quella: scrive la scala con km o pixel e focale
+frontend/src/PlannerSolareTesti.ts vociDellaRipresa -> frontend/src/PlannerSolareDati.ts durataDelVideo: diversa perche' l'elenco dei numeri della Ripresa; quella: "150 s" as "2 min 30 s", rounded down to ten seconds from a minute up
+frontend/src/PlannerSolareTesti.ts vociDellaRipresa -> frontend/src/PlannerSolareTesti.ts voceDelRapporto: diversa perche' l'elenco dei numeri della Ripresa; quella: scrive il rapporto focale contro il critico
+frontend/src/PlannerSolareTesti.ts vociDellaRipresa -> frontend/src/PlannerSolareTesti.ts voceDelCampo: diversa perche' l'elenco dei numeri della Ripresa; quella: scrive il campo e se il corpo entra
+frontend/src/PlannerSolareTesti.ts notaDellaMacchia -> backend/astrolog/spine/body_sky.py red_spot: diversa perche' la riga coi passaggi utili della Macchia Rossa; quella: Where the Red Spot is, as the Impostazioni say it
+frontend/src/PlannerSolareTesti.ts notaDellaMacchia -> backend/astrolog/spine/body_sky.py _passages: diversa perche' la riga coi passaggi utili della Macchia Rossa; quella: The Red Spot's in the window, each at its nearest sample's altitude
+frontend/src/PlannerSolareTesti.ts notaDellaMacchia -> backend/astrolog/ephemeris/globe.py RedSpot: diversa perche' la riga coi passaggi utili della Macchia Rossa; quella: Where the Red Spot was measured, System II, and how fast it drifts westward
+frontend/src/PlannerSolareTesti.ts notaDellaMacchia -> backend/astrolog/ephemeris/globe.py red_spot_passages: diversa perche' la riga coi passaggi utili della Macchia Rossa; quella: When it crosses the central meridian between two instants in UTC, to a few seconds
+frontend/src/PlannerSolareTesti.ts notaDellaMacchia -> frontend/src/ImpostazioniSitiBordi.tsx perBordo: diversa perche' la riga coi passaggi utili della Macchia Rossa; quella: "2 punti del bordo basso, 3 del bordo alto"
+frontend/src/PlannerSolareTesti.ts notaDelSoleVicino -> frontend/src/PlannerSolareTesti.ts noteDellaRipresa: diversa perche' l'avviso di giorno per Mercurio e Venere; quella: le righe di avviso sotto i numeri
+frontend/src/PlannerSolareTesti.ts notaDelSoleVicino -> frontend/src/PlannerSolareDati.ts sottoDelCorpo: diversa perche' l'avviso di giorno per Mercurio e Venere; quella: Under the body's name
+frontend/src/PlannerSolareTesti.ts notaDelSoleVicino -> frontend/src/PlannerSolareScena.tsx ScenaDelCorpo: diversa perche' l'avviso di giorno per Mercurio e Venere; quella: **The body in the field** (tavola v139 PlannerSolare2 14-19)
+frontend/src/PlannerSolareTesti.ts notaDelSoleVicino -> frontend/src/PlannerSolareDati.ts nomeDelCorpo: diversa perche' l'avviso di giorno per Mercurio e Venere; quella: A body's name
+frontend/src/PlannerSolareTesti.ts notaDelSoleVicino -> frontend/src/componenti/formato.ts vicino: diversa perche' l'avviso di giorno per Mercurio e Venere; quella: The nearest of a list to a number, the first one on a tie (the board's `vicino`)
+frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' le righe di avviso sotto i numeri; quella: l'elenco dei corpi con la loro altezza
+frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' le righe di avviso sotto i numeri; quella: la colonna a destra del Sistema solare
+frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/PlannerSolareTesti.ts notaDelSoleVicino: diversa perche' le righe di avviso sotto i numeri; quella: l'avviso di giorno per Mercurio e Venere
+frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' le righe di avviso sotto i numeri; quella: the Moon, the Sun and the planets
+frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' le righe di avviso sotto i numeri; quella: la sezione del cielo del Sistema solare coi comandi
