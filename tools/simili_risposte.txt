@@ -21263,3 +21263,4 @@ backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/spine/project_
 backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/spine/body_frame.py mosaic: diversa perche' una riga di centri; quella tutto il mosaico
 backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/spine/project_offers.py mosaic_framing: diversa perche' posti sul disco; quella l'inquadratura di un mosaico riconosciuto
 backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/spine/body_frame.py _centres: diversa perche' tutto il mosaico; quella una riga di centri
+backend/astrolog/spine/body_frame.py Mosaic -> backend/astrolog/spine/body_frame.py _step: diversa perche' il mosaico voluto dall'utente; quella la distanza fra due pannelli
