@@ -807,8 +807,7 @@ Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla 
 
 - **Deep sky, Sole, Sistema solare e «+ Aggiungi oggetto».** Tavola: linguette in testa e la
   finestra Aggiungi oggetto (Archivio.dc.html 32, 86-94). App: assenti, la pagina e' il deep sky.
-  Perche': nessuna sorgente scrive oggetti a mano, SER o log (ADR 0019, passo 46.12); linguette
-  che portano a niente non si mostrano.
+  Perche': annullati da Marco il 29/12/2026 (ADR 0019).
 - **Anteprime da caricare.** Tavola: un tondo per produzione che aggiunge o cambia la foto (60),
   `accept="image/*"`, foto tenuta per la sessione. App (18/11, passo 33.2): lo stesso tondo, la
   foto salvata; `accept` solo JPEG, PNG e WebP (cio' che il backend legge: un HEIC o un TIFF
@@ -924,7 +923,7 @@ Fuori per ora (esiti della lista fissa):
   stretti «banda larga e stretta». Perche': Marco, 6/12. Senza cielo (corpo mobile, sito senza
   fuso) le tre celle dicono «—», stato che la tavola non disegna.
 - **Il Sole.** Tavola: la scelta Luna/Sole e la carta del Sole con Kp (55-72). App: la scelta ha
-  solo «Luna», come lo stato «Sole non disponibile» della tavola (570). Perche': passi 46.10-46.12.
+  solo «Luna», come lo stato «Sole non disponibile» della tavola (570). Perche': passi 46.10-46.11.
 
 Diverse dalla tavola:
 - **Le sei carte del meteo restano le stesse anche a notte coperta.** Tavola: con la notte
@@ -1019,7 +1018,7 @@ Carta comune e' quella della tavola su tutte le pagine. Restano diversi:
 - **Carta su una pagina vecchia.** La carta e' del foglio nuovo, il suo dentro del vecchio
   (`useFoglio`): l'`argine` del foglio vecchio annulla le regole nuove, quindi senza i due buchi
   le pagine non portate perdevano fondo e spazi.
-- **Il Sole e il Kp** restano fuori come sopra (passi 46.10-46.12).
+- **Il Sole e il Kp** restano fuori come sopra (passi 46.10-46.11).
 
 ## Dashboard -- Il 2026 e Filtri del 2026 (passo 33, commit D, 11/11)
 

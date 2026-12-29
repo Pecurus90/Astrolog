@@ -67,8 +67,8 @@ si rivede una volta al mese coi numeri; un'idea di metodo va in una Issue `metod
   dall'OpenAPI. Si cerca prima se esiste, in `docs/catalogo-codice.md`. Un'astrazione alla seconda occorrenza.
 - **Test prima, visti rossi.** **Una lettura non calcola.** **Le date portano il fuso**: la notte
   va da mezzogiorno a mezzogiorno nel fuso del sito.
-- **Programmi verificati: N.I.N.A. e ASIAIR** (ADR 0029, 0033); nessun programma video: il Sistema
-  solare a video si decide di nuovo con Marco (7/12/2026).
+- **Programmi verificati: N.I.N.A. e ASIAIR** (ADR 0029, 0033); nessun programma video, ne'
+  Sole e pianeti in Archivio (Marco 29/12/2026).
 - **`old/` si porta, non si importa** (lo controlla un hook): un pezzo coi suoi test; si porta
   solo cio' che si usa. `old/docs/intervista-requisiti.md` si legge e non si tocca.
 

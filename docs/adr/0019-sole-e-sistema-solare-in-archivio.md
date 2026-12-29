@@ -1,6 +1,6 @@
 # 0019 -- Sole e Sistema solare entrano in Archivio a mano, il deep sky resta automatico
 
-**Stato:** in vigore in parte, non costruito (passi 46.2-46.12); accettata, 17/10/2026 (Marco). Superato da ADR 0029 (Marco, 7/12/2026: nessun programma video; lettore SER e log dei programmi planetari si decidono di nuovo al passo 46.2) e da ADR 0026 (i NEO non si cercano dal cielo). Ordine dei pezzi: disegno della linguetta e di "Aggiungi oggetto"; comete,
+**Stato:** in vigore in parte; accettata, 17/10/2026 (Marco). Annullati da Marco il 29/12/2026: linguette Sole e Sistema solare in Archivio, "Aggiungi oggetto", SER e log video; restano comete e asteroidi dai FITS (passo 41.4). Superato da ADR 0029 (Marco, 7/12/2026: nessun programma video; niente lettore SER ne' log dei programmi planetari) e da ADR 0026 (i NEO non si cercano dal cielo). Ordine dei pezzi: disegno della linguetta e di "Aggiungi oggetto"; comete,
 asteroidi e NEO dai FITS di oggi (orbite MPC); effemeridi di Sole e pianeti e le metriche; lettore
 SER per percorso; log di FireCapture e SharpCap, con log veri; foto finale e campi a mano; meteo <!-- software-ok: ADR 0019 -->
 storico e attivita' solare per data. Prima: quali altri programmi planetari scrivono un log.

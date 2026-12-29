@@ -44,6 +44,6 @@ PSF SNR, tilt, curvatura e gradiente; ne manca 24. Analisi completa nel report d
 - `tools/confronto_misure.py` confronta con Image Analysis; il SubframeSelector esce. <!-- software-ok -->
 - A schermo cambiano FWHM (le stelle piccole crescono fino al 20-30%), tilt, curvatura e
   gradiente (unita' diverse); le soglie che li usano (ADR 0037, 0039) si rileggono passo per passo.
-- Passi del piano 26.47-26.57 in fase 4; a valle 26.5, 32.1, 40, 40.1, 46, 46.1.
+- Passi del piano 26.47-26.57 in fase 4; a valle 26.5, 32.1, 40, 40.1, 46.
 - Pesi e approvazione dei frame (sue espressioni con z-score, o le nostre soglie relative con
   Qn): da decidere, in `docs/idee.md`.

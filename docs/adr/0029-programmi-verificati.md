@@ -24,7 +24,8 @@ fonti vere, non da memoria.
   se i loro file funzionano con la lettura comune, meglio; non si scrive niente per loro finche'
   Marco non decide di aggiungerli, e un programma si aggiunge solo con un suo file vero.
 - **Nessun programma di ripresa video** (Marco, 7/12/2026): tolto l'export per il Sistema solare
-  che stava qui; come e con che cosa riprendere Luna, pianeti e Sole si decide di nuovo con Marco.
+  che stava qui. Deciso di nuovo il 29/12/2026 (Marco): niente scaletta dei video, niente log di
+  quei programmi, niente Sole e pianeti in Archivio; il Planner da' i numeri della ripresa.
   Gli eventi del modo Eventi restano informazione del Planner, fuori dal piano che legge N.I.N.A.
 
 ## Conseguenze

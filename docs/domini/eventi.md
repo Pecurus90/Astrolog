@@ -3,8 +3,8 @@
 **Cosa succede nel cielo del mio sito, a che ora e per quanto**: satelliti davanti al Sole e alla
 Luna, eclissi, pianeti nascosti dalla Luna, incontri, ombre delle lune di Giove. Aspetto: tavola
 v139 `componenti/PlannerEventi2.dc.html`. Solo informazione: non entrano nel piano che legge
-N.I.N.A. e non lasciano buchi (Marco, 7/12/2026). Mappa del transito, posti, calendario, orologio
-del computer: passo 45.3.
+N.I.N.A. e non lasciano buchi (Marco, 7/12/2026). Mappa della striscia, calendario, orologio del
+computer: passo 45.3; niente posti consigliati (Marco, 29/12/2026).
 
 ## Cosa chiede l'utente
 

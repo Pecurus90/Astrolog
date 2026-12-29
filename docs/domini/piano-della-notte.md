@@ -57,8 +57,8 @@ notte»; [`notte-col-plugin.md`](notte-col-plugin.md) §4). Cambiare linguetta n
   posizione della cometa.». Export per N.I.N.A.
 - **Sistema solare**: Luna, pianeti, Sole, a video. Interruttore «Notte · Giorno»: Notte da
   tramonto ad alba, Giorno da alba a tramonto (Sole), con la striscia del Meteo di giorno e la riga
-  fissa «Filtro solare sempre davanti all'ottica. Tetto e sicurezza li gestisce N.I.N.A.». Come e
-  con che cosa si riprende: da decidere di nuovo con Marco (7/12/2026, niente export).
+  fissa «Filtro solare sempre davanti all'ottica. Tetto e sicurezza li gestisce N.I.N.A.». Annullato
+  (Marco, 29/12/2026): nessuna scaletta dei video, i numeri della ripresa li da' il Planner.
 - **Ricerca › Stanotte**: un elenco solo, Criteri «Esopianeti · NEO · Variabili · Campagne AAVSO ·
   Supernove», accesi di partenza; i tipi sono Criteri, non pagine. Export per N.I.N.A.
 - In tutte, sotto le proposte, **«Eventi di stanotte»** dal modo Eventi del Planner (ISS, eclissi,
@@ -222,8 +222,8 @@ senza previsione niente.
   il programma li applica all'ora della ripresa, inseguendo il corpo. Sul disco niente plate
   solving: i buchi li copre la sovrapposizione. I frame si tengono fuori dalle cartelle
   dell'archivio.
-- **Chi esegue il video: da decidere** (Marco, 7/12/2026: tolto l'export per un programma video e
-  ADR 0029 su questo punto); come e con che cosa riprendere Luna, pianeti e Sole si decide di nuovo.
+- **Nessuna scaletta dei video e nessun programma che li esegue** (Marco, 29/12/2026, ADR 0029):
+  questa parte non si costruisce; scala, durata e pannelli stanno nel Planner.
 - Conflitto del Giorno: «Sole sotto 30° dalle 16:40.».
 
 ### Ricerca: i tipi e le fonti

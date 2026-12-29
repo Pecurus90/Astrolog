@@ -46,7 +46,7 @@ import { useStanotte } from "./Stanotte"
  * Nothing is computed here: the numbers arrive written by `/tonight`, `/weather`, `/projects` and
  * the archive.
  *
- * - **Out until their step**: the chart's Progetti view, the Sun and Kp (46.10-46.12).
+ * - **Out until their step**: the chart's Progetti view, the Sun and Kp (46.10-46.11).
  */
 
 // the skeleton's cards at the real ones' sizes (board v139, `SK.desk`)

@@ -200,7 +200,7 @@ salvato, e i blocchi passati si saltano da soli. Flat: non si mandano, li trova 
 - Analisi scientifica: curve di luce, tempi dei transiti, astrometria, rapporti ADES e AAVSO [M 7/12].
 - Voto automatico dei frame (§2). Ripianificazione durante la notte (§1, §3).
 - Eventi fuori dalla notte di N.I.N.A. (ISS, eclissi, occultazioni): solo informazione [M 7/12];
-  Sistema solare a video: da decidere di nuovo con Marco (7/12/2026).
+  Sistema solare a video: AstroLog non lo guida, il Planner da' i numeri (Marco, 29/12/2026).
 - Gestione dei file di calibrazione: AstroLog non li abbina ne' li tiene.
 
 ## 10. Decisioni di Marco

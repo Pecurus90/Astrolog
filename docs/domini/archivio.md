@@ -356,6 +356,5 @@ guarda in Progetti (`docs/idee.md`). I
 pannelli di un mosaico stanno nella **finestra** dell'oggetto, non nella carta (tavola v76). Non
 mostra l'anteprima nella finestra dell'oggetto ne' nell'elenco: la tavola la disegna solo sulla
 carta. Non mostra **l'ultima notte** (Marco, 22/9/2026): ordina per lei, ma
-quando l'hai ripreso l'ultima volta si guarda nelle Notti. Non ha ancora **Sole, Sistema solare
-e Aggiungi oggetto** della tavola (ADR 0019, passo 46.12): nessuna sorgente li scrive, e linguette
-che portano a niente non si mostrano.
+quando l'hai ripreso l'ultima volta si guarda nelle Notti. Non ha **Sole, Sistema solare e
+Aggiungi oggetto** della tavola: annullati (Marco, 29/12/2026, ADR 0019).
