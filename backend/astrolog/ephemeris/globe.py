@@ -213,6 +213,23 @@ def globes(
     return [Globe(*row) for row in np.stack(columns, axis=1).tolist()]
 
 
+def place_on_disc(g: Globe, x_arcsec: float, y_arcsec: float) -> tuple[float, float] | None:
+    """Latitude and longitude eastward, up to 180 either way, under a point of the sky given in
+    arcsec from the disc's middle, West and South; for the Moon. None off the disc."""
+    p, b = math.radians(g.axis_deg), math.radians(g.latitude_deg)
+    radius = g.diameter_arcsec / 2
+    # turned until the body's north is up, West on the right
+    right = (x_arcsec * math.cos(p) - y_arcsec * math.sin(p)) / radius
+    up = (-x_arcsec * math.sin(p) - y_arcsec * math.cos(p)) / radius
+    toward = 1 - right * right - up * up
+    if not toward >= 0:  # past the limb, or not a number
+        return None
+    near = math.sqrt(toward)
+    lat = math.asin(up * math.cos(b) + near * math.sin(b))
+    lon = math.degrees(math.atan2(right, near * math.cos(b) - up * math.sin(b)))
+    return math.degrees(lat), float(_signed(np.asarray(g.meridian_deg + lon)))
+
+
 def jupiter_second_system(
     instants: Sequence[dt.datetime], site: tuple[float, float] | None = None
 ) -> list[float]:
@@ -249,6 +266,12 @@ def red_spot_passages(spot: RedSpot, start: dt.datetime, end: dt.datetime) -> li
         out.append(at + dt.timedelta(days=off / rate))
         away += FULL_TURN
     return [p for p in out if start <= p <= end]
+
+
+def eastward(body: Body, longitude_deg: float) -> float:
+    """A longitude of the body's maps counted eastward, up to 180 either way."""
+    east = -longitude_deg if body in _WESTWARD else longitude_deg
+    return float(_signed(np.asarray(east)))
 
 
 def rotation_h(body: Body) -> float:

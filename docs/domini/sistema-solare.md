@@ -103,13 +103,7 @@ angolo. Regole e fonti dei giudizi in [`planner.md`](planner.md), *I giudizi*.
 - **Si salvano in Progetti, senza ore da raggiungere** (Marco, 19/10/2026): «Salva come progetto»,
   campi in [`piano-della-notte.md`](piano-della-notte.md) (*Sistema solare*). AstroLog non guida
   montatura ne' camera, e i video (SER, AVI) non entrano nell'archivio.
-- **Immagini**, ognuna col suo credito visibile: Luna HiPS `CDS/P/Moon/LROC-WAC-100m` (pubblico
-  dominio, LROC/ASU), zoomabile, nome IAU del cratere al clic (planetary-features del CDS); Sole
-  l'immagine del giorno da Helioviewer, SDO HMI luce bianca o GONG Hα, con «Courtesy of NASA/SDO <!-- software-ok -->
-  and the AIA, EVE, and HMI science teams» o il ringraziamento NSO; senza rete un disco grigio in
-  scala; pianeti una foto per corpo in scala, Hubble OPAL (CC BY 4.0) e NASA, licenza controllata
-  sulla pagina, «Foto per la scala: l'aspetto della notte cambia.». Giove e Marte girati al
-  meridiano dell'ora scelta.
+- **Immagini**, ognuna col suo credito visibile; nome del cratere al clic (sotto, *Le immagini*).
 - **Mosaico di Luna e Sole**: pannelli fissati sul corpo (come Moon Panorama Maker), «Intero» o
   «Zona»; sulla Luna solo la parte illuminata, e la stima dei pannelli usa lo stesso conto.
   Sovrapposizione 20% di partenza (nessuno standard). Ordine: prima il terminatore («Il
@@ -119,3 +113,33 @@ angolo. Regole e fonti dei giudizi in [`planner.md`](planner.md), *I giudizi*.
 - Numeri: diametro in ″ e in px, scala, campo, rapporto del setup e critico del filtro, per Luna e
   Sole «km per pixel» e numero di pannelli.
 - Giove senza un passaggio utile: «Nessun passaggio con Giove sopra {altezza minima}°.».
+
+## Le immagini (`catalog/globes.py`, `sun_pictures.py`)
+
+Supera (29/12/2026) la Luna in HiPS, la foto fissa per pianeta e i nomi dal CDS: una mappa da
+avvolgere sul disco mostra asse, fase e meridiano veri dell'ora scelta, anche senza rete.
+
+| corpo | immagine | perche' |
+|---|---|---|
+| Luna | LROC WAC, NASA SVS, 4096 px | senza ombre: il terminatore si disegna dov'e' |
+| Mercurio | MESSENGER, in grigi | i suoi colori sono filtri che l'occhio non ha |
+| Marte | albedo TES, colori nostri | i chiari e gli scuri dell'oculare; la mappa Viking li ha quasi tolti |
+| Giove | Hubble OPAL, 11/12/2025, CC BY 4.0 | la Macchia Rossa e' a longitudine 0: si gira dove la dicono le Impostazioni; le altre nubi sono di quel giorno |
+| Saturno, anelli | Solar System Scope, CC BY 4.0 | quella di Hubble ha una fascia nera dove passavano gli anelli |
+| Venere, Urano, Nettuno | nessuna: disco con la fase | le nubi non restano da una notte all'altra |
+| Sole | Helioviewer: HMI in luce bianca, GONG in Hα <!-- software-ok --> | la foto di oggi, chiesta al piu' una volta l'ora |
+
+- Spedite con l'app (`tools/globi.py`, licenze nel suo `NOTICE`), tutte uguali: nord in alto, est a
+  destra, latitudine centrica. `face.map_east_deg` dice che longitudine sta al centro del disco.
+- **Sole**: l'ultima foto resta sul disco e si mostra con la sua ora anche senza rete; se non ce
+  n'e' nessuna, disco grigio. Le pagine lette di Helioviewer non dicono condizioni d'uso: per questo <!-- software-ok -->
+  una domanda l'ora, dal nostro server, anche se l'app si riavvia. Nord solare in alto: la pagina la gira dell'angolo dell'asse.
+- **Nomi della Luna**: IAU / USGS, 1724 fra crateri, mari, golfi, laghi e monti; vince il piu'
+  piccolo che contiene il punto. Fuori i crateri con la lettera e le creste, che sono linee.
+
+| richiesta | prova |
+|---|---|
+| La mappa mette ogni cosa alla sua longitudine | `test_the_longitudes_of_a_map_are_the_real_ones`, `test_the_red_spot_of_the_map_is_at_longitude_zero`, `test_the_map_is_turned_to_what_is_in_the_middle_of_the_disc` |
+| Tocco la Luna e leggo il nome | `test_a_click_on_the_moon_says_its_name`, `test_a_place_on_the_disc_is_the_place_on_the_moon`, `test_a_click_finds_the_smallest_feature_that_holds_it` |
+| Vedo il Sole di oggi; senza rete l'ultimo visto | `test_the_last_picture_is_brought_and_kept_with_its_instant`, `test_without_network_the_kept_one_and_a_try_a_minute`, `test_it_is_asked_once_an_hour_each_light_on_its_own` |
+| Ogni immagine dice di chi e' | `test_every_picture_says_who_to_thank_and_the_notice_has_it` |

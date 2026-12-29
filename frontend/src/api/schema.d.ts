@@ -3090,6 +3090,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/globes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Globes
+         * @description The maps shipped with the app: where each is and its credit.
+         */
+        get: operations["planner_globes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/globes/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Globe
+         * @description A map as shipped, or 304 when the page has it.
+         */
+        get: operations["planner_globe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/sun/{light}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Sun
+         * @description The Sun's last picture in this light, brought from Helioviewer at most once an hour; without
+         *     network the last one kept, with its instant. 504 `sun_unreachable`: there is none.
+         */
+        get: operations["planner_sun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/sun/{light}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Sun Picture
+         * @description The picture itself, from this server's disk; `at` in its address only tells one from the
+         *     next. 404 `not_found` before the first.
+         */
+        get: operations["planner_sun_picture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/moon/name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Moon Name
+         * @description The IAU's name of what is under a click on the Moon, as it is seen from home at that
+         *     instant. 409 `no_site`; 422 `out_of_ephemeris`.
+         */
+        get: operations["planner_moon_name"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/statistics": {
         parameters: {
             query?: never;
@@ -5129,6 +5232,11 @@ export interface components {
              * @description The Red Spot's longitude in System II that day, from the settings.
              */
             red_spot_deg: number | null;
+            /**
+             * Map East Deg
+             * @description Of the body's map (`GET /planner/globes`), the longitude eastward in the middle of the disc; Jupiter's has the Red Spot at 0, so it is where the settings say.
+             */
+            map_east_deg: number;
         };
         /**
          * BodyFilter
@@ -7683,6 +7791,46 @@ export interface components {
         };
         Given: string;
         /**
+         * GlobeFile
+         * @description The pictures: a map for each body that keeps its face, and Saturn's rings.
+         * @enum {string}
+         */
+        GlobeFile: "moon.webp" | "mercury.webp" | "mars.webp" | "jupiter.webp" | "saturn.webp" | "rings.png";
+        /**
+         * GlobeMap
+         * @description A picture of a body and who to thank.
+         */
+        GlobeMap: {
+            /**
+             * Key
+             * @description The body, or `rings`.
+             */
+            key: string;
+            /** Url */
+            url: string;
+            /**
+             * Credit
+             * @description Author and licence, shown beside it; never translated.
+             */
+            credit: string;
+        };
+        /**
+         * GlobeMaps
+         * @description Answer of `GET /planner/globes`. A map is twice as wide as high: north up, longitude from
+         *     -180 on the left growing eastward. Venus, Uranus and Neptune have none: no face they keep.
+         */
+        GlobeMaps: {
+            /** Maps */
+            maps: components["schemas"]["GlobeMap"][];
+            /**
+             * Rings From
+             * @description Where the strip of the rings starts, in Saturn's radii.
+             */
+            rings_from: number;
+            /** Rings To */
+            rings_to: number;
+        };
+        /**
          * GoalIn
          * @description Binning not sent keeps what the row had: Modifica sends hours only.
          */
@@ -9252,6 +9400,20 @@ export interface components {
             to_end: boolean;
         };
         /**
+         * MoonName
+         * @description A feature of the Moon as the IAU names it: longitude eastward from -180.
+         */
+        MoonName: {
+            /** Name */
+            name: string;
+            /** Latitude Deg */
+            latitude_deg: number;
+            /** Longitude Deg */
+            longitude_deg: number;
+            /** Diameter Km */
+            diameter_km: number;
+        };
+        /**
          * MoonOut
          * @description Tonight's Moon at the site: phase, rise and set, next new and full, lit side, curve.
          */
@@ -9320,6 +9482,14 @@ export interface components {
              * @description How high the Moon can get **from this site**, never more: it is the top edge of the chart. It depends on the latitude and not on the night, so the scale never changes at one place and two nights compare at a glance. It arrives already rounded up to a multiple of fifteen, because that is the number on the tick mark: rounding it up on screen would be a computation in the layout.
              */
             ceiling_deg: number;
+        };
+        /**
+         * MoonPlace
+         * @description Answer of `GET /planner/moon/name`.
+         */
+        MoonPlace: {
+            /** @description Null: nothing named there, or off the disc. */
+            feature: components["schemas"]["MoonName"] | null;
         };
         /**
          * MoonPoint
@@ -17537,6 +17707,33 @@ export interface components {
             total_s: number;
         };
         /**
+         * SunLight
+         * @description The two lights a Sun's picture is asked in.
+         * @enum {string}
+         */
+        SunLight: "white" | "ha";
+        /**
+         * SunToday
+         * @description Answer of `GET /planner/sun/{light}`: the last picture there is.
+         */
+        SunToday: {
+            /**
+             * At
+             * Format: date-time
+             * @description When it was taken.
+             */
+            at: string;
+            /** Url */
+            url: string;
+            /**
+             * Disc Fraction
+             * @description Of its side, how much the disc takes: solar north up, the disc in the middle.
+             */
+            disc_fraction: number;
+            /** Credit */
+            credit: string;
+        };
+        /**
          * SupernovaBlock
          * @description A planned supernova: a few frames in each filter; it may be dragged whole.
          */
@@ -24542,6 +24739,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlannerBodyFrame"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_globes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GlobeMaps"];
+                };
+            };
+        };
+    };
+    planner_globe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file: components["schemas"]["GlobeFile"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": unknown;
+                    "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_sun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                light: components["schemas"]["SunLight"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SunToday"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_sun_picture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                light: components["schemas"]["SunLight"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_moon_name: {
+        parameters: {
+            query: {
+                /** @description Arcsec from the disc's middle toward West. */
+                x: number;
+                /** @description Toward South. */
+                y: number;
+                /** @description The instant; without it, now. */
+                at?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoonPlace"];
                 };
             };
             /** @description Validation Error */

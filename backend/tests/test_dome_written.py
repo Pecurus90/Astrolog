@@ -59,7 +59,7 @@ def test_a_shipped_file_goes_out_as_it_is(file):
     r = dome._shipped(_chiesto(), file, "image/png")
     assert r.body == (sky_chart.FOLDER / file).read_bytes() == sky_chart.read(file)
     assert r.media_type == "image/png"
-    assert r.headers["etag"] == f'"{sky_chart.digest(file)}"'
+    assert r.headers["etag"] == f'"{sky_chart.digest(sky_chart.FOLDER / file)}"'
     assert dome._shipped(_chiesto(r.headers["etag"]), file, "image/png").status_code == 304
 
 

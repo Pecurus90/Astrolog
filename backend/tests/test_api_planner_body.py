@@ -237,6 +237,19 @@ def test_the_face_is_the_one_of_the_site_in_percent(conn):
             assert faccia["red_spot_deg"] == pytest.approx(359 + 1.75 * 8.68 - 360, abs=0.1)
 
 
+def test_the_map_is_turned_to_what_is_in_the_middle_of_the_disc(conn):
+    """La mappa conta verso est: l'ovest cambia segno; quella di Giove parte dalla Macchia."""
+    _sito(conn)
+    luna, marte = (_chiedi(conn, c)["face"] for c in ("moon", "mars"))
+    assert (luna["map_east_deg"] - luna["meridian_deg"]) % 360 == pytest.approx(0, abs=1e-9)
+    assert (marte["map_east_deg"] + marte["meridian_deg"]) % 360 == pytest.approx(0, abs=1e-9)
+    passaggio = _chiedi(conn, "jupiter")["here"]["red_spot"][0]["at"]
+    assert abs(_chiedi(conn, "jupiter", passaggio)["face"]["map_east_deg"]) < 0.7
+    # un'ora prima la Macchia deve ancora arrivare: al centro c'e' cio' che le sta a est
+    prima = (_ora(passaggio) - dt.timedelta(hours=1)).isoformat()
+    assert _chiedi(conn, "jupiter", prima)["face"]["map_east_deg"] == pytest.approx(36, abs=1)
+
+
 def test_the_colongitude_stays_within_a_turn_past_full_moon(conn):
     """Luna del 25/2/2027, calante: il Sole le sta sopra a ovest, 90 - 330 fa 120."""
     _sito(conn)
@@ -371,7 +384,7 @@ def test_the_whole_answer_must_lie_in_the_ephemeris(giorni):
     istante = (primo if giorni > 0 else ultimo) + dt.timedelta(days=giorni)
     assert bodies.covers(istante)
     with pytest.raises(HTTPException) as fuori:
-        planner_body._instant(istante)
+        planner_body.asked_instant(istante)
     assert fuori.value.status_code == 422
 
 

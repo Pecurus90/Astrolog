@@ -1,0 +1,36 @@
+Le mappe dei corpi del Sistema solare e i nomi della Luna -- opere derivate.
+
+Li scrive `tools/globi.py` dalle sorgenti qui sotto, tutte rifatte uguali: nord in alto, longitudine
+-180 a sinistra che cresce verso est, latitudine centrica. Licenze lette sulle pagine il 29/12/2026.
+
+moon.webp -- NASA's Scientific Visualization Studio, CGI Moon Kit; LROC WAC, NASA/GSFC/Arizona State
+  University. https://science.nasa.gov/svs/cgi-moon-kit/ (lroc_color_poles_4k)
+  Immagini NASA, non soggette a copyright negli Stati Uniti, con la fonte citata
+  (https://www.nasa.gov/nasa-brand-center/images-and-media/). Cambiato: solo il formato.
+
+mercury.webp -- NASA / Johns Hopkins APL / Arizona State University / Carnegie Science; Applied
+  Coherent Technology; USGS. MESSENGER MDIS Basemap MD3 Color Global Mosaic 665 m.
+  https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_basemap_md3_color_global_mosaic_665m
+  "Access Constraints: None", "Use Constraints: Please cite authors". Cambiato: ridotta, in grigi (i
+  suoi colori sono filtri che l'occhio non ha), contrasto addolcito, poli senza dati riempiti.
+
+mars.webp -- P.R. Christensen et al. 2001, NASA/Arizona State University, USGS. MGS TES Global
+  Bolometric Albedo Map 7410 m.
+  https://astrogeology.usgs.gov/search/map/mars_mgs_tes_global_bolometric_albedo_map_7410m
+  "Access Constraints: Public domain", "Use Constraints: Please cite authors". Cambiato: ridotta;
+  i due colori sono nostri, la misura e' il chiaro e lo scuro; poli senza dati riempiti.
+
+jupiter.webp -- NASA, ESA, A.A. Simon (NASA/GSFC), M.H. Wong (UC Berkeley), programma OPAL, Hubble
+  WFC3, 11 dicembre 2025. https://archive.stsci.edu/hlsp/opal doi:10.17909/T9G593
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Cambiato: ridotta, latitudini da
+  grafiche a centriche, girata finche' la Macchia Rossa e' a longitudine 0, poli riempiti.
+
+saturn.webp, rings.png -- Solar System Scope / INOVE. https://www.solarsystemscope.com/textures/
+  CC BY 4.0. Cambiato: ridotte; degli anelli una riga sola, dal bordo interno a quello esterno.
+  Gli autori dicono di aver saturato un poco i colori.
+
+moon-names.json -- IAU / USGS Gazetteer of Planetary Nomenclature, 28 dicembre 2026.
+  https://planetarynames.wr.usgs.gov/ "Public domain" nei metadati del file. Cambiato: solo nome,
+  posizione e diametro; solo crateri, mari, golfi, laghi, monti isolati e promontori.
+
+Le foto del Sole non sono qui: l'app le chiede a Helioviewer quando si guarda il Sole.

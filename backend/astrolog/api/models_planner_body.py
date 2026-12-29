@@ -44,6 +44,10 @@ class BodyFace(BaseModel):
     red_spot_deg: float | None = Field(
         description="The Red Spot's longitude in System II that day, from the settings."
     )
+    map_east_deg: float = Field(
+        description="Of the body's map (`GET /planner/globes`), the longitude eastward in the "
+        "middle of the disc; Jupiter's has the Red Spot at 0, so it is where the settings say."
+    )
 
 
 class BodySeeing(BaseModel):

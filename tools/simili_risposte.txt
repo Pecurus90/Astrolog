@@ -19058,6 +19058,12 @@ backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/frame_previews.
 backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/api/dome.py _shipped: diversa perche' calcola l'impronta; quella risponde e la usa
 backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/pipeline/fingerprint.py frame_identity: diversa perche' tutti i byte del file; quella l'identita' di uno scatto dall'header
 backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/frame_previews.py path_of: diversa perche' un'impronta; quella il percorso di un'anteprima
+backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/spine/previews.py read: diversa perche' calcola l'impronta di un file del pacchetto; quella legge una foto dell'utente dalla sua impronta
+backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/catalog/globes.py read: diversa perche' l'impronta di qualunque file del pacchetto; quella i byte di una mappa
+backend/astrolog/catalog/sky_chart.py digest -> backend/astrolog/catalog/sky_chart.py read: diversa perche' l'impronta di qualunque file del pacchetto; quella i byte di un file del cielo fisso
+backend/astrolog/api/dome.py _shipped -> backend/astrolog/api/planner_globes.py planner_globe: diversa perche' risponde coi file del cielo fisso; quella e' la rotta delle mappe dei corpi, e l'impronta e la risposta sono le stesse funzioni
+backend/astrolog/api/dome.py _shipped -> backend/astrolog/catalog/globes.py read: diversa perche' risponde alla pagina; quella legge i byte di una mappa di un corpo
+backend/astrolog/api/dome.py _shipped -> backend/astrolog/api/kept_file.py answer: diversa perche' la usa gia', col file del cielo fisso e la sua impronta
 backend/astrolog/ephemeris/dome.py DomeNight -> backend/astrolog/api/tonight_sky.py dome_of: diversa perche' il risultato del calcolo; quella lo mette in forma per l'API
 backend/astrolog/ephemeris/dome.py DomeNight -> backend/astrolog/ephemeris/dome.py night: diversa perche' una forma; quella la riempie
 backend/astrolog/ephemeris/dome.py DomeNight -> backend/astrolog/api/models_dome.py DomeSky: diversa perche' il risultato del calcolo, con datetime; quella la forma JSON, e l'effemeride non conosce l'API
@@ -21081,11 +21087,11 @@ backend/astrolog/api/planner.py planner_object_frame -> backend/astrolog/spine/s
 backend/astrolog/api/planner.py planner_object_frame -> backend/astrolog/api/models_planner_frame.py PlannerFrame: diversa perche' PlannerFrame e' la sua risposta
 backend/astrolog/api/planner.py planner_object_frame -> backend/astrolog/api/models_planner_body.py BodySeeing: diversa perche' quella e' il seeing di un corpo
 backend/astrolog/api/planner.py planner_object_frame -> backend/astrolog/api/planner.py _setup_frame: diversa perche' la chiama gia' per ogni setup
-backend/astrolog/api/planner_body.py _instant -> backend/astrolog/api/tower.py _cards: diversa perche' quella compone le schede della Torre
-backend/astrolog/api/planner_body.py _instant -> backend/astrolog/notify/nina_alerts.py _since_s: diversa perche' quella conta i secondi trascorsi
-backend/astrolog/api/planner_body.py _instant -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' quella scrive un istante come testo
-backend/astrolog/api/planner_body.py _instant -> backend/astrolog/clock.py now_iso: diversa perche' la usa gia', e aggiunge il limite delle effemeridi
-backend/astrolog/api/planner_body.py _instant -> backend/astrolog/clock.py parse_iso: diversa perche' la usa gia' per leggere l'ora corrente
+backend/astrolog/api/planner_body.py asked_instant -> backend/astrolog/api/tower.py _cards: diversa perche' quella compone le schede della Torre
+backend/astrolog/api/planner_body.py asked_instant -> backend/astrolog/notify/nina_alerts.py _since_s: diversa perche' quella conta i secondi trascorsi
+backend/astrolog/api/planner_body.py asked_instant -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' quella scrive un istante come testo
+backend/astrolog/api/planner_body.py asked_instant -> backend/astrolog/clock.py now_iso: diversa perche' la usa gia', e aggiunge il limite delle effemeridi
+backend/astrolog/api/planner_body.py asked_instant -> backend/astrolog/clock.py parse_iso: diversa perche' la usa gia' per leggere l'ora corrente
 backend/astrolog/api/planner_body.py planner_body -> backend/astrolog/spine/body_sky.py sky: diversa perche' rotta gia' esistente che la chiama; cambia solo l'istante estratto
 backend/astrolog/api/planner_body.py _optics -> backend/astrolog/spine/body_frame.py Optics: diversa perche' costruisce quella dal Setup del Planner
 backend/astrolog/api/planner_body.py _optics -> backend/astrolog/spine/body_frame.py fits: diversa perche' conversione, quella giudica se entra
@@ -21264,3 +21270,174 @@ backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/spine/body_fra
 backend/astrolog/spine/body_frame.py _centres -> backend/astrolog/spine/project_offers.py mosaic_framing: diversa perche' posti sul disco; quella l'inquadratura di un mosaico riconosciuto
 backend/astrolog/spine/body_frame.py mosaic -> backend/astrolog/spine/body_frame.py _centres: diversa perche' tutto il mosaico; quella una riga di centri
 backend/astrolog/spine/body_frame.py Mosaic -> backend/astrolog/spine/body_frame.py _step: diversa perche' il mosaico voluto dall'utente; quella la distanza fra due pannelli
+backend/astrolog/sun_pictures.py SunPictures.latest -> backend/astrolog/sun_pictures.py SunPictures._left_s: diversa perche' porta la foto; quella dice solo quanto manca alla prossima domanda, e la chiama gia'
+backend/astrolog/sun_pictures.py SunPictures._left_s -> backend/astrolog/sun_pictures.py SunPictures.latest: diversa perche' conta quanto manca alla prossima domanda; quella porta la foto
+backend/astrolog/sun_pictures.py SunPictures._left_s -> backend/astrolog/selection/view.py chosen: diversa perche' conta secondi dall'ultima domanda; quella sceglie le notti della selezione
+backend/astrolog/sun_pictures.py SunPictures._left_s -> backend/astrolog/research/others.py _asked: diversa perche' legge quando si e' chiesto; quella scrive nel database che un oggetto e' stato chiesto
+backend/astrolog/sun_pictures.py SunPictures._left_s -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' conta quanto manca alla prossima domanda; quella trova la foto sul disco, e la usa gia'
+backend/astrolog/sun_pictures.py SunPictures._left_s -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' un tempo che manca; quella il piano di una notte chiesto dal plugin
+backend/astrolog/api/models_planner_body.py BodyFace -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' quella e' il corpo nel campo di un setup, questa il suo aspetto
+backend/astrolog/api/models_planner_body.py BodyFace -> backend/astrolog/api/planner_globes.py SunToday: diversa perche' quella e' una foto con la sua ora, questa sono angoli e misure
+backend/astrolog/api/planner_body.py _face -> backend/astrolog/spine/body_sky.py red_spot: diversa perche' la chiama gia' per la Macchia
+backend/astrolog/api/planner_body.py asked_instant -> backend/astrolog/research/others.py _asked: diversa perche' quella scrive che un oggetto e' stato chiesto
+backend/astrolog/api/planner_body.py asked_instant -> backend/astrolog/research/lists.py step: diversa perche' quella e' il giro delle liste della Ricerca
+backend/astrolog/api/planner_globes.py GlobeMap -> backend/astrolog/api/sky.py SkyMapOut: diversa perche' quella e' una mappa HiPS col campo coperto, questa un file di un corpo
+backend/astrolog/api/planner_globes.py GlobeMap -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' quella e' la scheda del corpo nel cielo
+backend/astrolog/api/planner_globes.py GlobeMap -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' quella e' l'ultimo frame di un setup
+backend/astrolog/api/planner_globes.py GlobeMap -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' quella fa la chiave di un oggetto, non descrive un'immagine
+backend/astrolog/api/planner_globes.py GlobeMap -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' quella e' il corpo nel campo del setup
+backend/astrolog/api/planner_globes.py GlobeMaps -> backend/astrolog/api/planner_globes.py planner_globes: diversa perche' e' la rotta che la restituisce
+backend/astrolog/api/planner_globes.py GlobeMaps -> backend/astrolog/ephemeris/globe.py eastward: diversa perche' quella converte una longitudine
+backend/astrolog/api/planner_globes.py GlobeMaps -> backend/astrolog/api/sky.py SkyMaps: diversa perche' quelle sono le mappe del cielo, queste portano anche i raggi degli anelli
+backend/astrolog/api/planner_globes.py GlobeMaps -> backend/astrolog/catalog/globes.py GlobeFile: diversa perche' quello e' l'elenco dei file, questa la risposta API
+backend/astrolog/api/planner_globes.py SunToday -> backend/astrolog/api/planner_globes.py planner_sun: diversa perche' e' la rotta che la restituisce
+backend/astrolog/api/planner_globes.py SunToday -> backend/astrolog/sun_pictures.py SunLight: diversa perche' quella e' la luce chiesta, questa la risposta
+backend/astrolog/api/planner_globes.py SunToday -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' quella sono angoli e misure calcolati, questa una foto
+backend/astrolog/api/planner_globes.py SunToday -> backend/astrolog/sun_pictures.py SunPictures: diversa perche' quella tiene le foto sul disco, questa e' il modello API
+backend/astrolog/api/planner_globes.py SunToday -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' quella legge la foto sul disco
+backend/astrolog/api/planner_globes.py SunToday -> backend/astrolog/api/models_archive.py ArchivePreview: diversa perche' quella e' il posto per la foto dell'utente di una produzione
+backend/astrolog/api/planner_globes.py MoonPlace -> backend/astrolog/api/planner_globes.py planner_moon_name: diversa perche' e' la rotta che la restituisce
+backend/astrolog/api/planner_globes.py MoonPlace -> frontend/src/api/planner.ts MoonChoice: diversa perche' quella e' la banda per la regola della Luna
+backend/astrolog/api/planner_globes.py MoonPlace -> backend/astrolog/api/models_tonight.py MoonCalendarNightOut: diversa perche' quella e' una notte del calendario lunare
+backend/astrolog/api/planner_globes.py MoonPlace -> backend/astrolog/api/models_night_plan.py PlanMoon: diversa perche' quella e' la riga della Luna nel piano della notte
+backend/astrolog/api/planner_globes.py MoonPlace -> backend/astrolog/api/models_night_plan.py MoonPoint: diversa perche' quella e' l'altezza della Luna a un istante, non un luogo sulla Luna
+backend/astrolog/api/planner_globes.py planner_globes -> backend/astrolog/api/planner_globes.py planner_globe: diversa perche' quella serve un file, questa l'elenco
+backend/astrolog/api/planner_globes.py planner_globes -> backend/astrolog/api/planner_globes.py GlobeMaps: diversa perche' e' la sua risposta
+backend/astrolog/api/planner_globes.py planner_globes -> backend/astrolog/api/sky.py SkyMaps: diversa perche' quella e' la risposta delle mappe del cielo
+backend/astrolog/api/planner_globes.py planner_globes -> backend/astrolog/api/sky.py sky_map_list: diversa perche' quella elenca le mappe del cielo giudicate per declinazione
+backend/astrolog/api/planner_globes.py planner_globes -> frontend/src/api/cielo.ts useMappeDelCielo: diversa perche' quella legge nel frontend le mappe del cielo
+backend/astrolog/api/planner_globes.py planner_globe -> backend/astrolog/api/dome.py _shipped: diversa perche' altri file; la parte comune e' gia' kept_file.answer, che usano tutte e due
+backend/astrolog/api/planner_globes.py planner_globe -> backend/astrolog/api/planner_globes.py planner_globes: diversa perche' quella e' l'elenco, questa il file
+backend/astrolog/api/planner_globes.py planner_globe -> backend/astrolog/catalog/globes.py read: diversa perche' la chiama gia' per i byte
+backend/astrolog/api/planner_globes.py planner_globe -> backend/astrolog/catalog/sky_chart.py read: diversa perche' quella legge i file della cupola
+backend/astrolog/api/planner_globes.py planner_sun -> backend/astrolog/api/planner_globes.py SunToday: diversa perche' e' la sua risposta
+backend/astrolog/api/planner_globes.py planner_sun -> backend/astrolog/sun_pictures.py SunPictures: diversa perche' la rotta la usa gia'
+backend/astrolog/api/planner_globes.py planner_sun -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' quella legge solo il disco, questa passa da latest
+backend/astrolog/api/planner_globes.py planner_sun -> backend/astrolog/sun_pictures.py SunLight: diversa perche' e' il tipo del suo parametro
+backend/astrolog/api/planner_globes.py planner_sun -> backend/astrolog/api/planner_globes.py planner_sun_picture: diversa perche' quella da' i byte, questa ora, indirizzo e credito
+backend/astrolog/api/planner_globes.py planner_sun_picture -> backend/astrolog/api/planner_globes.py planner_sun: diversa perche' quella chiede al servizio e descrive, questa serve il file dal disco
+backend/astrolog/api/planner_globes.py planner_sun_picture -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' la chiama gia'
+backend/astrolog/api/planner_globes.py planner_sun_picture -> backend/astrolog/sun_pictures.py SunPicture: diversa perche' e' la riga che legge, non la rotta
+backend/astrolog/api/planner_globes.py planner_sun_picture -> backend/astrolog/api/projects.py _detail: diversa perche' quella e' la scheda di un progetto
+backend/astrolog/api/planner_globes.py planner_sun_picture -> backend/astrolog/sun_pictures.py SunLight: diversa perche' e' il tipo del suo parametro
+backend/astrolog/api/planner_globes.py planner_moon_name -> backend/astrolog/api/planner_globes.py MoonPlace: diversa perche' e' la sua risposta
+backend/astrolog/api/planner_globes.py planner_moon_name -> backend/astrolog/api/tonight.py tonight: diversa perche' quella e' la Luna di stanotte nel cielo, non un nome sul disco
+backend/astrolog/api/planner_globes.py planner_moon_name -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' quella legge il calendario lunare gia' scritto
+backend/astrolog/api/planner_globes.py planner_moon_name -> backend/astrolog/api/settings.py _moon_rule_changed: diversa perche' quella riscrive i giudizi quando cambia la regola
+backend/astrolog/api/planner_globes.py planner_moon_name -> backend/astrolog/api/planner_body.py planner_body: diversa perche' quella e' la scheda di un corpo; di comune hanno asked_instant, gia' condivisa
+backend/astrolog/catalog/globes.py GlobeFile -> backend/astrolog/spine/body_frame.py width_arcsec: diversa perche' quella e' una larghezza per il campo
+backend/astrolog/catalog/globes.py GlobeFile -> backend/astrolog/ephemeris/planets.py Planet: diversa perche' quelli sono i pianeti del grafico, questi nomi di file con Luna e anelli
+backend/astrolog/catalog/globes.py GlobeFile -> backend/astrolog/vocab/bodies.py body_named: diversa perche' quella riconosce il nome di un corpo
+backend/astrolog/catalog/globes.py GlobeFile -> backend/astrolog/api/planner_globes.py GlobeMaps: diversa perche' quella e' la risposta API che li elenca
+backend/astrolog/catalog/globes.py GlobeFile -> backend/astrolog/api/planner_globes.py planner_globes: diversa perche' e' la rotta che scorre questi file
+backend/astrolog/catalog/globes.py MoonName -> backend/astrolog/ephemeris/globe.py eastward: diversa perche' quella converte una longitudine, questa e' una riga di dati
+backend/astrolog/catalog/globes.py MoonName -> backend/astrolog/catalog/globes.py _apart_deg: diversa perche' quella e' una distanza
+backend/astrolog/catalog/globes.py MoonName -> backend/astrolog/api/planner_globes.py MoonPlace: diversa perche' quella e' la risposta che la contiene
+backend/astrolog/catalog/globes.py MoonName -> backend/astrolog/catalog/globes.py moon_name_at: diversa perche' e' la funzione che la cerca
+backend/astrolog/catalog/globes.py MoonName -> backend/astrolog/api/planner_globes.py planner_moon_name: diversa perche' e' la rotta che la restituisce
+backend/astrolog/catalog/globes.py read -> backend/astrolog/catalog/sky_chart.py read: diversa perche' una riga sola, altra cartella e altro elenco di file
+backend/astrolog/catalog/globes.py read -> backend/astrolog/api/planner_globes.py planner_globe: diversa perche' e' la rotta che la chiama
+backend/astrolog/catalog/globes.py read -> backend/astrolog/api/dome.py _shipped: diversa perche' quella risponde in HTTP per la cupola
+backend/astrolog/catalog/globes.py read -> backend/astrolog/api/models.py FileNotRead: diversa perche' quello e' un file che la scansione non ha letto
+backend/astrolog/catalog/globes.py read -> backend/astrolog/vocab/sensors.py all_sensors: diversa perche' quella legge la lista dei sensori
+backend/astrolog/catalog/globes.py moon_names -> backend/astrolog/api/planner_globes.py MoonPlace: diversa perche' quella e' la risposta per un punto solo
+backend/astrolog/catalog/globes.py moon_names -> frontend/src/api/planner.ts MoonChoice: diversa perche' quella e' la banda per la regola della Luna
+backend/astrolog/catalog/globes.py moon_names -> backend/astrolog/api/models_night_plan.py PlanMoon: diversa perche' quella e' la Luna nel piano della notte
+backend/astrolog/catalog/globes.py moon_names -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' quella e' il calendario delle notti
+backend/astrolog/catalog/globes.py moon_names -> backend/astrolog/api/models_night_plan.py MoonPoint: diversa perche' quella e' un punto della curva d'altezza
+backend/astrolog/catalog/globes.py _apart_deg -> backend/astrolog/research/variables.py _apart_deg: diversa perche' quella e' su un piano, valida per secondi d'arco; qui si arriva a decine di gradi e ai poli
+backend/astrolog/catalog/globes.py moon_name_at -> backend/astrolog/catalog/globes.py _apart_deg: diversa perche' la chiama gia'
+backend/astrolog/catalog/globes.py moon_name_at -> backend/astrolog/catalog/globes.py MoonName: diversa perche' e' la riga che restituisce
+backend/astrolog/catalog/globes.py moon_name_at -> backend/astrolog/api/planner_globes.py MoonPlace: diversa perche' e' la risposta API che ne porta il risultato
+backend/astrolog/catalog/globes.py moon_name_at -> backend/astrolog/research/reports.py _place: diversa perche' quella legge una posizione sul cielo da un testo
+backend/astrolog/catalog/globes.py moon_name_at -> backend/astrolog/spine/project_sky.py Nights.moon_apart_deg: diversa perche' quella e' la distanza della Luna da un oggetto del cielo
+backend/astrolog/ephemeris/globe.py place_on_disc -> backend/astrolog/spine/project_panels.py unshift: diversa perche' quella e' stereografica sul cielo, questa ortografica su un globo con asse e librazione
+backend/astrolog/ephemeris/globe.py place_on_disc -> backend/astrolog/spine/project_panels.py shift: diversa perche' quella e' stereografica sul cielo per i pannelli
+backend/astrolog/ephemeris/globe.py place_on_disc -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' quella e' gnomonica sul cielo
+backend/astrolog/ephemeris/globe.py place_on_disc -> backend/astrolog/spine/body_frame.py km_per_px: diversa perche' quella e' una scala al centro del disco
+backend/astrolog/ephemeris/globe.py eastward -> backend/astrolog/catalog/globes.py MoonName: diversa perche' quella e' una riga di dati
+backend/astrolog/ephemeris/globe.py eastward -> backend/astrolog/ephemeris/bodies.py body_azimuths: diversa perche' quella sono azimut nel cielo
+backend/astrolog/ephemeris/globe.py eastward -> backend/astrolog/place.py Located.longitude: diversa perche' quella e' la longitudine di un sito sulla Terra
+backend/astrolog/ephemeris/globe.py eastward -> backend/astrolog/ephemeris/globe.py _signed: diversa perche' quella non sa il verso delle mappe del corpo e tiene +180 invece di -180
+backend/astrolog/sun_pictures.py SunLight -> backend/astrolog/api/planner_globes.py planner_sun: diversa perche' e' la rotta che la prende come parametro
+backend/astrolog/sun_pictures.py SunLight -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' quella legge la foto di una luce
+backend/astrolog/sun_pictures.py SunLight -> backend/astrolog/sun_pictures.py SunPictures: diversa perche' quella tiene le foto, questa e' l'insieme delle luci
+backend/astrolog/sun_pictures.py SunLight -> backend/astrolog/api/planner_globes.py SunToday: diversa perche' quella e' la risposta API
+backend/astrolog/sun_pictures.py SunLight -> backend/astrolog/sun_pictures.py SunPicture: diversa perche' quella e' un file con la sua ora
+backend/astrolog/sun_pictures.py _Source -> backend/astrolog/sky_maps.py Source: diversa perche' quella e' una mappa HiPS con ordine e copertura, questa un numero e un credito
+backend/astrolog/sun_pictures.py _Source -> backend/astrolog/sun_pictures.py SunPictures.latest: diversa perche' quella e' l'azione che chiede la foto
+backend/astrolog/sun_pictures.py _Source -> backend/astrolog/ephemeris/stations.py Observatory: diversa perche' quella e' un luogo del Minor Planet Center
+backend/astrolog/sun_pictures.py _Source -> backend/astrolog/api/models_site.py MpcCodeIn: diversa perche' quella e' il codice osservatorio di un sito
+backend/astrolog/sun_pictures.py _Source -> backend/astrolog/api/planner_globes.py SunToday: diversa perche' quella e' la risposta API, che ne prende il credito
+backend/astrolog/sun_pictures.py SunPicture -> backend/astrolog/api/tower.py _picture: diversa perche' quella descrive l'ultimo frame di un setup
+backend/astrolog/sun_pictures.py SunPicture -> backend/astrolog/spine/live_picture.py Picture: diversa perche' quella e' cio' che mostra l'immagine di un setup
+backend/astrolog/sun_pictures.py SunPicture -> backend/astrolog/api/models_tower.py TowerPicture: diversa perche' quella e' il modello API della Torre
+backend/astrolog/sun_pictures.py SunPicture -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' e' il metodo che la restituisce
+backend/astrolog/sun_pictures.py SunPicture -> backend/astrolog/api/live.py picture_of_card: diversa perche' quella serve l'immagine di N.I.N.A.
+backend/astrolog/sun_pictures.py _instant -> backend/astrolog/sun_pictures.py SunPicture: diversa perche' e' la riga che ne porta il risultato
+backend/astrolog/sun_pictures.py _instant -> backend/astrolog/ephemeris/globe.py RedSpot.at: diversa perche' quella e' una longitudine a un istante
+backend/astrolog/sun_pictures.py _instant -> backend/astrolog/clock.py parse_iso: diversa perche' quella legge un testo ISO, questa il nome compatto di un file
+backend/astrolog/sun_pictures.py _instant -> backend/astrolog/api/plugin_values.py Taken: diversa perche' quella e' la risposta al plugin
+backend/astrolog/sun_pictures.py _instant -> backend/astrolog/spine/night_view.py at: diversa perche' quella scrive un istante nel fuso del sito
+backend/astrolog/sun_pictures.py SunPictures -> backend/astrolog/api/planner_globes.py planner_sun: diversa perche' e' la rotta che la usa
+backend/astrolog/sun_pictures.py SunPictures -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' e' un suo metodo
+backend/astrolog/sun_pictures.py SunPictures -> backend/astrolog/sun_pictures.py SunLight: diversa perche' e' la chiave con cui tiene le foto
+backend/astrolog/sun_pictures.py SunPictures -> backend/astrolog/api/planner_globes.py SunToday: diversa perche' quella e' il modello API
+backend/astrolog/sun_pictures.py SunPictures -> backend/astrolog/sun_pictures.py SunPictures.latest: diversa perche' e' un suo metodo
+backend/astrolog/sun_pictures.py SunPictures.__init__ -> backend/astrolog/sky_maps.py Tiles.__init__: diversa perche' altro stato: attesa per luce, non silenzio comune e byte contati
+backend/astrolog/sun_pictures.py SunPictures.__init__ -> backend/astrolog/pipeline/preview_stage.py made_safely: diversa perche' quella fa l'anteprima di un frame
+backend/astrolog/sun_pictures.py SunPictures.__init__ -> backend/astrolog/api/pipeline.py _folder_path: diversa perche' quella cerca la radice di una cartella registrata
+backend/astrolog/sun_pictures.py SunPictures.kept -> backend/astrolog/api/planner_globes.py planner_sun: diversa perche' quella passa da latest e puo' andare in rete
+backend/astrolog/sun_pictures.py SunPictures.kept -> backend/astrolog/sun_pictures.py SunPictures: diversa perche' e' la sua classe
+backend/astrolog/sun_pictures.py SunPictures.kept -> backend/astrolog/sun_pictures.py SunPicture: diversa perche' e' la riga che restituisce
+backend/astrolog/sun_pictures.py SunPictures.kept -> backend/astrolog/api/planner_globes.py planner_sun_picture: diversa perche' e' la rotta che la chiama
+backend/astrolog/sun_pictures.py SunPictures.kept -> backend/astrolog/sun_pictures.py SunLight: diversa perche' e' il tipo del suo parametro
+backend/astrolog/sun_pictures.py SunPictures.latest -> backend/astrolog/api/planner_globes.py planner_sun: diversa perche' e' la rotta che la chiama
+backend/astrolog/sun_pictures.py SunPictures.latest -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' la chiama dopo aver chiesto al servizio
+backend/astrolog/sun_pictures.py SunPictures.latest -> backend/astrolog/sun_pictures.py SunLight: diversa perche' e' il tipo del suo parametro
+backend/astrolog/sun_pictures.py SunPictures._bring -> backend/astrolog/sun_pictures.py SunPictures.latest: diversa perche' e' chi la chiama, col freno di un'ora
+backend/astrolog/sun_pictures.py SunPictures._bring -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' quella legge solo il disco
+backend/astrolog/sun_pictures.py _picture -> backend/astrolog/sky_maps.py _fetched: diversa perche' la' un 404 e' una risposta e i formati sono tre; qui solo PNG e ogni errore e' silenzio
+backend/astrolog/sun_pictures.py _picture -> backend/astrolog/api/tower.py _picture: diversa perche' quella descrive a parole l'ultimo frame
+backend/astrolog/sun_pictures.py _picture -> backend/astrolog/spine/catalog_sky.py read_part: diversa perche' quella legge una parte del catalogo gia' scritta
+backend/astrolog/api/planner_globes.py GlobeMaps -> frontend/src/api/cielo.ts useMappeDelCielo: diversa perche' la forma delle mappe dei corpi; quella chiede le mappe del cielo fotografato
+backend/astrolog/api/planner_globes.py planner_globe -> backend/astrolog/api/kept_file.py answer: diversa perche' la rotta di una mappa; quella la risposta 304 che usa
+backend/astrolog/catalog/globes.py _direction -> backend/astrolog/spine/project_panels.py unshift: diversa perche' un vettore sul globo; quella uno scarto sul piano stereografico
+backend/astrolog/catalog/globes.py _direction -> backend/astrolog/spine/project_panels.py shift: diversa perche' un vettore sul globo; quella un punto del cielo da uno scarto
+backend/astrolog/catalog/globes.py _direction -> backend/astrolog/ephemeris/globe.py place_on_disc: diversa perche' da latitudine e longitudine a un vettore; quella dal disco a latitudine e longitudine
+backend/astrolog/catalog/globes.py _direction -> backend/astrolog/place.py distance_km: diversa perche' un vettore; quella chilometri sulla Terra
+backend/astrolog/catalog/globes.py _direction -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' un vettore; quella uno scarto sul piano tangente
+backend/astrolog/catalog/globes.py _apart_deg -> backend/astrolog/catalog/globes.py MoonName: diversa perche' un conto; quella la forma di un nome
+backend/astrolog/catalog/globes.py _apart_deg -> backend/astrolog/catalog/globes.py moon_name_at: diversa perche' la distanza; quella la usa per scegliere il nome
+backend/astrolog/catalog/globes.py _apart_deg -> backend/astrolog/research/reports.py _place: diversa perche' gradi fra due luoghi; quella la posizione di una stazione
+backend/astrolog/catalog/globes.py _apart_deg -> backend/astrolog/catalog/globes.py _direction: diversa perche' la distanza fra due luoghi; quella un luogo come vettore
+backend/astrolog/ephemeris/globe.py place_on_disc -> backend/astrolog/catalog/globes.py _direction: diversa perche' dal disco a un luogo; quella da un luogo a un vettore
+backend/astrolog/ephemeris/globe.py eastward -> backend/astrolog/api/planner_globes.py GlobeMaps: diversa perche' gira il verso di una longitudine; quella la forma delle mappe
+backend/astrolog/sun_pictures.py SunPictures.__init__ -> backend/astrolog/sun_pictures.py SunPictures.latest: diversa perche' prepara; quella da' la foto
+backend/astrolog/sun_pictures.py SunPictures.__init__ -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' prepara; quella guarda il disco
+backend/astrolog/sun_pictures.py SunPictures.latest -> backend/astrolog/sun_pictures.py SunPictures._asked_lately: diversa perche' da' la foto; quella dice se e' presto per chiederla
+backend/astrolog/sun_pictures.py SunPictures.latest -> backend/astrolog/sun_pictures.py SunPictures._bring: diversa perche' decide se chiedere; quella chiede
+backend/astrolog/sun_pictures.py SunPictures._asked_lately -> backend/astrolog/sun_pictures.py SunPictures.latest: diversa perche' dice se e' presto; quella da' la foto
+backend/astrolog/sun_pictures.py SunPictures._asked_lately -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' guarda quando si e' chiesto; quella quale foto c'e'
+backend/astrolog/sun_pictures.py SunPictures._asked_lately -> backend/astrolog/selection/view.py _count: diversa perche' un'ora trascorsa; quella un conto di frame
+backend/astrolog/sun_pictures.py SunPictures._asked_lately -> backend/astrolog/sun_pictures.py SunPictures._bring: diversa perche' dice se e' presto; quella chiede
+backend/astrolog/sun_pictures.py SunPictures._asked_lately -> backend/astrolog/selection/view.py _Row.kept: diversa perche' un'ora trascorsa; quella un frame tenuto dalla Selezione
+backend/astrolog/sun_pictures.py SunPictures._bring -> backend/astrolog/sun_pictures.py SunPictures._asked_lately: diversa perche' chiede; quella dice se e' presto
+backend/astrolog/sun_pictures.py SunPictures._bring -> backend/astrolog/api/planner_globes.py planner_sun: diversa perche' parla col servizio; quella risponde alla pagina
+backend/astrolog/sun_pictures.py SunPictures._bring -> backend/astrolog/sun_pictures.py _brought: diversa perche' trova quale foto e tiene in ordine; quella scarica il file
+backend/astrolog/sun_pictures.py _pictures -> backend/astrolog/sky_maps.py Tiles._files: diversa perche' le foto di una luce in ordine di istante; quella tutte le tessere con peso e ultimo sguardo
+backend/astrolog/sun_pictures.py _pictures -> backend/astrolog/spine/mosaic_split.py _fresh_key: diversa perche' file sul disco; quella una chiave nuova per un mosaico
+backend/astrolog/sun_pictures.py _pictures -> backend/astrolog/spine/previews.py folder_of: diversa perche' le foto del Sole; quella la cartella di un'anteprima
+backend/astrolog/sun_pictures.py _pictures -> backend/astrolog/api/pipeline.py _folder_path: diversa perche' le foto del Sole; quella il percorso di una cartella dell'archivio
+backend/astrolog/sun_pictures.py _pictures -> backend/astrolog/sun_pictures.py SunPictures.kept: diversa perche' le elenca; quella prende l'ultima
+backend/astrolog/sun_pictures.py _brought -> backend/astrolog/sun_pictures.py _picture: diversa perche' prepara la domanda e mette il file al suo posto; quella scarica e guarda che sia una foto
+backend/astrolog/sun_pictures.py _brought -> backend/astrolog/sky_maps.py Tiles._bring: diversa perche' una foto senza tetto ne' memoria; quella una tessera col suo tetto di spazio
+backend/astrolog/sun_pictures.py _brought -> backend/astrolog/sky_maps.py _fetched: diversa perche' compone la domanda al servizio; quella scarica un indirizzo e capisce il 404
+backend/astrolog/sun_pictures.py _brought -> backend/astrolog/sun_pictures.py SunPictures._bring: diversa perche' scarica il file; quella trova quale foto serve
+backend/astrolog/sun_pictures.py _brought -> backend/astrolog/sun_pictures.py SunPicture: diversa perche' scarica; quella e' la forma di una foto tenuta
+backend/astrolog/sun_pictures.py _picture -> backend/astrolog/sun_pictures.py _brought: diversa perche' scarica e guarda che sia una foto; quella compone la domanda
+backend/astrolog/sun_pictures.py _picture -> backend/astrolog/spine/planner_object.py _column: diversa perche' una foto; quella una colonna della tabella del cielo
+backend/astrolog/ephemeris/globe.py eastward -> backend/astrolog/ephemeris/bodies.py body_altitudes: diversa perche' gira il verso di una longitudine; quella calcola altezze nel cielo
+backend/astrolog/ephemeris/globe.py eastward -> backend/astrolog/api/planner_body.py _face: diversa perche' gira il verso di una longitudine; quella raccoglie tutto l'aspetto del corpo e la chiama
+backend/astrolog/sun_pictures.py SunPictures -> backend/astrolog/api/planner_globes.py planner_sun_picture: diversa perche' tiene le foto; quella e' la rotta che ne manda una
+backend/astrolog/sun_pictures.py SunPictures._bring -> backend/astrolog/api/planner_globes.py planner_sun_picture: diversa perche' chiede al servizio; quella manda la foto dal disco

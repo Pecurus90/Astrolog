@@ -39,6 +39,7 @@ from ..spine import (
 )
 from ..spine.stages import StageName
 from ..startup import DEFAULT_PORT, LOCAL_HOSTS
+from ..sun_pictures import SunPictures
 from ..weather import climate, forecast, history, setups
 from . import (
     access,
@@ -66,6 +67,7 @@ from . import (
     pipeline,
     planner,
     planner_body,
+    planner_globes,
     previews,
     projects,
     research,
@@ -434,6 +436,7 @@ def create_app(  # noqa: PLR0913
     app.state.orbits_wake = threading.Event()  # the switch turned on: no wait for the hour
     app.state.orbits_forced = threading.Event()  # "download now", without the month
     app.state.sky_tiles = sky_maps.Tiles(cache_dir() / "hips")
+    app.state.sun_pictures = SunPictures(cache_dir() / "sun")
 
     app.add_middleware(
         access.TrustedNames,
@@ -503,7 +506,7 @@ def create_app(  # noqa: PLR0913
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, site_horizon, sky,
-                   sky_objects, dome, planner_body, statistics,
+                   sky_objects, dome, planner_body, planner_globes, statistics,
                    settings,
                    settings_nina, nina_link, notifications, phones, login, night_setup, night_plan,
                    announced, night_events, tonight, tower, live, weather,

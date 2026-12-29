@@ -25,9 +25,8 @@ _EDGES = "SELECT horizon_window_json ->> '$.profiles' FROM sites WHERE id = ?"
 
 def _shipped(request: Request, file: SkyFile, content_type: str) -> Response:
     """A file of the fixed sky, or 304 when the page has it."""
-    return kept_file.answer(
-        request, sky_chart.digest(file), content_type, lambda: sky_chart.read(file)
-    )
+    tag = sky_chart.digest(sky_chart.FOLDER / file)
+    return kept_file.answer(request, tag, content_type, lambda: sky_chart.read(file))
 
 
 # [C RFC 9110 15.3.1: 200 OK]

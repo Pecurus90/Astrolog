@@ -68,7 +68,12 @@ def _face(body: Body, at: dt.datetime, site: Site, prefs: Preferences) -> BodyFa
     """From the site: the Moon's parallax moves its libration by up to a degree."""
     place = (site.latitude, site.longitude)
     g = globe.globes(body, [at], place)[0]
-    jupiter = body == "jupiter"
+    second = spot = None
+    east = globe.eastward(body, g.meridian_deg)
+    if body == "jupiter":
+        second = globe.jupiter_second_system([at], place)[0]
+        spot = body_sky.red_spot(prefs).at(at) % 360
+        east = globe.eastward(body, second - spot)
     return BodyFace(
         distance_au=g.distance_au,
         distance_km=g.distance_km(),
@@ -83,8 +88,9 @@ def _face(body: Body, at: dt.datetime, site: Site, prefs: Preferences) -> BodyFa
         sun_latitude_deg=g.sun_latitude_deg,
         bright_limb_deg=g.bright_limb_deg,
         colongitude_deg=(_QUARTER - g.sun_meridian_deg) % 360 if body == "moon" else None,
-        second_system_deg=globe.jupiter_second_system([at], place)[0] if jupiter else None,
-        red_spot_deg=body_sky.red_spot(prefs).at(at) % 360 if jupiter else None,
+        second_system_deg=second,
+        red_spot_deg=spot,
+        map_east_deg=east,
     )
 
 
@@ -140,7 +146,7 @@ def _here(s: body_sky.BodySky, body: Body, prefs: Preferences, sun_deg: float) -
     )
 
 
-def _instant(at: dt.datetime | None) -> dt.datetime:
+def asked_instant(at: dt.datetime | None) -> dt.datetime:
     """The instant asked, or now; 422 `out_of_ephemeris`."""
     now = at if at is not None else parse_iso(now_iso())
     assert now is not None  # our own clock's text reads back
@@ -162,7 +168,7 @@ def planner_body(
     through its night, the best moment of the next 24 hours, the days that follow, the next
     opposition or elongation. A calculation on the gesture's instant, nothing written.
     422 `out_of_ephemeris`: an instant the planets are not known at."""
-    now = _instant(at)
+    now = asked_instant(at)
     prefs, home = config.read(conn), home_site(conn)
     if home is None or home.timezone is None:
         return PlannerBody(
@@ -223,7 +229,7 @@ def planner_body_frame(
     filter, how long a video may last, the panels of the Moon and of the Sun. A calculation on the
     gesture's input, nothing written. 404 `no_rig`; 409 `no_field`: the rig lacks its field or
     scale; 409 `no_site`; 422 `out_of_ephemeris`."""
-    now, home = _instant(asked.at), home_site(conn)
+    now, home = asked_instant(asked.at), home_site(conn)
     if home is None:
         raise HTTPException(status_code=409, detail={"code": "no_site"})
     (setup,) = asked_setups(conn, asked.trial, [] if asked.rig_id is None else [asked.rig_id])

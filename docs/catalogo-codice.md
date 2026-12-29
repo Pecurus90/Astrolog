@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16779 (funzioni 4855, componenti 845, costanti 3295, classi 1206, metodi 278, tipi 679, regole 5621).
+Voci: 16830 (funzioni 4871, componenti 845, costanti 3315, classi 1216, metodi 283, tipi 679, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -1067,14 +1067,27 @@ Voci: 16779 (funzioni 4855, componenti 845, costanti 3295, classi 1206, metodi 2
 - `_best` funzione: The best moment and its stretch, minutes counted.
 - `_face` funzione: From the site: the Moon's parallax moves its libration by up to a degree.
 - `_here` funzione: The body in the site's sky.
-- `_instant` funzione: The instant asked, or now; 422 `out_of_ephemeris`.
 - `_minute` funzione: ISO to the minute, with its offset.
 - `_moment` funzione: An instant with the Meteo's word for its seeing.
 - `_mosaic` funzione: The panels asked for, over the disc as it is lit.
 - `_optics` funzione: A Planner's setup as a body needs it, in arcsec.
 - `_season` funzione: The next one with the body's size and phase that day.
+- `asked_instant` funzione: The instant asked, or now; 422 `out_of_ephemeris`.
 - `planner_body` funzione: The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is through its night, the best moment of the next 24 hours, the days that follow, the next opposition or elongation. A calculation on the gesture's instant, nothing written. 422 `out_of_ephemeris`: an instant the planets are not known at.
 - `planner_body_frame` funzione: The body in the field of a setup at an instant: whether it fits, how it is sampled for a filter, how long a video may last, the panels of the Moon and of the Sun. A calculation on the gesture's input, nothing written. 404 `no_rig`; 409 `no_field`: the rig lacks its field or scale; 409 `no_site`; 422 `out_of_ephemeris`.
+
+## backend/astrolog/api/planner_globes.py
+
+- `GlobeMap` classe: A picture of a body and who to thank.
+- `GlobeMaps` classe: Answer of `GET /planner/globes`. A map is twice as wide as high: north up, longitude from -180 on the left growing eastward. Venus, Uranus and Neptune have none: no face they keep.
+- `MoonPlace` classe: Answer of `GET /planner/moon/name`.
+- `SunToday` classe: Answer of `GET /planner/sun/{light}`: the last picture there is.
+- `_TYPES` costante: by the file's extension
+- `planner_globe` funzione: A map as shipped, or 304 when the page has it.
+- `planner_globes` funzione: The maps shipped with the app: where each is and its credit.
+- `planner_moon_name` funzione: The IAU's name of what is under a click on the Moon, as it is seen from home at that instant. 409 `no_site`; 422 `out_of_ephemeris`.
+- `planner_sun` funzione: The Sun's last picture in this light, brought from Helioviewer at most once an hour; without network the last one kept, with its instant. 504 `sun_unreachable`: there is none.
+- `planner_sun_picture` funzione: The picture itself, from this server's disk; `at` in its address only tells one from the next. 404 `not_found` before the first.
 
 ## backend/astrolog/api/planner_stars.py
 
@@ -1698,6 +1711,22 @@ Voci: 16779 (funzioni 4855, componenti 845, costanti 3295, classi 1206, metodi 2
 - `loose` funzione: Case, accents and spaces folded, both on the query and on the names it meets.
 - `within_one_edit` funzione: Levenshtein distance at most 1, in one pass: one substitution, insertion or deletion.
 
+## backend/astrolog/catalog/globes.py
+
+- `CREDITS` costante: Author and licence, shown beside the picture as they ask; never translated.
+- `FOLDER` costante: The maps, the names and their NOTICE.
+- `GlobeFile` classe: The pictures: a map for each body that keeps its face, and Saturn's rings.
+- `MoonName` classe: A feature of the Moon as the IAU names it: longitude eastward from -180.
+- `RINGS_FROM` costante: Where the strip of the rings starts and ends, in equatorial radii of Saturn.
+- `RINGS_TO` costante: Where the strip of the rings starts and ends, in equatorial radii of Saturn.
+- `_MOON_DEG_KM` costante: Mean radius of the Moon: a degree on it in kilometres.
+- `_NEAR_DEG` costante: Around a small crater a click still means it, in degrees on the Moon.
+- `_apart_deg` funzione: Degrees on the Moon between a feature's middle and a place.
+- `_direction` funzione: A place on a globe as a unit vector.
+- `moon_name_at` funzione: The smallest feature whose circle holds the place: a crater inside a sea is the crater. A small one answers from a little around it too. None: nothing named there.
+- `moon_names` funzione: The round features with a name of their own, without the lettered craters around them.
+- `read` funzione: A picture, as shipped.
+
 ## backend/astrolog/catalog/load.py
 
 - `LIKE_THE_MOON` costante: from here "like the full Moon"
@@ -1752,7 +1781,7 @@ Voci: 16779 (funzioni 4855, componenti 845, costanti 3295, classi 1206, metodi 2
 
 - `FOLDER` costante: The two files and their NOTICE.
 - `SkyFile` classe: The two files of the fixed sky.
-- `digest` funzione: Its fingerprint, by which a page knows it has it already: it changes only with the app.
+- `digest` funzione: The fingerprint of any file shipped with the app, by which a page knows it has it already: it changes only with the app.
 - `read` funzione: A file of the fixed sky, as shipped.
 
 ## backend/astrolog/catalog/sky_labels.py
@@ -2029,9 +2058,11 @@ Voci: 16779 (funzioni 4855, componenti 845, costanti 3295, classi 1206, metodi 2
 - `_spin` funzione: The pole as unit vectors (3 by instant) and the prime meridian in degrees, `days` of TDB from J2000 at the body.
 - `_tops` funzione: The greatest elongations among daily samples, each on the parabola of the three around it.
 - `_unit` funzione: Columns brought to length one.
+- `eastward` funzione: A longitude of the body's maps counted eastward, up to 180 either way.
 - `globes` funzione: From the site when given, else from the Earth's centre: for the Moon a degree of libration and almost 2% of the diameter. The body is seen as it was when its light left.
 - `jupiter_second_system` funzione: Jupiter's central meridian in System II, the one the Red Spot is given in; degrees.
 - `next_event` funzione: None for the Sun and the Moon, and past the ephemeris. From the Earth's centre.
+- `place_on_disc` funzione: Latitude and longitude eastward, up to 180 either way, under a point of the sky given in arcsec from the disc's middle, West and South; for the Moon. None off the disc.
 - `red_spot_passages` funzione: When it crosses the central meridian between two instants in UTC, to a few seconds.
 - `rotation_h` funzione: Hours a body takes to turn once among the stars, whichever way it turns.
 
@@ -8459,6 +8490,35 @@ Voci: 16779 (funzioni 4855, componenti 845, costanti 3295, classi 1206, metodi 2
 - `home_sockets` funzione: The desktop listens on every address, IPv4 and IPv6 (ADR 0055): `api.access` decides who enters. Without IPv6 the IPv4 alone; a taken port raises OSError.
 - `single_instance` funzione: OS lock on a file in the data folder, held while the returned file stays open; a dead process frees it. Taken: AlreadyRunningError.
 - `token_for` funzione: Access token for a local host, written to `token` in the data folder; None on a NAS host.
+
+## backend/astrolog/sun_pictures.py
+
+- `ASKED_EVERY` costante: The pictures come every few minutes and some hours late: nothing is lost by asking once an hour.
+- `DISC_FRACTION` costante: How much of the picture's side the disc takes: diameter over side.
+- `SIDE_PX` costante: A square that holds the disc and the prominences: its side in pixels and arcsec per pixel.
+- `SILENCE` costante: After a failure the page's next try does not wait for the service again.
+- `SOURCES` costante: Each light at the service.
+- `SunLight` classe: The two lights a Sun's picture is asked in.
+- `SunPicture` classe: A picture kept on disk and the instant it was taken.
+- `SunPictures` classe: The last picture of each light, brought when someone looks at the Sun.
+- `SunPictures.__init__` metodo: Nothing is read or made until the first look.
+- `SunPictures._asked_lately` metodo: Within the hour, also by a run before this one: the kept file's own time says when. A clock set back asks again.
+- `SunPictures._bring` metodo: The service's closest picture to now, unless it is the kept one; nothing changes when it does not answer.
+- `SunPictures.kept` metodo: The one on disk; None before the first.
+- `SunPictures.latest` metodo: The last one, asked again after an hour; the kept one when the service does not answer, None when there is none either.
+- `_API` costante: The service's address.
+- `_KEPT` costante: the one before too: a page may have just been given its address
+- `_PART` costante: a picture's file, and one still coming
+- `_PNG` costante: How a PNG begins, or it is a page in its place.
+- `_RADIUS_ARCSEC` costante: The Sun's radius in the service's pictures, always as from one astronomical unit.
+- `_SCALE` costante: A square that holds the disc and the prominences: its side in pixels and arcsec per pixel.
+- `_STAMP` costante: a picture's instant in its file's name
+- `_SUFFIX` costante: a picture's file, and one still coming
+- `_Source` classe: A light at the service: its number there and the credit its observatory wants.
+- `_brought` funzione: Whether the picture of that instant is now in `file`.
+- `_instant` funzione: When it was taken, from its name.
+- `_picture` funzione: The picture in `part`; a page in its place is as no answer.
+- `_pictures` funzione: The kept ones, the oldest first; a file still coming is not one.
 
 ## backend/astrolog/twilight.py
 

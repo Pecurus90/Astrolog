@@ -23,6 +23,7 @@ def read(file: SkyFile) -> bytes:
 
 
 @cache
-def digest(file: SkyFile) -> str:
-    """Its fingerprint, by which a page knows it has it already: it changes only with the app."""
-    return hashlib.sha256(read(file)).hexdigest()
+def digest(path: Path) -> str:
+    """The fingerprint of any file shipped with the app, by which a page knows it has it already:
+    it changes only with the app."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 859; senza fonte: 0.
-Fonti: C norma: 357; U usanza: 16; D metodo: 97; M misura: 28; P decisione: 72; T tecnico: 297.
+Valori: 869; senza fonte: 0.
+Fonti: C norma: 362; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; T tecnico: 301.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -252,6 +252,13 @@ Fonti: C norma: 357; U usanza: 16; D metodo: 97; M misura: 28; P decisione: 72; 
 | _QUARTER | `90` | C Meeus, Astronomical Algorithms, 2nd ed., ch. 53 |
 | _MARGIN | `dt.timedelta(days=body_sky.DAYS + 2)` | T |
 
+### api/planner_globes.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| planner_globe@router.get | `responses={200: {"content": {t: {} for t in _TYPES.values()}}},` | C RFC 9110 15.3.1: 200 OK |
+| planner_sun_picture@router.get | `responses={200: {"content": {_TYPES["png"]: {}}}},` | C RFC 9110 15.3.1: 200 OK |
+
 ### api/plugin_values.py
 
 | simbolo | valore | fonte |
@@ -429,6 +436,14 @@ Fonti: C norma: 357; U usanza: 16; D metodo: 97; M misura: 28; P decisione: 72; 
 | BLIND_RADIUS_DEG | `180` | C ASTAP default radius_search1; N.I.N.A. forces 180 without coordinates |
 | _POLE_DEG | `90.0` | T |
 | FZ_SINCE | `(2026, 7, 17)` | C ASTAP source: RICE_1 in astap_cli from 2026.07.17 |
+
+### catalog/globes.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _MOON_DEG_KM | `math.radians(1) * 1737.4` | C IAU WGCCRE 2015, table 5 |
+| _NEAR_DEG | `0.6` | T |
+| (RINGS_FROM, RINGS_TO) | `1.163, 2.339` | M the Cassini and Encke gaps of the strip on the NASA Saturnian Rings Fact Sheet's radii |
 
 ### catalog/load.py
 
@@ -2046,6 +2061,17 @@ Fonti: C norma: 357; U usanza: 16; D metodo: 97; M misura: 28; P decisione: 72; 
 |---|---|---|
 | DEFAULT_PORT | `8765` | D ADR 0055: http://127.0.0.1:8765 is the plugin's own default |
 | OWNER_ONLY | `0o600` | C POSIX sys/stat.h: S_IRUSR \| S_IWUSR |
+
+### sun_pictures.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (SIDE_PX, _SCALE) | `1024, 2` | T |
+| _RADIUS_ARCSEC | `959.63` | C SunPy constants: 959.63 arcsec at 1 au; M both pictures: 960 px across |
+| DISC_FRACTION | `2 * _RADIUS_ARCSEC / (SIDE_PX * _SCALE)` | T |
+| _KEPT | `2` | T |
+| SOURCES | `18, "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams \...` | C Helioviewer API v2, data sources: 18 HMI continuum, 94 GONG H-alpha |
+| SOURCES | `SunLight.HA: _Source(94, "GONG \u00b7 NISP/NSO/AURA/NSF, NOAA \u00b...` | C Helioviewer API v2, data sources: 18 HMI continuum, 94 GONG H-alpha |
 
 ### twilight.py
 

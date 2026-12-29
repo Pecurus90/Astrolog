@@ -26,7 +26,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 import porta
-from astrolog import astap, place, sky_maps
+from astrolog import astap, place, sky_maps, sun_pictures
 from astrolog.api import scan as api_scan
 from astrolog.api.app import create_app
 from astrolog.catalog import bundle, load, sesame
@@ -92,6 +92,7 @@ SCARICANO = (
     elements,
     circulars,
     sky_maps,
+    sun_pictures,
 )
 
 
@@ -109,9 +110,10 @@ def sql_in_stile(request, monkeypatch):
     assert not fuori, f"SQL fuori stile: {fuori}"
 
 
-def porta_di(modulo) -> str:
-    """Da dove esce un modulo: `_fetch` per una risposta, `_download` per un file (le orbite)."""
-    return "_download" if hasattr(modulo, "_download") else "_fetch"
+def porte_di(modulo) -> list[str]:
+    """Da dove esce un modulo: `_fetch` per una risposta, `_download` per un file (le orbite), o
+    tutte e due (il Sole di oggi)."""
+    return [p for p in ("_download", "_fetch") if hasattr(modulo, p)]
 
 
 @pytest.fixture(autouse=True)
@@ -177,7 +179,8 @@ def dentro_il_recinto(monkeypatch, tmp_path):
         raise SuiteInRete(f"la suite ha chiamato la rete: {url}")
 
     for modulo in SCARICANO:
-        monkeypatch.setattr(modulo, porta_di(modulo), niente_scaricamento)
+        for uscita in porte_di(modulo):
+            monkeypatch.setattr(modulo, uscita, niente_scaricamento)
     monkeypatch.setattr(push, "_fetch", niente_scaricamento)  # le notifiche: non chiedono, mandano
     # Il freno di una ricerca al secondo non rallenta la suite: chi lo prova lo rimette.
     monkeypatch.setattr(place, "SEARCH_MIN_INTERVAL_S", 0)
@@ -311,7 +314,8 @@ def rete_giu(monkeypatch):
         raise TimeoutError("rete assente")
 
     for modulo in SCARICANO:
-        monkeypatch.setattr(modulo, porta_di(modulo), down)
+        for uscita in porte_di(modulo):
+            monkeypatch.setattr(modulo, uscita, down)
 
 
 @pytest.fixture
