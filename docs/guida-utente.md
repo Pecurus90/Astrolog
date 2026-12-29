@@ -642,6 +642,13 @@ bianca* o *Hα*: cambiano insieme la foto di oggi e il filtro dei conti. Per Lun
 pannelli, su tutto il disco o su una zona che disegni. Sulla Luna, un clic dice il nome del cratere. Le soglie stanno in
 *Impostazioni*, *Planner*.
 
+**Salva come progetto**, sotto la Ripresa e sempre in vista, mette il corpo in *Progetti*, nel gruppo **Sistema solare**, con il
+setup, la Barlow, il filtro, la rotazione e il mosaico che vedi: non ha ore da raggiungere. Puoi salvarne più d'uno per lo stesso
+corpo, per esempio due crateri, o il Sole in luce bianca e in Hα. Una zona disegnata sulla Luna resta sul suo
+cratere anche nelle notti dopo; sul Sole, che gira, resta nello stesso punto del disco. In *Progetti* la scheda ti
+dice quanti pannelli servono e il momento migliore delle prossime 24 ore; *Apri nel Planner* lo riapre
+com'era e, se cambi qualcosa, *Aggiorna il progetto*. Un *Setup virtuale* non si salva.
+
 **Il cielo di stanotte.** Sul computer, mentre cerchi, vedi il cielo sopra il tuo sito in tre modi: **Cupola**, da
 fuori, con la metà davanti aperta per guardarci dentro; **Dentro**, come dal tuo posto di osservazione, col tuo
 orizzonte e i tuoi alberi se li hai segnati; **Sfera**, tutto il cielo, anche quello sotto l'orizzonte. Trascini per
@@ -1820,7 +1827,7 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
 - **Nella Dashboard** il grafico non ha ancora la vista dei progetti, con le loro curve.
 - **Nel Planner, sul telefono**, manca la cupola col cielo di stanotte, e
   l'inquadratura mostra lo schema alla scala vera, senza la foto del cielo e senza spostare il
-  centro. Il *Sistema solare* c'è solo sul computer e non si salva ancora come progetto; *Eventi* non c'è ancora, e il cielo del catalogo si calcola solo per il
+  centro. Il *Sistema solare*, nel Planner e in Progetti, c'è solo sul computer; *Eventi* non c'è ancora, e il cielo del catalogo si calcola solo per il
   sito di casa.
 - **Gli avvisi dicono com'e' andata anche senza il colore**: ogni messaggio dell'app porta un
   tondo con la sua forma -- con una spunta se e' andata bene, un punto esclamativo se c'e' un

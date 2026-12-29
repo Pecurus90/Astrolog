@@ -1563,8 +1563,6 @@ Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725
 
 Elenco a gruppi, scheda, Modifica, Elimina, mosaico, Le notti col calendario, Le misure, sulle
 classi `al-prog__` (`Progetti.dc.html` 13-104). Restano diverse dalla tavola:
-- **Sistema solare.** Tavola: quinto gruppo, righe e scheda dei corpi (189, 277). App: quattro
-  gruppi. Perche': i progetti del Sistema solare nascono dal Planner del Sistema solare (45.1).
 - **Il Piano della notte.** Tavola: «nel piano stanotte · {fascia}», riga «Stanotte», «Aggiungi al
   piano ↗», «Apri il piano ↗» (191, 233, 257). App: niente. Perche': il Piano non c'e' (44.2).
 - **Reinquadra e «Apri il Planner».** Tavola: aprono il Planner coi parametri del progetto (234,
@@ -2399,7 +2397,7 @@ salvo quelle che questa cambia. In piu':
 
 - **Ripresa consigliata, Sequenza.** Tavola: tempi e fotogrammi consigliati. App: tolti, nessuna
   fonte pubblica li regge; resta la riga su posa e fotogrammi al secondo.
-- **Lune di Giove, Salva come progetto.** Non ancora: passi 45.2 e 45.1.5.
+- **Lune di Giove.** Non ancora: passo 45.2.
 - **Curva dell'altezza.** Tavola: 14 ore. App: tutta la notte da mezzogiorno a mezzogiorno; per Sole,
   Mercurio e Venere il giorno. Ore scritte ogni tre.
 - **Globo.** Tavola: foto fissa. App: mappa avvolta sul disco, con asse, fase e meridiano dell'ora.
@@ -2420,6 +2418,21 @@ salvo quelle che questa cambia. In piu':
   righello resta scura, anche nel Cielo profondo (difetto corretto).
 - **Righello e riquadri.** App: gli stessi pezzi del Cielo profondo.
 - **Impostazioni, Planner.** App: una carta in piu', le soglie del Sistema solare.
+
+## Progetti -- gruppo Sistema solare (passo 45.1.5, tavola v139 Progetti, 29/12)
+
+- **Ripresa, Durata nel piano, Nel piano, Ultima volta nel piano, Aggiungi al piano.** App: assenti,
+  e nella riga niente a destra. Perche': chi esegue il video e' da decidere (Marco 7/12).
+- **Il momento migliore.** Tavola: assente. App: l'ora delle prossime 24 e la sua finestra.
+- **Barlow e rotazione.** Tavola: assenti. App: righe della scheda.
+- **Riga «Corpo».** App: tolta, e' gia' il titolo.
+- **Nome.** Tavola: «Luna · mosaico intero». App: «Luna · mosaico»; una zona ha il nome del cratere al
+  suo centro.
+- **«Elimina».** Tavola: nel menu «⋯». App: pulsante in vista accanto ad «Apri nel Planner ↗».
+  Perche': sarebbe l'unica voce del menu.
+- **Setup sotto il titolo.** Tavola: sotto il nome e nella riga «Setup». App: solo nella riga.
+- **Planner, il pulsante.** App: riaperto da Progetti e cambiato, «Aggiorna il progetto».
+- **Telefono.** App: il gruppo non c'e', come il Planner del Sistema solare (passo 48).
 
 ## Tutte le pagine -- una parola, una chiave (44.3.2.5 ultimo commit, Marco 20/12)
 

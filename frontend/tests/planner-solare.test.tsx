@@ -412,6 +412,235 @@ it("una zona disegnata lontano dal disco si ferma li' attorno, dove il backend l
   })
 })
 
+describe("salva come progetto", () => {
+  const URL = "/api/v1/solar-projects"
+  const LUNA: DatiDelCorpo = { ...GIOVE, body: "moon", season: null }
+  const ZONA = { x0: -100, y0: -50, x1: 100, y1: 50 }
+  const salvata = (campi: Record<string, unknown> = {}) => ({
+    id: 12,
+    body: "moon",
+    rig_id: RIG.id,
+    rig_title: RIG.title,
+    factor: 2,
+    filter: "r",
+    rotation_deg: 30,
+    mosaic: { overlap_pct: 25, whole: false, place: "Copernicus" },
+    created_at: "2026-12-29T11:00:00Z",
+    zone: ZONA,
+    ...campi,
+  })
+  const luna = (altre: Record<string, Voce> = {}) => ({
+    "/planner/bodies/moon/frame": si({
+      ...CAMPO,
+      mosaic: { cols: 2, rows: 3, count: 6, panels: [] },
+    }),
+    "/planner/bodies/moon": si(LUNA),
+    ...altre,
+  })
+  const spedite = () => scritture().filter((s) => s.url.includes(URL))
+
+  it("manda il corpo com'e' a schermo; salvato, il pulsante lo apre in Progetti", async () => {
+    await apri("jupiter", { [`POST ${URL}`]: { stato: 201, corpo: { id: 7 } } })
+    fireEvent.click(await screen.findByRole("button", { name: "Fattore più alto" }))
+    fireEvent.change(await screen.findByRole("combobox", { name: /^Filtro/ }), {
+      target: { value: "ha" },
+    })
+    expect(screen.getByText("Rifrattore · Hα")).toBeDefined()
+    fireEvent.click(screen.getByRole("button", { name: "Salva come progetto" }))
+    const apre = await screen.findByRole("link", { name: "Apri in Progetti ↗" })
+    expect(apre.getAttribute("href")).toBe("/progetti?s=7&nuovo=1")
+    expect(spedite().map((s) => s.corpo)).toEqual([
+      {
+        body: "jupiter",
+        rig_id: RIG.id,
+        at: "2026-12-29T23:33+01:00",
+        factor: 1.1,
+        filter: "ha",
+        rotation_deg: 0,
+        mosaic: null,
+      },
+    ])
+    // un'altra ora e' lo stesso progetto, un'altra Barlow no
+    fireEvent.click(screen.getByRole("button", { name: "Adesso" }))
+    await screen.findByText(/· adesso$/)
+    expect(screen.getByRole("link", { name: "Apri in Progetti ↗" })).toBeDefined()
+    fireEvent.click(screen.getByRole("button", { name: "Fattore più alto" }))
+    await screen.findByRole("button", { name: "Salva come progetto" })
+  })
+
+  it("le stesse scelte gia' salvate: apre quello che c'e'", async () => {
+    await apri("jupiter", {
+      [`POST ${URL}`]: {
+        stato: 409,
+        corpo: { detail: { code: "project_exists", project_id: 4 } },
+      },
+    })
+    fireEvent.click(await screen.findByRole("button", { name: "Salva come progetto" }))
+    const apre = await screen.findByRole("link", { name: "Apri in Progetti ↗" })
+    expect(apre.getAttribute("href")).toBe("/progetti?s=4")
+  })
+
+  it("non salvato lo dice, e si riprova", async () => {
+    await apri("jupiter", { [`POST ${URL}`]: { stato: 500, corpo: {} } })
+    fireEvent.click(await screen.findByRole("button", { name: "Salva come progetto" }))
+    await screen.findByText("Non salvato: AstroLog non risponde, riprova.")
+    cambia({ ...adesso(), [`POST ${URL}`]: { stato: 201, corpo: { id: 7 } } })
+    fireEvent.click(screen.getByRole("button", { name: "Salva come progetto" }))
+    await screen.findByRole("link", { name: "Apri in Progetti ↗" })
+    expect(screen.queryByText(/^Non salvato/)).toBeNull()
+  })
+
+  it("il Sole dice la sua luce, e il mosaico intero va con la sovrapposizione", async () => {
+    await apri("sun", { [`POST ${URL}`]: { stato: 201, corpo: { id: 7 } } })
+    await screen.findByText("Sole · Luce bianca")
+    fireEvent.click(await screen.findByRole("button", { name: /^Mosaico/ }))
+    fireEvent.click(await screen.findByRole("switch"))
+    expect(screen.getByText("Rifrattore · mosaico")).toBeDefined()
+    fireEvent.click(screen.getByRole("button", { name: "Salva come progetto" }))
+    await screen.findByRole("link", { name: "Apri in Progetti ↗" })
+    expect(spedite()[0]?.corpo).toMatchObject({
+      filter: "none",
+      mosaic: { zone: null, overlap_pct: 20 },
+    })
+  })
+
+  it("un setup virtuale, una zona non disegnata: non si salva", async () => {
+    await apri("sun")
+    fireEvent.click(await screen.findByRole("button", { name: /^Mosaico/ }))
+    fireEvent.click(await screen.findByRole("switch"))
+    fireEvent.click(screen.getByRole("radio", { name: "Una zona" }))
+    const senzaZona = screen.getByRole("button", { name: "Disegna la zona sul disco" })
+    expect(senzaZona.getAttribute("aria-disabled")).toBe("true")
+    fireEvent.click(senzaZona)
+    fireEvent.click(screen.getByRole("button", { name: /^Setup/ }))
+    fireEvent.click(await screen.findByRole("button", { name: /^\+? ?Setup virtuale/ }))
+    const virtuale = await screen.findByRole("button", { name: "Setup virtuale: non si salva" })
+    expect(virtuale.textContent).toBe("Non si salva")
+    fireEvent.click(virtuale)
+    expect(spedite()).toEqual([])
+  })
+
+  it("senza setup non si salva, e dice cosa manca", async () => {
+    await apri("jupiter", { "/api/v1/gear": si({ rigs: [] }) })
+    const nessuno = await screen.findByRole("button", { name: /^Nessun setup con campo/ })
+    fireEvent.click(nessuno)
+    expect(spedite()).toEqual([])
+  })
+
+  it("da Progetti si riapre com'era; cambiato, aggiorna quel progetto", async () => {
+    await apri(
+      "moon&progetto=12",
+      luna({
+        [`PUT ${URL}/12`]: si(salvata({ factor: 2.1 })),
+        [`${URL}/12`]: si(salvata()),
+      }),
+    )
+    const apre = await screen.findByRole("link", { name: "Apri in Progetti ↗" })
+    expect(apre.getAttribute("href")).toBe("/progetti?s=12")
+    await waitFor(() =>
+      expect(ultimoCampo()).toMatchObject({
+        rig_id: RIG.id,
+        factor: 2,
+        filter: "r",
+        rotation_deg: 30,
+        mosaic: { zone: ZONA, overlap_pct: 25 },
+      }),
+    )
+    await screen.findByText("Rifrattore · mosaico di 6 pannelli · R")
+    // la zona segue la Luna: si chiede all'ora da cui la pagina parte
+    expect(chiamate().filter((u) => u.includes(`${URL}/12`))).toEqual([
+      expect.stringContaining(`${URL}/12?at=2026-12-29T23%3A33%2B01%3A00`),
+    ])
+    fireEvent.click(screen.getByRole("button", { name: "Fattore più alto" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Aggiorna il progetto" }))
+    await screen.findByRole("link", { name: "Apri in Progetti ↗" })
+    expect(spedite().at(-1)?.url).toContain(`${URL}/12`)
+    expect(spedite().at(-1)?.corpo).toMatchObject({ factor: 2.1, mosaic: { zone: ZONA } })
+    // un altro corpo non e' piu' quel progetto
+    fireEvent.click(screen.getByRole("button", { name: "Corpo: Luna, cambia" }))
+    fireEvent.click(await screen.findByRole("radio", { name: /^Giove/ }))
+    await waitFor(() => expect(parametro("progetto")).toBeNull())
+    await screen.findByRole("button", { name: "Salva come progetto" })
+  })
+
+  it("cambiato giorno la zona segue il cratere, e aggiornare non sposta il progetto", async () => {
+    const DOMANI = { x0: -80, y0: -30, x1: 120, y1: 70 }
+    await apri(
+      "moon&progetto=12",
+      luna({
+        [`${URL}/12?at=2026-12-30`]: si(salvata({ zone: DOMANI })),
+        [`${URL}/12`]: si(salvata()),
+      }),
+    )
+    const zonaChiesta = (zone: unknown) =>
+      waitFor(() => expect(ultimoCampo()).toMatchObject({ mosaic: { zone } }))
+    await zonaChiesta(ZONA)
+    fireEvent.click(screen.getByRole("button", { name: "Un giorno dopo" }))
+    await zonaChiesta(DOMANI)
+    // il giorno guardato non e' una scelta: resta lo stesso progetto
+    expect(screen.getByRole("link", { name: "Apri in Progetti ↗" })).toBeDefined()
+    // la zona del nuovo giorno non e' arrivata: quella di prima non parte col nuovo istante
+    cambia({ ...adesso(), [`${URL}/12?at=2026-12-28`]: { stato: 500, corpo: {} } })
+    fireEvent.click(screen.getByRole("button", { name: "Un giorno prima" }))
+    fireEvent.click(screen.getByRole("button", { name: "Fattore più alto" }))
+    const aggiorna = await screen.findByRole("button", { name: "Aggiorna il progetto" })
+    expect(aggiorna.getAttribute("aria-disabled")).toBe("true")
+    fireEvent.click(aggiorna)
+    expect(spedite()).toEqual([])
+    cambia({ ...adesso(), [`PUT ${URL}/12`]: si(salvata({ factor: 2.1, zone: DOMANI })) })
+    fireEvent.click(screen.getByRole("button", { name: "Un giorno dopo" }))
+    await zonaChiesta(DOMANI)
+    await waitFor(() => expect(aggiorna.getAttribute("aria-disabled")).toBeNull())
+    fireEvent.click(aggiorna)
+    await screen.findByRole("link", { name: "Apri in Progetti ↗" })
+    expect(spedite().map((s) => s.corpo)).toEqual([
+      expect.objectContaining({
+        at: expect.stringContaining("2026-12-30"),
+        mosaic: { zone: DOMANI, overlap_pct: 25 },
+        // non ridisegnata: il progetto tiene il suo luogo, anche se oggi e' dietro il bordo
+        same_zone: true,
+      }),
+    ])
+  })
+
+  it("un progetto a campo singolo si riapre senza mosaico, il suo setup sparito si vede", async () => {
+    const p = salvata({ mosaic: null, zone: null, rig_id: null, rig_title: null })
+    await apri("moon&progetto=12", luna({ [`${URL}/12`]: si(p) }))
+    await screen.findByRole("button", { name: "Aggiorna il progetto" })
+    expect(screen.getByRole("button", { name: /^Mosaico/ }).textContent).toContain("spento")
+  })
+
+  it("un progetto eliminato lascia il corpo e basta", async () => {
+    await apri("moon&progetto=12", luna({ [`${URL}/12`]: { stato: 404, corpo: {} } }))
+    await screen.findByRole("button", { name: "Salva come progetto" })
+  })
+
+  it("il progetto non risponde: si riprova", async () => {
+    await apri("moon&progetto=12", luna({ [`${URL}/12`]: { stato: 500, corpo: {} } }))
+    const riprova = await screen.findByRole("button", { name: "Riprova" })
+    cambia({ ...adesso(), [`${URL}/12`]: si(salvata()) })
+    fireEvent.click(riprova)
+    await screen.findByRole("link", { name: "Apri in Progetti ↗" })
+  })
+
+  it("una rilettura fallita del progetto lascia le scelte a schermo", async () => {
+    await apri("moon&progetto=12", luna({ [`${URL}/12`]: si(salvata()) }))
+    fireEvent.click(await screen.findByRole("button", { name: "Fattore più alto" }))
+    await waitFor(() => expect(ultimoCampo()).toMatchObject({ factor: 2.1 }))
+    const letture = () => chiamate().filter((u) => u.includes(`${URL}/12`)).length
+    const prima = letture()
+    cambia({ ...adesso(), [`${URL}/12`]: { stato: 500, corpo: {} } })
+    // back on the window once the data is old: it is read again
+    vi.setSystemTime(new Date("2026-12-29T12:12:00+01:00"))
+    fireEvent(window, new Event("visibilitychange"))
+    await waitFor(() => expect(letture()).toBeGreaterThan(prima))
+    await new Promise((fatto) => setTimeout(fatto, 50))
+    expect(screen.queryByRole("button", { name: "Riprova" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Aggiorna il progetto" })).toBeDefined()
+    expect(ultimoCampo()).toMatchObject({ factor: 2.1 })
+  })
+})
+
 describe("come ci si arriva", () => {
   it("la ricerca trova un pianeta per nome e apre il suo modo", async () => {
     await apriPlanner("/planner?formato=desktop", {

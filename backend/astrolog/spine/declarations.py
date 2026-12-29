@@ -300,6 +300,7 @@ NAME_KEYED: dict[str, tuple[str, ...]] = {
     "selection_rules": _BOTH,
     "selection_formulas": _BOTH,
     "projects": ("rig_key",),
+    "solar_projects": ("rig_key",),
     "project_goals": ("filter_key",),
     "project_hours": ("filter_key",),
     "project_announced": ("filter_key",),

@@ -22110,3 +22110,475 @@ frontend/src/PlannerSolareTesti.ts noteDellaRipresa -> frontend/src/PlannerSolar
 frontend/src/PlannerSolareComandi.tsx ComandiSopra -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' la barra sopra il corpo; quella: l'elenco che si apre da un suo pulsante
 frontend/src/PlannerSolareQuando.tsx Prossime -> frontend/src/componenti/TesseraMisura.tsx TesseraMisura: diversa perche' elenco di giorni da scegliere; quella: una misura sola, che non si sceglie
 frontend/src/PlannerSolareQuando.tsx CartaDelQuando -> frontend/src/PlannerSolareQuando.tsx CurvaDelCorpo: diversa perche' la carta intera; quella: il grafico che ci sta dentro
+frontend/src/scritto.ts idDi -> backend/astrolog/api/plugin_values.py _whole: diversa perche' legge un id dall'indirizzo della pagina; quella un valore mandato dal plugin, nel backend
+frontend/src/scritto.ts idDi -> backend/astrolog/home_net.py _address: diversa perche' un id nell'indirizzo della pagina; quella un indirizzo IP
+frontend/src/scritto.ts idDi -> backend/astrolog/api/nina_link.py PluginAddress: diversa perche' un id nell'indirizzo della pagina; quella l'indirizzo di rete da scrivere nel plugin
+frontend/src/scritto.ts idDi -> backend/astrolog/pipeline/values.py as_count: diversa perche' legge un id nel frontend; quella tiene un conto dentro l'intero di SQLite
+frontend/src/scritto.ts idDi -> backend/astrolog/api/login.py Turns.take: diversa perche' legge un numero; quella mette in fila chi prova a entrare
+frontend/src/ProgettiDati.ts Voce -> frontend/src/PlannerSolareTesti.ts Voce: diversa perche' una riga della scheda di Progetti; quella un numero della Ripresa, col suo giudizio
+frontend/src/ProgettiDati.ts Voce -> frontend/src/cupola/segni.ts Voce: diversa perche' una riga di testo; quella un interruttore di Mostra nella cupola
+frontend/src/ProgettiDati.ts Voce -> frontend/src/StatisticheGrafico.tsx VoceDellaTendina: diversa perche' una riga da leggere; quella un valore da scegliere in una tendina
+frontend/src/ProgettiDati.ts Voce -> frontend/src/MisureDati.ts Mediana: diversa perche' una riga con la nota sotto; quella una mediana, col motivo quando manca
+frontend/src/PlannerSolareStato.ts useZona -> frontend/src/PlannerSolareStato.ts Mosaico: diversa perche' legge dov'e' la zona all'ora guardata; quella tiene la scelta
+frontend/src/PlannerSolareStato.ts useZona -> frontend/src/PlannerSolareSalva.tsx useSalvaDelCorpo: diversa perche' rilegge la zona del progetto; quella salva le scelte
+frontend/src/PlannerSolareStato.ts useZona -> frontend/src/api/solare.ts ZonaDelMosaico: diversa perche' un hook che legge; quella il tipo del rettangolo
+frontend/src/PlannerSolareStato.ts useZona -> frontend/src/StatisticheGrafico.tsx InLettura: diversa perche' una zona sul disco; quella l'attesa o l'errore di una carta
+frontend/src/PlannerSolareStato.ts useZona -> frontend/src/i18n/index.ts oraNelFuso: diversa perche' una zona sul disco; quella un'ora in un fuso
+backend/astrolog/api/models_planner_body_frame.py BodyShotIn -> backend/astrolog/api/models_solar_projects.py SolarProjectRow: diversa perche' cio' che si chiede; quella: la riga che si legge in Progetti
+backend/astrolog/api/models_planner_body_frame.py BodyShotIn -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' la domanda; quella: la risposta coi numeri calcolati
+backend/astrolog/api/models_planner_body_frame.py BodyShotIn -> backend/astrolog/api/models_planner_body_frame.py BodyFrameIn: diversa perche' la base comune; quella la eredita e aggiunge setup e mosaico
+backend/astrolog/api/models_planner_body_frame.py BodyShotIn -> backend/astrolog/api/models_dome.py ShotObjects: diversa perche' come si riprende un corpo; quella: gli oggetti ripresi sulla cupola
+backend/astrolog/api/models_planner_body_frame.py BodyShotIn -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' la domanda sulla ripresa; quella: la risposta sul corpo visto dal sito
+backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> frontend/src/api/solare.ts CampoChiesto: diversa perche' il modello dell'API; quella e' il suo tipo generato dall'OpenAPI
+backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/spine/solar_projects.py Choices: diversa perche' la domanda HTTP col setup per id; quella: le scelte salvate per chiave stabile
+backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' un modello di richiesta; quella: la chiave di un corpo
+backend/astrolog/api/models_planner_body_frame.py BodyFrameIn -> backend/astrolog/api/models_solar_projects.py SolarProjectIn: diversa perche' guarda, anche con un setup di prova; quella salva, solo su un setup vero; il comune sta in BodyShotIn
+backend/astrolog/api/models_solar_projects.py SolarProjectIn -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn: diversa perche' il salvataggio intero; quella: il solo mosaico, che questa contiene
+backend/astrolog/api/models_solar_projects.py SolarProjectIn -> backend/astrolog/api/models_solar_projects.py SolarMosaic: diversa perche' la richiesta; quella: il mosaico come si legge dopo
+backend/astrolog/api/models_solar_projects.py SolarProjectIn -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' la richiesta di salvare; quella: il corpo visto dal sito
+backend/astrolog/api/models_solar_projects.py SolarProjectIn -> backend/astrolog/api/models_planner_body_frame.py BodyFrameIn: diversa perche' salva su un setup vero col corpo nel testo; quella guarda, anche di prova; il comune sta in BodyShotIn
+backend/astrolog/api/models_solar_projects.py SolarMosaic -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn: diversa perche' cio' che si legge, col nome del cratere; quella: cio' che si chiede, con la zona in secondi d'arco
+backend/astrolog/api/models_solar_projects.py SolarMosaic -> frontend/src/ProgettiSolariDati.ts coperto: diversa perche' il dato; quella lo mette in parole
+backend/astrolog/api/models_solar_projects.py SolarMosaic -> frontend/src/ProgettiSolariDati.ts voceDelMosaico: diversa perche' il dato; quella: la sua riga nella scheda
+backend/astrolog/api/models_solar_projects.py SolarMosaic -> backend/astrolog/api/solar_projects.py _pinned: diversa perche' un modello di risposta; quella fissa la zona chiesta sul corpo
+backend/astrolog/api/models_solar_projects.py SolarMosaic -> backend/astrolog/api/solar_projects.py _row: diversa perche' il modello; quella lo riempie
+backend/astrolog/api/models_solar_projects.py SolarProjectRow -> backend/astrolog/api/solar_projects.py _row: diversa perche' il modello; quella lo riempie
+backend/astrolog/api/models_solar_projects.py SolarProjectRow -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' senza ore, obiettivi ne' mesi; quella li ha tutti
+backend/astrolog/api/models_solar_projects.py SolarProjectRow -> backend/astrolog/spine/solar_projects.py _project: diversa perche' la forma dell'API; quella legge la riga dal database
+backend/astrolog/api/models_solar_projects.py SolarProjectRow -> backend/astrolog/api/models_selection_view.py ProjectProgressOut: diversa perche' un corpo senza ore; quella: l'avanzamento in ore di un progetto
+backend/astrolog/api/models_solar_projects.py SolarProjectRow -> backend/astrolog/spine/solar_projects.py SolarProject: diversa perche' la forma dell'API; quella: la riga interna con la chiave del setup
+backend/astrolog/api/models_solar_projects.py SolarProjectDetail -> backend/astrolog/api/solar_projects.py _detail: diversa perche' il modello; quella lo riempie
+backend/astrolog/api/models_solar_projects.py SolarProjectDetail -> backend/astrolog/api/solar_projects.py solar_project_detail: diversa perche' il modello; quella: la rotta che lo risponde
+backend/astrolog/api/models_solar_projects.py SolarProjectDetail -> backend/astrolog/spine/solar_projects.py unpin: diversa perche' il modello; quella calcola dov'e' la zona
+backend/astrolog/api/models_solar_projects.py SolarProjectDetail -> frontend/src/api/progettiSolari.ts ProgettoSolareAperto: diversa perche' il modello dell'API; quella e' il suo tipo generato
+backend/astrolog/api/models_solar_projects.py SolarProjectDetail -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' un modello di risposta; quella controlla una zona chiesta
+backend/astrolog/api/models_solar_projects.py SolarProjectList -> backend/astrolog/api/solar_projects.py solar_project_list: diversa perche' il modello; quella: la rotta che lo risponde
+backend/astrolog/api/models_solar_projects.py SolarProjectList -> backend/astrolog/spine/solar_projects.py rows: diversa perche' il modello; quella legge dal database
+backend/astrolog/api/models_solar_projects.py SolarProjectList -> backend/astrolog/api/solar_projects.py _row: diversa perche' l'elenco; quella: una riga sola
+backend/astrolog/api/models_solar_projects.py SolarProjectList -> backend/astrolog/api/solar_projects.py delete_solar_project: diversa perche' il modello dell'elenco; quella elimina
+backend/astrolog/api/models_solar_projects.py SolarProjectList -> backend/astrolog/api/solar_projects.py create_solar_project: diversa perche' il modello dell'elenco; quella crea
+backend/astrolog/api/solar_projects.py _face -> backend/astrolog/api/backup.py _home_zone: diversa perche' il disco del corpo da casa; quella: il fuso di casa
+backend/astrolog/api/solar_projects.py _face -> backend/astrolog/notify/app_alerts.py Now.local: diversa perche' il disco del corpo; quella: l'ora di casa
+backend/astrolog/api/solar_projects.py _face -> backend/astrolog/place.py timezone_of_frame: diversa perche' il disco del corpo; quella: il fuso di un frame
+backend/astrolog/api/solar_projects.py _face -> backend/astrolog/api/planner_body.py planner_body: diversa perche' solo il globo a un istante, anche senza casa; quella: tutta la risposta della pagina
+backend/astrolog/api/solar_projects.py _face -> backend/astrolog/api/planner_globes.py planner_moon_name: diversa perche' il globo; quella: il nome sotto un clic, e rifiuta senza casa
+backend/astrolog/api/solar_projects.py _pinned -> backend/astrolog/spine/solar_projects.py unpin: diversa perche' dalla richiesta al corpo, coi rifiuti HTTP; quella: dal corpo al disco
+backend/astrolog/api/solar_projects.py _pinned -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' rifiuta una zona senza lato e la fissa; quella rifiuta una zona lontana
+backend/astrolog/api/solar_projects.py _pinned -> backend/astrolog/api/solar_projects.py _detail: diversa perche' in scrittura; quella in lettura
+backend/astrolog/api/solar_projects.py _pinned -> backend/astrolog/spine/solar_projects.py pin: diversa perche' i rifiuti HTTP e il globo; il conto lo fa quella, che questa chiama
+backend/astrolog/api/solar_projects.py _pinned -> backend/astrolog/spine/solar_projects.py place_name: diversa perche' fissa la zona; quella ne dice il nome
+backend/astrolog/api/solar_projects.py _choices -> backend/astrolog/api/planner_body.py _mosaic: diversa perche' cio' che si salva; quella conta i pannelli
+backend/astrolog/api/solar_projects.py _choices -> backend/astrolog/spine/solar_projects.py Choices: diversa perche' costruisce; quella e' il tipo costruito
+backend/astrolog/api/solar_projects.py _choices -> backend/astrolog/selection/view.py chosen: diversa perche' le scelte di un corpo; quella: le notti chieste nella Selezione
+backend/astrolog/api/solar_projects.py _choices -> backend/astrolog/api/solar_projects.py _row: diversa perche' dalla richiesta alle scelte; quella: dalle scelte alla risposta
+backend/astrolog/api/solar_projects.py _row -> backend/astrolog/spine/solar_projects.py _project: diversa perche' dal progetto all'API; quella: dal database al progetto
+backend/astrolog/api/solar_projects.py _row -> backend/astrolog/api/models_solar_projects.py SolarProjectRow: diversa perche' riempie; quella e' il modello
+backend/astrolog/api/solar_projects.py _row -> backend/astrolog/api/models_solar_projects.py SolarMosaic: diversa perche' la riga intera; quella: il modello del suo mosaico
+backend/astrolog/api/solar_projects.py _row -> frontend/src/ProgettiSolariDati.ts voceDelMosaico: diversa perche' i dati; quella: le parole della scheda
+backend/astrolog/api/solar_projects.py _one -> backend/astrolog/api/projects.py _detail: diversa perche' legge solar_projects; quella: la scheda di un progetto a ore, altra tabella
+backend/astrolog/api/solar_projects.py _one -> backend/astrolog/api/selection.py _no_project: diversa perche' legge un corpo salvato; quella controlla il progetto della Selezione
+backend/astrolog/api/solar_projects.py _one -> backend/astrolog/api/solar_projects.py delete_solar_project: diversa perche' legge o 404; quella elimina, e la chiama
+backend/astrolog/api/solar_projects.py _one -> backend/astrolog/api/planner.py _not_found: diversa perche' un corpo salvato; quella: le notti coi frame annunciati non trovati
+backend/astrolog/api/solar_projects.py _detail -> backend/astrolog/api/models_solar_projects.py SolarProjectDetail: diversa perche' riempie; quella e' il modello
+backend/astrolog/api/solar_projects.py _detail -> backend/astrolog/spine/solar_projects.py unpin: diversa perche' tutta la risposta; il conto della zona lo fa quella, che questa chiama
+backend/astrolog/api/solar_projects.py _detail -> backend/astrolog/api/solar_projects.py solar_project_detail: diversa perche' usata anche da crea e aggiorna; quella: la rotta di lettura
+backend/astrolog/api/solar_projects.py _detail -> backend/astrolog/api/solar_projects.py _pinned: diversa perche' in lettura; quella in scrittura
+backend/astrolog/api/solar_projects.py _detail -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' una risposta; quella controlla una zona chiesta
+backend/astrolog/api/solar_projects.py _alone_or_raise -> backend/astrolog/api/solar_projects.py create_solar_project: diversa perche' solo il rifiuto del doppione; quella crea, e la chiama
+backend/astrolog/api/solar_projects.py _alone_or_raise -> backend/astrolog/api/solar_projects.py replace_solar_project: diversa perche' solo il rifiuto del doppione; quella aggiorna, e la chiama
+backend/astrolog/api/solar_projects.py _alone_or_raise -> backend/astrolog/spine/solar_projects.py same: diversa perche' il 409; la ricerca la fa quella, che questa chiama
+backend/astrolog/api/solar_projects.py _alone_or_raise -> backend/astrolog/spine/solar_projects.py update: diversa perche' controlla; quella scrive
+backend/astrolog/api/solar_projects.py _alone_or_raise -> backend/astrolog/api/selection.py _no_project: diversa perche' 409 se c'e' gia'; quella: 404 se manca
+backend/astrolog/api/solar_projects.py solar_project_list -> backend/astrolog/api/models_solar_projects.py SolarProjectList: diversa perche' la rotta; quella: il suo modello
+backend/astrolog/api/solar_projects.py solar_project_list -> backend/astrolog/spine/solar_projects.py rows: diversa perche' la rotta; quella legge dal database, e questa la chiama
+backend/astrolog/api/solar_projects.py solar_project_list -> backend/astrolog/api/solar_projects.py delete_solar_project: diversa perche' elenca; quella elimina
+backend/astrolog/api/solar_projects.py solar_project_list -> backend/astrolog/api/solar_projects.py solar_project_detail: diversa perche' tutti, senza zona; quella: uno, con la zona a un istante
+backend/astrolog/api/solar_projects.py solar_project_detail -> backend/astrolog/api/models_solar_projects.py SolarProjectDetail: diversa perche' la rotta; quella: il suo modello
+backend/astrolog/api/solar_projects.py solar_project_detail -> backend/astrolog/api/solar_projects.py _detail: diversa perche' la rotta; quella: il corpo comune con crea e aggiorna
+backend/astrolog/api/solar_projects.py solar_project_detail -> backend/astrolog/api/projects.py _detail: diversa perche' un corpo salvato; quella: un progetto a ore, altra tabella
+backend/astrolog/api/solar_projects.py solar_project_detail -> backend/astrolog/api/selection.py _no_project: diversa perche' risponde il progetto; quella controlla che ci sia nella Selezione
+backend/astrolog/api/solar_projects.py solar_project_detail -> backend/astrolog/api/solar_projects.py _one: diversa perche' la rotta con la zona; quella: la sola lettura o 404
+backend/astrolog/api/solar_projects.py create_solar_project -> backend/astrolog/api/solar_projects.py replace_solar_project: diversa perche' crea; quella cambia uno che c'e'; i pezzi comuni sono gia' fuori
+backend/astrolog/api/solar_projects.py create_solar_project -> backend/astrolog/api/solar_projects.py _alone_or_raise: diversa perche' la rotta; quella: il rifiuto del doppione che chiama
+backend/astrolog/api/solar_projects.py create_solar_project -> backend/astrolog/spine/solar_projects.py update: diversa perche' la rotta che crea; quella: la scrittura di un cambio
+backend/astrolog/api/solar_projects.py create_solar_project -> backend/astrolog/api/solar_projects.py solar_project_detail: diversa perche' crea; quella legge
+backend/astrolog/api/solar_projects.py create_solar_project -> backend/astrolog/api/solar_projects.py delete_solar_project: diversa perche' crea; quella elimina
+backend/astrolog/api/solar_projects.py replace_solar_project -> backend/astrolog/api/solar_projects.py create_solar_project: diversa perche' cambia uno che c'e'; quella crea; i pezzi comuni sono gia' fuori
+backend/astrolog/api/solar_projects.py replace_solar_project -> backend/astrolog/api/solar_projects.py _alone_or_raise: diversa perche' la rotta; quella: il rifiuto del doppione che chiama
+backend/astrolog/api/solar_projects.py replace_solar_project -> backend/astrolog/api/selection.py _no_project: diversa perche' aggiorna un corpo; quella controlla il progetto della Selezione
+backend/astrolog/api/solar_projects.py replace_solar_project -> backend/astrolog/api/solar_projects.py delete_solar_project: diversa perche' aggiorna; quella elimina
+backend/astrolog/api/solar_projects.py delete_solar_project -> backend/astrolog/api/projects.py delete_project: diversa perche' un corpo salvato; quella: un progetto a ore con le righe derivate, altra tabella
+backend/astrolog/api/solar_projects.py delete_solar_project -> backend/astrolog/api/selection.py _no_project: diversa perche' elimina; quella controlla soltanto
+backend/astrolog/api/solar_projects.py delete_solar_project -> backend/astrolog/api/solar_projects.py _one: diversa perche' elimina; quella: la lettura o 404 che chiama
+backend/astrolog/api/solar_projects.py delete_solar_project -> backend/astrolog/spine/solar_projects.py rows: diversa perche' elimina; quella legge
+backend/astrolog/ephemeris/globe.py point_of_place -> backend/astrolog/ephemeris/globe.py place_on_disc: diversa perche' dal luogo al disco; quella: dal disco al luogo, l'inversa
+backend/astrolog/ephemeris/globe.py point_of_place -> backend/astrolog/catalog/globes.py _direction: diversa perche' proietta sul disco visto, con asse e meridiano; quella: il solo versore sul globo
+backend/astrolog/ephemeris/globe.py point_of_place -> backend/astrolog/spine/project_panels.py unshift: diversa perche' ortografica su un globo; quella: stereografica sul cielo
+backend/astrolog/ephemeris/globe.py point_of_place -> backend/astrolog/spine/project_panels.py shift: diversa perche' ortografica su un globo; quella: dal piano stereografico al cielo
+backend/astrolog/ephemeris/globe.py point_of_place -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' ortografica su un globo, col bordo; quella: gnomonica sul cielo
+backend/astrolog/spine/project_read.py rows -> backend/astrolog/spine/solar_projects.py rows: diversa perche' progetti con ore e obiettivi; quella: i corpi salvati, altra tabella
+backend/astrolog/spine/project_read.py rows -> backend/astrolog/selection/project.py frame_ids: diversa perche' le righe di Progetti; quella: gli id dei frame di uno
+backend/astrolog/spine/project_read.py rows -> backend/astrolog/api/solar_projects.py delete_solar_project: diversa perche' legge; quella elimina un corpo
+backend/astrolog/spine/project_read.py rows -> backend/astrolog/api/projects.py delete_project: diversa perche' legge; quella elimina
+backend/astrolog/spine/project_read.py rows -> backend/astrolog/api/selection.py _no_project: diversa perche' legge le righe; quella controlla che uno ci sia
+backend/astrolog/spine/rigs.py titles_by_key -> backend/astrolog/spine/rigs.py titles: diversa perche' per chiave stabile, con l'id; quella: per id, e questa la usa
+backend/astrolog/spine/rigs.py titles_by_key -> backend/astrolog/spine/stats_facts.py _rigs: diversa perche' chiave, id e titolo di tutti; quella: i setup di un sito con le scale
+backend/astrolog/spine/rigs.py titles_by_key -> backend/astrolog/spine/project_read.py found: diversa perche' i titoli dei setup; quella: i setup coi frame di un oggetto senza progetto
+backend/astrolog/spine/rigs.py titles_by_key -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' tutti i titoli; quella: un setup per i minimi del piano
+backend/astrolog/spine/rigs.py titles_by_key -> backend/astrolog/spine/rigs.py key_of: diversa perche' dalla chiave al titolo, tutti; quella: dall'id alla chiave, uno
+backend/astrolog/spine/solar_projects.py Pinned -> backend/astrolog/spine/solar_projects.py pin: diversa perche' il tipo; quella lo costruisce
+backend/astrolog/spine/solar_projects.py Pinned -> backend/astrolog/spine/solar_projects.py unpin: diversa perche' il tipo; quella lo riporta sul disco
+backend/astrolog/spine/solar_projects.py Pinned -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' una zona sul corpo; quella: l'aspetto del corpo dal sito
+backend/astrolog/spine/solar_projects.py Pinned -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' un tipo; quella: un controllo della richiesta
+backend/astrolog/spine/solar_projects.py Pinned -> frontend/src/PlannerSolareGlobo.ts VistaDelGlobo: diversa perche' una zona salvata; quella: cio' che serve a disegnare il globo
+backend/astrolog/spine/solar_projects.py Choices -> backend/astrolog/spine/body_frame.py Mosaic: diversa perche' tutto cio' che si salva, zona fissata sul corpo; quella: il mosaico da contare, zona in secondi d'arco
+backend/astrolog/spine/solar_projects.py Choices -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn: diversa perche' le scelte salvate; quella: il mosaico chiesto via HTTP
+backend/astrolog/spine/solar_projects.py Choices -> backend/astrolog/spine/solar_projects.py _values: diversa perche' il tipo; quella lo mette in colonne
+backend/astrolog/spine/solar_projects.py Choices -> backend/astrolog/api/solar_projects.py _row: diversa perche' il tipo; quella lo traduce per l'API
+backend/astrolog/spine/solar_projects.py Choices -> backend/astrolog/api/solar_projects.py _choices: diversa perche' il tipo; quella lo costruisce
+backend/astrolog/spine/solar_projects.py SolarProject -> backend/astrolog/api/planner.py create_setup: diversa perche' un corpo salvato; quella: il setup di Crea nel cielo profondo
+backend/astrolog/spine/solar_projects.py SolarProject -> backend/astrolog/api/solar_projects.py create_solar_project: diversa perche' il tipo; quella: la rotta che crea
+backend/astrolog/spine/solar_projects.py SolarProject -> backend/astrolog/api/solar_projects.py replace_solar_project: diversa perche' il tipo; quella: la rotta che aggiorna
+backend/astrolog/spine/solar_projects.py SolarProject -> backend/astrolog/api/gear.py _card: diversa perche' un corpo salvato; quella: la scheda di un setup
+backend/astrolog/spine/solar_projects.py SolarProject -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' un corpo salvato; quella: la riga di un setup
+backend/astrolog/spine/solar_projects.py _meridian -> backend/astrolog/spine/solar_projects.py unpin: diversa perche' solo lo zero delle longitudini; quella la usa
+backend/astrolog/spine/solar_projects.py _meridian -> backend/astrolog/api/planner_body.py _face: diversa perche' lo zero delle longitudini; quella: l'aspetto intero dal sito
+backend/astrolog/spine/solar_projects.py _meridian -> backend/astrolog/spine/solar_projects.py pin: diversa perche' solo lo zero delle longitudini; quella la usa
+backend/astrolog/spine/solar_projects.py _meridian -> backend/astrolog/ephemeris/globe.py Globe: diversa perche' sceglie se il meridiano conta; quella lo contiene
+backend/astrolog/spine/solar_projects.py _meridian -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' un numero per la zona; quella: il modello dell'aspetto
+backend/astrolog/spine/solar_projects.py pin -> backend/astrolog/spine/solar_projects.py unpin: diversa perche' dal disco al corpo; quella: l'inversa
+backend/astrolog/spine/solar_projects.py pin -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' un conto; quella: un controllo della richiesta
+backend/astrolog/spine/solar_projects.py pin -> backend/astrolog/api/solar_projects.py _pinned: diversa perche' il conto; quella: i rifiuti HTTP attorno
+backend/astrolog/spine/solar_projects.py pin -> backend/astrolog/spine/body_frame.py _inside: diversa perche' fissa il centro della zona; quella: quali punti cadono in cio' che si riprende
+backend/astrolog/spine/solar_projects.py pin -> backend/astrolog/api/solar_projects.py _detail: diversa perche' il conto in scrittura; quella: la risposta in lettura
+backend/astrolog/spine/solar_projects.py unpin -> backend/astrolog/spine/solar_projects.py pin: diversa perche' dal corpo al disco; quella: l'inversa
+backend/astrolog/spine/solar_projects.py unpin -> backend/astrolog/api/solar_projects.py _pinned: diversa perche' in lettura; quella in scrittura, coi rifiuti HTTP
+backend/astrolog/spine/solar_projects.py unpin -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' un conto; quella: un controllo della richiesta
+backend/astrolog/spine/solar_projects.py unpin -> backend/astrolog/api/solar_projects.py _detail: diversa perche' il conto; quella: la risposta che lo usa
+backend/astrolog/spine/solar_projects.py unpin -> backend/astrolog/spine/solar_projects.py place_name: diversa perche' dov'e' la zona; quella: come si chiama
+backend/astrolog/spine/solar_projects.py place_name -> backend/astrolog/spine/solar_projects.py unpin: diversa perche' il nome; quella: il posto sul disco
+backend/astrolog/spine/solar_projects.py place_name -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' il nome; quella: un controllo della richiesta
+backend/astrolog/spine/solar_projects.py place_name -> backend/astrolog/api/solar_projects.py _pinned: diversa perche' il nome; quella fissa la zona
+backend/astrolog/spine/solar_projects.py place_name -> backend/astrolog/spine/solar_projects.py _values: diversa perche' il nome; quella: le colonne da scrivere
+backend/astrolog/spine/solar_projects.py place_name -> backend/astrolog/api/solar_projects.py _detail: diversa perche' il nome; quella: la risposta intera
+backend/astrolog/spine/solar_projects.py _project -> backend/astrolog/api/solar_projects.py _row: diversa perche' dal database al progetto; quella: dal progetto all'API
+backend/astrolog/spine/solar_projects.py _project -> backend/astrolog/spine/rigs.py _rig: diversa perche' un corpo salvato; quella: la riga di un setup
+backend/astrolog/spine/solar_projects.py _project -> backend/astrolog/spine/solar_projects.py SolarProject: diversa perche' costruisce; quella e' il tipo
+backend/astrolog/spine/solar_projects.py _project -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' un corpo salvato; quella: la riga di un setup
+backend/astrolog/spine/solar_projects.py _project -> backend/astrolog/api/models_solar_projects.py SolarProjectRow: diversa perche' legge dal database; quella: il modello dell'API
+backend/astrolog/spine/solar_projects.py rows -> backend/astrolog/api/solar_projects.py delete_solar_project: diversa perche' legge; quella elimina
+backend/astrolog/spine/solar_projects.py rows -> backend/astrolog/api/selection.py _no_project: diversa perche' legge i corpi; quella controlla il progetto della Selezione
+backend/astrolog/spine/solar_projects.py rows -> backend/astrolog/selection/project.py frame_ids: diversa perche' legge i corpi; quella: i frame di un progetto
+backend/astrolog/spine/solar_projects.py rows -> backend/astrolog/spine/project_read.py rows: diversa perche' i corpi senza ore; quella: i progetti con ore e obiettivi, altra tabella
+backend/astrolog/spine/solar_projects.py rows -> backend/astrolog/api/projects.py delete_project: diversa perche' legge; quella elimina un progetto a ore
+backend/astrolog/spine/solar_projects.py _values -> backend/astrolog/spine/solar_projects.py place_name: diversa perche' le colonne da scrivere; quella: il nome della zona
+backend/astrolog/spine/solar_projects.py _values -> backend/astrolog/spine/solar_projects.py Choices: diversa perche' mette in colonne; quella e' il tipo
+backend/astrolog/spine/solar_projects.py _values -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn._near: diversa perche' le colonne; quella: un controllo della richiesta
+backend/astrolog/spine/solar_projects.py _values -> backend/astrolog/spine/solar_projects.py unpin: diversa perche' le colonne; quella: la zona sul disco
+backend/astrolog/spine/solar_projects.py _values -> backend/astrolog/api/solar_projects.py _pinned: diversa perche' le colonne; quella fissa la zona chiesta
+backend/astrolog/spine/solar_projects.py same -> backend/astrolog/spine/solar_projects.py update: diversa perche' cerca; quella scrive
+backend/astrolog/spine/solar_projects.py same -> backend/astrolog/api/solar_projects.py _alone_or_raise: diversa perche' cerca; quella ne fa un 409
+backend/astrolog/spine/solar_projects.py same -> backend/astrolog/api/solar_projects.py replace_solar_project: diversa perche' cerca un doppione; quella: la rotta che aggiorna
+backend/astrolog/spine/solar_projects.py same -> backend/astrolog/spine/solar_projects.py insert: diversa perche' cerca; quella crea
+backend/astrolog/spine/solar_projects.py same -> backend/astrolog/api/solar_projects.py create_solar_project: diversa perche' cerca un doppione; quella: la rotta che crea
+backend/astrolog/spine/solar_projects.py insert -> backend/astrolog/spine/solar_projects.py update: diversa perche' una riga nuova; quella ne cambia una
+backend/astrolog/spine/solar_projects.py insert -> backend/astrolog/spine/solar_projects.py same: diversa perche' scrive; quella cerca
+backend/astrolog/spine/solar_projects.py insert -> backend/astrolog/api/solar_projects.py create_solar_project: diversa perche' la scrittura; quella: la rotta che la chiama
+backend/astrolog/spine/solar_projects.py insert -> backend/astrolog/api/solar_projects.py _alone_or_raise: diversa perche' scrive; quella rifiuta il doppione
+backend/astrolog/spine/solar_projects.py insert -> backend/astrolog/api/solar_projects.py replace_solar_project: diversa perche' una riga nuova; quella: la rotta che aggiorna
+backend/astrolog/spine/solar_projects.py update -> backend/astrolog/spine/solar_projects.py same: diversa perche' scrive; quella cerca
+backend/astrolog/spine/solar_projects.py update -> backend/astrolog/spine/solar_projects.py insert: diversa perche' cambia una riga; quella ne crea una
+backend/astrolog/spine/solar_projects.py update -> backend/astrolog/api/solar_projects.py create_solar_project: diversa perche' cambia una riga; quella: la rotta che crea
+backend/astrolog/spine/solar_projects.py update -> backend/astrolog/api/solar_projects.py _alone_or_raise: diversa perche' scrive; quella rifiuta il doppione
+backend/astrolog/spine/solar_projects.py update -> backend/astrolog/api/solar_projects.py replace_solar_project: diversa perche' la scrittura; quella: la rotta che la chiama
+backend/astrolog/spine/solar_projects.py delete -> backend/astrolog/api/solar_projects.py delete_solar_project: diversa perche' la scrittura; quella: la rotta che la chiama, col 404
+backend/astrolog/spine/solar_projects.py delete -> backend/astrolog/api/projects.py delete_project: diversa perche' un corpo salvato; quella: un progetto a ore, altra tabella
+backend/astrolog/spine/solar_projects.py delete -> backend/astrolog/selection/project.py frame_ids: diversa perche' elimina; quella legge i frame di un progetto
+backend/astrolog/spine/solar_projects.py delete -> backend/astrolog/api/selection.py _no_project: diversa perche' elimina; quella controlla che ci sia
+backend/astrolog/spine/solar_projects.py delete -> backend/astrolog/spine/solar_projects.py rows: diversa perche' elimina; quella legge
+frontend/src/api/progettiSolari.ts ProgettoSolare -> frontend/src/api/progettiSolari.ts ProgettoSolareChiesto: diversa perche' cio' che si legge; quella: cio' che si manda; tutte e due generate
+frontend/src/api/progettiSolari.ts ProgettoSolare -> frontend/src/api/progettiSolari.ts ProgettoSolareAperto: diversa perche' la riga dell'elenco; quella: con la zona a un istante
+frontend/src/api/progettiSolari.ts ProgettoSolare -> frontend/src/ricercaVoci.ts Progetto: diversa perche' un corpo salvato; quella: un progetto a ore trovato dalla ricerca
+frontend/src/api/progettiSolari.ts ProgettoSolare -> frontend/src/api/progettiSolari.ts useProgettoSolare: diversa perche' un tipo; quella: la lettura di uno
+frontend/src/api/progettiSolari.ts ProgettoSolare -> frontend/src/ArchivioProgetto.tsx progetto: diversa perche' un tipo; quella: l'indirizzo di un progetto finito
+frontend/src/api/progettiSolari.ts ProgettoSolareAperto -> frontend/src/PlannerSolareStato.ts Avvio: diversa perche' il progetto letto; quella: il progetto e l'ora da cui la pagina parte
+frontend/src/api/progettiSolari.ts ProgettoSolareAperto -> frontend/src/api/progettiSolari.ts ProgettoSolare: diversa perche' con la zona; quella: la riga senza
+frontend/src/api/progettiSolari.ts ProgettoSolareAperto -> backend/astrolog/api/models_solar_projects.py SolarProjectDetail: diversa perche' il tipo generato; quella: il modello da cui nasce
+frontend/src/api/progettiSolari.ts ProgettoSolareAperto -> frontend/src/api/progettiSolari.ts ProgettoSolareChiesto: diversa perche' cio' che si legge; quella: cio' che si manda
+frontend/src/api/progettiSolari.ts ProgettoSolareChiesto -> frontend/src/api/progettiSolari.ts ProgettoSolare: diversa perche' cio' che si manda; quella: cio' che si legge
+frontend/src/api/progettiSolari.ts ProgettoSolareChiesto -> frontend/src/api/progettiSolari.ts ProgettoSolareAperto: diversa perche' cio' che si manda; quella: cio' che si legge, con la zona
+frontend/src/api/progettiSolari.ts ProgettoSolareChiesto -> frontend/src/api/solare.ts CampoChiesto: diversa perche' salva, solo su un setup vero; quella chiede il campo, anche di prova
+frontend/src/api/progettiSolari.ts ProgettoSolareChiesto -> frontend/src/PlannerInquadraOggetti.ts useSotto: diversa perche' un tipo; quella: cosa sta sotto un punto del cielo
+frontend/src/api/progettiSolari.ts useProgettiSolari -> frontend/src/api/progetti.ts useProgetti: diversa perche' legge /solar-projects; quella /projects
+frontend/src/api/progettiSolari.ts useProgettiSolari -> frontend/src/api/planner.ts useListaPlanner: diversa perche' i corpi salvati; quella: la lista del Planner
+frontend/src/api/progettiSolari.ts useProgettiSolari -> frontend/src/api/registro.ts useSerieDiLuce: diversa perche' i corpi salvati; quella: le luminosita' misurate
+frontend/src/api/progettiSolari.ts useProgettiSolari -> frontend/src/api/registro.ts useLuoghiMisurati: diversa perche' i corpi salvati; quella: i luoghi misurati
+frontend/src/api/progettiSolari.ts useProgettoSolare -> frontend/src/api/progettiSolari.ts useSalvaProgettoSolare: diversa perche' legge; quella scrive
+frontend/src/api/progettiSolari.ts useProgettoSolare -> frontend/src/api/salvataggio.ts useSalvaProgetto: diversa perche' legge un corpo; quella salva un progetto a ore
+frontend/src/api/progettiSolari.ts useProgettoSolare -> frontend/src/ProgettiAzioni.ts useSchedaDelProgetto: diversa perche' un corpo a un istante; quella: la scheda di un progetto a ore
+frontend/src/api/progettiSolari.ts useProgettoSolare -> frontend/src/api/progettiSolari.ts useEliminaProgettoSolare: diversa perche' legge; quella elimina
+frontend/src/api/progettiSolari.ts giaSalvato -> backend/astrolog/api/solar_projects.py _alone_or_raise: diversa perche' legge il rifiuto; quella lo solleva
+frontend/src/api/progettiSolari.ts giaSalvato -> backend/astrolog/api/selection.py _no_project: diversa perche' legge un 409 nel browser; quella solleva un 404
+frontend/src/api/progettiSolari.ts giaSalvato -> frontend/src/api/tipi.ts ProjectDetail: diversa perche' legge un rifiuto; quella e' un tipo
+frontend/src/api/progettiSolari.ts giaSalvato -> backend/astrolog/api/projects.py _detail: diversa perche' legge un rifiuto; quella: la scheda di un progetto
+frontend/src/api/progettiSolari.ts useSalvaProgettoSolare -> frontend/src/api/progettiSolari.ts useEliminaProgettoSolare: diversa perche' salva; quella elimina
+frontend/src/api/progettiSolari.ts useSalvaProgettoSolare -> frontend/src/api/progettiSolari.ts useProgettoSolare: diversa perche' scrive; quella legge
+frontend/src/api/progettiSolari.ts useSalvaProgettoSolare -> frontend/src/ProgettiAzioni.ts useSchedaDelProgetto: diversa perche' salva un corpo; quella legge la scheda di un progetto a ore
+frontend/src/api/progettiSolari.ts useSalvaProgettoSolare -> frontend/src/api/salvataggio.ts useSalvaProgetto: diversa perche' altra rotta, e un 409 e' il progetto gia' salvato; quella: obiettivi in ore e Annulla
+frontend/src/api/progettiSolari.ts useSalvaProgettoSolare -> frontend/src/api/salvataggio.ts useAnnullaSalvataggio: diversa perche' salva; quella disfa il salvataggio di un progetto a ore
+frontend/src/api/progettiSolari.ts useEliminaProgettoSolare -> frontend/src/ProgettiAzioni.ts useSchedaDelProgetto: diversa perche' elimina un corpo; quella legge la scheda di un progetto a ore
+frontend/src/api/progettiSolari.ts useEliminaProgettoSolare -> frontend/src/api/salvataggio.ts useAnnullaSalvataggio: diversa perche' elimina un corpo; quella riporta un progetto com'era
+frontend/src/api/progettiSolari.ts useEliminaProgettoSolare -> frontend/src/api/progettiSolari.ts useSalvaProgettoSolare: diversa perche' elimina; quella salva
+frontend/src/api/progettiSolari.ts useEliminaProgettoSolare -> frontend/src/api/planner.ts useAggiungi: diversa perche' elimina un corpo; quella aggiunge un oggetto trovato in rete
+frontend/src/i18n/index.ts unisci -> frontend/src/SelezioneScelta.tsx Parti: diversa perche' unisce testi col punto; quella: da cosa parte la Selezione, stessa parola altro senso
+frontend/src/i18n/index.ts unisci -> frontend/src/SelezioneScelta.tsx Partenza: diversa perche' unisce testi; quella: lo stato della partenza nella Selezione
+frontend/src/i18n/index.ts unisci -> frontend/src/SelezioneScelta.tsx PartiDa: diversa perche' unisce testi; quella: un comando a schermo
+frontend/src/i18n/index.ts unisci -> frontend/src/RicercaDati.ts rigaDellOggetto: diversa perche' il pezzo generico; quella compone la riga di un oggetto
+frontend/src/i18n/index.ts unisci -> frontend/src/RicercaDati.ts rispostaDellaStella: diversa perche' il pezzo generico; quella compone la risposta su una stella
+frontend/src/PlannerSolare.tsx Fianco -> frontend/src/PlannerSolare.tsx PaginaDelCorpo: diversa perche' la colonna delle carte; quella: la pagina che la contiene
+frontend/src/PlannerSolare.tsx DellaPagina -> frontend/src/PlannerSolare.tsx PaginaDelCorpo: diversa perche' il tipo delle proprieta'; quella: il componente
+frontend/src/PlannerSolare.tsx DellaPagina -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' un tipo; quella: l'elenco dei corpi
+frontend/src/PlannerSolare.tsx DellaPagina -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' un tipo; quella disegna i corpi sulla cupola
+frontend/src/PlannerSolare.tsx DellaPagina -> frontend/src/api/solare.ts useCorpo: diversa perche' un tipo; quella legge un corpo
+frontend/src/PlannerSolare.tsx DellaPagina -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' un tipo; quella legge il campo
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/PlannerSolareStato.ts useAvvio: diversa perche' sceglie cosa mostrare; quella legge il progetto, e questa la chiama
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/PlannerSolareStato.ts Avvio: diversa perche' il componente; quella: il tipo della partenza
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/PlannerSolare.tsx PaginaDelCorpo: diversa perche' aspetta il progetto salvato; quella: la pagina quando sa da dove partire
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/api/progettiSolari.ts ProgettoSolare: diversa perche' il componente; quella: un tipo
+frontend/src/PlannerSolare.tsx PlannerSolare -> frontend/src/ProgettiSolariDati.ts nelPlanner: diversa perche' la pagina; quella: l'indirizzo che la apre
+frontend/src/PlannerSolare.tsx PaginaDelCorpo -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' la pagina; quella: la sua colonna
+frontend/src/PlannerSolare.tsx PaginaDelCorpo -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' la pagina; quella: il suo cielo
+frontend/src/PlannerSolare.tsx PaginaDelCorpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' la pagina; quella: l'elenco dei corpi
+frontend/src/PlannerSolare.tsx PaginaDelCorpo -> frontend/src/PlannerSolareStato.ts usePianoSolare: diversa perche' cio' che si vede; quella: lo stato che usa
+frontend/src/PlannerSolare.tsx PaginaDelCorpo -> frontend/src/PlannerSolare.tsx DellaPagina: diversa perche' il componente; quella: il tipo delle sue proprieta'
+frontend/src/PlannerSolareDati.ts filtroDelCorpo -> frontend/src/PlannerSolareSalva.tsx paroleDi: diversa perche' solo il filtro; quella: le due righe di Salva, e la usa
+frontend/src/PlannerSolareDati.ts filtroDelCorpo -> frontend/src/PlannerSolareDati.ts nomeDelCorpo: diversa perche' il nome del filtro; quella: del corpo
+frontend/src/PlannerSolareDati.ts filtroDelCorpo -> frontend/src/api/solare.ts FiltroPlanetario: diversa perche' il nome; quella: il tipo del filtro
+frontend/src/PlannerSolareDati.ts filtroDelCorpo -> frontend/src/PlannerSolareTesti.ts noteDellaRipresa: diversa perche' il nome del filtro; quella: gli avvisi della ripresa
+frontend/src/PlannerSolareDati.ts filtroDelCorpo -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' una parola; quella: la colonna delle carte
+frontend/src/PlannerSolareSalva.tsx richiestaDi -> frontend/src/PlannerSolareSalva.tsx ostacolo: diversa perche' cosa si manda; quella: perche' non si puo'
+frontend/src/PlannerSolareSalva.tsx richiestaDi -> frontend/src/PlannerSolareSalva.tsx paroleDi: diversa perche' i dati; quella: le parole
+frontend/src/PlannerSolareSalva.tsx richiestaDi -> frontend/src/PlannerSolareComandi.tsx ComandiSotto: diversa perche' cosa si manda; quella: i comandi sotto il cielo
+frontend/src/PlannerSolareSalva.tsx richiestaDi -> frontend/src/PlannerSolareStato.ts primeScelte: diversa perche' dallo schermo al salvataggio; quella: dal salvato allo schermo
+frontend/src/PlannerSolareSalva.tsx richiestaDi -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' i dati da mandare; quella: il cielo a schermo
+frontend/src/PlannerSolareSalva.tsx firmaDi -> frontend/src/PlannerSolareSalva.tsx firmaDelProgetto: diversa perche' la firma; quella ci porta un progetto letto
+frontend/src/PlannerSolareSalva.tsx firmaDi -> frontend/src/ProgettiSolariDati.ts campoDelProgetto: diversa perche' dice se due salvataggi sono uguali; quella: la domanda del campo
+frontend/src/PlannerSolareSalva.tsx firmaDelProgetto -> frontend/src/PlannerSolareSalva.tsx useSalvaDelCorpo: diversa perche' la firma; quella: lo stato di Salva che la usa
+frontend/src/PlannerSolareSalva.tsx firmaDelProgetto -> frontend/src/PlannerSolareSalva.tsx firmaDi: diversa perche' adatta un progetto letto; il conto lo fa quella
+frontend/src/PlannerSolareSalva.tsx firmaDelProgetto -> frontend/src/ProgettiSolariDati.ts campoDelProgetto: diversa perche' un confronto; quella: la domanda del campo
+frontend/src/PlannerSolareSalva.tsx ostacolo -> frontend/src/PlannerSolareSalva.tsx richiestaDi: diversa perche' perche' non si puo'; quella: cosa si manda
+frontend/src/PlannerSolareSalva.tsx ostacolo -> frontend/src/PlannerSolareComandi.tsx notaDelMosaico: diversa perche' perche' non si puo' salvare; quella: la nota sotto il mosaico
+frontend/src/PlannerSolareSalva.tsx ostacolo -> frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico: diversa perche' perche' non si puo' salvare; quella: i comandi del mosaico
+frontend/src/PlannerSolareSalva.tsx ostacolo -> frontend/src/PlannerSolareStato.ts PianoSolare: diversa perche' una funzione sullo stato; quella: il tipo dello stato
+frontend/src/PlannerSolareSalva.tsx paroleDi -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' due righe di testo; quella: il cielo a schermo
+frontend/src/PlannerSolareSalva.tsx paroleDi -> frontend/src/PlannerSolareDati.ts filtroDelCorpo: diversa perche' le due righe; quella: il solo filtro, che questa usa
+frontend/src/PlannerSolareSalva.tsx paroleDi -> frontend/src/PlannerSolareDati.ts nomeDelCorpo: diversa perche' le due righe; quella: il solo nome, che questa usa
+frontend/src/PlannerSolareSalva.tsx Fatto -> frontend/src/PlannerSolareSalva.tsx useSalvaDelCorpo: diversa perche' il tipo; quella: lo stato che lo tiene
+frontend/src/PlannerSolareSalva.tsx Fatto -> frontend/src/PlannerSolareSalva.tsx firmaDelProgetto: diversa perche' un tipo; quella: la firma che contiene
+frontend/src/PlannerSolareSalva.tsx Fatto -> frontend/src/PlannerInquadraSalva.tsx useSalva: diversa perche' un tipo; quella: il salvataggio del cielo profondo
+frontend/src/PlannerSolareSalva.tsx Fatto -> frontend/src/PlannerInquadraSalva.tsx firmaDi: diversa perche' un tipo; quella: la firma di un progetto a ore
+frontend/src/PlannerSolareSalva.tsx Fatto -> frontend/src/PlannerInquadraSalva.tsx bottoneDi: diversa perche' un tipo; quella: parole e stato del pulsante del cielo profondo
+frontend/src/PlannerSolareSalva.tsx useSalvaDelCorpo -> frontend/src/PlannerSolareSalva.tsx firmaDelProgetto: diversa perche' lo stato di Salva; quella: la firma che usa
+frontend/src/PlannerSolareSalva.tsx Pulsante -> frontend/src/PlannerInquadraSalva.tsx Salva: diversa perche' salva un corpo o dice perche' no; quella: obiettivi, stagione e progetto in corso
+frontend/src/PlannerSolareSalva.tsx Pulsante -> frontend/src/componenti/Modulo.tsx Salva: diversa perche' il dischetto nella carta della Ripresa; quella: il Salva di un modulo
+frontend/src/PlannerSolareSalva.tsx Pulsante -> frontend/src/PlannerSolareSalva.tsx SalvaDelCorpo: diversa perche' il solo pulsante; quella: la riga che lo contiene
+frontend/src/PlannerSolareSalva.tsx Pulsante -> frontend/src/componenti/Modulo.tsx Piede: diversa perche' un pulsante; quella: il piede di un modulo con Annulla
+frontend/src/PlannerSolareSalva.tsx Pulsante -> frontend/src/PlannerInquadraSalva.tsx DatiSalva: diversa perche' un pulsante; quella: il tipo dei dati del cielo profondo
+frontend/src/PlannerSolareSalva.tsx SalvaDelCorpo -> frontend/src/PlannerSolareSalva.tsx Pulsante: diversa perche' la riga con parole e guasto; quella: il suo pulsante
+frontend/src/PlannerSolareSalva.tsx SalvaDelCorpo -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' il fondo di una carta; quella: la colonna
+frontend/src/PlannerSolareSalva.tsx SalvaDelCorpo -> frontend/src/componenti/Modulo.tsx Salva: diversa perche' salva un corpo e poi lo apre; quella: il Salva di un modulo
+frontend/src/PlannerSolareSalva.tsx SalvaDelCorpo -> frontend/src/componenti/Modulo.tsx Piede: diversa perche' salva un corpo e poi lo apre; quella: il piede di un modulo
+frontend/src/PlannerSolareStato.ts Avvio -> frontend/src/api/progettiSolari.ts ProgettoSolareAperto: diversa perche' il progetto e l'ora; quella: il solo progetto
+frontend/src/PlannerSolareStato.ts Avvio -> frontend/src/PlannerSolareStato.ts useAvvio: diversa perche' il tipo; quella lo legge
+frontend/src/PlannerSolareStato.ts Avvio -> frontend/src/api/progettiSolari.ts ProgettoSolare: diversa perche' la partenza della pagina; quella: la riga dell'elenco
+frontend/src/PlannerSolareStato.ts Avvio -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' un tipo; quella: il componente
+frontend/src/PlannerSolareStato.ts Avvio -> frontend/src/api/progettiSolari.ts useProgettoSolare: diversa perche' un tipo; quella: la lettura
+frontend/src/PlannerSolareStato.ts usePartenza -> frontend/src/PlannerSolareStato.ts useOra: diversa perche' da dove si parte, deciso una volta; quella: l'ora guardata, anche scelta a mano
+frontend/src/PlannerSolareStato.ts usePartenza -> frontend/src/PlannerSolareStato.ts useAvvio: diversa perche' l'ora; quella: il progetto a quell'ora
+frontend/src/PlannerSolareStato.ts usePartenza -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' uno stato; quella: l'elenco dei corpi
+frontend/src/PlannerSolareStato.ts usePartenza -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' uno stato; quella disegna i corpi sulla cupola
+frontend/src/PlannerSolareStato.ts usePartenza -> frontend/src/PlannerSolareDati.ts partenza: diversa perche' legge e tiene la decisione; la regola e' quella, che questa chiama
+frontend/src/PlannerSolareStato.ts useAvvio -> frontend/src/PlannerSolareStato.ts Avvio: diversa perche' legge; quella e' il tipo
+frontend/src/PlannerSolareStato.ts useAvvio -> frontend/src/PlannerSolare.tsx PlannerSolare: diversa perche' lo stato; quella: cio' che si vede
+frontend/src/PlannerSolareStato.ts useAvvio -> frontend/src/PlannerSolareStato.ts usePartenza: diversa perche' il progetto; quella: la sola ora, che questa usa
+frontend/src/PlannerSolareStato.ts useAvvio -> frontend/src/PlannerSolareStato.ts useOra: diversa perche' il progetto letto; quella: l'ora guardata
+frontend/src/PlannerSolareStato.ts useAvvio -> frontend/src/PlannerSolare.tsx Cielo: diversa perche' uno stato; quella: il cielo a schermo
+frontend/src/PlannerSolareStato.ts useOra -> frontend/src/PlannerSolareStato.ts usePartenza: diversa perche' l'ora guardata; quella: da dove si parte, e questa la usa
+frontend/src/PlannerSolareStato.ts useOra -> frontend/src/PlannerSolareStato.ts usePianoSolare: diversa perche' la sola ora; quella: tutto lo stato
+frontend/src/PlannerSolareStato.ts useOra -> frontend/src/PlannerSolareStato.ts useAvvio: diversa perche' l'ora guardata; quella: il progetto salvato
+frontend/src/PlannerSolareStato.ts useOra -> frontend/src/PlannerSolare.tsx PaginaDelCorpo: diversa perche' uno stato; quella: la pagina
+frontend/src/PlannerSolareStato.ts primeScelte -> frontend/src/PlannerSolareStato.ts useScelte: diversa perche' i valori di partenza; quella: lo stato che li tiene
+frontend/src/PlannerSolareStato.ts primeScelte -> frontend/src/PlannerSolareStato.ts Mosaico: diversa perche' tutte le scelte di partenza; quella: il tipo del mosaico
+frontend/src/PlannerSolareStato.ts primeScelte -> frontend/src/SezioneMosaici.tsx RigaMosaici: diversa perche' le scelte di un corpo; quella: una domanda di Da confermare
+frontend/src/PlannerSolareStato.ts primeScelte -> frontend/src/PlannerInquadraComandi.tsx RigaDellaRotazione: diversa perche' dati; quella: il comando della rotazione
+frontend/src/PlannerSolareStato.ts useScelte -> frontend/src/PlannerSolareStato.ts primeScelte: diversa perche' lo stato; quella: i suoi valori di partenza
+frontend/src/PlannerSolareStato.ts usePianoSolare -> frontend/src/PlannerSolare.tsx PaginaDelCorpo: diversa perche' lo stato; quella: la pagina che lo usa
+frontend/src/Progetti.tsx ElencoDeiProgetti -> frontend/src/Progetti.tsx ProgettiDesktop: diversa perche' la carta dell'elenco; quella: la pagina che la contiene
+frontend/src/Progetti.tsx ElencoDeiProgetti -> frontend/src/ProgettiTelefono.tsx ProgettiTelefono: diversa perche' l'elenco del computer; quella: la pagina del telefono, passo 48
+frontend/src/Progetti.tsx ElencoDeiProgetti -> frontend/src/ProgettiSolari.tsx useSolariDellaPagina: diversa perche' cio' che si vede; quella: lo stato dei corpi
+frontend/src/Progetti.tsx ElencoDeiProgetti -> frontend/src/ProgettiSolari.tsx SolariDellaPagina: diversa perche' un componente; quella: un tipo
+frontend/src/Progetti.tsx ElencoDeiProgetti -> frontend/src/ProgettiAzioni.ts usePaginaDeiProgetti: diversa perche' cio' che si vede; quella: lo stato della pagina
+frontend/src/Progetti.tsx statoDegliElenchi -> frontend/src/ProgettiSolari.tsx SolariDellaPagina: diversa perche' i due elenchi insieme; quella: il tipo di uno
+frontend/src/Progetti.tsx statoDegliElenchi -> frontend/src/Progetti.tsx ProgettiDesktop: diversa perche' lettura e guasto; quella: la pagina che lo usa
+frontend/src/Progetti.tsx statoDegliElenchi -> frontend/src/Progetti.tsx ElencoDeiProgetti: diversa perche' lettura e guasto; quella: la carta dell'elenco
+frontend/src/Progetti.tsx statoDegliElenchi -> frontend/src/ProgettiSolari.tsx useSolariDellaPagina: diversa perche' i due elenchi insieme; quella: i soli corpi
+frontend/src/Progetti.tsx statoDegliElenchi -> frontend/src/ProgettiDati.ts sottotitoloDeiProgetti: diversa perche' lettura e guasto; quella: la riga coi conti
+frontend/src/Progetti.tsx ProgettiDesktop -> frontend/src/Progetti.tsx ElencoDeiProgetti: diversa perche' la pagina; quella: la sua carta dell'elenco
+frontend/src/Progetti.tsx ProgettiDesktop -> frontend/src/ProgettiDati.ts sottotitoloDeiProgetti: diversa perche' la pagina; quella: la sua riga coi conti
+frontend/src/Progetti.tsx ProgettiDesktop -> frontend/src/Progetti.tsx statoDegliElenchi: diversa perche' la pagina; quella: lettura e guasto che usa
+frontend/src/Progetti.tsx ProgettiDesktop -> frontend/src/ProgettiSolari.tsx SolariDellaPagina: diversa perche' la pagina; quella: un tipo
+frontend/src/Progetti.tsx GruppoDellElenco -> frontend/src/Progetti.tsx ElencoDeiProgetti: diversa perche' un gruppo; quella: la carta che li contiene
+frontend/src/Progetti.tsx GruppoDellElenco -> frontend/src/RiepilogoComune.tsx UnSetup: diversa perche' tre righe e «mostra tutti»; quella: la tessera di un setup coi suoi pezzi
+frontend/src/Progetti.tsx GruppoDellElenco -> frontend/src/PianoDellaNotteBlocco.tsx BarraDelBlocco: diversa perche' un gruppo di righe; quella: la barra dei filtri di un blocco
+frontend/src/Progetti.tsx GruppoDellElenco -> frontend/src/componenti/Modulo.tsx Righe: diversa perche' un gruppo di progetti; quella: gli avvisi di un modulo
+frontend/src/Progetti.tsx GruppoDellElenco -> frontend/src/RicercaProposte.tsx Elenco: diversa perche' tre righe, poi tutte, con la scelta sempre in vista; quella: dieci alla volta con la fonte
+frontend/src/ProgettiDati.ts sottotitoloDeiProgetti -> frontend/src/Progetti.tsx ProgettiDesktop: diversa perche' una riga di testo; quella: la pagina
+frontend/src/ProgettiDati.ts sottotitoloDeiProgetti -> frontend/src/Progetti.tsx ElencoDeiProgetti: diversa perche' una riga di testo; quella: la carta dell'elenco
+frontend/src/ProgettiDati.ts sottotitoloDeiProgetti -> frontend/src/api/progettiSolari.ts useProgettiSolari: diversa perche' una riga di testo; quella: la lettura dei corpi
+frontend/src/ProgettiDati.ts sottotitoloDeiProgetti -> frontend/src/PlannerInquadraTelefonoSalva.tsx BarraInCorso: diversa perche' quanti progetti; quella: la barra di uno in corso sul telefono
+frontend/src/ProgettiPezzi.tsx ChiediDiEliminare -> frontend/src/ProgettiSolari.tsx SchedaSolare: diversa perche' la domanda; quella: la scheda che la mostra
+frontend/src/ProgettiPezzi.tsx ChiediDiEliminare -> frontend/src/ProgettiPezzi.tsx BottoniSiNo: diversa perche' la domanda intera; quella: i suoi due pulsanti
+frontend/src/ProgettiPezzi.tsx ChiediDiEliminare -> frontend/src/ProgettiScheda.tsx ProgettiScheda: diversa perche' la domanda, tolta da li' per le due schede; quella ora la usa
+frontend/src/ProgettiPezzi.tsx ChiediDiEliminare -> frontend/src/ProgettiModificaTelefono.tsx ProgettiModificaTelefono: diversa perche' chiede di eliminare; quella: Modifica sul telefono
+frontend/src/ProgettiPezzi.tsx ChiediDiEliminare -> frontend/src/ProgettiSchedaTelefono.tsx ProgettiSchedaTelefono: diversa perche' la domanda sul computer; quella: la scheda del telefono, passo 48
+frontend/src/ProgettiScheda.tsx ProgettiScheda -> frontend/src/ProgettiSolari.tsx SchedaSolare: diversa perche' ore, anello, notti e misure; quella: un corpo che non ne ha
+frontend/src/ProgettiSolari.tsx useSolariDellaPagina -> frontend/src/ProgettiAzioni.ts usePaginaDeiProgetti: diversa perche' i corpi, `?s=`; quella: i progetti a ore, `?p=`, coi gruppi e la prima lettura
+frontend/src/ProgettiSolari.tsx useSolariDellaPagina -> frontend/src/Progetti.tsx ElencoDeiProgetti: diversa perche' lo stato; quella: cio' che si vede
+frontend/src/ProgettiSolari.tsx useSolariDellaPagina -> frontend/src/ImpostazioniSiti.tsx useSitoScelto: diversa perche' i corpi salvati; quella: il sito scelto
+frontend/src/ProgettiSolari.tsx useSolariDellaPagina -> frontend/src/ProgettiSolari.tsx SolariDellaPagina: diversa perche' lo stato; quella: il suo tipo
+frontend/src/ProgettiSolari.tsx useSolariDellaPagina -> frontend/src/componenti/formato.ts usePaginaNellIndirizzo: diversa perche' i corpi salvati; quella: formato e navigazione di una pagina qualunque
+frontend/src/ProgettiSolari.tsx SolariDellaPagina -> frontend/src/Progetti.tsx statoDegliElenchi: diversa perche' un tipo; quella: lettura e guasto dei due elenchi
+frontend/src/ProgettiSolari.tsx SolariDellaPagina -> frontend/src/Progetti.tsx ProgettiDesktop: diversa perche' un tipo; quella: la pagina
+frontend/src/ProgettiSolari.tsx SolariDellaPagina -> frontend/src/ProgettiSolari.tsx useSolariDellaPagina: diversa perche' il tipo; quella: la funzione da cui e' preso
+frontend/src/ProgettiSolari.tsx SolariDellaPagina -> frontend/src/Progetti.tsx ElencoDeiProgetti: diversa perche' un tipo; quella: la carta dell'elenco
+frontend/src/ProgettiSolari.tsx SolariDellaPagina -> frontend/src/api/progettiSolari.ts useProgettiSolari: diversa perche' un tipo; quella: la lettura
+frontend/src/ProgettiSolari.tsx RigaSolare -> frontend/src/Progetti.tsx RigaDelProgetto: diversa perche' il segno del corpo e niente ore; quella: anello, ore e prossima notte; la base RigaElenco e' comune
+frontend/src/ProgettiSolari.tsx RigaSolare -> frontend/src/ProgettiTelefono.tsx RigaProgettoTelefono: diversa perche' un corpo sul computer; quella: un progetto a ore sul telefono
+frontend/src/ProgettiSolari.tsx RigaSolare -> frontend/src/ProgettiScheda.tsx Sotto: diversa perche' una riga dell'elenco; quella: un pezzo sotto la scheda
+frontend/src/ProgettiSolari.tsx RigaSolare -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' una riga dell'elenco; quella: le misure di un progetto
+frontend/src/ProgettiSolari.tsx RigaSolare -> frontend/src/ProgettiSchedaTelefono.tsx Misure: diversa perche' una riga dell'elenco; quella: le misure sul telefono
+frontend/src/ProgettiSolari.tsx voceDelMomento -> frontend/src/PlannerSolareQuando.tsx Migliore: diversa perche' una riga della scheda; quella: il numero grande del Planner, che porta a quell'ora
+frontend/src/ProgettiSolari.tsx voceDelMomento -> frontend/src/PlannerSolareDati.ts fraseDelMomento: diversa perche' etichetta, giorno e ora; quella: la frase sotto, che questa usa
+frontend/src/ProgettiSolari.tsx voceDelMomento -> frontend/src/PlannerSolareQuando.tsx fonteDelMomento: diversa perche' quando; quella: da cosa e' stato scelto
+frontend/src/ProgettiSolari.tsx voceDelMomento -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' una riga; quella: la carta intera
+frontend/src/ProgettiSolari.tsx voceDelMomento -> backend/astrolog/api/planner_body.py _best: diversa perche' mette in parole; il conto lo fa quella
+frontend/src/ProgettiSolari.tsx usePannelli -> frontend/src/ProgettiSolariDati.ts campoDelProgetto: diversa perche' chiede i pannelli; quella scrive la domanda, e questa la usa
+frontend/src/ProgettiSolari.tsx usePannelli -> frontend/src/PlannerSolareStato.ts contoDeiPannelli: diversa perche' legge; quella mette in parole il conto, e questa la usa
+frontend/src/ProgettiSolari.tsx usePannelli -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' progetto e zona all'ora migliore; quella: la lettura del campo, che questa usa
+frontend/src/ProgettiSolari.tsx usePannelli -> frontend/src/PlannerSolareScena.tsx Pannelli: diversa perche' quanti sono; quella li disegna
+frontend/src/ProgettiSolari.tsx SchedaSolare -> frontend/src/ProgettiScheda.tsx ProgettiScheda: diversa perche' un corpo senza ore; quella: anello, notti, misure, Modifica
+frontend/src/ProgettiSolari.tsx SchedaSolare -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' la scheda di un corpo; quella: le misure di un progetto
+frontend/src/ProgettiSolari.tsx SchedaSolare -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' un corpo salvato; quella: la Luna di stanotte in Dashboard
+frontend/src/ProgettiSolari.tsx SchedaSolare -> frontend/src/ProgettiScheda.tsx Sotto: diversa perche' la scheda di un corpo; quella: un pezzo sotto quella dei progetti
+frontend/src/ProgettiSolari.tsx SchedaSolare -> frontend/src/ProgettiSchedaTelefono.tsx ProgettiSchedaTelefono: diversa perche' un corpo sul computer; quella: un progetto a ore sul telefono
+frontend/src/ProgettiSolariDati.ts segnoDelCorpo -> frontend/src/PlannerSolareDati.ts nomeDelCorpo: diversa perche' il segno; quella: il nome
+frontend/src/ProgettiSolariDati.ts segnoDelCorpo -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' un segno; quella: l'elenco dei corpi
+frontend/src/ProgettiSolariDati.ts segnoDelCorpo -> frontend/src/cupola/segni.ts segnaCorpi: diversa perche' un carattere; quella disegna i corpi sulla cupola
+frontend/src/ProgettiSolariDati.ts segnoDelCorpo -> frontend/src/Cupola.tsx Corpo: diversa perche' un carattere; quella: un corpo sulla cupola
+frontend/src/ProgettiSolariDati.ts coperto -> frontend/src/ProgettiSolariDati.ts voceDelMosaico: diversa perche' la parola breve nel nome; quella: la riga della scheda con pannelli e sovrapposizione
+frontend/src/ProgettiSolariDati.ts coperto -> backend/astrolog/api/models_solar_projects.py SolarMosaic: diversa perche' la parola; quella: il dato
+frontend/src/ProgettiSolariDati.ts coperto -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn: diversa perche' la parola; quella: il mosaico chiesto
+frontend/src/ProgettiSolariDati.ts coperto -> backend/astrolog/spine/mosaic_weight.py _by_mosaic: diversa perche' una parola; quella raggruppa il lavoro per mosaico
+frontend/src/ProgettiSolariDati.ts coperto -> backend/astrolog/api/models_review_apply.py MosaicEdit: diversa perche' una parola; quella: la risposta su un mosaico proposto
+frontend/src/ProgettiSolariDati.ts nomeSolare -> frontend/src/PlannerSolareSalva.tsx paroleDi: diversa perche' il nome di uno salvato, col cratere; quella: cio' che si sta per salvare
+frontend/src/ProgettiSolariDati.ts nomeSolare -> frontend/src/PlannerSolareDati.ts chiaveDelCorpo: diversa perche' il nome a schermo; quella: la chiave nell'indirizzo
+frontend/src/ProgettiSolariDati.ts nomeSolare -> frontend/src/PlannerSolareDati.ts nomeDelCorpo: diversa perche' corpo, mosaico e filtro; quella: il solo corpo, che questa usa
+frontend/src/ProgettiSolariDati.ts nomeSolare -> frontend/src/api/solare.ts useCorpo: diversa perche' un nome; quella legge un corpo
+frontend/src/ProgettiSolariDati.ts nomeSolare -> frontend/src/ProgettiSolariDati.ts coperto: diversa perche' il nome intero; quella: la parte del mosaico, che questa usa
+frontend/src/ProgettiSolariDati.ts davanti -> backend/astrolog/spine/body_frame.py Optics.with_factor: diversa perche' mette in parole; quella applica il fattore ai conti
+frontend/src/ProgettiSolariDati.ts davanti -> backend/astrolog/pipeline/trails.py _binned: diversa perche' parole sulla barlow; quella: medie a blocchi di un'immagine
+frontend/src/ProgettiSolariDati.ts davanti -> backend/astrolog/research/statistics.py Dependence: diversa perche' parole sulla barlow; quella: da cosa dipendono i residui
+frontend/src/ProgettiSolariDati.ts davanti -> backend/astrolog/research/statistics.py quality: diversa perche' parole sulla barlow; quella: le dipendenze dei residui
+frontend/src/ProgettiSolariDati.ts davanti -> backend/astrolog/spine/planner_setups.py trial_setup: diversa perche' parole sulla barlow; quella: i numeri di un setup di prova
+frontend/src/ProgettiSolariDati.ts setupSolare -> frontend/src/api/progettiSolari.ts ProgettoSolare: diversa perche' il titolo del setup; quella: un tipo
+frontend/src/ProgettiSolariDati.ts setupSolare -> frontend/src/PlannerSolareComandi.tsx SceltaDelSetup: diversa perche' un titolo; quella: l'elenco dei setup
+frontend/src/ProgettiSolariDati.ts setupSolare -> frontend/src/PlannerInquadraSetup.tsx RigaSetup: diversa perche' un titolo; quella: una riga da scegliere
+frontend/src/ProgettiSolariDati.ts setupSolare -> frontend/src/ImpostazioniSelezione.tsx Setup: diversa perche' un titolo; quella: il setup nelle Impostazioni della Selezione
+frontend/src/ProgettiSolariDati.ts setupSolare -> frontend/src/PlannerSolareStato.ts PianoSolare: diversa perche' un titolo; quella: il tipo dello stato
+frontend/src/ProgettiSolariDati.ts sottoSolare -> frontend/src/ProgettiDati.ts inquadratura: diversa perche' barlow e rotazione se ci sono; quella: griglia e rotazione di un progetto a ore
+frontend/src/ProgettiSolariDati.ts sottoSolare -> frontend/src/ProgettiSolariDati.ts campoDelProgetto: diversa perche' parole; quella: la domanda del campo
+frontend/src/ProgettiSolariDati.ts sottoSolare -> frontend/src/ProgettiSolariDati.ts setupSolare: diversa perche' cio' che sta sotto; quella: il titolo del setup
+frontend/src/ProgettiSolariDati.ts sottoSolare -> frontend/src/PlannerSolareStato.ts PianoSolare: diversa perche' parole; quella: il tipo dello stato
+frontend/src/ProgettiSolariDati.ts voceDelMosaico -> frontend/src/ProgettiSolariDati.ts coperto: diversa perche' la riga della scheda; quella: la parola breve nel nome
+frontend/src/ProgettiSolariDati.ts voceDelMosaico -> backend/astrolog/api/models_solar_projects.py SolarMosaic: diversa perche' le parole; quella: il dato
+frontend/src/ProgettiSolariDati.ts voceDelMosaico -> frontend/src/PlannerSolareStato.ts contoDeiPannelli: diversa perche' la riga intera; quella: solo il conto dei pannelli, che le arriva gia' scritto
+frontend/src/ProgettiSolariDati.ts voceDelMosaico -> backend/astrolog/api/models_planner_body_frame.py BodyMosaicIn: diversa perche' le parole; quella: il mosaico chiesto
+frontend/src/ProgettiSolariDati.ts vociSolari -> frontend/src/PlannerSolareDati.ts filtroDelCorpo: diversa perche' tutte le righe; quella: il solo filtro, che questa usa
+frontend/src/ProgettiSolariDati.ts vociSolari -> frontend/src/PlannerSolareSalva.tsx paroleDi: diversa perche' le righe di uno salvato; quella: le due righe accanto a Salva
+frontend/src/ProgettiSolariDati.ts vociSolari -> frontend/src/CupolaDati.ts useMostra: diversa perche' le righe di una scheda; quella: cosa e' acceso sulla cupola
+frontend/src/ProgettiSolariDati.ts vociSolari -> frontend/src/PaginaRicerca.tsx Filtro: diversa perche' le righe di una scheda; quella: stazione e setup della Ricerca
+frontend/src/ProgettiSolariDati.ts campoDelProgetto -> backend/astrolog/api/solar_projects.py _row: diversa perche' la domanda del campo; quella: la riga dell'API
+frontend/src/ProgettiSolariDati.ts campoDelProgetto -> backend/astrolog/spine/solar_projects.py Choices: diversa perche' la domanda del campo; quella: le scelte salvate
+frontend/src/ProgettiSolariDati.ts campoDelProgetto -> frontend/src/ProgettiSolariDati.ts coperto: diversa perche' la domanda del campo; quella: una parola
+frontend/src/ProgettiSolariDati.ts solariTrovati -> frontend/src/ImpostazioniSitiNuovo.tsx PerNome: diversa perche' filtra i corpi letti; quella cerca un luogo in rete
+frontend/src/ProgettiSolariDati.ts solariTrovati -> frontend/src/PlannerInquadraQui.tsx Trovati: diversa perche' filtra i corpi letti; quella: cosa sta sotto un punto del cielo
+frontend/src/ProgettiSolariDati.ts solariTrovati -> frontend/src/ProgettiSolari.tsx useSolariDellaPagina: diversa perche' cerca e ordina; quella: lo stato, e la usa
+frontend/src/ProgettiSolariDati.ts solariTrovati -> frontend/src/ricercaVoci.ts Trovati: diversa perche' una funzione sui corpi; quella: il tipo della ricerca generale
+frontend/src/ProgettiSolariDati.ts solariTrovati -> frontend/src/sito.tsx useCercaPosto: diversa perche' filtra i corpi letti; quella cerca un luogo in rete
+frontend/src/ProgettiSolariDati.ts nelPlanner -> frontend/src/pagine.tsx Planner: diversa perche' l'indirizzo di un progetto; quella: la pagina caricata a richiesta
+frontend/src/ProgettiSolariDati.ts nelPlanner -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' un indirizzo; quella: la colonna delle carte
+frontend/src/ProgettiSolariDati.ts nelPlanner -> frontend/src/api/progettiSolari.ts ProgettoSolare: diversa perche' un indirizzo; quella: un tipo
+frontend/src/ProgettiSolariDati.ts nelPlanner -> frontend/src/PlannerSolare.tsx PaginaDelCorpo: diversa perche' un indirizzo; quella: la pagina
+frontend/src/ProgettiSolariDati.ts nelPlanner -> frontend/src/PlannerSolareDati.ts corpoDellaChiave: diversa perche' scrive l'indirizzo; quella legge il corpo da una chiave
+frontend/src/TorreAttrezzatura.ts montatura -> backend/astrolog/notify/nina_alerts.py _untidy: diversa perche' la riga della montatura nella Torre; quella: l'avviso di una montatura non parcheggiata
+backend/astrolog/api/models_solar_projects.py SolarProjectIn -> backend/astrolog/api/models_solar_projects.py SolarProjectEdit: diversa perche' la richiesta di salvare un corpo; quella: la richiesta di aggiornarlo, che eredita quella di salvare e puo' tenere la zona
+backend/astrolog/api/models_solar_projects.py SolarProjectEdit -> backend/astrolog/api/solar_projects.py _detail: diversa perche' la richiesta di aggiornarlo, che eredita quella di salvare e puo' tenere la zona; quella: compone la risposta di un progetto
+backend/astrolog/api/models_solar_projects.py SolarProjectEdit -> backend/astrolog/api/models_solar_projects.py SolarMosaic: diversa perche' la richiesta di aggiornarlo, che eredita quella di salvare e puo' tenere la zona; quella: il mosaico come si legge dopo
+backend/astrolog/api/models_solar_projects.py SolarProjectEdit -> backend/astrolog/api/models_solar_projects.py SolarProjectIn: diversa perche' la richiesta di aggiornarlo, che eredita quella di salvare e puo' tenere la zona; quella: la richiesta di salvare un corpo
+backend/astrolog/api/models_solar_projects.py SolarProjectEdit -> backend/astrolog/api/models_solar_projects.py SolarProjectDetail: diversa perche' la richiesta di aggiornarlo, che eredita quella di salvare e puo' tenere la zona; quella: la risposta con la zona a un istante
+backend/astrolog/api/models_solar_projects.py SolarProjectEdit -> backend/astrolog/api/solar_projects.py replace_solar_project: diversa perche' la richiesta di aggiornarlo, che eredita quella di salvare e puo' tenere la zona; quella: la rotta che lo aggiorna, coi rifiuti
+backend/astrolog/api/solar_projects.py _choices -> backend/astrolog/api/solar_projects.py _pinned: diversa perche' le scelte per chiave stabile dalla richiesta; quella: la sola zona fissata sul corpo
+backend/astrolog/api/solar_projects.py _row -> backend/astrolog/spine/solar_projects.py SolarProject: diversa perche' la forma JSON della riga; quella: la riga di dominio
+backend/astrolog/api/solar_projects.py _one -> backend/astrolog/api/solar_projects.py solar_project_detail: diversa perche' legge un progetto o risponde 404; quella: la rotta che ne legge uno
+backend/astrolog/api/solar_projects.py solar_project_list -> backend/astrolog/api/solar_projects.py create_solar_project: diversa perche' la rotta dell'elenco; quella: la rotta che lo crea
+backend/astrolog/api/solar_projects.py replace_solar_project -> backend/astrolog/spine/solar_projects.py update: diversa perche' la rotta che lo aggiorna, coi rifiuti; quella: la sola scrittura SQL
+backend/astrolog/api/solar_projects.py delete_solar_project -> backend/astrolog/selection/project.py frame_ids: diversa perche' la rotta che elimina un corpo salvato; quella: i frame di un progetto del cielo profondo
+frontend/src/api/progettiSolari.ts ProgettoSolareAperto -> frontend/src/api/progettiSolari.ts useProgettoSolare: diversa perche' il tipo generato di un progetto con la zona; quella: ne legge uno a un istante
+frontend/src/api/progettiSolari.ts ProgettoSolareChiesto -> frontend/src/ricercaVoci.ts Progetto: diversa perche' il tipo generato della richiesta; quella: il progetto nella ricerca generale
+frontend/src/api/progettiSolari.ts useProgettiSolari -> frontend/src/api/planner.ts useSetupDellAttrezzatura: diversa perche' legge i corpi salvati; quella: legge i setup
+frontend/src/api/progettiSolari.ts useProgettoSolare -> frontend/src/api/progettiSolari.ts ProgettoSolareAperto: diversa perche' ne legge uno a un istante; quella: il tipo generato di un progetto con la zona
+frontend/src/api/progettiSolari.ts giaSalvato -> backend/astrolog/api/solar_projects.py create_solar_project: diversa perche' l'id dentro un rifiuto 409; quella: la rotta che lo crea
+frontend/src/api/progettiSolari.ts useEliminaProgettoSolare -> frontend/src/api/ricerca.ts useScaricaElenco: diversa perche' elimina un corpo salvato; quella: scarica un elenco della Ricerca
+frontend/src/PlannerSolareComandi.tsx notaDelMosaico -> frontend/src/ProgettiSolariDati.ts voceDelMosaico: diversa perche' il consiglio sotto i pannelli; quella: la riga del mosaico nella scheda di Progetti
+frontend/src/PlannerSolareComandi.tsx notaDelMosaico -> frontend/src/PlannerSolareDati.ts mosaicoDi: diversa perche' il consiglio sotto i pannelli; quella: la frase col numero dei pannelli
+frontend/src/PlannerSolareComandi.tsx notaDelMosaico -> frontend/src/PlannerSolareStato.ts primeScelte: diversa perche' il consiglio sotto i pannelli; quella: le scelte da cui la pagina parte
+frontend/src/PlannerSolareComandi.tsx SceltaDelMosaico -> frontend/src/ProgettiSolariDati.ts voceDelMosaico: diversa perche' il riquadro che sceglie il mosaico; quella: la riga del mosaico nella scheda di Progetti
+frontend/src/PlannerSolareDati.ts mosaicoDi -> frontend/src/SezioneMosaici.tsx Mosaico: diversa perche' la frase col numero dei pannelli; quella: la carta di un mosaico in Da confermare
+frontend/src/PlannerSolareDati.ts mosaicoDi -> frontend/src/ProgettiSolariDati.ts voceDelMosaico: diversa perche' la frase col numero dei pannelli; quella: la riga del mosaico nella scheda di Progetti
+frontend/src/PlannerSolareDati.ts mosaicoDi -> backend/astrolog/spine/mosaic.py _mosaics: diversa perche' la frase col numero dei pannelli; quella: legge i mosaici riconosciuti dai frame
+frontend/src/PlannerSolareDati.ts mosaicoDi -> frontend/src/PlannerSolareComandi.tsx notaDelMosaico: diversa perche' la frase col numero dei pannelli; quella: il consiglio sotto i pannelli
+frontend/src/PlannerSolareDati.ts mosaicoDi -> backend/astrolog/spine/mosaic_split.py split: diversa perche' la frase col numero dei pannelli; quella: divide un mosaico dei frame
+frontend/src/PlannerSolareSalva.tsx firmaDi -> frontend/src/PlannerSolareSalva.tsx useSalvaDelCorpo: diversa perche' la firma delle scelte, per sapere se sono cambiate; quella: lo stato del pulsante Salva
+frontend/src/PlannerSolareSalva.tsx firmaDi -> frontend/src/PlannerSolareStato.ts Mosaico: diversa perche' la firma delle scelte, per sapere se sono cambiate; quella: il mosaico scelto nella pagina
+frontend/src/PlannerSolareSalva.tsx firmaDi -> frontend/src/PlannerSolareSalva.tsx richiestaDi: diversa perche' la firma delle scelte, per sapere se sono cambiate; quella: il corpo della richiesta
+frontend/src/PlannerSolareSalva.tsx firmaDelProgetto -> frontend/src/PlannerSolareStato.ts Avvio: diversa perche' la firma di un progetto gia' salvato; quella: il progetto e l'ora da cui la pagina parte
+frontend/src/PlannerSolareSalva.tsx firmaDelProgetto -> frontend/src/SelezioneAnteprima.tsx usePrecarica: diversa perche' la firma di un progetto gia' salvato; quella: carica prima le anteprime della Selezione
+frontend/src/PlannerSolareSalva.tsx ostacolo -> frontend/src/PianoDellaNotte.tsx CartaDellaNotte: diversa perche' perche' un corpo non si salva; quella: la carta del Piano della notte
+frontend/src/PlannerSolareSalva.tsx paroleDi -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' nome e riga sotto di cio' che si salva; quella: la colonna a destra del Sistema solare
+frontend/src/PlannerSolareSalva.tsx paroleDi -> frontend/src/PlannerSolareSalva.tsx richiestaDi: diversa perche' nome e riga sotto di cio' che si salva; quella: il corpo della richiesta
+frontend/src/PlannerSolareSalva.tsx useSalvaDelCorpo -> frontend/src/PlannerSolareStato.ts useZona: diversa perche' lo stato del pulsante Salva; quella: la zona da mostrare all'ora guardata
+frontend/src/PlannerSolareSalva.tsx useSalvaDelCorpo -> frontend/src/PlannerSolareSalva.tsx richiestaDi: diversa perche' lo stato del pulsante Salva; quella: il corpo della richiesta
+frontend/src/PlannerSolareSalva.tsx useSalvaDelCorpo -> frontend/src/PlannerSolareSalva.tsx firmaDi: diversa perche' lo stato del pulsante Salva; quella: la firma delle scelte, per sapere se sono cambiate
+frontend/src/PlannerSolareSalva.tsx useSalvaDelCorpo -> frontend/src/PlannerSolareStato.ts Mosaico: diversa perche' lo stato del pulsante Salva; quella: il mosaico scelto nella pagina
+frontend/src/PlannerSolareSalva.tsx SalvaDelCorpo -> frontend/src/PlannerSolareComandi.tsx ComandiSopra: diversa perche' la carta col pulsante Salva; quella: la barra sopra il corpo
+frontend/src/PlannerSolareStato.ts Mosaico -> frontend/src/PlannerSolareStato.ts useZona: diversa perche' il mosaico scelto nella pagina; quella: la zona da mostrare all'ora guardata
+frontend/src/PlannerSolareStato.ts Mosaico -> frontend/src/PlannerSolareStato.ts primeScelte: diversa perche' il mosaico scelto nella pagina; quella: le scelte da cui la pagina parte
+frontend/src/PlannerSolareStato.ts primeScelte -> frontend/src/PlannerSolareComandi.tsx notaDelMosaico: diversa perche' le scelte da cui la pagina parte; quella: il consiglio sotto i pannelli
+frontend/src/PlannerSolareStato.ts useScelte -> frontend/src/PlannerSolareSalva.tsx paroleDi: diversa perche' tutte le scelte della pagina; quella: nome e riga sotto di cio' che si salva
+frontend/src/PlannerSolareStato.ts useScelte -> frontend/src/PlannerSolareStato.ts useOra: diversa perche' tutte le scelte della pagina; quella: la sola ora guardata
+frontend/src/PlannerSolareStato.ts useZona -> frontend/src/PlannerSolareStato.ts usePianoSolare: diversa perche' la zona da mostrare all'ora guardata; quella: mette insieme scelte e risposte della pagina
+frontend/src/PlannerSolareStato.ts useZona -> frontend/src/api/progettiSolari.ts useSalvaProgettoSolare: diversa perche' la zona da mostrare all'ora guardata; quella: manda il salvataggio
+frontend/src/PlannerSolareStato.ts usePianoSolare -> frontend/src/PlannerSolareStato.ts useOra: diversa perche' mette insieme scelte e risposte della pagina; quella: la sola ora guardata
+frontend/src/PlannerSolareStato.ts usePianoSolare -> frontend/src/PlannerSolareSalva.tsx paroleDi: diversa perche' mette insieme scelte e risposte della pagina; quella: nome e riga sotto di cio' che si salva
+frontend/src/PlannerSolareTesti.ts voceDelCampo -> frontend/src/ProgettiSolariDati.ts voceDelMosaico: diversa perche' la misura del campo nella Ripresa; quella: la riga del mosaico nella scheda di Progetti
+frontend/src/PlannerSolareTesti.ts voceDelCampo -> frontend/src/ProgettiSolari.tsx usePannelli: diversa perche' la misura del campo nella Ripresa; quella: chiede i pannelli di un progetto salvato
+frontend/src/ProgettiSolari.tsx usePannelli -> frontend/src/PlannerSolareComandi.tsx ComandiSotto: diversa perche' chiede i pannelli di un progetto salvato; quella: il righello e il pulsante del mosaico
+frontend/src/ProgettiSolariDati.ts segnoDelCorpo -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' il segno di un corpo nell'elenco; quella: la colonna a destra del Sistema solare
+frontend/src/ProgettiSolariDati.ts sottoSolare -> frontend/src/ProgettiSolariDati.ts nomeSolare: diversa perche' barlow e rotazione sotto il setup; quella: il nome del progetto
+frontend/src/ProgettiSolariDati.ts voceDelMosaico -> frontend/src/PlannerSolareDati.ts mosaicoDi: diversa perche' la riga del mosaico nella scheda di Progetti; quella: la frase col numero dei pannelli
+frontend/src/ProgettiSolariDati.ts vociSolari -> frontend/src/PlannerSolareTesti.ts vociDellaRipresa: diversa perche' le righe della scheda di Progetti; quella: i numeri della Ripresa nel Planner
+frontend/src/ProgettiSolariDati.ts campoDelProgetto -> backend/astrolog/spine/body_frame.py Mosaic: diversa perche' la domanda del campo da un progetto salvato; quella: come si vuole il mosaico, nel calcolo dei pannelli
+frontend/src/ProgettiSolariDati.ts campoDelProgetto -> frontend/src/ProgettiSolari.tsx usePannelli: diversa perche' la domanda del campo da un progetto salvato; quella: chiede i pannelli di un progetto salvato
+backend/astrolog/spine/solar_projects.py SolarProject -> backend/astrolog/spine/solar_projects.py _project: diversa perche' la riga di dominio; quella: la compone dalla riga del database
+backend/astrolog/spine/solar_projects.py place_name -> backend/astrolog/spine/solar_projects.py pin: diversa perche' il nome del luogo gia' fissato; quella: fissa la zona sul corpo
+frontend/src/PlannerSolareSalva.tsx SalvaDelCorpo -> frontend/src/PlannerInquadraSalva.tsx Salva: diversa perche' la carta che salva un corpo, senza ore; quella: il tipo dello stato di Salva del cielo profondo

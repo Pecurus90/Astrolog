@@ -13,8 +13,13 @@ import { ApriIlPlanner, ErroreDeiProgetti, ProgettiSenzaSito } from "./ProgettiP
 import { ProgettiScheda } from "./ProgettiScheda"
 import { ProgettiTelefono } from "./ProgettiTelefono"
 import {
+  RigaSolare,
+  SchedaSolare,
+  type SolariDellaPagina,
+  useSolariDellaPagina,
+} from "./ProgettiSolari"
+import {
   GRUPPI,
-  type Gruppo,
   NOME_GRUPPO,
   ORDINI,
   type Ordine,
@@ -30,7 +35,7 @@ import {
   statoDi,
 } from "./ProgettiDati"
 
-import { numero, oreOSenzaDurata, t, maiuscola } from "./i18n"
+import { type Chiave, numero, oreOSenzaDurata, t, maiuscola } from "./i18n"
 
 // [T] Progetti.dc.html `gruppi` (208): a closed group shows three rows
 const RIGHE_CHIUSE = 3
@@ -65,30 +70,27 @@ const SCHELETRO: CartaScheletro[] = [
  * the card of the chosen one beside it. The phone keeps its v76 page until step 48.
  *
  * - **Nothing is counted here**: percentages, bars, groups, nights and medians come ready.
- * - **The chosen project is in the address** (`?p=`): the Dashboard's rows open it.
+ * - **The chosen project is in the address** (`?p=`): the Dashboard's rows open it; `?s=` a body
+ *   saved from the Planner, in the last group.
  */
 export function Progetti() {
   return useFormato() === "telefono" ? <ProgettiTelefono /> : <ProgettiDesktop />
 }
 
-// Desktop page on board v139: list card left, chosen project right
-function ProgettiDesktop() {
-  const pg = usePaginaDeiProgetti(false)
-  const { elenco, progetti, scelto } = pg
-  const [aperti, setAperti] = useState<Partial<Record<Gruppo, boolean>>>({})
-  const domanda = pg.domanda > 0 && (
-    <CartaPrimaLettura dove="progetti" asked={pg.domanda} formato="desktop" />
-  )
-
-  const corpo = corpoDeiProgetti({
-    legge: elenco.isPending,
-    muto: !elenco.data,
-    vuoto: progetti.length === 0,
-    domanda,
-    onRiprova: () => void elenco.refetch(),
-  })
-
-  const elencoDeiGruppi = (
+/** The list card: search, order, the first reading's question, the groups, the saved bodies last. */
+function ElencoDeiProgetti({
+  pg,
+  solari,
+  scelto,
+  domanda,
+}: {
+  pg: ReturnType<typeof usePaginaDeiProgetti>
+  solari: SolariDellaPagina
+  scelto: Riga | null
+  domanda: ReactNode
+}) {
+  const cerca = pg.cerca.trim()
+  return (
     <Carta formato="desktop" padding="s-6 s-5" gap="s-5" etichetta={t("projects.list")}>
       <div className="al-colonna al-spazio-3">
         <input
@@ -114,78 +116,100 @@ function ProgettiDesktop() {
       </div>
       {domanda}
       {pg.senzaCasa && <ProgettiSenzaSito formato="desktop" />}
-      {pg.nessuno && (
+      {pg.nessuno && solari.righe.length === 0 && (
         <span className="al-prog__blocco-5 al-testo al-testo--testo">
-          {t("search.nothing", { q: pg.cerca.trim() })}
+          {t("search.nothing", { q: cerca })}
         </span>
       )}
-      {GRUPPI.map((g) => {
-        const tutte = pg.righeDel(g)
-        const sempre = g === "running" || !!pg.cerca.trim() || tutte.length <= RIGHE_CHIUSE
-        const aperto = sempre || !!aperti[g]
-        const viste = aperto
-          ? tutte
-          : [
-              ...tutte.slice(0, RIGHE_CHIUSE),
-              ...tutte.slice(RIGHE_CHIUSE).filter((p) => p.id === scelto?.id),
-            ]
-        return (
-          <div key={g} className="al-colonna al-spazio-2">
-            <span className="al-prog__riga-4">
-              <b className="al-testo al-testo--nota al-testo--forte al-testo--di-fila">
-                {
-                  `${t(NOME_GRUPPO[g]).toUpperCase()} · ${numero(tutte.length)}` /* glifo-ok: punto della tavola */
-                }
-              </b>
-            </span>
-            {viste.map((p) => (
-              <RigaDelProgetto
-                key={p.id}
-                p={p}
-                scelto={p.id === scelto?.id}
-                nuovo={p.id === pg.nuovo}
-                onScegli={() => pg.scegli(p.id)}
-              />
-            ))}
-            {!sempre && (
-              <a
-                href="#"
-                onClick={gesto(() => setAperti({ ...aperti, [g]: !aperto }))}
-                aria-expanded={aperto ? "true" : "false"}
-                className="al-bottone al-bottone--contorno al-bottone--blocco al-bottone--a-sinistra al-prog__blocco-8"
-              >
-                {aperto ? t("action.showLess") : t("projects.more", { n: numero(tutte.length) })}
-              </a>
-            )}
-            {tutte.length === 0 && (
-              <span className="al-prog__blocco-9 al-testo al-testo--piccolo al-testo--tenue">
-                {pg.cerca.trim() ? t("projects.search.noneHere") : t(VUOTO_GRUPPO[g])}
-              </span>
-            )}
-          </div>
-        )
-      })}
+      {GRUPPI.map((g) => (
+        <GruppoDellElenco
+          key={g}
+          nome={NOME_GRUPPO[g]}
+          vuoto={VUOTO_GRUPPO[g]}
+          intero={g === "running"}
+          cerca={cerca}
+          righe={pg.righeDel(g)}
+          scelto={scelto?.id}
+          riga={(p) => (
+            <RigaDelProgetto
+              key={p.id}
+              p={p}
+              scelto={p.id === scelto?.id}
+              nuovo={p.id === pg.nuovo}
+              onScegli={() => pg.scegli(p.id)}
+            />
+          )}
+        />
+      ))}
+      <GruppoDellElenco
+        nome="ui.word.solarSystem"
+        vuoto="projects.group.solar.empty"
+        cerca={cerca}
+        righe={solari.righe}
+        scelto={solari.scelto?.id}
+        riga={(p) => (
+          <RigaSolare
+            key={p.id}
+            p={p}
+            scelto={p.id === solari.scelto?.id}
+            nuovo={p.id === solari.nuovo}
+            onScegli={() => solari.scegli(p.id)}
+          />
+        )}
+      />
     </Carta>
   )
+}
+
+/** The two lists as one page: read when both are, tried again together. */
+function statoDegliElenchi(
+  elenco: ReturnType<typeof usePaginaDeiProgetti>["elenco"],
+  solari: SolariDellaPagina["elenco"],
+) {
+  return {
+    legge: elenco.isPending || solari.isPending,
+    muto: !elenco.data || !solari.data,
+    onRiprova: () => {
+      void elenco.refetch()
+      void solari.refetch()
+    },
+  }
+}
+
+// Desktop page on board v139: list card left, chosen project right
+function ProgettiDesktop() {
+  const pg = usePaginaDeiProgetti(false)
+  const { progetti } = pg
+  const solari = useSolariDellaPagina(pg.cerca, pg.ordine, progetti.length)
+  // one card at a time: a saved body in the address takes the place of the first project
+  const scelto = solari.scelto ? null : pg.scelto
+  const domanda = pg.domanda > 0 && (
+    <CartaPrimaLettura dove="progetti" asked={pg.domanda} formato="desktop" />
+  )
+  const corpo = corpoDeiProgetti({
+    ...statoDegliElenchi(pg.elenco, solari.elenco),
+    vuoto: progetti.length + solari.tutti.length === 0,
+    domanda,
+  })
 
   return (
     <Cornice formato="desktop">
       <Tema foglio="nuovo">
         <div className="al-colonna al-spazio-5">
-          {elenco.data && progetti.length > 0 && (
+          {corpo === null && (
             <div className="al-comune__riga-64">
               <span className="al-solo-voce al-testo al-testo--forte al-testo--titolo-grande">
                 {t("nav.projects")}
               </span>
               <span className="al-testo al-testo--testo al-testo--tenue">
-                {sottotitoloDeiProgetti(progetti)}
+                {sottotitoloDeiProgetti(progetti, solari.tutti.length)}
               </span>
             </div>
           )}
           {corpo}
           {corpo === null && (
             <div className="al-prog__centro-1 al-prog__blocco-1" data-vista="desktop">
-              {elencoDeiGruppi}
+              <ElencoDeiProgetti pg={pg} solari={solari} scelto={scelto} domanda={domanda} />
               {scelto !== null && (
                 <ProgettiScheda
                   key={scelto.id}
@@ -195,11 +219,68 @@ function ProgettiDesktop() {
                   senzaCasa={pg.senzaCasa}
                 />
               )}
+              {solari.scelto && (
+                <SchedaSolare
+                  key={`s${solari.scelto.id}`}
+                  p={solari.scelto}
+                  onVia={() => solari.scegli(null)}
+                />
+              )}
             </div>
           )}
         </div>
       </Tema>
     </Cornice>
+  )
+}
+
+/** A group of the list (`gruppi`, 208): its name and count, three rows and the chosen one until it
+ *  is opened; whole when `intero` and while searching. */
+function GruppoDellElenco<R extends { id: number }>({
+  nome,
+  vuoto,
+  intero = false,
+  cerca,
+  righe,
+  scelto,
+  riga,
+}: {
+  nome: Chiave
+  vuoto: Chiave
+  intero?: boolean
+  cerca: string
+  righe: R[]
+  scelto: number | undefined
+  riga: (r: R) => ReactNode
+}) {
+  const [voluto, setVoluto] = useState(false)
+  const sempre = intero || cerca !== "" || righe.length <= RIGHE_CHIUSE
+  const aperto = sempre || voluto
+  const viste = righe.filter((r, i) => aperto || i < RIGHE_CHIUSE || r.id === scelto)
+  return (
+    <div className="al-colonna al-spazio-2">
+      <span className="al-prog__riga-4">
+        <b className="al-testo al-testo--nota al-testo--forte al-testo--di-fila">
+          {`${t(nome).toUpperCase()} \u00b7 ${numero(righe.length)}`}
+        </b>
+      </span>
+      {viste.map(riga)}
+      {!sempre && (
+        <a
+          href="#"
+          onClick={gesto(() => setVoluto(!aperto))}
+          aria-expanded={aperto ? "true" : "false"}
+          className="al-bottone al-bottone--contorno al-bottone--blocco al-bottone--a-sinistra al-prog__blocco-8"
+        >
+          {aperto ? t("action.showLess") : t("projects.more", { n: numero(righe.length) })}
+        </a>
+      )}
+      {righe.length === 0 && (
+        <span className="al-prog__blocco-9 al-testo al-testo--piccolo al-testo--tenue">
+          {t(cerca ? "projects.search.noneHere" : vuoto)}
+        </span>
+      )}
+    </div>
   )
 }
 

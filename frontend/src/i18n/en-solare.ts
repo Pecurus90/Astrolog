@@ -128,6 +128,8 @@ export const enSolare = {
   "solar.filter.ha": "H\u03b1",
   "solar.filter.continuum": "Solar Continuum",
   "solar.filter.cak": "CaK",
+  "solar.save.new": "Save as a project",
+  "solar.save.open": "Open in Projects \u2197",
 
   "solar.note.nearSun": "{g} from the Sun: never look for it by eye or with the finder.",
   "solar.note.corrector": "At {alt} the atmospheric dispersion corrector (ADC) is needed.",

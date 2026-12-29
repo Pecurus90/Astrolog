@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import { type SensorOut, useSensori, useSetupDellAttrezzatura } from "./api/planner"
+import { type ProgettoSolareAperto, useProgettoSolare } from "./api/progettiSolari"
 import {
   type CampoChiesto,
   type CampoDelCorpo,
@@ -39,7 +40,8 @@ export interface Mosaico {
   acceso: boolean
   /** Drawing a zone instead of the whole body. */
   aZona: boolean
-  zona: ZonaDelMosaico | null
+  /** As drawn here, or `salvata`: the opened project's, read where it is at the hour shown. */
+  zona: ZonaDelMosaico | "salvata" | null
   sovrapposizione: number
 }
 // The mosaic a body starts with: off, the whole of it.
@@ -121,39 +123,90 @@ function useSetupSolare(corpo: Corpo, iniziale: number | null) {
   }
 }
 
-/** The hour looked at; null: the page follows the clock. Until one is chosen it starts where the
- *  body does, decided once: at dusk or dawn an open page must not jump. */
-function useOra(corpo: Corpo) {
-  const [scelta, setAt] = useState<string | null | undefined>(undefined)
-  const [parte, setParte] = useState<{ corpo: Corpo; at: string | null } | null>(null)
-  const decisa = parte?.corpo === corpo ? parte : null
-  const aperta = scelta === undefined && !decisa
-  const orologio = useCorpo(corpo, null, aperta).data
-  if (aperta && orologio?.here) setParte({ corpo, at: partenza(corpo, orologio) })
-  return { at: scelta === undefined ? (decisa?.at ?? null) : scelta, setAt }
+/** The saved project a page opens on, and the hour it starts from: its zone is where it is then. */
+export interface Avvio {
+  progetto: ProgettoSolareAperto
+  at: string | null
 }
 
-/** What is chosen on the page of a body: hour, Barlow, filter, angle, mosaic, look. */
-function useScelte(corpo: Corpo) {
-  const { at, setAt } = useOra(corpo)
-  const [fattore, setFattore] = useState(1)
+/** Where a body's page starts, decided once: at dusk or dawn an open page must not jump. */
+function usePartenza(corpo: Corpo, serve: boolean, gia: Avvio | null = null) {
+  const [parte, setParte] = useState(gia && { corpo, at: gia.at })
+  const decisa = parte?.corpo === corpo ? parte : null
+  const aperta = serve && !decisa
+  const orologio = useCorpo(corpo, null, aperta)
+  if (aperta && orologio.data) setParte({ corpo, at: partenza(corpo, orologio.data) })
+  return { parte: decisa, orologio }
+}
+
+/** Reads the saved project the address asks, its zone at the hour the page starts from. `rifai`:
+ *  it did not come. A project that is gone, or of another body, starts nothing. */
+export function useAvvio(corpo: Corpo, id: number | null) {
+  const { parte, orologio } = usePartenza(corpo, id !== null)
+  const at = parte?.at ?? null
+  const aperto = useProgettoSolare(parte && id, at)
+  if (id === null) return { legge: false, rifai: null, avvio: null }
+  const letta = parte ? aperto : orologio
+  const progetto = aperto.data?.body === corpo ? aperto.data : null
+  return {
+    legge: aperto.isPending,
+    // only a first reading that failed: a later one keeps the page and its choices
+    rifai: letta.isLoadingError ? () => void letta.refetch() : null,
+    avvio: progetto && { progetto, at },
+  }
+}
+
+/** The hour looked at; null: the page follows the clock. Until one is chosen, where it starts. */
+function useOra(corpo: Corpo, avvio: Avvio | null) {
+  const [scelta, setAt] = useState<string | null | undefined>(undefined)
+  const { parte } = usePartenza(corpo, scelta === undefined, avvio)
+  return { at: scelta === undefined ? (parte?.at ?? null) : scelta, setAt }
+}
+
+/** The choices a page starts with: a saved project's, or none made. */
+function primeScelte(p: ProgettoSolareAperto | undefined): {
+  fattore: number
+  filtro: FiltroPlanetario
+  rot: number
+  mosaico: Mosaico
+} {
+  if (!p) return { fattore: 1, filtro: "none", rot: 0, mosaico: MOSAICO }
+  const mosaico = p.mosaic && {
+    acceso: true,
+    aZona: p.zone !== null,
+    zona: p.zone && ("salvata" as const),
+    sovrapposizione: p.mosaic.overlap_pct,
+  }
+  return {
+    fattore: p.factor,
+    filtro: p.filter,
+    rot: p.rotation_deg,
+    mosaico: mosaico ?? MOSAICO,
+  }
+}
+
+/** What is chosen on the page of a body: hour, Barlow, filter, angle, mosaic, look. It starts from
+ *  the saved project the page opened on. */
+function useScelte(corpo: Corpo, avvio: Avvio | null) {
+  const [prime] = useState(() => primeScelte(avvio?.progetto))
+  const { at, setAt } = useOra(corpo, avvio)
+  const [fattore, setFattore] = useState(prime.fattore)
   // a filter belongs to its body: another one starts without
-  const [filtro, setFiltro] = useState<{ corpo: Corpo; f: FiltroPlanetario } | null>(null)
-  const [rot, setRot] = useState(0)
-  const [mosaico, setMosaico] = useState(MOSAICO)
+  const [filtro, setFiltro] = useState({ corpo, f: prime.filtro })
+  const [rot, setRot] = useState(prime.rot)
+  const [mosaico, setMosaico] = useState(prime.mosaico)
   const [sguardo, setSguardo] = useState<Sguardo>(SGUARDO)
   return {
     at,
     setAt,
     fattore,
     setFattore,
-    filtro: filtro?.corpo === corpo ? filtro.f : ("none" as const),
+    filtro: filtro.corpo === corpo ? filtro.f : ("none" as const),
     setFiltro: (f: FiltroPlanetario) => setFiltro({ corpo, f }),
     rot,
     gira: (g: number) => setRot(giro(g)),
     mosaico,
     setMosaico,
-    zona: mosaico.aZona ? mosaico.zona : null,
     conMosaico: LARGHI.has(corpo) && mosaico.acceso,
     sguardo,
     setSguardo,
@@ -164,10 +217,20 @@ function useScelte(corpo: Corpo) {
   }
 }
 
+/** The zone on the disc at the hour shown. A saved one follows its place; `zonaLetta`: it is
+ *  this hour's, not the one of the hour before. */
+function useZona(scelta: Mosaico["zona"], progetto: Avvio["progetto"] | null, ora: string | null) {
+  const sua = scelta === "salvata" ? progetto : null
+  const { data, isPlaceholderData } = useProgettoSolare(sua && sua.id, ora)
+  if (scelta !== "salvata") return { zona: scelta, zonaLetta: true }
+  const da = data ?? sua
+  return { zona: da && da.zone, zonaLetta: data !== undefined && !isPlaceholderData }
+}
+
 /** The body through the setup, as the choices ask it; null: not yet, or no setup. */
 function useCampoScelto(
   corpo: Corpo,
-  s: ReturnType<typeof useScelte>,
+  s: ReturnType<typeof useScelte> & { zona: ZonaDelMosaico | null },
   chi: Chi | null,
   dati: DatiDelCorpo | undefined,
 ) {
@@ -188,20 +251,23 @@ function useCampoScelto(
 }
 
 /** The body, the hour, the setup and what is asked of them; the answers of the backend. */
-export function usePianoSolare(corpo: Corpo, setupIniziale: number | null) {
-  const s = useScelte(corpo)
+export function usePianoSolare(corpo: Corpo, setupIniziale: number | null, avvio: Avvio | null) {
+  const s = useScelte(corpo, avvio)
   // one choice for the Sun: the picture and the numbers follow the same filter
   const luce: LuceDelSole = s.filtro === "ha" ? "ha" : "white"
   const dati = useCorpo(corpo, s.at)
-  const setup = useSetupSolare(corpo, setupIniziale)
+  const setup = useSetupSolare(corpo, avvio?.progetto.rig_id ?? setupIniziale)
+  const ora = s.at ?? dati.data?.at ?? null
+  const z = useZona(s.mosaico.aZona ? s.mosaico.zona : null, avvio && avvio.progetto, ora)
   return {
     ...s,
+    ...z,
     luce,
     dati,
     setup,
     /** The instant shown. */
-    ora: s.at ?? dati.data?.at ?? null,
-    campo: useCampoScelto(corpo, s, setup.chiesto, dati.data),
+    ora,
+    campo: useCampoScelto(corpo, { ...s, zona: z.zona }, setup.chiesto, dati.data),
     sole: useSoleDiOggi(corpo === "sun" ? luce : null),
   }
 }

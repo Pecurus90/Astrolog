@@ -3193,6 +3193,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/solar-projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Solar Project List
+         * @description The Moon, the Sun and the planets saved from the Planner, last made first.
+         */
+        get: operations["solar_project_list"];
+        put?: never;
+        /**
+         * Create Solar Project
+         * @description Salva come progetto. 404 `rig_not_found`; 409 `project_exists` with its `project_id`: the
+         *     same choices are there; 422 `empty_zone`, `out_of_ephemeris`.
+         */
+        post: operations["create_solar_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/solar-projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Solar Project Detail
+         * @description One project, as the Planner opens it: a zone follows its place on the Moon, or on the Sun's
+         *     disc, to where it is at that instant. 404 `project_not_found`; 422 `out_of_ephemeris`.
+         */
+        get: operations["solar_project_detail"];
+        /**
+         * Replace Solar Project
+         * @description Aggiorna il progetto: every choice, as the Planner shows it now. 404 `project_not_found`,
+         *     `rig_not_found`; 409 `project_exists`: another project has these choices; 422 as creating.
+         */
+        put: operations["replace_solar_project"];
+        post?: never;
+        /**
+         * Delete Solar Project
+         * @description The project goes; nothing else changes. 404 `project_not_found`.
+         */
+        delete: operations["delete_solar_project"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/statistics": {
         parameters: {
             query?: never;
@@ -5344,7 +5399,7 @@ export interface components {
          */
         BodyMosaicIn: {
             /** @description Null: the whole body, the Moon where it is lit. */
-            zone?: components["schemas"]["Zone"] | null;
+            zone?: components["schemas"]["Zone-Input"] | null;
             /**
              * Overlap Pct
              * @default 20
@@ -16764,6 +16819,173 @@ export interface components {
          */
         Slot: "optics" | "camera" | "reducer" | "filter_wheel" | "spacer" | "mount" | "focuser" | "guide" | "guide_camera" | "software";
         /**
+         * SolarMosaic
+         * @description The mosaic of a saved body.
+         */
+        SolarMosaic: {
+            /** Overlap Pct */
+            overlap_pct: number;
+            /**
+             * Whole
+             * @description False: a zone drawn on it.
+             */
+            whole: boolean;
+            /**
+             * Place
+             * @description What the middle of a zone of the Moon is called, IAU's name; null: no name, no zone, or the Sun.
+             */
+            place: string | null;
+        };
+        /**
+         * SolarProjectDetail
+         * @description One project, with its zone where it is on the disc at an instant: the Planner opens on it.
+         */
+        SolarProjectDetail: {
+            /** Id */
+            id: number;
+            /**
+             * Body
+             * @enum {string}
+             */
+            body: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /**
+             * Rig Id
+             * @description Null when no rig has its key any more.
+             */
+            rig_id: number | null;
+            /** Rig Title */
+            rig_title: string | null;
+            /**
+             * Factor
+             * @description Reducer below 1, Barlow above; 1: none.
+             */
+            factor: number;
+            filter: components["schemas"]["PlanetaryFilter"];
+            /** Rotation Deg */
+            rotation_deg: number;
+            /** @description Null: a single field. */
+            mosaic: components["schemas"]["SolarMosaic"] | null;
+            /** Created At */
+            created_at: string;
+            /** @description Arcsec from the disc's middle, x toward West and y toward South, North up; null: no zone. */
+            zone: components["schemas"]["Zone-Output"] | null;
+        };
+        /**
+         * SolarProjectEdit
+         * @description Request to update a saved body with every choice as the Planner shows it now.
+         */
+        SolarProjectEdit: {
+            /**
+             * At
+             * @description The instant, with its offset; null: now.
+             */
+            at?: string | null;
+            /**
+             * Factor
+             * @description Reducer below 1, Barlow above, in front of the setup's own.
+             * @default 1
+             */
+            factor: number;
+            /** @default none */
+            filter: components["schemas"]["PlanetaryFilter"];
+            /**
+             * Rotation Deg
+             * @description From North through East.
+             * @default 0
+             */
+            rotation_deg: number;
+            /**
+             * Body
+             * @enum {string}
+             */
+            body: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /** Rig Id */
+            rig_id: number;
+            /** @description Null: a single field. Kept for the Moon and the Sun alone. */
+            mosaic?: components["schemas"]["BodyMosaicIn"] | null;
+            /**
+             * Same Zone
+             * @description The zone was not drawn again: the project keeps its own, `mosaic.zone` is not read. Behind the limb the zone shown is not the saved place.
+             * @default false
+             */
+            same_zone: boolean;
+        };
+        /**
+         * SolarProjectIn
+         * @description Request to save a body as the Planner shows it: whole, on a rig of Attrezzatura. `at`: the
+         *     instant the zone was drawn at.
+         */
+        SolarProjectIn: {
+            /**
+             * At
+             * @description The instant, with its offset; null: now.
+             */
+            at?: string | null;
+            /**
+             * Factor
+             * @description Reducer below 1, Barlow above, in front of the setup's own.
+             * @default 1
+             */
+            factor: number;
+            /** @default none */
+            filter: components["schemas"]["PlanetaryFilter"];
+            /**
+             * Rotation Deg
+             * @description From North through East.
+             * @default 0
+             */
+            rotation_deg: number;
+            /**
+             * Body
+             * @enum {string}
+             */
+            body: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /** Rig Id */
+            rig_id: number;
+            /** @description Null: a single field. Kept for the Moon and the Sun alone. */
+            mosaic?: components["schemas"]["BodyMosaicIn"] | null;
+        };
+        /**
+         * SolarProjectList
+         * @description Answer of `GET /solar-projects`: last made first.
+         */
+        SolarProjectList: {
+            /** Projects */
+            projects: components["schemas"]["SolarProjectRow"][];
+        };
+        /**
+         * SolarProjectRow
+         * @description A row of Progetti, group Sistema solare: no hours, no goal.
+         */
+        SolarProjectRow: {
+            /** Id */
+            id: number;
+            /**
+             * Body
+             * @enum {string}
+             */
+            body: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /**
+             * Rig Id
+             * @description Null when no rig has its key any more.
+             */
+            rig_id: number | null;
+            /** Rig Title */
+            rig_title: string | null;
+            /**
+             * Factor
+             * @description Reducer below 1, Barlow above; 1: none.
+             */
+            factor: number;
+            filter: components["schemas"]["PlanetaryFilter"];
+            /** Rotation Deg */
+            rotation_deg: number;
+            /** @description Null: a single field. */
+            mosaic: components["schemas"]["SolarMosaic"] | null;
+            /** Created At */
+            created_at: string;
+        };
+        /**
          * SolverOut
          * @description Where the app takes the solver from, and **what** it deduced that from.
          *
@@ -20078,7 +20300,21 @@ export interface components {
          * Zone
          * @description Two opposite corners of a rectangle drawn on the screen plane.
          */
-        Zone: {
+        "Zone-Input": {
+            /** X0 */
+            x0: number;
+            /** Y0 */
+            y0: number;
+            /** X1 */
+            x1: number;
+            /** Y1 */
+            y1: number;
+        };
+        /**
+         * Zone
+         * @description Two opposite corners of a rectangle drawn on the screen plane.
+         */
+        "Zone-Output": {
             /** X0 */
             x0: number;
             /** Y0 */
@@ -24898,6 +25134,159 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MoonPlace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    solar_project_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolarProjectList"];
+                };
+            };
+        };
+    };
+    create_solar_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolarProjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolarProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    solar_project_detail: {
+        parameters: {
+            query?: {
+                /** @description The instant; without it, now. */
+                at?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolarProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_solar_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolarProjectEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolarProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_solar_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDeleted"];
                 };
             };
             /** @description Validation Error */

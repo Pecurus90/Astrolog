@@ -212,11 +212,10 @@ senza previsione niente.
 
 ### Sistema solare: progetto, blocco, export (Marco, 19/10/2026)
 
-- **Progetto**, dal Planner («Salva come progetto»), senza ore da raggiungere: corpo; setup (ottica
-  · camera, barlow o riduttore); per Luna e Sole mosaico «Intero» o «Zona», pannelli numerati,
-  sovrapposizione (20%), ordine (Luna dal terminatore, Sole riga per riga); filtro dalla ruota o
-  «Nessun filtro», Sole «Luce bianca · Hα»; ripresa per pannello (per filtro sui pianeti): posa in
-  ms e frame, con durata e fps calcolati («2000 frame · 5 ms · circa 40 s»), «Regione» facoltativa.
+- **Progetto**, dal Planner («Salva come progetto»), senza ore da raggiungere: costruito il
+  29/12/2026, campi in [`sistema-solare.md`](sistema-solare.md), *Salvato in Progetti*. **Non ancora**, con
+  chi esegue il video (sotto): ripresa per pannello (per filtro sui pianeti), posa in ms e frame, con
+  durata e fps calcolati («2000 frame · 5 ms · circa 40 s»), «Regione» facoltativa.
 - **Blocco**: «Luna · mosaico 12 pannelli · 18 min», pannelli come tacche; «Giove · R G B · 3 × 1
   min». Durata = pannelli × (ripresa + spostamento fra pannelli).
 - **Puntare senza stelle**: l'app calcola distanza e angolo di ogni pannello dal centro del corpo;

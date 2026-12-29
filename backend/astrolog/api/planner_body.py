@@ -207,7 +207,7 @@ def planner_body(
 
 
 # The bodies wide enough for a mosaic, and near enough for a pixel in kilometres.
-_WIDE = frozenset({"sun", "moon"})
+WIDE = frozenset({"sun", "moon"})
 
 
 def _optics(s: Setup) -> Optics:
@@ -246,7 +246,7 @@ def planner_body_frame(
     bare = _optics(setup)
     optics = bare.with_factor(asked.factor)
     g = globe.globes(body, [now], (home.latitude, home.longitude))[0]
-    wide = body in _WIDE
+    wide = body in WIDE
     return PlannerBodyFrame(
         rig_id=setup.rig_id,
         name=setup.name,

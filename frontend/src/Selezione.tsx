@@ -21,6 +21,7 @@ import { SceltaIcone } from "./componenti/SceltaIcone"
 import { type Formato, Tema } from "./componenti/Tema"
 import { numero, peso, t, maiuscola } from "./i18n"
 import { tintaDi } from "./MisureDati"
+import { idDi } from "./scritto"
 import { type Bozza, type ErroreFormula, Soglie } from "./SelezioneSoglie"
 import {
   ALTRE_MISURE,
@@ -137,12 +138,6 @@ function Testa({ tel }: { tel: boolean }) {
       </Link>
     </div>
   )
-}
-
-// a project's id from the address, null when it is not one
-const idDi = (s: string | null): number | null => {
-  const n = Number(s)
-  return s && Number.isInteger(n) && n > 0 ? n : null
 }
 
 // where the frames come from and their view: board v139 starts from a project in progress; a

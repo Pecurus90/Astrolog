@@ -22,6 +22,7 @@ export const itProgetti = {
   "projects.group.stalled.empty": "Nessun progetto fermo.",
   "projects.group.finished": "Finiti",
   "projects.group.finished.empty": "Nessun progetto finito.",
+  "projects.group.solar.empty": "Nessun corpo salvato dal Planner.",
 
   "projects.row.reached": "obiettivo raggiunto",
   "projects.row.next": "prossima: {giorno} \u00b7 {ore} visibili",
@@ -76,6 +77,8 @@ export const itProgetti = {
   "projects.proposal": "Obiettivo raggiunto. Segnarlo come finito?",
   "projects.delete.aria": "Eliminare il progetto?",
   "projects.delete.what": "Il progetto sparisce. I frame restano nell'archivio.",
+  "projects.solar.open": "Apri nel Planner \u2197",
+  "projects.solar.delete.what": "Il progetto sparisce.",
   "projects.delete.failed": "Non eliminato: AstroLog non risponde, riprova.",
 
   "projects.edit.aria": "Modifica il progetto",

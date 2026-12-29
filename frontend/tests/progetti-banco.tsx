@@ -115,6 +115,7 @@ export function progetti(
         { stato: 200, corpo: schede[r.id as number] ?? scheda(r) },
       ]),
     ),
+    "/api/v1/solar-projects": { stato: 200, corpo: { projects: [] } },
     "/api/v1/projects": {
       stato: 200,
       corpo: { projects: righe, home_site: casa, offers },

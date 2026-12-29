@@ -28,6 +28,7 @@ from . import (
     rig_filters,
     site_horizon,
     site_requeue,
+    solar_projects,
 )
 
 log = logging.getLogger(__name__)
@@ -73,8 +74,11 @@ _SAMPLE = (
 _ROOTS = "SELECT id, path, name, retired_at, sample_json FROM pipeline_roots ORDER BY id"
 
 
-# How a row of the file meets the one here; the computers with N.I.N.A. alone are left as they are.
+# How a row of the file meets the one here.
 _REPLACE = "REPLACE"
+# Here the row of the database wins: an older file would bring a computer's dead key back (ADR
+# 0055); a project of the Solar system equal to the file's keeps its number.
+_LEFT_AS_THEY_ARE: Final = frozenset({"nina_computers", "solar_projects"})
 
 
 class BackupError(ValueError):
@@ -228,6 +232,7 @@ _ANSWERS: Final = (
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
     "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night", "rig_filters",
     "register_notes", "report_template", "report_issues", "push_devices", "phones",
+    "solar_projects",
 )  # fmt: skip
 
 
@@ -236,7 +241,7 @@ _COUNTED: Final = (
     "declarations", "header_aliases", "camera_biases", "selection_rules", "selection_formulas",
     "projects", "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night",
     "rig_filters", "register_notes", "report_template", "report_issues", "push_devices",
-    "phones",
+    "phones", "solar_projects",
 )  # fmt: skip
 
 
@@ -325,8 +330,7 @@ def _restore_answers(
         if table in ("report_template", "report_issues"):
             continue  # checked field by field, below: it may be someone else's
         marks = ", ".join("?" * len(columns))  # segnaposto-ok: the columns, not the rows
-        # a computer already here stays: an older file would bring a dead key back (ADR 0055)
-        clash = "IGNORE" if table == "nina_computers" else _REPLACE
+        clash = "IGNORE" if table in _LEFT_AS_THEY_ARE else _REPLACE
         conn.executemany(
             f"INSERT OR {clash} INTO {table} ({', '.join(columns)}) VALUES ({marks})",  # noqa: S608
             # a file older than a column lacks it: not written
@@ -406,6 +410,8 @@ _SELECTION: Final = (
     ("selection_formulas", ("rig_key", "filter_key", "group_key", "draft", "text", "enabled")),
     # "Finito" in the first reading's question (ADR 0052)
     ("project_offer_answers", ("catalog_slug", "rig_key", "answered_at")),
+    # the Moon, the Sun and the planets saved from the Planner (sistema-solare.md)
+    ("solar_projects", (*solar_projects.COLUMNS, "created_at")),
     # Impostazioni > N.I.N.A., by camera name
     ("nina_camera_start", ("camera", "band", "binning")),
     # the computers with N.I.N.A.: the key's hash, so the plugin keeps entering (ADR 0055)

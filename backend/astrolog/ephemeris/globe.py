@@ -230,6 +230,21 @@ def place_on_disc(g: Globe, x_arcsec: float, y_arcsec: float) -> tuple[float, fl
     return math.degrees(lat), float(_signed(np.asarray(g.meridian_deg + lon)))
 
 
+def point_of_place(g: Globe, latitude_deg: float, longitude_deg: float) -> tuple[float, float]:
+    """`place_on_disc` the other way: arcsec West and South of the disc's middle. A place gone
+    behind the limb is on the limb, on its side."""
+    p, b = math.radians(g.axis_deg), math.radians(g.latitude_deg)
+    lat, lon = math.radians(latitude_deg), math.radians(longitude_deg - g.meridian_deg)
+    right = math.cos(lat) * math.sin(lon)
+    up = math.sin(lat) * math.cos(b) - math.cos(lat) * math.cos(lon) * math.sin(b)
+    toward = math.sin(lat) * math.sin(b) + math.cos(lat) * math.cos(lon) * math.cos(b)
+    # one in front of the limb; behind it, what brings the place to the limb
+    scale = g.diameter_arcsec / 2 / math.hypot(right, up, max(toward, 0))
+    x = right * math.cos(p) - up * math.sin(p)
+    y = -right * math.sin(p) - up * math.cos(p)
+    return x * scale, y * scale
+
+
 def jupiter_second_system(
     instants: Sequence[dt.datetime], site: tuple[float, float] | None = None
 ) -> list[float]:

@@ -473,6 +473,11 @@ export function minuscola(s: string): string {
   return s.charAt(0).toLowerCase() + s.slice(1)
 }
 
+/** Le parti di una riga che ci sono, col punto in mezzo: *Luna - mosaico - R*. */
+export function unisci(parti: readonly (string | null | false | undefined)[]): string {
+  return parti.filter(Boolean).join(" \u00b7 ")
+}
+
 /** Il titolo di una notte (tavola v76): *Domenica 20 settembre 2026*, l'iniziale maiuscola. */
 export function dataLunga(data: string): string {
   const scritta = new Intl.DateTimeFormat(lingua, {

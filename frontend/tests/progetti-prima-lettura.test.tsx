@@ -134,6 +134,7 @@ describe("la domanda in Progetti", () => {
 
 describe("la domanda sulla Dashboard", () => {
   const conDomanda = (asked: number) => ({
+    "/api/v1/solar-projects": { stato: 200, corpo: { projects: [] } },
     "/api/v1/projects": {
       stato: 200,
       corpo: { projects: [], home_site: "Cima Ekar", offers: { asked, later: false } },

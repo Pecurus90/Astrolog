@@ -8,7 +8,7 @@ import type {
 } from "./api/solare"
 import type { Esito } from "./componenti/Pillola"
 import { alPiu, decimali, gradi, numero, oraDelSito, t } from "./i18n"
-import { INTERNI, LARGHI, angolo, conSegno, durataDelVideo } from "./PlannerSolareDati"
+import { INTERNI, LARGHI, angolo, conSegno, durataDelVideo, mosaicoDi } from "./PlannerSolareDati"
 
 /** A number of the Ripresa: its label, itself, a verdict and a line under it. */
 interface Voce {
@@ -40,7 +40,7 @@ function voceDelCampo(c: CampoDelCorpo): Voce {
     g: c.fits
       ? { esito: "buona", testo: t("planner.frame.fit.fits") }
       : { esito: "incerta", testo: t("solar.shot.out") },
-    s: !c.fits && pannelli ? t("ui.mosaic.panels", { n: numero(pannelli) }) : undefined,
+    s: !c.fits && pannelli ? mosaicoDi(pannelli) : undefined,
   }
 }
 

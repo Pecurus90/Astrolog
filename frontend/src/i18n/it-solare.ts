@@ -132,6 +132,8 @@ export const itSolare = {
   "solar.filter.ha": "H\u03b1",
   "solar.filter.continuum": "Solar Continuum",
   "solar.filter.cak": "CaK",
+  "solar.save.new": "Salva come progetto",
+  "solar.save.open": "Apri in Progetti \u2197",
 
   "solar.note.nearSun": "A {g} dal Sole: non cercarlo mai a occhio o col cercatore.",
   "solar.note.corrector": "A {alt} serve il correttore di dispersione atmosferica (ADC).",

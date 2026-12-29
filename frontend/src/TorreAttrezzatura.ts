@@ -1,7 +1,7 @@
 import type { SchedaTorre } from "./api/torre"
 import type { RigaEvento } from "./componenti/Eventi"
-import { decimali, numero, oraDelSito, t } from "./i18n"
-import { chiave, PUNTO } from "./TorreParole"
+import { decimali, numero, oraDelSito, t, unisci } from "./i18n"
+import { chiave } from "./TorreParole"
 
 /** The equipment of a card (board `stato`): a row per device N.I.N.A. tells of. */
 
@@ -19,9 +19,6 @@ const parola = (prefisso: string, codice: string): string => {
   return nota ? t(nota) : codice
 }
 
-// the parts of a row that have something to say
-const unisci = (...parti: string[]): string => parti.filter(Boolean).join(PUNTO)
-
 // the sensor; without a live status the last frame's
 function camera(c: SchedaTorre): Riga {
   const gradi = c.gear ? c.gear.camera_temp_c : (c.last_frame?.sensor_temp_c ?? null)
@@ -29,7 +26,7 @@ function camera(c: SchedaTorre): Riga {
   const freddo = c.gear?.cooler_pct ?? null
   const potenza = freddo === null ? "" : t("tower.gear.cooler", { n: numero(Math.round(freddo)) })
   return {
-    nome: unisci(t("tower.gear.camera", { gradi: temperatura(gradi) }), potenza),
+    nome: unisci([t("tower.gear.camera", { gradi: temperatura(gradi) }), potenza]),
     esito: "ok",
   }
 }
@@ -38,7 +35,7 @@ function camera(c: SchedaTorre): Riga {
 function montatura({ mount, side }: Attrezzi, riprende: boolean): Riga {
   if (mount === null) return null
   const lato = side ? t("tower.gear.side", { lato: parola("tower.side", side) }) : ""
-  const nome = unisci(t("tower.gear.mount", { stato: parola("tower.mount", mount) }), lato)
+  const nome = unisci([t("tower.gear.mount", { stato: parola("tower.mount", mount) }), lato])
   const ferma = mount === "parcheggiata" || mount === "ferma"
   return { nome, esito: riprende ? (ferma ? "inc" : "ok") : undefined }
 }

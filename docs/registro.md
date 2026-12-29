@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 869; senza fonte: 0.
-Fonti: C norma: 362; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; T tecnico: 301.
+Valori: 872; senza fonte: 0.
+Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; T tecnico: 303.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -122,9 +122,9 @@ Fonti: C norma: 362; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 | simbolo | valore | fonte |
 |---|---|---|
 | BodyMosaicIn.overlap_pct | `Field(OVERLAP_START_PCT, ge=0, le=50)` | D tavola v139 PlannerSolare2 |
-| BodyFrameIn.factor | `ge=0.2,` | D tavola v139 PlannerSolare2: up to 5 |
-| BodyFrameIn.factor | `le=5,` | D tavola v139 PlannerSolare2: up to 5 |
-| BodyFrameIn.rotation_deg | `lt=360,` | T |
+| BodyShotIn.factor | `ge=0.2,` | D tavola v139 PlannerSolare2: up to 5 |
+| BodyShotIn.factor | `le=5,` | D tavola v139 PlannerSolare2: up to 5 |
+| BodyShotIn.rotation_deg | `lt=360,` | T |
 
 ### api/models_planner_create.py
 
@@ -413,6 +413,12 @@ Fonti: C norma: 362; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 | SkyQuery.dec_deg | `Field(ge=-90, le=90)` | T |
 | SkyViewQuery.radius_deg | `Field(gt=0, le=180, description="From the centre to the view's corn...` | T |
 | SkyPointQuery.tolerance_deg | `Field(ge=0, le=10)` | T |
+
+### api/solar_projects.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| create_solar_project@router.post | `router.post("/solar-projects", response_model=SolarProjectDetail, s...` | C RFC 9110 15.3.2: 201 Created |
 
 ### api/statistics.py
 
@@ -1993,6 +1999,13 @@ Fonti: C norma: 362; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _WIDEST | `f"SELECT COALESCE(MAX(size_major_arcmin), 0) / {2 * ARCMIN_PER_DEG}...` | T |
+
+### spine/solar_projects.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _ON_DISC | `1 - 1e-9` | T |
+| _TURN | `360` | T |
 
 ### spine/stats_facts.py
 

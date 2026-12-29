@@ -4,6 +4,7 @@ import type {
   CorpoDalSito,
   DatiDelCorpo,
   Faccia,
+  FiltroPlanetario,
   ZonaDelMosaico,
 } from "./api/solare"
 import type { VistaDelGlobo } from "./PlannerSolareGlobo"
@@ -82,6 +83,16 @@ export function nomeDelCorpo(c: Corpo): string {
   if (c === "sun") return t("ui.word.sun")
   return t(`research.planet.${c}` as Chiave)
 }
+
+/** The filter's name on a body: on the Sun none is white light, elsewhere nothing to say. */
+export function filtroDelCorpo(c: Corpo, f: FiltroPlanetario): string | null {
+  if (f !== "none") return t(`solar.filter.${f}`)
+  return c === "sun" ? t("solar.sun.white") : null
+}
+
+/** A mosaic by how many panels it takes. */
+export const mosaicoDi = (n: number): string =>
+  n === 1 ? t("ui.word.mosaicPanels.one") : t("ui.mosaic.panels", { n: numero(n) })
 
 /** The bodies whose name begins as what is written, from three letters. */
 export function corpiPerNome(q: string): Corpo[] {

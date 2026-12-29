@@ -25,6 +25,12 @@ export function numeroScritto(scritto: string): number | undefined {
   return scritto.trim() === "" || Number.isNaN(n) ? undefined : n
 }
 
+/** An id of the address: a whole number from one up, or none. */
+export function idDi(s: string | null): number | null {
+  const n = Number(s)
+  return Number.isInteger(n) && n > 0 ? n : null
+}
+
 /** La stessa misura scritta all'italiana: la virgola e' il punto decimale. */
 export function misuraConVirgola(scritto: string, intero = false) {
   return misura(scritto.trim().replace(",", "."), intero)

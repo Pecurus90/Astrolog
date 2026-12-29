@@ -35,6 +35,7 @@ import { PlannerSolare } from "./PlannerSolare"
 import { CORPI, chiaveDelCorpo, corpoDellaChiave } from "./PlannerSolareDati"
 import { ErroreDeiProgetti } from "./ProgettiPezzi"
 import { usePreferenze } from "./preferenze"
+import { idDi } from "./scritto"
 import { useStanotte } from "./Stanotte"
 
 // [T] "Mostra tutti": the route has no ceiling, this one is above any catalogue's rows
@@ -106,9 +107,10 @@ export function Planner() {
   // the Solar system has its own address: the body is the mode
   const corpo = tel ? null : corpoDellaChiave(indirizzo.get("corpo"))
   const piano = indirizzo.get("piano")
-  // `setup`: the rig the plan opens on (Archivio, Progetti); `p`: a project, read once
-  const setupScritto = Number(indirizzo.get("setup"))
-  const setupIniziale = Number.isInteger(setupScritto) && setupScritto > 0 ? setupScritto : null
+  // `setup`: the rig the plan opens on (Archivio, Progetti); `p`: a project, read once;
+  // `progetto`: a saved body, as long as the page is its
+  const setupIniziale = idDi(indirizzo.get("setup"))
+  const progettoSolare = idDi(indirizzo.get("progetto"))
   const daProgetto = indirizzo.get("p")
   const progettiDaAprire = useProgetti(daProgetto !== null)
   const altezzaImp = impostazione(preferenze, "planner_alt_deg")
@@ -178,7 +180,7 @@ export function Planner() {
   const vaiAlCorpo = (c: Corpo | null) => {
     annullaVolo()
     const dopo = new URLSearchParams(indirizzo)
-    for (const k of ["sel", "piano", "corpo"]) dopo.delete(k)
+    for (const k of ["sel", "piano", "corpo", "progetto"]) dopo.delete(k)
     if (c) dopo.set("corpo", chiaveDelCorpo(c))
     setIndirizzo(dopo, { replace: true })
   }
@@ -519,6 +521,7 @@ export function Planner() {
             <PlannerSolare
               corpo={corpo}
               setupIniziale={setupIniziale}
+              progetto={progettoSolare}
               altezza={ALTEZZA.desktop}
               onCorpo={vaiAlCorpo}
               onSito={() => void vai("/impostazioni/siti")}

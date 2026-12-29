@@ -28,8 +28,8 @@ class BodyMosaicIn(BaseModel):
         return zone
 
 
-class BodyFrameIn(OneSetupIn):
-    """Request to frame a body: one setup, vera or di prova, its Barlow, filter and angle."""
+class BodyShotIn(BaseModel):
+    """How a body is shot, behind whatever setup: to look at it and to save it."""
 
     at: AwareDatetime | None = Field(None, description="The instant, with its offset; null: now.")
     # [D tavola v139 PlannerSolare2: up to 5] and down to any reducer
@@ -46,6 +46,11 @@ class BodyFrameIn(OneSetupIn):
         lt=360,  # [T] one turn, as the deep sky's
         description="From North through East.",
     )
+
+
+class BodyFrameIn(BodyShotIn, OneSetupIn):
+    """Request to frame a body: one setup, vera or di prova, its Barlow, filter and angle."""
+
     mosaic: BodyMosaicIn = Field(
         BodyMosaicIn(zone=None, overlap_pct=OVERLAP_START_PCT),
         description="Read for the Moon and the Sun alone.",

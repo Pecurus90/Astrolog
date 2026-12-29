@@ -6,11 +6,13 @@ import sqlite3
 
 from astrolog import net
 from astrolog.db.connect import schema_sql
+from astrolog.ephemeris import bodies
 from astrolog.levels import SamplingClass, Verdict
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline.filters import StandardFilter
 from astrolog.research import known_lists, published, register, reports
 from astrolog.spine import research_events, research_plan
+from astrolog.spine.body_frame import PlanetaryFilter
 from astrolog.spine.frame_filter import OSC, STANDARD_ROWS
 from astrolog.vocab.filters import Shooting
 from astrolog.vocab.instruments import FilterSize
@@ -45,6 +47,8 @@ HOMES: dict[str, set[str]] = {
     "instruments.filter_size": set(FilterSize),
     "filters.filter_size": set(FilterSize),
     "project_ahead.shooting": set(Shooting),
+    "solar_projects.body": set(bodies.ALL),
+    "solar_projects.filter": set(PlanetaryFilter),
     "header_aliases.standard": set(StandardFilter),
     "pipeline_filter_spellings.standard": set(StandardFilter),
     # declared subset: a filter row is a standard form or the colour matrix; "no filter" is the
@@ -70,6 +74,8 @@ _MARKERS = (
         "ha_oiii",
         "sii_oiii",
         "uvir",
+        "neptune",
+        "continuum",
     }
     | set(FilterSize)
     | set(Shooting)

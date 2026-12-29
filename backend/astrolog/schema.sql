@@ -2138,6 +2138,39 @@ CREATE TABLE project_goals (
   PRIMARY KEY (project_id, panel, role, filter_key)
 ) STRICT, WITHOUT ROWID;
 
+-- DICHIARATO. Progetti del Sistema solare (sistema-solare.md, "Salvato in Progetti"): un corpo col
+-- setup e le scelte del Planner, senza ore. Fuori da `projects`, che conta frame e mesi buoni.
+CREATE TABLE solar_projects (
+  id            INTEGER PRIMARY KEY,
+  body          TEXT NOT NULL CHECK (body IN ('sun', 'moon', 'mercury', 'venus', 'mars',
+                                              'jupiter', 'saturn', 'uranus', 'neptune')),
+  rig_key       TEXT NOT NULL CHECK (rig_key <> ''),  -- come `projects.rig_key`
+  factor        REAL NOT NULL CHECK (factor > 0),     -- barlow sopra 1, riduttore sotto
+  filter        TEXT NOT NULL CHECK (filter IN ('none', 'l', 'r', 'g', 'b', 'ir685', 'ch4', 'ha',
+                                                'continuum', 'cak')),
+  rotation_deg  REAL NOT NULL CHECK (rotation_deg >= 0 AND rotation_deg < 360),
+  overlap_pct   REAL CHECK (overlap_pct >= 0 AND overlap_pct < 100),  -- NULL: senza mosaico
+  -- la zona del mosaico, fissata sul corpo; NULL: il corpo intero. Centro: sulla Luna le sue
+  -- coordinate, sul Sole la longitudine dal centro del disco; oltre il bordo, `zone_reach` raggi
+  zone_lat_deg  REAL CHECK (zone_lat_deg BETWEEN -90 AND 90),
+  zone_lon_deg  REAL CHECK (zone_lon_deg BETWEEN -180 AND 180),
+  zone_reach    REAL CHECK (zone_reach >= 1),
+  zone_width    REAL CHECK (zone_width > 0),   -- in raggi del corpo
+  zone_height   REAL CHECK (zone_height > 0),
+  created_at    TEXT NOT NULL,
+  CHECK (overlap_pct IS NULL OR body IN ('sun', 'moon')),
+  CHECK (zone_lat_deg IS NULL OR overlap_pct IS NOT NULL),
+  CHECK ((zone_lat_deg IS NULL) = (zone_lon_deg IS NULL)
+     AND (zone_lat_deg IS NULL) = (zone_reach IS NULL)
+     AND (zone_lat_deg IS NULL) = (zone_width IS NULL)
+     AND (zone_lat_deg IS NULL) = (zone_height IS NULL))
+) STRICT;
+-- le stesse scelte sono lo stesso progetto; fuori dai valori ammessi, cosi' un NULL e' uguale a se'
+CREATE UNIQUE INDEX solar_projects_same ON solar_projects (
+  body, rig_key, factor, filter, rotation_deg, COALESCE(overlap_pct, -1),
+  COALESCE(zone_lat_deg, -999), COALESCE(zone_lon_deg, -999), COALESCE(zone_reach, -1),
+  COALESCE(zone_width, -1), COALESCE(zone_height, -1));
+
 -- DICHIARATO. Impostazioni > N.I.N.A. (planner.md, "Crea"): binning di partenza per camera e banda;
 -- NULL = come N.I.N.A. Per nome come `pipeline_camera_bias` (backup, `rigs.follow_rename`).
 CREATE TABLE nina_camera_start (

@@ -135,6 +135,7 @@ function progetti(
     ...Object.fromEntries(
       righe.map((r) => [`/api/v1/projects/${r.id}`, { stato: 200, corpo: scheda(r) }]),
     ),
+    "/api/v1/solar-projects": { stato: 200, corpo: { projects: [] } },
     "/api/v1/projects": {
       stato: 200,
       corpo: { projects: righe, home_site: casa, offers },

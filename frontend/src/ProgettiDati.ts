@@ -34,7 +34,8 @@ export type Gruppo = Riga["group"]
 // The order inside a group: last night first, most missing first, or by name.
 export type Ordine = "data" | "manca" | "nome"
 
-// [T] Progetti.dc.html `GR` (189): the groups in the board's order; Sistema solare comes with 45.1
+// [T] Progetti.dc.html `GR` (189): the groups in the board's order; Sistema solare, last, has rows of
+// its own (ProgettiSolari)
 export const GRUPPI: readonly Gruppo[] = ["running", "waiting", "stalled", "finished"]
 
 // title of each project group: running, waiting, stalled, finished
@@ -58,12 +59,11 @@ export const ORDINI: [Ordine, Chiave][] = [
   ["nome", "ui.word.name"],
 ]
 
-/** The page's line under its title: how many projects, how many running. */
-export function sottotitoloDeiProgetti(progetti: Riga[]): string {
+/** The page's line under its title: how many projects, how many running; `solari`: the bodies. */
+export function sottotitoloDeiProgetti(progetti: Riga[], solari = 0): string {
   const corso = numero(progetti.filter((p) => p.group === "running").length)
-  return progetti.length === 1
-    ? t("projects.sub.one", { corso })
-    : t("projects.sub", { n: numero(progetti.length), corso })
+  const n = progetti.length + solari
+  return n === 1 ? t("projects.sub.one", { corso }) : t("projects.sub", { n: numero(n), corso })
 }
 
 /** The project's name: the user's, or its object. */
@@ -272,8 +272,8 @@ export function inquadratura(r: Riga): string {
     : t("projects.framing.single", { rot })
 }
 
-/** A row of "Le notti" and "Le misure": label, value, the line under it. */
-export type Voce = { l: string; v: string; s: string }
+/** A row of the card: label, value, the line under it. */
+export type Voce = { l: string; v: string; s?: string }
 
 /** A running project's next night: its day and visible hours, or why there is none. */
 function prossimaNotte(s: Scheda, senzaCasa: boolean): Voce {

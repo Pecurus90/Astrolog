@@ -23,6 +23,7 @@ export const enProgetti = {
   "projects.group.stalled.empty": "No stalled project.",
   "projects.group.finished": "Finished",
   "projects.group.finished.empty": "No finished project.",
+  "projects.group.solar.empty": "No body saved from the Planner.",
 
   "projects.row.reached": "goal reached",
   "projects.row.next": "next: {giorno} \u00b7 {ore} visible",
@@ -77,6 +78,8 @@ export const enProgetti = {
   "projects.proposal": "Goal reached. Mark it as finished?",
   "projects.delete.aria": "Delete the project?",
   "projects.delete.what": "The project disappears. The frames stay in the archive.",
+  "projects.solar.open": "Open in the Planner \u2197",
+  "projects.solar.delete.what": "The project disappears.",
   "projects.delete.failed": "Not deleted: AstroLog is not responding, try again.",
 
   "projects.edit.aria": "Edit the project",

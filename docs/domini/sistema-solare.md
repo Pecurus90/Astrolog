@@ -107,9 +107,8 @@ angolo. Regole e fonti dei giudizi in [`planner.md`](planner.md), *I giudizi*.
 - In testa il corpo; nella carta «Quando» data, ora e sito. Si parte da adesso; di giorno Luna e
   pianeti della notte partono da stanotte, da quando sono utili (se non lo sono mai, da adesso). Al centro il
   corpo col rettangolo del sensore, ruotabile 0-180°; setup vero o di prova.
-- **Si salvano in Progetti, senza ore da raggiungere** (Marco, 19/10/2026): «Salva come progetto»,
-  campi in [`piano-della-notte.md`](piano-della-notte.md) (*Sistema solare*). AstroLog non guida
-  montatura ne' camera, e i video (SER, AVI) non entrano nell'archivio.
+- **Si salvano in Progetti, senza ore da raggiungere** (Marco, 19/10/2026): sotto, *Salvato in
+  Progetti*. AstroLog non guida montatura ne' camera, e i video (SER, AVI) non entrano nell'archivio.
 - **Immagini**, ognuna col suo credito visibile; nome del cratere al clic (sotto, *Le immagini*).
 - **Mosaico di Luna e Sole**: pannelli fissati sul corpo (come Moon Panorama Maker), «Intero» o
   «Zona»; sulla Luna solo la parte illuminata, e la stima dei pannelli usa lo stesso conto.
@@ -120,6 +119,34 @@ angolo. Regole e fonti dei giudizi in [`planner.md`](planner.md), *I giudizi*.
 - Numeri: diametro in ″ e in px, scala, campo, rapporto del setup e critico del filtro, per Luna e
   Sole «km per pixel» e numero di pannelli.
 - Giove senza un passaggio utile: «Nessun passaggio con Giove sopra {altezza minima}°.».
+
+## Salvato in Progetti (`spine/solar_projects.py`)
+
+- **Cosa tiene**: corpo, setup di Attrezzatura, barlow o riduttore, filtro, rotazione, mosaico (intero
+  o zona, sovrapposizione). Tabella sua, `solar_projects`: `projects` conta frame, ore e mesi buoni.
+  L'ora guardata non si salva. Un setup di prova non si salva.
+- **Piu' d'uno per corpo e setup** (Sole in luce bianca e in Hα, due crateri): le stesse scelte sono
+  lo stesso progetto, e «Salva come progetto» diventa «Apri in Progetti ↗». Riaperto da Progetti e
+  cambiato, «Aggiorna il progetto».
+- **La zona segue il corpo**: sulla Luna il centro e' un luogo (latitudine e longitudine), cosi' la
+  librazione e l'asse non la spostano dal cratere; un luogo passato dietro sta sul bordo. Sul Sole,
+  che gira in 27 giorni, vale il posto sul disco. Lati in raggi; oltre il bordo (una protuberanza)
+  resta oltre il bordo. Riaperta dal progetto, la zona si rilegge a ogni ora e giorno scelti
+  nella pagina, e «Aggiorna il progetto» non la sposta, neanche dietro il bordo. Una zona appena disegnata resta sul
+  punto del cielo dov'e': si fissa sul corpo quando si salva, com'e' a schermo.
+- **In Progetti**: gruppo «Sistema solare», in fondo; nome dal corpo, dal cratere al centro della
+  zona e dal filtro («Luna · Copernicus», «Sole · mosaico · Hα»). Scheda: le scelte, i pannelli
+  e il momento migliore delle prossime 24 ore; «Apri nel Planner ↗», «Elimina». Solo computer.
+- **Non ancora**: posa, frame e «ultima volta nel piano» aspettano la decisione su chi esegue il
+  video ([`piano-della-notte.md`](piano-della-notte.md), *Sistema solare*).
+
+| richiesta | prova |
+|---|---|
+| Salvo un corpo com'e' nel Planner e lo ritrovo uguale | `test_a_planet_is_saved_with_what_the_planner_showed`, `test_the_projects_come_back_from_the_answers_file` |
+| La zona resta sul suo cratere da una notte all'altra | `test_a_zone_of_the_moon_follows_its_crater`, `planner-solare.test.tsx` («cambiato giorno la zona segue il cratere»), `test_a_place_gone_behind_the_limb_stays_on_the_limb`, `test_an_update_does_not_move_a_zone_behind_the_limb` |
+| Sul Sole resta il posto sul disco, anche fuori dal bordo | `test_a_zone_of_the_sun_keeps_its_place_on_the_disc`, `test_a_zone_past_the_limb_comes_back_past_it` |
+| Due zone, o due filtri, sono due progetti; lo stesso due volte no | `test_the_whole_moon_and_a_zone_of_it_are_two_projects`, `test_the_same_choices_are_the_same_project` |
+| Un setup rinominato porta con se' i suoi corpi | `test_a_renamed_camera_carries_its_projects` |
 
 ## Le immagini (`catalog/globes.py`, `sun_pictures.py`)
 

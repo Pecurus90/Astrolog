@@ -215,6 +215,12 @@ def titles(conn: sqlite3.Connection) -> dict[int, str]:
     }
 
 
+def titles_by_key(conn: sqlite3.Connection) -> dict[str, tuple[int, str]]:
+    """Rig key -> (rig id, its title)."""
+    named = titles(conn)
+    return {key: (r["id"], named[r["id"]]) for key, r in rigs_with_keys(conn)}
+
+
 def rigs_with_keys(conn: sqlite3.Connection) -> list[tuple[str, sqlite3.Row]]:
     """The key read and the key written both come from here, or a rig's name would land on
     another."""

@@ -5,6 +5,9 @@ import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { t, maiuscola } from "./i18n"
 
+// [T] Progetti.dc.html `L` (302): the desktop card's padding
+export const PAD = "var(--s-6) var(--s-7)"
+
 /** The plan cannot be read (projects or the Planner's list): it says so, and Riprova reads again. */
 export function ErroreDeiProgetti({
   formato,
@@ -55,6 +58,44 @@ export function ApriIlPlanner() {
     >
       {t("projects.empty.how")}
     </a>
+  )
+}
+
+/** Elimina asks first (board 54), saying what goes; not done, it says so and Riprova. */
+export function ChiediDiEliminare({
+  cosa,
+  fallita,
+  spento,
+  onElimina,
+  onAnnulla,
+}: {
+  cosa: string
+  fallita: boolean
+  spento: boolean
+  onElimina: () => void
+  onAnnulla: () => void
+}) {
+  return (
+    <div
+      className="al-prog__riga-13 al-entra al-interno"
+      role="alertdialog"
+      aria-label={t("projects.delete.aria")}
+    >
+      <span className="al-prog__tondo-6 al-peso-700 al-prog__tondo-6--elimina" aria-hidden="true">
+        {"\u2715"}
+      </span>
+      <b className="al-prog__blocco-10 al-testo al-testo--forte al-prog__blocco-10--elimina">
+        {cosa}
+      </b>
+      {fallita && <Avviso tipo="riga" segno="!" titolo={t("projects.delete.failed")} />}
+      <BottoniSiNo
+        pericolo
+        salvaL={fallita ? t("action.retry") : t("action.delete")}
+        spento={spento}
+        onSalva={onElimina}
+        onAnnulla={onAnnulla}
+      />
+    </div>
   )
 }
 

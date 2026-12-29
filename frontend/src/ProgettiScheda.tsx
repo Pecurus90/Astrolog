@@ -10,7 +10,7 @@ import { Pillola } from "./componenti/Pillola"
 import { ProgettiModifica } from "./ProgettiModifica"
 import { ProgettiNotti } from "./ProgettiNotti"
 import { useAzioniDellaScheda } from "./ProgettiAzioni"
-import { BottoniSiNo } from "./ProgettiPezzi"
+import { ChiediDiEliminare, PAD } from "./ProgettiPezzi"
 import {
   COLORE_ANELLO,
   type Riga,
@@ -27,9 +27,6 @@ import {
   vociDelleMisure,
 } from "./ProgettiDati"
 import { numero, t, maiuscola } from "./i18n"
-
-// [T] Progetti.dc.html `L` (302): the desktop card's padding
-const PAD = "var(--s-6) var(--s-7)"
 
 /**
  * The card of a project (`s`, 222-299): its group, the actions with the rest in the more menu, name and
@@ -159,31 +156,13 @@ export function ProgettiScheda({
         )}
         {segna.isError && <Avviso tipo="riga" segno="!" titolo={t("state.notSaved")} />}
         {conferma && (
-          <div
-            className="al-prog__riga-13 al-entra al-interno"
-            role="alertdialog"
-            aria-label={t("projects.delete.aria")}
-          >
-            <span
-              className="al-prog__tondo-6 al-peso-700 al-prog__tondo-6--elimina"
-              aria-hidden="true"
-            >
-              {"✕" /* glifo-ok: segno della tavola */}
-            </span>
-            <b className="al-prog__blocco-10 al-testo al-testo--forte al-prog__blocco-10--elimina">
-              {t("projects.delete.what")}
-            </b>
-            {elimina.isError && (
-              <Avviso tipo="riga" segno="!" titolo={t("projects.delete.failed")} />
-            )}
-            <BottoniSiNo
-              pericolo
-              salvaL={elimina.isError ? t("action.retry") : t("action.delete")}
-              spento={elimina.isPending}
-              onSalva={() => elimina.mutate()}
-              onAnnulla={() => setConferma(false)}
-            />
-          </div>
+          <ChiediDiEliminare
+            cosa={t("projects.delete.what")}
+            fallita={elimina.isError}
+            spento={elimina.isPending}
+            onElimina={() => elimina.mutate()}
+            onAnnulla={() => setConferma(false)}
+          />
         )}
         {modifica && s && (
           <ProgettiModifica

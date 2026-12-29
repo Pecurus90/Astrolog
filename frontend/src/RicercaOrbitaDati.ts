@@ -3,7 +3,7 @@
  * API, here they become a sentence each.
  */
 import type { OrbitaVista } from "./api/registro"
-import { type Chiave, decimali, giorno, numero, t } from "./i18n"
+import { type Chiave, decimali, giorno, numero, t, unisci } from "./i18n"
 
 // What each of the JPL's codes means. A code not here is written as it is.
 const TIPI_DI_ORBITA: Record<string, Chiave> = {
@@ -30,9 +30,6 @@ const TIPI_DI_ORBITA: Record<string, Chiave> = {
   HYP: "research.orbit.class.HYP",
 }
 
-// The parts of a sentence that are there.
-const unite = (parti: (string | null)[]): string => parti.filter((x) => x !== null).join(" \u00b7 ")
-
 // "16,8 km", or "43 m" under a kilometre.
 const lungo = (km: number): string =>
   km < 1 ? `${numero(Math.round(km * 1000))} m` : `${decimali(km, 1)} km`
@@ -50,7 +47,7 @@ export function grandezza(o: OrbitaVista): string | null {
 /** What kind of orbit it is, in words where the JPL's code has them. */
 export function tipoDellOrbita(o: OrbitaVista): string {
   const k = TIPI_DI_ORBITA[o.orbit_class]
-  return unite([k ? t(k) : o.orbit_class, o.hazardous ? t("research.orbit.hazardous") : null])
+  return unisci([k ? t(k) : o.orbit_class, o.hazardous ? t("research.orbit.hazardous") : null])
 }
 
 /** What is told of an orbit, a row each; none while there is none. */
@@ -70,11 +67,11 @@ export function datiDellOrbita(o: OrbitaVista | null | undefined): { k: Chiave; 
     { k: "research.orbit.moid", v: o.moid_au === null ? null : au(o.moid_au, 3) },
     {
       k: "research.orbit.perihelion",
-      v: unite([o.perihelion_at && giorno(o.perihelion_at), au(o.perihelion_au)]),
+      v: unisci([o.perihelion_at && giorno(o.perihelion_at), au(o.perihelion_au)]),
     },
     {
       k: "research.orbit",
-      v: unite([
+      v: unisci([
         o.period_y === null
           ? t("research.orbit.open")
           : t("research.orbit.period", { n: decimali(o.period_y, o.period_y < 100 ? 2 : 0) }),

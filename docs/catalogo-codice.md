@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 284, tipi 700, regole 5621).
+Voci: 17076 (funzioni 4989, componenti 883, costanti 3365, classi 1227, metodi 284, tipi 707, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -553,6 +553,7 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `BodyFrameIn` classe: Request to frame a body: one setup, vera or di prova, its Barlow, filter and angle.
 - `BodyMosaicIn` classe: The mosaic of the Moon or of the Sun.
 - `BodyMosaicIn._near` metodo: Within a degree of the disc's middle: a zone is drawn on the body.
+- `BodyShotIn` classe: How a body is shot, behind whatever setup: to look at it and to save it.
 - `PlannerBodyFrame` classe: Answer of `POST /planner/bodies/{body}/frame`: numbers and shapes, computed.
 
 ## backend/astrolog/api/models_planner_create.py
@@ -776,6 +777,15 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `SkyMonthMark` classe: One month of the site's measured sky: whether its frames measured the sky in it.
 - `SolverOut` classe: Where the app takes the solver from, and **what** it deduced that from.
 - `ThemeNowOut` classe: The theme the automatic mode shows now at the home site, and when it next changes.
+
+## backend/astrolog/api/models_solar_projects.py
+
+- `SolarMosaic` classe: The mosaic of a saved body.
+- `SolarProjectDetail` classe: One project, with its zone where it is on the disc at an instant: the Planner opens on it.
+- `SolarProjectEdit` classe: Request to update a saved body with every choice as the Planner shows it now.
+- `SolarProjectIn` classe: Request to save a body as the Planner shows it: whole, on a rig of Attrezzatura. `at`: the instant the zone was drawn at.
+- `SolarProjectList` classe: Answer of `GET /solar-projects`: last made first.
+- `SolarProjectRow` classe: A row of Progetti, group Sistema solare: no hours, no goal.
 
 ## backend/astrolog/api/models_statistics.py
 
@@ -1061,9 +1071,9 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 
 ## backend/astrolog/api/planner_body.py
 
+- `WIDE` costante: The bodies wide enough for a mosaic, and near enough for a pixel in kilometres.
 - `_MARGIN` costante: Further than this from the ephemeris' edges every sample of the answer is inside it.
 - `_QUARTER` costante: Degrees between a central meridian and the Sun's colongitude: 0 when it rises on the middle.
-- `_WIDE` costante: The bodies wide enough for a mosaic, and near enough for a pixel in kilometres.
 - `_best` funzione: The best moment and its stretch, minutes counted.
 - `_face` funzione: From the site: the Moon's parallax moves its libration by up to a degree.
 - `_here` funzione: The body in the site's sky.
@@ -1515,6 +1525,21 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `_out` funzione: The fields of `SkyObjectOut`.
 - `sky_objects_at` funzione: Everything under a point of the sky: the objects whose ellipse holds it or whose centre is within `tolerance_deg`, also the ones the view has no room to name.
 - `sky_objects_in_view` funzione: The catalogue's objects over a view of the sky, as a road map names its towns: an object is there when the nearest one of its group that comes before it, larger and brighter, is at least `spacing_deg` away. Coming closer only adds. One whose centre is outside is there too if it enters the view; the objects added by name always are.
+
+## backend/astrolog/api/solar_projects.py
+
+- `_alone_or_raise` funzione: 409 `project_exists` with its id: the same choices are the same project.
+- `_choices` funzione: What is asked, by stable keys; a planet takes no mosaic. `kept`: the zone already saved, instead of the one asked.
+- `_detail` funzione: A project with its zone where it is on the disc at that instant.
+- `_face` funzione: The disc a zone is drawn on, from home as the Planner shows it; without a home, from the middle of the Earth.
+- `_one` funzione: 404 `project_not_found`.
+- `_pinned` funzione: The zone held to the body; 422 `empty_zone` for a zone without a side.
+- `_row` funzione: A project as Progetti lists it.
+- `create_solar_project` funzione: Salva come progetto. 404 `rig_not_found`; 409 `project_exists` with its `project_id`: the same choices are there; 422 `empty_zone`, `out_of_ephemeris`.
+- `delete_solar_project` funzione: The project goes; nothing else changes. 404 `project_not_found`.
+- `replace_solar_project` funzione: Aggiorna il progetto: every choice, as the Planner shows it now. 404 `project_not_found`, `rig_not_found`; 409 `project_exists`: another project has these choices; 422 as creating.
+- `solar_project_detail` funzione: One project, as the Planner opens it: a zone follows its place on the Moon, or on the Sun's disc, to where it is at that instant. 404 `project_not_found`; 422 `out_of_ephemeris`.
+- `solar_project_list` funzione: The Moon, the Sun and the planets saved from the Planner, last made first.
 
 ## backend/astrolog/api/statistics.py
 
@@ -2064,6 +2089,7 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `jupiter_second_system` funzione: Jupiter's central meridian in System II, the one the Red Spot is given in; degrees.
 - `next_event` funzione: None for the Sun and the Moon, and past the ephemeris. From the Earth's centre.
 - `place_on_disc` funzione: Latitude and longitude eastward, up to 180 either way, under a point of the sky given in arcsec from the disc's middle, West and South; for the Moon. None off the disc.
+- `point_of_place` funzione: `place_on_disc` the other way: arcsec West and South of the disc's middle. A place gone behind the limb is on the limb, on its side.
 - `red_spot_passages` funzione: When it crosses the central meridian between two instants in UTC, to a few seconds.
 - `rotation_h` funzione: Hours a body takes to turn once among the stars, whichever way it turns.
 
@@ -5501,12 +5527,13 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `_INSTRUMENT` costante: The whole card (ADR 0021), in one home: a field added to the card travels without a second list. A camera's file-told fields are columns the next scan rewrites: the user's word is a declaration.
 - `_KEEP_OUT` costante: Forgets a site's dismissed Bortle class.
 - `_KEYED` costante: This machine's own, keys and alerts told: out of the export, and never taken from another's.
+- `_LEFT_AS_THEY_ARE` costante: Here the row of the database wins: an older file would bring a computer's dead key back (ADR 0055); a project of the Solar system equal to the file's keeps its number.
 - `_NONE_MOVES` costante: Clears "no filter" from the other filters: the file's one wins.
 - `_PROJECT` costante: A project's columns in the file, keyed by object and setup.
 - `_PROJECT_COLUMNS` costante: "rows" is a word of SQL
 - `_PROJECT_DEFAULTS` costante: a file written before a column was added: its value as the schema's default
 - `_PUSH` costante: The notifications' sections and the phones': they come back together or not at all.
-- `_REPLACE` costante: How a row of the file meets the one here; the computers with N.I.N.A. alone are left as they are.
+- `_REPLACE` costante: How a row of the file meets the one here.
 - `_ROOTS` costante: Every scanned folder, retired ones included, with its saved sample.
 - `_SAMPLE` costante: one shot per path: the one on disk, else the last gone (a shot back reuses its older row)
 - `_SELECTION` costante: (table, columns) of the keyed answers: selection rules and formulas, offer answers, N.I.N.A.
@@ -7395,7 +7422,6 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `_nights` funzione: The night's kind of shooting, by the Nights page's own rule (`nights.shooting_of`).
 - `_offer_hours` funzione: Hours per filter of each (object, rig) with frames and no project, most done first.
 - `_plan` funzione: Crea's rows as saved, light first, with Gear's name of each filter.
-- `_rigs` funzione: Rig key -> (rig id, its title).
 - `_row` funzione: A Progetti row: names, rig, group, hours done and goal, bar, nights, panels, tonight.
 - `_stalled` funzione: A stalled project's since date, first and last empty month, and months stalled.
 - `_tonight` funzione: A project's written tonight: state, transit, Moon, visible s, exposure; None if unwritten.
@@ -7935,6 +7961,7 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `says_no_wheel` funzione: Whether the user said the rig has no filter wheel.
 - `spacers` funzione: `{rig id: [spacer id]}` from the declarations: one home for parts, hours and numbers.
 - `titles` funzione: Each rig as Gear titles it (`rig_card.title`): where a page names a rig away from Gear.
+- `titles_by_key` funzione: Rig key -> (rig id, its title).
 - `write_spacers` funzione: Before counting: the hours of a spacer are its rigs'.
 
 ## backend/astrolog/spine/search.py
@@ -8082,6 +8109,33 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `shot` funzione: What the archive holds of the objects with a fixed place, the longest integration first.
 - `under` funzione: Every object whose ellipse holds the point, or whose centre is within the tolerance, drawn or not; the largest first, the ones without a size last.
 - `view` funzione: The objects to draw over a view, the ones that come first in front.
+
+## backend/astrolog/spine/solar_projects.py
+
+- `COLUMNS` costante: What tells a project from another, in the order of `Choices` and then of `Pinned`.
+- `Choices` classe: What the Planner saves of a body. `overlap_pct` None: no mosaic; `zone` None: all of it.
+- `Pinned` classe: A zone held to the body: its middle by coordinates, on the Sun longitude from the middle of the disc; `reach`, radii from there, 1 if on it; its sides in radii.
+- `SolarProject` classe: A saved project; rig None: no rig has its key any more.
+- `_DELETE` costante: One project gone.
+- `_INSERT` costante: A new project: its choices, then when.
+- `_LISTED` costante: the same, in a statement
+- `_MARKS` costante: the columns, not the rows
+- `_ON_DISC` costante: A point on the limb itself has no place, by a rounding: it is asked this far inside.
+- `_ROWS` costante: Every project, or one, last made first.
+- `_SAME` costante: The project with the same choices; IS: a missing zone is equal to itself.
+- `_TURN` costante: degrees of a turn
+- `_UPDATE` costante: Other choices for one that is there.
+- `_meridian` funzione: Where the longitudes of a zone start: the Sun turns and its spots go, its disc stays.
+- `_project` funzione: A row with its rig as it is called now.
+- `_values` funzione: The choices as `COLUMNS` stores them.
+- `delete` funzione: The project goes; nothing hangs on it.
+- `insert` funzione: A new project; its id.
+- `pin` funzione: The zone drawn on the disc as it is at that instant, held to the body.
+- `place_name` funzione: What the middle of a zone of the Moon is called, IAU's; None: no name, or no zone there.
+- `rows` funzione: Every project, or one, last made first.
+- `same` funzione: The project that already has these choices.
+- `unpin` funzione: Where the zone is on the disc at another instant, North up.
+- `update` funzione: Other choices for a project that is there.
 
 ## backend/astrolog/spine/stage_run.py
 
@@ -11003,8 +11057,10 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 ## frontend/src/PlannerSolare.tsx
 
 - `Cielo` componente: The body in its sky, with the commands over and under it and the choice that is open.
+- `DellaPagina` tipo: What the page of a body is given, whatever it starts from.
 - `Fianco` componente: When and how to shoot it, beside the sky; on the Sun the filter comes first.
-- `PlannerSolare` componente: **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md): the body as it is from the home site at an instant, through a setup, and when to shoot it. The numbers are the backend's; here the hour, the setup and the look are chosen.
+- `PaginaDelCorpo` componente: The page once it knows where to start from.
+- `PlannerSolare` componente: **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md): the body as it is from the home site at an instant, through a setup, and when to shoot it. The numbers are the backend's; here the hour, the setup and the look are chosen. A saved project is read first: the page starts from its choices.
 
 ## frontend/src/PlannerSolareComandi.tsx
 
@@ -11047,8 +11103,10 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `corpoDellaChiave` funzione: The body of such a key; null for an object of the catalogue.
 - `durataDelVideo` funzione: "150 s" as "2 min 30 s", rounded down to ten seconds from a minute up.
 - `estremi` funzione: The field's rectangle around its middle, arcsec: how far it reaches.
+- `filtroDelCorpo` funzione: The filter's name on a body: on the Sun none is white light, elsewhere nothing to say.
 - `fraseDelMomento` funzione: When the best moment is, how high, and the stretch around it; or how high it gets.
 - `giornoDetto` funzione: Now, this evening, tonight, today or tomorrow, seen from the clock; further, the date.
+- `mosaicoDi` funzione: A mosaic by how many panels it takes.
 - `nomeDelCorpo` funzione: A body's name.
 - `nottata` funzione: The date a night or a day at the site belongs to: before eight it is still the night before.
 - `partenza` funzione: Where the page of a body starts: null, now; by day a body of the night from when it can be shot tonight, or its best hour's stretch would be cut.
@@ -11107,9 +11165,21 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 ## frontend/src/PlannerSolareRipresa.tsx
 
 - `Barlow` componente: The Barlow or the reducer: a number to write, a tenth at a time with the buttons.
-- `CartaDellaRipresa` componente: **Ripresa** (tavola v139 PlannerSolare2 56-66): the body through the setup, Barlow and filter, and what to be careful of. Without a setup it says so.
+- `CartaDellaRipresa` componente: **Ripresa** (tavola v139 PlannerSolare2 56-67): the body through the setup, Barlow and filter, and what to be careful of. Without a setup it says so.
 - `FATTORE` costante: PlannerSolare2 `barlow`: from the shortest reducer to the longest Barlow, a tenth a step
 - `ProvaDelSolare` componente: **Setup virtuale**: focal, aperture and sensor, only to look.
+
+## frontend/src/PlannerSolareSalva.tsx
+
+- `Fatto` tipo: The last save, or the project the page opened on: its id, what it holds, whether born here.
+- `Pulsante` componente: The gesture: save, update, or why not.
+- `SalvaDelCorpo` componente: **Salva come progetto** (tavola v139 PlannerSolare2 67): the body with what is chosen here goes to Progetti, without hours, in a card always in sight. Saved, the button opens it there; opened from there and changed, it updates that project.
+- `firmaDelProgetto` funzione: A saved project as the save it was.
+- `firmaDi` funzione: What makes two saves the same: the hour looked at is not a choice, nor where a saved zone is at that hour.
+- `ostacolo` funzione: Why it cannot be saved, for who listens; null: it can.
+- `paroleDi` funzione: What is about to be saved: the body, on the Sun with its light; setup, panels and filter.
+- `richiestaDi` funzione: What Salva sends; null: there is no rig of Attrezzatura to save it on.
+- `useSalvaDelCorpo` funzione: Salva's state: where the saved project opens while nothing changed, the gesture, its failure.
 
 ## frontend/src/PlannerSolareScena.tsx
 
@@ -11127,6 +11197,7 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 
 ## frontend/src/PlannerSolareStato.ts
 
+- `Avvio` tipo: The saved project a page opens on, and the hour it starts from: its zone is where it is then.
 - `Chi` tipo: The setup of the question: one of Attrezzatura or the trial.
 - `MOSAICO` costante: The mosaic a body starts with: off, the whole of it.
 - `Mosaico` tipo: The mosaic as chosen.
@@ -11135,15 +11206,19 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `ProvaSolare` tipo: The trial setup as typed: kept only while the page is open.
 - `SOVRAPPOSIZIONE` costante: PlannerSolare2 `ovMeno`: the overlap moves by five, up to half a panel.
 - `contoDeiPannelli` funzione: "31 pannelli su 4 x 8", or that they are too many.
+- `primeScelte` funzione: The choices a page starts with: a saved project's, or none made.
 - `provaChiesta` funzione: The trial setup as the backend asks it; null while a number is missing.
+- `useAvvio` funzione: Reads the saved project the address asks, its zone at the hour the page starts from. `rifai`: it did not come. A project that is gone, or of another body, starts nothing.
 - `useCampoScelto` funzione: The body through the setup, as the choices ask it; null: not yet, or no setup.
 - `useCredito` funzione: Who made the picture on the disc; for the Sun also when. Null: nothing to thank for.
-- `useOra` funzione: The hour looked at; null: the page follows the clock. Until one is chosen it starts where the body does, decided once: at dusk or dawn an open page must not jump.
+- `useOra` funzione: The hour looked at; null: the page follows the clock. Until one is chosen, where it starts.
+- `usePartenza` funzione: Where a body's page starts, decided once: at dusk or dawn an open page must not jump.
 - `usePianoSolare` funzione: The body, the hour, the setup and what is asked of them; the answers of the backend.
 - `useProva` funzione: The trial setup typed here, with our sensors made for this body first.
 - `useRigConCampo` funzione: The rigs of Attrezzatura with a field, and the one in use: the asked one, else the first.
-- `useScelte` funzione: What is chosen on the page of a body: hour, Barlow, filter, angle, mosaic, look.
+- `useScelte` funzione: What is chosen on the page of a body: hour, Barlow, filter, angle, mosaic, look. It starts from the saved project the page opened on.
 - `useSetupSolare` funzione: The setup in use: a rig of Attrezzatura, or the trial one.
+- `useZona` funzione: The zone on the disc at the hour shown. A saved one follows its place; `zonaLetta`: it is this hour's, not the one of the hour before.
 
 ## frontend/src/PlannerSolareTesti.ts
 
@@ -11179,12 +11254,15 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 
 ## frontend/src/Progetti.tsx
 
-- `Progetti` componente: **Progetti** (board v139): every project in its group, from the good months the backend wrote; the card of the chosen one beside it. The phone keeps its v76 page until step 48. - **Nothing is counted here**: percentages, bars, groups, nights and medians come ready. - **The chosen project is in the address** (`?p=`): the Dashboard's rows open it.
+- `ElencoDeiProgetti` componente: The list card: search, order, the first reading's question, the groups, the saved bodies last.
+- `GruppoDellElenco` componente: A group of the list (`gruppi`, 208): its name and count, three rows and the chosen one until it is opened; whole when `intero` and while searching.
+- `Progetti` componente: **Progetti** (board v139): every project in its group, from the good months the backend wrote; the card of the chosen one beside it. The phone keeps its v76 page until step 48. - **Nothing is counted here**: percentages, bars, groups, nights and medians come ready. - **The chosen project is in the address** (`?p=`): the Dashboard's rows open it; `?s=` a body saved from the Planner, in the last group.
 - `ProgettiDesktop` componente: Desktop page on board v139: list card left, chosen project right
 - `RIGHE_CHIUSE` costante: Progetti.dc.html `gruppi` (208): a closed group shows three rows
 - `RigaDelProgetto` componente: A list row (`riga`, 190-199): ring, name, rig, the filters' bar, state; hours and goal.
 - `SCHELETRO` costante: loading skeleton of the Projects page: the list and the card
 - `corpoDeiProgetti` funzione: The page in place of the list: the skeleton, the error, or no project yet (board 21-24).
+- `statoDegliElenchi` funzione: The two lists as one page: read when both are, tried again together.
 
 ## frontend/src/ProgettiAzioni.ts
 
@@ -11207,7 +11285,7 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 
 - `CAMPIONAMENTO` costante: word for each sampling verdict: under, ideal, over
 - `COLORE_ANELLO` costante: The ring's colour per group (`RC`, 199).
-- `GRUPPI` costante: Progetti.dc.html `GR` (189): the groups in the board's order; Sistema solare comes with 45.1
+- `GRUPPI` costante: Progetti.dc.html `GR` (189): the groups in the board's order; Sistema solare, last, has rows of its own (ProgettiSolari)
 - `Gruppo` tipo: The Progetti group a project falls in: running, waiting, stalled, or finished.
 - `NOME_GRUPPO` costante: title of each project group: running, waiting, stalled, finished
 - `ORDINI` costante: project list orders: by date, by what is missing, by name
@@ -11217,7 +11295,7 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `Riga` tipo: A project in the Progetti list: object, rig, group, hours against goals, season, tonight.
 - `Scheda` tipo: One project's card: the row with its filters, nights, months and medians.
 - `VUOTO_GRUPPO` costante: text of a project group with no projects
-- `Voce` tipo: A row of "Le notti" and "Le misure": label, value, the line under it.
+- `Voce` tipo: A row of the card: label, value, the line under it.
 - `anelloDi` funzione: The ring's text: the percentage, a tick from the goal on, a dash without one.
 - `annunciateDi` funzione: Hours the N.I.N.A. plugin announced and no scan read, beside the done ones and never added to them (notte-col-plugin.md par. 2): "1 h 30 provvisorie", "20 min non trovati"; empty: none.
 - `ariaDellAnello` funzione: The ring's words for who listens: done over the goal, and past it.
@@ -11248,7 +11326,7 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `sottoDelCalendario` funzione: The calendar's line: nights in months.
 - `sottoDelMosaico` funzione: The mosaic's line under its title: overlap, and the share of each panel when even.
 - `sottoDi` funzione: The right column's small line (`subDi`, 201).
-- `sottotitoloDeiProgetti` funzione: The page's line under its title: how many projects, how many running.
+- `sottotitoloDeiProgetti` funzione: The page's line under its title: how many projects, how many running; `solari`: the bodies.
 - `statoDi` funzione: The list row's state line (Progetti.dc.html `statoDi`, 191).
 - `trova` funzione: Search on the name and the common name (`trova`, 214).
 - `vociDelleMisure` funzione: The three medians (`mis`, 252-255): numbers, the sampling in words; no verdict (v77 n.11).
@@ -11276,7 +11354,9 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 
 - `ApriIlPlanner` componente: No project yet: the way to make one, the Planner (board 23).
 - `BottoniSiNo` componente: The yes and the Annulla of Modifica (board 61) and of Elimina (board 54).
+- `ChiediDiEliminare` componente: Elimina asks first (board 54), saying what goes; not done, it says so and Riprova.
 - `ErroreDeiProgetti` componente: The plan cannot be read (projects or the Planner's list): it says so, and Riprova reads again.
+- `PAD` costante: Progetti.dc.html `L` (302): the desktop card's padding
 - `ProgettiSenzaSito` componente: No home site: the projects' nights cannot be counted, the way to add one.
 
 ## frontend/src/ProgettiScheda.tsx
@@ -11284,7 +11364,6 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `Foto` componente: The photo read as the Archive reads it: with the page's key, shown from memory.
 - `Miniatura` componente: The card's picture (board 65): the Archive's photo of the object, the framing written on it.
 - `Misure` componente: The three medians (`mis`, 252-255): numbers and the sampling, no verdict (v77 n.11).
-- `PAD` costante: Progetti.dc.html `L` (302): the desktop card's padding
 - `ProgettiScheda` componente: The card of a project (`s`, 222-299): its group, the actions with the rest in the more menu, name and rig, the ring and the bars per filter, then the mosaic, the nights and the medians below.
 - `Sotto` componente: Mosaic, nights and measures: the cards under the head (`mos`, 296-297).
 
@@ -11295,6 +11374,30 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `PAD` costante: Progetti.dc.html `L` (302): the phone's measures
 - `ProgettiSchedaTelefono` componente: The card of a project on the phone (`s`, 222-299, board v82 until step 48): the arrow back, its group, the ring and the bars, the actions at the foot, the mosaic, the nights, the medians.
 - `Sotto` componente: Mosaic, nights and measures: the cards under the head.
+
+## frontend/src/ProgettiSolari.tsx
+
+- `RigaSolare` componente: A row of the group (`riga`, 190-199, `x.sol`): the body's sign in the ring's place, no hours.
+- `SchedaSolare` componente: The card of a saved body (`sol`, 222-274): what the Planner saved and when it is best, no ring and no nights. It opens in the Planner as it was; Elimina asks first.
+- `SolariDellaPagina` tipo: What `useSolariDellaPagina` gives to the page.
+- `usePannelli` funzione: The panels of its mosaic at the best moment, or now without one; null: none, or not known.
+- `useSolariDellaPagina` funzione: The saved bodies in the page (`?s=`): the list by the page's search and order, the chosen one. With no deep-sky project the page opens on the first of them.
+- `voceDelMomento` funzione: When it is best in the next 24 hours, as the Planner says it; null while it is asked.
+
+## frontend/src/ProgettiSolariDati.ts
+
+- `SEGNO` costante: Progetti.dc.html `glifo` (157-161): the sign of a body in the ring's place
+- `campoDelProgetto` funzione: The question of its field at an instant: the setup, what is in front of it, its mosaic.
+- `coperto` funzione: What a mosaic covers: the whole body, the crater a zone is on, or a zone.
+- `davanti` funzione: The Barlow or the reducer: its name and its factor; null without one.
+- `nelPlanner` funzione: Where the Planner opens it.
+- `nomeSolare` funzione: The body, what the mosaic covers, the filter: what tells it from the others.
+- `segnoDelCorpo` funzione: The body's sign: half lit for the Moon, a dot in a ring for the Sun.
+- `setupSolare` funzione: The setup it was saved with, or that it is gone from Attrezzatura.
+- `solariTrovati` funzione: The ones whose name has what is searched, by name or as they come: last saved first. There are no hours to order by.
+- `sottoSolare` funzione: Under the setup in the list: what stands in front of it, the camera's angle.
+- `voceDelMosaico` funzione: What the mosaic covers and with what overlap; `pannelli`: how many, at the best hour.
+- `vociSolari` funzione: The card's rows (board `sol`, 273): what the Planner saved.
 
 ## frontend/src/ProgettiTelefono.tsx
 
@@ -11551,7 +11654,6 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `grandezza` funzione: How large it is: measured, or between what its brightness allows.
 - `lungo` funzione: "16,8 km", or "43 m" under a kilometre.
 - `tipoDellOrbita` funzione: What kind of orbit it is, in words where the JPL's code has them.
-- `unite` funzione: The parts of a sentence that are there.
 
 ## frontend/src/RicercaPanoramica.tsx
 
@@ -11780,7 +11882,6 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `Selezione` componente: frame selection page: the chosen nights' or project's frames, loading, failure or empty notice
 - `Testa` componente: frame selection page head (board v139): title and settings link; the phone keeps its v76 line
 - `Vuoto` componente: page notice when there are no nights to select frames from, linking to folder settings
-- `idDi` funzione: a project's id from the address, null when it is not one
 - `perTenere` funzione: Tieni (tavola, `tieni`): a mano se le soglie lo scarterebbero, se no torna alle soglie.
 - `scrivi` funzione: Scelte a mano, una richiesta per frame; ritorna lo stato di prima per Annulla.
 - `useFonte` funzione: where the frames come from and their view: board v139 starts from a project in progress; a night or a project asked by link starts there. The nights' view lists the projects too.
@@ -12324,7 +12425,6 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `temperatura` funzione: a temperature of the equipment
 - `tetto` funzione: the roof: closed is wrong only while the sequence shoots
 - `titoloAttrezzatura` funzione: "Attrezzatura", with its hour when it is not now.
-- `unisci` funzione: the parts of a row that have something to say
 
 ## frontend/src/TorreDati.ts
 
@@ -12609,6 +12709,18 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 
 - `useDomandaDeiFiniti` funzione: I gesti della domanda della prima scansione fuori da Da confermare (ADR 0052): *Tutti finiti* chiude la domanda, *Decido dopo* toglie le carte, *Riapri* le riporta. Dopo, si rileggono progetti e domande: il conto della barra e la sezione cambiano con loro.
 - `useProgetti` funzione: I progetti come li scrive il backend: li leggono Progetti e la carta della Dashboard.
+
+## frontend/src/api/progettiSolari.ts
+
+- `CHIAVE` costante: the queries of the saved bodies, read again together after a gesture
+- `ProgettoSolare` tipo: A body saved from the Planner, as Progetti lists it.
+- `ProgettoSolareAperto` tipo: The same with its zone where it is on the disc at an instant: what the Planner opens on.
+- `ProgettoSolareChiesto` tipo: What the Planner sends to save a body.
+- `giaSalvato` funzione: The project a refusal says is already there with the same choices.
+- `useEliminaProgettoSolare` funzione: Elimina: the saved body goes.
+- `useProgettiSolari` funzione: Every saved body, last made first.
+- `useProgettoSolare` funzione: One saved body with its zone at an instant, null: now; null id: none asked. A project that is gone answers null, not an error.
+- `useSalvaProgettoSolare` funzione: Salva come progetto, or Aggiorna with an id: the id of the project that has these choices, and whether it is born now.
 
 ## frontend/src/api/registro.ts
 
@@ -13722,6 +13834,7 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 - `singolare` funzione: La forma singolare, se il conto `n` e' 1 e la chiave ne ha una (`<chiave>.one`): la sceglie qui, una volta, invece che ogni pagina a mano. Il numero puo' arrivare gia' scritto per lo schermo, e 1 si scrive "1" in ogni lingua che l'app ha. Il suffisso `.one` vuol dire solo questo.
 - `t` funzione: translated text of a key in the current language, placeholders filled, plural and elision applied
 - `unDecimale` funzione: Un numero con un decimale fisso, all'italiana: `4,0`. Le ore di posa (tavola v76, `posaN`).
+- `unisci` funzione: Le parti di una riga che ci sono, col punto in mezzo: *Luna - mosaico - R*.
 - `unite` funzione: Parti unite come la lingua unisce: *12:00-12:41 e 14:07-12:00*.
 - `usaLingua` funzione: Sceglie la lingua dei testi; una che l'app non ha resta la sorgente. Chi la chiama rimonta le pagine (`App`, `key`): `t()` non e' reattivo.
 - `valoreEUnita` funzione: Un valore gia' scritto con la sua unita': il percento attaccato ("40%", glossario), le altre staccate ("12 km/h").
@@ -13967,6 +14080,7 @@ Voci: 16983 (funzioni 4934, componenti 875, costanti 3352, classi 1217, metodi 2
 
 ## frontend/src/scritto.ts
 
+- `idDi` funzione: An id of the address: a whole number from one up, or none.
 - `misura` funzione: Una misura vale solo positiva -- uno zero e' un vuoto scritto male -- e un conto solo intero.
 - `misuraConVirgola` funzione: La stessa misura scritta all'italiana: la virgola e' il punto decimale.
 - `numeroScritto` funzione: Un numero scritto in un campo, la virgola come il punto: niente se il campo e' vuoto o non e' un numero (`Number("")` fa zero).

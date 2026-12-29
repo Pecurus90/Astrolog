@@ -182,10 +182,12 @@ describe("i gruppi e le righe", () => {
       "IN ATTESA · 0",
       "FERMI · 1",
       "FINITI · 0",
+      "SISTEMA SOLARE · 0",
     ])
     expect([...l.querySelectorAll(".al-prog__blocco-9")].map((v) => v.textContent)).toEqual([
       "Nessun progetto fuori dai mesi buoni.",
       "Nessun progetto finito.",
+      "Nessun corpo salvato dal Planner.",
     ])
     pulisci()
     progetti([ATTESA, FINITO])
@@ -194,6 +196,7 @@ describe("i gruppi e le righe", () => {
     expect([...l2.querySelectorAll(".al-prog__blocco-9")].map((v) => v.textContent)).toEqual([
       "Nessun progetto nei suoi mesi buoni.",
       "Nessun progetto fermo.",
+      "Nessun corpo salvato dal Planner.",
     ])
   })
 
@@ -397,6 +400,7 @@ describe("cerca e ordina", () => {
       "Nessuno in questo gruppo.",
       "Nessuno in questo gruppo.",
       "Nessuno in questo gruppo.",
+      "Nessuno in questo gruppo.",
     ])
     fireEvent.change(cerca, { target: { value: " zzz " } })
     expect(testoDi(l.querySelector(".al-prog__blocco-5"))).toBe("Nessun risultato per «zzz».")
@@ -405,6 +409,7 @@ describe("cerca e ordina", () => {
     expect(nomi(l)).toEqual(["M 42", "M 101", "M 51"])
     expect([...l.querySelectorAll(".al-prog__blocco-9")].map((v) => v.textContent)).toEqual([
       "Nessun progetto finito.",
+      "Nessun corpo salvato dal Planner.",
     ])
   })
 

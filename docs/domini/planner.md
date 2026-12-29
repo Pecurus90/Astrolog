@@ -27,7 +27,7 @@ Le prove nascono col porting, una per riga.
 | Creo un progetto con ore per filtro; un doppione non nasce, mi mostra quello che c'e' | `test_planner_create.py`, `test_api_projects.py` (`project_exists`), *planner-pose* |
 | Il progetto si aggiorna da solo dopo ogni scansione, anche sul NAS | `test_project_frames.py` |
 | Dopo la prima scansione mi chiede una volta quali oggetti ripresi sono finiti; In corso diventa un progetto con le ore fatte, fuori dall'Archivio finche' e' aperto (ADR 0052) | `test_api_project_offers.py`, `test_project_offers.py`, *confermare-progetti-finiti* |
-| Simulo pianeti, Luna e Sole col mio setup, e li salvo per il Piano della notte | -- |
+| Simulo pianeti, Luna e Sole col mio setup, e li salvo in Progetti | `test_a_planet_is_saved_with_what_the_planner_showed` |
 | Vedo gli eventi del sito: ISS su Sole e Luna, eclissi, occultazioni lunari | -- |
 
 ## Le decisioni
@@ -299,8 +299,8 @@ ha due tratti, e la scheda li dice tutti e due. Meteo no: la Luna dietro un albe
   loro avanzamento, ultima notte, prossima notte buona, «fermo da {tempo}», mediane delle misure
   (FWHM ″ e px, eccentricita', SQM, tutti i filtri, sui frame che contano; solo numeri, DECISIONI
   v77 n.11), scritte con le misure delle notti. Notti del progetto come Notti: una riga per sito e
-  notte, col tipo di ripresa della sua regola della Luna. Ore a zero: «0 h di 8 h». Sistema solare: al posto della barra «ultima
-  volta nel piano: {data}».
+  notte, col tipo di ripresa della sua regola della Luna. Ore a zero: «0 h di 8 h». Sistema solare: un gruppo suo, in fondo
+  ([`sistema-solare.md`](sistema-solare.md), *Salvato in Progetti*).
 - **Azioni** (v139): «Reinquadra ↗» (Planner); senza obiettivo «Scrivi l'obiettivo» apre Modifica col tondo ↗;
   menu «Modifica», «Segna come finito» / «Riapri», «Elimina» («Il progetto sparisce. I frame restano nell'archivio.»).
 - **Modifiche** (Marco): ore, filtri e tempi di posa sempre liberi. Inquadratura, griglia o setup su un

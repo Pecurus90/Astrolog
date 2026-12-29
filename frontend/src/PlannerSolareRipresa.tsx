@@ -112,7 +112,7 @@ function ProvaDelSolare({
 }
 
 /**
- * **Ripresa** (tavola v139 PlannerSolare2 56-66): the body through the setup, Barlow and filter,
+ * **Ripresa** (tavola v139 PlannerSolare2 56-67): the body through the setup, Barlow and filter,
  * and what to be careful of. Without a setup it says so.
  */
 export function CartaDellaRipresa({

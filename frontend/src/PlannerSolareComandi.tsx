@@ -15,12 +15,7 @@ import {
   sottoDelCorpo,
   zoomEntro,
 } from "./PlannerSolareDati"
-import {
-  type Mosaico,
-  type PianoSolare,
-  SOVRAPPOSIZIONE,
-  contoDeiPannelli,
-} from "./PlannerSolareStato"
+import { type PianoSolare, SOVRAPPOSIZIONE, contoDeiPannelli } from "./PlannerSolareStato"
 
 // how much a press on the zoom buttons counts
 const ZOOM = 1.5
@@ -264,8 +259,8 @@ export function SceltaDelSetup({
 }
 
 /** What to know before shooting the panels. */
-function notaDelMosaico(corpo: Corpo, m: Mosaico): string {
-  if (m.aZona) return t(m.zona ? "solar.mosaic.rotation" : "solar.mosaic.draw")
+function notaDelMosaico(corpo: Corpo, { mosaico, zona }: PianoSolare): string {
+  if (mosaico.aZona) return t(zona ? "solar.mosaic.rotation" : "solar.mosaic.draw")
   return t(corpo === "moon" ? "solar.mosaic.terminator" : "solar.mosaic.rotation")
 }
 
@@ -341,7 +336,7 @@ export function SceltaDelMosaico({
           <span className="al-c-planner-solare__colonna-21 al-separato">
             <b className="al-testo al-testo--grande">{contoDeiPannelli(piano.campo)}</b>
             <span className="al-testo al-testo--nota al-testo--tenue">
-              {notaDelMosaico(corpo, m)}
+              {notaDelMosaico(corpo, piano)}
             </span>
           </span>
         </>

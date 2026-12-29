@@ -315,17 +315,11 @@ def _tonight(r: dict[str, Any]) -> dict | None:
     return {"night_date": r["t_night"], **{k: r[f"t_{k}"] for k in _TONIGHT}}
 
 
-def _rigs(conn: sqlite3.Connection) -> dict[str, tuple[int, str]]:
-    """Rig key -> (rig id, its title)."""
-    titles = rigs.titles(conn)
-    return {key: (r["id"], titles[r["id"]]) for key, r in rigs.rigs_with_keys(conn)}
-
-
 def rows(conn: sqlite3.Connection, project_id: int | None = None) -> list[dict]:
     """Progetti rows, all or one project's, by priority then creation."""
     where, args = (_ONE, (project_id,)) if project_id is not None else (_ALL, ())
     hours = _hours(conn, where, args)
-    by_key = _rigs(conn)
+    by_key = rigs.titles_by_key(conn)
     last = dict(conn.execute(LAST_NIGHTS).fetchall())
     sql = _PROJECTS + (_BY_ID if project_id is not None else "") + _IN_ORDER
     return [

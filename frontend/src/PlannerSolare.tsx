@@ -1,5 +1,6 @@
 import { type CSSProperties, type KeyboardEvent, useState } from "react"
 
+import type { ProgettoSolareAperto } from "./api/progettiSolari"
 import type { Corpo, DatiDelCorpo } from "./api/solare"
 import { Avviso } from "./componenti/Avviso"
 import { maiuscola, t } from "./i18n"
@@ -14,8 +15,16 @@ import {
 import { nomeDelCorpo } from "./PlannerSolareDati"
 import { CartaDelQuando } from "./PlannerSolareQuando"
 import { CartaDellaRipresa } from "./PlannerSolareRipresa"
+import { SalvaDelCorpo } from "./PlannerSolareSalva"
 import { ScenaDelCorpo } from "./PlannerSolareScena"
-import { type PianoSolare, useCredito, usePianoSolare } from "./PlannerSolareStato"
+import {
+  type Avvio,
+  type PianoSolare,
+  useAvvio,
+  useCredito,
+  usePianoSolare,
+} from "./PlannerSolareStato"
+import { ErroreDeiProgetti } from "./ProgettiPezzi"
 
 /** The body in its sky, with the commands over and under it and the choice that is open. */
 function Cielo({
@@ -75,10 +84,12 @@ function Fianco({
   corpo,
   dati,
   piano,
+  progetto,
 }: {
   corpo: Corpo
   dati: DatiDelCorpo | undefined
   piano: PianoSolare
+  progetto: ProgettoSolareAperto | null
 }) {
   return (
     <aside
@@ -111,22 +122,17 @@ function Fianco({
           <span className="al-testo al-testo--testo al-testo--tenue">{t("state.loading")}</span>
         )}
       </div>
+      {dati?.here && (
+        <div className="al-fisso">
+          <SalvaDelCorpo corpo={corpo} piano={piano} progetto={progetto} />
+        </div>
+      )}
     </aside>
   )
 }
 
-/**
- * **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md): the body as it is
- * from the home site at an instant, through a setup, and when to shoot it. The numbers are the
- * backend's; here the hour, the setup and the look are chosen.
- */
-export function PlannerSolare({
-  corpo,
-  setupIniziale,
-  altezza,
-  onCorpo,
-  onSito,
-}: {
+/** What the page of a body is given, whatever it starts from. */
+interface DellaPagina {
   corpo: Corpo
   /** The rig the address asks. */
   setupIniziale: number | null
@@ -134,19 +140,42 @@ export function PlannerSolare({
   altezza: string
   onCorpo: (c: Corpo) => void
   onSito: () => void
+}
+
+/**
+ * **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md): the body as it is
+ * from the home site at an instant, through a setup, and when to shoot it. The numbers are the
+ * backend's; here the hour, the setup and the look are chosen. A saved project is read first: the
+ * page starts from its choices.
+ */
+export function PlannerSolare({
+  progetto,
+  ...pagina
+}: DellaPagina & {
+  /** The saved project the address asks. */
+  progetto: number | null
 }) {
-  const piano = usePianoSolare(corpo, setupIniziale)
+  const { legge, rifai, avvio } = useAvvio(pagina.corpo, progetto)
+  if (rifai) return <ErroreDeiProgetti formato="desktop" tipo="blocco" onRiprova={rifai} />
+  if (legge)
+    return <span className="al-testo al-testo--testo al-testo--tenue">{t("state.loading")}</span>
+  return <PaginaDelCorpo {...pagina} avvio={avvio} />
+}
+
+/** The page once it knows where to start from. */
+function PaginaDelCorpo({
+  corpo,
+  setupIniziale,
+  avvio,
+  altezza,
+  onCorpo,
+  onSito,
+}: DellaPagina & { avvio: Avvio | null }) {
+  const piano = usePianoSolare(corpo, setupIniziale, avvio)
   const { dati } = piano
   if (dati.isError && !dati.data)
     return (
-      <Avviso
-        tipo="blocco"
-        segno="!"
-        titolo={t("state.unreachable")}
-        testo={t("planner.failed.why")}
-        azione={t("action.retry")}
-        onAzione={() => void dati.refetch()}
-      />
+      <ErroreDeiProgetti formato="desktop" tipo="blocco" onRiprova={() => void dati.refetch()} />
     )
   if (dati.data?.state === "no_site")
     return (
@@ -165,7 +194,7 @@ export function PlannerSolare({
       style={{ "--planner-solare-height": altezza } as CSSProperties}
     >
       <Cielo corpo={corpo} piano={piano} onCorpo={onCorpo} />
-      <Fianco corpo={corpo} dati={dati.data} piano={piano} />
+      <Fianco corpo={corpo} dati={dati.data} piano={piano} progetto={avvio?.progetto ?? null} />
     </div>
   )
 }
