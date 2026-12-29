@@ -64,6 +64,9 @@ def test_the_highest_is_said_even_when_too_low_and_only_with_the_sky_open():
     assert s.highest(_tra(0), _tra(20)) == 1
     assert s.highest(_tra(0), _tra(5)) == 0  # la fine del tratto resta fuori
     assert s.highest(_tra(10), _tra(20)) is None  # chiaro, poi sotto l'orizzonte
+    # sull'orizzonte non si vede ancora, appena sopra si'
+    assert _campioni([0, -1], [NAN] * 2).highest(_tra(0), _tra(10)) is None
+    assert _campioni([0, 0.5], [NAN] * 2).highest(_tra(0), _tra(10)) == 1
 
 
 def test_the_end_of_the_stretch_is_out_and_its_start_is_in():

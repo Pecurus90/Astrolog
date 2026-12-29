@@ -191,8 +191,20 @@ def test_the_sun_too_low_has_its_highest_hour_all_the_same(conn):
     sera = _chiedi(conn, "sun", "2026-12-29T18:00:00+01:00")["here"]
     # tramontato, ma oggi e' sorto: la riga del giorno non dice "non sorge"
     assert sera["days"][0]["best"] is None
+    piu_alto = sera["days"][0]["highest"]
+    assert piu_alto["at"].startswith("2026-12-29T12:")
+    assert piu_alto["at"].endswith("+01:00")
+    assert piu_alto["altitude_deg"] == pytest.approx(21.7, abs=0.3)
     assert sera["days"][0]["highest"] == qui["days"][0]["highest"]
     assert _ora(sera["best"]["moment"]["at"]).day == 30
+
+
+def test_a_sun_that_never_rises_has_no_hour_nor_height(conn):
+    """La notte polare: a 80 gradi nord a fine dicembre non sorge mai."""
+    _sito(conn, latitude=80.0)
+    qui = _chiedi(conn, "sun", "2026-12-29T08:00:00+01:00")["here"]
+    assert (qui["best"], qui["highest"]) == (None, None)
+    assert [(g["best"], g["highest"]) for g in qui["days"]] == [(None, None)] * 5
 
 
 def test_the_sun_high_enough_and_the_others_low_keep_the_usable_rule(conn):
