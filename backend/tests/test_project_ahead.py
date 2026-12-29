@@ -11,6 +11,7 @@ import datetime as dt
 
 import pytest
 
+from astrolog.api import settings
 from astrolog.clock import now_iso
 from astrolog.db import config
 from astrolog.db.connect import connect
@@ -211,13 +212,17 @@ def test_nothing_changed_costs_no_search(conn):
     assert project_ahead.follow(conn, OGGI + dt.timedelta(days=1)) == 2
 
 
-def test_a_moon_distance_saved_in_settings_moves_the_night_at_once(client_vuoto, db_path):
+def test_a_moon_distance_saved_in_settings_moves_the_night_at_once(
+    client_vuoto, db_path, monkeypatch
+):
     """Banda larga a 0 gradi: la Luna non allontana piu' nulla, la notte torna a prima di Natale."""
+    oggi = dt.date(2026, 12, 22)  # anche per la rotta: l'orologio vero passa oltre quella notte
+    monkeypatch.setattr(settings, "home_tonight", lambda _conn: oggi)
     c = connect(db_path)
     _casa(c)
     p = _progetto(c)
     config.write(c, "planner_min_min", 240)
-    project_ahead.follow(c, dt.date(2026, 12, 22))
+    project_ahead.follow(c, oggi)
     c.commit()
     prima = _riga(c, p)["next_night"]
     risposta = client_vuoto.patch("/api/v1/settings", json={"values": {"moon_broad_deg": 0}})
