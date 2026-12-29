@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17076 (funzioni 4989, componenti 883, costanti 3365, classi 1227, metodi 284, tipi 707, regole 5621).
+Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 284, tipi 707, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -1743,6 +1743,7 @@ Voci: 17076 (funzioni 4989, componenti 883, costanti 3365, classi 1227, metodi 2
 - `FOLDER` costante: The maps, the names and their NOTICE.
 - `GlobeFile` classe: The pictures: a map for each body that keeps its face, and Saturn's rings.
 - `MoonName` classe: A feature of the Moon as the IAU names it: longitude eastward from -180.
+- `PATHS` costante: Looked up, never joined from what a request says.
 - `RINGS_FROM` costante: Where the strip of the rings starts and ends, in equatorial radii of Saturn.
 - `RINGS_TO` costante: Where the strip of the rings starts and ends, in equatorial radii of Saturn.
 - `_MOON_DEG_KM` costante: Mean radius of the Moon: a degree on it in kilometres.
@@ -1806,6 +1807,7 @@ Voci: 17076 (funzioni 4989, componenti 883, costanti 3365, classi 1227, metodi 2
 ## backend/astrolog/catalog/sky_chart.py
 
 - `FOLDER` costante: The two files and their NOTICE.
+- `PATHS` costante: Looked up, never joined from what a request says.
 - `SkyFile` classe: The two files of the fixed sky.
 - `digest` funzione: The fingerprint of any file shipped with the app, by which a page knows it has it already: it changes only with the app.
 - `read` funzione: A file of the fixed sky, as shipped.

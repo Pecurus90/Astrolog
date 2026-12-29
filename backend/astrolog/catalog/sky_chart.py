@@ -17,9 +17,13 @@ class SkyFile(StrEnum):
     MILKY_WAY = "milky-way.png"
 
 
+# Looked up, never joined from what a request says.
+PATHS: dict[SkyFile, Path] = {file: FOLDER / file for file in SkyFile}
+
+
 def read(file: SkyFile) -> bytes:
     """A file of the fixed sky, as shipped."""
-    return (FOLDER / file).read_bytes()
+    return PATHS[file].read_bytes()
 
 
 @cache

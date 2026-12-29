@@ -27,6 +27,8 @@ class GlobeFile(StrEnum):
     RINGS = "rings.png"
 
 
+# Looked up, never joined from what a request says.
+PATHS: dict[GlobeFile, Path] = {file: FOLDER / file for file in GlobeFile}
 # Author and licence, shown beside the picture as they ask; never translated.
 CREDITS: dict[GlobeFile, str] = {
     GlobeFile.MOON: "NASA's Scientific Visualization Studio \u00b7 LROC WAC, NASA/GSFC/ASU",
@@ -53,7 +55,7 @@ class MoonName:
 
 def read(file: GlobeFile) -> bytes:
     """A picture, as shipped."""
-    return (FOLDER / file).read_bytes()
+    return PATHS[file].read_bytes()
 
 
 @cache

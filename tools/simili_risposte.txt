@@ -22582,3 +22582,5 @@ frontend/src/ProgettiSolariDati.ts campoDelProgetto -> frontend/src/ProgettiSola
 backend/astrolog/spine/solar_projects.py SolarProject -> backend/astrolog/spine/solar_projects.py _project: diversa perche' la riga di dominio; quella: la compone dalla riga del database
 backend/astrolog/spine/solar_projects.py place_name -> backend/astrolog/spine/solar_projects.py pin: diversa perche' il nome del luogo gia' fissato; quella: fissa la zona sul corpo
 frontend/src/PlannerSolareSalva.tsx SalvaDelCorpo -> frontend/src/PlannerInquadraSalva.tsx Salva: diversa perche' la carta che salva un corpo, senza ore; quella: il tipo dello stato di Salva del cielo profondo
+backend/astrolog/catalog/sky_chart.py read -> backend/astrolog/catalog/globes.py read: diversa perche' un file del cielo fisso; quella: una mappa di un corpo
+backend/astrolog/catalog/sky_chart.py read -> backend/astrolog/api/planner_globes.py planner_globe: diversa perche' legge il file; quella: la rotta che lo manda con la sua impronta

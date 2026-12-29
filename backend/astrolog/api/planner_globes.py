@@ -82,7 +82,7 @@ def planner_globes() -> GlobeMaps:
 )
 def planner_globe(request: Request, file: GlobeFile) -> Response:
     """A map as shipped, or 304 when the page has it."""
-    tag = sky_chart.digest(globes.FOLDER / file)
+    tag = sky_chart.digest(globes.PATHS[file])
     return kept_file.answer(
         request, tag, _TYPES[file.rpartition(".")[2]], lambda: globes.read(file)
     )
