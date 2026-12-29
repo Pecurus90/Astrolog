@@ -26,6 +26,7 @@ from ..db.paths import data_root as env_data_root
 from ..db.transaction import transaction
 from ..login import account, sessions, tries
 from ..notify import devices, rounds
+from ..orbits import satellites
 from ..pipeline.board import Board
 from ..site_of import Site, home_site, home_tonight
 from ..spine import (
@@ -67,6 +68,7 @@ from . import (
     pipeline,
     planner,
     planner_body,
+    planner_events,
     planner_globes,
     previews,
     projects,
@@ -93,6 +95,7 @@ from . import (
     site_horizon,
     sites,
     sky,
+    sky_events,
     sky_objects,
     solar_projects,
     statistics,
@@ -191,6 +194,20 @@ def _catalog_step(conn: sqlite3.Connection) -> None:
         log.exception("planner: il cielo del catalogo non riscritto")
 
 
+def _events_step(conn: sqlite3.Connection) -> None:
+    """The satellites' orbits when due, then the sky's events: seconds of work, each on its own."""
+    now = dt.datetime.now(dt.UTC)
+    try:
+        satellites.step(conn, now)
+    except Exception:
+        log.exception("satelliti: il giro delle orbite e' caduto")
+    try:
+        if sky_events.step(conn, home_site(conn), now):
+            conn.commit()
+    except Exception:
+        log.exception("planner: gli eventi del cielo non riscritti")
+
+
 def _tonight_at_start(db_path: str | Path) -> None:
     """At start: tonight's sky and projects, the nights' Moon, the archive criteria rewritten."""
     conn = connect(db_path)
@@ -239,6 +256,7 @@ def _weather_round(db_path: str, cadence: forecast.Cadence) -> None:
             cadence.done(site, outcome, time.monotonic())
     except Exception:
         log.exception("meteo: il giro della previsione e' caduto")
+    _events_step(conn)  # after the forecast, whose clouds they carry
     try:
         # also without a home site, and apart, so a fallen forecast does not stop it
         if history.step(conn) is None:  # the nights shot first, one call per round
@@ -507,7 +525,8 @@ def create_app(  # noqa: PLR0913
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, site_horizon, sky,
-                   sky_objects, dome, planner_body, planner_globes, solar_projects, statistics,
+                   sky_objects, dome, planner_body, planner_events, planner_globes, solar_projects,
+                   statistics,
                    settings,
                    settings_nina, nina_link, notifications, phones, login, night_setup, night_plan,
                    announced, night_events, tonight, tower, live, weather,

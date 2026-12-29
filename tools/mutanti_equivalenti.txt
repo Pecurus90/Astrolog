@@ -355,5 +355,109 @@ astrolog.ephemeris.globe.x__tops__mutmut_3 f38dd102e5 two days with the same elo
 astrolog.ephemeris.globe.x_next_event__mutmut_9 8c70109feb one more day before: what it finds there is dropped as past
 astrolog.ephemeris.globe.x_next_event__mutmut_41 8c70109feb an event on the very microsecond asked
 astrolog.spine.body_sky.x__forecast__mutmut_7 4462c234fd one more night before: no window reads its hours
-astrolog.spine.body_sky.x_sky__mutmut_13 9d0f2f3cdf the computer's own fixed offset: sums and comparisons are the same
+astrolog.spine.body_sky.x_sky__mutmut_13 b1c8b63f0a the computer's own fixed offset: sums and comparisons are the same
 astrolog.catalog.globes.x_moon_name_at__mutmut_8 fd70d4b162 a click on the very circle of a feature, to the last bit
+astrolog.api.sky_events.xǁ_Homeǁmoments__mutmut_23 b810c36e97 one altitude per moment by construction: strict never speaks
+astrolog.api.sky_events.xǁ_Homeǁmoments__mutmut_26 b810c36e97 one altitude per moment by construction: strict never speaks
+astrolog.api.sky_events.xǁ_Homeǁmoments__mutmut_27 b810c36e97 one altitude per moment by construction: strict never speaks
+astrolog.api.sky_events.x__event__mutmut_37 652d8e770c a computed altitude is never exactly a whole degree
+astrolog.api.sky_events.x__passages__mutmut_13 29ccb5d52a a transit has both instants or none: or and and agree
+astrolog.api.sky_events.x__eclipses__mutmut_12 111b9af0fa two minutes less at the end: only the nearest visible minute to the maximum is read
+astrolog.api.sky_events.x__eclipses__mutmut_15 111b9af0fa a few minutes less at the end: only the nearest visible minute to the maximum is read
+astrolog.api.sky_events.x__eclipses__mutmut_16 111b9af0fa one more minute after the end: only the nearest visible minute to the maximum is read
+astrolog.api.sky_events.x__eclipses__mutmut_24 111b9af0fa a computed altitude is never exactly zero
+astrolog.api.sky_events.x__eclipses__mutmut_30 111b9af0fa a computed altitude is never exactly zero
+astrolog.api.sky_events.x__eclipses__mutmut_37 111b9af0fa an eclipse with no visible minute only if the body rises in the last seconds: a guard
+astrolog.api.sky_events.x__eclipses__mutmut_40 111b9af0fa an eclipse with no visible minute only if the body rises in the last seconds: a guard
+astrolog.api.sky_events.x__eclipses__mutmut_43 111b9af0fa one altitude per minute by construction: strict never speaks
+astrolog.api.sky_events.x__eclipses__mutmut_46 111b9af0fa one altitude per minute by construction: strict never speaks
+astrolog.api.sky_events.x__eclipses__mutmut_47 111b9af0fa one altitude per minute by construction: strict never speaks
+astrolog.api.sky_events.x__hidden__mutmut_16 309f5a5873 two passages and two altitudes: strict never speaks
+astrolog.api.sky_events.x__hidden__mutmut_19 309f5a5873 two passages and two altitudes: strict never speaks
+astrolog.api.sky_events.x__hidden__mutmut_20 309f5a5873 two passages and two altitudes: strict never speaks
+astrolog.api.sky_events.x__hidden__mutmut_22 309f5a5873 a computed altitude is never exactly zero
+astrolog.api.sky_events.x__hidden__mutmut_26 309f5a5873 a computed altitude is never exactly the limit
+astrolog.api.sky_events.x__best_of__mutmut_8 79ca365207 without hours of seeing None is as empty as {}
+astrolog.api.sky_events.x__best_of__mutmut_34 79ca365207 a computed altitude is never exactly the limit
+astrolog.api.sky_events.x__best_of__mutmut_35 79ca365207 a computed distance is never exactly the limit
+astrolog.api.sky_events.x__best_of__mutmut_40 79ca365207 a computed margin is never exactly zero
+astrolog.api.sky_events.x__best_of__mutmut_42 79ca365207 a computed margin is never exactly zero
+astrolog.api.sky_events.x__best_of__mutmut_51 79ca365207 a computed margin is never exactly zero
+astrolog.api.sky_events.x__best_of__mutmut_53 79ca365207 a computed margin is never exactly zero
+astrolog.api.sky_events.x__met__mutmut_13 1715c6654f a meeting twelve hours to the microsecond from an occultation
+astrolog.api.sky_events.x__shadows__mutmut_5 f0b04c98c3 without hours of seeing None is as empty as {}
+astrolog.api.sky_events.x__shadows__mutmut_20 f0b04c98c3 every shadow measured: those outside the nights are dropped below, only slower
+astrolog.api.sky_events.x__shadows__mutmut_22 f0b04c98c3 every shadow measured: those outside the nights are dropped below, only slower
+astrolog.api.sky_events.x__shadows__mutmut_27 f0b04c98c3 a shadow lasts under five hours: it touches one night only
+astrolog.api.sky_events.x__cast__mutmut_3 e064ee48c1 a moon has both instants or none: or and and agree
+astrolog.api.sky_events.x__write__mutmut_6 499fdf8bae a part always looks as far ahead: its end moves with its start
+astrolog.api.sky_events.x__clouds__mutmut_1 bc705256ea None is as false as False
+astrolog.ephemeris.eclipses.x__kind__mutmut_2 3f0e3174e1 two computed angles are never exactly equal
+astrolog.ephemeris.eclipses.x__kind__mutmut_7 3f0e3174e1 two computed angles are never exactly equal
+astrolog.ephemeris.eclipses.x__kind__mutmut_8 3f0e3174e1 two computed angles are never exactly equal
+astrolog.ephemeris.eclipses.x__kind__mutmut_12 3f0e3174e1 two computed angles are never exactly equal
+astrolog.ephemeris.eclipses.x__eclipse__mutmut_13 66e59b1d64 the stretch ends hours after the last contact: two samples less change nothing
+astrolog.ephemeris.eclipses.x__eclipse__mutmut_14 66e59b1d64 the stretch ends hours after the last contact: one more sample changes nothing
+astrolog.ephemeris.eclipses.x__eclipse__mutmut_56 66e59b1d64 a computed altitude is never exactly zero
+astrolog.ephemeris.eclipses.x__eclipse__mutmut_95 66e59b1d64 one altitude per contact by construction: strict never speaks
+astrolog.ephemeris.eclipses.x__eclipse__mutmut_98 66e59b1d64 one altitude per contact by construction: strict never speaks
+astrolog.ephemeris.eclipses.x__eclipse__mutmut_99 66e59b1d64 one altitude per contact by construction: strict never speaks
+astrolog.ephemeris.jovian.x__angles__mutmut_6 b43a0924bb the tables have three columns: the slice stops at the same one
+astrolog.ephemeris.jovian.x__eccentric__mutmut_2 9f2470fe4b only the first guess: Newton brings it to the same root
+astrolog.ephemeris.jovian.x__eccentric__mutmut_3 9f2470fe4b only the first guess: Newton brings it to the same root
+astrolog.ephemeris.jovian.x__eccentric__mutmut_4 9f2470fe4b only the first guess: Newton brings it to the same root
+astrolog.ephemeris.jovian.x__eccentric__mutmut_6 9f2470fe4b only the first guess: Newton brings it to the same root
+astrolog.ephemeris.jovian.x__eccentric__mutmut_9 9f2470fe4b one more round on a root already found
+astrolog.ephemeris.jovian.x__eccentric__mutmut_15 9f2470fe4b the slope only sets how fast the rounds close: four reach the same root
+astrolog.ephemeris.jovian.x__eccentric__mutmut_21 9f2470fe4b the slope only sets how fast the rounds close: four reach the same root
+astrolog.ephemeris.jovian.x__eccentric__mutmut_22 9f2470fe4b the slope only sets how fast the rounds close: four reach the same root
+astrolog.ephemeris.jovian.x__eccentric__mutmut_25 9f2470fe4b the slope only sets how fast the rounds close: four reach the same root
+astrolog.ephemeris.jovian.x_place_km__mutmut_8 2b0cc7fcdb the days are floats already
+astrolog.ephemeris.jovian.x_place_km__mutmut_10 2b0cc7fcdb the days are floats already
+astrolog.ephemeris.jovian.x__roughly__mutmut_6 9f1b3b12d1 a place a day: dividing by one is multiplying by it
+astrolog.ephemeris.jovian.x__roughly__mutmut_10 9f1b3b12d1 one more place past the end: no instant reads it
+astrolog.ephemeris.jovian.x__cast__mutmut_41 d2bf5fd619 a moon exactly beside Jupiter's centre is far outside its outline either way
+astrolog.ephemeris.jovian.x__cast__mutmut_42 d2bf5fd619 a moon within a kilometre of beside Jupiter's centre is far outside its outline either way
+astrolog.ephemeris.jovian.x__cast__mutmut_45 d2bf5fd619 only the warning of a root that is not a number, not its value
+astrolog.ephemeris.jovian.x__nearest__mutmut_6 ac4e19ebd0 two computed instants equal to the microsecond
+astrolog.ephemeris.jovian.x__nearest__mutmut_8 ac4e19ebd0 two computed instants equal to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_8 ed9c1cd81e the quotient is cut to a whole number right after
+astrolog.ephemeris.jovian.x__measured__mutmut_14 ed9c1cd81e hours more after the moon has left: only slower
+astrolog.ephemeris.jovian.x__measured__mutmut_20 ed9c1cd81e a minute less at the end of the hours looked at: the moon has left before
+astrolog.ephemeris.jovian.x__measured__mutmut_21 ed9c1cd81e half a minute more at the end of the hours looked at: the moon has left before
+astrolog.ephemeris.jovian.x__measured__mutmut_53 ed9c1cd81e an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_54 ed9c1cd81e an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_80 ed9c1cd81e an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_81 ed9c1cd81e an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_85 ed9c1cd81e the next sample, 30 s on: the mark moves by tenths of an arcsec, under the theory's own error
+astrolog.ephemeris.jovian.x__measured__mutmut_87 ed9c1cd81e the sample before, 30 s back: the mark moves by tenths of an arcsec, under the theory's own error
+astrolog.ephemeris.meetings.x__nearest__mutmut_44 e1017aa360 a computed distance is never exactly the limit
+astrolog.ephemeris.meetings.x__behind__mutmut_13 10207087c6 the stretch ends after every passage: two samples less change nothing
+astrolog.ephemeris.meetings.x__behind__mutmut_14 10207087c6 the stretch ends after every passage: one more sample changes nothing
+astrolog.ephemeris.meetings.x__behind__mutmut_116 10207087c6 a computed cosine is never exactly zero
+astrolog.ephemeris.meetings.x__behind__mutmut_129 10207087c6 only the first of the globes is read
+astrolog.ephemeris.meetings.x_occultations__mutmut_11 8387589514 a meeting of two planets has no Moon in front: _behind finds nothing or the same passage, only slower
+astrolog.ephemeris.meetings.x_occultations__mutmut_15 8387589514 a meeting of two planets has no Moon in front: _behind finds nothing or the same passage, only slower
+astrolog.ephemeris.meetings.x_occultations__mutmut_16 8387589514 a meeting of two planets has no Moon in front: _behind finds nothing or the same passage, only slower
+astrolog.ephemeris.meetings.x_occultations__mutmut_22 8387589514 a computed altitude is never exactly zero
+astrolog.ephemeris.satellites.x__down__mutmut_29 4672b134e9 only the warning of a root that is not a number, not its value
+astrolog.ephemeris.satellites.x__down__mutmut_48 4672b134e9 a satellite is hundreds of km up: the way down is never zero
+astrolog.ephemeris.satellites.x__down__mutmut_49 4672b134e9 a satellite is hundreds of km up: the way down is never under one
+astrolog.ephemeris.satellites.x__may_come_within__mutmut_28 589f002229 a computed distance is never exactly the limit
+astrolog.ephemeris.satellites.x__passes__mutmut_3 0ad9d64f42 the quotient is cut to a whole number right after
+astrolog.ephemeris.satellites.x__passes__mutmut_11 0ad9d64f42 a computed altitude is never exactly zero
+astrolog.ephemeris.satellites.x__passes__mutmut_18 0ad9d64f42 numpy's own number type: only where it changes is read
+astrolog.ephemeris.satellites.x__passes__mutmut_25 0ad9d64f42 numpy takes any negative length as the one to work out
+astrolog.ephemeris.satellites.x__passes__mutmut_40 0ad9d64f42 the step is one second, as range's own
+astrolog.ephemeris.satellites.x__strip_km__mutmut_5 e32b50edf6 a point off the Earth has none of its three numbers
+astrolog.ephemeris.satellites.x_transits__mutmut_21 3a78e57d3b one second later: the disc rises or sets by thousandths of a degree
+astrolog.ephemeris.satellites.x_transits__mutmut_23 3a78e57d3b one second earlier: the disc rises or sets by thousandths of a degree
+astrolog.ephemeris.satellites.x_transits__mutmut_25 3a78e57d3b a computed altitude is never exactly zero
+astrolog.ephemeris.satellites.x_transits__mutmut_59 3a78e57d3b a computed altitude is never exactly zero
+astrolog.ephemeris.satellites.x_transits__mutmut_61 3a78e57d3b a computed distance is never exactly the limit
+astrolog.ephemeris.satellites.xǁ_Watchǁ__init____mutmut_6 8114876caa a site at sea level or of unknown height, one metre up: under what a transit's line is known to
+astrolog.ephemeris.satellites.xǁ_Watchǁ__init____mutmut_7 8114876caa a thousandth of the site's height: under what a transit's line is known to
+astrolog.ephemeris.satellites.xǁ_Watchǁ__init____mutmut_13 8114876caa a site at sea level or of unknown height, one metre up: under what a transit's line is known to
+astrolog.ephemeris.satellites.xǁ_Watchǁseen__mutmut_28 35bc8df4d6 the letters only name the axes: capitals name the same ones
+astrolog.ephemeris.sky_plane.x_offset_arcsec__mutmut_33 b53c2503bb where the size is zero the place is zero too, whatever it is multiplied by
+astrolog.ephemeris.sky_plane.x_offset_arcsec__mutmut_37 b53c2503bb where the size is zero the place is zero too, whatever it is multiplied by

@@ -6,6 +6,13 @@ from ..twilight import CIVIL_DEG as CIVIL_DEG
 from ..twilight import NAUTICAL_DEG as NAUTICAL_DEG
 from ..twilight import RISESET_DEG as RISESET_DEG
 
+# The Earth's radii, equator and pole, km. [C WGS84: a = 6378137 m, 1/f = 298.257223563]
+EARTH_KM, EARTH_POLAR_KM = 6378.137, 6356.752314
+
+# The Sun's radius at one astronomical unit, arcsec.
+# [C Auwers 1891, in Espenak's elements and in SunPy's constants: 959.63]
+SUN_ARCSEC = 959.63
+
 # Crossings are interpolated, so the step sets how dense the search is, not the error. [T]
 GRID_STEP_MIN = 3
 

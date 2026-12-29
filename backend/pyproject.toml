@@ -249,6 +249,15 @@ forbidden_modules = ["astrolog.api.tonight_sky", "astrolog.ephemeris.sun", "astr
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+# La stessa regola per gli eventi del Planner: li scrive `api.sky_events` dal giro, la rotta legge
+# le righe. Sugli import diretti: la stessa rotta li fa riscrivere a richiesta.
+name = "Gli eventi si leggono scritti: niente effemeridi in lettura"
+type = "forbidden"
+source_modules = ["astrolog.api.planner_events"]
+forbidden_modules = ["astrolog.ephemeris", "astrolog.weather.verdict"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 # E per i candidati del cielo degli oggetti in dubbio: il cono sul catalogo lo fa chi identifica
 # (`spine.object_candidates`), e chi compone Da confermare li legge. Sugli import diretti, come
 # le altre: la rotta porta anche le risposte, che fanno ripartire identify.

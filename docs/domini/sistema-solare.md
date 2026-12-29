@@ -4,7 +4,7 @@
 Nettuno. L'ora migliore, com'e' il disco, quanto sta nel campo. Aspetto: tavola v139
 `componenti/PlannerSolare2.dc.html`. Le soglie stanno in [`planner.md`](planner.md), *Le soglie
 dell'utente*; numeri della ripresa e consigli in *I giudizi* e *I consigli*, stesso documento.
-Eventi (ISS, eclissi, occultazioni): passo 45.2.
+Eventi (ISS, eclissi, occultazioni): [`eventi.md`](eventi.md).
 
 ## Cosa chiede l'utente
 

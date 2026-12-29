@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 872; senza fonte: 0.
-Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; T tecnico: 303.
+Valori: 893; senza fonte: 0.
+Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 313.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -405,6 +405,16 @@ Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 | sky_map_list(dec_deg=) | `Query(..., ge=-90, le=90)` | T |
 | sky_map_file@router.get | `responses={200: {"content": {"image/jpeg": {}, "image/png": {}, _TY...` | C RFC 9110 15.3.1: 200 OK |
 
+### api/sky_events.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (PAST_DAYS, SATELLITE_DAYS) | `7, 14` | C transit-finder.com/help: over 10-14 days "a rough approximation" |
+| (SKY_DAYS, SHADOW_DAYS) | `1100, 365` | D tavola v139: 1100 |
+| WITHIN_KM | `80.0` | U transit-finder.com/help: "Default is 80 km" |
+| MEETING_DEG | `5.0` | T |
+| _HALF_DAY | `dt.timedelta(hours=12)` | P ADR 0035 |
+
 ### api/sky_objects.py
 
 | simbolo | valore | fonte |
@@ -536,6 +546,8 @@ Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 
 | simbolo | valore | fonte |
 |---|---|---|
+| (EARTH_KM, EARTH_POLAR_KM) | `6378.137, 6356.752314` | C WGS84: a = 6378137 m, 1/f = 298.257223563 |
+| SUN_ARCSEC | `959.63` | C Auwers 1891, in Espenak's elements and in SunPy's constants: 959.63 |
 | GRID_STEP_MIN | `3` | T |
 | TRACK_STEP_MIN | `15` | T |
 | DOME_STEP_MIN | `30` | T |
@@ -561,6 +573,14 @@ Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 | simbolo | valore | fonte |
 |---|---|---|
 | (_TURN_DIGITS, _PLACE_DIGITS) | `7, 4` | T |
+
+### ephemeris/eclipses.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (MOON_K, MOON_K_DARK) | `0.2725076, 0.272281` | C NASA, SEmono/reference/radius.html: k = 0.2725076 exterior contacts, 0.272281 interior |
+| _AIR | `1.01` | C Danjon's rule, NASA LEcat5/shadow.html: 1.01 |
+| (_AROUND_H, _STEP_S) | `5, 20` | T |
 
 ### ephemeris/edges.py
 
@@ -610,7 +630,7 @@ Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 | _SLOW_TERMS | `(95.391654, 0.5042615, 0, 0, 0.584542)),` | C IAU WGCCRE 2015, tables 1-2 |
 | _SLOW_TERMS | `"neptune": ((357.85, 52.316, 0.70, -0.51, -0.48),),` | C IAU WGCCRE 2015, tables 1-2 |
 | _SECOND_SYSTEM | `(43.3, 870.270)` | C IAU WGCCRE 2015, table 1, note on Jupiter's systems I and II |
-| _J2000_JD | `2451545.0` | C IAU: the epoch J2000.0 |
+| J2000_JD | `2451545.0` | C IAU: the epoch J2000.0 |
 | _CENTURY_DAYS | `36525` | C IAU |
 | _MONTH_DAYS | `365.25 / 12` | C IAU |
 | _SEASON_DAYS | `800` | C NASA Planetary Fact Sheet, synodic periods |
@@ -621,6 +641,14 @@ Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 |---|---|---|
 | MIN_POINTS | `2` | C N.I.N.A. CustomHorizon.cs, GroomHorizonData: fewer than two entries is not a horizon |
 | FULL_TURN | `360.0` | C N.I.N.A. CustomHorizon.cs, GroomHorizonData: the edges 0 and 360 |
+
+### ephemeris/jovian.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _EPOCH_JD | `2433282.5` | C IMCCE L1.2: Julian day 2433282.5, 1950 January 1.0 TT |
+| (_SEARCH_MIN, _FINE_S) | `4, 30` | T |
+| _SIDE_H | `5` | T |
 
 ### ephemeris/kepler.py
 
@@ -639,6 +667,14 @@ Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 |---|---|---|
 | _BLOCK | `1_000_000` | T |
 | _WRAP_DEG | `90.0` | T |
+
+### ephemeris/meetings.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (_MOON_STEP_H, _PLANET_STEP_H) | `1, 6` | T |
+| (_AROUND_H, _STEP_S) | `3, 20` | T |
+| _REACH_DEG | `1.31` | C Meeus ch. 55 and 47: the Moon at its nearest |
 
 ### ephemeris/minor.py
 
@@ -682,6 +718,15 @@ Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 | simbolo | valore | fonte |
 |---|---|---|
 | PLANET_RISESET_DEG | `-0.5667` | C USNO https://aa.usno.navy.mil/faq/RST_defs: stars and planets at zenith distance 90d 34m |
+
+### ephemeris/satellites.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| SIZE_M | `{Satellite.ISS: 109.0, Satellite.TIANGONG: 55.0, Satellite.HUBBLE: ...` | C NASA, Space Station Facts and Figures; english.www.gov.cn, Wentian; NASA, Hubble |
+| (_SEARCH_S, _PASS_S) | `30, 1` | T |
+| (_NEAR_S, _FINE_S) | `6.0, 0.01` | T |
+| _ROUNDS | `3` | T |
 
 ### ephemeris/stations.py
 
@@ -861,6 +906,13 @@ Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 | BRIGHT_AT_OPPOSITION | `12.0` | U BAA Computing Section, asteroid charts |
 | DEFAULT_G | `0.15` | C Bowell et al. 1989: G when none was measured |
 | NEAR_EARTH_Q_AU | `1.3` | C CNEOS: a near-Earth object has perihelion under 1.3 au |
+
+### orbits/satellites.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (EVERY_H, RETRY_H) | `6, 2` | T |
+| AGAIN | `timedelta(hours=2)` | C CelesTrak, usage-policy.php: updates once every 2 hours |
 
 ### pipeline/altitude.py
 
@@ -2080,8 +2132,7 @@ Fonti: C norma: 363; U usanza: 16; D metodo: 97; M misura: 30; P decisione: 72; 
 | simbolo | valore | fonte |
 |---|---|---|
 | (SIDE_PX, _SCALE) | `1024, 2` | T |
-| _RADIUS_ARCSEC | `959.63` | C SunPy constants: 959.63 arcsec at 1 au; M both pictures: 960 px across |
-| DISC_FRACTION | `2 * _RADIUS_ARCSEC / (SIDE_PX * _SCALE)` | T |
+| DISC_FRACTION | `2 * SUN_ARCSEC / (SIDE_PX * _SCALE)` | T |
 | _KEPT | `2` | T |
 | SOURCES | `18, "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams \...` | C Helioviewer API v2, data sources: 18 HMI continuum, 94 GONG H-alpha |
 | SOURCES | `SunLight.HA: _Source(94, "GONG \u00b7 NISP/NSO/AURA/NSF, NOAA \u00b...` | C Helioviewer API v2, data sources: 18 HMI continuum, 94 GONG H-alpha |

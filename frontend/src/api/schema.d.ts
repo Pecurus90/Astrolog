@@ -3090,6 +3090,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Events
+         * @description The events of the home site: the past week, the satellites for two weeks, the shadows on
+         *     Jupiter for a year, the rest for three. Always 200: `state` says why the list is empty.
+         */
+        get: operations["planner_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/events/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Planner Events
+         * @description Asks CelesTrak for the orbits again, at most once every two hours as they ask, and rewrites
+         *     what changed. Always 200: `orbits.status` says how it went.
+         */
+        post: operations["refresh_planner_events"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/globes": {
         parameters: {
             query?: never;
@@ -6639,6 +6681,42 @@ export interface components {
             closed: boolean;
         };
         /**
+         * EclipseKind
+         * @description What it becomes from the site; the first is the Moon's alone, the last the Sun's.
+         * @enum {string}
+         */
+        EclipseKind: "penumbral" | "partial" | "total" | "annular";
+        /**
+         * EclipseSeen
+         * @description An eclipse of the main body. `cover`: the Moon on the Sun, the Earth's shadow on the Moon.
+         */
+        EclipseSeen: {
+            kind: components["schemas"]["EclipseKind"];
+            /** Magnitude */
+            magnitude: number;
+            cover: components["schemas"]["PicturePlace"];
+            /**
+             * Cover Arcsec
+             * @description Radius.
+             */
+            cover_arcsec: number;
+            /**
+             * Penumbra Arcsec
+             * @description Radius; null for the Sun.
+             */
+            penumbra_arcsec: number | null;
+            /**
+             * Maximum Visible
+             * @description False: at its maximum it is under the horizon.
+             */
+            maximum_visible: boolean;
+            /**
+             * Credit
+             * @description Shown beside it, never translated.
+             */
+            credit: string;
+        };
+        /**
          * Edge
          * @description Which edge a point is on: the parapet below or the roof above.
          * @enum {string}
@@ -6686,6 +6764,57 @@ export interface components {
              */
             is_this: boolean;
         };
+        /**
+         * EventClouds
+         * @description The forecast of the nearest hour.
+         */
+        EventClouds: {
+            /** Cloud Pct */
+            cloud_pct: number;
+            level: components["schemas"]["Verdict"];
+        };
+        /**
+         * EventFace
+         * @description How the main body looks at the event.
+         */
+        EventFace: {
+            /** Diameter Arcsec */
+            diameter_arcsec: number;
+            /** Lit Pct */
+            lit_pct: number;
+            /**
+             * Bright Limb Deg
+             * @description Towards the Sun, from North through East.
+             */
+            bright_limb_deg: number;
+            /** Axis Deg */
+            axis_deg: number;
+        };
+        /**
+         * EventMoment
+         * @description One of them.
+         */
+        EventMoment: {
+            key: components["schemas"]["MomentKey"];
+            /**
+             * At
+             * @description In the site's zone, to the tenth of a second.
+             */
+            at: string;
+            /**
+             * Altitude Deg
+             * @description Of the body; negative: under the horizon.
+             */
+            altitude_deg: number;
+            /** @description Of a shadow: whose. */
+            moon?: components["schemas"]["GalileanMoon"] | null;
+        };
+        /**
+         * EventType
+         * @description What happens.
+         * @enum {string}
+         */
+        EventType: "satellite" | "eclipse" | "occultation" | "meeting" | "shadow";
         /**
          * ExpressionCheckOut
          * @description Answer of checking a formula while typed: the problem and its word, or no problem.
@@ -7684,6 +7813,12 @@ export interface components {
             /** Sky Arcsec Min */
             sky_arcsec_min: number;
         };
+        /**
+         * GalileanMoon
+         * @description The four, from the inside.
+         * @enum {string}
+         */
+        GalileanMoon: "io" | "europa" | "ganymede" | "callisto";
         /**
          * GearAnswer
          * @description What the user said about a signature: the **names** of the pieces, never row numbers. An
@@ -8687,6 +8822,60 @@ export interface components {
             productions: number;
         };
         /**
+         * ListedEvent
+         * @description An event with its sky.
+         */
+        ListedEvent: {
+            /** Id */
+            id: string;
+            type: components["schemas"]["EventType"];
+            /**
+             * At
+             * @description The instant it is counted down to, in the site's zone.
+             */
+            at: string;
+            /** Starts At */
+            starts_at: string;
+            /** Ends At */
+            ends_at: string;
+            /**
+             * Body
+             * @description In the middle of the picture.
+             * @enum {string}
+             */
+            body: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /**
+             * Altitude Deg
+             * @description Of the body at `at`.
+             */
+            altitude_deg: number;
+            /**
+             * Low
+             * @description Under the lowest altitude of the settings all the time.
+             */
+            low: boolean;
+            /**
+             * Everyday
+             * @description It comes so often that the list of every type leaves it out.
+             */
+            everyday: boolean;
+            face: components["schemas"]["EventFace"];
+            /** Moments */
+            moments: components["schemas"]["EventMoment"][];
+            satellite?: components["schemas"]["SatellitePassage"] | null;
+            eclipse?: components["schemas"]["EclipseSeen"] | null;
+            occultation?: components["schemas"]["OccultationSeen"] | null;
+            meeting?: components["schemas"]["MeetingSeen"] | null;
+            /**
+             * Shadows
+             * @description One, or two there together.
+             * @default []
+             */
+            shadows: components["schemas"]["ShadowSeen"][];
+            /** @description Null: not forecast yet, or past. */
+            clouds: components["schemas"]["EventClouds"] | null;
+        };
+        /**
          * LiveCamera
          * @description The sensor.
          */
@@ -9209,6 +9398,22 @@ export interface components {
             series: components["schemas"]["LightSeries"][];
         };
         /**
+         * MeetingSeen
+         * @description Two bodies near each other when the site sees them best: the first is the main body.
+         */
+        MeetingSeen: {
+            /**
+             * Other
+             * @enum {string}
+             */
+            other: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /** Apart Deg */
+            apart_deg: number;
+            /** Other Arcsec */
+            other_arcsec: number;
+            place: components["schemas"]["PicturePlace"];
+        };
+        /**
          * MeteoblueKeyIn
          * @description Request with the Meteoblue key to try on the account and save; empty removes it.
          */
@@ -9284,6 +9489,12 @@ export interface components {
             planned: boolean;
             clash: components["schemas"]["Clash"] | null;
         };
+        /**
+         * MomentKey
+         * @description The moments of an event, each with its words on the page.
+         * @enum {string}
+         */
+        MomentKey: "enters_disc" | "leaves_disc" | "passes_beside" | "penumbra_begins" | "partial_begins" | "full_begins" | "maximum" | "full_ends" | "partial_ends" | "penumbra_ends" | "vanishes" | "returns" | "nearest" | "shadow_enters" | "shadow_leaves" | "moon_enters" | "moon_leaves";
         /**
          * MonthCount
          * @description The measures of a month and of the same a year before, each also as a part of the fullest.
@@ -11373,6 +11584,28 @@ export interface components {
             moon: components["schemas"]["BesideTheMoon"] | null;
         };
         /**
+         * OccultationSeen
+         * @description A planet behind the Moon.
+         */
+        OccultationSeen: {
+            /**
+             * Planet
+             * @enum {string}
+             */
+            planet: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            /** Planet Arcsec */
+            planet_arcsec: number;
+            vanishes: components["schemas"]["PicturePlace"];
+            returns: components["schemas"]["PicturePlace"];
+            /**
+             * Vanishes Lit
+             * @description At the Moon's bright edge.
+             */
+            vanishes_lit: boolean;
+            /** Returns Lit */
+            returns_lit: boolean;
+        };
+        /**
          * OfferFilter
          * @description Hours already shot in one filter by an object and rig with no project yet.
          */
@@ -12048,6 +12281,10 @@ export interface components {
              */
             phones: components["schemas"]["Phone"][];
         };
+        PicturePlace: [
+            number,
+            number
+        ];
         /**
          * PieceInRig
          * @description A rig holding a piece or a filter: what the page says before deleting it.
@@ -12504,6 +12741,33 @@ export interface components {
             can_save: boolean;
             /** Reason */
             reason: ("trial" | "no_hours" | "no_goal") | null;
+        };
+        /**
+         * PlannerEvents
+         * @description Answer of `GET /planner/events`: the past week and what comes, in time order.
+         */
+        PlannerEvents: {
+            /** @description `ready`, `pending`: not written yet, or `no_site`. */
+            state: components["schemas"]["SkyState"];
+            /** Site */
+            site: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /** Min Altitude Deg */
+            min_altitude_deg: number;
+            /**
+             * Satellites Until
+             * @description How far their passages are looked for, UTC.
+             */
+            satellites_until: string | null;
+            /**
+             * Until
+             * @description The same for the others.
+             */
+            until: string | null;
+            orbits: components["schemas"]["SatelliteOrbits"];
+            /** Events */
+            events: components["schemas"]["ListedEvent"][];
         };
         /**
          * PlannerFrame
@@ -15100,6 +15364,81 @@ export interface components {
             pixel_max_um: number | null;
         };
         /**
+         * SatelliteName
+         * @description The satellites, by the name the page writes.
+         * @enum {string}
+         */
+        SatelliteName: "iss" | "tiangong" | "hubble";
+        /**
+         * SatelliteOrbits
+         * @description How the last round of downloads went.
+         */
+        SatelliteOrbits: {
+            /**
+             * Status
+             * @description ok, refused, limited, unreachable, bad_answer; null: not asked yet.
+             */
+            status: string | null;
+            /**
+             * Kept
+             * @description There is an orbit for every satellite, fresh or old.
+             */
+            kept: boolean;
+            /** Source */
+            source: string;
+        };
+        /**
+         * SatellitePassage
+         * @description A satellite before the Sun or the Moon.
+         */
+        SatellitePassage: {
+            name: components["schemas"]["SatelliteName"];
+            /**
+             * Inside
+             * @description The site is in the strip: it sees it on the disc.
+             */
+            inside: boolean;
+            /**
+             * Duration S
+             * @description From the site; null: beside the disc.
+             */
+            duration_s: number | null;
+            /**
+             * Longest S
+             * @description From the centre line.
+             */
+            longest_s: number;
+            /** Size Arcsec */
+            size_arcsec: number;
+            /** Range Km */
+            range_km: number;
+            /**
+             * Line Km
+             * @description From the site to the centre line.
+             */
+            line_km: number;
+            /**
+             * Line Bearing Deg
+             * @description Towards it, from North through East.
+             */
+            line_bearing_deg: number;
+            /** Strip Km */
+            strip_km: number;
+            /**
+             * Outside Km
+             * @description From the site to the strip; 0 inside.
+             */
+            outside_km: number;
+            nearest: components["schemas"]["PicturePlace"];
+            /** @description The way it goes, length one. */
+            heading: components["schemas"]["PicturePlace"];
+            /**
+             * Orbit At
+             * @description The instant its orbit was measured for, UTC.
+             */
+            orbit_at: string;
+        };
+        /**
          * ScanAllStarted
          * @description What the "read them all" action did: the folders started, each with its receipt, and the
          *     ones skipped with their reason. Skipped folders are reported instead of vanishing: a
@@ -16086,6 +16425,15 @@ export interface components {
                 number
             ][][];
             sampling: components["schemas"]["SamplingOut"];
+        };
+        /**
+         * ShadowSeen
+         * @description A moon's shadow on Jupiter.
+         */
+        ShadowSeen: {
+            moon: components["schemas"]["GalileanMoon"];
+            enters: components["schemas"]["PicturePlace"];
+            leaves: components["schemas"]["PicturePlace"];
         };
         /**
          * ShootingSpan
@@ -24993,6 +25341,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerEvents"];
+                };
+            };
+        };
+    };
+    refresh_planner_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerEvents"];
                 };
             };
         };

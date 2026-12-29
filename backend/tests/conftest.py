@@ -34,6 +34,7 @@ from astrolog.db.connect import connect, create_database
 from astrolog.db.transaction import transaction
 from astrolog.notify import push
 from astrolog.orbits import fetch as orbits_fetch
+from astrolog.orbits import satellites as orbits_satellites
 from astrolog.pipeline import roots
 from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
 from astrolog.research import (
@@ -78,6 +79,7 @@ SCARICANO = (
     meteoblue,
     sky,
     orbits_fetch,
+    orbits_satellites,
     sesame,
     binaries,
     campaigns,

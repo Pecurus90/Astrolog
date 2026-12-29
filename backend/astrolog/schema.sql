@@ -660,6 +660,39 @@ CREATE TABLE minor_bodies_fetch (
   next_at      TEXT NOT NULL
 ) STRICT;
 
+-- RILEVATO. L'orbita di ISS, Tiangong e Hubble da CelesTrak (`orbits/satellites.py`, eventi.md),
+-- una riga per satellite: i campi OMM com'erano, e com'e' andato l'ultimo giro. Un giro fallito
+-- lascia l'orbita di prima.
+CREATE TABLE satellite_orbits (
+  satellite    TEXT PRIMARY KEY CHECK (satellite IN ('25544', '48274', '20580')),
+  omm_json     TEXT,                               -- NULL: mai arrivata
+  epoch        TEXT,                               -- l'istante per cui e' stata misurata, UTC
+  attempted_at TEXT NOT NULL,
+  status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
+  next_at      TEXT NOT NULL
+) STRICT;
+
+-- RILEVATO. Gli eventi del cielo dal sito predefinito (eventi.md): li scrive `api/sky_events.py`
+-- dal giro in background, una parte per volta, quando cambia cio' da cui dipende (`basis` di
+-- `sky_events_written`). Chi legge non calcola.
+CREATE TABLE sky_events (
+  id          TEXT PRIMARY KEY,                    -- tipo, chi, istante
+  part        TEXT NOT NULL REFERENCES sky_events_written (part) ON DELETE CASCADE,
+  at          TEXT NOT NULL,                       -- UTC, per l'ordine
+  event_json  TEXT NOT NULL,                       -- la risposta della rotta, senza le nuvole
+  cloud_pct   INTEGER,                             -- all'ora dell'evento; NULL: non previsto
+  cloud_level TEXT CHECK (cloud_level IN ('go', 'marginal', 'nogo'))
+) STRICT;
+CREATE INDEX sky_events_at ON sky_events (at);
+
+-- RILEVATO. Di ogni parte di `sky_events`: da cosa dipendeva quando e' stata scritta.
+CREATE TABLE sky_events_written (
+  part  TEXT PRIMARY KEY CHECK (part IN ('satellites', 'sky')),
+  basis TEXT NOT NULL,
+  place TEXT NOT NULL,                             -- il sito per cui valgono (`Site.place`)
+  until TEXT NOT NULL                              -- fin dove si e' guardato, UTC
+) STRICT;
+
 -- RILEVATO. Le stelle della Ricerca con un evento periodico (`astrolog.research.lists.Star`,
 -- ricerca.md): binarie a eclisse da Cracovia e dal GCVS, transiti di pianeti da ExoClock, Mire e
 -- semiregolari dal VSX. L'`id`

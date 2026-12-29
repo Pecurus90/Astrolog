@@ -12,6 +12,7 @@ from pathlib import Path
 
 from . import net
 from .clock import iso_z
+from .ephemeris import SUN_ARCSEC
 
 # The doors to the network, that the tests replace.
 _fetch = net.fetch
@@ -25,11 +26,8 @@ ASKED_EVERY = dt.timedelta(hours=1)
 SILENCE = dt.timedelta(minutes=1)
 # A square that holds the disc and the prominences: its side in pixels and arcsec per pixel. [T]
 SIDE_PX, _SCALE = 1024, 2
-# The Sun's radius in the service's pictures, always as from one astronomical unit.
-# [C SunPy constants: 959.63 arcsec at 1 au] [M both pictures: 960 px across]
-_RADIUS_ARCSEC = 959.63
-# How much of the picture's side the disc takes: diameter over side. [T]
-DISC_FRACTION = 2 * _RADIUS_ARCSEC / (SIDE_PX * _SCALE)
+# How much of the picture's side the disc takes, always as from one astronomical unit. [T]
+DISC_FRACTION = 2 * SUN_ARCSEC / (SIDE_PX * _SCALE)
 _STAMP = "%Y%m%d%H%M%S"  # a picture's instant in its file's name
 _SUFFIX, _PART = ".png", ".part"  # a picture's file, and one still coming
 _KEPT = 2  # [T] the one before too: a page may have just been given its address

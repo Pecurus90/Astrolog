@@ -28,7 +28,7 @@ def _tra(minuti):
 
 def _campioni(altezze, seeing, margini=None, buio=None):
     n = len(altezze)
-    return body_sky._Samples(
+    return body_sky.Samples(
         [_tra(5 * i) for i in range(n)],
         np.array(altezze, dtype=float),
         np.full(n, 30.0),

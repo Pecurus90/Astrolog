@@ -16,6 +16,7 @@ from . import bodies
 from .bodies import Body
 from .grid import between
 from .horizon import FULL_TURN
+from .sky_plane import dot, sky_angle, unit
 
 # Equatorial radii, km. [C IAU WGCCRE 2015, Archinal et al. 2018, table 4; NAIF pck00011.tpc]
 RADIUS_KM: dict[Body, float] = {
@@ -67,7 +68,7 @@ _WESTWARD = frozenset({"mercury", "mars", "jupiter", "saturn", "neptune"})
 # [C IAU WGCCRE 2015, table 1, note on Jupiter's systems I and II]
 _SECOND_SYSTEM = (43.3, 870.270)
 # Julian day of the epoch the rotations start from.
-_J2000_JD = 2451545.0  # [C IAU: the epoch J2000.0]
+J2000_JD = 2451545.0  # [C IAU: the epoch J2000.0]
 # Days of a Julian century, the unit of the pole's drift.
 _CENTURY_DAYS = 36525  # [C IAU]
 # Days of the month the Red Spot's drift is given in: a twelfth of the Julian year.
@@ -101,7 +102,7 @@ class Globe:
         return self.distance_au * AU_KM
 
 
-def _spin(body: Body, days: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def pole_and_meridian(body: Body, days: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """The pole as unit vectors (3 by instant) and the prime meridian in degrees, `days` of TDB
     from J2000 at the body."""
     ra0, ra1, dec0, dec1, w0, w1 = _SPIN[body]
@@ -118,30 +119,13 @@ def _spin(body: Body, days: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return pole, w
 
 
-def _unit(v: np.ndarray) -> np.ndarray:
-    """Columns brought to length one."""
-    return v / np.linalg.norm(v, axis=0)
-
-
-def _dot(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """Column by column."""
-    return np.sum(a * b, axis=0)
-
-
 def _overhead(
     pole: np.ndarray, w: np.ndarray, towards: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
     """Where on the body `towards` stands overhead: longitude eastward and centric latitude."""
-    node = _unit(np.stack([-pole[1], pole[0], np.zeros_like(w)]))
-    lon = np.degrees(np.arctan2(_dot(towards, np.cross(pole, node, axis=0)), _dot(towards, node)))
-    return (lon - w) % 360, np.degrees(np.arcsin(_dot(towards, pole)))
-
-
-def _sky_angle(line: np.ndarray, north: np.ndarray, towards: np.ndarray) -> np.ndarray:
-    """Position angle of a direction seen along `line`: from `north` through east, 0-360."""
-    east = np.cross(north, line, axis=0)
-    up = np.cross(line, east, axis=0)
-    return np.degrees(np.arctan2(_dot(towards, east), _dot(towards, up))) % 360
+    node = unit(np.stack([-pole[1], pole[0], np.zeros_like(w)]))
+    lon = np.degrees(np.arctan2(dot(towards, np.cross(pole, node, axis=0)), dot(towards, node)))
+    return (lon - w) % 360, np.degrees(np.arcsin(dot(towards, pole)))
 
 
 def _signed(degrees: np.ndarray) -> np.ndarray:
@@ -178,7 +162,7 @@ def _seen(body: Body, instants: Sequence[dt.datetime], site: tuple[float, float]
     assert t is not None  # Skyfield types it as if it could be missing
     place = np.asarray(at.position.au)
     distance = np.linalg.norm(place, axis=0)
-    days = np.asarray(t.tdb) - _J2000_JD - distance / C_AUDAY
+    days = np.asarray(t.tdb) - J2000_JD - distance / C_AUDAY
     return _Seen(place, distance, days, np.asarray(t.M)[2])
 
 
@@ -190,7 +174,7 @@ def globes(
     if not instants:
         return []
     seen = _seen(body, instants, site)
-    pole, w = _spin(body, seen.days)
+    pole, w = pole_and_meridian(body, seen.days)
     line = seen.place / seen.distance
     lon, lat = _overhead(pole, w, -line)
     to_sun = np.asarray(bodies.astrometric("sun", instants, site).position.au) - seen.place
@@ -199,13 +183,13 @@ def globes(
         sun_lon, sun_lat, lit = lon, lat, np.ones_like(lon)
         limb, elongation = np.zeros_like(lon), np.zeros_like(lon)
     else:
-        to_sun = _unit(to_sun)
+        to_sun = unit(to_sun)
         sun_lon, sun_lat = _overhead(pole, w, to_sun)
-        lit = (1 + _dot(-line, to_sun)) / 2
-        limb = _sky_angle(line, seen.north, to_sun)
+        lit = (1 + dot(-line, to_sun)) / 2
+        limb = sky_angle(line, seen.north, to_sun)
         ahead, apart = _elongations(body, instants, site)
         elongation = np.copysign(apart, ahead)
-    axis = _sky_angle(line, seen.north, pole)
+    axis = sky_angle(line, seen.north, pole)
     diameter = 2 * np.degrees(np.arcsin(RADIUS_KM[body] / (seen.distance * AU_KM))) * ARCSEC_PER_DEG
     way = -1 if body in _WESTWARD else 1
     columns = (seen.distance, diameter, lit, elongation, way * lon % 360, lat, axis,
@@ -250,8 +234,8 @@ def jupiter_second_system(
 ) -> list[float]:
     """Jupiter's central meridian in System II, the one the Red Spot is given in; degrees."""
     seen = _seen("jupiter", instants, site)
-    pole, _ = _spin("jupiter", seen.days)
-    lon, _ = _overhead(pole, _SECOND_SYSTEM[0] + _SECOND_SYSTEM[1] * seen.days, -_unit(seen.place))
+    pole, _ = pole_and_meridian("jupiter", seen.days)
+    lon, _ = _overhead(pole, _SECOND_SYSTEM[0] + _SECOND_SYSTEM[1] * seen.days, -unit(seen.place))
     return (-lon % 360).tolist()
 
 

@@ -4,12 +4,12 @@ the Sun and the planets, so the most delicate computation exists once (ADR 0046)
 import atexit
 import datetime as dt
 import functools
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from importlib.resources import files
 from typing import Literal, get_args
 
 import numpy as np
-from skyfield.api import load, load_file, wgs84
+from skyfield.api import EarthSatellite, load, load_file, wgs84
 from skyfield.jpllib import SpiceKernel
 from skyfield.nutationlib import iau2000b_radians
 from skyfield.positionlib import Apparent, Astrometric
@@ -48,7 +48,7 @@ def covered() -> tuple[dt.datetime, dt.datetime]:
     segments = [s.spk_segment for s in kernel().segments]  # pyright: ignore[reportAttributeAccessIssue]
     first = max(s.start_jd for s in segments) + 1
     last = min(s.end_jd for s in segments) - 1
-    return tuple(_timescale().tt_jd(jd).utc_datetime() for jd in (first, last))  # pyright: ignore[reportReturnType]
+    return tuple(timescale().tt_jd(jd).utc_datetime() for jd in (first, last))  # pyright: ignore[reportReturnType]
 
 
 def covers(instant: dt.datetime) -> bool:
@@ -58,7 +58,7 @@ def covers(instant: dt.datetime) -> bool:
 
 
 @functools.cache
-def _timescale() -> Timescale:
+def timescale() -> Timescale:
     """Skyfield's time scale, built once from its bundled tables."""
     # Bundled Earth-rotation table and delta T; past its end, the long-term parabola.
     return load.timescale(builtin=True)
@@ -69,7 +69,7 @@ def as_times(instants: Sequence[dt.datetime]) -> Time:
     Nutation IAU 2000B: half the cost of 2000A, within 1 mas (IERS Conventions 2010, 5.5.1)."""
     for instant in instants:
         require_zone(instant)
-    times = _timescale().from_datetimes(list(instants))
+    times = timescale().from_datetimes(list(instants))
     # Skyfield docs, "Accuracy and efficiency": the pattern to skip the full 2000A series.
     times._nutation_angles_radians = iau2000b_radians(times)  # pyright: ignore[reportAttributeAccessIssue]
     return times
@@ -77,7 +77,13 @@ def as_times(instants: Sequence[dt.datetime]) -> Time:
 
 def tt_times(jd: Sequence[float] | np.ndarray) -> Time:
     """Julian days in TT, the scale of orbital elements: no zone to check."""
-    return _timescale().tt_jd(np.asarray(jd, dtype=float))
+    return timescale().tt_jd(np.asarray(jd, dtype=float))
+
+
+def satellite(omm: Mapping[str, str]) -> EarthSatellite:
+    """An artificial one on SGP4, from the fields of an Orbit Mean-elements Message (CCSDS 502.0);
+    `KeyError` or `ValueError` when they do not read."""
+    return EarthSatellite.from_omm(timescale(), dict(omm))
 
 
 def barycentre_au(instants: Sequence[dt.datetime]) -> np.ndarray:

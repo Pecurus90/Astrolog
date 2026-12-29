@@ -28,7 +28,7 @@ Le prove nascono col porting, una per riga.
 | Il progetto si aggiorna da solo dopo ogni scansione, anche sul NAS | `test_project_frames.py` |
 | Dopo la prima scansione mi chiede una volta quali oggetti ripresi sono finiti; In corso diventa un progetto con le ore fatte, fuori dall'Archivio finche' e' aperto (ADR 0052) | `test_api_project_offers.py`, `test_project_offers.py`, *confermare-progetti-finiti* |
 | Simulo pianeti, Luna e Sole col mio setup, e li salvo in Progetti | `test_a_planet_is_saved_with_what_the_planner_showed` |
-| Vedo gli eventi del sito: ISS su Sole e Luna, eclissi, occultazioni lunari | -- |
+| Vedo gli eventi del sito: ISS su Sole e Luna, eclissi, occultazioni lunari | [`eventi.md`](eventi.md) |
 
 ## Le decisioni
 
@@ -225,21 +225,7 @@ Corpi, ora migliore, disco, mosaico, immagini: [`sistema-solare.md`](sistema-sol
 
 ### Eventi (Marco, 19/10/2026)
 
-Macchia Rossa e meridiano di Marte: [`sistema-solare.md`](sistema-solare.md).
-
-- **Modo Eventi**, per il sito attivo, in lista per data dal piu' vicino; Criteri a pillole «Tutti
-  · ISS · Eclissi · Occultazioni»; periodo in tendina, partenza da scegliere col backend:
-  - **transiti della ISS su Sole e Luna**: ora al secondo, durata, diametro della ISS, larghezza
-    della striscia, distanza dalla linea centrale; giudizio geometrico «sei nella striscia» /
-    «fuori di {d} km». Orbita CelesTrak, calcolo SGP4: **dipendenza nuova, si chiede a Marco** al
-    porting. Riga sempre: «Orbita del {data}: la previsione si rifa' a ogni orbita nuova.»;
-  - **eclissi di Sole e di Luna** dal sito: contatti, grandezza («Grandezza»; «dal sito» solo col
-    Sole), altezza, «al massimo, {ora}»; credito «Eclipse Predictions by Fred Espenak, NASA's GSFC»;
-  - **occultazioni lunari dei pianeti**: sparizione e ricomparsa, lembo chiaro o scuro.
-  - Fuori le occultazioni asteroidali (IOTA: dati loro). Altezza giudicata con l'altezza minima di
-    pianeti, Luna e Sole; sul Sole l'avvertenza del filtro.
-- Stati (proposte): «Nessun evento visibile da {sito} nei prossimi {n} giorni.»; «Orbita della ISS
-  non scaricata: riprova.»; «Serve un sito: gli eventi dipendono da dove sei.».
+Contratto suo: [`eventi.md`](eventi.md). Macchia Rossa: [`sistema-solare.md`](sistema-solare.md).
 
 ### Le soglie dell'utente (Marco, 19/10/2026)
 

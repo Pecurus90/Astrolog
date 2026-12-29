@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 284, tipi 707, regole 5621).
+Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 293, tipi 707, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -63,6 +63,7 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `_account_in_force` funzione: The account of the file, and the devices of another out. No file: the password was forgotten on purpose, and the wrong tries with it.
 - `_catalog_step` funzione: Seconds of work: in the round only, never at start nor inside a gesture.
 - `_ensure_push_key` funzione: The key the notifications are signed with, before a page asks for it.
+- `_events_step` funzione: The satellites' orbits when due, then the sky's events: seconds of work, each on its own.
 - `_lifespan` funzione: App lifespan: starts the scan, weather and orbit threads as asked; on close stops and joins every job and thread.
 - `_load_catalog` funzione: A catalog that fails to load does not stop the app: the archive still works without names (what is left in place is the contract of GET /api/health).
 - `_readable_id` funzione: The client is generated from these ids: FastAPI's default (`review_api_v1_review_get`) would leak into it, and renaming later breaks its users.
@@ -565,6 +566,24 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `FilterRowIn` classe: Binning left out: Impostazioni > N.I.N.A. (a row just added).
 - `PlannerCreate` classe: Answer of `POST /planner/object/{key}/create`: Crea's proposal of rows, hours and project. Computed on the request, nothing written; saving goes through `/projects`.
 - `SchemeOut` classe: A filter scheme Crea lists (SHO, HOO, LRGB, ...), and whether the setup can shoot it.
+
+## backend/astrolog/api/models_planner_events.py
+
+- `EclipseSeen` classe: An eclipse of the main body. `cover`: the Moon on the Sun, the Earth's shadow on the Moon.
+- `EventClouds` classe: The forecast of the nearest hour.
+- `EventFace` classe: How the main body looks at the event.
+- `EventMoment` classe: One of them.
+- `EventType` classe: What happens.
+- `ListedEvent` classe: An event with its sky.
+- `MeetingSeen` classe: Two bodies near each other when the site sees them best: the first is the main body.
+- `MomentKey` classe: The moments of an event, each with its words on the page.
+- `OccultationSeen` classe: A planet behind the Moon.
+- `PlannerEvents` classe: Answer of `GET /planner/events`: the past week and what comes, in time order.
+- `SatelliteName` classe: The satellites, by the name the page writes.
+- `SatelliteOrbits` classe: How the last round of downloads went.
+- `SatellitePassage` classe: A satellite before the Sun or the Moon.
+- `ShadowSeen` classe: A moon's shadow on Jupiter.
+- `SkyEvent` classe: One event from the home site; of the five parts, only the one of its type is there.
 
 ## backend/astrolog/api/models_planner_frame.py
 
@@ -1087,6 +1106,13 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `planner_body` funzione: The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is through its night, the best moment of the next 24 hours, the days that follow, the next opposition or elongation. A calculation on the gesture's instant, nothing written. 422 `out_of_ephemeris`: an instant the planets are not known at.
 - `planner_body_frame` funzione: The body in the field of a setup at an instant: whether it fits, how it is sampled for a filter, how long a video may last, the panels of the Moon and of the Sun. A calculation on the gesture's input, nothing written. 404 `no_rig`; 409 `no_field`: the rig lacks its field or scale; 409 `no_site`; 422 `out_of_ephemeris`.
 
+## backend/astrolog/api/planner_events.py
+
+- `_EVENTS` costante: The events in time order.
+- `_listed` funzione: An event as written, with its clouds.
+- `planner_events` funzione: The events of the home site: the past week, the satellites for two weeks, the shadows on Jupiter for a year, the rest for three. Always 200: `state` says why the list is empty.
+- `refresh_planner_events` funzione: Asks CelesTrak for the orbits again, at most once every two hours as they ask, and rewrites what changed. Always 200: `orbits.status` says how it went.
+
 ## backend/astrolog/api/planner_globes.py
 
 - `GlobeMap` classe: A picture of a body and who to thank.
@@ -1510,6 +1536,41 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `_TYPES` costante: The type of each file a HiPS has, by its extension; the map's card has none.
 - `sky_map_file` funzione: A file of the map's HiPS (IVOA HiPS 1.0): a tile, its description, its coverage. Read from this server's disk, or brought from the CDS the first time. Asked by Aladin Lite, without the key: public surveys, from a fixed host.
 - `sky_map_list` funzione: The maps to choose from, each with whether it covers this declination: outside, a map is black, and the page says it and shows DSS2, that covers the whole sky.
+
+## backend/astrolog/api/sky_events.py
+
+- `ECLIPSE_CREDIT` costante: The credit they ask for.
+- `MEETING_DEG` costante: How near two bodies are to be told: what a pair of binoculars holds. no source sets one
+- `PAST_DAYS` costante: The days behind that stay in the list, and how far each kind is looked for: past two weeks an orbit says nothing sure.
+- `Part` classe: What is written together: the satellites follow their orbits, the rest only the site.
+- `SATELLITE_DAYS` costante: The days behind that stay in the list, and how far each kind is looked for: past two weeks an orbit says nothing sure.
+- `SHADOW_DAYS` costante: Three years hold an eclipse of each kind; the shadows come by the dozen.
+- `SKY_DAYS` costante: Three years hold an eclipse of each kind; the shadows come by the dozen.
+- `VERSION` costante: a counter, not a rule
+- `WITHIN_KM` costante: How far the centre line may pass from home.
+- `_Due` classe: A part to keep: what it depends on besides the place, how far it looks, how it is told.
+- `_HALF_DAY` costante: a night goes from noon to noon
+- `_Home` classe: The site as the events ask for it.
+- `_Home.face` metodo: The main body as it is then.
+- `_Home.moments` metodo: Moments in time order, each with the body's altitude.
+- `_Home.place` metodo: Latitude and longitude.
+- `_Home.said` metodo: An instant in the site's zone.
+- `_NAMES` costante: The names of the reply, by catalogue number.
+- `_best_of` funzione: When the two are nearest while the site can shoot both in the dark; staying low, when the lower one is highest, and True. None: never near enough in the half days around.
+- `_cast` funzione: The event of the shadows there together.
+- `_clouds` funzione: The forecast of the nearest hour beside each event to come; True when one moved.
+- `_day` funzione: The start of a day in UTC.
+- `_eclipses` funzione: The eclipses, counted down to the maximum or, when it is under the horizon, to the visible instant nearest to it.
+- `_event` funzione: An event with what every type has; `low` is read from the moments unless it is said.
+- `_hidden` funzione: The planets behind the Moon, where at least one of the two passages can be seen.
+- `_met` funzione: The bodies near each other; the Moon with a planet already told as `hidden` is left out.
+- `_passages` funzione: The satellites before the Sun and the Moon.
+- `_satellites` funzione: The satellites' passages: written again for a new orbit and every day.
+- `_shadows` funzione: The shadows on Jupiter that cross it while it can be shot, each on its own, everyday, and two together, counted down to when both are there.
+- `_sky` funzione: The others: written again every week.
+- `_write` funzione: Computes and replaces a part when what it depends on, or its first day, changed.
+- `place_of` funzione: The site the written events hold for.
+- `step` funzione: Whatever is no longer true is written again; without a site or a zone, nothing stays. True when something changed. Each part is confirmed on its own, whole or not at all.
 
 ## backend/astrolog/api/sky_objects.py
 
@@ -1963,8 +2024,11 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `CALENDAR_STEP_MIN` costante: The Moon calendar counts dark hours on samples: two months of nights in one call per body.
 - `CEILING_STEP_DEG` costante: The night chart's ceiling rises in round ticks, so nearby sites share the same scale.
 - `DOME_STEP_MIN` costante: the dome turns between two samples: the sky evenly, the Moon off by under 0.01 degrees.
+- `EARTH_KM` costante: The Earth's radii, equator and pole, km.
+- `EARTH_POLAR_KM` costante: The Earth's radii, equator and pole, km.
 - `GRID_STEP_MIN` costante: Crossings are interpolated, so the step sets how dense the search is, not the error.
 - `MAX_DECLINATION_DEG` costante: Upper bound, rounded up: a bound too low clips the curve.
+- `SUN_ARCSEC` costante: The Sun's radius at one astronomical unit, arcsec.
 - `SYNODIC_MONTH_DAYS` costante: Mean synodic month: the age's scale.
 - `TRACK_STEP_MIN` costante: drawn curve needs far fewer points than the search. Multiple of GRID_STEP_MIN: the stride is an integer division, so the points would drift off the step.
 
@@ -1980,7 +2044,6 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `ALL` costante: every body, in the order above
 - `_DAY_S` costante: A day in seconds.
 - `_TARGET` costante: DE421 has the giants only as barycentres; their moons move them by milliarcseconds.
-- `_timescale` funzione: Skyfield's time scale, built once from its bundled tables.
 - `altaz` funzione: Topocentric (the Moon's parallax is nearly a degree), geometric: no refraction.
 - `as_times` funzione: One `Time` for the whole list. An instant without a zone is refused, never read as UTC. Nutation IAU 2000B: half the cost of 2000A, within 1 mas (IERS Conventions 2010, 5.5.1).
 - `astrometric` funzione: Light time in, aberration not: from the site (lat, lon East +) when given, else geocentric.
@@ -1993,7 +2056,9 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `kernel` funzione: DE421 from the skyfield-data wheel: no download, no folder. Path built by hand, since `get_skyfield_data_path` warns about a file of the wheel the app never reads.
 - `observed` funzione: Apparent: aberration and light bending in too. The call every altitude and phase goes through.
 - `sampled_night` funzione: The grid of a night and the body's altitude on it, in UTC: the one costly step.
+- `satellite` funzione: An artificial one on SGP4, from the fields of an Orbit Mean-elements Message (CCSDS 502.0); `KeyError` or `ValueError` when they do not read.
 - `tdb_ahead_s` funzione: Seconds barycentric dynamical time is ahead of UTC: TDB - TT, then TT - UT1 and UT1 - UTC.
+- `timescale` funzione: Skyfield's time scale, built once from its bundled tables.
 - `tt_times` funzione: Julian days in TT, the scale of orbital elements: no zone to check.
 
 ## backend/astrolog/ephemeris/dome.py
@@ -2005,6 +2070,31 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `_track` funzione: The apparent place from the site, so that the sky's turn puts it at its true altitude and azimuth.
 - `_turns` funzione: At each instant the unit quaternion x, y, z, w that brings a J2000 direction (x to 0 h, y to 6 h, z to the pole) to east, up, south. Aberration, 20", stays out.
 - `night` funzione: From `start` for `hours`, both ends included, every `DOME_STEP_MIN` minutes.
+
+## backend/astrolog/ephemeris/eclipses.py
+
+- `Contact` classe: The moments of an eclipse, in order. For the Moon: into the penumbra, into the umbra.
+- `Eclipse` classe: An eclipse at its maximum. `cover`: the Moon over the Sun, or the umbra over the Moon, its middle in arcsec West and South of the eclipsed one's; radii in arcsec.
+- `Eclipse.at` metodo: The maximum.
+- `EclipseKind` classe: What it becomes from the site; the first is the Moon's alone, the last the Sun's.
+- `MOON_K` costante: The Moon's radius as a share of the Earth's; the smaller one for what must be wholly dark.
+- `MOON_K_DARK` costante: The Moon's radius as a share of the Earth's; the smaller one for what must be wholly dark.
+- `Moment` classe: A contact and how high the eclipsed body is there.
+- `_AIR` costante: How much the air widens the Earth in its shadow.
+- `_AROUND_H` costante: Around a new or full Moon: hours looked at, seconds between samples; contacts are interpolated.
+- `_Course` classe: Two round things near each other, by instant, degrees: how far apart and their radii.
+- `_STEP_S` costante: Around a new or full Moon: hours looked at, seconds between samples; contacts are interpolated.
+- `_SUN_KM` costante: The Sun's radius, km.
+- `_contacts` funzione: Every contact that happens.
+- `_eclipse` funzione: The eclipse of a new or full Moon, if the site sees any of it.
+- `_kind` funzione: What it is at its maximum; None: they miss each other.
+- `_lowest` funzione: The sample, with its fraction, of the bottom of a curve: the parabola of the three there.
+- `_magnitude` funzione: The share of the disc's diameter inside the cover.
+- `_moon_course` funzione: The Earth's shadow over the Moon, from the Earth's centre: the same for every site.
+- `_north` funzione: The north of date, by instant.
+- `_radius_deg` funzione: The apparent radius of a globe.
+- `_sun_course` funzione: The Moon over the Sun, from the site.
+- `eclipses` funzione: Those of the Sun and of the Moon with a contact over the site's horizon, in time order.
 
 ## backend/astrolog/ephemeris/edges.py
 
@@ -2060,6 +2150,7 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `FLATTENING` costante: How much shorter the polar radius is, as a fraction of the equatorial.
 - `Globe` classe: A body's face at an instant. Longitudes as its maps count them; angles on the sky from the north of date through east; `elongation_deg` negative before dawn, positive after sunset.
 - `Globe.distance_km` metodo: The same distance in kilometres.
+- `J2000_JD` costante: Julian day of the epoch the rotations start from.
 - `RADIUS_KM` costante: Equatorial radii, km.
 - `RedSpot` classe: Where the Red Spot was measured, System II, and how fast it drifts westward.
 - `RedSpot.at` metodo: Its longitude at an instant, from midnight UTC of the day it was measured.
@@ -2067,7 +2158,6 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `SeasonKind` classe: What a planet's best season is called: opposition outside our orbit, elongation inside.
 - `_CENTURY_DAYS` costante: Days of a Julian century, the unit of the pole's drift.
 - `_INNER` costante: Inside our orbit: they never reach opposition.
-- `_J2000_JD` costante: Julian day of the epoch the rotations start from.
 - `_MONTH_DAYS` costante: Days of the month the Red Spot's drift is given in: a twelfth of the Julian year.
 - `_MOON_TERMS` costante: The Moon's terms: angle at J2000 and its rate a day, then the sine, cosine and sine they weigh in the three above.
 - `_SEASON_DAYS` costante: A planet's seasons come back within this many days: Mars is the slowest, 780.
@@ -2076,22 +2166,19 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `_SPIN` costante: Pole's right ascension and declination, then the prime meridian: value at J2000 and rate, a century for the pole and a day for the meridian.
 - `_Seen` classe: A body as its light left it: place in au and distance, days of TDB from J2000 there, and the north of date as unit vectors.
 - `_WESTWARD` costante: Longitudes grow westward where the body turns eastward, so the central meridian grows in time; the Sun's and the Moon's grow eastward.
-- `_dot` funzione: Column by column.
 - `_elongations` funzione: Ecliptic longitude from the Sun (-180 to 180) and separation, degrees.
 - `_oppositions` funzione: Where an outer planet, slower than the Sun, falls through 180 degrees from it.
 - `_overhead` funzione: Where on the body `towards` stands overhead: longitude eastward and centric latitude.
 - `_seen` funzione: Light time in, aberration not: 20" at most, under a hundredth of a degree on the body.
 - `_signed` funzione: Over -180, up to 180.
-- `_sky_angle` funzione: Position angle of a direction seen along `line`: from `north` through east, 0-360.
-- `_spin` funzione: The pole as unit vectors (3 by instant) and the prime meridian in degrees, `days` of TDB from J2000 at the body.
 - `_tops` funzione: The greatest elongations among daily samples, each on the parabola of the three around it.
-- `_unit` funzione: Columns brought to length one.
 - `eastward` funzione: A longitude of the body's maps counted eastward, up to 180 either way.
 - `globes` funzione: From the site when given, else from the Earth's centre: for the Moon a degree of libration and almost 2% of the diameter. The body is seen as it was when its light left.
 - `jupiter_second_system` funzione: Jupiter's central meridian in System II, the one the Red Spot is given in; degrees.
 - `next_event` funzione: None for the Sun and the Moon, and past the ephemeris. From the Earth's centre.
 - `place_on_disc` funzione: Latitude and longitude eastward, up to 180 either way, under a point of the sky given in arcsec from the disc's middle, West and South; for the Moon. None off the disc.
 - `point_of_place` funzione: `place_on_disc` the other way: arcsec West and South of the disc's middle. A place gone behind the limb is on the limb, on its side.
+- `pole_and_meridian` funzione: The pole as unit vectors (3 by instant) and the prime meridian in degrees, `days` of TDB from J2000 at the body.
 - `red_spot_passages` funzione: When it crosses the central meridian between two instants in UTC, to a few seconds.
 - `rotation_h` funzione: Hours a body takes to turn once among the stars, whichever way it turns.
 
@@ -2124,6 +2211,32 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `bodies_seen` funzione: One list per frame (site: lat, lon East +, or None). Empty outside DE421: a header's wrong clock, so one frame never sinks the others.
 - `mid_exposure` funzione: Start plus half the exposure; exposure unknown: the start.
 - `mid_instant` funzione: `mid_exposure` as an instant: a header's time without zone is UTC (FITS standard 4.0, DATE-OBS).
+
+## backend/astrolog/ephemeris/jovian.py
+
+- `GalileanMoon` classe: The four, from the inside.
+- `Shadow` classe: A shadow crossing Jupiter, by its centre, with the places on the disc in arcsec West and South of the middle; and the moon's own crossing when both are on it.
+- `_Cast` classe: A moon's line on Jupiter: how far inside its outline, km, negative outside; where it falls, not a number off the globe.
+- `_EPOCH_JD` costante: The day the theory counts from.
+- `_FINE_S` costante: Minutes between two samples while the shadows are searched, seconds when one is measured: the shortest that matters, a shadow at the pole, lasts longer.
+- `_Jupiter` classe: Jupiter as its light left it, by instant: unit vectors from the Sun and from the Earth to it, and its pole; the day is there, in TT.
+- `_PLACES_DAYS` costante: Days between two places of Jupiter while searching: between them the line bends by arcseconds.
+- `_SEARCH_MIN` costante: Minutes between two samples while the shadows are searched, seconds when one is measured: the shortest that matters, a shadow at the pole, lasts longer.
+- `_SIDE_H` costante: Hours looked at on each side of a shadow for the moon that casts it: the slowest, Callisto, takes under five to cross.
+- `_angles` funzione: The angle of each term at each day.
+- `_between` funzione: The same at other instants, on the straight line between two; both counted in days.
+- `_cast` funzione: From a moon along a direction onto the globe; behind it, nothing falls.
+- `_eccentric` funzione: Kepler's equation in the variables of small orbits, by Newton.
+- `_jupiter` funzione: From the Earth's centre: a site moves the shadow's crossing by no second.
+- `_measured` funzione: A shadow found by the search, to the second; None when it only grazed between samples.
+- `_nearest` funzione: The one that overlaps a stretch, or None.
+- `_on_disc` funzione: Where the shadow falls in the picture of Jupiter.
+- `_roughly` funzione: The instants the search looks at, and Jupiter then, from one place a day.
+- `_shown` funzione: How far inside the shadow is, km, where the Earth sees it: past the limb it is not seen.
+- `_stretched` funzione: Drawn out along the pole until the flattened globe is a sphere.
+- `_theory` funzione: The terms of the four, with every table as an array.
+- `place_km` funzione: From Jupiter's centre, on the axes of J2000: x, y, z by day. The frame of the elements is Jupiter's equator, as in the theory's ELEM2PV.
+- `shadows` funzione: Every shadow that crosses Jupiter between two instants, in time order; `during`: only those that touch one of these stretches, the others are not measured.
 
 ## backend/astrolog/ephemeris/kepler.py
 
@@ -2159,6 +2272,24 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `horizon_many` funzione: `horizon.altitude_at` on an array: the same broken line, modulo a turn.
 - `transits` funzione: Per object, the local hour angle passing zero from east to west, interpolated; None if it does not inside the instants.
 - `visible_s_many` funzione: Seconds with a positive margin inside the allowed sky, per object: the margin straight between samples, as `target.above` interpolates its edges.
+
+## backend/astrolog/ephemeris/meetings.py
+
+- `LimbPassage` classe: The middle of a planet behind the Moon's edge, or out of it.
+- `Meeting` classe: Two bodies at their nearest, from the Earth's centre.
+- `Occultation` classe: A planet hidden by the Moon, from a site.
+- `_AROUND_H` costante: How far from the Earth's centre's nearest instant a site may have its own: the Moon's parallax is a degree, two hours of its way, and half an occultation more.
+- `_MOON_STEP_H` costante: The Moon crosses half a degree an hour, two planets a degree a day: hours between samples.
+- `_PLANETS` costante: The Moon first, then the planets.
+- `_PLANET_STEP_H` costante: The Moon crosses half a degree an hour, two planets a degree a day: hours between samples.
+- `_REACH_DEG` costante: Under this from the Earth's centre some site may see the Moon over the planet: its parallax, up to 61.5', and its radius, up to 16.8'.
+- `_STEP_S` costante: How far from the Earth's centre's nearest instant a site may have its own: the Moon's parallax is a degree, two hours of its way, and half an occultation more.
+- `_behind` funzione: The planet behind the Moon near an instant, or None: from here it passes beside.
+- `_grid` funzione: From one instant to past the other.
+- `_nearest` funzione: Each bottom of the distance, closed by its square: that one bends as a parabola to zero.
+- `_seen` funzione: Unit vectors to a body, apparent.
+- `meetings` funzione: The Moon with a planet and two planets, nearer than a limit, in time order.
+- `occultations` funzione: The planets the Moon hides with one of the two passages over the horizon, in time order.
 
 ## backend/astrolog/ephemeris/minor.py
 
@@ -2266,6 +2397,40 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `PlanetSpan` classe: A planet inside a stretch: its first rise and set there (None: not there), and its top.
 - `night_tracks` funzione: Sampled straight at the curve's step: no rise or set is searched, so the fine grid the Moon needs would cost five times more for nothing. Answered in `start`'s zone.
 - `within` funzione: On the drawn track, interpolated: the chart and its legend read the same curve.
+
+## backend/astrolog/ephemeris/satellites.py
+
+- `DISCS` costante: what a satellite is seen against
+- `SIZE_M` costante: Largest side, metres: the truss, the solar wings, the tube.
+- `Satellite` classe: The three worth a picture, by their catalogue number at CelesTrak.
+- `Transit` classe: A satellite before a disc from a site, or beside it. Arcsec from the disc's middle go West and South, as the picture is drawn.
+- `_FINE_S` costante: Around the closest instant: how many seconds, and how finely; a crossing lasts about one.
+- `_NEAR_S` costante: Around the closest instant: how many seconds, and how finely; a crossing lasts about one.
+- `_PASS_S` costante: Seconds between two samples while the passes are searched, and inside one.
+- `_ROUNDS` costante: Rounds of the ground point's own parallax on the Moon: the first leaves metres.
+- `_SEARCH_S` costante: Seconds between two samples while the passes are searched, and inside one.
+- `_Seen` classe: A satellite and a disc from a site, by instant; unit vectors on the sky's axes.
+- `_Seen.apart` metodo: Degrees between the two.
+- `_Watch` classe: One satellite over one site.
+- `_Watch.__init__` metodo: The orbit, the place and its axes: East, North, up.
+- `_Watch.altitude` metodo: Degrees of the satellite over the site.
+- `_Watch.seen` metodo: Both from the site, and the ground point from which they line up.
+- `_down` funzione: From a satellite against a direction to the ellipsoid at a height, Earth-fixed km; not a number where the line misses the Earth, or the Earth is on the disc's side.
+- `_finely` funzione: The hundredths of a second around an instant.
+- `_may_come_within` funzione: Whether the line, between two samples or at one, may be that near the site. Where it meets the ground or leaves it, it runs hundreds of km in a second: always.
+- `_passes` funzione: Every stretch the satellite is up, second by second, a search step more on each side.
+- `_strip_km` funzione: How wide the ground is from which the satellite touches the disc: the cone of the disc through it, cut by the ground into an ellipse, measured across the track.
+- `_transit` funzione: The transit whose satellite is nearest the disc at one instant and whose line is nearest the site at another, both known to the second: far from the line they are seconds apart.
+- `transits` funzione: Those whose centre line passes within a distance from the site (latitude, longitude East, metres), in time order. `span` in UTC.
+
+## backend/astrolog/ephemeris/sky_plane.py
+
+- `_axes` funzione: East and North on the sky where one looks along `line`.
+- `apart_deg` funzione: Between unit vectors: half the chord, exact where a cosine loses its digits.
+- `dot` funzione: Column by column.
+- `offset_arcsec` funzione: Where a direction falls in the picture centred on `line`: West and South, two rows. Exact in length on every side, not only near the middle.
+- `sky_angle` funzione: Position angle of a direction seen along `line`: from `north` through east, 0-360.
+- `unit` funzione: Columns brought to length one.
 
 ## backend/astrolog/ephemeris/stations.py
 
@@ -2792,6 +2957,20 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `refresh` funzione: Rows new or changed, or `None` when the round failed and nothing was written.
 - `step` funzione: One round if the user turned the orbits on and one is due (or asked now).
 - `worth_keeping` funzione: An asteroid that reaches the BAA's limit at its best opposition: Sun at q, Earth one au nearer, phase zero. Pluto always.
+
+## backend/astrolog/orbits/satellites.py
+
+- `AGAIN` costante: How soon a person may ask again.
+- `EVERY_H` costante: Hours between two rounds, and after a failed one. They publish every 2 hours at most, and ask who is refused to stop. the orbit's own error grows by half a second a day
+- `Orbit` classe: A satellite's orbit as kept: its fields and the instant it was measured for, UTC.
+- `RETRY_H` costante: Hours between two rounds, and after a failed one. They publish every 2 hours at most, and ask who is refused to stop. the orbit's own error grows by half a second a day
+- `URL` costante: One satellite's orbit, comma separated: the form their policy asks for.
+- `_RECORD` costante: Writes how a satellite's round went; a failed one keeps the orbit of before.
+- `_read` funzione: The one row of the answer; `ValueError`, `KeyError`, `TypeError`: no orbit SGP4 reads.
+- `due` funzione: A satellite never asked, or whose written time has come; `forced`: the last try is old enough to ask again.
+- `kept` funzione: The orbits there are.
+- `last_round` funzione: How the last round went, by the first satellite that failed, and whether every orbit is there, fresh or old. None: never asked.
+- `step` funzione: One round when due: the three, one question each; the first failure of the service stops it, as they ask. True when an orbit came.
 
 ## backend/astrolog/pipeline/altitude.py
 
@@ -5620,6 +5799,7 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 
 ## backend/astrolog/spine/body_sky.py
 
+- `BY_DAY` costante: Shot in full daylight too: their day runs midnight to midnight, or noon would cut it in two.
 - `Best` classe: The best moment ahead and the unbroken stretch around it; `low`: under the lowest usable altitude, said of the Sun alone.
 - `BodySky` classe: A body from the site at an instant and after it.
 - `CurvePoint` classe: A sample of the drawn curve: `floor_deg` the lowest usable altitude in that direction.
@@ -5627,30 +5807,29 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `Day` classe: A night by the date it starts on, or a day: `best` None, never up enough; `highest` where it gets while the sky is good for it, past hours too, None: never over the horizon then.
 - `Moment` classe: An instant in the site's zone, the altitude then and the seeing at that altitude.
 - `Passage` classe: The Red Spot on Jupiter's central meridian; `usable`: Jupiter can be shot then.
+- `Samples` classe: The whole stretch the answer reads: UTC instants, and an array each.
+- `Samples.all_forecast` metodo: Every one has its seeing: half a forecast would choose the hours it covers.
+- `Samples.best` metodo: The sample with the least seeing where every usable one has it, else the highest. None: it cannot be shot between the two.
+- `Samples.can` metodo: Whether it can be shot at the i-th sample.
+- `Samples.highest` metodo: The sample where it is highest among those where the site sees it, however low.
+- `Samples.moment` metodo: The i-th sample, in the site's zone.
+- `Samples.usable` metodo: The samples between the two where it can be shot.
 - `_ANY_ALTITUDE` costante: The Sun has a best hour every day: there is no other night to wait for.
-- `_BY_DAY` costante: Shot in full daylight too: their day runs midnight to midnight, or noon would cut it in two.
 - `_CURVE_EVERY` costante: of the samples above: a point every quarter of an hour
 - `_LOOK_AHEAD` costante: How far ahead the best moment is looked for.
 - `_STEP_MIN` costante: the best instant to five minutes
-- `_Samples` classe: The whole stretch the answer reads: UTC instants, and an array each.
-- `_Samples.all_forecast` metodo: Every one has its seeing: half a forecast would choose the hours it covers.
-- `_Samples.best` metodo: The sample with the least seeing where every usable one has it, else the highest. None: it cannot be shot between the two.
-- `_Samples.can` metodo: Whether it can be shot at the i-th sample.
-- `_Samples.highest` metodo: The sample where it is highest among those where the site sees it, however low.
-- `_Samples.moment` metodo: The i-th sample, in the site's zone.
-- `_Samples.usable` metodo: The samples between the two where it can be shot.
 - `_Window` classe: A night or a day of the site: its date there, its start and its end in UTC.
 - `_best` funzione: The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on. `low`: never up enough, the highest point stands for it.
 - `_day` funzione: The best of what is left of a window from `at` on; `low` as in `_best`.
 - `_forecast` funzione: Every hour of seeing the windows may read: their nights, and the one before `first`, whose morning belongs to a day that starts at midnight.
 - `_passages` funzione: The Red Spot's in the window, each at its nearest sample's altitude.
-- `_samples` funzione: One pass on the ephemeris for the curve, the best moment and the days.
 - `_seeing` funzione: The nearest hour's forecast, taken as at the zenith, worsened by the air mass.
 - `_seeing_state` funzione: Whether the seeing chose the best moment, or why not.
 - `_site_altaz` funzione: Altitude and azimuth in degrees, one per instant.
 - `_windows` funzione: `DAYS` of them, the one holding `at` first; `at` in the site's zone, or a day of the clock change would be an hour off.
 - `altitudes_now` funzione: Every body's altitude at an instant, for the list to choose from.
 - `red_spot` funzione: Where the Red Spot is, as the Impostazioni say it.
+- `samples` funzione: One pass on the ephemeris for the curve, the best moment and the days.
 - `sky` funzione: What the page shows of a body at `at`; the site must have its zone.
 
 ## backend/astrolog/spine/camera_sky.py
@@ -8555,7 +8734,7 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 ## backend/astrolog/sun_pictures.py
 
 - `ASKED_EVERY` costante: The pictures come every few minutes and some hours late: nothing is lost by asking once an hour.
-- `DISC_FRACTION` costante: How much of the picture's side the disc takes: diameter over side.
+- `DISC_FRACTION` costante: How much of the picture's side the disc takes, always as from one astronomical unit.
 - `SIDE_PX` costante: A square that holds the disc and the prominences: its side in pixels and arcsec per pixel.
 - `SILENCE` costante: After a failure the page's next try does not wait for the service again.
 - `SOURCES` costante: Each light at the service.
@@ -8571,7 +8750,6 @@ Voci: 17078 (funzioni 4989, componenti 883, costanti 3367, classi 1227, metodi 2
 - `_KEPT` costante: the one before too: a page may have just been given its address
 - `_PART` costante: a picture's file, and one still coming
 - `_PNG` costante: How a PNG begins, or it is a page in its place.
-- `_RADIUS_ARCSEC` costante: The Sun's radius in the service's pictures, always as from one astronomical unit.
 - `_SCALE` costante: A square that holds the disc and the prominences: its side in pixels and arcsec per pixel.
 - `_STAMP` costante: a picture's instant in its file's name
 - `_SUFFIX` costante: a picture's file, and one still coming

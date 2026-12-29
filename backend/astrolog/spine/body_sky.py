@@ -28,7 +28,7 @@ DAYS = 5  # [P docs/domini/sistema-solare.md] the days ahead, the one of the ins
 # How far ahead the best moment is looked for. [P docs/domini/sistema-solare.md]
 _LOOK_AHEAD = dt.timedelta(hours=24)
 # Shot in full daylight too: their day runs midnight to midnight, or noon would cut it in two.
-_BY_DAY = frozenset({"sun", "mercury", "venus"})
+BY_DAY = frozenset({"sun", "mercury", "venus"})
 # [D sistema-solare.md] The Sun has a best hour every day: there is no other night to wait for.
 _ANY_ALTITUDE = frozenset({"sun"})
 
@@ -107,12 +107,12 @@ class _Window(NamedTuple):
 def _windows(body: Body, at: dt.datetime) -> list[_Window]:
     """`DAYS` of them, the one holding `at` first; `at` in the site's zone, or a day of the clock
     change would be an hour off."""
-    first = at.date() if body in _BY_DAY else dt.date.fromisoformat(night_of(at))
+    first = at.date() if body in BY_DAY else dt.date.fromisoformat(night_of(at))
     zone = str(at.tzinfo)
     out = []
     for i in range(DAYS):
         day = first + dt.timedelta(days=i)
-        if body in _BY_DAY:
+        if body in BY_DAY:
             edges = [dt.datetime.combine(day + dt.timedelta(days=k), dt.time(), at.tzinfo)
                      for k in (0, 1)]  # fmt: skip
         else:
@@ -123,7 +123,7 @@ def _windows(body: Body, at: dt.datetime) -> list[_Window]:
 
 
 @dataclass(frozen=True, slots=True)
-class _Samples:
+class Samples:
     """The whole stretch the answer reads: UTC instants, and an array each."""
 
     instants: list[dt.datetime]
@@ -199,13 +199,13 @@ def _seeing(
     return out
 
 
-def _samples(
+def samples(
     body: Body,
     site: Site,
     lowest_deg: int,
     hours: Mapping[dt.datetime, float],
     span: tuple[dt.datetime, dt.datetime],
-) -> _Samples:
+) -> Samples:
     """One pass on the ephemeris for the curve, the best moment and the days."""
     span_h = (span[1] - span[0]) / dt.timedelta(hours=1)
     instants = night_grid(span[0], hours=span_h, step_min=_STEP_MIN)
@@ -217,12 +217,12 @@ def _samples(
     room = np.full(len(instants), np.inf)  # how far from what hides it: a roof, the day
     if site.ceiling is not None:
         room = np.minimum(room, horizon_many(site.ceiling, azimuth) - altitude)
-    if body not in _BY_DAY:
+    if body not in BY_DAY:
         room = np.minimum(room, RISESET_DEG - sun_alt)
     floor = np.maximum(edge, float(lowest_deg))
     margin, seen = (np.minimum(altitude - low, room) for low in (floor, edge))
     seeing = _seeing(hours, instants, altitude)
-    return _Samples(instants, altitude, floor, margin, seen, sun_alt, seeing)
+    return Samples(instants, altitude, floor, margin, seen, sun_alt, seeing)
 
 
 def _forecast(conn: sqlite3.Connection, site: Site, first: str) -> dict[dt.datetime, float]:
@@ -237,7 +237,7 @@ def _forecast(conn: sqlite3.Connection, site: Site, first: str) -> dict[dt.datet
     return out
 
 
-def _best(s: _Samples, at: dt.datetime, zone: dt.tzinfo, *, low: bool) -> Best | None:
+def _best(s: Samples, at: dt.datetime, zone: dt.tzinfo, *, low: bool) -> Best | None:
     """The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on. `low`:
     never up enough, the highest point stands for it."""
     i, margin, under = s.best(at, at + _LOOK_AHEAD), s.margin, False
@@ -261,7 +261,7 @@ def red_spot(prefs: Preferences) -> globe.RedSpot:
     )
 
 
-def _passages(s: _Samples, w: _Window, prefs: Preferences, zone: dt.tzinfo) -> list[Passage]:
+def _passages(s: Samples, w: _Window, prefs: Preferences, zone: dt.tzinfo) -> list[Passage]:
     """The Red Spot's in the window, each at its nearest sample's altitude."""
     out = []
     for at in globe.red_spot_passages(red_spot(prefs), w.start, w.end):
@@ -270,7 +270,7 @@ def _passages(s: _Samples, w: _Window, prefs: Preferences, zone: dt.tzinfo) -> l
     return out
 
 
-def _day(s: _Samples, w: _Window, at: dt.datetime, zone: dt.tzinfo, *, low: bool) -> Day:
+def _day(s: Samples, w: _Window, at: dt.datetime, zone: dt.tzinfo, *, low: bool) -> Day:
     """The best of what is left of a window from `at` on; `low` as in `_best`."""
     lo = max(w.start, at)
     # how high it gets is the whole day's: past the top it did rise
@@ -291,9 +291,7 @@ def sky(conn: sqlite3.Connection, site: Site, body: Body, at: dt.datetime) -> Bo
     windows = _windows(body, at.astimezone(zone))
     at = at.astimezone(dt.UTC)  # hours are summed here: the site's clock may repeat or skip one
     hours = _forecast(conn, site, windows[0].date)
-    s = _samples(
-        body, site, prefs.planner_solar_alt_deg, hours, (windows[0].start, windows[-1].end)
-    )
+    s = samples(body, site, prefs.planner_solar_alt_deg, hours, (windows[0].start, windows[-1].end))
     low = body in _ANY_ALTITUDE
     best = _best(s, at, zone, low=low)
     top = s.highest(at, at + _LOOK_AHEAD)
@@ -313,7 +311,7 @@ def sky(conn: sqlite3.Connection, site: Site, body: Body, at: dt.datetime) -> Bo
     )
 
 
-def _seeing_state(prefs: Preferences, s: _Samples, at: dt.datetime) -> SeeingState:
+def _seeing_state(prefs: Preferences, s: Samples, at: dt.datetime) -> SeeingState:
     """Whether the seeing chose the best moment, or why not."""
     usable = s.usable(at, at + _LOOK_AHEAD)
     if not len(usable):

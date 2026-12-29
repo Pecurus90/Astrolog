@@ -17,6 +17,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from astrolog.api import sky_events
 from astrolog.api.app import create_app
 from astrolog.api.models_weather import WeatherBriefOut
 from astrolog.api.weather import brief_of
@@ -29,13 +30,19 @@ from conftest import wait_until
 from test_weather_forecast import Finto, risposta
 
 # i servizi che una prova non finge da se' non rispondono: e' il sito buio
-pytestmark = pytest.mark.usefixtures("offline", "senza_luna")
+pytestmark = pytest.mark.usefixtures("offline", "senza_luna", "senza_eventi")
 
 
 @pytest.fixture
 def senza_luna(monkeypatch):
     """Il calendario della Luna ha i suoi test (test_moon_calendar): nel giro costerebbe 6 s."""
     monkeypatch.setattr(moon_calendar, "step", lambda conn, site, night: False)
+
+
+@pytest.fixture
+def senza_eventi(monkeypatch):
+    """Anche gli eventi del cielo (test_planner_events): nel giro costerebbero 15 s."""
+    monkeypatch.setattr(sky_events, "step", lambda conn, site, now: False)
 
 
 def attorno_ad_adesso():
@@ -548,6 +555,8 @@ def giro_senza_servizi(monkeypatch):
     chieste = []
     monkeypatch.setattr(app_mod.climate, "step", lambda conn, site: None)
     monkeypatch.setattr(app_mod.history, "step", lambda conn: None)
+    monkeypatch.setattr(app_mod.satellites, "step", lambda conn, now: False)
+    monkeypatch.setattr(app_mod.sky_events, "step", lambda conn, site, now: False)
     monkeypatch.setattr(
         app_mod.weather, "weather_round", lambda conn, site: chieste.append(site.id) or "ok"
     )

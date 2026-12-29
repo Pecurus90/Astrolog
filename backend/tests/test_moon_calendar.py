@@ -226,6 +226,8 @@ def test_the_weather_round_writes_the_calendar_of_tonight_at_the_site(db_path, c
     monkeypatch.setattr(app_mod.climate, "step", lambda conn, site: None)
     monkeypatch.setattr(app_mod.weather, "weather_round", lambda conn, site: "ok")
     monkeypatch.setattr(app_mod.history, "step", lambda conn: None)
+    monkeypatch.setattr(app_mod.satellites, "step", lambda conn, now: False)
+    monkeypatch.setattr(app_mod.sky_events, "step", lambda conn, site, now: False)
     app_mod._weather_round(str(db_path), forecast.Cadence(3600))
     giorni = righe(conn)  # da un'altra connessione: il giro l'ha salvato
     assert (giorni[0]["night_date"], giorni[-1]["night_date"]) == ("2026-11-01", "2026-12-31")
