@@ -873,6 +873,10 @@ stretta. *Aggiungi* lo mette nel piano dove lo metterebbe l'app; se non puo', ti
 piano, nel tempo libero non sale abbastanza, o il tempo libero e' troppo corto.
 Puoi anche trascinarlo sulla linea del tempo, all'ora che vuoi.
 
+**Eventi di stanotte.** Sotto i progetti, cosa succede nel cielo del sito di casa fra il tramonto e l'alba: un
+passaggio della ISS davanti alla Luna, un'eclissi, un incontro. È solo un promemoria: non entra nel piano e non lascia
+buchi. Toccane uno e si apre negli *Eventi* del Planner.
+
 **Come l'app sceglie l'ordine.** Comincia chi tramonta prima. Un oggetto che resta alto tutta la
 notte lascia il posto a chi sale piu' tardi e tramonta prima di lui, e poi riprende: per questo puoi
 trovare due blocchi dello stesso oggetto. Nessun blocco dura meno del tempo minimo di ripresa, se

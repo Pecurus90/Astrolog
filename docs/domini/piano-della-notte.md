@@ -61,14 +61,17 @@ notte»; [`notte-col-plugin.md`](notte-col-plugin.md) §4). Cambiare linguetta n
   (Marco, 29/12/2026): nessuna scaletta dei video, i numeri della ripresa li da' il Planner.
 - **Ricerca › Stanotte**: un elenco solo, Criteri «Esopianeti · NEO · Variabili · Campagne AAVSO ·
   Supernove», accesi di partenza; i tipi sono Criteri, non pagine. Export per N.I.N.A.
-- In tutte, sotto le proposte, **«Eventi di stanotte»** dal modo Eventi del Planner (ISS, eclissi,
+- Sotto le proposte, **«Eventi di stanotte»** dal modo Eventi del Planner (ISS, eclissi,
   occultazioni lunari): **solo informazione** (Marco, 7/12/2026), fuori dal piano che legge N.I.N.A.:
   niente blocco, niente buco, nessun tipo «evento»; se ne arriva uno, il plugin lo scarta. Un
   oggetto si trascina sulla linea del tempo, o «Aggiungi»: senza ore, il blocco va dove lo
   metterebbe «Completa il piano», gli altri restano fermi; se non va, la pagina dice perche':
   gia' nel piano (`in_plan`), nessun'ora adatta nel tempo libero (`not_up`), tempo libero
   troppo corto (`no_room`). Una proposta e' un progetto: un mosaico chiesto col pannello 0 vale tutti i suoi
-  pannelli per «Aggiungi», il primo non ancora nel piano per il trascinamento. Gli Eventi arrivano col passo 45.2: fino ad allora la carta non c'e'.
+  pannelli per «Aggiungi», il primo non ancora nel piano per il trascinamento.
+- **Quali eventi**: quelli del sito di casa fra il tramonto e l'alba del piano, senza cio' che capita
+  spesso (`eventi.md`); una riga apre l'evento nel Planner. Il piano di un altro sito non ha la carta;
+  Ricerca › Stanotte non ce l'ha ancora.
 
 ### Le proposte
 

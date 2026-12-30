@@ -142,4 +142,8 @@ export const enPiano = {
   "plan.nina": "Changed the plan? Generate the sequence again in N.I.N.A.",
   "plan.asked": "Asked by the plugin at {ora}",
   "plan.changed": "Changed after the request: generate the sequence again.",
+  "plan.events": "Tonight's events",
+  "plan.events.how":
+    "From the Planner's Events, for information only: they are not part of the plan.",
+  "plan.events.none": "No event tonight.",
 }

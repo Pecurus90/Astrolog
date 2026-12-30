@@ -23,6 +23,19 @@ export function bandeDi(
   return fasce.map((b) => ({ x0: x(b.starts_at), x1: x(b.ends_at), livello: LIVELLO[b.kind] }))
 }
 
+/** The sunset and the sunrise, edges of the day's bands; null when the night has none. */
+export function tramontoEAlba(fasce: readonly Fascia[]): {
+  tramonto: string | null
+  alba: string | null
+} {
+  const prima = fasce[0]
+  const ultima = fasce[fasce.length - 1]
+  return {
+    tramonto: prima?.kind === "day" ? prima.ends_at : null,
+    alba: ultima?.kind === "day" ? ultima.starts_at : null,
+  }
+}
+
 /** The bands' key under a night chart: day with the sunset, each twilight the night has, the
  *  dark with its `buio` words, the sunrise; without dark the deepest twilight says so (boards v139
  *  `bandKey`, Dashboard and Weather, `senzaBuio`). */
@@ -30,9 +43,7 @@ export function chiaveDelleFasce(
   fasce: readonly Fascia[],
   buio: string,
 ): { n: string; o: number }[] {
-  const tramonto = fasce[0]?.kind === "day" ? fasce[0].ends_at : null
-  const ultima = fasce[fasce.length - 1]
-  const alba = ultima?.kind === "day" ? ultima.starts_at : null
+  const { tramonto, alba } = tramontoEAlba(fasce)
   const tipi = new Set<string>(fasce.map((f) => f.kind))
   const mezzo = [
     { k: "civil", n: t("dashboard.band.civil"), o: 1 },

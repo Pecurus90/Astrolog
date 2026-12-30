@@ -144,4 +144,7 @@ export const itPiano = {
   "plan.nina": "Cambiato il piano? Rigenera la sequenza in N.I.N.A.",
   "plan.asked": "Chiesto dal plugin alle {ora}",
   "plan.changed": "Cambiato dopo la richiesta: rigenera la sequenza.",
+  "plan.events": "Eventi di stanotte",
+  "plan.events.how": "Dagli Eventi del Planner, solo per sapere: non entrano nel piano.",
+  "plan.events.none": "Nessun evento stanotte.",
 }

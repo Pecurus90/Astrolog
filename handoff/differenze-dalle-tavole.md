@@ -2211,8 +2211,8 @@ Tavola: `handoff/design/pagine/Piano della notte.dc.html` (T); il desktop soltan
 - **Sistema solare e Ricerca «in arrivo».** T:649-693 le disegnano complete. App: la linguetta
   dice che arrivano. Perche': passi 44.6 e seguenti; come riprendere a video si decide di nuovo
   con Marco (7/12).
-- **Niente Eventi di stanotte.** T:80-87, 134. App: la carta non c'e'. Perche': ISS, eclissi e
-  occultazioni arrivano col passo 45.2.
+- **Eventi di stanotte (45.2.3).** Tavola: righe ferme, ora nella riga sotto. App: ogni riga apre l'evento nel
+  Planner, con l'ora a destra; da tramonto ad alba del piano.
 - **Niente comete.** T:68, 634-647 «Aggiungi una cometa». App: no. Perche': un blocco di un corpo
   che si muove e' un passo suo, da aprire.
 - **Niente «Sopra il bordo alto» e «Sopra {n}°».** T:516-517. App: no. Perche': altezza massima

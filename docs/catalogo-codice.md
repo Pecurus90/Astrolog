@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17343 (funzioni 5112, componenti 915, costanti 3420, classi 1262, metodi 293, tipi 720, regole 5621).
+Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 293, tipi 720, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -9444,6 +9444,7 @@ Voci: 17343 (funzioni 5112, componenti 915, costanti 3420, classi 1262, metodi 2
 - `bandeDi` funzione: The bands as the night chart's background stretches (`FondoDelGrafico`): from, to, darkness.
 - `chiaveDelleFasce` funzione: The bands' key under a night chart: day with the sunset, each twilight the night has, the dark with its `buio` words, the sunrise; without dark the deepest twilight says so (boards v139 `bandKey`, Dashboard and Weather, `senzaBuio`).
 - `confiniDi` funzione: Every edge between two bands, strong where the dark begins or ends.
+- `tramontoEAlba` funzione: The sunset and the sunrise, edges of the day's bands; null when the night has none.
 
 ## frontend/src/CieloFasceTelefono.tsx
 
@@ -10751,7 +10752,7 @@ Voci: 17343 (funzioni 5112, componenti 915, costanti 3420, classi 1262, metodi 2
 - `DueColonne` componente: Proposals on the left, the timeline and the totals on the right; the proposal being dragged shows as the timeline's ghost.
 - `IlPiano` componente: The plan of the chosen setup and night, opened, with its states.
 - `MODI` costante: The modes of the setup for the night: only Deep sky today (D7).
-- `PianoDellaNotte` componente: The **Piano della notte**, Deep sky (board v100+v101 on delivery v139): the step before N.I.N.A. (Marco 21/12/2026). It opens on the automatic plan the backend composed and saved, and edits it whole: drag, stretch, take out, add, frames per round. Every answer is the whole plan again; nothing is counted here. `?setup=` and `?notte=` open one plan. - **Out until their step**: Sistema solare ("in arrivo"), Eventi di stanotte (45.2), comets, the phone (48). The Ricerca has its own page.
+- `PianoDellaNotte` componente: The **Piano della notte**, Deep sky (board v100+v101 on delivery v139): the step before N.I.N.A. (Marco 21/12/2026). It opens on the automatic plan the backend composed and saved, and edits it whole: drag, stretch, take out, add, frames per round. Every answer is the whole plan again; nothing is counted here. `?setup=` and `?notte=` open one plan. - **Out until their step**: Sistema solare ("in arrivo"), comets, the phone (48). The Ricerca has its own page.
 - `PianoDesktop` componente: The page's desktop: the night card, then proposals beside the timeline and the totals.
 - `voceDelSetup` funzione: A setup in the dropdown with its plan's blocks that night: "FRA400 / 4 blocchi" (board v100 `set`); the name alone when it has none or none is saved.
 
@@ -10818,6 +10819,10 @@ Voci: 17343 (funzioni 5112, componenti 915, costanti 3420, classi 1262, metodi 2
 - `tacche` funzione: The hour ticks under the timeline: each whole hour of the axis, in the site's clock.
 - `titoloDellaParte` funzione: "Avvio / 18:10-18:35 / raffreddamento / unpark": a dashed part's title.
 - `verdettoDellaNotte` funzione: The site line's verdict: sign, word, and "6 h 10 di posa su 9 h di buio".
+
+## frontend/src/PianoDellaNotteEventi.tsx
+
+- `PianoDellaNotteEventi` componente: **Eventi di stanotte** (board v100 80-87): what happens in the plan's sky between its sunset and its sunrise, from the Planner's events. Only to know: never a block, never in the plugin's plan (Marco 7/12). The events are written for the home site: another site's plan has no card.
 
 ## frontend/src/PianoDellaNotteLinea.tsx
 
@@ -10977,6 +10982,7 @@ Voci: 17343 (funzioni 5112, componenti 915, costanti 3420, classi 1262, metodi 2
 - `chilometri` funzione: Kilometres with a decimal.
 - `durataSulDisco` funzione: How long the disc is crossed for.
 - `elencoDegliEventi` funzione: The list as chosen: what comes, the nearest first, and what went by, the latest first.
+- `eventiFra` funzione: What happens between two instants, without what comes too often; begun before, it counts.
 - `fineDellaRicerca` funzione: How far a type is looked for.
 - `lunaIlluminata` funzione: How much of the Moon is lit.
 - `momento` funzione: One of the event's moments; undefined where it has none.

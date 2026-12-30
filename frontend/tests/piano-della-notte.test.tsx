@@ -6,7 +6,8 @@
 import { createEvent, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { disegna, pulisci, scritture } from "./banco"
+import type { Evento } from "../src/api/eventi"
+import { chiamate, disegna, pulisci, scritture } from "./banco"
 import { BLOCCO, PIANO, SOTTO, piano, rispondiPiano } from "./piano-banco"
 
 afterEach(pulisci)
@@ -591,5 +592,88 @@ describe("il Piano della notte", () => {
     const prima = chieste().length
     window.history.back()
     await waitFor(() => expect(chieste().length).toBeGreaterThan(prima))
+  })
+})
+
+describe("gli eventi di stanotte", () => {
+  const passaggio = (id: string, at: string, altro: Partial<Evento> = {}) => ({
+    id,
+    type: "satellite",
+    at,
+    starts_at: at,
+    ends_at: at,
+    body: "moon",
+    everyday: false,
+    moments: [],
+    shadows: [],
+    satellite: { name: "iss", inside: true, duration_s: 0.8 },
+    ...altro,
+  })
+  const eventi = (righe: unknown[], site = "Casa", status = "ok") => ({
+    "/api/v1/planner/events": {
+      stato: 200,
+      corpo: {
+        state: "ready",
+        site,
+        events: righe,
+        orbits: { status, kept: status === "ok", source: "CelesTrak" },
+      },
+    },
+  })
+  const carta = () => screen.findByRole("region", { name: "Eventi di stanotte" })
+
+  it("solo quelli fra tramonto e alba del piano, e uno porta agli Eventi del Planner", async () => {
+    const mattina = {
+      kind: "day" as const,
+      starts_at: "2026-12-22T07:50:00+01:00",
+      ends_at: "2026-12-22T08:30:00+01:00",
+      judged: false,
+    }
+    rispondiPiano(
+      piano({ sky_bands: [...PIANO.sky_bands, mattina] }),
+      eventi([
+        passaggio("pomeriggio", "2026-12-21T14:00:00.000+01:00"),
+        // on the axis, whose margins reach into the day
+        passaggio("prima del tramonto", "2026-12-21T16:40:00.000+01:00"),
+        passaggio("dopo l'alba", "2026-12-22T08:10:00.000+01:00"),
+        passaggio("notte", "2026-12-22T03:41:12.000+01:00"),
+        // begun before sunset, still there
+        passaggio("lungo", "2026-12-21T15:00:00.000+01:00", {
+          ends_at: "2026-12-21T17:00:00.000+01:00",
+        }),
+        passaggio("spesso", "2026-12-22T04:00:00.000+01:00", { everyday: true }),
+        passaggio("domani", "2026-12-22T20:00:00.000+01:00"),
+      ]),
+    )
+    await apri()
+    const righe = within(await carta()).getAllByRole("link")
+    expect(righe.map((r) => r.getAttribute("href"))).toEqual([
+      "/planner?evento=notte",
+      "/planner?evento=lungo",
+    ])
+    expect(righe[0]?.textContent).toContain("ISS sulla Luna")
+    expect(righe[0]?.textContent).toContain("03:41:12")
+    expect(righe[0]?.textContent).toContain("durata 0,8 s")
+  })
+
+  it("nessuno: lo dice", async () => {
+    rispondiPiano(PIANO, eventi([]))
+    await apri()
+    expect(within(await carta()).getByText("Nessun evento stanotte.")).toBeTruthy()
+  })
+
+  it("senza orbite dice che i transiti non ci sono, non che non passa niente", async () => {
+    rispondiPiano(PIANO, eventi([], "Casa", "unreachable"))
+    await apri()
+    within(await carta()).getByText("Orbite dei satelliti non scaricate: niente transiti.")
+  })
+
+  it("gli eventi di un altro sito non si mostrano", async () => {
+    rispondiPiano(PIANO, eventi([passaggio("n", "2026-12-22T03:41:12.000+01:00")], "Montagna"))
+    await apri()
+    await screen.findByText("NGC 2244")
+    await waitFor(() => expect(chiamate().some((u) => u.endsWith("/planner/events"))).toBe(true))
+    await new Promise((fatto) => setTimeout(fatto, 50))
+    expect(screen.queryByText("Eventi di stanotte")).toBeNull()
   })
 })

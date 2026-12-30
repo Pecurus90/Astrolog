@@ -17,6 +17,7 @@ import { Pagina as Cornice } from "./componenti/Pagina"
 import { Scheletro } from "./componenti/Scheletro"
 import { Tema } from "./componenti/Tema"
 import { numero, t } from "./i18n"
+import { PianoDellaNotteEventi } from "./PianoDellaNotteEventi"
 import { PianoDellaNotteLinea } from "./PianoDellaNotteLinea"
 import { PianoDellaNotteProposte } from "./PianoDellaNotteProposte"
 import {
@@ -35,8 +36,7 @@ import type { Fai, Proposta } from "./PianoDellaNotteDati"
  * and edits it whole: drag, stretch, take out, add, frames per round. Every answer is the whole
  * plan again; nothing is counted here. `?setup=` and `?notte=` open one plan.
  *
- * - **Out until their step**: Sistema solare ("in arrivo"), Eventi di stanotte (45.2), comets, the
- *   phone (48). The Ricerca has its own page.
+ * - **Out until their step**: Sistema solare ("in arrivo"), comets, the phone (48). The Ricerca has its own page.
  */
 export function PianoDellaNotte() {
   return useFormato() === "telefono" ? <ComingSoon pagina="nav.plan" /> : <PianoDesktop />
@@ -81,6 +81,7 @@ function DueColonne({
           trascina={setTrascinata}
           setup={setup}
         />
+        <PianoDellaNotteEventi piano={piano} />
       </div>
       <div className="al-colonna al-spazio-5 al-riducibile">
         <PianoDellaNotteLinea

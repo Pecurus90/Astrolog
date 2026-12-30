@@ -156,6 +156,15 @@ export function elencoDegliEventi(
   }
 }
 
+/** What happens between two instants, without what comes too often; begun before, it counts. */
+export const eventiFra = (eventi: readonly Evento[], da: string, a: string): Evento[] =>
+  eventi.filter(
+    (e) =>
+      !e.everyday &&
+      Date.parse(e.ends_at) >= Date.parse(da) &&
+      Date.parse(e.starts_at) <= Date.parse(a),
+  )
+
 /** How far a type is looked for. */
 function fineDellaRicerca(dati: EventiDelCielo, tipo: TipoScelto): string | null {
   if (tipo === "satellite") return dati.satellites_until
