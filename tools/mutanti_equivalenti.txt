@@ -377,14 +377,14 @@ astrolog.api.sky_events.x__hidden__mutmut_19 309f5a5873 two passages and two alt
 astrolog.api.sky_events.x__hidden__mutmut_20 309f5a5873 two passages and two altitudes: strict never speaks
 astrolog.api.sky_events.x__hidden__mutmut_22 309f5a5873 a computed altitude is never exactly zero
 astrolog.api.sky_events.x__hidden__mutmut_26 309f5a5873 a computed altitude is never exactly the limit
-astrolog.api.sky_events.x__best_of__mutmut_8 79ca365207 without hours of seeing None is as empty as {}
-astrolog.api.sky_events.x__best_of__mutmut_34 79ca365207 a computed altitude is never exactly the limit
-astrolog.api.sky_events.x__best_of__mutmut_35 79ca365207 a computed distance is never exactly the limit
-astrolog.api.sky_events.x__best_of__mutmut_40 79ca365207 a computed margin is never exactly zero
-astrolog.api.sky_events.x__best_of__mutmut_42 79ca365207 a computed margin is never exactly zero
-astrolog.api.sky_events.x__best_of__mutmut_51 79ca365207 a computed margin is never exactly zero
-astrolog.api.sky_events.x__best_of__mutmut_53 79ca365207 a computed margin is never exactly zero
-astrolog.api.sky_events.x__met__mutmut_13 1715c6654f a meeting twelve hours to the microsecond from an occultation
+astrolog.api.sky_events.x__best_of__mutmut_8 a6e9c66d56 without hours of seeing None is as empty as {}
+astrolog.api.sky_events.x__best_of__mutmut_34 a6e9c66d56 a computed altitude is never exactly the limit
+astrolog.api.sky_events.x__best_of__mutmut_35 a6e9c66d56 a computed distance is never exactly the limit
+astrolog.api.sky_events.x__best_of__mutmut_40 a6e9c66d56 a computed margin is never exactly zero
+astrolog.api.sky_events.x__best_of__mutmut_42 a6e9c66d56 a computed margin is never exactly zero
+astrolog.api.sky_events.x__best_of__mutmut_51 a6e9c66d56 a computed margin is never exactly zero
+astrolog.api.sky_events.x__best_of__mutmut_53 a6e9c66d56 a computed margin is never exactly zero
+astrolog.api.sky_events.x__met__mutmut_13 0cfa6f79e1 a meeting twelve hours to the microsecond from an occultation
 astrolog.api.sky_events.x__shadows__mutmut_5 f0b04c98c3 without hours of seeing None is as empty as {}
 astrolog.api.sky_events.x__shadows__mutmut_20 f0b04c98c3 every shadow measured: those outside the nights are dropped below, only slower
 astrolog.api.sky_events.x__shadows__mutmut_22 f0b04c98c3 every shadow measured: those outside the nights are dropped below, only slower
