@@ -11,12 +11,12 @@ import {
   asseDellaNotte,
   buioSulGrafico,
   datiDelCatalogo,
-  DIREZIONI,
   oreDellAsse,
   percorso,
   trattiVisibili,
   tipoECostellazione,
   verso,
+  versoDi,
 } from "./PlannerDati"
 
 // [T] Planner v84 791: 300 x 90, from -10 to 90 degrees
@@ -52,10 +52,9 @@ function Altezza({
 // "alto alle 21:40, verso est", or under the horizon at that hour
 function dettoAdesso({ alt, az, t: istante, zona }: Adesso): string {
   const ora = oraNelFuso(istante, zona)
-  const dove = DIREZIONI[Math.round(az / 45) % 8]
-  return alt < 0 || !dove
+  return alt < 0
     ? t("planner.card.belowAt", { ora })
-    : t("planner.card.high", { ora, dir: verso(dove) })
+    : t("planner.card.high", { ora, dir: versoDi(az) })
 }
 
 // The hour shown on the night's curve; outside the track there is nothing to mark.

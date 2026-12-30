@@ -79,6 +79,20 @@ function Cielo({
   )
 }
 
+/** On the Sun, before anything else: the filter in front of the optics. */
+export function FiltroSolare() {
+  return (
+    <div className="al-fisso">
+      <Avviso
+        tipo="riga"
+        segno="!"
+        titolo={t("solar.sun.filter")}
+        testo={t("solar.sun.filter.why")}
+      />
+    </div>
+  )
+}
+
 /** When and how to shoot it, beside the sky; on the Sun the filter comes first. */
 function Fianco({
   corpo,
@@ -96,16 +110,7 @@ function Fianco({
       className="al-c-planner-solare__strato-27"
       aria-label={t("solar.plan", { corpo: nomeDelCorpo(corpo) })}
     >
-      {corpo === "sun" && (
-        <div className="al-fisso">
-          <Avviso
-            tipo="riga"
-            segno="!"
-            titolo={t("solar.sun.filter")}
-            testo={t("solar.sun.filter.why")}
-          />
-        </div>
-      )}
+      {corpo === "sun" && <FiltroSolare />}
       <div className="al-c-planner-solare__colonna-22">
         {dati?.here ? (
           <>

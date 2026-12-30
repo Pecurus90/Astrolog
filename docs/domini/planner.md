@@ -248,6 +248,7 @@ di partenza e la fonte accanto; dove il Planner la usa, una riga dice «da Impos
 | Adatti al mio setup, dal lato corto del campo | 10% | nessuna convenzione: scegli tu ([`carta.md`](carta.md)) |
 | ADC sotto | 35° | BAA, Lewis 2021 |
 | Macchia Rossa | 91° (Sistema II) al 1/6/2026, 1.75° al mese | Sky & Telescope, JUPOS |
+| Eventi: due corpi si incontrano entro | 5° | nessuna convenzione: scegli tu |
 
 - **Luna per oggetto**, lorentziana di Target Scheduler: separazione = D / (1 + (giorni dalla piena
   / W)²), D a Luna piena e D/2 a W giorni (`GetMoonAvoidanceLorentzianSeparation`,

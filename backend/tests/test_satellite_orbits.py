@@ -114,6 +114,7 @@ def test_an_answer_that_is_no_orbit_is_said_and_the_others_still_asked(conn, ser
     service.answer = lambda url: answer if "48274" in url else ISS
     assert satellites.step(conn, NOW) is True
     assert set(satellites.kept(conn)) == {Satellite.ISS, Satellite.HUBBLE}
-    assert satellites.last_round(conn) == ("bad_answer", False)
+    # one missing does not deny the passages of the others
+    assert satellites.last_round(conn) == ("bad_answer", True)
     # the one that failed brings the round back sooner
     assert satellites.step(conn, _hours(2)) is True

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 293, tipi 707, regole 5621).
+Voci: 17343 (funzioni 5112, componenti 915, costanti 3420, classi 1262, metodi 293, tipi 720, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -1540,7 +1540,6 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 ## backend/astrolog/api/sky_events.py
 
 - `ECLIPSE_CREDIT` costante: The credit they ask for.
-- `MEETING_DEG` costante: How near two bodies are to be told: what a pair of binoculars holds. no source sets one
 - `PAST_DAYS` costante: The days behind that stay in the list, and how far each kind is looked for: past two weeks an orbit says nothing sure.
 - `Part` classe: What is written together: the satellites follow their orbits, the rest only the site.
 - `SATELLITE_DAYS` costante: The days behind that stay in the list, and how far each kind is looked for: past two weeks an orbit says nothing sure.
@@ -1570,6 +1569,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `_sky` funzione: The others: written again every week.
 - `_write` funzione: Computes and replaces a part when what it depends on, or its first day, changed.
 - `place_of` funzione: The site the written events hold for.
+- `shadows_until` funzione: How far the shadows are looked for, from how far the others are.
 - `step` funzione: Whatever is no longer true is written again; without a site or a zone, nothing stays. True when something changed. Each part is confirmed on its own, whole or not at all.
 
 ## backend/astrolog/api/sky_objects.py
@@ -2969,7 +2969,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `_read` funzione: The one row of the answer; `ValueError`, `KeyError`, `TypeError`: no orbit SGP4 reads.
 - `due` funzione: A satellite never asked, or whose written time has come; `forced`: the last try is old enough to ask again.
 - `kept` funzione: The orbits there are.
-- `last_round` funzione: How the last round went, by the first satellite that failed, and whether every orbit is there, fresh or old. None: never asked.
+- `last_round` funzione: How the last round went, by the first satellite that failed, and whether any orbit is there, fresh or old. None: never asked.
 - `step` funzione: One round when due: the three, one question each; the first failure of the service stops it, as they ask. True when an orbit came.
 
 ## backend/astrolog/pipeline/altitude.py
@@ -9597,10 +9597,8 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `PAGINA` costante: the bar's pages: an hour
 - `PASSO` costante: Planner v139 `gira`: two minutes of sky every fiftieth of a second
 - `TASTI` costante: ms each key of the bar moves it
-- `alMinuto` funzione: now, to the minute
 - `capi` funzione: The bar's ends: the night's chart, sunset to sunrise, inside the sky known.
 - `percorsoDi` funzione: Where the object chosen goes through the bar's night, with its whole hours at the site.
-- `useAdesso` funzione: The clock, a minute at a time: a page left open follows it.
 - `useOra` funzione: The instant the sky is shown at: now while it is night, else the start of the dark; then where the bar, the hours and the running night bring it. Null until tonight's sky is here.
 
 ## frontend/src/Dashboard.tsx
@@ -10073,7 +10071,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `Planner` componente: **Planner** (tavola Impostazioni v82, 191-203 and 400-412): the thresholds of good months and next nights, the Moon per filter band, the narrowband twilight. Ranges, factory values and choices come from the backend (`config.KEYS`); a change rewrites the projects there.
 - `Riga` componente: Line of a Planner settings card: label, control, then its default or note.
 - `SOGLIE` costante: Planner thresholds in Settings: altitude, time above it, good months, new project's hours, subs.
-- `SOGLIE_SOLARI` costante: The Solar system's thresholds: usable altitude, dispersion corrector, the Red Spot's place.
+- `SOGLIE_SOLARI` costante: The Solar system's thresholds: usable altitude, dispersion corrector, the Red Spot's place, meetings.
 - `Scrivi` tipo: Saves some settings at once (`PATCH /settings`); projects, tonight, planner, weather and selection then read again.
 - `Soglia` tipo: A threshold of the board's `SG`: hours are stored in minutes, so `scala` 60; the Red Spot's drift in hundredths, so 100. `passo` is the stored multiple the backend wants (`config.STEPS`).
 - `TWILIGHT` costante: Setting of the twilight allowed for narrowband in the Planner's night.
@@ -10872,7 +10870,6 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `RigaMeteo` componente: The Meteo row: the hours' word, or "Previsione non disponibile".
 - `Tacche` componente: The hour ticks above the track, each at its place.
 - `TracciaDellaNotte` componente: The night's track (board v100 `La notte`): the hour ticks and the rows' names, the Sun's bands, the "adesso" line, the Moon, the Meteo row; the plan's row is the page's own.
-- `useOra` funzione: The browser's clock, again each minute: where the "adesso" line stands.
 
 ## frontend/src/PianoDellaNotteTrascina.ts
 
@@ -10896,10 +10893,11 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 
 - `ALTEZZA` costante: The sky's height: the night's bar stays on the screen (Marco 28/12). Planner v139 898 `altD` for the Inquadratura; the phone keeps v84's
 - `DESTRA_DELLA_SCHEDA` costante: the phone's card, over its sky
-- `MODI` costante: Planner mode switch (deep sky, solar system, events), a null key where the mode is not there yet
+- `MODI` costante: Planner mode switch: deep sky, solar system, events; the phone has only the first (step 48)
 - `Planner` componente: **Planner > Cielo profondo** (tavola v139 Planner 15-98), the Cielo mode: search, Criteri, the three lists, the chosen object's card, its night and its year, over the dome (carta.md, "La cupola"). The phone has no dome yet (step 44.3.2.11): its controls sit on the sky's ground. - **Nothing is counted here**: hours, windows, highest, months come from `/planner/*`. - **The chosen object is in the address** (`?sel=`), as the tavola's `sel`.
 - `TUTTE` costante: "Mostra tutti": the route has no ceiling, this one is above any catalogue's rows
 - `impostazione` funzione: A setting's number: the user's, else the factory's, else 0 while settings load.
+- `modoDellaPagina` funzione: The mode the address asks: a body, an event, else the deep sky.
 
 ## frontend/src/PlannerCerca.tsx
 
@@ -10941,6 +10939,125 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `tipoECostellazione` funzione: "nebulosa a emissione , Cygnus": the catalogue's type word and the constellation's name.
 - `trattiVisibili` funzione: "21:00-23:12, 02:30-04:00": the stretches an object is visible tonight.
 - `verso` funzione: The word of the backend's sector ("sud-est").
+- `versoDi` funzione: The word of the direction nearest to an azimuth: "nord-est".
+
+## frontend/src/PlannerEventi.tsx
+
+- `Aperto` tipo: The choice open over the sky.
+- `Comandi` componente: The two choices over the sky: which event, which setup.
+- `DellaPagina` tipo: What the page is given, whatever it shows.
+- `Fianco` componente: Beside the sky: on the Sun the filter first, then when it is and its numbers.
+- `PaginaDegliEventi` componente: The page once the events are written.
+- `PlannerEventi` componente: **Planner > Eventi** (tavola v139 PlannerEventi2, eventi.md): what happens in the sky of the home site, when and for how long, drawn in the setup's field. The backend finds the events and writes their numbers; here one is chosen and shown.
+- `RigInUso` tipo: a rig of Attrezzatura, with its field
+- `SceltaDelRig` componente: The rigs to draw the field of, or that there is none.
+- `Scelte` componente: The two commands and the choice one of them opens.
+- `campoDelRig` funzione: A rig's field, as Cielo profondo writes it; nothing without a rig.
+- `useScelto` funzione: The list as chosen, and the event shown: the asked one, else the next.
+
+## frontend/src/PlannerEventiCarte.tsx
+
+- `CartaDeiDettagli` componente: **Dettagli** (tavola v139 PlannerEventi2 42-60): where to stand, the contacts, the numbers, how old the orbit is and who to thank.
+- `CartaDelConto` componente: **Quando** (tavola v139 PlannerEventi2 36-41): how far it is, what it is, whether it is seen from here, how high, under which clouds.
+- `Contatto` componente: A moment with its hour and its altitude.
+- `DoveMettersi` componente: **Dove metterti**: how far the centre line is and which way, drawn across the strip.
+- `Fatto` componente: A label and its value at the two ends of a line.
+- `Numero` componente: A number under its label.
+- `Verdetto` componente: A verdict as a small pill.
+
+## frontend/src/PlannerEventiDati.ts
+
+- `PASSATI_MS` costante: how long an event stays in the list once it went by.
+- `PERIODI` costante: PlannerEventi2 `periodo`: how many days ahead the list looks.
+- `SATELLITI` costante: satellites' own names, the same in every language
+- `TIPI` costante: The types in the list's menu, in the tavola's order.
+- `TipoScelto` tipo: The type chosen in the list; `all` leaves out what comes too often (`everyday`).
+- `capiVisti` funzione: When the planet vanishes and returns, each only with the Moon up.
+- `cercatiFinoA` funzione: The day a type is looked for up to, when it comes before the period's end; else null.
+- `chilometri` funzione: Kilometres with a decimal.
+- `durataSulDisco` funzione: How long the disc is crossed for.
+- `elencoDegliEventi` funzione: The list as chosen: what comes, the nearest first, and what went by, the latest first.
+- `fineDellaRicerca` funzione: How far a type is looked for.
+- `lunaIlluminata` funzione: How much of the Moon is lit.
+- `momento` funzione: One of the event's moments; undefined where it has none.
+- `neFaParte` funzione: Whether the event belongs to the list as chosen.
+- `nomeDelSatellite` funzione: A satellite's name.
+- `nomeDellaLuna` funzione: The name of one of Jupiter's moons.
+- `ombreSulDisco` funzione: From when to when every shadow of the event is on Jupiter.
+- `oraAlSecondo` funzione: What the event is, in a line: "ISS sul Sole", "Luna e Giove a 2,1°". */ // glifo-ok: a degree export function titoloDellEvento(e: Evento): string { if (e.satellite) return t(e.body === "sun" ? "events.title.satellite.sun" : "events.title.satellite.moon", { nome: nomeDelSatellite(e.satellite), }) if (e.eclipse) return t(`events.title.eclipse.${e.body}.${e.eclipse.kind}` as Chiave) if (e.occultation) return t("events.title.occultation", { corpo: nomeDelCorpo(e.occultation.planet) }) if (e.meeting) return t("events.title.meeting", { a: nomeDelCorpo(e.body), b: nomeDelCorpo(e.meeting.other), g: decimali(e.meeting.apart_deg, 1), }) return t(e.shadows.length > 1 ? "events.title.shadows" : "events.title.shadow", { luna: unite(e.shadows.map((s) => nomeDellaLuna(s.moon))), }) } An hour with its seconds, and tenths where a disc is crossed in one: "03:41:11,6".
+- `oraDelMassimo` funzione: The hour of an eclipse's maximum.
+- `oraDellEvento` funzione: The hour the event is counted to: to the second for a satellite.
+- `orbiteMancanti` funzione: The orbits did not come at the last round: what the list says of it; null: they did.
+- `perchEVuoto` funzione: Why the list has nothing.
+- `rispettoAllaStriscia` funzione: Where the site is from the strip: in it, on its edge, or how far out.
+- `sottoDellEvento` funzione: Under the event's title in the list.
+- `titoloDellEvento` funzione: What the event is, in a line: "ISS sul Sole", "Luna e Giove a 2,1°". */ // glifo-ok: a degree
+
+## frontend/src/PlannerEventiElenco.tsx
+
+- `ElencoDegliEventi` componente: **The events' list** (tavola v139 PlannerEventi2 23-28): type and period to choose, what comes by date, what went by in the last week.
+- `Menu` componente: The two menus over the list: which type, how many days ahead.
+- `Nota` componente: A line of the list that is no event.
+- `OrbiteMancanti` componente: The orbits did not come: what is missing, and Riprova.
+- `Riga` componente: One event: its day, what it is, its hour and how far it is.
+- `SceltaDellElenco` tipo: What the list shows, and how to change it.
+
+## frontend/src/PlannerEventiPosti.ts
+
+- `ACCANTO` costante: PlannerEventi2: a line beside the disc is drawn at most this far, in radii
+- `ARIA` costante: air around the field
+- `ATTORNO` costante: how many diameters of the body are in sight: Jupiter alone, a disc, a disc with a line beside
+- `VistaDellEvento` tipo: Where the event is drawn: px per arcsec, the middle of the free sky, the main body, the other.
+- `attorno` funzione: How many diameters of the body the event takes.
+- `avanzamentoDellOmbra` funzione: Where a shadow is at the event's instant, as a share of its way: it goes at an even pace.
+- `campoVisto` funzione: The field to draw: not one that would leave Jupiter a dot.
+- `daVedere` funzione: How wide and tall the sky must be, arcsec, for the event alone.
+- `lineaSulDisco` funzione: The two ends of a line of the backend, px, and a point at a share of it.
+- `raggioVisibile` funzione: A planet's radius on the screen, never under what one can see.
+- `schemaDellaStriscia` funzione: The strip on the ground across its line, km to px: half its width, and where the site is, down when the line passes north of it.
+- `sottoLEclisse` funzione: Where the word under an eclipse goes: below the disc and the Moon that covers it.
+- `viaDelSatellite` funzione: A satellite's way over the sky, px from the disc's middle: where it is nearest, the ends of its line, its slope. A line far from the disc is brought beside it: there it is no longer to scale.
+- `vistaDellEvento` funzione: The scale and the places of an event, with the setup's field whole in sight.
+
+## frontend/src/PlannerEventiScena.tsx
+
+- `Coppia` componente: The second body of a meeting, and both names.
+- `Disegno` tipo: What each drawing over the sky is given.
+- `Eclisse` componente: The Moon on the Sun, or the Earth's shadow on the Moon, at the maximum.
+- `Etichetta` componente: A word over the sky, with its dark edge.
+- `Momenti` componente: The event's moments, under its picture.
+- `Occultazione` componente: The planet at the Moon's edge, where it vanishes and where it returns.
+- `OmbraDellaTerra` componente: The Earth's shadow on the Moon, with the edges of its two parts.
+- `Ombre` componente: The shadows' ways over Jupiter, each with its moon's name.
+- `Passaggio` componente: A satellite with the way it goes, over the disc or beside it.
+- `Protagonista` componente: The main body as it is then; a globe waits for its face.
+- `RITAGLIO` costante: the clip that keeps the Earth's shadow on the Moon
+- `ScenaDellEvento` componente: **The event in the setup's field** (tavola v139 PlannerEventi2 17-20): the disc as it is then, what crosses, hides or covers it where the backend says, the sensor to scale, its moments below.
+- `Traccia` componente: The way something goes over the disc.
+- `useCampoDellEvento` funzione: The setup's field on the event's body, at its instant; null: no setup, or not yet.
+
+## frontend/src/PlannerEventiTesti.ts
+
+- `Dato` tipo: A label with its number, and a line under it.
+- `Giudizio` tipo: A verdict on the event: its colour, its sign, its words.
+- `MINORI` costante: what the sky leaves to the Dettagli: the penumbra, and the moons beside their shadows
+- `Momento` tipo: one of the instants of an event
+- `altezzaDi` funzione: "Altezza della Luna", with the body's article.
+- `buona` funzione: a verdict in favour, with its check mark
+- `contattiDellEvento` funzione: Every moment of an eclipse or a shadow, with its altitude.
+- `diametro` funzione: How wide a body looks.
+- `fasiDellEvento` funzione: The moments written over the sky: the main ones, with the body up.
+- `giudiziDellEvento` funzione: What to know first: in the strip or not, high enough or not.
+- `giudizioDellAltezza` funzione: How high the body is against the lowest altitude of the settings.
+- `incerta` funzione: a verdict that asks for care
+- `meteoDellEvento` funzione: The clouds of the hour, with the Meteo's sign.
+- `noteDellEvento` funzione: The lines at the foot of the Dettagli: how old the orbit is, a maximum out of sight, who to thank.
+- `numeriDelPassaggio` funzione: A satellite's numbers.
+- `numeriDellEclisse` funzione: An eclipse's: how much is covered, how high at the maximum.
+- `numeriDellEvento` funzione: The numbers of the Dettagli, one list a type.
+- `numeriDellOccultazione` funzione: An occultation's: when, and at which edge of the Moon.
+- `oraDetta` funzione: Beside the date: at what hour and for how long, or from when to when.
+- `parolaDelMomento` funzione: A moment's words: whose shadow, which phase.
 
 ## frontend/src/PlannerInquadra.tsx
 
@@ -11125,7 +11242,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `FATTORI` costante: Planner v84 952: the reducers and Barlows offered
 - `FIT` costante: pill outcome of how the object fits the field: fits, fits rotated, out, unknown
 - `Fit` tipo: How the object fits a setup's field: fits, fits rotated, out, or unknown.
-- `POSTI` costante: Planner v139 174-188, PlannerSolare2 31-38: the popovers' places, under the top bar, Mosaico above the ruler (the phone moves them in vecchio/telefono.css until step 48)
+- `POSTI` costante: Planner v139 174-188, PlannerSolare2 31-38, PlannerEventi2 21-31: the popovers' places, under the top bar, Mosaico above the ruler (the phone moves them in vecchio/telefono.css until step 48)
 - `PillolaDelCampo` componente: The fit as a pill: word and sign, never the colour alone.
 - `Prova` tipo: The trial setup as typed: focal, reducer or Barlow factor, chosen sensor, mono or colour.
 - `RigaSetup` tipo: A rig in the Setup popover: its field on the object, its project and frames, if chosen.
@@ -11239,6 +11356,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `Cielo` componente: The body in its sky, with the commands over and under it and the choice that is open.
 - `DellaPagina` tipo: What the page of a body is given, whatever it starts from.
 - `Fianco` componente: When and how to shoot it, beside the sky; on the Sun the filter comes first.
+- `FiltroSolare` componente: On the Sun, before anything else: the filter in front of the optics.
 - `PaginaDelCorpo` componente: The page once it knows where to start from.
 - `PlannerSolare` componente: **Planner > Sistema solare** (tavola v139 PlannerSolare2, sistema-solare.md): the body as it is from the home site at an instant, through a setup, and when to shoot it. The numbers are the backend's; here the hour, the setup and the look are chosen. A saved project is read first: the page starts from its choices.
 
@@ -11249,6 +11367,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `Apre` componente: A command that opens a choice under it.
 - `ComandiSopra` componente: Over the body: which body, which setup, the Sun's light, the zoom.
 - `ComandiSotto` componente: The ruler and the mosaic's tile, under the body.
+- `ElencoDeiRig` componente: The rigs of Attrezzatura, each with its focal length.
 - `SceltaDelCorpo` componente: The bodies, each with its altitude at the hour looked at.
 - `SceltaDelMosaico` componente: **Mosaico** (tavola v139 PlannerSolare2 34-38): on or off, the whole body or a zone drawn on it, the overlap, how many panels.
 - `SceltaDelSetup` componente: The rigs of Attrezzatura and the trial setup.
@@ -11259,7 +11378,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 
 - `ALBA_H` costante: the hours that part the night from the day, and the day from the evening
 - `ATTORNO` costante: the same with the field around it: how much air is left
-- `CAMPO_ENORME` costante: PlannerSolare2 `grande`: a field so many times the planet starts close to it
+- `CAMPO_ENORME` costante: PlannerSolare2 `grande`: a field so many times the planet starts close to it.
 - `CORPI` costante: PlannerSolare2 `ORD`: the bodies to choose, the two wide ones first
 - `INTERNI` costante: Shot also in daylight: the notice of how near the Sun they are is theirs.
 - `LARGHI` costante: The bodies that take a mosaic and say the kilometres of a pixel.
@@ -11298,6 +11417,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `sottoIlGiorno` funzione: Under a day's hour: the altitude, or why there is no hour and how high it gets.
 - `spostato` funzione: An instant moved by milliseconds, as the API takes it.
 - `terminatore` funzione: The terminator on a disc of radius `r` around the origin, with the bright limb up; the turn that puts it at its place, degrees clockwise.
+- `tintaDelCorpo` funzione: The sheet's colour of a body, for a style.
 - `vistaDelGlobo` funzione: The face as the globe draws it, at its place.
 - `zonaFra` funzione: A zone from corner to corner, no further from the middle than the disc is wide, `largo`: the backend refuses one that leaves the body.
 - `zoomEntro` funzione: How far one may zoom on this body.
@@ -11311,6 +11431,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `RUOTA` costante: how much a notch of the wheel zooms
 - `SOTTO` costante: how far from the middle of the box the sky's own middle is, px
 - `Vista` tipo: What `useVista` gives.
+- `cieloLibero` funzione: The sky between the commands over it and under it: its size and its middle.
 - `useMisure` funzione: The sky's box, its size followed as the window changes.
 - `useRotella` funzione: The wheel zooms and the page stays still: React's own wheel is passive.
 - `useTrascina` funzione: The pointer over the sky: a drag moves it, or draws the zone of the mosaic; a still press is a click, `onTocco` with its place in arcsec from the middle of the disc.
@@ -11368,6 +11489,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `NomeToccato` componente: The name of what was touched on the Moon, over its place.
 - `Pannelli` componente: The panels of the mosaic, numbered in the order to shoot them.
 - `RITAGLIO` costante: the clip that keeps only the Sun's disc of its picture
+- `Rosa` componente: North and East, at the top right of the sky.
 - `ScenaDelCorpo` componente: **The body in the field** (tavola v139 PlannerSolare2 14-19): the globe as it is at that instant, the sensor over it, the mosaic; dragged, zoomed, and on the Moon touched for a name.
 - `Segni` componente: Over the body: the Moon's terminator, the sensor or the panels, the zone, North and East.
 - `Sensore` componente: The sensor with the setup's name: it keeps its place, the body moves under it.
@@ -12784,6 +12906,11 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `suTelefono` funzione: The page says it is on a phone, that pairs and sees the tower alone.
 - `tieniLaChiave` funzione: Keeps the key just given; null forgets it.
 
+## frontend/src/adesso.ts
+
+- `alMinuto` funzione: now, to the minute
+- `useAdesso` funzione: The clock, a minute at a time: a page left open follows it.
+
 ## frontend/src/anelloDeiFiltri.ts
 
 - `Fetta` tipo: A slice of a filter ring as the API sends it: where it starts and ends, in percent.
@@ -12822,6 +12949,15 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `useCieloRipreso` funzione: What the archive holds, where it is in the sky, with its hours.
 - `useNotteDelCielo` funzione: Tonight's sky over the home site; its key is `/tonight`'s, so a site changed reads it again.
 - `useViaLattea` funzione: The Milky Way's light, a picture in the browser's memory.
+
+## frontend/src/api/eventi.ts
+
+- `CHIAVE` costante: where the answer is kept, for the reading and for Riprova
+- `EventiDelCielo` tipo: Answer of `GET /planner/events`: the events of the home site's sky, in time order.
+- `Evento` tipo: One of them, with its clouds.
+- `PassaggioDiSatellite` tipo: A satellite's passage before the Sun or the Moon.
+- `useEventi` funzione: The events, read again every minute: the round in the background may have rewritten them.
+- `useRiprovaOrbite` funzione: Riprova: the satellites' orbits asked again, at most once every two hours.
 
 ## frontend/src/api/immagine.ts
 
@@ -13855,6 +13991,10 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 
 - `enDashboard` costante: The Dashboard's texts in English, from board v79 and the vocabulary of `docs/domini/meteo.md`.
 
+## frontend/src/i18n/en-eventi.ts
+
+- `enEventi` costante: The Planner's events in English.
+
 ## frontend/src/i18n/en-guscio.ts
 
 - `enGuscio` costante: I testi del **guscio**: il nome dell'app e le voci della barra. File suo perche' non appartengono a nessuna pagina: vivono in `Layout.tsx`, che le pagine le contiene. Toglierle da `en.ts` gli ha dato aria -- ogni file di testi nuovo gli costa due righe, e il tetto e' vicino -- ma il tetto non era sfondato: e' un riordino, non una riparazione. Le voci ci sono **tutte**, anche quelle delle pagine che non esistono ancora: la barra ne mostra solo quelle nate (`docs/domini/navigazione.md`).
@@ -13990,6 +14130,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `lingua` costante: La lingua di adesso: quella delle preferenze, scelta dall'App prima di montare le pagine.
 - `linguaDa` funzione: the chosen language if the app has it, else the source language
 - `maiuscola` funzione: La prima lettera maiuscola: un titolo che comincia con un giorno o un mese.
+- `meseBreve` funzione: Il mese di una data in breve, senza punto: *gen*.
 - `meseEAnno` funzione: Un mese col suo anno, da `YYYY-MM`: *settembre 2026*.
 - `meseIso` funzione: `2026-09-16...` -> `2026-09`.
 - `mesiBrevi` funzione: I dodici mesi in breve, senza punto: *gen*, *feb*.
@@ -14011,6 +14152,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `oreEMinuti` funzione: Le ore di una notte come le scrive la tavola v76 (`tema.js`, `ore`): `2 h 18`, `45 min`, `< 6 min` sotto il decimo d'ora; "0 h" solo lo zero vero (#135).
 - `oreOSenzaDurata` funzione: Frames' hours where one word fits, as the Archive: `oreEMinuti`, or "senza durata" (#141).
 - `peso` funzione: Quanto pesano dei file, come la tavola della Selezione (`MB`): `52 MB`, `1,04 GB` da mille MB; multipli decimali (SI), come li scrivono i dischi. Un file vero non e' mai "0 MB".
+- `quantoManca` funzione: How far an instant is, as the language says it: hours and minutes within a day, then days on the site's calendar, months, years: *tra 3 h 20*, *domani*, *tra 8 mesi*.
 - `singolare` funzione: La forma singolare, se il conto `n` e' 1 e la chiave ne ha una (`<chiave>.one`): la sceglie qui, una volta, invece che ogni pagina a mano. Il numero puo' arrivare gia' scritto per lo schermo, e 1 si scrive "1" in ogni lingua che l'app ha. Il suffisso `.one` vuol dire solo questo.
 - `t` funzione: translated text of a key in the current language, placeholders filled, plural and elision applied
 - `unDecimale` funzione: Un numero con un decimale fisso, all'italiana: `4,0`. Le ore di posa (tavola v76, `posaN`).
@@ -14038,6 +14180,10 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 ## frontend/src/i18n/it-dashboard.ts
 
 - `itDashboard` costante: I testi della **Dashboard**, dalla tavola v79 e dal vocabolario di `docs/domini/meteo.md`.
+
+## frontend/src/i18n/it-eventi.ts
+
+- `itEventi` costante: The Planner's events: satellites, eclipses, occultations, meetings, shadows on Jupiter.
 
 ## frontend/src/i18n/it-guscio.ts
 
@@ -19916,6 +20062,7 @@ Voci: 17229 (funzioni 5054, componenti 883, costanti 3409, classi 1262, metodi 2
 - `GIORNO_MS` costante: A day of 24 hours in milliseconds.
 - `MINUTO_MS` costante: A minute in milliseconds.
 - `ORA_MS` costante: An hour in milliseconds.
+- `dataLi` funzione: The date it is at a site at an instant (ms), read off another instant written with the site's offset.
 
 ## frontend/src/vociDellaScheda.ts
 

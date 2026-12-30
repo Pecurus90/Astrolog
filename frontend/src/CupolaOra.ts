@@ -4,6 +4,7 @@ import type { TonightOut as Stanotte } from "./api/tipi"
 import { fra, type Notte } from "./cupola/conti"
 import { PASSO_DEL_PERCORSO, type PassoDelPercorso, type Sulla } from "./cupola/segni"
 import { oraNelFuso } from "./i18n"
+import { useAdesso } from "./adesso"
 import { MINUTO_MS as MINUTO } from "./tempo"
 
 // [T] Planner v139 `gira`: two minutes of sky every fiftieth of a second
@@ -23,18 +24,6 @@ function capi(stanotte: Stanotte | undefined, notte: Notte | null) {
   const a = Math.min(notte.a, Date.parse(c.ends_at))
   return a > da ? { da, a, buio: c.dark_from ? Date.parse(c.dark_from) : da } : null
 }
-
-/** The clock, a minute at a time: a page left open follows it. */
-function useAdesso(): number {
-  const [adesso, setAdesso] = useState(alMinuto)
-  useEffect(() => {
-    const id = setInterval(() => setAdesso(alMinuto()), MINUTO)
-    return () => clearInterval(id)
-  }, [])
-  return adesso
-}
-// now, to the minute
-const alMinuto = () => Math.floor(Date.now() / MINUTO) * MINUTO
 
 // ms each key of the bar moves it
 const TASTI: Readonly<Record<string, number>> = {

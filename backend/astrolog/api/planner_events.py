@@ -47,13 +47,15 @@ def planner_events(conn: sqlite3.Connection = Depends(get_db)) -> PlannerEvents:
         home, state, until = None, SkyState.NO_SITE, {}
     ready = state == SkyState.READY
     status, kept = satellites.last_round(conn)
+    far = until.get(sky_events.Part.SKY)
     return PlannerEvents(
         state=state,
         site=None if home is None else home.name,
         timezone=None if home is None else home.timezone,
         min_altitude_deg=config.read(conn).planner_solar_alt_deg,
         satellites_until=until.get(sky_events.Part.SATELLITES),
-        until=until.get(sky_events.Part.SKY),
+        until=far,
+        shadows_until=None if far is None else sky_events.shadows_until(far),
         orbits=SatelliteOrbits(status=status, kept=kept, source="CelesTrak"),
         events=[_listed(r) for r in conn.execute(_EVENTS)] if ready else [],
     )

@@ -215,6 +215,32 @@ export function SceltaDelCorpo({
   )
 }
 
+/** The rigs of Attrezzatura, each with its focal length. */
+export function ElencoDeiRig({
+  rigs,
+  scelto,
+  onRig,
+}: {
+  rigs: PianoSolare["setup"]["rigs"]
+  scelto: number | null
+  onRig: (id: number) => void
+}) {
+  return (
+    <PillolaScelta
+      forma="risposta"
+      ruolo="radio"
+      fondo="vuoto"
+      etichetta={t("planner.setup.list")}
+      opzioni={rigs.map((r) => ({
+        l: r.title,
+        sub: r.focal_mm === null ? "" : t("solar.setup.focal", { f: alPiu(r.focal_mm, 0) }),
+        sel: r.id === scelto,
+        on: () => onRig(r.id),
+      }))}
+    />
+  )
+}
+
 /** The rigs of Attrezzatura and the trial setup. */
 export function SceltaDelSetup({
   setup,
@@ -230,17 +256,10 @@ export function SceltaDelSetup({
   }
   return (
     <Riquadro posto="setupSolare" aria={t("planner.setup.list")} onChiudi={onChiudi}>
-      <PillolaScelta
-        forma="risposta"
-        ruolo="radio"
-        fondo="vuoto"
-        etichetta={t("planner.setup.list")}
-        opzioni={setup.rigs.map((r) => ({
-          l: r.title,
-          sub: r.focal_mm === null ? "" : t("solar.setup.focal", { f: alPiu(r.focal_mm, 0) }),
-          sel: !inProva && r.id === setup.rig?.id,
-          on: e(() => setup.usa(r.id)),
-        }))}
+      <ElencoDeiRig
+        rigs={setup.rigs}
+        scelto={inProva ? null : (setup.rig?.id ?? null)}
+        onRig={(id) => e(() => setup.usa(id))()}
       />
       <span className="al-divisore" aria-hidden="true" />
       <button

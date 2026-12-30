@@ -104,7 +104,7 @@ export const itImpostazioni = {
   "settings.planner.start": "partenza {v} · {fonte}", // glifo-ok: testo della tavola
   "settings.planner.changed": "· cambiato", // glifo-ok: testo della tavola
   "settings.planner.readers": "Il Planner, Progetti e il Piano della notte leggono questi valori.",
-  "settings.planner.solar.sub": "altezza utile, dispersione, Macchia Rossa",
+  "settings.planner.solar.sub": "altezza utile, dispersione, Macchia Rossa, incontri",
   "settings.planner.solar.alt": "Altezza minima, Sistema solare",
   "settings.planner.solar.adc": "Correttore di dispersione (ADC): serve sotto",
   "settings.planner.solar.adc.source": "BAA, M. Lewis 2021",
@@ -113,7 +113,9 @@ export const itImpostazioni = {
   "settings.planner.solar.spotOn": "Macchia Rossa: giorno della longitudine",
   "settings.planner.solar.drift": "Macchia Rossa: deriva in longitudine",
   "settings.planner.solar.drift.unit": "{n} \u00b0/mese",
-  "settings.planner.solar.readers": "Il Planner legge questi valori nel Sistema solare.",
+  "settings.planner.solar.meeting": "Eventi: due corpi si incontrano entro",
+  "settings.planner.solar.readers":
+    "Il Planner legge questi valori nel Sistema solare e negli Eventi.",
   "settings.planner.reset": "Rimetti i valori di partenza",
   "settings.planner.hours": "{n} h",
   "settings.planner.pct": "{n} %",

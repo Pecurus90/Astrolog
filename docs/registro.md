@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 893; senza fonte: 0.
-Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 313.
+Valori: 892; senza fonte: 0.
+Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 312.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -412,7 +412,6 @@ Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | (PAST_DAYS, SATELLITE_DAYS) | `7, 14` | C transit-finder.com/help: over 10-14 days "a rough approximation" |
 | (SKY_DAYS, SHADOW_DAYS) | `1100, 365` | D tavola v139: 1100 |
 | WITHIN_KM | `80.0` | U transit-finder.com/help: "Default is 80 km" |
-| MEETING_DEG | `5.0` | T |
 | _HALF_DAY | `dt.timedelta(hours=12)` | P ADR 0035 |
 
 ### api/sky_objects.py
@@ -506,6 +505,7 @@ Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | KEYS | `"planner_adc_deg": Key(int, 35, "BAA, M. Lewis 2021"),` | U M. Lewis, JBAA 131(5), 2021 |
 | KEYS | `"planner_spot_deg": Key(int, 91, _SPOT),` | U Sky & Telescope, from JUPOS |
 | KEYS | `"planner_spot_drift": Key(int, 175, _SPOT),` | U Sky & Telescope, from JUPOS |
+| KEYS | `"planner_meeting_deg": Key(int, 5, _YOURS),` | P docs/domini/eventi.md |
 | KEYS | `"moon_broad_deg": Key(int, 120, "ACP e Telescopius"),` | U ACP, Telescopius; C Target Scheduler GetMoonAvoidanceLorentzianSeparation |
 | KEYS | `"moon_broad_days": Key(int, 10, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
 | KEYS | `"moon_oiii_deg": Key(int, 90, "Telescopius"),` | U Telescopius |
@@ -532,6 +532,7 @@ Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | RANGES | `"planner_adc_deg": (0, 90),` | T |
 | RANGES | `"planner_spot_deg": (0, 360),` | T |
 | RANGES | `"planner_spot_drift": (-1000, 1000),` | T |
+| RANGES | `"planner_meeting_deg": (1, 10),` | T |
 | RANGES | `"moon_broad_deg": (0, 180),` | T |
 | RANGES | `"moon_broad_days": (1, 15),` | T |
 | RANGES | `"moon_oiii_deg": (0, 180),` | T |

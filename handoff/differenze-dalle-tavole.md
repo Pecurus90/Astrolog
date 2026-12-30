@@ -1719,8 +1719,7 @@ Tavola `Planner.dc.html` (desktop 17-120 e 252-256, telefono 267-346), `CieloCri
 - **La carta del cielo, sul telefono.** Tavola: cupola, barra dell'ora, pillola «alle {hh}». App: il fondo del cielo
   vuoto con ricerca, lista e scheda, che dice il punto piu' alto della notte. Perche': il telefono e' il passo 44.3.2.11.
 - **I modi.** Tavola: Cielo profondo, Sistema solare, Eventi. App: le tre voci, le ultime due
-  spente; niente nota «il piano si apre sull'immagine di Aladin». Perche': Sistema solare ed
-  Eventi sono il 45.1, Aladin il 45.
+  spente sul telefono (passo 48); niente nota «il piano si apre sull'immagine di Aladin».
 - **Criteri, la Luna.** Tavola: la Luna esclude l'oggetto, con la nota «Stanotte Luna al N%: oltre
   …» e il riassunto «, oltre N°». App: la Luna per banda del contratto (ore col buio senza Luna,
   `planner.md`, «Trova»), senza la nota e senza i gradi nel riassunto. Perche': il contratto vince
@@ -2396,7 +2395,7 @@ salvo quelle che questa cambia. In piu':
 
 - **Ripresa consigliata, Sequenza.** Tavola: tempi e fotogrammi consigliati. App: tolti, nessuna
   fonte pubblica li regge; resta la riga su posa e fotogrammi al secondo.
-- **Lune di Giove.** Non ancora: passo 45.2.
+- **Lune di Giove.** Non ancora: passo 46.4; le ombre sono negli Eventi.
 - **Curva dell'altezza.** Tavola: 14 ore. App: tutta la notte da mezzogiorno a mezzogiorno; per Sole,
   Mercurio e Venere il giorno. Ore scritte ogni tre.
 - **Globo.** Tavola: foto fissa. App: mappa avvolta sul disco, con asse, fase e meridiano dell'ora.
@@ -2417,6 +2416,40 @@ salvo quelle che questa cambia. In piu':
   righello resta scura, anche nel Cielo profondo (difetto corretto).
 - **Righello e riquadri.** App: gli stessi pezzi del Cielo profondo.
 - **Impostazioni, Planner.** App: una carta in piu', le soglie del Sistema solare.
+
+## Planner -- Eventi (passo 45.2.2, tavola v139 PlannerEventi2, 30/12)
+
+- **Parti alle, Aggiungi al piano, sequenza.** Tavola: ci sono. App: tolti, gli eventi sono solo
+  informazione (Marco 7/12).
+- **Mappa, posti suggeriti, calendario, orologio del computer.** App: mappa, calendario e orologio al passo
+  45.3; niente posti (Marco 29/12).
+- **Dove metterti.** Tavola: i posti. App: distanza e verso della linea centrale, con lo schema della
+  striscia; il sito sta sopra o sotto la linea dalla parte vera.
+- **Corpo.** Tavola: foto fissa. App: il globo del Sistema solare, con fase e asse di quell'ora.
+- **Giove e la sua ombra.** Tavola: l'ombra a meta' strada. App: dov'e' all'ora dell'evento; con due ombre
+  l'orario e' quello in cui ci sono tutte e due.
+- **Congiunzioni, Lune di Giove.** App: «Incontri» e «Ombre su Giove», cio' che sono.
+- **Incontro, «non entrano nel campo».** App: non scritto, si vede nel disegno.
+- **«Prossimo evento», «Dettagli».** Tavola: titoli dentro le carte. App: tolti, sono gia' il nome della carta.
+- **Crediti delle immagini.** Tavola: assenti. App: in fondo ai Dettagli.
+- **Campo accanto al setup.** Tavola: «115,4′ × 77,1′». App: «1,9° × 1,3°», come nel Cielo profondo.
+- **Conto alla rovescia.** Tavola: «fra 7 h 36 min», «fra 1 giorno». App: «tra 7 h 36», «domani», come
+  il resto dell'app.
+- **Occultazione.** Tavola: il pianeta appena fuori dal bordo. App: sul bordo, dove sparisce e ricompare
+  davvero; un'ora sotto l'orizzonte non si scrive.
+- **Incontro.** Tavola: «alba civile» fra i momenti e «prima dell'alba» in lista. App: tolti, l'ora
+  scelta e' gia' quella buona; in lista dice se e' basso.
+- **Ombra su Giove.** Tavola: Io disegnata accanto a Giove. App: solo l'ombra, le lune al passo 46.4.
+  «Io entra» (solo se la luna sta sul disco con l'ombra) e' nei Dettagli, non fra i momenti sul cielo.
+  «Ombra sul disco, 2 h 16 min»: assente, ci sono le due ore.
+- **Altezza.** Tavola: «sopra 30° da Cima Ekar». App: «sopra 30°»; il sito e' nella barra in alto.
+- **Contatti di un'eclissi di Sole.** Tavola: «primo contatto», «ultimo contatto»; di Luna «ombra,
+  inizio / fine». App: «parziale, inizio / fine» per tutte e due, e l'anello o la totalita'.
+- **Lista.** App: dice fin dove satelliti e ombre sono cercati; Riprova dice che CelesTrak accetta una
+  richiesta ogni 2 ore.
+- **Avvisi.** Tavola: righe disegnate a mano. App: il pezzo `Avviso`, anche per il cielo senza eventi.
+- **Altezza della pagina, rosa di nord ed est.** App: come il Sistema solare; «est» non tocca piu' la riga.
+- **Impostazioni, Planner.** App: una riga in piu', gli incontri, nella carta Sistema solare.
 
 ## Progetti -- gruppo Sistema solare (passo 45.1.5, tavola v139 Progetti, 29/12)
 

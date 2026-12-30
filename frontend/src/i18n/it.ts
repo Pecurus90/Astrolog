@@ -5,6 +5,7 @@ import { itArchivio } from "./it-archivio"
 import { itAttrezzatura } from "./it-attrezzatura"
 import { itComponenti } from "./it-componenti"
 import { itDashboard } from "./it-dashboard"
+import { itEventi } from "./it-eventi"
 import { itGuscio } from "./it-guscio"
 import { itImpostazioni } from "./it-impostazioni"
 import { itLetture } from "./it-letture"
@@ -35,6 +36,7 @@ export const it = {
   ...itStanotte,
   ...itStatistiche,
   ...itDashboard,
+  ...itEventi,
   ...itImpostazioni,
   ...itLetture,
   ...itNotti,

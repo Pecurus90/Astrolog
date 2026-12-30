@@ -173,7 +173,7 @@ class SatelliteOrbits(BaseModel):
     status: str | None = Field(
         description="ok, refused, limited, unreachable, bad_answer; null: not asked yet."
     )
-    kept: bool = Field(description="There is an orbit for every satellite, fresh or old.")
+    kept: bool = Field(description="There is an orbit for some satellite, fresh or old.")
     source: str
 
 
@@ -186,5 +186,6 @@ class PlannerEvents(BaseModel):
     min_altitude_deg: int
     satellites_until: str | None = Field(description="How far their passages are looked for, UTC.")
     until: str | None = Field(description="The same for the others.")
+    shadows_until: str | None = Field(description="The same for the shadows on Jupiter.")
     orbits: SatelliteOrbits
     events: list[ListedEvent]

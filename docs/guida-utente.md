@@ -630,7 +630,7 @@ la pagina non c'e' ancora.
 inquadri, scrivi le ore per filtro e lo salvi come **progetto**. E' il posto unico dove un progetto
 nasce e si completa: ci arrivi anche da *Progetti* (*Reinquadra* e *Scrivi l'obiettivo*), dalla
 *Dashboard* (*Crea un progetto*) e da un oggetto dell'*Archivio*. Per ora il Planner fa il
-**Cielo profondo** e, sul computer, il **Sistema solare**; *Eventi* è in testa ma spento (vedi *Cosa non fa ancora*).
+**Cielo profondo** e, sul computer, il **Sistema solare** e gli **Eventi**.
 
 **Il Sistema solare.** Scegli il corpo (Luna, Sole o un pianeta) dal pulsante in alto a sinistra, dalla ricerca o
 toccandolo nel cielo: lo vedi com'è a quell'ora dal tuo sito, con la fase e l'asse veri, dentro il campo del tuo
@@ -648,6 +648,22 @@ corpo, per esempio due crateri, o il Sole in luce bianca e in Hα. Una zona dise
 cratere anche nelle notti dopo; sul Sole, che gira, resta nello stesso punto del disco. In *Progetti* la scheda ti
 dice quanti pannelli servono e il momento migliore delle prossime 24 ore; *Apri nel Planner* lo riapre
 com'era e, se cambi qualcosa, *Aggiorna il progetto*. Un *Setup virtuale* non si salva.
+
+**Gli Eventi.** Cosa succede nel cielo del tuo sito, quando e per quanto: la Stazione Spaziale (ISS), la Tiangong e
+Hubble che passano davanti al Sole o alla Luna, le eclissi, i pianeti nascosti dalla Luna, gli incontri fra due
+corpi, le ombre delle lune su Giove. La pagina si apre sul prossimo; il pulsante in alto a sinistra apre la lista,
+per data, col **tipo** e il **periodo** da scegliere, e in fondo gli eventi dell'ultima settimana. Accanto scegli il
+setup: vedi l'evento dentro il suo campo, alla scala vera.
+
+A destra leggi quanto manca, l'ora, se il corpo è abbastanza alto e che nuvole ci sono a quell'ora, quando la
+previsione ci arriva. Le ombre di una luna sola e gli incontri sempre bassi capitano spesso: non stanno in *Tutti i
+tipi*, li trovi scegliendo il loro tipo. Davanti al Sole serve sempre il filtro solare.
+
+Un **satellite** attraversa il disco in un secondo o due, e solo da una striscia di terra larga pochi chilometri:
+*Dove metterti* dice se ci sei dentro, o di quanto sei fuori e da che parte passa la linea centrale, dove il passaggio
+dura di più. L'ora cambia un poco a ogni orbita nuova, che AstroLog scarica da CelesTrak più volte al giorno: ricontrollala
+poco prima. I transiti si cercano per due settimane, le ombre su Giove per un anno, il resto per tre. Quanto devono
+essere vicini due corpi per un incontro (5° per partenza) lo decidi in *Impostazioni*, *Planner*.
 
 **Il cielo di stanotte.** Sul computer, mentre cerchi, vedi il cielo sopra il tuo sito in tre modi: **Cupola**, da
 fuori, con la metà davanti aperta per guardarci dentro; **Dentro**, come dal tuo posto di osservazione, col tuo
@@ -1827,7 +1843,7 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
 - **Nella Dashboard** il grafico non ha ancora la vista dei progetti, con le loro curve.
 - **Nel Planner, sul telefono**, manca la cupola col cielo di stanotte, e
   l'inquadratura mostra lo schema alla scala vera, senza la foto del cielo e senza spostare il
-  centro. Il *Sistema solare*, nel Planner e in Progetti, c'è solo sul computer; *Eventi* non c'è ancora, e il cielo del catalogo si calcola solo per il
+  centro. Il *Sistema solare*, nel Planner e in Progetti, e gli *Eventi* ci sono solo sul computer; il cielo del catalogo si calcola solo per il
   sito di casa.
 - **Gli avvisi dicono com'e' andata anche senza il colore**: ogni messaggio dell'app porta un
   tondo con la sua forma -- con una spunta se e' andata bene, un punto esclamativo se c'e' un

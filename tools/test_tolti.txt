@@ -1250,3 +1250,4 @@ cinquanta alla volta, e tutte nel CSV - ora a pagine di venti: venti per pagina,
 cinquanta righe alla volta - ora a pagine di venti: venti righe per pagina; un altro ordine o una ricerca tornano alla prima
 la x chiude la scheda e toglie l'oggetto dall'indirizzo - la scheda sta al posto della lista (Marco 28/12): «← Lista» chiude la scheda e toglie l'oggetto dall'indirizzo
 cielo profondo acceso, gli altri due spenti; la carta porta il nome del sito - il Sistema solare ora si apre: cielo profondo acceso, Eventi spento; la carta porta il nome del sito
+cielo profondo acceso, Eventi spento; la carta porta il nome del sito - gli Eventi ora si aprono: cielo profondo acceso, gli altri da aprire; la carta porta il nome del sito

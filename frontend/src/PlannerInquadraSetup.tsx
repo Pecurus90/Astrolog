@@ -92,7 +92,7 @@ export function notaDelSeeing(campo: PlannerFrame | undefined, sito: string): st
   return t(`planner.setup.seeing.${campo.seeing_state}` as Chiave)
 }
 
-// [T] Planner v139 174-188, PlannerSolare2 31-38: the popovers' places, under the top bar,
+// [T] Planner v139 174-188, PlannerSolare2 31-38, PlannerEventi2 21-31: the popovers' places, under the top bar,
 // Mosaico above the ruler (the phone moves them in vecchio/telefono.css until step 48)
 const POSTI = {
   setup: "al-pannello al-pannello--sopra al-plan__strato-43 al-entra",
@@ -100,6 +100,8 @@ const POSTI = {
   mosaico: "al-pannello al-pannello--sopra al-plan__strato-45 al-entra",
   corpo: "al-c-planner-solare__strato-24 al-fondo--carta al-ombra-3 al-tinta--testo",
   setupSolare: "al-c-planner-solare__strato-25 al-fondo--carta al-ombra-3 al-tinta--testo",
+  eventi: "al-c-planner-eventi__strato-11 al-fondo--carta al-ombra-3 al-tinta--testo",
+  setupEventi: "al-c-planner-eventi__strato-12 al-fondo--carta al-ombra-3 al-tinta--testo",
   mosaicoSolare: "al-c-planner-solare__strato-26 al-fondo--carta al-ombra-3 al-tinta--testo",
 } as const
 

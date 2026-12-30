@@ -1,16 +1,10 @@
-import {
-  type CSSProperties,
-  type DOMAttributes,
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useState,
-} from "react"
+import { type CSSProperties, type DOMAttributes, type ReactNode, type Ref } from "react"
 
 import type { PianoPagina } from "./api/pianoDellaNotte"
 import { ESITO, PAROLA, SEGNO, TINTA } from "./componenti/esito"
 import { Luna } from "./componenti/Luna"
 import { LIVELLO } from "./CieloFasce"
+import { useAdesso } from "./adesso"
 import { numero, t } from "./i18n"
 import { Strato } from "./PianoDellaNotteBlocco"
 import {
@@ -23,7 +17,6 @@ import {
   RIPRESA,
   tacche,
 } from "./PianoDellaNotteDati"
-import { MINUTO_MS } from "./tempo"
 
 // [T] Piano della notte v100 `met.lab`: a Meteo stretch under 6% of the axis has no word
 const METEO_PAROLA_PCT = 6
@@ -80,16 +73,6 @@ export function TracciaDellaNotte({
       </div>
     </div>
   )
-}
-
-// The browser's clock, again each minute: where the "adesso" line stands.
-function useOra(): number {
-  const [ora, setOra] = useState(() => Date.now())
-  useEffect(() => {
-    const giro = window.setInterval(() => setOra(Date.now()), MINUTO_MS)
-    return () => window.clearInterval(giro)
-  }, [])
-  return ora
 }
 
 // The rows' names on the left: Luna with its phase, Meteo, Piano.
@@ -152,7 +135,7 @@ function Cielo({ fasce, asse }: { fasce: PianoPagina["sky_bands"]; asse: Asse })
 
 // "adesso 22:40": the browser's now, only while it falls inside the axis (tonight).
 function Adesso({ asse }: { asse: Asse }) {
-  const ora = adesso(asse, useOra())
+  const ora = adesso(asse, useAdesso())
   if (!ora) return null
   return (
     <span

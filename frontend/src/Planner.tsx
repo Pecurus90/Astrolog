@@ -26,13 +26,14 @@ import { campoDelVolo, useCupola } from "./CupolaDati"
 import type { Motore } from "./cupola/motore"
 import { oreEMinuti, t, maiuscola } from "./i18n"
 import { PlannerCerca } from "./PlannerCerca"
+import { PlannerEventi } from "./PlannerEventi"
 import { PlannerInquadra, type SetupInUso } from "./PlannerInquadra"
 import type { Prova } from "./PlannerInquadraSetup"
 import { PlannerInquadraTelefono } from "./PlannerInquadraTelefono"
 import { CRITERI_DI_PARTENZA, type Criteri, domanda, riassunto } from "./PlannerDati"
 import { PlannerScheda } from "./PlannerScheda"
 import { PlannerSolare } from "./PlannerSolare"
-import { CORPI, chiaveDelCorpo, corpoDellaChiave } from "./PlannerSolareDati"
+import { chiaveDelCorpo, corpoDellaChiave } from "./PlannerSolareDati"
 import { ErroreDeiProgetti } from "./ProgettiPezzi"
 import { usePreferenze } from "./preferenze"
 import { idDi } from "./scritto"
@@ -40,11 +41,11 @@ import { useStanotte } from "./Stanotte"
 
 // [T] "Mostra tutti": the route has no ceiling, this one is above any catalogue's rows
 const TUTTE = 1_000_000
-// Planner mode switch (deep sky, solar system, events), a null key where the mode is not there yet
+// Planner mode switch: deep sky, solar system, events; the phone has only the first (step 48)
 const MODI = [
   { k: "deep", l: "planner.mode.deep" },
   { k: "solar", l: "ui.word.solarSystem" },
-  { k: null, l: "planner.mode.events" },
+  { k: "events", l: "planner.mode.events" },
 ] as const
 // The sky's height: the night's bar stays on the screen (Marco 28/12). [T] Planner v139 898 `altD`
 // for the Inquadratura; the phone keeps v84's
@@ -65,6 +66,12 @@ function impostazione(
 ): number {
   const v = p?.values[k] ?? p?.factory[k]
   return typeof v === "number" ? v : 0
+}
+
+/** The mode the address asks: a body, an event, else the deep sky. */
+function modoDellaPagina(corpo: Corpo | null, evento: string | null) {
+  if (corpo) return "solar"
+  return evento === null ? "deep" : "events"
 }
 
 /**
@@ -106,6 +113,9 @@ export function Planner() {
   const scelto = indirizzo.get("sel")
   // the Solar system has its own address: the body is the mode
   const corpo = tel ? null : corpoDellaChiave(indirizzo.get("corpo"))
+  // and so have the events: `evento`, empty for the next one
+  const evento = tel || corpo ? null : indirizzo.get("evento")
+  const modo = modoDellaPagina(corpo, evento)
   const piano = indirizzo.get("piano")
   // `setup`: the rig the plan opens on (Archivio, Progetti); `p`: a project, read once;
   // `progetto`: a saved body, as long as the page is its
@@ -133,7 +143,7 @@ export function Planner() {
   const inquadra = piano !== null && piano === scelto && oggetto.data !== undefined
   const qui = scelto !== null ? (oggetto.data ?? null) : null
   const cupola = useCupola({
-    accesa: !tel && !inquadra && corpo === null,
+    accesa: !tel && !inquadra && modo === "deep",
     stanotte,
     righe: lista.data?.rows,
     scelto: qui?.row ?? null,
@@ -177,12 +187,20 @@ export function Planner() {
     setIndirizzo(dopo, { replace: true })
   }, [daProgetto, progettiLetti, progettoDaAprire, indirizzo, setIndirizzo])
 
-  const vaiAlCorpo = (c: Corpo | null) => {
+  // another mode: what the one before had chosen leaves the address
+  const vaiAlModo = (k: "corpo" | "evento" | null, v = "") => {
     annullaVolo()
     const dopo = new URLSearchParams(indirizzo)
-    for (const k of ["sel", "piano", "corpo", "progetto"]) dopo.delete(k)
-    if (c) dopo.set("corpo", chiaveDelCorpo(c))
+    for (const via of ["sel", "piano", "corpo", "progetto", "evento"]) dopo.delete(via)
+    if (k) dopo.set(k, v)
     setIndirizzo(dopo, { replace: true })
+  }
+  const vaiAlCorpo = (c: Corpo) => vaiAlModo("corpo", chiaveDelCorpo(c))
+  const vaiAlSito = () => void vai("/impostazioni/siti")
+  const apriModo = {
+    deep: () => vaiAlModo(null),
+    solar: () => vaiAlCorpo(corpo ?? "moon"),
+    events: () => vaiAlModo("evento"),
   }
   const scegli = (key: string) => {
     const c = corpoDellaChiave(key)
@@ -473,7 +491,7 @@ export function Planner() {
         titolo={maiuscola(t("state.noSite.word"))}
         testo={t("planner.noSite.why")}
         azione={t("action.addSite")}
-        onAzione={() => void vai("/impostazioni/siti")}
+        onAzione={vaiAlSito}
       />
     ),
     (stato === "pending" || stato === "stale") && (
@@ -510,9 +528,9 @@ export function Planner() {
                 formato={formato}
                 opzioni={MODI.map(({ k, l }) => ({
                   l: t(l),
-                  sel: k === (corpo ? "solar" : "deep"),
-                  no: k === null || (k === "solar" && tel),
-                  on: () => vaiAlCorpo(k === "solar" ? (corpo ?? CORPI[0] ?? null) : null),
+                  sel: k === modo,
+                  no: k !== "deep" && tel,
+                  on: apriModo[k],
                 }))}
               />
             </div>
@@ -524,7 +542,15 @@ export function Planner() {
               progetto={progettoSolare}
               altezza={ALTEZZA.desktop}
               onCorpo={vaiAlCorpo}
-              onSito={() => void vai("/impostazioni/siti")}
+              onSito={vaiAlSito}
+            />
+          ) : modo === "events" ? (
+            <PlannerEventi
+              chiesto={evento}
+              setupIniziale={setupIniziale}
+              altezza={ALTEZZA.desktop}
+              onEvento={(id) => vaiAlModo("evento", id)}
+              onSito={vaiAlSito}
             />
           ) : (
             <section
@@ -562,7 +588,7 @@ export function Planner() {
               {laLista}
             </Carta>
           )}
-          {avvisi.length > 0 && !corpo && !(tel && inquadra) && (
+          {avvisi.length > 0 && modo === "deep" && !(tel && inquadra) && (
             <div className="al-comune__griglia-3">
               {avvisi.map((a, i) => (
                 <div key={i} className="al-foglio__carta--larga">

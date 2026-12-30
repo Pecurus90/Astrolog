@@ -47,8 +47,6 @@ PAST_DAYS, SATELLITE_DAYS = 7, 14
 SKY_DAYS, SHADOW_DAYS = 1100, 365
 # How far the centre line may pass from home. [U transit-finder.com/help: "Default is 80 km"]
 WITHIN_KM = 80.0
-# How near two bodies are to be told: what a pair of binoculars holds. [T] no source sets one
-MEETING_DEG = 5.0
 # On each side of the nearest instant, the night it may be seen in.
 _HALF_DAY = dt.timedelta(hours=12)  # [P ADR 0035] a night goes from noon to noon
 # The credit they ask for. [C eclipse.gsfc.nasa.gov/SEpubs/copyright.html]
@@ -76,6 +74,7 @@ class _Home:
     site: Site
     zone: zoneinfo.ZoneInfo
     lowest_deg: int
+    meeting_deg: int
 
     @property
     def place(self) -> tuple[float, float]:
@@ -240,7 +239,7 @@ def _best_of(home: _Home, m: meetings.Meeting) -> tuple[dt.datetime, bool] | Non
     there = [np.asarray(bodies.observed(x, a.instants, home.place).position.au)
              for x in (m.first, m.second)]  # fmt: skip
     apart = apart_deg(unit(there[0]), unit(there[1]))
-    fit = (a.sun < RISESET_DEG) & (apart <= MEETING_DEG)
+    fit = (a.sun < RISESET_DEG) & (apart <= home.meeting_deg)
     up = np.flatnonzero(fit & (a.margin > 0) & (b.margin > 0))
     if len(up):
         return a.instants[int(up[np.argmin(apart[up])])], False
@@ -253,7 +252,7 @@ def _best_of(home: _Home, m: meetings.Meeting) -> tuple[dt.datetime, bool] | Non
 
 def _met(home: _Home, span: target.Span, hidden: Sequence[meetings.Occultation]) -> Iterator[Told]:
     """The bodies near each other; the Moon with a planet already told as `hidden` is left out."""
-    for m in meetings.meetings(*span, MEETING_DEG):
+    for m in meetings.meetings(*span, home.meeting_deg):
         if m.first == "moon" and any(
             o.planet == m.second and abs(o.vanishes.at - m.at) < _HALF_DAY for o in hidden
         ):
@@ -384,10 +383,16 @@ def step(conn: sqlite3.Connection, site: Site | None, now: dt.datetime) -> bool:
     when something changed. Each part is confirmed on its own, whole or not at all."""
     if site is None or not site.timezone:
         return conn.execute("DELETE FROM sky_events_written").rowcount > 0
-    lowest = config.read(conn).planner_solar_alt_deg
-    home = _Home(site, zoneinfo.ZoneInfo(site.timezone), lowest)
+    prefs = config.read(conn)
+    zone = zoneinfo.ZoneInfo(site.timezone)
+    home = _Home(site, zone, prefs.planner_solar_alt_deg, prefs.planner_meeting_deg)
     written = [_write(conn, home, due) for due in (_satellites(conn, home, now), _sky(home, now))]
     return _clouds(conn, home, now) or any(written)
+
+
+def shadows_until(until: str) -> str:
+    """How far the shadows are looked for, from how far the others are."""
+    return iso_z(dt.datetime.fromisoformat(until) - dt.timedelta(days=SKY_DAYS - SHADOW_DAYS))
 
 
 def _day(now: dt.datetime) -> dt.datetime:
@@ -420,4 +425,4 @@ def _sky(home: _Home, now: dt.datetime) -> _Due:
         yield from _met(home, span, [o for o, _ in hidden])
         yield from _shadows(home, near)
 
-    return _Due(Part.SKY, [MEETING_DEG], span, told)
+    return _Due(Part.SKY, [home.meeting_deg], span, told)

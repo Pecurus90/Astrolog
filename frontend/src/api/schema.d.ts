@@ -12765,6 +12765,11 @@ export interface components {
              * @description The same for the others.
              */
             until: string | null;
+            /**
+             * Shadows Until
+             * @description The same for the shadows on Jupiter.
+             */
+            shadows_until: string | null;
             orbits: components["schemas"]["SatelliteOrbits"];
             /** Events */
             events: components["schemas"]["ListedEvent"][];
@@ -15381,7 +15386,7 @@ export interface components {
             status: string | null;
             /**
              * Kept
-             * @description There is an orbit for every satellite, fresh or old.
+             * @description There is an orbit for some satellite, fresh or old.
              */
             kept: boolean;
             /** Source */

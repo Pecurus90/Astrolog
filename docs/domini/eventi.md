@@ -22,19 +22,24 @@ computer: passo 45.3; niente posti consigliati (Marco, 29/12/2026).
 | Anche col disco che tramonta so di quanto sono fuori | `test_a_disc_on_the_horizon_still_has_a_strip` |
 | Un transito col disco appena sorto non si perde | `test_a_disc_that_rises_during_the_pass_is_looked_at` |
 
-## La pagina (Marco, 19/10/2026; si fa al passo 45.2.2)
+## La pagina (Marco, 19/10/2026; `PlannerEventi*.ts*`, solo computer)
 
 - **Modo Eventi** del Planner, per il sito attivo: lista per data dal piu' vicino, tipo e periodo
-  in tendina.
+  in tendina, i passati della settimana in fondo. `?evento=<id>` apre un evento; vuoto o sparito, il prossimo.
+- **Il cielo**: il disco com'e' a quell'ora, cio' che lo attraversa o lo copre dove dice il backend,
+  il campo del setup scelto, in scala. Una linea fuori dal disco si disegna accanto, non in scala.
 - **Satelliti**: ora al secondo, durata, diametro, larghezza della striscia, distanza dalla linea
-  centrale; «sei nella striscia» / «fuori di {d} km». Riga sempre: «Orbita del {data}: la previsione
+  centrale e verso; «sei nella striscia» / «fuori di {d} km» / «sei al bordo della striscia» (sotto i 50 m
+  fuori: mai «0 km»). Riga sempre: «Orbita del {data}: la previsione
   si rifa' a ogni orbita nuova.».
 - **Eclissi**: contatti, «Grandezza» («dal sito» solo col Sole), altezza, «al massimo, {ora}»,
   credito a Espenak.
 - **Occultazioni**: sparizione e ricomparsa, lembo.
 - Altezza giudicata con l'altezza minima di pianeti, Luna e Sole; sul Sole l'avvertenza del filtro.
-- Stati (proposte): «Nessun evento visibile da {sito} nei prossimi {n} giorni.»; «Orbita della ISS
-  non scaricata: riprova.»; «Serve un sito: gli eventi dipendono da dove sei.».
+- Stati: «Nessun evento visibile da {sito} nei prossimi {n} giorni.»; «Orbite dei satelliti non
+  scaricate: niente transiti.» (se non ce n'e' nessuna; se ne manca o e' vecchia qualcuna «Orbite dei
+  satelliti non aggiornate.») con Riprova; «Gli eventi dipendono da dove sei.»; «Eventi in calcolo».
+  Satelliti e ombre dicono fino a che giorno sono cercati, se il periodo va oltre.
 - **Cio' che capita spesso non copre il resto** (29/12/2026, `everyday`): in «Tutti i tipi» non
   stanno le ombre di una luna sola ne' gli incontri sempre bassi; si trovano scegliendo il loro tipo.
   Da un sito a 45° nord: in tre anni 39 incontri alti e 88 bassi, in uno 89 ombre sole e 9 doppie.
@@ -105,7 +110,8 @@ computer: passo 45.3; niente posti consigliati (Marco, 29/12/2026).
 - **Occultazioni**: i pianeti, per il centro del disco. Fuori quelle asteroidali (IOTA: dati loro).
 - **Lembo chiaro o scuro**: la meta' del bordo attorno al punto che guarda il Sole e' chiara.
 - **Incontri**: Luna con un pianeta, o due pianeti, all'istante della minima distanza («appulso»
-  per l'USNO), entro 5°. Nessuna fonte letta pubblica un limite: con la pagina diventa Impostazione.
+  per l'USNO), entro 5°. Nessuna fonte letta pubblica un limite: si cambia in Impostazioni, Planner
+  (`planner_meeting_deg`, da 1 a 10°), e il giro li riscrive (`test_how_near_two_bodies_are_to_be_told_is_a_setting`).
 
 ## Le ombre su Giove (`ephemeris/jovian.py`)
 

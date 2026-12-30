@@ -19,6 +19,10 @@ export function verso(settore: Direction): string {
   return t(`unit.compass.${settore.toUpperCase()}` as Chiave)
 }
 
+/** The word of the direction nearest to an azimuth: "nord-est". */
+export const versoDi = (azimut: number): string =>
+  verso(DIREZIONI[Math.round(azimut / 45) % DIREZIONI.length] ?? "n")
+
 /** "nebulosa a emissione , Cygnus": the catalogue's type word and the constellation's name. */
 export function tipoECostellazione(
   r: Pick<NameRow, "type_code" | "constellation" | "candidate">,

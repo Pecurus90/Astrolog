@@ -6,6 +6,7 @@
  */
 import { enArchivio } from "./en-archivio"
 import { enDashboard } from "./en-dashboard"
+import { enEventi } from "./en-eventi"
 import { enAttrezzatura } from "./en-attrezzatura"
 import { enComponenti } from "./en-componenti"
 import { enGuscio } from "./en-guscio"
@@ -38,6 +39,7 @@ export const en = {
   ...enStanotte,
   ...enStatistiche,
   ...enDashboard,
+  ...enEventi,
   ...enImpostazioni,
   ...enLetture,
   ...enNotti,

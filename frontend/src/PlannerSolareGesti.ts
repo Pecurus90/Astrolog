@@ -41,14 +41,19 @@ export function useMisure() {
   return { ref, box }
 }
 
+/** The sky between the commands over it and under it: its size and its middle. */
+export const cieloLibero = (box: Misure) => ({
+  libero: { w: box.w, h: box.h - COMANDI.sopra - COMANDI.sotto },
+  mezzo: { x: box.w / 2, y: box.h / 2 + SOTTO },
+})
+
 /** Where the body and the sensor are drawn, and at how many px per arcsec. */
 export function useVista(corpo: Corpo, faccia: Faccia, piano: PianoSolare, box: Misure) {
   const { campo, sguardo } = piano
   const anelli = useMappeDeiCorpi().data?.rings_to ?? 1
-  const libero = { w: box.w, h: box.h - COMANDI.sopra - COMANDI.sotto }
+  const { libero, mezzo } = cieloLibero(box)
   const parte = scalaDiPartenza(corpo, faccia, campo, libero, anelli)
   const k = parte.k * sguardo.zoom
-  const mezzo = { x: box.w / 2, y: box.h / 2 + SOTTO }
   const posto: Posto = {
     cx: mezzo.x + sguardo.pan.x,
     cy: mezzo.y + sguardo.pan.y,

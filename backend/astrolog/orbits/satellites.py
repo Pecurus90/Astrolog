@@ -56,11 +56,11 @@ def kept(conn: sqlite3.Connection) -> dict[Satellite, Orbit]:
 
 
 def last_round(conn: sqlite3.Connection) -> tuple[str | None, bool]:
-    """How the last round went, by the first satellite that failed, and whether every orbit is
+    """How the last round went, by the first satellite that failed, and whether any orbit is
     there, fresh or old. None: never asked."""
     rows = conn.execute("SELECT status, omm_json FROM satellite_orbits").fetchall()
     status = max((r["status"] for r in rows), key=lambda s: s != Outcome.OK, default=None)
-    return status, sum(r["omm_json"] is not None for r in rows) == len(Satellite)
+    return status, any(r["omm_json"] is not None for r in rows)
 
 
 def due(conn: sqlite3.Connection, now: datetime, *, forced: bool) -> bool:

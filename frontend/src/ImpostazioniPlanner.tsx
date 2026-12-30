@@ -100,7 +100,7 @@ const SOGLIE: readonly Soglia[] = [
   },
 ]
 
-// The Solar system's thresholds: usable altitude, dispersion corrector, the Red Spot's place.
+// The Solar system's thresholds: usable altitude, dispersion corrector, the Red Spot's place, meetings.
 const SOGLIE_SOLARI: readonly Soglia[] = [
   {
     k: "planner_solar_alt_deg",
@@ -129,6 +129,13 @@ const SOGLIE_SOLARI: readonly Soglia[] = [
     fonte: "settings.planner.solar.spot.source",
     u: "settings.planner.solar.drift.unit",
     scala: 100,
+  },
+  {
+    k: "planner_meeting_deg",
+    l: "settings.planner.solar.meeting",
+    fonte: "ui.noConvention",
+    u: "unit.deg",
+    scala: 1,
   },
 ]
 // The day the Red Spot was at that longitude.

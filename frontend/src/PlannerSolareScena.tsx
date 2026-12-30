@@ -54,7 +54,7 @@ function useImmaginePronta(src: string | null): HTMLImageElement | null {
 }
 
 /** The globe's canvas: the map and the rings brought once, then a frame at every change. */
-function Globo({
+export function Globo({
   corpo,
   faccia,
   posto,
@@ -94,13 +94,13 @@ function Globo({
 }
 
 /** The Sun of today, solar north turned to its place; without a picture the grey disc stays. */
-function Sole({
+export function Sole({
   faccia,
   posto,
   box,
   sole,
 }: {
-  faccia: Faccia
+  faccia: Pick<Faccia, "axis_deg">
   posto: Posto
   box: Misure
   sole: PianoSolare["sole"]
@@ -185,7 +185,15 @@ function Terminatore({ faccia, r }: { faccia: Faccia; r: number }) {
 }
 
 /** The sensor with the setup's name: it keeps its place, the body moves under it. */
-function Sensore({ campo, nome, vista }: { campo: CampoDelCorpo; nome: string; vista: Vista }) {
+export function Sensore({
+  campo,
+  nome,
+  vista,
+}: {
+  campo: Pick<CampoDelCorpo, "field">
+  nome: string
+  vista: Pick<Vista, "mezzo" | "k">
+}) {
   return (
     <g transform={`translate(${vista.mezzo.x} ${vista.mezzo.y})`}>
       <polygon
@@ -202,6 +210,21 @@ function Sensore({ campo, nome, vista }: { campo: CampoDelCorpo; nome: string; v
         className="al-c-planner-eventi__etichetta"
       >
         {nome}
+      </text>
+    </g>
+  )
+}
+
+/** North and East, at the top right of the sky. */
+export function Rosa({ largo }: { largo: number }) {
+  return (
+    <g transform={`translate(${largo - 28} 128)`} stroke="var(--bianco)" strokeWidth={1.5}>
+      <path d="M0 -26V0H-26" fill="none" />
+      <text y={-31} textAnchor="middle" fill="var(--bianco)" stroke="none">
+        {t("unit.compass.N")}
+      </text>
+      <text x={-31} y={4} textAnchor="end" fill="var(--bianco)" stroke="none">
+        {t("unit.compass.E")}
       </text>
     </g>
   )
@@ -244,15 +267,7 @@ function Segni({
         )}
       </g>
       {campo && !conMosaico && <Sensore campo={campo} nome={piano.setup.nome} vista={vista} />}
-      <g transform={`translate(${box.w - 28} 128)`} stroke="var(--bianco)" strokeWidth={1.5}>
-        <path d="M0 -26V0H-26" fill="none" />
-        <text y={-31} textAnchor="middle" fill="var(--bianco)" stroke="none">
-          {t("unit.compass.N")}
-        </text>
-        <text x={-33} y={4} textAnchor="middle" fill="var(--bianco)" stroke="none">
-          {t("unit.compass.E")}
-        </text>
-      </g>
+      <Rosa largo={box.w} />
     </svg>
   )
 }

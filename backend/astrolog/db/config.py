@@ -127,6 +127,8 @@ KEYS: dict[str, Key] = {
     "planner_spot_deg": Key(int, 91, _SPOT),  # [U Sky & Telescope, from JUPOS]
     "planner_spot_on": Key(str, "2026-06-01", _SPOT),
     "planner_spot_drift": Key(int, 175, _SPOT),  # [U Sky & Telescope, from JUPOS]
+    # Events (eventi.md): two bodies nearer than this meet, about what binoculars hold.
+    "planner_meeting_deg": Key(int, 5, _YOURS),  # [P docs/domini/eventi.md]
     # The Moon per object (planner.md, "Luna per oggetto"): distance at full Moon, half of it
     # so many days away from full. [C Target Scheduler GetMoonAvoidanceLorentzianSeparation]
     "moon_broad_deg": Key(int, 120, "ACP e Telescopius"),  # [U ACP, Telescopius]
@@ -223,6 +225,7 @@ class Preferences:
     planner_spot_deg: int
     planner_spot_on: str
     planner_spot_drift: int
+    planner_meeting_deg: int
     moon_broad_deg: int
     moon_broad_days: int
     moon_oiii_deg: int
@@ -315,6 +318,7 @@ RANGES = {
     "planner_adc_deg": (0, 90),
     "planner_spot_deg": (0, 360),
     "planner_spot_drift": (-1000, 1000),
+    "planner_meeting_deg": (1, 10),
     "moon_broad_deg": (0, 180),
     "moon_broad_days": (1, 15),
     "moon_oiii_deg": (0, 180),

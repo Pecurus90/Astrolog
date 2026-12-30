@@ -21,7 +21,7 @@ import {
   t,
 } from "./i18n"
 import { TETTO } from "./sito"
-import { GIORNO_MS, ORA_MS } from "./tempo"
+import { GIORNO_MS, ORA_MS, dataLi } from "./tempo"
 
 // [T] the hours that part the night from the day, and the day from the evening
 const ALBA_H = 8
@@ -68,6 +68,9 @@ const TINTA: Partial<Record<Corpo, string>> = {
   uranus: "--corpo-urano",
   neptune: "--corpo-nettuno",
 }
+
+/** The sheet's colour of a body, for a style. */
+export const tintaDelCorpo = (c: Corpo): string => `var(${TINTA[c] ?? "--cielo-disco"})`
 
 /** "body:mars", as the dome and the search name a body among the objects. */
 export const chiaveDelCorpo = (c: Corpo): string => `body:${c}`
@@ -140,23 +143,20 @@ export function quando(at: string): { giorno: string; ora: string } {
 }
 
 /** The date a night or a day at the site belongs to: before eight it is still the night before. */
-const nottata = (ms: number, scarto: number): string =>
-  new Date(ms + scarto - ALBA_H * ORA_MS).toISOString().slice(0, 10)
+const nottata = (ms: number, at: string): string => dataLi(ms - ALBA_H * ORA_MS, at)
 
 /** Now, this evening, tonight, today or tomorrow, seen from the clock; further, the date. */
 export function giornoDetto(at: string, adesso: number): string {
   const ms = Date.parse(at)
   if (Math.abs(ms - adesso) < ORA_MS / 6) return t("solar.when.now")
-  // how far the site's clock is from UTC, at that instant
-  const scarto = Date.parse(`${at.slice(0, 16)}Z`) - ms
   const h = Number(oraDelSito(at).slice(0, 2))
   if (h < ALBA_H)
-    return nottata(ms, scarto) === nottata(adesso, scarto)
+    return nottata(ms, at) === nottata(adesso, at)
       ? t("solar.when.tonight")
       : giornoENumero(giornoIso(at), true)
-  const oggi = new Date(adesso + scarto).toISOString().slice(0, 10)
-  if (giornoIso(at) === oggi) return t(h >= SERA_H ? "solar.when.evening" : "solar.when.today")
-  const domani = new Date(adesso + scarto + GIORNO_MS).toISOString().slice(0, 10)
+  if (giornoIso(at) === dataLi(adesso, at))
+    return t(h >= SERA_H ? "solar.when.evening" : "solar.when.today")
+  const domani = dataLi(adesso + GIORNO_MS, at)
   return giornoIso(at) === domani ? t("solar.when.tomorrow") : giornoENumero(giornoIso(at), true)
 }
 
@@ -201,8 +201,8 @@ export function sottoIlGiorno(g: CorpoDalSito["days"][number], passata: boolean)
 /** An angle of the whole turn as degrees either side of zero. */
 export const conSegno = (g: number): number => (g > MEZZO_GIRO ? g - 2 * MEZZO_GIRO : g)
 
-// [T] PlannerSolare2 `grande`: a field so many times the planet starts close to it
-const CAMPO_ENORME = 12
+/** [T] PlannerSolare2 `grande`: a field so many times the planet starts close to it. */
+export const CAMPO_ENORME = 12
 // how much of the sky's side the body takes at the start, close to it or with the field around
 const VICINO = 4.5
 // the same with the field around it: how much air is left

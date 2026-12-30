@@ -17,6 +17,7 @@
  */
 import { it } from "./it"
 import { LINGUA_SORGENTE, LINGUE, type Lingua } from "./lingue"
+import { GIORNO_MS, dataLi } from "../tempo"
 
 // Only the source ships in the first download: a language arrives when chosen (caricaLingua).
 export const DIZIONARI: Partial<Record<Lingua, Record<string, string>>> = { it }
@@ -540,6 +541,9 @@ export function nomeDelMese(mese: number): string {
   return new Intl.DateTimeFormat(lingua, { month: "long", timeZone: "UTC" }).format(Date.UTC(2000, mese - 1, 1))
 }
 
+/** Il mese di una data in breve, senza punto: *gen*. */
+export const meseBreve = (data: string): string => mesiBrevi()[numeroDelMese(data) - 1] ?? ""
+
 /** I dodici mesi in breve, senza punto: *gen*, *feb*. */
 export function mesiBrevi(): string[] {
   const breve = new Intl.DateTimeFormat(lingua, { month: "short", timeZone: "UTC" })
@@ -550,6 +554,22 @@ export function mesiBrevi(): string[] {
 export function mesiIniziali(): string[] {
   const stretto = new Intl.DateTimeFormat(lingua, { month: "narrow", timeZone: "UTC" })
   return Array.from({ length: 12 }, (_, m) => stretto.format(Date.UTC(2000, m, 1)).toUpperCase())
+}
+
+/** How far an instant is, as the language says it: hours and minutes within a day, then days on the
+ *  site's calendar, months, years: *tra 3 h 20*, *domani*, *tra 8 mesi*. */
+export function quantoManca(at: string, adesso: number): string {
+  const ms = Date.parse(at) - adesso
+  if (Math.abs(ms) < GIORNO_MS)
+    return t(ms < 0 ? "events.ago" : "events.in", { quanto: minutiOOre(Math.abs(ms) / 1000) })
+  const formato = new Intl.RelativeTimeFormat(lingua, { numeric: "auto" })
+  const giorno = (iso: string) => mezzanotteUtc(giornoIso(iso)).getTime()
+  const giorni = (giorno(at) - giorno(dataLi(adesso, at))) / GIORNO_MS
+  // [T] PlannerEventi2 `conto`: days up to sixty, months up to two years
+  if (Math.abs(giorni) < 60) return formato.format(giorni, "day")
+  const mesi = Math.round(giorni / 30.44)
+  if (Math.abs(mesi) < 24) return formato.format(mesi, "month")
+  return formato.format(Math.round(giorni / 36.525) / 10, "year")
 }
 
 /** Quanto tempo fa, come lo dice la lingua: *2 ore fa*, *ieri*. L'eta' di un istante la sa solo

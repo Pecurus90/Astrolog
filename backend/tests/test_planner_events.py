@@ -91,6 +91,7 @@ def test_before_the_first_round_the_page_waits(conn):
     _site(conn)
     out = planner_events.planner_events(conn)
     assert (out.state, out.site, out.until, out.events) == (SkyState.PENDING, "Colle", None, [])
+    assert out.shadows_until is None
     assert (out.orbits.status, out.orbits.kept) == (None, False)
 
 
@@ -255,7 +256,19 @@ def test_a_meeting_is_told_when_the_site_sees_it_best(conn, short):
     assert e.meeting.apart_deg == pytest.approx(1.7, abs=0.05)
     away = (e.meeting.place[0] ** 2 + e.meeting.place[1] ** 2) ** 0.5
     assert away == pytest.approx(e.meeting.apart_deg * 3600, rel=1e-6)
-    assert all(x.meeting and x.meeting.apart_deg <= sky_events.MEETING_DEG for x in found)
+    assert all(x.meeting and x.meeting.apart_deg <= 5 for x in found)
+
+
+def test_how_near_two_bodies_are_to_be_told_is_a_setting(conn, short):
+    """23 January 2027, the Moon at 1.7 degrees from Jupiter: under a limit of one, none."""
+    short(20)
+    _site(conn)
+    now = dt.datetime(2027, 1, 11, tzinfo=UTC)
+    assert "jupiter" in {e.meeting.other for e in _of(_told(conn, now), EventType.MEETING)}
+    config.write(conn, "planner_meeting_deg", 1)
+    met = _of(_told(conn, now), EventType.MEETING)
+    assert "jupiter" not in {e.meeting.other for e in met if e.meeting}
+    assert all(e.meeting and e.meeting.apart_deg <= 1 for e in met)
 
 
 def test_a_meeting_that_stays_low_is_told_at_its_highest_and_left_out_of_the_whole_list(
@@ -317,6 +330,7 @@ def test_the_list_says_how_far_it_looks(conn, short):
     assert out.satellites_until == "2027-01-12T00:00:00.000Z"
     # from the Monday of the week before
     assert out.until == "2027-02-03T00:00:00.000Z"
+    assert out.shadows_until == "2027-01-11T00:00:00.000Z"
     assert (out.timezone, out.orbits.source) == ("Europe/Rome", "CelesTrak")
 
 
@@ -388,7 +402,7 @@ def _home(conn, lowest=30):
     _site(conn)
     site = home_site(conn)
     assert site is not None
-    return sky_events._Home(site, zoneinfo.ZoneInfo("Europe/Rome"), lowest)
+    return sky_events._Home(site, zoneinfo.ZoneInfo("Europe/Rome"), lowest, 5)
 
 
 def _saturn():

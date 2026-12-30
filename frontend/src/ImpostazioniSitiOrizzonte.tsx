@@ -10,7 +10,7 @@ import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { type Orizzonte, useScriviOrizzonte } from "./ImpostazioniSitiBordi"
 import type { SiteOut as Sito } from "./api/tipi"
 import { type Chiave, gradi, maiuscola, numero, t } from "./i18n"
-import { DIREZIONI, verso } from "./PlannerDati"
+import { versoDi } from "./PlannerDati"
 import { usePreferenze } from "./preferenze"
 
 // A measured point of the low or the high edge.
@@ -50,7 +50,7 @@ const PASSO_LUNGO = 15
 // A profile's altitude at an azimuth; null where free or without that edge.
 const altezzaA = (p: Profilo | undefined, az: number) => p?.[angolo(az)] ?? null
 // "Sud-est": the compass word of an azimuth.
-const direzione = (az: number) => maiuscola(verso(DIREZIONI[Math.round(az / 45) % 8] ?? "n"))
+const direzione = (az: number) => maiuscola(versoDi(az))
 // A point's identity: one per edge and direction.
 const chiaveDi = (p: Punto) => `${p.edge}-${p.azimuth_deg}`
 // The word of a point's edge, in "bordo {basso}".

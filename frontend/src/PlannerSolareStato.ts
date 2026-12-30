@@ -74,7 +74,7 @@ function provaChiesta(prova: ProvaSolare, sensore: SensorOut | null): Chi | null
 }
 
 /** The rigs of Attrezzatura with a field, and the one in use: the asked one, else the first. */
-function useRigConCampo(scelto: number | null) {
+export function useRigConCampo(scelto: number | null) {
   const gear = useSetupDellAttrezzatura()
   const rigs = (gear.data?.rigs ?? []).filter(haCampo)
   return { rigs, rig: rigs.find((r) => r.id === scelto) ?? rigs[0] ?? null, letto: gear.isSuccess }
@@ -287,7 +287,7 @@ export function contoDeiPannelli(campo: CampoDelCorpo | null): string {
 }
 
 /** Who made the picture on the disc; for the Sun also when. Null: nothing to thank for. */
-export function useCredito(corpo: Corpo, sole: PianoSolare["sole"]): string | null {
+export function useCredito(corpo: Corpo, sole: ReturnType<typeof useSoleDiOggi>): string | null {
   const mappe = useMappeDeiCorpi().data
   if (corpo !== "sun") return mappe?.maps.find((m) => m.key === corpo)?.credit ?? null
   if (!sole.dati) return null
