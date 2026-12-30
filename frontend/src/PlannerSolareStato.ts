@@ -15,7 +15,8 @@ import {
   useMappeDeiCorpi,
   useSoleDiOggi,
 } from "./api/solare"
-import { giornoIso, giornoMeseAnno, numero, oraDelSito, t } from "./i18n"
+import { creditoDelSole } from "./FotoDelSole"
+import { numero, t } from "./i18n"
 import { giro, haCampo } from "./PlannerInquadraStato"
 import { LARGHI, SGUARDO, type Sguardo, partenza, zoomSulCampo } from "./PlannerSolareDati"
 
@@ -301,10 +302,5 @@ export function contoDeiPannelli(campo: CampoDelCorpo | null): string {
 export function useCredito(corpo: Corpo, sole: ReturnType<typeof useSoleDiOggi>): string | null {
   const mappe = useMappeDeiCorpi().data
   if (corpo !== "sun") return mappe?.maps.find((m) => m.key === corpo)?.credit ?? null
-  if (!sole.dati) return null
-  const { at, credit } = sole.dati
-  return t("solar.credit.sun", {
-    chi: credit,
-    quando: `${giornoMeseAnno(giornoIso(at), true)}, ${oraDelSito(at)} UTC`,
-  })
+  return sole.dati && creditoDelSole(sole.dati)
 }

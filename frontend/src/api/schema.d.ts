@@ -4207,6 +4207,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sun/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sun Activity
+         * @description The Sun's activity from NOAA's Space Weather Prediction Center, as the round wrote it for
+         *     the home site: spots, flares, regions, three days of Kp, aurora. Always 200; nothing is
+         *     computed nor asked for here.
+         */
+        get: operations["sun_activity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tower": {
         parameters: {
             query?: never;
@@ -5116,6 +5138,34 @@ export interface components {
             /** Folders */
             folders: components["schemas"]["AsideFolderOut"][];
         };
+        /**
+         * Aurora
+         * @description The aurora from the site.
+         */
+        Aurora: {
+            chance: components["schemas"]["AuroraChance"];
+            /**
+             * Needs Kp
+             * @description The lowest Kp that shows it from the site.
+             */
+            needs_kp: number | null;
+            /**
+             * Kp
+             * @description The highest foreseen in a coming night.
+             */
+            kp: number | null;
+            /**
+             * Night
+             * @description The night of that Kp, when the aurora is possible.
+             */
+            night: string | null;
+        };
+        /**
+         * AuroraChance
+         * @description Whether the aurora may be seen from the site in the nights the Kp covers.
+         * @enum {string}
+         */
+        AuroraChance: "possible" | "unlikely" | "never" | "no_night";
         /**
          * Backfocus
          * @description The train's thickness minus the required backfocus: negative is short.
@@ -8742,6 +8792,37 @@ export interface components {
             measures: number;
             /** Share */
             share: number;
+        };
+        /**
+         * KpLevel
+         * @description What a Kp says of the Earth's magnetic field: a storm is a G1 or more.
+         * @enum {string}
+         */
+        KpLevel: "quiet" | "active" | "storm";
+        /**
+         * KpNow
+         * @description The Kp of the three hours now running.
+         */
+        KpNow: {
+            /** Kp */
+            kp: number;
+            kp_level: components["schemas"]["KpLevel"];
+        };
+        /**
+         * KpSlot
+         * @description Three hours of whole Kp; `kp` and `kp_level` are `None` where NOAA says nothing.
+         */
+        KpSlot: {
+            /** Starts At */
+            starts_at: string;
+            /** Kp */
+            kp: number | null;
+            kp_level: components["schemas"]["KpLevel"] | null;
+            /**
+             * Night
+             * @description In them the site's sky gets darker than nautical twilight.
+             */
+            night: boolean;
         };
         /**
          * Lack
@@ -17467,6 +17548,12 @@ export interface components {
          */
         Slot: "optics" | "camera" | "reducer" | "filter_wheel" | "spacer" | "mount" | "focuser" | "guide" | "guide_camera" | "software";
         /**
+         * SolarActivity
+         * @description How active the Sun is, NOAA's five words.
+         * @enum {string}
+         */
+        SolarActivity: "very_low" | "low" | "moderate" | "high" | "very_high";
+        /**
          * SolarMosaic
          * @description The mosaic of a saved body.
          */
@@ -18586,11 +18673,157 @@ export interface components {
             total_s: number;
         };
         /**
+         * SunActivity
+         * @description Answer of `GET /sun/activity`.
+         */
+        SunActivity: {
+            /**
+             * Status
+             * @description How the last round went: ok, refused, limited, unreachable, bad_answer; `None` if there was none.
+             */
+            status: string | null;
+            /** @description `None` until something has arrived, or without a site and its time zone. */
+            card: components["schemas"]["SunCard"] | null;
+        };
+        /**
+         * SunCard
+         * @description The Sun's card, written by the round for where the home site is.
+         */
+        SunCard: {
+            /**
+             * Stale Since
+             * @description When the oldest file arrived, once it is hours late; else `None`.
+             */
+            stale_since: string | null;
+            sky: components["schemas"]["SunInSky"];
+            day: components["schemas"]["SunSpots"] | null;
+            /** @description From the last 24 hours' flares; `None` when the satellite's data are late. */
+            flare_activity: components["schemas"]["SolarActivity"] | null;
+            /** @description The strongest of the last 24 hours. */
+            flare: components["schemas"]["SunFlare"] | null;
+            /** Regions */
+            regions: components["schemas"]["SunRegion"][];
+            kp_now: components["schemas"]["KpNow"] | null;
+            /**
+             * Days
+             * @description The site's days the slots cover, eight slots each from the one its midnight falls in.
+             */
+            days: string[];
+            /**
+             * Slots
+             * @description Empty without the Kp's file.
+             */
+            slots: components["schemas"]["KpSlot"][];
+            aurora: components["schemas"]["Aurora"] | null;
+        };
+        /**
+         * SunFlare
+         * @description A flare: its X-ray class and when it peaked.
+         */
+        SunFlare: {
+            /** Flare Class */
+            flare_class: string;
+            /** At */
+            at: string;
+        };
+        /**
+         * SunInSky
+         * @description Today's Sun at the site, midnight to midnight there.
+         */
+        SunInSky: {
+            /** Rises At */
+            rises_at: string | null;
+            /** Sets At */
+            sets_at: string | null;
+            /**
+             * Always
+             * @description Where it stays all day; `None` when it rises or sets.
+             */
+            always: ("up" | "down") | null;
+        };
+        /**
          * SunLight
          * @description The two lights a Sun's picture is asked in.
          * @enum {string}
          */
         SunLight: "white" | "ha";
+        /**
+         * SunMark
+         * @description A region of the Sun's card on the disc: how far from its middle toward West and toward South
+         *     on the sky, in radii.
+         */
+        SunMark: {
+            /**
+             * Number
+             * @description NOAA's number.
+             */
+            number: number;
+            /** West */
+            west: number;
+            /** South */
+            south: number;
+        };
+        /**
+         * SunRegion
+         * @description One of the largest spotted regions, in the order of their numbers on the disc.
+         */
+        SunRegion: {
+            /**
+             * Number
+             * @description NOAA's number.
+             */
+            number: number;
+            /** Spots */
+            spots: number;
+            /**
+             * Is Complex
+             * @description Gamma or delta; `None`: not classified.
+             */
+            is_complex: boolean | null;
+            /**
+             * Is New
+             * @description Seen that day for the first time.
+             */
+            is_new: boolean;
+            /** Latitude */
+            latitude: number;
+            /**
+             * Longitude
+             * @description Carrington's.
+             */
+            longitude: number;
+        };
+        /**
+         * SunSpots
+         * @description The last day closed at NOAA, midnight to midnight UTC.
+         */
+        SunSpots: {
+            /**
+             * Day
+             * @description `YYYY-MM-DD`, UTC.
+             */
+            day: string;
+            /**
+             * Spots
+             * @description Spots counted; `None` when the regions of no day kept agree with `wolf`.
+             */
+            spots: number | null;
+            /**
+             * Groups
+             * @description The regions they are in; `None` as `spots`.
+             */
+            groups: number | null;
+            /**
+             * Wolf
+             * @description NOAA's sunspot number: ten a group plus the spots.
+             */
+            wolf: number | null;
+            /**
+             * Flux
+             * @description Radio flux at 10.7 cm, solar flux units.
+             */
+            flux: number | null;
+        };
         /**
          * SunToday
          * @description Answer of `GET /planner/sun/{light}`: the last picture there is.
@@ -18611,6 +18844,16 @@ export interface components {
             disc_fraction: number;
             /** Credit */
             credit: string;
+            /**
+             * Axis Deg
+             * @description Of the solar north, from the sky's through east.
+             */
+            axis_deg: number;
+            /**
+             * Regions
+             * @description The regions of `GET /sun/activity`, in its order, where they were when the picture was taken; one behind the limb is left out.
+             */
+            regions: components["schemas"]["SunMark"][];
         };
         /**
          * SupernovaBlock
@@ -27250,6 +27493,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TonightOut"];
+                };
+            };
+        };
+    };
+    sun_activity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SunActivity"];
                 };
             };
         };

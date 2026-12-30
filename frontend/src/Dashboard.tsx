@@ -40,13 +40,13 @@ import { useStanotte } from "./Stanotte"
 
 /**
  * The **Dashboard** on board v139: tonight's big card (Night and Solar System), the Moon with its
- * calendar, the night's weather in six cards, the running projects, the next three nights, what
+ * calendar and the Sun with its activity, the night's weather in six cards, the running projects, the next three nights, what
  * is left to answer, and the year with its filters. The phone keeps board v76
  * (`DashboardTelefono`) until step 48.
- * Nothing is computed here: the numbers arrive written by `/tonight`, `/weather`, `/projects` and
- * the archive.
+ * Nothing is computed here: the numbers arrive written by `/tonight`, `/weather`, `/projects`,
+ * `/sun/activity` and the archive.
  *
- * - **Out until their step**: the chart's Progetti view, the Sun and Kp (46.10-46.11).
+ * - **Out until their step**: the chart's Progetti view, when to shoot the Sun (46.11).
  */
 
 // the skeleton's cards at the real ones' sizes (board v139, `SK.desk`)

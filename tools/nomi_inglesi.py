@@ -27,6 +27,7 @@ ENGLISH = frozenset(
         "alpha",
         "ap",
         "api",
+        "aurora",
         "area",
         "ascii",
         "astro",

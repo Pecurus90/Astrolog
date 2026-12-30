@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 918; senza fonte: 0.
-Fonti: C norma: 386; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 323.
+Valori: 932; senza fonte: 0.
+Fonti: C norma: 396; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 327.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -444,6 +444,20 @@ Fonti: C norma: 386; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 |---|---|---|
 | _Year | `Annotated[int \| None, Query(ge=1900, le=9999)]` | T |
 
+### api/sun_card.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _LATE | `dt.timedelta(hours=3)` | T |
+| _LARGEST | `3` | C tavola v139, Dashboard.dc.html:499 |
+| _A_GROUP | `10` | C NOAA SWPC, glossary, "sunspot number": R = k(10g + s) |
+| (_SLOT, _SLOTS_A_DAY, _DAYS) | `dt.timedelta(hours=3), 8, 3` | C NOAA SWPC, planetary K-index: 3-hour |
+| _LOOKS | `6` | T |
+| (_ACTIVE_KP, _STORM_KP) | `4, 5` | C NOAA SWPC, planetary K-index: alerts from 4, "5 or more indicating a geomagnetic storm" |
+| _TOP_KP | `9` | C NOAA Space Weather Scales, G4: "Kp = 8, including a 9-" |
+| _FLARES_SPAN | `dt.timedelta(hours=24)` | C NOAA SWPC, glossary, "solar activity" |
+| (_STRONG_M, _MANY) | `5.0, 5` | C as above |
+
 ### api/weather.py
 
 | simbolo | valore | fonte |
@@ -611,6 +625,14 @@ Fonti: C norma: 386; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | BEYOND | `2.0` | T |
 | NAMED_FROM | `0.17` | P the board's: forty of its 235 units |
 | _MINUTES_A_DAY | `1440` | U |
+
+### ephemeris/geomagnetic.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| POLE | `(80.87, -72.84)` | C IAGA IGRF-14, coefficients g10, g11, h11 of 2025 carried to 2027 |
+| SEEN_FROM | `((9, 40), (8, 45), (7, 50), (6, 55))` | C NOAA Space Weather Scales, geomagnetic storms G2-G5: "typically 55, 50, 45, 40 degrees" |
+| (_EDGE_DEG, _EDGE_STEP_DEG) | `66, 2` | C NOAA SWPC, Tips on Viewing the Aurora: "approximately 66 degrees", "about 2 degrees" |
 
 ### ephemeris/globe.py
 
@@ -1663,6 +1685,13 @@ Fonti: C norma: 386; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | SOURCES | `"SHASSA-H3", 4, "jpeg", "SHASSA \u00b7 Swarthmore College", dec_max...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | SOURCES | `"WSSA", 7, "fits", "WISE 12 \u00b5m \u00b7 Meisner & Finkbeiner 201...` | C each map's `properties` at the CDS: hips_order, hips_tile_format, obs_copyright |
 | _PER_FOLDER | `10_000` | C IVOA HiPS 1.0, 4.1: NorderK/DirD/NpixN, D = (N / 10000) * 10000 |
+
+### solar_activity.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (EVERY, RETRY) | `timedelta(hours=1), timedelta(minutes=30)` | T |
+| _DAYS_KEPT | `4` | T |
 
 ### spine/body_frame.py
 

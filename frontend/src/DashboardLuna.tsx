@@ -18,6 +18,8 @@ import type { Formato } from "./componenti/Tema"
 import { latiDellaRipresa } from "./DashboardDati"
 import type { TonightOut as Stanotte, WeatherOut as Meteo } from "./api/tipi"
 import { quandoDellEvento, quandoDellaLuna } from "./DashboardNotte"
+import { pigra } from "./pigra"
+import { Pigre } from "./Pigre"
 import { useStanotte } from "./Stanotte"
 import {
   giornoDelMese,
@@ -37,10 +39,13 @@ import {
 
 /**
  * The Moon card of the Dashboard (board v139, `Dashboard.dc.html` 40-54): tonight's phase and
- * pills, the shooting sides, the details, the month's Moon with the nights shot. The Sun waits
- * for the Solar System (step 46): the choice has the Moon only, as the board without the Sun.
- * The phone keeps its v76 card (`DashboardLunaTelefono`) until step 48.
+ * pills, the shooting sides, the details, the month's Moon with the nights shot; on the other
+ * side of the choice, the Sun (`DashboardSole`). The phone keeps its v76 card, with the Moon only
+ * (`DashboardLunaTelefono`), until step 48.
  */
+
+// The Sun's side: its file comes when it is chosen.
+const DashboardSole = pigra(() => import("./DashboardSole"), "DashboardSole")
 
 // Answer of `GET /moon/calendar`: this month and the next, with the Moon rule's bounds.
 type Calendario = components["schemas"]["MoonCalendarOut"]
@@ -284,7 +289,8 @@ function eventoDetto(delMese: GiornoDetto[], k: "new" | "full"): string {
   })
 }
 
-/** The Moon card on desktop, as the board draws it. */
+/** The Moon and Sun card on desktop, as the board draws it: the Moon stays under the Sun, so that
+ *  the choice does not shrink the card. */
 export function DashboardLuna({
   stanotte: s,
   meteo,
@@ -293,6 +299,7 @@ export function DashboardLuna({
   meteo: Meteo | undefined
   formato?: Formato
 }) {
+  const [vista, setVista] = useState<"moon" | "sun">("moon")
   const m = useLunaDellaDashboard(s, meteo, "desktop")
   const luna = m.luna
   return (
@@ -302,12 +309,21 @@ export function DashboardLuna({
           forma="segmentato"
           classe="al-scelta--sottili"
           misura="piccola"
-          opzioni={m.scelta}
+          opzioni={(["moon", "sun"] as const).map((k) => ({
+            l: t(`ui.word.${k}`),
+            sel: vista === k,
+            on: () => setVista(k),
+          }))}
           etichetta={t("dashboard.moon.choice")}
         />
       </div>
       <div className="al-dash__centro-1">
-        <div className="al-dash__colonna-4" data-mostra="true">
+        {vista === "sun" && (
+          <Pigre>
+            <DashboardSole notte={s.night} />
+          </Pigre>
+        )}
+        <div className="al-dash__colonna-4" data-mostra={String(vista === "moon")}>
           {luna ? (
             <div className="al-riga al-spazio-5">
               <span className="al-dash__blocco-4">

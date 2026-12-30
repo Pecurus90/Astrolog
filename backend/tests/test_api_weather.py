@@ -556,6 +556,7 @@ def giro_senza_servizi(monkeypatch):
     monkeypatch.setattr(app_mod.climate, "step", lambda conn, site: None)
     monkeypatch.setattr(app_mod.history, "step", lambda conn: None)
     monkeypatch.setattr(app_mod.satellites, "step", lambda conn, now: False)
+    monkeypatch.setattr(app_mod.sun_card, "step", lambda conn, site, now: False)
     monkeypatch.setattr(app_mod.sky_events, "step", lambda conn, site, now: False)
     monkeypatch.setattr(
         app_mod.weather, "weather_round", lambda conn, site: chieste.append(site.id) or "ok"

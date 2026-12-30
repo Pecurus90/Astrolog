@@ -57,7 +57,7 @@ backfocus, setup, Deep sky.
 | come si sa la luminosita' di un sito: misurata, chiesta al servizio, scelta sulla scala | `sky_source` | (una frase tradotta) | fonte, origine | -- |
 | l'altezza del sito sul livello del mare; assente vuol dire "non fornita", mai zero | `elevation_m` | altitudine | quota, altezza | -- |
 | come si sa l'altitudine di un sito: scritta da chi c'e' stato, o chiesta al servizio | `elevation_source` | (una frase tradotta) | fonte, origine | -- |
-| il sito da cui si osserva di solito: e' lui a dare il fuso alle notti. Uno solo | `is_default` | sito predefinito | sito di casa, principale, attivo | -- |
+| il sito da cui si osserva di solito: e' lui a dare il fuso alle notti. Uno solo | `is_default` | sito predefinito | sito di casa, principale, attivo (e' `kp_level`) | -- |
 | le domande del primo avvio (come mi chiamo, da dove osservo, che tema voglio, dove stanno i file, la chiave Meteoblue facoltativa). Finito, dice "Primo avvio completato" (Marco, 17/10/2026) | `wizard` | primo avvio | onboarding, configurazione, configurazione iniziale, procedura guidata | -- |
 | una delle domande del primo avvio, col suo nome: Nome utente, Sito di osservazione, Tema, Cartelle, Seeing (Meteoblue), e ASTAP solo a chi manca (Marco, 17/10/2026; Tema dal 24/10/2026). Fatto, saltato e quello dove sei si distinguono | `step` | passo | passaggio, fase, tappa, percorso dei file (per il passo delle cartelle) | -- |
 | un luogo trovato per nome dal servizio di ricerca, da cui nasce un sito: il campo dice "Cerca un luogo" (Marco, 17/10/2026). Il sito si salva, il luogo si cerca | `place` | luogo | localita', posto, location | -- |
@@ -172,6 +172,10 @@ backfocus, setup, Deep sky.
 |---|---|---|---|---|
 | la notte **in corso**, nel fuso del sito: da mezzogiorno a mezzogiorno, quindi alle dieci del mattino e' ancora quella di ieri sera | `tonight` | stanotte | oggi, stasera | -- |
 | che luna fa: il nome della fase e quanto e' illuminata | `moon` | la Luna | fase lunare | -- |
+| le macchie del Sole contate, nelle regioni di un giorno (Marco, 30/12/2026) | `spots`, `groups` | macchie, in {n} regioni | numero di macchie (e' l'indice di Wolf) | -- |
+| l'indice di NOAA: 10 per ogni regione piu' le macchie | `wolf` | numero di Wolf | macchie (e' `spots`) | -- |
+| quanto e' attivo il Sole, dai brillamenti di 24 ore (`sole.md`) | `flare_activity` | attivita' molto bassa, bassa, moderata, alta, molto alta | -- (e' `weather.state` (`ok`, `waiting`, `unknown`)) | `astrolog.api.sun_card.activity_of` |
+| quanto e' disturbato il campo magnetico della Terra, da 0 a 9 | `kp`, `kp_level` (`quiet`, `active`, `storm`) | Kp: quieto, attivo, tempesta geomagnetica | -- (e' `weather.state` (`ok`, `waiting`, `unknown`)) | `astrolog.api.sun_card.kp_level` |
 | quale delle otto fasi, come parola chiusa (`new`, `full`, `waxing_gibbous`...) | `phase_key` | nuova, piena, gibbosa crescente... | fase, numero della fase | -- |
 | quanta della faccia visibile e' illuminata, in percento | `illumination_pct` | illuminata al {n}% (all'8%, all'11%, all'80-89%) | luminosita', luce | `astrolog.ephemeris.moon.phases` |
 | quando la Luna passa sopra l'orizzonte **stanotte**, o niente se non succede stanotte | `rise` | sorge | alba della Luna | -- |

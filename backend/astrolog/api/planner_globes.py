@@ -16,8 +16,9 @@ from ..site_of import home_site
 from ..spine import moon_terminator
 from ..spine.moon_terminator import Relief
 from ..sun_pictures import SunLight
-from . import kept_file
+from . import kept_file, sun_card
 from .deps import get_db
+from .models_sun import SunCard
 from .planner_body import asked_instant
 
 router = APIRouter(prefix="/api/v1", tags=["planner"])
@@ -42,6 +43,15 @@ class GlobeMaps(BaseModel):
     rings_to: float
 
 
+class SunMark(BaseModel):
+    """A region of the Sun's card on the disc: how far from its middle toward West and toward South
+    on the sky, in radii."""
+
+    number: int = Field(description="NOAA's number.")
+    west: float
+    south: float
+
+
 class SunToday(BaseModel):
     """Answer of `GET /planner/sun/{light}`: the last picture there is."""
 
@@ -51,6 +61,11 @@ class SunToday(BaseModel):
         description="Of its side, how much the disc takes: solar north up, the disc in the middle."
     )
     credit: str
+    axis_deg: float = Field(description="Of the solar north, from the sky's through east.")
+    regions: list[SunMark] = Field(
+        description="The regions of `GET /sun/activity`, in its order, where they were when the "
+        "picture was taken; one behind the limb is left out."
+    )
 
 
 class MoonPlace(BaseModel):
@@ -100,14 +115,32 @@ def planner_globe(request: Request, file: GlobeFile) -> Response:
     )
 
 
+def _marks(face: globe.Globe, card: SunCard | None) -> list[SunMark]:
+    """The card's regions on this face; one behind the limb when the picture was taken has none."""
+    radius = face.diameter_arcsec / 2
+    middle = (face.latitude_deg, face.meridian_deg)
+    marks = []
+    for r in card.regions if card else []:
+        if globe.height_over((r.latitude, r.longitude), middle) <= 0:
+            continue
+        west, south = globe.point_of_place(face, r.latitude, r.longitude)
+        marks.append(SunMark(number=r.number, west=west / radius, south=south / radius))
+    return marks
+
+
 @router.get("/planner/sun/{light}", response_model=SunToday)
-def planner_sun(request: Request, light: SunLight) -> SunToday:
+def planner_sun(
+    request: Request, light: SunLight, conn: sqlite3.Connection = Depends(get_db)
+) -> SunToday:
     """The Sun's last picture in this light, brought from Helioviewer at most once an hour; without
     network the last one kept, with its instant. 504 `sun_unreachable`: there is none."""
     found = request.app.state.sun_pictures.latest(light, dt.datetime.now(dt.UTC))
     if found is None:
         raise HTTPException(status_code=504, detail={"code": "sun_unreachable"})
+    face = globe.globes("sun", [found.at])[0]
     return SunToday(
+        axis_deg=face.axis_deg,
+        regions=_marks(face, sun_card.read_card(conn)),
         at=found.at,
         url=f"{router.prefix}/planner/sun/{light}/picture?at={found.file.stem}",
         disc_fraction=sun_pictures.DISC_FRACTION,

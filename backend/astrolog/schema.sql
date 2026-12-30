@@ -672,6 +672,28 @@ CREATE TABLE satellite_orbits (
   next_at      TEXT NOT NULL
 ) STRICT;
 
+-- RILEVATO. L'attivita' del Sole da NOAA SWPC (`solar_activity.py`, sole.md), una riga per file: cio'
+-- che se ne legge, e com'e' andato l'ultimo giro. Un giro fallito lascia i dati di prima.
+CREATE TABLE solar_data (
+  source       TEXT PRIMARY KEY CHECK (source IN ('days', 'regions', 'flares', 'watching', 'kp')),
+  found_json   TEXT,                               -- NULL: mai arrivato
+  attempted_at TEXT NOT NULL,
+  status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
+  succeeded_at TEXT,
+  next_at      TEXT NOT NULL
+) STRICT;
+
+-- RILEVATO. La carta del Sole della Dashboard, una riga sola (la riscrive `api/sun_card.py` dal giro,
+-- ogni ora, coi dati nuovi o quando il sito si sposta). Chi legge non calcola.
+CREATE TABLE sun_card (
+  id         INTEGER PRIMARY KEY CHECK (id = 1),
+  latitude   REAL NOT NULL,                        -- dove e' stata calcolata
+  longitude  REAL NOT NULL,
+  timezone   TEXT NOT NULL,
+  written_at TEXT NOT NULL,
+  card_json  TEXT NOT NULL                         -- `card` della risposta di GET /sun/activity
+) STRICT;
+
 -- RILEVATO. Gli eventi del cielo dal sito predefinito (eventi.md): li scrive `api/sky_events.py`
 -- dal giro in background, una parte per volta, quando cambia cio' da cui dipende (`basis` di
 -- `sky_events_written`). Chi legge non calcola.

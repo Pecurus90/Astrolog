@@ -212,7 +212,7 @@ def globes(
 
 def place_on_disc(g: Globe, x_arcsec: float, y_arcsec: float) -> tuple[float, float] | None:
     """Latitude and longitude eastward, up to 180 either way, under a point of the sky given in
-    arcsec from the disc's middle, West and South; for the Moon. None off the disc."""
+    arcsec from the disc's middle, West and South; for the Moon and the Sun. None off it."""
     p, b = math.radians(g.axis_deg), math.radians(g.latitude_deg)
     radius = g.diameter_arcsec / 2
     # turned until the body's north is up, West on the right

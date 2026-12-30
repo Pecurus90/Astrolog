@@ -196,6 +196,18 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
         href: "https://www.minorplanetcenter.net/",
       },
       {
+        nome: "Space Weather Prediction Center",
+        chi: "NOAA, National Weather Service \u{00b7} public domain",
+        uso: "credits.swpc",
+        href: "https://www.swpc.noaa.gov/",
+      },
+      {
+        nome: "Helioviewer",
+        chi: "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams \u{00b7} GONG, NISP/NSO/AURA/NSF, NOAA",
+        uso: "credits.helioviewer",
+        href: "https://helioviewer.org/",
+      },
+      {
         nome: "Open-Meteo",
         chi: "Weather data by Open-Meteo.com \u{00b7} CC BY 4.0",
         uso: "credits.openmeteo",

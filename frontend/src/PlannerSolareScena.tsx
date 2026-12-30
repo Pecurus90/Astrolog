@@ -8,6 +8,7 @@ import {
   useMappeDeiCorpi,
   useNomeDellaLuna,
 } from "./api/solare"
+import { FotoDelSole } from "./FotoDelSole"
 import { numero, t } from "./i18n"
 import {
   centro,
@@ -33,9 +34,6 @@ import {
 import { creaGlobo } from "./PlannerSolareGlobo"
 import { LuneDiGiove } from "./PlannerSolareLune"
 import type { PianoSolare } from "./PlannerSolareStato"
-
-// the clip that keeps only the Sun's disc of its picture
-const RITAGLIO = "solare-disco"
 
 /** A picture ready to wrap; null while it comes or when there is none. */
 function useImmaginePronta(src: string | null): HTMLImageElement | null {
@@ -108,7 +106,6 @@ export function Sole({
   box: Misure
   sole: PianoSolare["sole"]
 }) {
-  const lato = sole.dati && (2 * posto.r) / sole.dati.disc_fraction
   return (
     <>
       <span
@@ -122,20 +119,15 @@ export function Sole({
           } as CSSProperties
         }
       />
-      {sole.foto && lato && (
-        // only the disc: the picture around it is black, the sky here is not
+      {sole.foto && sole.dati && (
         <svg width={box.w} height={box.h} aria-hidden="true" className="al-c-planner-solare__scena">
-          <clipPath id={RITAGLIO}>
-            <circle r={posto.r} />
-          </clipPath>
-          <g transform={`translate(${posto.cx} ${posto.cy}) rotate(${-faccia.axis_deg})`}>
-            <image
-              href={sole.foto}
-              x={-lato / 2}
-              y={-lato / 2}
-              width={lato}
-              height={lato}
-              clipPath={`url(#${RITAGLIO})`}
+          <g transform={`translate(${posto.cx} ${posto.cy})`}>
+            <FotoDelSole
+              id="solare-disco"
+              raggio={posto.r}
+              asse={faccia.axis_deg}
+              sole={sole.dati}
+              foto={sole.foto}
             />
           </g>
         </svg>

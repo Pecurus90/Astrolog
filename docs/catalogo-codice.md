@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 298, tipi 727, regole 5621).
+Voci: 17597 (funzioni 5213, componenti 937, costanti 3507, classi 1290, metodi 298, tipi 731, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -69,6 +69,7 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `_readable_id` funzione: The client is generated from these ids: FastAPI's default (`review_api_v1_review_get`) would leak into it, and renaming later breaks its users.
 - `_scan_round` funzione: Scans the active folders one after the other, waiting for each reading; stops when asked.
 - `_scheduler` funzione: Background loop: every `every_s` seconds a scan round over the active folders, until stop.
+- `_sun_step` funzione: The Sun's activity when due, and the card that shows it.
 - `_tonight_at_start` funzione: At start: tonight's sky and projects, the nights' Moon, the archive criteria rewritten.
 - `_tonight_step` funzione: Tonight's sky written before anyone reads it: at start and every round (#96).
 - `_weather_round` funzione: One weather round: climate, Moon calendar, tonight's and catalog sky, night setups, forecast when due, one history step; each failure logged apart.
@@ -823,6 +824,21 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `StatsChoices` classe: What can be chosen at the site.
 - `StatsChosen` classe: What the page shows, with every choice left open resolved.
 
+## backend/astrolog/api/models_sun.py
+
+- `Aurora` classe: The aurora from the site.
+- `AuroraChance` classe: Whether the aurora may be seen from the site in the nights the Kp covers.
+- `KpLevel` classe: What a Kp says of the Earth's magnetic field: a storm is a G1 or more.
+- `KpNow` classe: The Kp of the three hours now running.
+- `KpSlot` classe: Three hours of whole Kp; `kp` and `kp_level` are `None` where NOAA says nothing.
+- `SolarActivity` classe: How active the Sun is, NOAA's five words.
+- `SunActivity` classe: Answer of `GET /sun/activity`.
+- `SunCard` classe: The Sun's card, written by the round for where the home site is.
+- `SunFlare` classe: A flare: its X-ray class and when it peaked.
+- `SunInSky` classe: Today's Sun at the site, midnight to midnight there.
+- `SunRegion` classe: One of the largest spotted regions, in the order of their numbers on the disc.
+- `SunSpots` classe: The last day closed at NOAA, midnight to midnight UTC.
+
 ## backend/astrolog/api/models_tonight.py
 
 - `ChartOut` classe: The span the night chart draws and the instants it marks.
@@ -1130,8 +1146,10 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `GlobeMaps` classe: Answer of `GET /planner/globes`. A map is twice as wide as high: north up, longitude from -180 on the left growing eastward. Venus, Uranus and Neptune have none: no face they keep.
 - `MoonPlace` classe: Answer of `GET /planner/moon/name`.
 - `MoonTerminator` classe: Answer of `GET /planner/moon/terminator`: the largest craters, then the largest mountains.
+- `SunMark` classe: A region of the Sun's card on the disc: how far from its middle toward West and toward South on the sky, in radii.
 - `SunToday` classe: Answer of `GET /planner/sun/{light}`: the last picture there is.
 - `_TYPES` costante: by the file's extension
+- `_marks` funzione: The card's regions on this face; one behind the limb when the picture was taken has none.
 - `_moon_from_home` funzione: The Moon as the home site sees it; 409 `no_site`, 422 `out_of_ephemeris`.
 - `planner_globe` funzione: A map as shipped, or 304 when the page has it.
 - `planner_globes` funzione: The maps shipped with the app: where each is and its credit.
@@ -1627,6 +1645,45 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `quality` funzione: One measure of the frames, a point per night and setup with its quartiles, FWHM and HFD at the zenith. Two years overlap on the day of the year; with `by_setup` two setups of the same period do, `first` and `second` or the two most used, and `rig` does not count. 404 `site_without_nights`.
 - `seasons` funzione: One measure in every month of every year, with the months' means and the four meteorological seasons (winter carries the December before). The sky's measures count every night with its weather, the frames' only those shot; an empty cell says why. 404 `site_without_nights`.
 - `statistics` funzione: A site's year at a glance, its calendar, hours, filters, setups and sky, beside another year.
+
+## backend/astrolog/api/sun_card.py
+
+- `_ACTIVE_KP` costante: Kp of the first alert and of a storm.
+- `_A_GROUP` costante: What a group adds to the sunspot number besides its spots.
+- `_DAYS` costante: The Kp's three hours, eight a day, for three days.
+- `_FLARES_SPAN` costante: The span a day's activity is judged on.
+- `_LARGEST` costante: How many regions the card lists and numbers on the disc.
+- `_LATE` costante: How late the data are before the card says so: two rounds missed.
+- `_LETTERS` costante: a flare's classes, each ten times the one before
+- `_LOOKS` costante: How often the Sun is looked at within a slot, to know if it gets dark.
+- `_MANY` costante: A strong M flare, and how many flares lift the word a step.
+- `_READ` costante: The card written for where the site is now.
+- `_REWRITTEN_EVERY` costante: The card's own clock: the last 24 hours and the running Kp move on without new data.
+- `_SLOT` costante: The Kp's three hours, eight a day, for three days.
+- `_SLOTS_A_DAY` costante: The Kp's three hours, eight a day, for three days.
+- `_STORM_KP` costante: Kp of the first alert and of a storm.
+- `_STRONG_M` costante: A strong M flare, and how many flares lift the word a step.
+- `_TOP_KP` costante: The highest Kp, that only itself reaches.
+- `_WRITE` costante: Writes the one card there is, in the place of the one before.
+- `_flares` funzione: The last 24 hours' flares; None when the satellite's data are late: nobody was looking.
+- `_largest` funzione: The largest, then those with more spots, then the newest.
+- `_midnight` funzione: A day's first instant at the site.
+- `_old` funzione: No card here, or one of an hour ago or of the site's day before.
+- `_strength` funzione: Orders the classes: letter, then number.
+- `_strongest` funzione: The strongest of these flares; None without any.
+- `_told` funzione: An instant with the site's clock, to the second.
+- `_written` funzione: The card for where the site is now, and when it was written.
+- `activity_of` funzione: NOAA's word for a day with these flares.
+- `aurora_of` funzione: Whether a coming night's Kp reaches the one the site needs; None: no Kp is foreseen.
+- `card_of` funzione: The card from what is kept.
+- `in_sky` funzione: When the Sun rises and sets today; above the polar circles perhaps never.
+- `kp_level` funzione: What a Kp says.
+- `read_card` funzione: The card as written; None before the first, or for a site the round has not seen.
+- `slots_of` funzione: Three of the site's days of Kp, from the three hours its midnight falls in.
+- `spots_of` funzione: The latest day whose regions make its sunspot number, with them; if none does, the latest without its spots: a late file would pass for a clean Sun.
+- `step` funzione: New data when their time has come, then the card when they arrived, an hour or the site's day has passed, or the site moved; True when it was rewritten. The caller commits the card.
+- `sun_activity` funzione: The Sun's activity from NOAA's Space Weather Prediction Center, as the round wrote it for the home site: spots, flares, regions, three days of Kp, aurora. Always 200; nothing is computed nor asked for here.
+- `whole_kp` funzione: The Kp's whole number: 5 minus is already a 5, 9 minus still an 8.
 
 ## backend/astrolog/api/tonight.py
 
@@ -2160,6 +2217,15 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `conic` funzione: The points of the orbit of a body with this place and speed, (n, 3), as far as `reach_au`; and whether that is all of it.
 - `seen` funzione: The body of an orbit among the planets at an instant, a TT Julian day inside DE421.
 
+## backend/astrolog/ephemeris/geomagnetic.py
+
+- `POLE` costante: The north end of the Earth's magnetic dipole, latitude and longitude east.
+- `SEEN_FROM` costante: The magnetic latitude from which the aurora has been seen, by Kp.
+- `_EDGE_DEG` costante: The equatorward edge of the auroral oval with Kp 0, and how much each step brings it closer.
+- `_EDGE_STEP_DEG` costante: The equatorward edge of the auroral oval with Kp 0, and how much each step brings it closer.
+- `kp_for_aurora` funzione: The lowest Kp that shows it: seen from afar in a storm, or the oval itself overhead. None: too close to the equator for any.
+- `latitude` funzione: The place's latitude on the magnetic dipole, degrees, negative toward its south.
+
 ## backend/astrolog/ephemeris/globe.py
 
 - `FLATTENING` costante: How much shorter the polar radius is, as a fraction of the equatorial.
@@ -2192,7 +2258,7 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `globes` funzione: From the site when given, else from the Earth's centre: for the Moon a degree of libration and almost 2% of the diameter. The body is seen as it was when its light left.
 - `height_over` funzione: How high something stands over a place of a globe, degrees, from where it is overhead; both as latitude and longitude. The Sun and the Earth over the Moon: far enough to be directions.
 - `jupiter_second_system` funzione: Jupiter's central meridian in System II, the one the Red Spot is given in; degrees.
-- `place_on_disc` funzione: Latitude and longitude eastward, up to 180 either way, under a point of the sky given in arcsec from the disc's middle, West and South; for the Moon. None off the disc.
+- `place_on_disc` funzione: Latitude and longitude eastward, up to 180 either way, under a point of the sky given in arcsec from the disc's middle, West and South; for the Moon and the Sun. None off it.
 - `point_of_place` funzione: `place_on_disc` the other way: arcsec West and South of the disc's middle. A place gone behind the limb is on the limb, on its side.
 - `pole_and_meridian` funzione: The pole as unit vectors (3 by instant) and the prime meridian in degrees, `days` of TDB from J2000 at the body.
 - `red_spot_passages` funzione: When it crosses the central meridian between two instants in UTC, to a few seconds.
@@ -5547,6 +5613,33 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `_is_whole` funzione: What arrived is what was asked, by its first bytes.
 - `address` funzione: Where the CDS keeps this file of the map; None when a HiPS has no such file.
 - `covers` funzione: Whether the map has sky at this declination.
+
+## backend/astrolog/solar_activity.py
+
+- `EVERY` costante: Between two rounds, and after a failed one. the regions change once a day, the Kp every three hours, a flare lasts minutes: an hour is fresh enough
+- `RETRY` costante: Between two rounds, and after a failed one. the regions change once a day, the Kp every three hours, a flare lasts minutes: an hour is fresh enough
+- `Source` classe: The files the Sun's activity comes from.
+- `_CLASS` costante: A flare's class: its letter and how many times that power.
+- `_COMPLEX` costante: A spot group that is not simple: gamma or delta in its Mount Wilson class.
+- `_DAY` costante: A day's line: date, radio flux, sunspot number.
+- `_DAYS_KEPT` costante: The days kept: the last closed and some before, for when a file is late.
+- `_FILES` costante: Each source's file and how it is read.
+- `_GONE` costante: A region gone behind the limb, that their own sunspot number no longer counts.
+- `_HOST` costante: NOAA's public files, no key
+- `_RECORD` costante: Writes how a source's round went; a failed one keeps what was found before.
+- `_UNREADABLE` costante: What an answer that is not the documented one raises when read.
+- `_ask` funzione: One file asked for and written; whether it arrived.
+- `_days` funzione: The last days closed, the latest at the end: sunspot number and radio flux of each, null when not measured.
+- `_filled` funzione: The Kp with the three hours their file skips, over and not yet measured, as they were.
+- `_flares` funzione: The week's flares with their peak; one still growing has no class yet.
+- `_instant` funzione: One of their instants, UTC with or without its letter, in the database's form.
+- `_kp` funzione: Kp by the start of its three hours: measured, then foreseen.
+- `_region` funzione: A region with spots, as the card and the disc want it.
+- `_regions` funzione: The spotted regions of the last days, without those gone behind the limb.
+- `_watching` funzione: The last minute the satellite looked at the Sun: without it, no flare is not a quiet Sun.
+- `kept` funzione: What there is of each source and when it arrived.
+- `last_round` funzione: How the last round went, by a source that failed if any did; None: never asked.
+- `step` funzione: Asks for the files whose time has come; True when one arrived.
 
 ## backend/astrolog/solver.py
 
@@ -9722,7 +9815,8 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 ## frontend/src/DashboardLuna.tsx
 
 - `Calendario` tipo: Answer of `GET /moon/calendar`: this month and the next, with the Moon rule's bounds.
-- `DashboardLuna` componente: The Moon card on desktop, as the board draws it.
+- `DashboardLuna` componente: The Moon and Sun card on desktop, as the board draws it: the Moon stays under the Sun, so that the choice does not shrink the card.
+- `DashboardSole` funzione: The Sun's side: its file comes when it is chosen.
 - `GiornoDetto` tipo: A calendar day: phase, lit fraction, dark with and without Moon, verdict, nights shot.
 - `LunaStanotte` tipo: tonight's Moon, as `/tonight` writes it
 - `SENZA_SOGLIE` costante: the legend's bounds when the forecast has no Moon scale: the steps without percent
@@ -9813,6 +9907,30 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `tipoDi` funzione: The project's kind: "banda stretta", "mosaico, 2 pannelli", or nothing.
 - `useOrdineDeiProgetti` funzione: The order of the running projects and its choice: by hours, or best tonight with a forecast.
 
+## frontend/src/DashboardSole.tsx
+
+- `Attivita` tipo: Answer of `GET /sun/activity`: the round's status and the card, once written.
+- `Barra` componente: One bar of the Kp: full by night, hatched by day, its sign over it from active on.
+- `CartaDelSole` tipo: The Sun's card as the round wrote it.
+- `DashboardSole` componente: The Sun's side of the card. `notte`: tonight's date, null when the site has no time zone.
+- `DatiDelSole` componente: The Sun's card once NOAA's data are here.
+- `Disco` componente: Today's disc with the largest regions numbered as in the list beside it.
+- `EffettiSullaNotte` componente: The Earth's magnetic field in the three days, and the aurora from here.
+- `KP` costante: Each level of the Kp: the sheet's name, the outcome of its pill, the sign over its bar.
+- `KP_MASSIMO` costante: Dashboard.dc.html:455: the top of the Kp's scale, a full bar
+- `KP_PIEDE` costante: Dashboard.dc.html:455: percent of the bar under it, so that a zero shows
+- `LivelloKp` tipo: What a Kp says: quiet, active, storm.
+- `RAGGIO` costante: The disc's radius in its drawing.
+- `RIQUADRO` costante: Half the drawing: a little air around the disc for the numbers on the limb.
+- `Regioni` componente: The active regions: the disc in the light chosen, the list, who took the picture.
+- `comeE` funzione: "6 macchie, complessa, appena comparsa".
+- `dettoDellAurora` funzione: What the aurora may do from here.
+- `numeroDelSole` funzione: The big number: the spots counted, or NOAA's number when they are not known; null: neither.
+- `percheManca` funzione: Why the card is not there: AstroLog silent, no time zone, NOAA silent, or not yet arrived.
+- `pilloleDelGiorno` funzione: The day's pills: the regions, NOAA's number when it is not the big one, the radio flux.
+- `pilloleDelSole` funzione: The pills: the day's, then the strongest flare of the last 24 hours.
+- `quandoDelSole` funzione: "sorge 07:54, tramonta 16:39", or that it does neither today.
+
 ## frontend/src/DashboardTelefono.tsx
 
 - `AnelloTelefono` componente: Progress ring of a running project, filled by its done hours, its figure in the middle.
@@ -9898,6 +10016,12 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `Aperto` tipo: The object whose window is open: its archive key and name.
 - `FinestraDellOggetto` componente: The object window the shell holds, for who opens it outside the Archive: the search and the Nights' objects. The Archive keeps its own, with the arrows of its order.
 - `TuttoDellOggetto` funzione: downloaded the first time a window opens: the frame does not carry it
+
+## frontend/src/FotoDelSole.tsx
+
+- `FotoDelSole` componente: Today's picture of the Sun cut to its disc and turned as it is in the sky, around the origin.
+- `SoleDiOggi` tipo: The Sun's last picture as the API says it: when, how large the disc in it, who to thank.
+- `creditoDelSole` funzione: Who took the Sun's picture, and when.
 
 ## frontend/src/FramePerFrame.tsx
 
@@ -11653,7 +11777,6 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `Globo` componente: The globe's canvas: the map and the rings brought once, then a frame at every change.
 - `NomeToccato` componente: The name of what was touched on the Moon, over its place.
 - `Pannelli` componente: The panels of the mosaic, numbered in the order to shoot them.
-- `RITAGLIO` costante: the clip that keeps only the Sun's disc of its picture
 - `Rosa` componente: North and East, at the top right of the sky.
 - `ScenaDelCorpo` componente: **The body in the field** (tavola v139 PlannerSolare2 14-19): the globe as it is at that instant, the sensor over it, the mosaic; dragged, zoomed, and on the Moon touched for a name.
 - `Segni` componente: Over the body: the Moon's terminator, Jupiter's moons, the sensor or the panels, the zone, North and East.
@@ -13369,6 +13492,7 @@ Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 2
 - `RilievoLunare` tipo: A crater or a mountain near the terminator.
 - `StagioneDelPianeta` tipo: An opposition, or a greatest elongation, as the home site sees it.
 - `ZonaDelMosaico` tipo: A rectangle drawn on the disc, by two opposite corners.
+- `useAttivitaDelSole` funzione: The Sun's activity as the background round wrote it; looked at more often until it has.
 - `useCampoDelCorpo` funzione: The body in a setup's field; asked only when there is a setup.
 - `useCorpo` funzione: A body at an instant; `at` null: now, asked again every minute.
 - `useMappa` funzione: A map by its file's name, in the browser's memory; null: this body has none.

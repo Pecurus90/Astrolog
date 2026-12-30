@@ -35,6 +35,7 @@ HOMES: dict[str, set[str]] = {
     "weather_fetches.status": _FETCH_WEATHER | set(net.Failure),
     "minor_bodies_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "satellite_orbits.status": set(orbits_fetch.Outcome) | set(net.Failure),
+    "solar_data.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "sky_events.cloud_level": set(Verdict),
     "research_lists.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "periodic_stars.kind": {x.kind for x in known_lists.LISTS.values() if x.write is None},

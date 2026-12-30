@@ -101,6 +101,7 @@ from . import (
     sky_objects,
     solar_projects,
     statistics,
+    sun_card,
     tonight,
     tonight_sky,
     tower,
@@ -210,6 +211,15 @@ def _events_step(conn: sqlite3.Connection) -> None:
         log.exception("planner: gli eventi del cielo non riscritti")
 
 
+def _sun_step(conn: sqlite3.Connection, site: Site | None) -> None:
+    """The Sun's activity when due, and the card that shows it."""
+    try:
+        if sun_card.step(conn, site, dt.datetime.now(dt.UTC)):
+            conn.commit()
+    except Exception:
+        log.exception("sole: il giro dell'attivita' e' caduto")
+
+
 def _tonight_at_start(db_path: str | Path) -> None:
     """At start: tonight's sky and projects, the nights' Moon, the archive criteria rewritten."""
     conn = connect(db_path)
@@ -246,6 +256,7 @@ def _weather_round(db_path: str, cadence: forecast.Cadence) -> None:
         except Exception:
             log.exception("luna: il giro del calendario e' caduto")
         _tonight_step(conn, site)
+        _sun_step(conn, site)
         _catalog_step(conn)
         try:
             if setups.step(conn):  # a setup changed reaches the written nights
@@ -534,7 +545,7 @@ def create_app(  # noqa: PLR0913
                    statistics,
                    settings,
                    settings_nina, nina_link, notifications, phones, login, night_setup, night_plan,
-                   announced, night_events, tonight, tower, live, weather,
+                   announced, night_events, tonight, sun_card, tower, live, weather,
                    year):  # fmt: skip
         app.include_router(routes.router)
     page.mount_fallback(app)  # last: `page.mount_fallback` says why

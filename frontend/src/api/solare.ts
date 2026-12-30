@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 import { t } from "../i18n"
@@ -91,12 +92,28 @@ export function useMappa(url: string | null): string | null {
   )
 }
 
+/** The Sun's activity as the background round wrote it; looked at more often until it has. */
+export function useAttivitaDelSole() {
+  return useQuery({
+    queryKey: ["sun-activity"],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/sun/activity")
+      if (error) throw new Error(t("state.unreachable"))
+      return data
+    },
+    refetchInterval: (q) => (q.state.data?.card ? 10 * MINUTO_MS : MINUTO_MS / 4),
+  })
+}
+
 /** The Sun's last picture in a light; null: not looking at the Sun. */
 export function useSoleDiOggi(luce: LuceDelSole | null) {
+  // the address of the picture that did not arrive
+  const [persa, setPersa] = useState<string | null>(null)
   const sole = useQuery({
     queryKey: ["planner", "sun", luce],
     enabled: luce !== null,
     retry: false,
+    refetchInterval: 10 * MINUTO_MS,
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/planner/sun/{light}", {
         params: { path: { light: luce ?? "white" } },
@@ -105,14 +122,21 @@ export function useSoleDiOggi(luce: LuceDelSole | null) {
       return data
     },
   })
-  const foto = useImmagine(sole.data && luce ? sole.data.url : null, (signal) =>
-    api.GET("/api/v1/planner/sun/{light}/picture", {
-      params: { path: { light: luce ?? "white" } },
-      parseAs: "blob",
-      signal,
-    }),
-  )
-  return { dati: sole.data ?? null, foto, manca: sole.isError }
+  const url = sole.data && luce ? sole.data.url : null
+  const foto = useImmagine(url, async (signal) => {
+    const risposta = await api
+      .GET("/api/v1/planner/sun/{light}/picture", {
+        params: { path: { light: luce ?? "white" } },
+        parseAs: "blob",
+        signal,
+      })
+      .catch(() => ({ data: undefined }))
+    if (!signal.aborted) setPersa(risposta.data ? null : url)
+    return risposta
+  })
+  // a later round that fails leaves the picture there was
+  const manca = (sole.isError && !sole.data) || (url !== null && persa === url)
+  return { dati: sole.data ?? null, foto, manca }
 }
 
 /** What is under a click on the Moon; null: nothing clicked. */

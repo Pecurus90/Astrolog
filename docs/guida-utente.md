@@ -381,6 +381,17 @@ La pagina principale ti dice **com'e' stanotte** e cosa resta da fare.
   ripreso: toccala e leggi dove e cosa, con la freccia che apre quella notte nelle Notti. Il
   calendario lo prepara l'app da sola appena c'e' un sito predefinito: nei primi secondi puo' non
   esserci ancora, e lo dice.
+- **Il Sole**, dall'altra parte della stessa carta (tocca **Sole** in alto; per ora solo dal
+  computer): quanto e' attivo, quante **macchie** ha e in quante regioni, il brillamento piu' forte
+  delle ultime 24 ore, quando sorge e tramonta oggi. Il numero grande sono le macchie contate; il
+  *numero di Wolf*, quello che leggi sui siti di meteo spaziale, e' un indice: vale 10 per ogni
+  regione, piu' le macchie. Sotto c'e' il **disco di oggi**, in luce bianca o in Hα (li' si vedono
+  le protuberanze sul bordo), con le tre regioni piu' grandi numerate; *complessa* vuol dire che le
+  polarita' magnetiche sono mescolate, ed e' li' che nascono piu' spesso i brillamenti forti.
+  **Effetti sulla notte** mostra il **Kp**, quanto e' disturbato il campo magnetico della Terra,
+  ogni tre ore per tre giorni, e dice quale Kp serve per vedere l'aurora dal tuo sito. I dati sono
+  del centro di meteo spaziale della NOAA, chiesti ogni ora: se non arrivano restano gli ultimi, e
+  la carta dice da quando sono fermi. La freccia apre il Sole nel Planner.
 - **Il meteo della notte**: sei carte, sempre nello stesso ordine -- Nuvole, Seeing, Jet stream,
   Vento, Condensa, Aerosol -- col valore della notte, le barrette ora per ora nei colori del
   giudizio, il picco e il giudizio. Senza chiave Meteoblue il seeing non c'e', e la carta lo dice;

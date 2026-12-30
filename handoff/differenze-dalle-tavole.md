@@ -922,8 +922,23 @@ Fuori per ora (esiti della lista fissa):
   {mese}», perche' i mesi buoni hanno la risoluzione del mese; un progetto con filtri larghi e
   stretti «banda larga e stretta». Perche': Marco, 6/12. Senza cielo (corpo mobile, sito senza
   fuso) le tre celle dicono «—», stato che la tavola non disegna.
-- **Il Sole.** Tavola: la scelta Luna/Sole e la carta del Sole con Kp (55-72). App: la scelta ha
-  solo «Luna», come lo stato «Sole non disponibile» della tavola (570). Perche': passi 46.10-46.11.
+- **Il Sole** (46.10, 30/12/2026). Tavola: il disco disegnato in testa, «112 macchie», la pillola
+  «protuberanza al bordo ovest», il riquadro «Riprendere il Sole» col seeing, «vicino al centro» in
+  parole. App: il disco e' la foto di oggi, grande accanto alle regioni, con la scelta «Luce bianca» o
+  «Hα» e i numeri nel loro posto; le macchie contate, il numero di Wolf in una pillola; nessuna
+  frase sulle protuberanze (Marco, 30/12: nessun servizio le elenca). La freccia va al Planner. Il
+  riquadro del seeing: passo 46.11. Telefono: solo la Luna, fino al passo 48. Il resto:
+  - orari: tavola «tramonta 19:11 · sorge domani 07:26»; app «sorge 07:53 · tramonta 16:39», i due di
+    oggi in ordine d'ora, come dice la guida;
+  - una pillola in piu', «in 7 regioni, il 29 dicembre»: NOAA conta a giorno chiuso, il numero ha la
+    sua data;
+  - regioni: tavola «grande e complessa», «media», «piccola»; app «6 macchie · semplice», perche' le
+    macchie sono contate e per «media» non c'e' una soglia;
+  - aurora: tavola «serve Kp 7», nota tenue; app «da qui serve Kp 8», testo pieno: il Kp si calcola
+    dal sito (`docs/domini/sole.md`), ed e' la risposta del riquadro;
+  - legenda del Kp: tavola «pieno = notte» accanto all'ultimo giorno e «scala NOAA SWPC» in fondo; app
+    tutto nella riga sotto, «Pieno di notte, a righe di giorno · ! attivo, Kp da 4…»;
+  - sotto le regioni, chi ha fatto la foto e quando: la tavola non ha foto.
 
 Diverse dalla tavola:
 - **Le sei carte del meteo restano le stesse anche a notte coperta.** Tavola: con la notte
@@ -1018,7 +1033,7 @@ Carta comune e' quella della tavola su tutte le pagine. Restano diversi:
 - **Carta su una pagina vecchia.** La carta e' del foglio nuovo, il suo dentro del vecchio
   (`useFoglio`): l'`argine` del foglio vecchio annulla le regole nuove, quindi senza i due buchi
   le pagine non portate perdevano fondo e spazi.
-- **Il Sole e il Kp** restano fuori come sopra (passi 46.10-46.11).
+- **Il Sole e il Kp**: come sopra (passo 46.10).
 
 ## Dashboard -- Il 2026 e Filtri del 2026 (passo 33, commit D, 11/11)
 
