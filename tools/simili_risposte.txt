@@ -24276,3 +24276,138 @@ frontend/src/PlannerSolareTerminatore.tsx useSegueIlScelto -> frontend/src/Plann
 frontend/src/PlannerSolareTerminatore.tsx useSegueIlScelto -> frontend/src/PlannerEventiMappaDati.ts Sguardo: diversa perche' tiene il sensore sul rilievo scelto quando cambia ora; quella: What the map shows
 frontend/src/PlannerSolareTerminatore.tsx useSegueIlScelto -> frontend/src/PlannerSolareStato.ts useScelte: diversa perche' tiene il sensore sul rilievo scelto quando cambia ora; quella: What is chosen on the page of a body
 frontend/src/PlannerSolareTerminatore.tsx useSegueIlScelto -> frontend/src/MeteoDati.ts CartaDellaNotte: diversa perche' tiene il sensore sul rilievo scelto quando cambia ora; quella: What a card of the chosen night reads, on desktop and phone
+backend/astrolog/api/models_planner_body.py BodyFace -> backend/astrolog/api/models_planner_events.py SatellitePassage: diversa perche' descrive il disco di un corpo a un istante; quella il transito di un satellite davanti al Sole o alla Luna
+backend/astrolog/api/models_planner_body.py BodyHere -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' e' il cielo del sito per un corpo del Sistema solare; quella la scheda di un oggetto del catalogo, con l'anno
+backend/astrolog/api/planner_body.py _face -> backend/astrolog/api/sky_events.py _Home.face: diversa perche' riempie BodyFace, con lune, longitudini e Macchia Rossa; quella il disco ridotto di un evento. Il conto e' uno, globe.globes
+backend/astrolog/api/planner_body.py _face -> backend/astrolog/spine/moon_terminator.py _relief: diversa perche' descrive il disco intero; quella un cratere o monte col Sole basso
+backend/astrolog/ephemeris/globe.py diameter_arcsec -> backend/astrolog/spine/body_frame.py _terminator: diversa perche' da' la larghezza di una sfera; quella dove cade il terminatore sul disco
+backend/astrolog/ephemeris/globe.py diameter_arcsec -> backend/astrolog/ephemeris/eclipses.py _radius_deg: diversa perche' da' il diametro in secondi d'arco da chilometri; quella il raggio in gradi da unita' astronomiche, per la geometria delle eclissi
+backend/astrolog/ephemeris/globe.py diameter_arcsec -> backend/astrolog/api/sky_events.py _Home.face: diversa perche' e' la formula; quella legge il diametro gia' fatto e riempie la risposta
+backend/astrolog/ephemeris/globe.py diameter_arcsec -> frontend/src/PlannerSolareDati.ts terminatore: diversa perche' e' una misura; quella il tracciato SVG del terminatore
+backend/astrolog/ephemeris/globe.py diameter_arcsec -> backend/astrolog/spine/body_frame.py _edge: diversa perche' e' una misura; quella il contorno di cio' che si riprende
+backend/astrolog/ephemeris/globe.py globes -> backend/astrolog/spine/moon_terminator.py _relief: diversa perche' calcola la faccia di ogni corpo; quella sceglie un rilievo lunare col Sole basso
+backend/astrolog/ephemeris/jovian.py Crossing -> backend/astrolog/spine/body_sky.py MoonStretch: diversa perche' e' l'elenco dei tipi; quella un tratto della notte che ne porta uno
+backend/astrolog/ephemeris/jovian.py Crossing -> backend/astrolog/api/models_planner_events.py ShadowSeen: diversa perche' e' l'elenco dei tipi; quella l'ombra di un evento
+backend/astrolog/ephemeris/jovian.py Crossing -> backend/astrolog/ephemeris/jovian.py _crossed: diversa perche' e' l'elenco dei tipi; quella misura quanto una luna e' dentro ciascuno
+backend/astrolog/ephemeris/jovian.py Crossing -> frontend/src/api/solare.ts PassaggioDiLuna: diversa perche' e' l'elenco dei tipi; quella il nome italiano del tipo TS generato da MoonStretch
+backend/astrolog/ephemeris/jovian.py Crossing -> backend/astrolog/ephemeris/jovian.py Shadow: diversa perche' e' l'elenco dei tipi; quella un'ombra sola coi suoi posti sul disco
+backend/astrolog/ephemeris/jovian.py MoonPassage -> backend/astrolog/ephemeris/jovian.py passages: diversa perche' e' la riga; quella la funzione che le trova
+backend/astrolog/ephemeris/jovian.py MoonPassage -> backend/astrolog/ephemeris/jovian.py Shadow: diversa perche' vale per ogni tipo di passaggio e porta solo gli istanti; quella e' un'ombra coi posti sul disco e i tempi della sua luna
+backend/astrolog/ephemeris/jovian.py MoonPassage -> frontend/src/api/planner.ts MoonChoice: diversa perche' parla di una luna di Giove; quella della regola della Luna per una banda
+backend/astrolog/ephemeris/jovian.py MoonPassage -> backend/astrolog/spine/body_sky.py MoonStretch: diversa perche' e' il passaggio intero al secondo, senza sito; quella la parte che si riprende dal sito, in minuti interi e con l'istante dove andare
+backend/astrolog/ephemeris/jovian.py MoonPassage -> backend/astrolog/api/models_night_plan.py PlanMoon: diversa perche' parla di una luna di Giove; quella della riga della Luna nel piano della notte
+backend/astrolog/ephemeris/jovian.py MoonThen -> backend/astrolog/ephemeris/jovian.py moons_at: diversa perche' e' la riga; quella la funzione che ne fa quattro
+backend/astrolog/ephemeris/jovian.py MoonThen -> backend/astrolog/ephemeris/jovian.py Shadow: diversa perche' e' una luna a un istante; quella il passaggio di un'ombra dall'inizio alla fine
+backend/astrolog/ephemeris/jovian.py MoonThen -> backend/astrolog/api/models_planner_events.py ShadowSeen: diversa perche' e' una luna a un istante; quella l'ombra di un evento dall'inizio alla fine
+backend/astrolog/ephemeris/jovian.py MoonThen -> backend/astrolog/spine/body_sky.py MoonStretch: diversa perche' e' una luna a un istante, col posto; quella un tratto della notte, senza posto
+backend/astrolog/ephemeris/jovian.py MoonThen -> backend/astrolog/ephemeris/jovian.py Crossing: diversa perche' e' una luna a un istante; quella l'elenco dei tipi che usa
+backend/astrolog/ephemeris/jovian.py _shown -> backend/astrolog/ephemeris/globe.py _overhead: diversa perche' dice quanto un punto sul globo e' dentro il bordo per chi guarda lungo una direzione; quella la longitudine e latitudine sotto una direzione
+backend/astrolog/ephemeris/jovian.py _shown -> backend/astrolog/ephemeris/jovian.py _crossed: diversa perche' tratta il solo bordo, di chi guarda o della luce; quella mette insieme tutti i tipi di passaggio, e la usa
+backend/astrolog/ephemeris/jovian.py _crossed -> backend/astrolog/ephemeris/jovian.py Crossing: diversa perche' misura quanto una luna e' dentro; quella l'elenco dei tipi
+backend/astrolog/ephemeris/jovian.py _crossed -> backend/astrolog/ephemeris/jovian.py _measured: diversa perche' misura a ogni istante; quella ne ricava un'ombra coi suoi tempi, e la usa
+backend/astrolog/ephemeris/jovian.py _crossed -> backend/astrolog/ephemeris/jovian.py Shadow: diversa perche' e' il conto istante per istante; quella la riga di un'ombra
+backend/astrolog/ephemeris/jovian.py _crossed -> backend/astrolog/ephemeris/jovian.py _jupiter: diversa perche' guarda le lune; quella prepara posto e polo di Giove
+backend/astrolog/ephemeris/jovian.py _crossed -> backend/astrolog/ephemeris/jovian.py _Cast: diversa perche' unisce davanti, dietro, eclisse e ombra; quella e' la sola linea dal Sole, che le entra
+backend/astrolog/ephemeris/jovian.py _on_disc -> backend/astrolog/ephemeris/jovian.py _Jupiter: diversa perche' porta un punto sul disegno; quella tiene posto e polo di Giove
+backend/astrolog/ephemeris/jovian.py _on_disc -> backend/astrolog/ephemeris/satellites.py _Watch.seen: diversa perche' porta un punto vicino a Giove sul disegno; quella vede satellite e disco dal sito
+backend/astrolog/ephemeris/jovian.py _finely -> backend/astrolog/pipeline/fingerprint.py _side: diversa perche' fa una lista di istanti; quella legge il lato della montatura
+backend/astrolog/ephemeris/jovian.py _finely -> backend/astrolog/ephemeris/satellites.py _passes: diversa perche' fa gli istanti di un tratto dato; quella trova i passaggi di un satellite
+backend/astrolog/ephemeris/jovian.py _finely -> backend/astrolog/ephemeris/satellites.py _finely: diversa perche' copre un tratto con ore di margine ogni 30 secondi; quella i centesimi di secondo attorno a un istante
+backend/astrolog/ephemeris/jovian.py _finely -> backend/astrolog/spine/project_panels.py mosaic_side: diversa perche' fa una lista di istanti; quella il lato di un mosaico
+backend/astrolog/ephemeris/jovian.py _finely -> backend/astrolog/pipeline/cores.py in_parts: diversa perche' fa una lista di istanti; quella divide un lavoro fra i processori
+backend/astrolog/ephemeris/jovian.py _measured -> backend/astrolog/ephemeris/jovian.py passages: diversa perche' misura un'ombra gia' trovata coi suoi posti; quella tutti i passaggi di una notte, senza posti
+backend/astrolog/ephemeris/jovian.py _measured -> backend/astrolog/ephemeris/jovian.py _crossed: diversa perche' ricava i tempi di un'ombra; quella e' il conto istante per istante che usa
+backend/astrolog/ephemeris/jovian.py _measured -> backend/astrolog/ephemeris/jovian.py moons_at: diversa perche' segue un'ombra nel tempo; quella le quattro lune a un istante
+backend/astrolog/ephemeris/jovian.py passages -> backend/astrolog/ephemeris/jovian.py MoonPassage: diversa perche' e' la funzione; quella la riga che da'
+backend/astrolog/ephemeris/jovian.py passages -> backend/astrolog/ephemeris/jovian.py _measured: diversa perche' trova tutti i passaggi di una notte; quella misura un'ombra sola coi suoi posti
+backend/astrolog/ephemeris/jovian.py passages -> backend/astrolog/ephemeris/jovian.py shadows: diversa perche' da' ogni tipo per una notte, fitto da subito; quella le sole ombre su mesi, con una ricerca larga prima
+backend/astrolog/ephemeris/jovian.py passages -> backend/astrolog/spine/body_sky.py MoonStretch: diversa perche' trova i passaggi senza sito; quella e' il tratto che si riprende dal sito
+backend/astrolog/ephemeris/jovian.py passages -> backend/astrolog/ephemeris/meetings.py occultations: diversa perche' riguarda le lune di Giove; quella i pianeti nascosti dalla Luna
+backend/astrolog/ephemeris/jovian.py moons_at -> backend/astrolog/ephemeris/jovian.py MoonThen: diversa perche' e' la funzione; quella la riga che da'
+backend/astrolog/ephemeris/jovian.py moons_at -> backend/astrolog/api/models_planner_events.py ShadowSeen: diversa perche' da' le quattro lune a un istante; quella l'ombra di un evento
+backend/astrolog/ephemeris/jovian.py moons_at -> backend/astrolog/ephemeris/jovian.py Shadow: diversa perche' da' le quattro lune a un istante; quella un'ombra dall'inizio alla fine
+backend/astrolog/ephemeris/jovian.py moons_at -> backend/astrolog/api/planner_globes.py planner_moon_name: diversa perche' riguarda le lune di Giove; quella il nome di un rilievo della Luna sotto un clic
+backend/astrolog/ephemeris/jovian.py moons_at -> backend/astrolog/ephemeris/jovian.py _jupiter: diversa perche' da' le lune; quella posto e polo di Giove, che usa
+backend/astrolog/spine/body_sky.py MoonStretch -> backend/astrolog/ephemeris/jovian.py Crossing: diversa perche' e' un tratto della notte; quella l'elenco dei tipi che porta
+backend/astrolog/spine/body_sky.py MoonStretch -> backend/astrolog/api/models_planner_events.py ShadowSeen: diversa perche' e' il tratto che si riprende stanotte, di ogni tipo; quella l'ombra di un evento coi posti sul disco
+backend/astrolog/spine/body_sky.py MoonStretch -> backend/astrolog/ephemeris/jovian.py Shadow: diversa perche' e' il tratto che si riprende dal sito, in minuti interi; quella l'ombra intera al secondo coi posti sul disco
+backend/astrolog/spine/body_sky.py MoonStretch -> backend/astrolog/ephemeris/jovian.py MoonPassage: diversa perche' e' il tratto che si riprende dal sito, in minuti interi e con l'istante dove andare; quella il passaggio intero al secondo, senza sito
+backend/astrolog/spine/body_sky.py MoonStretch -> frontend/src/api/solare.ts PassaggioDiLuna: diversa perche' e' la forma vera; quella il nome italiano del tipo TS generato da questa
+backend/astrolog/spine/body_sky.py MoonStretch -> backend/astrolog/ephemeris/sun.py SkyBand: diversa perche' e' cio' che fa una luna di Giove; quella un tratto della notte con lo stesso buio
+backend/astrolog/spine/body_sky.py MoonStretch -> backend/astrolog/api/models_weather.py SkyBandOut: diversa perche' e' cio' che fa una luna di Giove; quella un tratto della notte con lo stesso buio, per lo schermo
+backend/astrolog/spine/body_sky.py _minute_from -> backend/astrolog/api/planner_body.py _minute: diversa perche' arrotonda in su un istante; quella lo scrive in testo
+backend/astrolog/spine/body_sky.py _minute_from -> backend/astrolog/spine/tower_charts.py _on_the_hour: diversa perche' va in su al minuto intero; quella in giu' all'ora intera
+backend/astrolog/spine/body_sky.py _minute_from -> backend/astrolog/ephemeris/moon.py _sun_down: diversa perche' arrotonda un istante; quella trova tramonto e alba
+backend/astrolog/spine/body_sky.py _minute_from -> backend/astrolog/api/sky_events.py _day: diversa perche' va in su al minuto intero; quella all'inizio del giorno in UTC
+backend/astrolog/spine/body_sky.py _minute_from -> backend/astrolog/units.py whole_minutes: diversa perche' porta un istante in su; quella arrotonda una durata al minuto piu' vicino
+backend/astrolog/spine/body_sky.py _moons -> backend/astrolog/spine/body_sky.py MoonStretch: diversa perche' e' la funzione; quella la riga che da'
+backend/astrolog/spine/body_sky.py _moons -> backend/astrolog/api/sky_events.py _shadows: diversa perche' da' ogni passaggio della notte tagliato a quando si riprende; quella le ombre intere come eventi dei mesi, anche due insieme
+backend/astrolog/spine/body_sky.py _moons -> backend/astrolog/catalog/load.py beside_the_moon: diversa perche' riguarda le lune di Giove; quella la grandezza di un oggetto contro la Luna piena
+backend/astrolog/spine/body_sky.py _moons -> backend/astrolog/weather/verdict.py is_clear: diversa perche' taglia i passaggi alle ore riprendibili; quella dice se un'ora e' serena
+backend/astrolog/spine/body_sky.py _moons -> backend/astrolog/ephemeris/jovian.py passages: diversa perche' taglia al sito e ai minuti interi; quella trova i passaggi senza sito, e la usa
+frontend/src/api/solare.ts LunaDiGiove -> frontend/src/PlannerEventiDati.ts nomeDellaLuna: diversa perche' e' il tipo generato dall'API; quella il nome tradotto
+frontend/src/api/solare.ts LunaDiGiove -> frontend/src/PianoDellaNotteDati.ts Luna: diversa perche' e' una luna di Giove; quella la riga della Luna nel piano della notte
+frontend/src/api/solare.ts LunaDiGiove -> frontend/src/PlannerSolareLune.tsx LuneDiGiove: diversa perche' e' il tipo; quella il disegno che lo riceve
+frontend/src/api/solare.ts LunaDiGiove -> frontend/src/Impostazioni.tsx Luna: diversa perche' e' una luna di Giove; quella la sezione Luna delle Impostazioni
+frontend/src/api/solare.ts LunaDiGiove -> frontend/src/api/solare.ts PassaggioDiLuna: diversa perche' e' una luna a un istante, col posto; quella un tratto della notte
+frontend/src/api/solare.ts PassaggioDiLuna -> backend/astrolog/ephemeris/jovian.py Crossing: diversa perche' e' il tipo TS di un tratto; quella l'elenco dei tipi di passaggio
+frontend/src/api/solare.ts PassaggioDiLuna -> backend/astrolog/spine/body_sky.py MoonStretch: diversa perche' e' solo il nome italiano del tipo generato dall'OpenAPI; quella la forma vera
+frontend/src/api/solare.ts PassaggioDiLuna -> frontend/src/PianoDellaNotteDati.ts Luna: diversa perche' e' il tratto di una luna di Giove; quella la riga della Luna nel piano della notte
+frontend/src/api/solare.ts PassaggioDiLuna -> frontend/src/api/solare.ts LunaDiGiove: diversa perche' e' un tratto della notte; quella una luna a un istante, col posto
+frontend/src/api/solare.ts PassaggioDiLuna -> frontend/src/Impostazioni.tsx Luna: diversa perche' e' il tratto di una luna di Giove; quella la sezione Luna delle Impostazioni
+frontend/src/PlannerEtichetta.tsx Etichetta -> frontend/src/ImpostazioniRiconoscitore.tsx Voce: diversa perche' e' testo SVG sul cielo; quella una riga con etichetta in una carta
+frontend/src/PlannerEtichetta.tsx Etichetta -> frontend/src/RicercaCurva.tsx Scritta: diversa perche' sta sul cielo, bianca e forte col bordo scuro che la stacca; quella e' una nota tenue sul fondo di un grafico
+frontend/src/PlannerEtichetta.tsx Etichetta -> frontend/src/DashboardTelefono.tsx ColonnaTelefono: diversa perche' e' una parola sul cielo; quella la colonna di carte del telefono
+frontend/src/PlannerEtichetta.tsx Etichetta -> frontend/src/ImpostazioniScansioni.tsx Riga: diversa perche' e' testo SVG sul cielo; quella una riga con etichetta in una carta
+frontend/src/PlannerEtichetta.tsx Etichetta -> frontend/src/Domanda.tsx Nota: diversa perche' e' testo SVG sul cielo; quella una nota sotto le scelte di una domanda
+frontend/src/PlannerEventiPosti.ts raggioVisibile -> frontend/src/ImpostazioniSitiOrizzonte.tsx Lettere: diversa perche' e' il raggio di un pianeta in pixel; quella scrive gradi e punti cardinali
+frontend/src/PlannerEventiPosti.ts raggioVisibile -> frontend/src/ImpostazioniSitiOrizzonte.tsx daDove: diversa perche' e' il raggio di un pianeta in pixel; quella l'altezza minima che conta
+frontend/src/PlannerEventiPosti.ts raggioVisibile -> frontend/src/PlannerDati.ts altezzaDelMese: diversa perche' e' un raggio da secondi d'arco; quella la barra di un mese da ore
+frontend/src/PlannerEventiPosti.ts raggioVisibile -> frontend/src/api/ricerca.ts Minimo: diversa perche' e' il raggio di un pianeta in pixel; quella il minimo di una stella variabile
+frontend/src/PlannerEventiScena.tsx LuneAccanto -> frontend/src/PlannerSolareLune.tsx LuneDiGiove: diversa perche' chiede le lune e le mette accanto alle ombre di un evento; quella le disegna, e la usa
+frontend/src/PlannerEventiScena.tsx LuneAccanto -> frontend/src/PlannerSolareLune.tsx CartaDelleLune: diversa perche' disegna nel campo di un evento; quella e' l'elenco dei passaggi della notte
+frontend/src/PlannerEventiScena.tsx LuneAccanto -> frontend/src/TuttoDellOggetto.tsx lune: diversa perche' disegna le lune di Giove; quella dice quante Lune piene e' grande un oggetto
+frontend/src/PlannerEventiScena.tsx LuneAccanto -> frontend/src/PlannerSolareScena.tsx Segni: diversa perche' mette le sole lune nella scena di un evento; quella tutti i segni sul corpo del Sistema solare
+frontend/src/PlannerEventiScena.tsx LuneAccanto -> frontend/src/PlannerEventiScena.tsx ScenaDellEvento: diversa perche' e' un pezzo della scena; quella la scena intera, che la usa
+frontend/src/PlannerSolareLune.tsx Luna -> frontend/src/DashboardNotte.tsx notaDelBuio: diversa perche' disegna una luna di Giove; quella scrive il buio nella legenda
+frontend/src/PlannerSolareLune.tsx Luna -> frontend/src/PlannerEventiDati.ts nomeDellaLuna: diversa perche' disegna una luna di Giove; quella ne da' il nome tradotto
+frontend/src/PlannerSolareLune.tsx Luna -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' disegna una luna di Giove; quella la fascia del buio su un grafico
+frontend/src/PlannerSolareLune.tsx Luna -> frontend/src/Stanotte.tsx fraseDellaLuna: diversa perche' disegna una luna di Giove; quella scrive la frase della Luna di stanotte
+frontend/src/PlannerSolareLune.tsx Luna -> frontend/src/Stanotte.tsx buioDellaNotte: diversa perche' disegna una luna di Giove; quella scrive il buio e i tratti senza Luna
+frontend/src/PlannerSolareLune.tsx LuneDiGiove -> frontend/src/PlannerEventiScena.tsx LuneAccanto: diversa perche' disegna le quattro lune; quella le chiede per un evento e usa questa
+frontend/src/PlannerSolareLune.tsx LuneDiGiove -> frontend/src/PlannerSolareLune.tsx CartaDelleLune: diversa perche' e' il disegno a un istante; quella l'elenco dei passaggi della notte
+frontend/src/PlannerSolareLune.tsx LuneDiGiove -> frontend/src/api/solare.ts LunaDiGiove: diversa perche' e' il disegno; quella il tipo di una luna
+frontend/src/PlannerSolareLune.tsx LuneDiGiove -> frontend/src/TuttoDellOggetto.tsx lune: diversa perche' disegna le lune di Giove; quella dice quante Lune piene e' grande un oggetto
+frontend/src/PlannerSolareLune.tsx LuneDiGiove -> frontend/src/PlannerSolareLune.tsx Luna: diversa perche' mette le quattro, i nomi e le ombre; quella ne disegna una, e la usa
+frontend/src/PlannerSolareLune.tsx inCorso -> frontend/src/PlannerEventiDati.ts eventiFra: diversa perche' dice se un passaggio e' in corso all'ora guardata; quella sceglie gli eventi di un periodo
+frontend/src/PlannerSolareLune.tsx inCorso -> frontend/src/DashboardNotte.tsx asseDi: diversa perche' confronta un istante con un tratto; quella fa l'asse delle ore di un grafico
+frontend/src/PlannerSolareLune.tsx inCorso -> frontend/src/RicercaCurva.tsx oraDi: diversa perche' confronta un istante con un tratto; quella scrive un'ora UT
+frontend/src/PlannerSolareLune.tsx inCorso -> frontend/src/tempo.ts dataLi: diversa perche' confronta un istante con un tratto; quella da' la data nel fuso di un sito
+frontend/src/PlannerSolareLune.tsx inCorso -> frontend/src/PianoDellaNotteDati.ts adesso: diversa perche' confronta un istante con un tratto; quella mette la linea di adesso su un asse
+frontend/src/PlannerSolareLune.tsx CartaDelleLune -> frontend/src/PlannerEventiScena.tsx LuneAccanto: diversa perche' e' l'elenco dei passaggi della notte; quella il disegno delle lune in un evento
+frontend/src/PlannerSolareLune.tsx CartaDelleLune -> frontend/src/PlannerSolareLune.tsx LuneDiGiove: diversa perche' e' l'elenco dei passaggi della notte; quella il disegno a un istante
+frontend/src/PlannerSolareLune.tsx CartaDelleLune -> frontend/src/PlannerSolareTerminatore.tsx CartaDelTerminatore: diversa perche' elenca i passaggi delle lune di Giove con le ore; quella i rilievi della Luna col Sole basso
+frontend/src/PlannerSolareLune.tsx CartaDelleLune -> frontend/src/PlannerSolareRipresa.tsx CartaDellaRipresa: diversa perche' dice cosa fanno le lune; quella setup, Barlow e filtri
+frontend/src/PlannerSolareLune.tsx CartaDelleLune -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' elenca i passaggi delle lune; quella il momento migliore del corpo
+frontend/src/PlannerSolareLune.tsx sullaRosa -> frontend/src/PlannerSolareScena.tsx rosaDa: diversa perche' dice si' o no a un nome vicino a nord ed est; quella da' solo il punto dell'angolo di nord ed est
+frontend/src/PlannerSolareLune.tsx sullaRosa -> frontend/src/PlannerSolareScena.tsx Rosa: diversa perche' dice si' o no a un nome vicino a nord ed est; quella disegna nord ed est
+frontend/src/PlannerSolareLune.tsx sullaRosa -> frontend/src/PlannerSolareLune.tsx LuneDiGiove: diversa perche' dice si' o no a un nome vicino a nord ed est; quella disegna le quattro lune con le ombre
+frontend/src/PlannerSolareLune.tsx sullaRosa -> frontend/src/PlannerSolareLune.tsx Luna: diversa perche' dice si' o no a un nome vicino a nord ed est; quella disegna una luna col suo nome
+frontend/src/PlannerSolareLune.tsx sullaRosa -> frontend/src/PlannerEventiScena.tsx LuneAccanto: diversa perche' dice si' o no a un nome vicino a nord ed est; quella mette le lune nel disegno di un evento
+frontend/src/PlannerSolareLune.tsx LuneDiGiove -> frontend/src/PlannerSolareLune.tsx sullaRosa: diversa perche' disegna le quattro lune con le ombre; quella dice si' o no a un nome vicino a nord ed est
+frontend/src/PlannerSolareLune.tsx LuneDiGiove -> frontend/src/PlannerSolareScena.tsx rosaDa: diversa perche' disegna le quattro lune con le ombre; quella da' solo il punto dell'angolo di nord ed est
+frontend/src/PlannerSolareLune.tsx CartaDelleLune -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' elenca i passaggi delle lune nella notte; quella mette in colonna tutte le carte del corpo
+frontend/src/PlannerSolareScena.tsx rosaDa -> frontend/src/PlannerSolareLune.tsx sullaRosa: diversa perche' da' solo il punto dell'angolo di nord ed est; quella dice si' o no a un nome vicino a nord ed est
+frontend/src/PlannerSolareScena.tsx rosaDa -> frontend/src/PlannerSolareScena.tsx Rosa: diversa perche' da' solo il punto dell'angolo di nord ed est; quella disegna nord ed est
+frontend/src/PlannerSolareScena.tsx rosaDa -> frontend/src/PlannerSolareLune.tsx LuneDiGiove: diversa perche' da' solo il punto dell'angolo di nord ed est; quella disegna le quattro lune con le ombre
+frontend/src/PlannerSolareScena.tsx rosaDa -> frontend/src/PlannerSolareDati.ts zonaFra: diversa perche' da' solo il punto dell'angolo di nord ed est; quella fa la zona del mosaico da due angoli
+frontend/src/PlannerSolareScena.tsx rosaDa -> frontend/src/PlannerSolareScena.tsx Segni: diversa perche' da' solo il punto dell'angolo di nord ed est; quella mette insieme tutti i segni sopra il corpo
+frontend/src/PlannerSolareScena.tsx Rosa -> frontend/src/PlannerSolareScena.tsx rosaDa: diversa perche' disegna nord ed est; quella da' solo il punto dell'angolo di nord ed est
+frontend/src/PlannerSolareScena.tsx Rosa -> frontend/src/PlannerSolareLune.tsx sullaRosa: diversa perche' disegna nord ed est; quella dice si' o no a un nome vicino a nord ed est
+frontend/src/PlannerSolareScena.tsx Segni -> frontend/src/PlannerEventiScena.tsx LuneAccanto: diversa perche' mette insieme tutti i segni sopra il corpo; quella mette le lune nel disegno di un evento
+frontend/src/PlannerSolareScena.tsx Segni -> frontend/src/PlannerSolareScena.tsx Sole: diversa perche' mette insieme tutti i segni sopra il corpo; quella disegna la foto del Sole
+frontend/src/PlannerSolareLune.tsx Luna -> frontend/src/PlannerSolareLune.tsx sullaRosa: diversa perche' disegna una luna col suo nome; quella dice si' o no a un nome vicino a nord ed est
+frontend/src/PlannerSolareLune.tsx Luna -> frontend/src/PlannerSolareLune.tsx LuneDiGiove: diversa perche' disegna una luna col suo nome; quella disegna le quattro lune con le ombre
+frontend/src/PlannerSolareLune.tsx Luna -> frontend/src/Impostazioni.tsx Luna: diversa perche' disegna una luna col suo nome; quella apre la sezione Luna delle Impostazioni
+frontend/src/PlannerSolareLune.tsx Luna -> frontend/src/MeteoMisure.tsx fattoriDellaTendenza: diversa perche' disegna una luna col suo nome; quella dice che cosa fa la tendenza del meteo
+frontend/src/PlannerSolareScena.tsx rosaDa -> frontend/src/PlannerSolareLune.tsx Luna: diversa perche' da' solo il punto dell'angolo di nord ed est; quella disegna una luna col suo nome

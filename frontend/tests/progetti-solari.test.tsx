@@ -69,6 +69,7 @@ const corpo = (body: string, best: unknown) => ({
     curve: [],
     bands: [],
     red_spot: [],
+    moons: [],
   },
 })
 const MEGLIO = {

@@ -1,5 +1,5 @@
-"""The four great moons of Jupiter and their shadows on it (contract: docs/domini/eventi.md): the
-L1.2 theory of the IMCCE, its numbers and licence in `galilean/`."""
+"""The four great moons of Jupiter and their shadows on it (docs/domini/eventi.md and
+sistema-solare.md): the L1.2 theory of the IMCCE, its numbers and licence in `galilean/`."""
 
 import datetime as dt
 import json
@@ -14,7 +14,7 @@ import numpy as np
 from skyfield.constants import AU_KM, C_AUDAY
 
 from . import bodies
-from .globe import FLATTENING, J2000_JD, RADIUS_KM, pole_and_meridian
+from .globe import FLATTENING, J2000_JD, RADIUS_KM, diameter_arcsec, pole_and_meridian
 from .sky_plane import dot, offset_arcsec, unit
 from .target import Span, above, intersect
 
@@ -23,8 +23,8 @@ _EPOCH_JD = 2433282.5
 # Minutes between two samples while the shadows are searched, seconds when one is measured: the
 # shortest that matters, a shadow at the pole, lasts longer.
 _SEARCH_MIN, _FINE_S = 4, 30  # [T]
-# Hours looked at on each side of a shadow for the moon that casts it: the slowest, Callisto, takes
-# under five to cross.
+# Hours looked at on each side of a stretch, so that nothing is cut at its edge: the slowest,
+# Callisto, takes under five to cross.
 _SIDE_H = 5  # [T]
 # Days between two places of Jupiter while searching: between them the line bends by arcseconds.
 _PLACES_DAYS = 1  # [T]
@@ -37,6 +37,45 @@ class GalileanMoon(StrEnum):
     EUROPA = "europa"
     GANYMEDE = "ganymede"
     CALLISTO = "callisto"
+
+
+# Mean radii, km. [C JPL Horizons, physical data of 501-504]
+MOON_RADIUS_KM = {
+    GalileanMoon.IO: 1821.49, GalileanMoon.EUROPA: 1560.8, GalileanMoon.GANYMEDE: 2631.2,
+    GalileanMoon.CALLISTO: 2410.3,
+}  # fmt: skip
+
+
+class Crossing(StrEnum):
+    """What a moon does with Jupiter, one at a time: over it, behind it, or beside it but in its
+    shadow; and, whatever the moon does, its own shadow over Jupiter."""
+
+    FRONT = "front"
+    BEHIND = "behind"
+    ECLIPSED = "eclipsed"
+    SHADOW = "shadow"
+
+
+@dataclass(frozen=True, slots=True)
+class MoonPassage:
+    """A moon's crossing from its start to its end, by the moon's centre."""
+
+    moon: GalileanMoon
+    kind: Crossing
+    starts: dt.datetime
+    ends: dt.datetime
+
+
+@dataclass(frozen=True, slots=True)
+class MoonThen:
+    """One of Jupiter's moons at an instant: places in arcsec West and South of its middle. `doing`
+    is never `shadow`: null is beside it in the sunlight; `shadow` null, not on the side we see."""
+
+    moon: GalileanMoon
+    place: tuple[float, float]
+    diameter_arcsec: float
+    doing: Crossing | None
+    shadow: tuple[float, float] | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,20 +209,37 @@ def _cast(at: np.ndarray, light: np.ndarray, pole: np.ndarray) -> _Cast:
     return _Cast(inside, at + light * reach)
 
 
-def _shown(j: _Jupiter, cast: _Cast) -> np.ndarray:
-    """How far inside the shadow is, km, where the Earth sees it: past the limb it is not seen."""
+def _shown(cast: _Cast, pole: np.ndarray, towards: np.ndarray) -> np.ndarray:
+    """How far inside the spot is, km, for who looks along `towards` too: past the limb the Earth
+    does not see it, past the terminator the Sun does not light it."""
     k = 1 / (1 - FLATTENING["jupiter"])
-    out = unit(cast.spot_km + j.pole * dot(cast.spot_km, j.pole) * (k * k - 1))
-    faces = -dot(out, j.from_earth) * RADIUS_KM["jupiter"]
-    return np.where(np.isnan(faces), cast.inside_km, np.minimum(cast.inside_km, faces))
+    out = unit(cast.spot_km + pole * dot(cast.spot_km, pole) * (k * k - 1))
+    faces = -dot(out, towards)
+    # as deep as on a sphere: even in time at the edge, where the slope of the ground is not
+    deep = np.sign(faces) * (1 - np.sqrt(1 - np.minimum(faces**2, 1))) * RADIUS_KM["jupiter"]
+    return np.where(np.isnan(deep), cast.inside_km, np.minimum(cast.inside_km, deep))
 
 
-def _on_disc(j: _Jupiter, instants: Sequence[dt.datetime], cast: _Cast) -> np.ndarray:
-    """Where the shadow falls in the picture of Jupiter."""
+def _crossed(j: _Jupiter, at: np.ndarray, shadow: _Cast) -> dict[Crossing, np.ndarray]:
+    """How far inside each crossing a moon is, km, negative outside. Only what is seen, as the
+    IMCCE counts it: over the lit part of the disc, and in the shadow while not behind it."""
+    # the globe is the same from both sides: behind it is in front of it, turned around
+    behind = _cast(-at, j.from_earth, j.pole).inside_km
+    dark = _cast(-at, j.from_sun, j.pole).inside_km
+    return {
+        Crossing.FRONT: _shown(_cast(at, j.from_earth, j.pole), j.pole, j.from_sun),
+        Crossing.BEHIND: behind,
+        Crossing.ECLIPSED: np.minimum(dark, -behind),
+        Crossing.SHADOW: _shown(shadow, j.pole, j.from_earth),
+    }
+
+
+def _on_disc(j: _Jupiter, instants: Sequence[dt.datetime], at_km: np.ndarray) -> np.ndarray:
+    """Where something at `at_km` from Jupiter's centre is in the picture of it."""
     seen = bodies.astrometric("jupiter", instants)
     place = np.asarray(seen.position.au) * AU_KM
     t = bodies.as_times(instants)
-    return offset_arcsec(j.from_earth, np.asarray(t.M)[2], unit(place + cast.spot_km))
+    return offset_arcsec(j.from_earth, np.asarray(t.M)[2], unit(place + at_km))
 
 
 def _nearest(spans: Sequence[Span], start: dt.datetime, end: dt.datetime) -> Span | None:
@@ -191,20 +247,25 @@ def _nearest(spans: Sequence[Span], start: dt.datetime, end: dt.datetime) -> Spa
     return next((s for s in spans if s[0] < end and s[1] > start), None)
 
 
+def _finely(start: dt.datetime, end: dt.datetime) -> list[dt.datetime]:
+    """The instants that measure a stretch, with room on each side."""
+    side = dt.timedelta(hours=_SIDE_H)
+    count = int((end - start + 2 * side).total_seconds() // _FINE_S)
+    return [start - side + dt.timedelta(seconds=_FINE_S * i) for i in range(count + 1)]
+
+
 def _measured(moon: GalileanMoon, around: Span) -> Shadow | None:
     """A shadow found by the search, to the second; None when it only grazed between samples."""
-    side = dt.timedelta(hours=_SIDE_H)
-    first = around[0] - side
-    count = int((around[1] - around[0] + 2 * side).total_seconds() // _FINE_S)
-    instants = [first + dt.timedelta(seconds=_FINE_S * i) for i in range(count + 1)]
+    instants = _finely(*around)
     j = _jupiter(instants)
     at = place_km(moon, j.tt_jd)
     cast = _cast(at, j.from_sun, j.pole)
-    found = _nearest(above(instants, _shown(j, cast).tolist()), *around)
+    crossed = _crossed(j, at, cast)
+    found = _nearest(above(instants, crossed[Crossing.SHADOW].tolist()), *around)
     if found is None or not any(found[0] <= t <= found[1] for t in instants):
         return None
-    own = _nearest(above(instants, _cast(at, j.from_earth, j.pole).inside_km.tolist()), *found)
-    places = _on_disc(j, instants, cast)
+    own = _nearest(above(instants, crossed[Crossing.FRONT].tolist()), *found)
+    places = _on_disc(j, instants, cast.spot_km)
     inside = [i for i, t in enumerate(instants) if found[0] <= t <= found[1]]
     a, b = (tuple(places[:, i].tolist()) for i in (inside[0], inside[-1]))
     return Shadow(moon, *found, a, b, *(own or (None, None)))
@@ -225,3 +286,39 @@ def shadows(
             if one is not None:
                 found.append(one)
     return sorted(found, key=lambda s: s.enters)
+
+
+def passages(start: dt.datetime, end: dt.datetime) -> list[MoonPassage]:
+    """Every crossing that touches the stretch, whole even where it began before, in time order."""
+    instants = _finely(start, end)
+    j = _jupiter(instants)
+    found = []
+    for moon in GalileanMoon:
+        at = place_km(moon, j.tt_jd)
+        for kind, inside in _crossed(j, at, _cast(at, j.from_sun, j.pole)).items():
+            spans = above(instants, inside.tolist())
+            found += [MoonPassage(moon, kind, *s) for s in spans if intersect([s], [(start, end)])]
+    return sorted(found, key=lambda p: p.starts)
+
+
+def moons_at(instant: dt.datetime) -> list[MoonThen]:
+    """The four as they are seen at an instant, from East to West."""
+    j = _jupiter([instant])
+    seen = bodies.astrometric("jupiter", [instant])
+    away_km = float(np.linalg.norm(np.asarray(seen.position.km)))
+    out = []
+    for moon in GalileanMoon:
+        at = place_km(moon, j.tt_jd)
+        shadow = _cast(at, j.from_sun, j.pole)
+        doing = {k for k, inside in _crossed(j, at, shadow).items() if inside[0] > 0}
+        place, spot = (_on_disc(j, [instant], v)[:, 0].tolist() for v in (at, shadow.spot_km))
+        out.append(
+            MoonThen(
+                moon,
+                (place[0], place[1]),
+                float(diameter_arcsec(MOON_RADIUS_KM[moon], away_km)),
+                next(iter(doing - {Crossing.SHADOW}), None),
+                (spot[0], spot[1]) if Crossing.SHADOW in doing else None,
+            )
+        )
+    return sorted(out, key=lambda m: m.place[0])

@@ -1,8 +1,7 @@
-import type { ReactNode } from "react"
-
 import type { Evento } from "./api/eventi"
 import { useCampoDelCorpo, useCorpo, useSoleDiOggi } from "./api/solare"
 import { oraDelSito, t, unisci } from "./i18n"
+import { Etichetta } from "./PlannerEtichetta"
 import {
   durataSulDisco,
   momento,
@@ -23,7 +22,8 @@ import {
 import { fasiDellEvento } from "./PlannerEventiTesti"
 import { type Punto, angolo, nomeDelCorpo, tintaDelCorpo } from "./PlannerSolareDati"
 import { type Misure, useMisure } from "./PlannerSolareGesti"
-import { Globo, Rosa, Sensore, Sole } from "./PlannerSolareScena"
+import { LuneDiGiove } from "./PlannerSolareLune"
+import { Globo, Rosa, rosaDa, Sensore, Sole } from "./PlannerSolareScena"
 
 // the clip that keeps the Earth's shadow on the Moon
 const RITAGLIO = "eventi-luna"
@@ -32,27 +32,6 @@ const RITAGLIO = "eventi-luna"
 interface Disegno {
   e: Evento
   vista: VistaDellEvento
-}
-
-/** A word over the sky, with its dark edge. */
-function Etichetta({
-  x,
-  y,
-  verso = "middle",
-  children,
-}: Punto & { verso?: "start" | "middle" | "end"; children: ReactNode }) {
-  return (
-    <text
-      x={x}
-      y={y}
-      textAnchor={verso}
-      fill="var(--bianco)"
-      data-peso="forte"
-      className="al-c-planner-eventi__etichetta"
-    >
-      {children}
-    </text>
-  )
 }
 
 /** The way something goes over the disc. */
@@ -216,6 +195,19 @@ function Ombre({ e, vista }: Disegno) {
   })
 }
 
+/** Jupiter's moons beside the shadows; a shadow is drawn by its way. */
+function LuneAccanto({ e, vista, box }: Disegno & { box: Misure }) {
+  const lune = useCorpo(e.body, e.at, e.type === "shadow").data?.face?.moons ?? []
+  return (
+    <LuneDiGiove
+      lune={lune.map((l) => ({ ...l, shadow: null }))}
+      k={vista.k}
+      r={vista.posto.r}
+      rosa={rosaDa(box.w, vista.posto)}
+    />
+  )
+}
+
 /** The main body as it is then; a globe waits for its face. */
 function Protagonista({ e, vista, box }: Disegno & { box: Misure }) {
   const sole = useSoleDiOggi(e.body === "sun" ? "white" : null)
@@ -323,6 +315,7 @@ export function ScenaDellEvento({
                 <Eclisse e={e} vista={vista} />
                 <Occultazione e={e} vista={vista} />
                 <Ombre e={e} vista={vista} />
+                <LuneAccanto e={e} vista={vista} box={box} />
                 <Passaggio e={e} vista={vista} sito={sito} />
               </g>
               <Coppia e={e} vista={vista} />

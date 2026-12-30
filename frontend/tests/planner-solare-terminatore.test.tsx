@@ -58,6 +58,7 @@ const LUNA = {
     second_system_deg: null,
     red_spot_deg: null,
     map_east_deg: 0,
+    moons: [],
   },
   season: null,
   here: {
@@ -72,6 +73,7 @@ const LUNA = {
     curve: [{ at: ORA, altitude_deg: 50, floor_deg: 30, usable: true, seeing_arcsec: null }],
     bands: [],
     red_spot: [],
+    moons: [],
   },
 }
 const CAMPO = {

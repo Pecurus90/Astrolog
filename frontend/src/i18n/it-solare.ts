@@ -148,6 +148,16 @@ export const itSolare = {
   "solar.note.spot.none": "Nessun passaggio con Giove sopra {alt}.",
   "solar.note.planets":
     "Posa sotto 30 ms, almeno 30 fotogrammi al secondo; area di ripresa stretta attorno al disco.",
+  "solar.moons": "Lune di Giove",
+  "solar.moons.how":
+    "Con Giove sopra {alt}. Un clic porta l'ora l\u00ec; con \u2212 allarghi il disegno fino a Callisto.",
+  "solar.moons.none":
+    "In questa notte, con Giove sopra {alt}, nessuna luna gli passa davanti, dietro o nell'ombra.",
+  "solar.moons.front": "davanti a Giove",
+  "solar.moons.behind": "dietro Giove",
+  "solar.moons.eclipsed": "nell'ombra di Giove",
+  "solar.moons.shadow": "la sua ombra su Giove",
+  "solar.moons.dark": "nell'ombra",
   "solar.terminator": "Sul terminatore",
   "solar.terminator.how":
     "Il Sole \u00e8 sotto {alt}: ombre lunghe. Un clic porta il campo l\u00ec.",

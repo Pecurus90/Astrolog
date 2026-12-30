@@ -13,6 +13,7 @@ import {
   SceltaDelSetup,
 } from "./PlannerSolareComandi"
 import { nomeDelCorpo } from "./PlannerSolareDati"
+import { CartaDelleLune } from "./PlannerSolareLune"
 import { CartaDelQuando } from "./PlannerSolareQuando"
 import { CartaDellaRipresa } from "./PlannerSolareRipresa"
 import { SalvaDelCorpo } from "./PlannerSolareSalva"
@@ -123,6 +124,7 @@ function Fianco({
               onOra={piano.setAt}
             />
             {corpo === "moon" && <CartaDelTerminatore piano={piano} />}
+            {corpo === "jupiter" && <CartaDelleLune dati={dati} piano={piano} />}
             <CartaDellaRipresa corpo={corpo} dati={dati} piano={piano} />
           </>
         ) : (

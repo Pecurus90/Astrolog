@@ -144,6 +144,16 @@ export const enSolare = {
   "solar.note.spot.none": "No passage with Jupiter above {alt}.",
   "solar.note.planets":
     "Exposure under 30 ms, at least 30 frames per second; capture area close around the disc.",
+  "solar.moons": "Jupiter's moons",
+  "solar.moons.how":
+    "With Jupiter above {alt}. A click takes the hour there; \u2212 widens the drawing as far as Callisto.",
+  "solar.moons.none":
+    "On this night, with Jupiter above {alt}, no moon passes in front of it, behind it or in its shadow.",
+  "solar.moons.front": "in front of Jupiter",
+  "solar.moons.behind": "behind Jupiter",
+  "solar.moons.eclipsed": "in Jupiter's shadow",
+  "solar.moons.shadow": "its shadow on Jupiter",
+  "solar.moons.dark": "in shadow",
   "solar.terminator": "On the terminator",
   "solar.terminator.how": "The Sun is under {alt}: long shadows. A click takes the field there.",
   "solar.terminator.none": "At this hour no crater or relief has the Sun under {alt}.",

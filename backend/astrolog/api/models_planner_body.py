@@ -5,8 +5,9 @@ from pydantic import BaseModel, Field
 
 from ..ephemeris.bodies import Body
 from ..ephemeris.globe import SeasonKind
+from ..ephemeris.jovian import MoonThen
 from ..levels import Verdict
-from ..spine.body_sky import Passage
+from ..spine.body_sky import MoonStretch, Passage
 from ..spine.planner_list import SkyState
 from ..spine.planner_setups import SeeingState
 from .models_weather import SkyBandOut
@@ -48,6 +49,7 @@ class BodyFace(BaseModel):
         description="Of the body's map (`GET /planner/globes`), the longitude eastward in the "
         "middle of the disc; Jupiter's has the Red Spot at 0, so it is where the settings say."
     )
+    moons: list[MoonThen] = Field(description="Jupiter's four, from East to West; else empty.")
 
 
 class BodySeeing(BaseModel):
@@ -135,6 +137,10 @@ class BodyHere(BaseModel):
     curve: list[BodyCurvePoint]
     bands: list[SkyBandOut]
     red_spot: list[Passage] = Field(description="Jupiter's, in the curve's hours.")
+    moons: list[MoonStretch] = Field(
+        description="Of Jupiter's moons, those of the curve's hours while Jupiter can be shot, in "
+        "time order. A moon eclipsed and then behind is two of them, one after the other."
+    )
 
 
 class PlannerBody(BaseModel):

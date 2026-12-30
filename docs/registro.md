@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 915; senza fonte: 0.
-Fonti: C norma: 383; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 323.
+Valori: 916; senza fonte: 0.
+Fonti: C norma: 384; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 323.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -658,6 +658,8 @@ Fonti: C norma: 383; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | _EPOCH_JD | `2433282.5` | C IMCCE L1.2: Julian day 2433282.5, 1950 January 1.0 TT |
 | (_SEARCH_MIN, _FINE_S) | `4, 30` | T |
 | _SIDE_H | `5` | T |
+| MOON_RADIUS_KM | `GalileanMoon.IO: 1821.49, GalileanMoon.EUROPA: 1560.8, GalileanMoon...` | C JPL Horizons, physical data of 501-504 |
+| MOON_RADIUS_KM | `GalileanMoon.CALLISTO: 2410.3,` | C JPL Horizons, physical data of 501-504 |
 
 ### ephemeris/kepler.py
 

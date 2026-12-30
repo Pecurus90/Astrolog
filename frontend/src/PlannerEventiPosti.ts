@@ -92,8 +92,9 @@ export function viaDelSatellite(s: PassaggioDiSatellite, k: number, r: number) {
   }
 }
 
-/** A planet's radius on the screen, never under what one can see. */
-export const raggioVisibile = (arcsec: number, k: number): number => Math.max((arcsec / 2) * k, 3)
+/** A planet's or a moon's radius on the screen, never under what one can see. */
+export const raggioVisibile = (arcsec: number, k: number, minimo = 3): number =>
+  Math.max((arcsec / 2) * k, minimo)
 
 /** The two ends of a line of the backend, px, and a point at a share of it. */
 export function lineaSulDisco(

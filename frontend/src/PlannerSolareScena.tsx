@@ -31,6 +31,7 @@ import {
   useVista,
 } from "./PlannerSolareGesti"
 import { creaGlobo } from "./PlannerSolareGlobo"
+import { LuneDiGiove } from "./PlannerSolareLune"
 import type { PianoSolare } from "./PlannerSolareStato"
 
 // the clip that keeps only the Sun's disc of its picture
@@ -217,10 +218,17 @@ export function Sensore({
   )
 }
 
+/** The corner of North and East, px from the middle of a body. */
+export const rosaDa = (largo: number, { cx, cy }: Pick<Posto, "cx" | "cy">): Punto => ({
+  x: largo - 28 - cx,
+  y: 128 - cy,
+})
+
 /** North and East, at the top right of the sky. */
 export function Rosa({ largo }: { largo: number }) {
+  const { x, y } = rosaDa(largo, { cx: 0, cy: 0 })
   return (
-    <g transform={`translate(${largo - 28} 128)`} stroke="var(--bianco)" strokeWidth={1.5}>
+    <g transform={`translate(${x} ${y})`} stroke="var(--bianco)" strokeWidth={1.5}>
       <path d="M0 -26V0H-26" fill="none" />
       <text y={-31} textAnchor="middle" fill="var(--bianco)" stroke="none">
         {t("unit.compass.N")}
@@ -232,7 +240,7 @@ export function Rosa({ largo }: { largo: number }) {
   )
 }
 
-/** Over the body: the Moon's terminator, the sensor or the panels, the zone, North and East. */
+/** Over the body: the Moon's terminator, Jupiter's moons, the sensor or the panels, the zone, North and East. */
 function Segni({
   corpo,
   faccia,
@@ -257,6 +265,9 @@ function Segni({
     >
       <g transform={`translate(${posto.cx} ${posto.cy})`}>
         {corpo === "moon" && <Terminatore faccia={faccia} r={posto.r} />}
+        {corpo === "jupiter" && (
+          <LuneDiGiove lune={faccia.moons} k={k} r={posto.r} rosa={rosaDa(box.w, posto)} />
+        )}
         {conMosaico && <Pannelli corpo={corpo} campo={campo} k={k} />}
         {conMosaico && zona && (
           <rect

@@ -13,7 +13,7 @@ import numpy as np
 from ..clock import night_of, night_window
 from ..db import config
 from ..db.config import Preferences
-from ..ephemeris import RISESET_DEG, bodies, globe, sun, target
+from ..ephemeris import RISESET_DEG, bodies, globe, jovian, sun, target
 from ..ephemeris.airmass import SEEING_POWER, airmass_of, apparent_altitude
 from ..ephemeris.bodies import Body
 from ..ephemeris.grid import night_grid
@@ -82,6 +82,18 @@ class Passage:
 
 
 @dataclass(frozen=True, slots=True)
+class MoonStretch:
+    """A moon of Jupiter over it, behind it or in its shadow, or its shadow over it, in whole
+    minutes; `go_at`: the first of them Jupiter can be shot at."""
+
+    moon: jovian.GalileanMoon
+    kind: jovian.Crossing
+    starts_at: dt.datetime
+    ends_at: dt.datetime
+    go_at: dt.datetime
+
+
+@dataclass(frozen=True, slots=True)
 class BodySky:
     """A body from the site at an instant and after it."""
 
@@ -94,6 +106,7 @@ class BodySky:
     curve: list[CurvePoint]
     bands: list[sun.SkyBand]
     passages: list[Passage]
+    moons: list[MoonStretch]
 
 
 class _Window(NamedTuple):
@@ -270,6 +283,31 @@ def _passages(s: Samples, w: _Window, prefs: Preferences, zone: dt.tzinfo) -> li
     return out
 
 
+# The step of the hours a moon is told by.
+_MINUTE = dt.timedelta(minutes=1)
+
+
+def _minute_from(at: dt.datetime) -> dt.datetime:
+    """The first whole minute not before an instant."""
+    down = at.replace(second=0, microsecond=0)
+    return down if down == at else down + _MINUTE
+
+
+def _moons(s: Samples, w: _Window, zone: dt.tzinfo) -> list[MoonStretch]:
+    """What Jupiter's moons do in the window while it can be shot. The minutes are the ones wholly
+    inside, so the hour a line says is one the picture shows it at."""
+    usable = target.intersect(target.above(s.instants, s.margin.tolist()), [(w.start, w.end)])
+    out = []
+    for p in jovian.passages(w.start, w.end):
+        first, last = _minute_from(p.starts), p.ends.replace(second=0, microsecond=0)
+        for clear in target.intersect([(first, last)], usable)[:1]:
+            go = _minute_from(clear[0])
+            if go <= clear[1]:
+                times = (t.astimezone(zone) for t in (first, last, go))
+                out.append(MoonStretch(p.moon, p.kind, *times))
+    return out
+
+
 def _day(s: Samples, w: _Window, at: dt.datetime, zone: dt.tzinfo, *, low: bool) -> Day:
     """The best of what is left of a window from `at` on; `low` as in `_best`."""
     lo = max(w.start, at)
@@ -308,6 +346,7 @@ def sky(conn: sqlite3.Connection, site: Site, body: Body, at: dt.datetime) -> Bo
         curve=[CurvePoint(s.moment(i, zone), float(s.floor[i]), s.can(i)) for i in drawn],
         bands=sun.bands_of(s.instants[:lit], s.sun[:lit].tolist(), zone),
         passages=_passages(s, windows[0], prefs, zone) if body == "jupiter" else [],
+        moons=_moons(s, windows[0], zone) if body == "jupiter" else [],
     )
 
 

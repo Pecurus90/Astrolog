@@ -2395,7 +2395,9 @@ salvo quelle che questa cambia. In piu':
 
 - **Ripresa consigliata, Sequenza.** Tavola: tempi e fotogrammi consigliati. App: tolti, nessuna
   fonte pubblica li regge; resta la riga su posa e fotogrammi al secondo.
-- **Lune di Giove.** Non ancora: passo 46.4; le ombre sono negli Eventi.
+- **Lune di Giove (46.4).** Tavola: le quattro col nome, posti simulati. App: i posti veri, anche davanti a Giove, con le
+  loro ombre; nell'ombra di Giove solo il contorno. In piu' la carta «Lune di Giove» fra Quando e Ripresa: cosa fanno nella notte.
+  Coi nomi che si coprirebbero (Giove sotto 5 px di raggio), o che cadono su nord ed est, restano i punti.
 - **Curva dell'altezza.** Tavola: 14 ore. App: tutta la notte da mezzogiorno a mezzogiorno; per Sole,
   Mercurio e Venere il giorno. Ore scritte ogni tre.
 - **Globo.** Tavola: foto fissa. App: mappa avvolta sul disco, con asse, fase e meridiano dell'ora.
@@ -2446,7 +2448,7 @@ salvo quelle che questa cambia. In piu':
   davvero; un'ora sotto l'orizzonte non si scrive.
 - **Incontro.** Tavola: «alba civile» fra i momenti e «prima dell'alba» in lista. App: tolti, l'ora
   scelta e' gia' quella buona; in lista dice se e' basso.
-- **Ombra su Giove.** Tavola: Io disegnata accanto a Giove. App: solo l'ombra, le lune al passo 46.4.
+- **Ombra su Giove.** Tavola: Io disegnata accanto a Giove. App: tutte le lune dove sono (46.4).
   «Io entra» (solo se la luna sta sul disco con l'ombra) e' nei Dettagli, non fra i momenti sul cielo.
   «Ombra sul disco, 2 h 16 min»: assente, ci sono le due ore.
 - **Altezza.** Tavola: «sopra 30° da Cima Ekar». App: «sopra 30°»; il sito e' nella barra in alto.

@@ -5426,6 +5426,11 @@ export interface components {
              * @description Of the body's map (`GET /planner/globes`), the longitude eastward in the middle of the disc; Jupiter's has the Red Spot at 0, so it is where the settings say.
              */
             map_east_deg: number;
+            /**
+             * Moons
+             * @description Jupiter's four, from East to West; else empty.
+             */
+            moons: components["schemas"]["MoonThen"][];
         };
         /**
          * BodyFilter
@@ -5507,6 +5512,11 @@ export interface components {
              * @description Jupiter's, in the curve's hours.
              */
             red_spot: components["schemas"]["Passage"][];
+            /**
+             * Moons
+             * @description Of Jupiter's moons, those of the curve's hours while Jupiter can be shot, in time order. A moon eclipsed and then behind is two of them, one after the other.
+             */
+            moons: components["schemas"]["MoonStretch"][];
         };
         /**
          * BodyMoment
@@ -6456,6 +6466,13 @@ export interface components {
             /** Factor Needed */
             factor_needed: number | null;
         };
+        /**
+         * Crossing
+         * @description What a moon does with Jupiter, one at a time: over it, behind it, or beside it but in its
+         *     shadow; and, whatever the moon does, its own shadow over Jupiter.
+         * @enum {string}
+         */
+        Crossing: "front" | "behind" | "eclipsed" | "shadow";
         /**
          * CurvePoint
          * @description A magnitude on its curve.
@@ -9922,6 +9939,30 @@ export interface components {
             moonless_dark_left_s: number;
         };
         /**
+         * MoonStretch
+         * @description A moon of Jupiter over it, behind it or in its shadow, or its shadow over it, in whole
+         *     minutes; `go_at`: the first of them Jupiter can be shot at.
+         */
+        MoonStretch: {
+            moon: components["schemas"]["GalileanMoon"];
+            kind: components["schemas"]["Crossing"];
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Go At
+             * Format: date-time
+             */
+            go_at: string;
+        };
+        /**
          * MoonTerminator
          * @description Answer of `GET /planner/moon/terminator`: the largest craters, then the largest mountains.
          */
@@ -9955,6 +9996,27 @@ export interface components {
              * @enum {string}
              */
             lit_side: "left" | "right";
+        };
+        /**
+         * MoonThen
+         * @description One of Jupiter's moons at an instant: places in arcsec West and South of its middle. `doing`
+         *     is never `shadow`: null is beside it in the sunlight; `shadow` null, not on the side we see.
+         */
+        MoonThen: {
+            moon: components["schemas"]["GalileanMoon"];
+            /** Place */
+            place: [
+                number,
+                number
+            ];
+            /** Diameter Arcsec */
+            diameter_arcsec: number;
+            doing: components["schemas"]["Crossing"] | null;
+            /** Shadow */
+            shadow: [
+                number,
+                number
+            ] | null;
         };
         /**
          * Mosaic

@@ -48,6 +48,25 @@ mese: Sky & Telescope, da JUPOS): la Macchia si muove, e chi osserva aggiorna i 
 passaggio = il meridiano centrale la raggiunge; un errore di 1 grado vale 1,7 minuti. Fascia di
 ±50 minuti sulla curva (Sky & Telescope).
 
+## Le lune di Giove (`ephemeris/jovian.py`, passo 46.4)
+
+- **Nel disegno**, all'ora guardata: le quattro e le loro ombre, in scala; dietro Giove non si vede, nella sua
+  ombra resta il contorno. Teoria e fonte in [`eventi.md`](eventi.md), *Le ombre su Giove*.
+- **Una cosa alla volta**: davanti, dietro, nell'ombra (solo finche' non e' anche dietro), o accanto; l'ombra che
+  la luna getta su Giove e' a parte. Vale il **centro** della luna.
+- **Come l'IMCCE**: davanti conta il disco **illuminato** (a novembre 2025 da uno a due minuti di differenza a un bordo).
+  Scarto dall'IMCCE su 131 orari di novembre 2025 e marzo 2027: sotto 12 secondi Io, 15 Europa, 35 Ganimede,
+  55 Callisto. Posti entro 0,3" da JPL Horizons.
+- **Lista della notte**: solo cio' che capita con Giove da riprendere, in minuti interi dentro il passaggio;
+  un clic va al primo di quei minuti in cui Giove e' utile.
+
+| richiesta | prova |
+|---|---|
+| Vedo le lune dove sono a quell'ora | `test_the_four_are_where_horizons_puts_them`, `planner-solare-lune.test.tsx` |
+| So quando una passa davanti, dietro o nell'ombra | `test_a_moon_passes_when_the_imcce_says`, `test_an_eclipse_ends_where_the_moon_goes_behind` |
+| L'ora che scelgo in lista mostra quella luna li' | `test_the_moons_do_in_the_picture_what_the_list_says` |
+| Leggo solo cio' che posso riprendere | `test_a_moon_is_told_in_whole_minutes_while_jupiter_can_be_shot` |
+
 ## L'ora migliore (`spine/body_sky.py`)
 
 - **Seeing all'altezza** = previsto · X^0,6 (Kolmogorov), con la massa d'aria di

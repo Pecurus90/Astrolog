@@ -166,6 +166,11 @@ def _seen(body: Body, instants: Sequence[dt.datetime], site: tuple[float, float]
     return _Seen(place, distance, days, np.asarray(t.M)[2])
 
 
+def diameter_arcsec(radius_km: float, away_km: np.ndarray | float) -> np.ndarray:
+    """How wide a sphere is seen from a distance, limb to limb."""
+    return 2 * np.degrees(np.arcsin(radius_km / away_km)) * ARCSEC_PER_DEG
+
+
 def globes(
     body: Body, instants: Sequence[dt.datetime], site: tuple[float, float] | None = None
 ) -> list[Globe]:
@@ -190,7 +195,7 @@ def globes(
         ahead, apart = _elongations(body, instants, site)
         elongation = np.copysign(apart, ahead)
     axis = sky_angle(line, seen.north, pole)
-    diameter = 2 * np.degrees(np.arcsin(RADIUS_KM[body] / (seen.distance * AU_KM))) * ARCSEC_PER_DEG
+    diameter = diameter_arcsec(RADIUS_KM[body], seen.distance * AU_KM)
     way = -1 if body in _WESTWARD else 1
     columns = (seen.distance, diameter, lit, elongation, way * lon % 360, lat, axis,
                way * sun_lon % 360, sun_lat, limb)  # fmt: skip

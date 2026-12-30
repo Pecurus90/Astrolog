@@ -142,4 +142,5 @@ N.I.N.A. e non lasciano buchi (Marco, 7/12/2026). Niente posti consigliati (Marc
 - L'ora e' quella del **centro dell'ombra**; lo scarto dall'IMCCE e' sotto 10 secondi per Io, 15
   Europa, 40 Ganimede, 90 Callisto.
 - Un'ombra oltre il bordo che vediamo non si conta, anche se cade gia' su Giove.
-- La luna si nomina solo se sta sul disco insieme alla sua ombra.
+- La luna si nomina solo se sta sul disco (la parte illuminata, come l'IMCCE) insieme alla sua ombra. Nel disegno
+  le lune ci sono tutte, come nel Sistema solare ([`sistema-solare.md`](sistema-solare.md), *Le lune di Giove*).

@@ -1,5 +1,5 @@
-"""The shadows of Jupiter's moons (eventi.md) against the IMCCE's predictions (OPALE, "mutual and
-Galilean phenomena", read on 29/12/2026: the middle of each ingress and egress, UTC)."""
+"""Jupiter's moons (eventi.md, sistema-solare.md) against the IMCCE's predictions (OPALE, "mutual
+and Galilean phenomena", read on 29 and 30/12/2026: the middle of each ingress and egress, UTC)."""
 
 import datetime as dt
 import math
@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from astrolog.ephemeris import globe, jovian
-from astrolog.ephemeris.jovian import GalileanMoon
+from astrolog.ephemeris.jovian import Crossing, GalileanMoon
 
 IO, EUROPA, GANYMEDE, CALLISTO = GalileanMoon
 # moon, ingress, egress
@@ -160,16 +160,15 @@ def test_a_shadow_is_seen_as_far_as_the_ground_faces_the_earth():
     """On the flattened globe the ground faces its geographic latitude: 45 degrees around the
     ellipse are 46.9 of it."""
     line, pole = np.array([[-1.0], [0.0], [0.0]]), np.array([[0.0], [0.0], [1.0]])
-    j = jovian._Jupiter(line, line, pole, np.array([0.0]))
     half = math.sqrt(0.5)
     spot = np.array([[71492 * half], [0.0], [POLAR * half]])
-    faces = 71492 * math.cos(math.atan(71492 / POLAR))
+    faces = 71492 * (1 - math.sin(math.atan(71492 / POLAR)))
     deep, shallow, missed = (np.array([n]) for n in (7e4, 1e4, -5.0))
-    assert jovian._shown(j, jovian._Cast(deep, spot))[0] == pytest.approx(faces)
-    assert jovian._shown(j, jovian._Cast(shallow, spot))[0] == 1e4
-    assert jovian._shown(j, jovian._Cast(deep, -spot))[0] == pytest.approx(-faces)
+    assert jovian._shown(jovian._Cast(deep, spot), pole, line)[0] == pytest.approx(faces)
+    assert jovian._shown(jovian._Cast(shallow, spot), pole, line)[0] == 1e4
+    assert jovian._shown(jovian._Cast(deep, -spot), pole, line)[0] == pytest.approx(-faces)
     # off the globe there is no ground: the outline decides
-    assert jovian._shown(j, jovian._Cast(missed, spot * np.nan))[0] == -5
+    assert jovian._shown(jovian._Cast(missed, spot * np.nan), pole, line)[0] == -5
 
 
 def test_only_the_shadows_of_the_asked_hours_are_measured(found):
@@ -212,3 +211,149 @@ def test_a_graze_the_search_took_for_a_shadow_is_none():
     """An hour of 2 November 2025 with no shadow of Callisto on Jupiter, nor for days."""
     start = dt.datetime(2025, 11, 2, tzinfo=dt.UTC)
     assert jovian._measured(CALLISTO, (start, start + dt.timedelta(hours=1))) is None
+
+
+FRONT, BEHIND, ECLIPSED, SHADOW = Crossing
+# moon, what it does, from, to: an edge the IMCCE does not list is None, there the moon goes from
+# the shadow behind the globe, or out of it
+SEEN = [
+    (IO, FRONT, "2025-11-01T15:35:05", "2025-11-01T17:49:44"),
+    (EUROPA, FRONT, "2025-11-01T18:25:40", "2025-11-01T21:16:15"),
+    (IO, ECLIPSED, "2025-11-02T11:35:48", None),
+    (IO, BEHIND, None, "2025-11-02T15:08:16"),
+    (EUROPA, ECLIPSED, "2025-11-03T10:23:49", None),
+    (EUROPA, BEHIND, None, "2025-11-03T15:40:07"),
+    (GANYMEDE, FRONT, "2025-11-03T19:14:33", "2025-11-03T22:29:46"),
+    (CALLISTO, FRONT, "2025-11-04T18:29:59", "2025-11-04T22:20:10"),
+    (GANYMEDE, ECLIPSED, "2025-11-07T04:07:51", "2025-11-07T07:17:23"),
+    (GANYMEDE, BEHIND, "2025-11-07T09:00:31", "2025-11-07T12:19:04"),
+    (GANYMEDE, BEHIND, "2027-03-02T04:58:36", None),
+    (GANYMEDE, ECLIPSED, None, "2027-03-02T10:31:47"),
+    (EUROPA, FRONT, "2027-03-03T12:30:12", "2027-03-03T15:22:35"),
+    (IO, BEHIND, "2027-03-04T03:58:49", None),
+    (IO, ECLIPSED, None, "2027-03-04T06:48:02"),
+    (CALLISTO, FRONT, "2027-03-04T20:19:20", "2027-03-05T00:58:09"),
+    (GANYMEDE, FRONT, "2027-03-05T18:42:32", "2027-03-05T22:19:29"),
+]
+
+
+@pytest.fixture(scope="module")
+def seen():
+    """Everything the moons do in the days above."""
+    spans = [((2025, 11, 1), (2025, 11, 8)), ((2027, 3, 2), (2027, 3, 7))]
+    return [
+        p
+        for a, b in spans
+        for p in jovian.passages(dt.datetime(*a, tzinfo=dt.UTC), dt.datetime(*b, tzinfo=dt.UTC))
+    ]
+
+
+@pytest.mark.parametrize(("moon", "kind", "starts", "ends"), SEEN)
+def test_a_moon_passes_when_the_imcce_says(seen, moon, kind, starts, ends):
+    for name, said in (("starts", starts), ("ends", ends)):
+        if said is None:
+            continue
+        at = dt.datetime.fromisoformat(said + "+00:00")
+        off = min(
+            abs((getattr(p, name) - at).total_seconds())
+            for p in seen
+            if (p.moon, p.kind) == (moon, kind)
+        )
+        assert off < TOLERANCE_S[moon]
+
+
+def test_an_eclipse_ends_where_the_moon_goes_behind(seen):
+    dark = next(p for p in seen if (p.moon, p.kind) == (IO, ECLIPSED))
+    behind = next(p for p in seen if (p.moon, p.kind) == (IO, BEHIND))
+    assert abs(behind.starts - dark.ends) < dt.timedelta(seconds=1)
+    assert [p.starts for p in seen[:9]] == sorted(p.starts for p in seen[:9])
+
+
+def test_the_shadows_are_the_ones_of_the_events(found, seen):
+    cast = [p for p in seen if p.kind == SHADOW]
+    for s in found:
+        (p,) = (
+            p for p in cast if p.moon == s.moon and abs(p.starts - s.enters) < dt.timedelta(hours=1)
+        )
+        # the samples fall elsewhere: half of one
+        assert abs((p.starts - s.enters).total_seconds()) < jovian._FINE_S / 2
+        assert abs((p.ends - s.leaves).total_seconds()) < jovian._FINE_S / 2
+
+
+def test_a_passage_begun_before_the_asked_hours_is_whole():
+    """Callisto over Jupiter on 4 November 2025, asked from the middle of it for an hour."""
+    middle = dt.datetime(2025, 11, 4, 20, tzinfo=dt.UTC)
+    got = jovian.passages(middle, middle + dt.timedelta(hours=1))
+    (callisto,) = (p for p in got if p.moon == CALLISTO)
+    assert callisto.kind == FRONT
+    assert callisto.starts < middle - dt.timedelta(hours=1)
+    assert callisto.ends > middle + dt.timedelta(hours=2)
+    assert all(p.starts < middle + dt.timedelta(hours=1) and p.ends > middle for p in got)
+
+
+# West and South of Jupiter's middle and the diameter, arcsec, from the Earth's centre. [JPL
+# Horizons, quantities 6 and 13, read on 30/12/2026: its X and Y go East and North]
+HORIZONS = {
+    "2025-11-01T15:00": {
+        IO: (-28.978, 9.116, 1.0403), EUROPA: (-64.204, 17.284, 0.8888),
+        GANYMEDE: (-274.829, 55.431, 1.4945), CALLISTO: (-491.862, 107.478, 1.3711),
+    },
+    "2027-02-11T23:00": {
+        IO: (34.989, -14.460, 1.1574), EUROPA: (36.333, -10.525, 0.9870),
+        GANYMEDE: (-131.741, 49.026, 1.6661), CALLISTO: (-556.893, 212.537, 1.5236),
+    },
+    "2027-03-03T14:00": {
+        IO: (97.505, -36.836, 1.1394), EUROPA: (-0.127, -3.111, 0.9739),
+        GANYMEDE: (-283.401, 106.926, 1.6371), CALLISTO: (-274.019, 96.315, 1.5044),
+    },
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("instant", HORIZONS)
+def test_the_four_are_where_horizons_puts_them(instant):
+    then = jovian.moons_at(dt.datetime.fromisoformat(instant + "+00:00"))
+    assert {m.moon for m in then} == set(GalileanMoon)
+    assert [m.place[0] for m in then] == sorted(m.place[0] for m in then)
+    for m in then:
+        west, south, wide = HORIZONS[instant][m.moon]
+        assert m.place == pytest.approx((west, south), abs=0.3)
+        assert m.diameter_arcsec == pytest.approx(wide, rel=0.006)
+
+
+def _io(instant):
+    return next(m for m in jovian.moons_at(instant) if m.moon == IO)
+
+
+def test_what_each_does_at_an_instant_is_what_its_passages_say(seen):
+    """Io of 2 November 2025 in the shadow, then behind; Europa over Jupiter with its shadow."""
+    first = [p for p in seen if p.starts.year == 2025]
+    for p in first:
+        if p.ends - p.starts < dt.timedelta(minutes=2):
+            continue
+        m = next(m for m in jovian.moons_at(p.starts + (p.ends - p.starts) / 2) if m.moon == p.moon)
+        if p.kind == SHADOW:
+            assert m.shadow is not None
+        else:
+            assert m.doing == p.kind
+    before = _io(dt.datetime(2025, 11, 2, 11, tzinfo=dt.UTC))
+    assert (before.doing, before.shadow) == (None, None)
+
+
+def test_the_shadow_at_an_instant_is_on_its_way_over_the_disc(found):
+    s = found[0]
+    io = _io(s.enters + (s.leaves - s.enters) / 2)
+    assert io.shadow is not None
+    middle = [(a + b) / 2 for a, b in zip(s.enters_at, s.leaves_at, strict=True)]
+    # its way is almost straight, and the ground's slope takes some of its pace
+    assert io.shadow == pytest.approx(middle, abs=4)
+    inside = _io(s.enters + dt.timedelta(seconds=30))
+    assert inside.shadow == pytest.approx(s.enters_at, abs=0.5)
+
+
+def test_a_stretch_is_measured_with_the_slowest_crossing_on_each_side():
+    start = dt.datetime(2025, 11, 2, tzinfo=dt.UTC)
+    instants = jovian._finely(start, start + dt.timedelta(hours=1))
+    assert (instants[0], instants[-1]) == (
+        start - dt.timedelta(hours=5), start + dt.timedelta(hours=6),
+    )  # fmt: skip
+    assert instants[1] - instants[0] == dt.timedelta(seconds=30)

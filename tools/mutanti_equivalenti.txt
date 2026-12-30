@@ -355,7 +355,6 @@ astrolog.ephemeris.globe.x__tops__mutmut_3 f38dd102e5 two days with the same elo
 astrolog.ephemeris.globe.x_next_event__mutmut_9 8c70109feb one more day before: what it finds there is dropped as past
 astrolog.ephemeris.globe.x_next_event__mutmut_41 8c70109feb an event on the very microsecond asked
 astrolog.spine.body_sky.x__forecast__mutmut_7 4462c234fd one more night before: no window reads its hours
-astrolog.spine.body_sky.x_sky__mutmut_13 b1c8b63f0a the computer's own fixed offset: sums and comparisons are the same
 astrolog.catalog.globes.x_moon_name_at__mutmut_8 fd70d4b162 a click on the very circle of a feature, to the last bit
 astrolog.api.sky_events.xǁ_Homeǁmoments__mutmut_23 b810c36e97 one altitude per moment by construction: strict never speaks
 astrolog.api.sky_events.xǁ_Homeǁmoments__mutmut_26 b810c36e97 one altitude per moment by construction: strict never speaks
@@ -421,16 +420,6 @@ astrolog.ephemeris.jovian.x__cast__mutmut_42 d2bf5fd619 a moon within a kilometr
 astrolog.ephemeris.jovian.x__cast__mutmut_45 d2bf5fd619 only the warning of a root that is not a number, not its value
 astrolog.ephemeris.jovian.x__nearest__mutmut_6 ac4e19ebd0 two computed instants equal to the microsecond
 astrolog.ephemeris.jovian.x__nearest__mutmut_8 ac4e19ebd0 two computed instants equal to the microsecond
-astrolog.ephemeris.jovian.x__measured__mutmut_8 ed9c1cd81e the quotient is cut to a whole number right after
-astrolog.ephemeris.jovian.x__measured__mutmut_14 ed9c1cd81e hours more after the moon has left: only slower
-astrolog.ephemeris.jovian.x__measured__mutmut_20 ed9c1cd81e a minute less at the end of the hours looked at: the moon has left before
-astrolog.ephemeris.jovian.x__measured__mutmut_21 ed9c1cd81e half a minute more at the end of the hours looked at: the moon has left before
-astrolog.ephemeris.jovian.x__measured__mutmut_53 ed9c1cd81e an interpolated instant equal to a sample to the microsecond
-astrolog.ephemeris.jovian.x__measured__mutmut_54 ed9c1cd81e an interpolated instant equal to a sample to the microsecond
-astrolog.ephemeris.jovian.x__measured__mutmut_80 ed9c1cd81e an interpolated instant equal to a sample to the microsecond
-astrolog.ephemeris.jovian.x__measured__mutmut_81 ed9c1cd81e an interpolated instant equal to a sample to the microsecond
-astrolog.ephemeris.jovian.x__measured__mutmut_85 ed9c1cd81e the next sample, 30 s on: the mark moves by tenths of an arcsec, under the theory's own error
-astrolog.ephemeris.jovian.x__measured__mutmut_87 ed9c1cd81e the sample before, 30 s back: the mark moves by tenths of an arcsec, under the theory's own error
 astrolog.ephemeris.meetings.x__nearest__mutmut_44 e1017aa360 a computed distance is never exactly the limit
 astrolog.ephemeris.meetings.x__behind__mutmut_13 10207087c6 the stretch ends after every passage: two samples less change nothing
 astrolog.ephemeris.meetings.x__behind__mutmut_14 10207087c6 the stretch ends after every passage: one more sample changes nothing
@@ -476,3 +465,14 @@ astrolog.spine.moon_terminator.x__relief__mutmut_41 457f39fd5b with the Sun low 
 astrolog.spine.moon_terminator.x__relief__mutmut_42 457f39fd5b with the Sun low it is some eighty degrees away, never within one
 astrolog.ephemeris.globe.x_height_over__mutmut_24 c0fb47e486 a sine passes one by a rounding only
 astrolog.ephemeris.globe.x_height_over__mutmut_30 c0fb47e486 a sine passes one by a rounding only
+astrolog.ephemeris.jovian.x__shown__mutmut_41 89b28397ad a cosine passes one only by its rounding: the depth is the radius either way
+astrolog.ephemeris.jovian.x__finely__mutmut_5 d7599be406 the quotient is cut to a whole number right after
+astrolog.ephemeris.jovian.x__measured__mutmut_36 e638600aa3 an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_37 e638600aa3 an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_57 e638600aa3 an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_58 e638600aa3 an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_62 e638600aa3 the next sample, 30 s on: the mark moves by tenths of an arcsec, under the theory's own error
+astrolog.ephemeris.jovian.x__measured__mutmut_64 e638600aa3 the sample before, 30 s back: the mark moves by tenths of an arcsec, under the theory's own error
+astrolog.ephemeris.jovian.x_moons_at__mutmut_35 18c7e0b7ee a moon exactly on the edge, to the last digit of a kilometre
+astrolog.ephemeris.jovian.x_moons_at__mutmut_36 18c7e0b7ee a moon within a kilometre of the edge: a tenth of a second
+astrolog.spine.body_sky.x_sky__mutmut_13 b91524167b the computer's own fixed offset: sums and comparisons are the same

@@ -640,7 +640,8 @@ Sotto, la **Ripresa**: diametro in pixel, scala, campo, rapporto focale contro q
 del video; la Barlow o il riduttore li provi lì stesso, e anche un *Setup virtuale*. Per il **Sole** scegli *Luce
 bianca* o *Hα*: cambiano insieme la foto di oggi e il filtro dei conti. Per Luna e Sole il **Mosaico** conta i
 pannelli, su tutto il disco o su una zona che disegni. Sulla Luna, un clic dice il nome del cratere, e **Sul terminatore** elenca i crateri e i rilievi che a quell'ora
-hanno il Sole basso e le ombre lunghe: toccane uno e il campo del setup ci va sopra. Le soglie stanno in
+hanno il Sole basso e le ombre lunghe: toccane uno e il campo del setup ci va sopra. Su Giove vedi le quattro lune grandi dove sono a quell'ora, e **Lune di Giove** elenca
+quando, nella notte, una gli passa davanti, dietro o nell'ombra, e quando la sua ombra attraversa il disco: un clic porta lì l'ora. Le soglie stanno in
 *Impostazioni*, *Planner*.
 
 **Salva come progetto**, sotto la Ripresa e sempre in vista, mette il corpo in *Progetti*, nel gruppo **Sistema solare**, con il

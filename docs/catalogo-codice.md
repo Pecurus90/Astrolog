@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 298, tipi 724, regole 5621).
+Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 298, tipi 726, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -2184,6 +2184,7 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `_seen` funzione: Light time in, aberration not: 20" at most, under a hundredth of a degree on the body.
 - `_signed` funzione: Over -180, up to 180.
 - `_tops` funzione: The greatest elongations among daily samples, each on the parabola of the three around it.
+- `diameter_arcsec` funzione: How wide a sphere is seen from a distance, limb to limb.
 - `eastward` funzione: A longitude of the body's maps counted eastward, up to 180 either way.
 - `globes` funzione: From the site when given, else from the Earth's centre: for the Moon a degree of libration and almost 2% of the diameter. The body is seen as it was when its light left.
 - `height_over` funzione: How high something stands over a place of a globe, degrees, from where it is overhead; both as latitude and longitude. The Sun and the Earth over the Moon: far enough to be directions.
@@ -2227,7 +2228,11 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 
 ## backend/astrolog/ephemeris/jovian.py
 
+- `Crossing` classe: What a moon does with Jupiter, one at a time: over it, behind it, or beside it but in its shadow; and, whatever the moon does, its own shadow over Jupiter.
 - `GalileanMoon` classe: The four, from the inside.
+- `MOON_RADIUS_KM` costante: Mean radii, km.
+- `MoonPassage` classe: A moon's crossing from its start to its end, by the moon's centre.
+- `MoonThen` classe: One of Jupiter's moons at an instant: places in arcsec West and South of its middle. `doing` is never `shadow`: null is beside it in the sunlight; `shadow` null, not on the side we see.
 - `Shadow` classe: A shadow crossing Jupiter, by its centre, with the places on the disc in arcsec West and South of the middle; and the moon's own crossing when both are on it.
 - `_Cast` classe: A moon's line on Jupiter: how far inside its outline, km, negative outside; where it falls, not a number off the globe.
 - `_EPOCH_JD` costante: The day the theory counts from.
@@ -2235,19 +2240,23 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `_Jupiter` classe: Jupiter as its light left it, by instant: unit vectors from the Sun and from the Earth to it, and its pole; the day is there, in TT.
 - `_PLACES_DAYS` costante: Days between two places of Jupiter while searching: between them the line bends by arcseconds.
 - `_SEARCH_MIN` costante: Minutes between two samples while the shadows are searched, seconds when one is measured: the shortest that matters, a shadow at the pole, lasts longer.
-- `_SIDE_H` costante: Hours looked at on each side of a shadow for the moon that casts it: the slowest, Callisto, takes under five to cross.
+- `_SIDE_H` costante: Hours looked at on each side of a stretch, so that nothing is cut at its edge: the slowest, Callisto, takes under five to cross.
 - `_angles` funzione: The angle of each term at each day.
 - `_between` funzione: The same at other instants, on the straight line between two; both counted in days.
 - `_cast` funzione: From a moon along a direction onto the globe; behind it, nothing falls.
+- `_crossed` funzione: How far inside each crossing a moon is, km, negative outside. Only what is seen, as the IMCCE counts it: over the lit part of the disc, and in the shadow while not behind it.
 - `_eccentric` funzione: Kepler's equation in the variables of small orbits, by Newton.
+- `_finely` funzione: The instants that measure a stretch, with room on each side.
 - `_jupiter` funzione: From the Earth's centre: a site moves the shadow's crossing by no second.
 - `_measured` funzione: A shadow found by the search, to the second; None when it only grazed between samples.
 - `_nearest` funzione: The one that overlaps a stretch, or None.
-- `_on_disc` funzione: Where the shadow falls in the picture of Jupiter.
+- `_on_disc` funzione: Where something at `at_km` from Jupiter's centre is in the picture of it.
 - `_roughly` funzione: The instants the search looks at, and Jupiter then, from one place a day.
-- `_shown` funzione: How far inside the shadow is, km, where the Earth sees it: past the limb it is not seen.
+- `_shown` funzione: How far inside the spot is, km, for who looks along `towards` too: past the limb the Earth does not see it, past the terminator the Sun does not light it.
 - `_stretched` funzione: Drawn out along the pole until the flattened globe is a sphere.
 - `_theory` funzione: The terms of the four, with every table as an array.
+- `moons_at` funzione: The four as they are seen at an instant, from East to West.
+- `passages` funzione: Every crossing that touches the stretch, whole even where it began before, in time order.
 - `place_km` funzione: From Jupiter's centre, on the axes of J2000: x, y, z by day. The frame of the elements is Jupiter's equator, as in the theory's ELEM2PV.
 - `shadows` funzione: Every shadow that crosses Jupiter between two instants, in time order; `during`: only those that touch one of these stretches, the others are not measured.
 
@@ -5841,6 +5850,7 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `DAYS` costante: the days ahead, the one of the instant first
 - `Day` classe: A night by the date it starts on, or a day: `best` None, never up enough; `highest` where it gets while the sky is good for it, past hours too, None: never over the horizon then.
 - `Moment` classe: An instant in the site's zone, the altitude then and the seeing at that altitude.
+- `MoonStretch` classe: A moon of Jupiter over it, behind it or in its shadow, or its shadow over it, in whole minutes; `go_at`: the first of them Jupiter can be shot at.
 - `Passage` classe: The Red Spot on Jupiter's central meridian; `usable`: Jupiter can be shot then.
 - `Samples` classe: The whole stretch the answer reads: UTC instants, and an array each.
 - `Samples.all_forecast` metodo: Every one has its seeing: half a forecast would choose the hours it covers.
@@ -5852,11 +5862,14 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `_ANY_ALTITUDE` costante: The Sun has a best hour every day: there is no other night to wait for.
 - `_CURVE_EVERY` costante: of the samples above: a point every quarter of an hour
 - `_LOOK_AHEAD` costante: How far ahead the best moment is looked for.
+- `_MINUTE` costante: The step of the hours a moon is told by.
 - `_STEP_MIN` costante: the best instant to five minutes
 - `_Window` classe: A night or a day of the site: its date there, its start and its end in UTC.
 - `_best` funzione: The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on. `low`: never up enough, the highest point stands for it.
 - `_day` funzione: The best of what is left of a window from `at` on; `low` as in `_best`.
 - `_forecast` funzione: Every hour of seeing the windows may read: their nights, and the one before `first`, whose morning belongs to a day that starts at midnight.
+- `_minute_from` funzione: The first whole minute not before an instant.
+- `_moons` funzione: What Jupiter's moons do in the window while it can be shot. The minutes are the ones wholly inside, so the hour a line says is one the picture shows it at.
 - `_passages` funzione: The Red Spot's in the window, each at its nearest sample's altitude.
 - `_seeing` funzione: The nearest hour's forecast, taken as at the zenith, worsened by the air mass.
 - `_seeing_state` funzione: Whether the seeing chose the best moment, or why not.
@@ -11018,6 +11031,10 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `verso` funzione: The word of the backend's sector ("sud-est").
 - `versoDi` funzione: The word of the direction nearest to an azimuth: "nord-est".
 
+## frontend/src/PlannerEtichetta.tsx
+
+- `Etichetta` componente: A word over the sky, with its dark edge.
+
 ## frontend/src/PlannerEventi.tsx
 
 - `Aperto` tipo: The choice open over the sky.
@@ -11144,7 +11161,7 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `campoVisto` funzione: The field to draw: not one that would leave Jupiter a dot.
 - `daVedere` funzione: How wide and tall the sky must be, arcsec, for the event alone.
 - `lineaSulDisco` funzione: The two ends of a line of the backend, px, and a point at a share of it.
-- `raggioVisibile` funzione: A planet's radius on the screen, never under what one can see.
+- `raggioVisibile` funzione: A planet's or a moon's radius on the screen, never under what one can see.
 - `schemaDellaStriscia` funzione: The strip on the ground across its line, km to px: half its width, and where the site is, down when the line passes north of it.
 - `sottoLEclisse` funzione: Where the word under an eclipse goes: below the disc and the Moon that covers it.
 - `viaDelSatellite` funzione: A satellite's way over the sky, px from the disc's middle: where it is nearest, the ends of its line, its slope. A line far from the disc is brought beside it: there it is no longer to scale.
@@ -11155,7 +11172,7 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `Coppia` componente: The second body of a meeting, and both names.
 - `Disegno` tipo: What each drawing over the sky is given.
 - `Eclisse` componente: The Moon on the Sun, or the Earth's shadow on the Moon, at the maximum.
-- `Etichetta` componente: A word over the sky, with its dark edge.
+- `LuneAccanto` componente: Jupiter's moons beside the shadows; a shadow is drawn by its way.
 - `Momenti` componente: The event's moments, under its picture.
 - `Occultazione` componente: The planet at the Moon's edge, where it vanishes and where it returns.
 - `OmbraDellaTerra` componente: The Earth's shadow on the Moon, with the edges of its two parts.
@@ -11580,6 +11597,18 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `creaGlobo` funzione: A globe on a canvas; null where there is no WebGL 2.
 - `versoIlSole` funzione: The Sun's direction in the disc's frame, the body's north up: right, up, toward us.
 
+## frontend/src/PlannerSolareLune.tsx
+
+- `ASPETTO` costante: How a moon is drawn, in the sunlight and in Jupiter's shadow, and the smallest one can see, px.
+- `ATTORNO_ALLA_ROSA` costante: px a name keeps from the middle of North and East, half its own length included
+- `CartaDelleLune` componente: **Lune di Giove** (sistema-solare.md, "Le lune di Giove"): what the four do in the night while Jupiter can be shot; a click takes the hour there, and the picture shows it.
+- `Luna` componente: A moon beside Jupiter, or over it with a dark edge; in its shadow only its outline.
+- `LuneDiGiove` componente: The four moons, from East to West, and their shadows, px from Jupiter's middle. Names go over and under in turn, or two near ones would cover each other; none over North and East.
+- `NOMI_DA` costante: px of Jupiter's radius under which the names would fall one on the other
+- `OMBRA_MINIMA` costante: px of the smallest shadow one can still see
+- `inCorso` funzione: Whether it is going on at the hour looked at.
+- `sullaRosa` funzione: Whether a word there would fall on North and East, whose corner is at `rosa`.
+
 ## frontend/src/PlannerSolareQuando.tsx
 
 - `ASSE` costante: the altitudes written beside the curve
@@ -11624,10 +11653,11 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `RITAGLIO` costante: the clip that keeps only the Sun's disc of its picture
 - `Rosa` componente: North and East, at the top right of the sky.
 - `ScenaDelCorpo` componente: **The body in the field** (tavola v139 PlannerSolare2 14-19): the globe as it is at that instant, the sensor over it, the mosaic; dragged, zoomed, and on the Moon touched for a name.
-- `Segni` componente: Over the body: the Moon's terminator, the sensor or the panels, the zone, North and East.
+- `Segni` componente: Over the body: the Moon's terminator, Jupiter's moons, the sensor or the panels, the zone, North and East.
 - `Sensore` componente: The sensor with the setup's name: it keeps its place, the body moves under it.
 - `Sole` componente: The Sun of today, solar north turned to its place; without a picture the grey disc stays.
 - `Terminatore` componente: The Moon's terminator over the globe.
+- `rosaDa` funzione: The corner of North and East, px from the middle of a body.
 - `useImmaginePronta` funzione: A picture ready to wrap; null while it comes or when there is none.
 
 ## frontend/src/PlannerSolareStato.ts
@@ -13325,6 +13355,8 @@ Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 2
 - `Faccia` tipo: How the body looks at the instant asked.
 - `FiltroPlanetario` tipo: The filter the critical ratio is computed for.
 - `LuceDelSole` tipo: The two lights the Sun's picture comes in.
+- `LunaDiGiove` tipo: One of Jupiter's moons at the instant asked.
+- `PassaggioDiLuna` tipo: What one of them does in the night: over Jupiter, behind it, in its shadow.
 - `RilievoLunare` tipo: A crater or a mountain near the terminator.
 - `ZonaDelMosaico` tipo: A rectangle drawn on the disc, by two opposite corners.
 - `useCampoDelCorpo` funzione: The body in a setup's field; asked only when there is a setup.

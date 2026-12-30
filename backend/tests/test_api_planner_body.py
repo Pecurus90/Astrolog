@@ -315,7 +315,7 @@ def test_the_season_tells_the_body_of_that_day_in_the_site_zone(conn):
     ("altezza", "serve"), [(0, False), (0.5, True), (34.9, True), (35, False), (-1, False)]
 )
 def test_the_corrector_serves_from_the_horizon_to_its_altitude(conn, altezza, serve):
-    cielo = body_sky.BodySky(altezza, 180, None, None, SeeingState.NOT_VISIBLE, [], [], [], [])
+    cielo = body_sky.BodySky(altezza, 180, None, None, SeeingState.NOT_VISIBLE, [], [], [], [], [])
     qui = planner_body._here(cielo, "mars", config.read(conn), RISESET_DEG)
     assert qui.corrector is serve
     assert qui.daylight is False  # tramontato proprio adesso
@@ -370,6 +370,30 @@ def test_the_red_spot_passes_when_the_disc_says_so(conn):
     alti = [p for p in passaggi if p["usable"]]
     assert alti and all(p["altitude_deg"] >= 30 for p in alti)
     assert _chiedi(conn, "mars")["here"]["red_spot"] == []
+
+
+def test_the_moons_do_in_the_picture_what_the_list_says(conn):
+    """A ogni ora che la lista propone, il disegno mostra quella luna in quel posto."""
+    _sito(conn)
+    notte = _chiedi(conn, "jupiter")["here"]["moons"]
+    assert [(m["moon"], m["kind"]) for m in notte] == [
+        ("io", "front"), ("io", "shadow"), ("europa", "behind"), ("europa", "eclipsed"),
+    ]  # fmt: skip
+    for voce in notte:
+        for quando in (voce["go_at"], voce["ends_at"]):
+            lune = _chiedi(conn, "jupiter", quando)["face"]["moons"]
+            assert len(lune) == 4
+            (luna,) = (m for m in lune if m["moon"] == voce["moon"])
+            if voce["kind"] == "shadow":
+                assert luna["shadow"] is not None
+            else:
+                assert luna["doing"] == voce["kind"]
+    lune = _chiedi(conn, "jupiter", notte[0]["go_at"])["face"]["moons"]
+    (io,) = (m for m in lune if m["moon"] == "io")
+    assert io["diameter_arcsec"] == pytest.approx(1.157, abs=0.01)
+    assert max(map(abs, io["place"])) < 23
+    marte = _chiedi(conn, "mars")
+    assert (marte["face"]["moons"], marte["here"]["moons"]) == ([], [])
 
 
 def test_the_night_the_clock_changes_counts_its_true_minutes(conn):

@@ -10,7 +10,7 @@ import pytest
 
 from astrolog.db import config
 from astrolog.db.connect import connect
-from astrolog.ephemeris import bodies, globe
+from astrolog.ephemeris import bodies, globe, jovian
 from astrolog.ephemeris.airmass import airmass_of, apparent_altitude
 from astrolog.site_of import Site
 from astrolog.spine import body_sky
@@ -212,6 +212,64 @@ def test_every_day_has_its_best_and_its_seeing(conn, corpo, ora):
     assert all(d.best is not None and d.best.seeing_arcsec is not None for d in cielo.days)
     assert all(d.best.at.date().isoformat() >= d.starts_on for d in cielo.days if d.best)
     assert all(p.moment.seeing_arcsec for p in cielo.curve if p.moment.altitude_deg > 0)
+
+
+def _passa(luna, cosa, da, a):
+    """Un passaggio finto, in minuti da `ORA`."""
+    return jovian.MoonPassage(luna, cosa, _tra(da), _tra(a))
+
+
+@pytest.mark.parametrize(
+    ("da", "a", "attesi"),
+    [
+        # minuti interi dentro il passaggio, e si va al primo in cui Giove si riprende
+        (12.3, 40.7, (13, 40, 13)),
+        (12.3001, 40.7001, (13, 40, 13)),
+        (12, 40, (12, 40, 12)),
+        (-20.5, 40.7, (-20, 40, 8)),
+        (-20.5, 90, (-20, 90, 8)),
+        (-20.5, 8, (-20, 8, 8)),
+        # finito prima che Giove salga, cominciato dopo che e' sceso, meno di un minuto
+        (-20.5, 7.9, None),
+        (52.4, 90, None),
+        (20.2, 20.9, None),
+    ],
+)
+def test_a_moon_is_told_in_whole_minutes_while_jupiter_can_be_shot(monkeypatch, da, a, attesi):
+    """Giove si riprende da 7,5 a 52,5 minuti dopo `ORA`: a meta' fra due campioni."""
+    s = _campioni([40] * 13, [NAN] * 13, margini=[-1, -1, *[1] * 9, -1, -1])
+    io = jovian.GalileanMoon.IO
+    monkeypatch.setattr(jovian, "passages", lambda *_: [_passa(io, jovian.Crossing.FRONT, da, a)])
+    notte = body_sky._Window("2027-02-11", _tra(0), _tra(60))
+    trovati = body_sky._moons(s, notte, ROMA)
+    if attesi is None:
+        assert trovati == []
+        return
+    (m,) = trovati
+    assert (m.moon, m.kind) == (io, jovian.Crossing.FRONT)
+    assert m.starts_at.tzinfo is ROMA
+    assert (m.starts_at, m.ends_at, m.go_at) == tuple(_tra(t) for t in attesi)
+
+
+def test_a_moon_is_told_once_even_if_a_roof_hides_jupiter_in_between(monkeypatch):
+    s = _campioni([40] * 13, [NAN] * 13, margini=[1, 1, 1, 1, -1, -1, 1, 1, 1, 1, 1, 1, 1])
+    io = jovian.GalileanMoon.IO
+    monkeypatch.setattr(jovian, "passages", lambda *_: [_passa(io, jovian.Crossing.FRONT, 5, 50)])
+    (m,) = body_sky._moons(s, body_sky._Window("2027-02-11", _tra(0), _tra(60)), ROMA)
+    assert m.go_at == _tra(5)
+
+
+def test_the_moons_of_the_night_are_jupiter_s_alone(conn):
+    """L'11 febbraio 2027 Io passa davanti con la sua ombra, poi Europa va dietro; Ganimede passa la
+    mattina dopo, a Giove tramontato."""
+    cielo = body_sky.sky(conn, CASA, "jupiter", ORA)
+    visti = [f"{m.moon.value} {m.kind.value}" for m in cielo.moons]
+    assert visti == ["io front", "io shadow", "europa behind", "europa eclipsed"]
+    assert all(m.starts_at <= m.go_at <= m.ends_at for m in cielo.moons)
+    assert {m.go_at.tzinfo for m in cielo.moons} == {ROMA}
+    assert cielo.highest is not None
+    assert cielo.highest.at.tzinfo is ROMA
+    assert body_sky.sky(conn, CASA, "saturn", ORA).moons == []
 
 
 @pytest.mark.parametrize("longitudine", [91, 60])

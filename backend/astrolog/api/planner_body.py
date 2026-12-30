@@ -10,7 +10,7 @@ from pydantic import AwareDatetime
 from ..clock import now_iso, parse_iso, seconds_between
 from ..db import config
 from ..db.config import Preferences
-from ..ephemeris import RISESET_DEG, bodies, globe
+from ..ephemeris import RISESET_DEG, bodies, globe, jovian
 from ..ephemeris.bodies import Body
 from ..site_of import Site, home_site
 from ..spine import body_frame, body_sky
@@ -74,11 +74,13 @@ def _face(body: Body, at: dt.datetime, site: Site, prefs: Preferences) -> BodyFa
     place = (site.latitude, site.longitude)
     g = globe.globes(body, [at], place)[0]
     second = spot = None
+    moons = []
     east = globe.eastward(body, g.meridian_deg)
     if body == "jupiter":
         second = globe.jupiter_second_system([at], place)[0]
         spot = body_sky.red_spot(prefs).at(at) % 360
         east = globe.eastward(body, second - spot)
+        moons = jovian.moons_at(at)
     return BodyFace(
         distance_au=g.distance_au,
         distance_km=g.distance_km(),
@@ -96,6 +98,7 @@ def _face(body: Body, at: dt.datetime, site: Site, prefs: Preferences) -> BodyFa
         second_system_deg=second,
         red_spot_deg=spot,
         map_east_deg=east,
+        moons=moons,
     )
 
 
@@ -153,6 +156,7 @@ def _here(s: body_sky.BodySky, body: Body, prefs: Preferences, sun_deg: float) -
         ],
         bands=[sky_band(b) for b in s.bands],
         red_spot=s.passages,
+        moons=s.moons,
     )
 
 

@@ -12,6 +12,10 @@ export type Corpo = components["schemas"]["PlannerBody"]["body"]
 export type DatiDelCorpo = components["schemas"]["PlannerBody"]
 /** How the body looks at the instant asked. */
 export type Faccia = components["schemas"]["BodyFace"]
+/** One of Jupiter's moons at the instant asked. */
+export type LunaDiGiove = components["schemas"]["MoonThen"]
+/** What one of them does in the night: over Jupiter, behind it, in its shadow. */
+export type PassaggioDiLuna = components["schemas"]["MoonStretch"]
 /** The body in the site's sky: altitude, best moment, days, curve. */
 export type CorpoDalSito = components["schemas"]["BodyHere"]
 /** Body of `POST /planner/bodies/{body}/frame`: one setup, its Barlow, filter, angle, mosaic. */
@@ -40,7 +44,7 @@ export function useCorpo(corpo: Corpo, at: string | null, acceso = true) {
         params: { path: { body: corpo }, query: at === null ? {} : { at } },
       })
       if (error) throw new Error(t("state.unreachable"))
-      return data
+      return data as DatiDelCorpo
     },
   })
 }

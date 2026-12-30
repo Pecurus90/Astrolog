@@ -64,6 +64,7 @@ const FACCIA: Volto = {
   second_system_deg: 134.8,
   red_spot_deg: 103.2,
   map_east_deg: -31.6,
+  moons: [],
 }
 const QUI: Qui = {
   altitude_deg: -14.6,
@@ -112,6 +113,7 @@ const QUI: Qui = {
   ],
   bands: [],
   red_spot: [{ at: "2026-12-30T07:09+01:00", altitude_deg: 34.8, usable: true }],
+  moons: [],
 }
 const GIOVE: DatiDelCorpo = {
   state: "ready",
