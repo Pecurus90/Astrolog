@@ -1,6 +1,7 @@
 import { useEventi } from "./api/eventi"
 import type { PianoPagina } from "./api/pianoDellaNotte"
 import { tramontoEAlba } from "./CieloFasce"
+import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { RigaElenco } from "./componenti/RigaElenco"
 import { t } from "./i18n"
@@ -41,11 +42,7 @@ export function PianoDellaNotteEventi({ piano }: { piano: PianoPagina }) {
           valore={oraDellEvento(e)}
         />
       ))}
-      {manca && (
-        <span className="al-testo al-testo--piccolo al-testo--tenue" role="status">
-          {t(manca)}
-        </span>
-      )}
+      {manca && <Avviso tipo="riga" segno="!" titolo={t(manca)} />}
       {eventi.length === 0 && (
         <span className="al-piano__blocco-12 al-testo al-testo--testo al-testo--tenue">
           {t("plan.events.none")}
