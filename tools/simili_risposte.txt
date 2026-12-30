@@ -23849,3 +23849,9 @@ frontend/src/CieloFasce.tsx chiaveDelleFasce -> backend/astrolog/ephemeris/sun.p
 frontend/src/CieloFasce.tsx chiaveDelleFasce -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' le voci scritte della legenda delle fasce; quella: The dark band on a night curve's box
 frontend/src/CieloFasce.tsx chiaveDelleFasce -> frontend/src/CupolaBarra.tsx faseDelCielo: diversa perche' le voci scritte della legenda delle fasce; quella: What the sky is at an instant
 frontend/src/PianoDellaNotteEventi.tsx PianoDellaNotteEventi -> frontend/src/PlannerEventiElenco.tsx Riga: diversa perche' la carta di solo avviso con gli eventi del cielo della notte; quella: One event
+frontend/src/api/eventi.ts EventiDelCielo -> frontend/src/PianoDellaNotteEventi.tsx PianoDellaNotteEventi: diversa perche' il tipo generato della risposta degli eventi; quella: **Eventi di stanotte** (board v100 80-87)
+frontend/src/PlannerEventi.tsx PlannerEventi -> frontend/src/PianoDellaNotteEventi.tsx PianoDellaNotteEventi: diversa perche' il modo Eventi coi suoi stati vuoti; quella: **Eventi di stanotte** (board v100 80-87)
+frontend/src/PlannerEventiCarte.tsx CartaDelConto -> frontend/src/PianoDellaNotteEventi.tsx PianoDellaNotteEventi: diversa perche' la carta Quando di un evento; quella: **Eventi di stanotte** (board v100 80-87)
+frontend/src/PlannerEventiDati.ts elencoDegliEventi -> frontend/src/PlannerEventiDati.ts eventiFra: diversa perche' divide gli eventi scelti in futuri e passati; quella: What happens between two instants, without what comes too often
+frontend/src/PlannerSolareDati.ts nottata -> frontend/src/CieloFasce.tsx tramontoEAlba: diversa perche' a quale notte appartiene un istante; quella: The sunset and the sunrise, edges of the day's bands
+frontend/src/tempo.ts dataLi -> frontend/src/PlannerEventiDati.ts eventiFra: diversa perche' la data di un istante nel fuso di un altro; quella: What happens between two instants, without what comes too often

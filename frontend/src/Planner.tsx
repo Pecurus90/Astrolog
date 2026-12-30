@@ -229,7 +229,8 @@ export function Planner() {
     const r = qui?.row
     const ms = r ? (motore.current?.vola(r.ra_deg, r.dec_deg, campoDelVolo(r.size_arcmin)) ?? 0) : 0
     const apri = () => {
-      volo.current = undefined
+      // a last step of the flight, late, would leave the dome inside
+      annullaVolo()
       segna(scelto, scelto)
       // coming back one is outside again, not at the end of the flight
       if (vista !== "inside") setVista(vista)
