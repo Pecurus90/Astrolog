@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 298, tipi 726, regole 5621).
+Voci: 17491 (funzioni 5168, componenti 930, costanti 3471, classi 1276, metodi 298, tipi 727, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -553,9 +553,10 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `BodyFace` classe: How the body looks from the site at the instant asked.
 - `BodyHere` classe: What depends on the site; the altitudes are geometric, without refraction.
 - `BodyMoment` classe: An instant to shoot at.
-- `BodySeason` classe: The next opposition, or the greatest elongation of Mercury and Venus.
+- `BodySeason` classe: An opposition, or a greatest elongation of Mercury and Venus.
 - `BodySeeing` classe: The forecast seeing at the body's altitude, with the Meteo's word for it.
 - `PlannerBody` classe: Answer of `GET /planner/bodies/{body}`.
+- `PlannerBodySeasons` classe: Answer of `GET /planner/bodies/{body}/seasons`.
 
 ## backend/astrolog/api/models_planner_body_frame.py
 
@@ -1102,6 +1103,7 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `WIDE` costante: The bodies wide enough for a mosaic, and near enough for a pixel in kilometres.
 - `_MARGIN` costante: Further than this from the ephemeris' edges every sample of the answer is inside it.
 - `_QUARTER` costante: Degrees between a central meridian and the Sun's colongitude: 0 when it rises on the middle.
+- `_SEASONS` costante: How many seasons in a row: Jupiter is back at the same height after 12, a turn of the Sun.
 - `_best` funzione: The best moment and its stretch, minutes counted.
 - `_face` funzione: From the site: the Moon's parallax moves its libration by up to a degree.
 - `_here` funzione: The body in the site's sky.
@@ -1110,10 +1112,10 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `_moment` funzione: An instant with the Meteo's word for its seeing.
 - `_mosaic` funzione: The panels asked for, over the disc as it is lit.
 - `_optics` funzione: A Planner's setup as a body needs it, in arcsec.
-- `_season` funzione: The next one with the body's size and phase that day.
 - `asked_instant` funzione: The instant asked, or now; 422 `out_of_ephemeris`.
-- `planner_body` funzione: The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is through its night, the best moment of the next 24 hours, the days that follow, the next opposition or elongation. A calculation on the gesture's instant, nothing written. 422 `out_of_ephemeris`: an instant the planets are not known at.
+- `planner_body` funzione: The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is through its night, the best moment of the next 24 hours, the days that follow. A calculation on the gesture's instant, nothing written. 422 `out_of_ephemeris`: an instant the planets are not known at.
 - `planner_body_frame` funzione: The body in the field of a setup at an instant: whether it fits, how it is sampled for a filter, how long a video may last, the panels of the Moon and of the Sun. A calculation on the gesture's input, nothing written. 404 `no_rig`; 409 `no_field`: the rig lacks its field or scale; 409 `no_site`; 422 `out_of_ephemeris`.
+- `planner_body_seasons` funzione: A planet's next oppositions, or greatest elongations, from now: how wide it is then and how high it gets from the home site. A calculation on the instant of asking, nothing written. 409 `no_site`: no home site or no time zone.
 
 ## backend/astrolog/api/planner_events.py
 
@@ -2055,6 +2057,7 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 
 - `ALL` costante: every body, in the order above
 - `_DAY_S` costante: A day in seconds.
+- `_SKY_DEG_H` costante: How fast the sky turns over a site, degrees an hour.
 - `_TARGET` costante: DE421 has the giants only as barycentres; their moons move them by milliarcseconds.
 - `altaz` funzione: Topocentric (the Moon's parallax is nearly a degree), geometric: no refraction.
 - `as_times` funzione: One `Time` for the whole list. An instant without a zone is refused, never read as UTC. Nutation IAU 2000B: half the cost of 2000A, within 1 mas (IERS Conventions 2010, 5.5.1).
@@ -2064,6 +2067,7 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `body_azimuths` funzione: Degrees east of north.
 - `covered` funzione: The span every DE421 segment holds, a day in from each edge for the light time. Outside it the kernel raises: a caller asks only inside.
 - `covers` funzione: A frame's date comes from its header, and a wrong clock says 1970 or 2099.
+- `culminations` funzione: The passage on the site's meridian nearest to each instant, to a couple of minutes, as a planet moves among the stars. Not for the Moon, which runs.
 - `heliocentric` funzione: Place (au) and speed (au a day) of the Earth or of a planet from the Sun, ICRS axes.
 - `kernel` funzione: DE421 from the skyfield-data wheel: no download, no folder. Path built by hand, since `get_skyfield_data_path` warns about a file of the wheel the app never reads.
 - `observed` funzione: Apparent: aberration and light bending in too. The call every altitude and phase goes through.
@@ -2165,16 +2169,16 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `RADIUS_KM` costante: Equatorial radii, km.
 - `RedSpot` classe: Where the Red Spot was measured, System II, and how fast it drifts westward.
 - `RedSpot.at` metodo: Its longitude at an instant, from midnight UTC of the day it was measured.
-- `Season` classe: The next opposition, or greatest elongation, with its elongation from the Sun.
+- `Season` classe: An opposition, or a greatest elongation, with its elongation from the Sun.
 - `SeasonKind` classe: What a planet's best season is called: opposition outside our orbit, elongation inside.
 - `_CENTURY_DAYS` costante: Days of a Julian century, the unit of the pole's drift.
 - `_INNER` costante: Inside our orbit: they never reach opposition.
 - `_MONTH_DAYS` costante: Days of the month the Red Spot's drift is given in: a twelfth of the Julian year.
 - `_MOON_TERMS` costante: The Moon's terms: angle at J2000 and its rate a day, then the sine, cosine and sine they weigh in the three above.
-- `_SEASON_DAYS` costante: A planet's seasons come back within this many days: Mars is the slowest, 780.
 - `_SECOND_SYSTEM` costante: Jupiter's System II, the belts' and the Red Spot's: meridian at J2000 and rate a day.
 - `_SLOW_TERMS` costante: The largest long-period terms of Mars and Neptune, same columns with the rate a century: the others stay under 0.001 degrees.
 - `_SPIN` costante: Pole's right ascension and declination, then the prime meridian: value at J2000 and rate, a century for the pole and a day for the meridian.
+- `_SYNODIC_DAYS` costante: Days from one opposition to the next, or between two elongations on the same side.
 - `_Seen` classe: A body as its light left it: place in au and distance, days of TDB from J2000 there, and the north of date as unit vectors.
 - `_WESTWARD` costante: Longitudes grow westward where the body turns eastward, so the central meridian grows in time; the Sun's and the Moon's grow eastward.
 - `_elongations` funzione: Ecliptic longitude from the Sun (-180 to 180) and separation, degrees.
@@ -2188,12 +2192,12 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `globes` funzione: From the site when given, else from the Earth's centre: for the Moon a degree of libration and almost 2% of the diameter. The body is seen as it was when its light left.
 - `height_over` funzione: How high something stands over a place of a globe, degrees, from where it is overhead; both as latitude and longitude. The Sun and the Earth over the Moon: far enough to be directions.
 - `jupiter_second_system` funzione: Jupiter's central meridian in System II, the one the Red Spot is given in; degrees.
-- `next_event` funzione: None for the Sun and the Moon, and past the ephemeris. From the Earth's centre.
 - `place_on_disc` funzione: Latitude and longitude eastward, up to 180 either way, under a point of the sky given in arcsec from the disc's middle, West and South; for the Moon. None off the disc.
 - `point_of_place` funzione: `place_on_disc` the other way: arcsec West and South of the disc's middle. A place gone behind the limb is on the limb, on its side.
 - `pole_and_meridian` funzione: The pole as unit vectors (3 by instant) and the prime meridian in degrees, `days` of TDB from J2000 at the body.
 - `red_spot_passages` funzione: When it crosses the central meridian between two instants in UTC, to a few seconds.
 - `rotation_h` funzione: Hours a body takes to turn once among the stars, whichever way it turns.
+- `seasons` funzione: The next `count`, fewer where the ephemeris ends; none for the Sun and the Moon. From the Earth's centre.
 - `seen_radius_deg` funzione: The apparent radius of a sphere from a distance, both in km: every page's.
 
 ## backend/astrolog/ephemeris/grid.py
@@ -11612,7 +11616,7 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 ## frontend/src/PlannerSolareQuando.tsx
 
 - `ASSE` costante: the altitudes written beside the curve
-- `CartaDelQuando` componente: **Quando** (tavola v139 PlannerSolare2 45-55): the best moment of the next day and its stretch, the altitude's curve, the hour one looks at, the days ahead, the next opposition or elongation.
+- `CartaDelQuando` componente: **Quando** (tavola v139 PlannerSolare2 45-55): the best moment of the next day and its stretch, the altitude's curve, the hour one looks at, the days ahead.
 - `CurvaDelCorpo` componente: The altitude through the night or the day: twilights, the lowest usable, the good stretch thicker, now, the best moment, the Red Spot's passages; a click takes the hour there.
 - `FONTE` costante: what chose the best moment, when it is not a missing forecast
 - `Migliore` componente: The best moment of the next day: its hour, its seeing, the stretch around it.
@@ -11620,7 +11624,6 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `PillolaDelSeeing` componente: The seeing at the body's altitude, with the Meteo's word and sign.
 - `Prossime` componente: The days ahead: each night's best hour, altitude and seeing; a click goes there.
 - `SOTTO` funzione: under the horizon the curve is not drawn
-- `Stagione` componente: The next opposition, or greatest elongation, and what the body is like then.
 - `Tratto` componente: An upright line of the curve: now, or dashed the best moment; nothing outside the chart.
 - `Y` funzione: PlannerSolare2 `yC`: 0 to 90 degrees on a 200-high box
 - `fonteDelMomento` funzione: What chose the best moment.
@@ -11659,6 +11662,12 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `Terminatore` componente: The Moon's terminator over the globe.
 - `rosaDa` funzione: The corner of North and East, px from the middle of a body.
 - `useImmaginePronta` funzione: A picture ready to wrap; null while it comes or when there is none.
+
+## frontend/src/PlannerSolareStagioni.tsx
+
+- `CartaDelleStagioni` componente: **Le prossime opposizioni** (sistema-solare.md, "Le opposizioni in fila"), or greatest elongations: one under the other, how wide the planet is and how high it gets from the site; a click goes to when it is highest.
+- `altezzaDellaStagione` funzione: How high it gets, and whether that is low.
+- `infoDellaStagione` funzione: On which side of the Sun and how lit; an opposition is always the whole night, full.
 
 ## frontend/src/PlannerSolareStato.ts
 
@@ -13358,6 +13367,7 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `LunaDiGiove` tipo: One of Jupiter's moons at the instant asked.
 - `PassaggioDiLuna` tipo: What one of them does in the night: over Jupiter, behind it, in its shadow.
 - `RilievoLunare` tipo: A crater or a mountain near the terminator.
+- `StagioneDelPianeta` tipo: An opposition, or a greatest elongation, as the home site sees it.
 - `ZonaDelMosaico` tipo: A rectangle drawn on the disc, by two opposite corners.
 - `useCampoDelCorpo` funzione: The body in a setup's field; asked only when there is a setup.
 - `useCorpo` funzione: A body at an instant; `at` null: now, asked again every minute.
@@ -13365,6 +13375,7 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `useMappeDeiCorpi` funzione: The maps shipped with the app and who to thank for each.
 - `useNomeDellaLuna` funzione: What is under a click on the Moon; null: nothing clicked.
 - `useSoleDiOggi` funzione: The Sun's last picture in a light; null: not looking at the Sun.
+- `useStagioniDelPianeta` funzione: A planet's next ones, from now whatever hour one looks at.
 - `useTerminatore` funzione: What stands out on the Moon at the instant looked at.
 
 ## frontend/src/api/statistiche.ts

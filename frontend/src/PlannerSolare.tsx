@@ -18,6 +18,7 @@ import { CartaDelQuando } from "./PlannerSolareQuando"
 import { CartaDellaRipresa } from "./PlannerSolareRipresa"
 import { SalvaDelCorpo } from "./PlannerSolareSalva"
 import { ScenaDelCorpo } from "./PlannerSolareScena"
+import { CartaDelleStagioni } from "./PlannerSolareStagioni"
 import { CartaDelTerminatore } from "./PlannerSolareTerminatore"
 import {
   type Avvio,
@@ -126,6 +127,9 @@ function Fianco({
             {corpo === "moon" && <CartaDelTerminatore piano={piano} />}
             {corpo === "jupiter" && <CartaDelleLune dati={dati} piano={piano} />}
             <CartaDellaRipresa corpo={corpo} dati={dati} piano={piano} />
+            {corpo !== "sun" && corpo !== "moon" && (
+              <CartaDelleStagioni corpo={corpo} piano={piano} />
+            )}
           </>
         ) : (
           <span className="al-testo al-testo--testo al-testo--tenue">{t("state.loading")}</span>

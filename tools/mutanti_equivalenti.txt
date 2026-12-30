@@ -352,8 +352,12 @@ astrolog.ephemeris.globe.x_red_spot_passages__mutmut_13 9b60a328d3 a passage on 
 astrolog.ephemeris.globe.x_red_spot_passages__mutmut_28 9b60a328d3 a passage on the very microsecond the stretch starts
 astrolog.ephemeris.globe.x_red_spot_passages__mutmut_29 9b60a328d3 a passage on the very microsecond the stretch ends
 astrolog.ephemeris.globe.x__tops__mutmut_3 f38dd102e5 two days with the same elongation to the last bit
-astrolog.ephemeris.globe.x_next_event__mutmut_9 8c70109feb one more day before: what it finds there is dropped as past
-astrolog.ephemeris.globe.x_next_event__mutmut_41 8c70109feb an event on the very microsecond asked
+astrolog.ephemeris.globe.x_seasons__mutmut_6 f7c59ab0b7 one more turn looked at: the count is cut at the end
+astrolog.ephemeris.globe.x_seasons__mutmut_15 f7c59ab0b7 one more day before: what it finds there is dropped as past
+astrolog.ephemeris.globe.x_seasons__mutmut_39 f7c59ab0b7 an event on the very microsecond asked
+astrolog.ephemeris.bodies.x_culminations__mutmut_19 3059c695c5 one angle per instant by construction: strict never speaks
+astrolog.ephemeris.bodies.x_culminations__mutmut_17 3059c695c5 one angle per instant by construction: strict never speaks
+astrolog.ephemeris.bodies.x_culminations__mutmut_14 3059c695c5 one angle per instant by construction: strict never speaks
 astrolog.spine.body_sky.x__forecast__mutmut_7 4462c234fd one more night before: no window reads its hours
 astrolog.catalog.globes.x_moon_name_at__mutmut_8 fd70d4b162 a click on the very circle of a feature, to the last bit
 astrolog.api.sky_events.xǁ_Homeǁmoments__mutmut_23 b810c36e97 one altitude per moment by construction: strict never speaks

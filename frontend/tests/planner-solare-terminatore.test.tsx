@@ -60,7 +60,6 @@ const LUNA = {
     map_east_deg: 0,
     moons: [],
   },
-  season: null,
   here: {
     altitude_deg: 50,
     azimuth_deg: 180,

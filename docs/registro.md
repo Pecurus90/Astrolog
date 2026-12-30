@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 916; senza fonte: 0.
-Fonti: C norma: 384; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 323.
+Valori: 918; senza fonte: 0.
+Fonti: C norma: 386; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 323.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -257,6 +257,7 @@ Fonti: C norma: 384; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _QUARTER | `90` | C Meeus, Astronomical Algorithms, 2nd ed., ch. 53 |
+| _SEASONS | `12` | C NASA Planetary Fact Sheet: Jupiter's year is 11.9 of ours |
 | _MARGIN | `dt.timedelta(days=body_sky.DAYS + 2)` | T |
 
 ### api/planner_globes.py
@@ -576,6 +577,7 @@ Fonti: C norma: 384; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | simbolo | valore | fonte |
 |---|---|---|
 | _DAY_S | `24 * SECONDS_PER_HOUR` | C ISO 8601: a day is 24 hours |
+| _SKY_DEG_H | `360 * 1.00273781191135448 / 24` | C IERS Conventions 2010, eq. 5.15 |
 
 ### ephemeris/dome.py
 
@@ -642,7 +644,8 @@ Fonti: C norma: 384; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | J2000_JD | `2451545.0` | C IAU: the epoch J2000.0 |
 | _CENTURY_DAYS | `36525` | C IAU |
 | _MONTH_DAYS | `365.25 / 12` | C IAU |
-| _SEASON_DAYS | `800` | C NASA Planetary Fact Sheet, synodic periods |
+| _SYNODIC_DAYS | `"mercury": 115.9, "venus": 583.9, "mars": 779.9, "jupiter": 398.9, ...` | C NASA Planetary Fact Sheet, synodic periods |
+| _SYNODIC_DAYS | `"uranus": 369.7, "neptune": 367.5,` | C NASA Planetary Fact Sheet, synodic periods |
 
 ### ephemeris/horizon.py
 

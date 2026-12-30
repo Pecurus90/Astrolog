@@ -3054,11 +3054,33 @@ export interface paths {
         /**
          * Planner Body
          * @description The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is
-         *     through its night, the best moment of the next 24 hours, the days that follow, the next
-         *     opposition or elongation. A calculation on the gesture's instant, nothing written.
+         *     through its night, the best moment of the next 24 hours, the days that follow. A
+         *     calculation on the gesture's instant, nothing written.
          *     422 `out_of_ephemeris`: an instant the planets are not known at.
          */
         get: operations["planner_body"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/bodies/{body}/seasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Body Seasons
+         * @description A planet's next oppositions, or greatest elongations, from now: how wide it is then and how
+         *     high it gets from the home site. A calculation on the instant of asking, nothing written.
+         *     409 `no_site`: no home site or no time zone.
+         */
+        get: operations["planner_body_seasons"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5545,18 +5567,36 @@ export interface components {
         };
         /**
          * BodySeason
-         * @description The next opposition, or the greatest elongation of Mercury and Venus.
+         * @description An opposition, or a greatest elongation of Mercury and Venus.
          */
         BodySeason: {
             kind: components["schemas"]["SeasonKind"];
             /** At */
             at: string;
-            /** Elongation Deg */
+            /**
+             * Elongation Deg
+             * @description Positive in the evening sky, negative before dawn.
+             */
             elongation_deg: number;
             /** Diameter Arcsec */
             diameter_arcsec: number;
             /** Lit Pct */
             lit_pct: number;
+            /**
+             * Top At
+             * @description The nearest passage on the site's meridian.
+             */
+            top_at: string;
+            /**
+             * Top Altitude Deg
+             * @description How high it is there; negative: it never rises.
+             */
+            top_altitude_deg: number;
+            /**
+             * Usable
+             * @description Not under the lowest altitude of the settings.
+             */
+            usable: boolean;
         };
         /**
          * BodySeeing
@@ -12763,8 +12803,6 @@ export interface components {
             /** Bodies */
             bodies: components["schemas"]["BodyAltitude"][];
             face: components["schemas"]["BodyFace"] | null;
-            /** @description Null for the Sun and the Moon. */
-            season: components["schemas"]["BodySeason"] | null;
             here: components["schemas"]["BodyHere"] | null;
         };
         /**
@@ -12824,6 +12862,22 @@ export interface components {
             mosaic: components["schemas"]["Panels"] | null;
             /** Filters */
             filters: components["schemas"]["BodyFilter"][];
+        };
+        /**
+         * PlannerBodySeasons
+         * @description Answer of `GET /planner/bodies/{body}/seasons`.
+         */
+        PlannerBodySeasons: {
+            /**
+             * Min Altitude Deg
+             * @description The lowest altitude of the settings.
+             */
+            min_altitude_deg: number;
+            /**
+             * Seasons
+             * @description From now on, in time order; empty for the Sun and the Moon.
+             */
+            seasons: components["schemas"]["BodySeason"][];
         };
         /**
          * PlannerCreate
@@ -25564,6 +25618,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlannerBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_body_seasons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                body: "sun" | "moon" | "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerBodySeasons"];
                 };
             };
             /** @description Validation Error */

@@ -131,6 +131,23 @@ export function useNomeDellaLuna(punto: { x: number; y: number } | null, at: str
   })
 }
 
+/** An opposition, or a greatest elongation, as the home site sees it. */
+export type StagioneDelPianeta = components["schemas"]["BodySeason"]
+
+/** A planet's next ones, from now whatever hour one looks at. */
+export function useStagioniDelPianeta(corpo: Corpo) {
+  return useQuery({
+    queryKey: ["planner", "body-seasons", corpo],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/planner/bodies/{body}/seasons", {
+        params: { path: { body: corpo } },
+      })
+      if (error) throw new Error(t("state.unreachable"))
+      return data
+    },
+  })
+}
+
 /** A crater or a mountain near the terminator. */
 export type RilievoLunare = components["schemas"]["Relief"]
 

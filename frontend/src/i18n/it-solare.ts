@@ -91,11 +91,13 @@ export const itSolare = {
   "solar.days.over": "passata",
   "solar.days.low": "al massimo {alt}",
   "solar.days.never": "non sorge",
-  "solar.season.opposition": "Prossima opposizione",
-  "solar.season.elongation": "Prossima massima elongazione",
-  "solar.season.evening": "{g} dal Sole, di sera \u00b7 {d} \u00b7 illuminato {p}%",
-  "solar.season.morning": "{g} dal Sole, di mattina \u00b7 {d} \u00b7 illuminato {p}%",
-  "solar.season.go": "Porta la data l\u00ec",
+  "solar.season.opposition": "Le prossime opposizioni",
+  "solar.season.elongation": "Le prossime massime elongazioni",
+  "solar.season.how":
+    "Diametro, e altezza al meridiano dal tuo sito: basso, sotto {min}. Un clic porta la data l\u00ec.",
+  "solar.season.evening": "di sera, {g} dal Sole \u00b7 {p}% illuminato",
+  "solar.season.morning": "di mattina, {g} dal Sole \u00b7 {p}% illuminato",
+  "solar.season.top": "a {alt}",
 
   "solar.shot": "Ripresa",
   "solar.shot.diameter": "Diametro apparente",

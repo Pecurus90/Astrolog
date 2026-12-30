@@ -56,7 +56,6 @@ const corpo = (body: string, best: unknown) => ({
   min_altitude_deg: 30,
   bodies: [],
   face: null,
-  season: null,
   here: {
     altitude_deg: 10,
     azimuth_deg: 90,

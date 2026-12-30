@@ -3,6 +3,7 @@
 import datetime as dt
 import sqlite3
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import AwareDatetime
@@ -31,6 +32,7 @@ from .models_planner_body import (
     BodySeason,
     BodySeeing,
     PlannerBody,
+    PlannerBodySeasons,
 )
 from .models_planner_body_frame import (
     BodyFilter,
@@ -45,6 +47,9 @@ router = APIRouter(prefix="/api/v1", tags=["planner"])
 # Degrees between a central meridian and the Sun's colongitude: 0 when it rises on the middle.
 # [C Meeus, Astronomical Algorithms, 2nd ed., ch. 53]
 _QUARTER = 90
+# How many seasons in a row: Jupiter is back at the same height after 12, a turn of the Sun.
+# [C NASA Planetary Fact Sheet: Jupiter's year is 11.9 of ours]
+_SEASONS = 12
 # Further than this from the ephemeris' edges every sample of the answer is inside it.
 _MARGIN = dt.timedelta(days=body_sky.DAYS + 2)  # [T]
 
@@ -99,21 +104,6 @@ def _face(body: Body, at: dt.datetime, site: Site, prefs: Preferences) -> BodyFa
         red_spot_deg=spot,
         map_east_deg=east,
         moons=moons,
-    )
-
-
-def _season(body: Body, at: dt.datetime, zone: dt.tzinfo | None) -> BodySeason | None:
-    """The next one with the body's size and phase that day."""
-    season = globe.next_event(body, at)
-    if season is None:
-        return None
-    then = globe.globes(body, [season.at])[0]
-    return BodySeason(
-        kind=season.kind,
-        at=_minute(season.at.astimezone(zone)),
-        elongation_deg=season.elongation_deg,
-        diameter_arcsec=then.diameter_arcsec,
-        lit_pct=then.lit_fraction * 100,
     )
 
 
@@ -179,8 +169,8 @@ def planner_body(
     conn: sqlite3.Connection = Depends(get_db),
 ) -> PlannerBody:
     """The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is
-    through its night, the best moment of the next 24 hours, the days that follow, the next
-    opposition or elongation. A calculation on the gesture's instant, nothing written.
+    through its night, the best moment of the next 24 hours, the days that follow. A
+    calculation on the gesture's instant, nothing written.
     422 `out_of_ephemeris`: an instant the planets are not known at."""
     now = asked_instant(at)
     prefs, home = config.read(conn), home_site(conn)
@@ -188,7 +178,7 @@ def planner_body(
         return PlannerBody(
             state=SkyState.NO_SITE, body=body, at=None, site=None if home is None else home.name,
             timezone=None, min_altitude_deg=prefs.planner_solar_alt_deg, bodies=[], face=None,
-            season=None, here=None,
+            here=None,
         )  # fmt: skip
     sky = body_sky.sky(conn, home, body, now)
     zone = sky.curve[0].moment.at.tzinfo
@@ -205,8 +195,43 @@ def planner_body(
             for k, a in altitudes.items()
         ],
         face=_face(body, now, home, prefs),
-        season=_season(body, now, zone),
         here=_here(sky, body, prefs, altitudes["sun"]),
+    )
+
+
+@router.get("/planner/bodies/{body}/seasons", response_model=PlannerBodySeasons)
+def planner_body_seasons(
+    body: Body, conn: sqlite3.Connection = Depends(get_db)
+) -> PlannerBodySeasons:
+    """A planet's next oppositions, or greatest elongations, from now: how wide it is then and how
+    high it gets from the home site. A calculation on the instant of asking, nothing written.
+    409 `no_site`: no home site or no time zone."""
+    now, home = asked_instant(None), home_site(conn)
+    if home is None or home.timezone is None:
+        raise HTTPException(status_code=409, detail={"code": "no_site"})
+    zone, lowest = ZoneInfo(home.timezone), config.read(conn).planner_solar_alt_deg
+    found = globe.seasons(body, now, _SEASONS)
+    place = (home.latitude, home.longitude)
+    tops = bodies.culminations(body, [s.at for s in found], *place)
+    # at the minute written and from the site, as the page after the click: the same digits
+    tops = [top.replace(second=0, microsecond=0) for top in tops]
+    faces = globe.globes(body, tops, place)
+    heights = bodies.body_altitudes(body, tops, *place) if tops else []
+    return PlannerBodySeasons(
+        min_altitude_deg=lowest,
+        seasons=[
+            BodySeason(
+                kind=s.kind,
+                at=_minute(s.at.astimezone(zone)),
+                elongation_deg=face.elongation_deg,
+                diameter_arcsec=face.diameter_arcsec,
+                lit_pct=face.lit_fraction * 100,
+                top_at=_minute(top.astimezone(zone)),
+                top_altitude_deg=altitude,
+                usable=altitude >= lowest,
+            )
+            for s, face, top, altitude in zip(found, faces, tops, heights, strict=True)
+        ],
     )
 
 

@@ -24430,3 +24430,54 @@ backend/astrolog/ephemeris/jovian.py passages -> backend/astrolog/ephemeris/jovi
 backend/astrolog/ephemeris/meetings.py _behind -> backend/astrolog/ephemeris/eclipses.py _sun_course: diversa perche' cerca un pianeta nascosto dalla Luna; quella segue la Luna sul Sole durante un'eclissi
 backend/astrolog/ephemeris/satellites.py _Watch.seen -> backend/astrolog/ephemeris/satellites.py _to_the_edge: diversa perche' guarda satellite e disco da un sito; quella trova il bordo della striscia a terra
 backend/astrolog/spine/body_sky.py _moons -> frontend/src/PlannerSolareLune.tsx CartaDelleLune: diversa perche' tiene i passaggi in cui Giove si riprende; quella li mostra nella pagina
+backend/astrolog/api/models_planner_body.py BodySeason -> frontend/src/PlannerSolareStagioni.tsx infoDellaStagione: diversa perche' quella scrive il testo di una riga, questa e' il dato
+backend/astrolog/api/models_planner_body.py BodySeason -> backend/astrolog/api/models_planner_body.py BodyFace: diversa perche' BodyFace e' l'aspetto completo a un istante chiesto, con asse e meridiano; qui l'evento e l'altezza. I tre numeri in comune devono pero' uscire dallo stesso conto: vedi il rilievo
+backend/astrolog/api/models_planner_body.py PlannerBodySeasons -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' risposta di un'altra rotta, non dipende dall'ora guardata; in comune solo l'altezza minima
+backend/astrolog/api/models_planner_body.py PlannerBodySeasons -> backend/astrolog/api/planner_body.py planner_body_seasons: diversa perche' la rotta che risponde con questo modello
+backend/astrolog/api/models_planner_body.py PlannerBodySeasons -> frontend/src/api/solare.ts useStagioniDelPianeta: diversa perche' l'hook che legge questa risposta
+backend/astrolog/api/models_planner_body.py PlannerBodySeasons -> backend/astrolog/api/statistics.py seasons: diversa perche' stagioni meteorologiche delle Statistiche, non opposizioni
+backend/astrolog/api/models_planner_body.py PlannerBodySeasons -> backend/astrolog/api/models_planner_body.py BodyAltitude: diversa perche' altezza di un corpo adesso, nessun campo in comune
+backend/astrolog/api/models_planner_body.py PlannerBody -> backend/astrolog/api/models_planner_body.py PlannerBodySeasons: diversa perche' risposta di un'altra rotta: il corpo all'ora guardata, non la fila degli anni
+backend/astrolog/api/planner_body.py planner_body -> backend/astrolog/api/planner_body.py planner_body_seasons: diversa perche' questa risponde all'ora guardata, quella ai prossimi anni da adesso
+backend/astrolog/api/planner_body.py planner_body -> backend/astrolog/api/solar_projects.py _face: diversa perche' solo il disco su cui si disegna la zona di un progetto
+backend/astrolog/api/planner_body.py planner_body_seasons -> backend/astrolog/api/planner_body.py planner_body: diversa perche' quella e' un corpo a un istante; qui la fila delle opposizioni, che non cambia con l'ora guardata
+backend/astrolog/api/planner_body.py planner_body_seasons -> backend/astrolog/api/models_planner_body.py PlannerBody: diversa perche' risposta di un'altra rotta
+backend/astrolog/api/planner_body.py planner_body_seasons -> backend/astrolog/api/models_planner_body.py PlannerBodySeasons: diversa perche' il modello della sua risposta
+backend/astrolog/api/planner_body.py planner_body_seasons -> backend/astrolog/api/solar_projects.py _face: diversa perche' disco di un progetto a un istante, non una fila di eventi
+backend/astrolog/api/planner_body.py planner_body_seasons -> backend/astrolog/api/planner_globes.py _moon_from_home: diversa perche' solo la Luna, per nomi e terminatore; in comune solo il 409 no_site
+backend/astrolog/ephemeris/bodies.py culminations -> backend/astrolog/ephemeris/moon.py altitudes: diversa perche' altezza a istanti dati, della Luna; qui si trova l'istante del meridiano
+backend/astrolog/ephemeris/bodies.py culminations -> backend/astrolog/ephemeris/meetings.py Occultation: diversa perche' riga di un'occultazione dietro la Luna
+backend/astrolog/ephemeris/bodies.py culminations -> backend/astrolog/ephemeris/sun.py altitudes: diversa perche' altezza del Sole a istanti dati; qui si trova l'istante del meridiano
+backend/astrolog/ephemeris/bodies.py culminations -> backend/astrolog/ephemeris/meetings.py _behind: diversa perche' cerca un pianeta dietro la Luna, non il meridiano
+backend/astrolog/ephemeris/bodies.py culminations -> backend/astrolog/ephemeris/planets.py night_tracks: diversa perche' campiona una notte intera per la curva; qui un passaggio per istante, anche di giorno, senza griglia
+backend/astrolog/ephemeris/globe.py seasons -> backend/astrolog/ephemeris/moon.py age_days: diversa perche' eta' della Luna
+backend/astrolog/ephemeris/globe.py seasons -> backend/astrolog/spine/stats_facts.py Period.days: diversa perche' date di un periodo delle Statistiche
+backend/astrolog/ephemeris/globe.py seasons -> backend/astrolog/vocab/variables.py cadence_days: diversa perche' cadenza delle visite a una variabile
+backend/astrolog/ephemeris/globe.py seasons -> backend/astrolog/ephemeris/moon.py ages_days: diversa perche' eta' della Luna a piu' istanti
+backend/astrolog/ephemeris/globe.py seasons -> backend/astrolog/spine/body_sky.py _windows: diversa perche' finestre delle notti che seguono, non opposizioni
+frontend/src/api/solare.ts StagioneDelPianeta -> frontend/src/PlannerSolareStagioni.tsx infoDellaStagione: diversa perche' il testo scritto da questo tipo
+frontend/src/api/solare.ts StagioneDelPianeta -> backend/astrolog/ephemeris/globe.py Season: diversa perche' nome del tipo generato dall'OpenAPI per BodySeason, non una copia a mano
+frontend/src/api/solare.ts StagioneDelPianeta -> frontend/src/PlannerInquadraColonna.tsx Stagione: diversa perche' mesi buoni di un oggetto del cielo profondo
+frontend/src/api/solare.ts StagioneDelPianeta -> frontend/src/PlannerSolareStagioni.tsx altezzaDellaStagione: diversa perche' il testo dell'altezza scritto da questo tipo
+frontend/src/api/solare.ts StagioneDelPianeta -> frontend/src/PlannerInquadraTelefono.tsx accessoDi: diversa perche' parole della barra dei mesi buoni sul telefono
+frontend/src/api/solare.ts useStagioniDelPianeta -> frontend/src/api/solare.ts useCorpo: diversa perche' altra rotta, che non dipende dall'istante e non si richiede ogni minuto
+frontend/src/api/solare.ts useStagioniDelPianeta -> frontend/src/api/solare.ts useCampoDelCorpo: diversa perche' il corpo nel campo di un setup, altra rotta
+frontend/src/api/solare.ts useStagioniDelPianeta -> frontend/src/api/statistiche.ts useStagioni: diversa perche' mesi per anno di una misura delle Statistiche
+frontend/src/api/solare.ts useStagioniDelPianeta -> frontend/src/api/planner.ts useListaPlanner: diversa perche' lista del cielo profondo di stanotte
+frontend/src/api/solare.ts useStagioniDelPianeta -> frontend/src/PlannerSolareComandi.tsx SceltaDelCorpo: diversa perche' componente per scegliere il corpo, non una lettura
+frontend/src/PlannerSolareQuando.tsx CartaDelQuando -> frontend/src/PlannerSolareComandi.tsx ComandiSopra: diversa perche' comandi sopra la scena: corpo, setup, zoom; non l'ora
+frontend/src/PlannerSolareStagioni.tsx infoDellaStagione -> frontend/src/api/solare.ts StagioneDelPianeta: diversa perche' il tipo del suo argomento
+frontend/src/PlannerSolareStagioni.tsx infoDellaStagione -> backend/astrolog/ephemeris/globe.py Season: diversa perche' quello e' il calcolo, qui solo il testo
+frontend/src/PlannerSolareStagioni.tsx infoDellaStagione -> frontend/src/PlannerSolareStagioni.tsx altezzaDellaStagione: diversa perche' quella scrive l'altezza, questa il lato del Sole e la fase
+frontend/src/PlannerSolareStagioni.tsx infoDellaStagione -> backend/astrolog/ephemeris/globe.py SeasonKind: diversa perche' l'enum del tipo di evento
+frontend/src/PlannerSolareStagioni.tsx infoDellaStagione -> frontend/src/PlannerSolareDati.ts sottoDelCorpo: diversa perche' quella scrive il corpo all'ora guardata, con la distanza per gli esterni; qui la riga di un evento, vuota per le opposizioni. I numeri devono pero' combaciare dopo il clic: vedi il rilievo
+frontend/src/PlannerSolareStagioni.tsx altezzaDellaStagione -> frontend/src/PlannerSolareStagioni.tsx infoDellaStagione: diversa perche' quella scrive il lato del Sole e la fase, questa l'altezza
+frontend/src/PlannerSolareStagioni.tsx altezzaDellaStagione -> frontend/src/PlannerInquadraTelefono.tsx accessoDi: diversa perche' parole dei mesi buoni sul telefono
+frontend/src/PlannerSolareStagioni.tsx altezzaDellaStagione -> frontend/src/PlannerInquadraColonna.tsx Stagione: diversa perche' mesi buoni di un oggetto del cielo profondo
+frontend/src/PlannerSolareStagioni.tsx altezzaDellaStagione -> frontend/src/api/solare.ts StagioneDelPianeta: diversa perche' il tipo del suo argomento
+frontend/src/PlannerSolareStagioni.tsx altezzaDellaStagione -> frontend/src/PlannerSolareDati.ts sottoIlGiorno: diversa perche' quella parla di una notte con ora migliore, passata o assente; qui dell'altezza al meridiano, con «basso». La parola «non sorge» e' gia' la stessa chiave
+frontend/src/PlannerSolareStagioni.tsx CartaDelleStagioni -> frontend/src/PlannerSolare.tsx Fianco: diversa perche' la colonna che contiene la carta
+frontend/src/PlannerSolareStagioni.tsx CartaDelleStagioni -> frontend/src/PlannerSolareTerminatore.tsx CartaDelTerminatore: diversa perche' rilievi della Luna all'ora guardata; altri dati e altro gesto
+frontend/src/PlannerSolareStagioni.tsx CartaDelleStagioni -> frontend/src/PlannerSolare.tsx PaginaDelCorpo: diversa perche' la pagina intera
+frontend/src/PlannerSolareStagioni.tsx CartaDelleStagioni -> frontend/src/PlannerSolareRipresa.tsx CartaDellaRipresa: diversa perche' il corpo nel setup, all'ora guardata
+frontend/src/PlannerSolareStagioni.tsx CartaDelleStagioni -> frontend/src/PlannerSolareLune.tsx CartaDelleLune: diversa perche' passaggi delle lune di Giove nella notte

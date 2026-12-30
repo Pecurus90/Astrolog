@@ -127,20 +127,12 @@ const GIOVE: DatiDelCorpo = {
     { key: "jupiter", altitude_deg: -14.6, usable: false },
   ],
   face: FACCIA,
-  season: {
-    kind: "opposition",
-    at: "2027-02-11T01:28+01:00",
-    elongation_deg: 178.8,
-    diameter_arcsec: 45.2,
-    lit_pct: 100,
-  },
   here: QUI,
 }
 /** Il Sole d'inverno: di giorno, mai sopra la soglia. */
 const SOLE: DatiDelCorpo = {
   ...GIOVE,
   body: "sun",
-  season: null,
   face: {
     ...FACCIA,
     diameter_arcsec: 1951,
@@ -198,6 +190,7 @@ function porte(altre: Record<string, Voce> = {}): Record<string, Voce> {
   return {
     "/planner/bodies/jupiter/frame": si(CAMPO),
     "/planner/bodies/sun/frame": si({ ...CAMPO, fits: false, longest_clip_s: null }),
+    "/planner/bodies/jupiter/seasons": si({ min_altitude_deg: 30, seasons: [] }),
     "/planner/bodies/jupiter": si(GIOVE),
     "/planner/bodies/sun": si(SOLE),
     "/planner/globes": si({
@@ -416,7 +409,7 @@ it("una zona disegnata lontano dal disco si ferma li' attorno, dove il backend l
 
 describe("salva come progetto", () => {
   const URL = "/api/v1/solar-projects"
-  const LUNA: DatiDelCorpo = { ...GIOVE, body: "moon", season: null }
+  const LUNA: DatiDelCorpo = { ...GIOVE, body: "moon" }
   const ZONA = { x0: -100, y0: -50, x1: 100, y1: 50 }
   const salvata = (campi: Record<string, unknown> = {}) => ({
     id: 12,

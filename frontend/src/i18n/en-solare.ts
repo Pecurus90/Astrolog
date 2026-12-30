@@ -87,11 +87,13 @@ export const enSolare = {
   "solar.days.over": "over",
   "solar.days.low": "{alt} at most",
   "solar.days.never": "does not rise",
-  "solar.season.opposition": "Next opposition",
-  "solar.season.elongation": "Next greatest elongation",
-  "solar.season.evening": "{g} from the Sun, evening \u00b7 {d} \u00b7 {p}% lit",
-  "solar.season.morning": "{g} from the Sun, morning \u00b7 {d} \u00b7 {p}% lit",
-  "solar.season.go": "Go to that date",
+  "solar.season.opposition": "The next oppositions",
+  "solar.season.elongation": "The next greatest elongations",
+  "solar.season.how":
+    "Diameter, and altitude on the meridian from your site: low, under {min}. A click goes to that date.",
+  "solar.season.evening": "evening, {g} from the Sun \u00b7 {p}% lit",
+  "solar.season.morning": "morning, {g} from the Sun \u00b7 {p}% lit",
+  "solar.season.top": "at {alt}",
 
   "solar.shot": "Shooting",
   "solar.shot.diameter": "Apparent diameter",

@@ -75,7 +75,6 @@ const giove = (lune: LunaDiGiove[], passaggi: PassaggioDiLuna[]): DatiDelCorpo =
     map_east_deg: 0,
     moons: lune,
   },
-  season: null,
   here: {
     altitude_deg: 50,
     azimuth_deg: 180,
@@ -94,6 +93,7 @@ const giove = (lune: LunaDiGiove[], passaggi: PassaggioDiLuna[]): DatiDelCorpo =
 const si = (corpo: unknown): Voce => ({ stato: 200, corpo })
 const apri = (lune: LunaDiGiove[], passaggi: PassaggioDiLuna[]) =>
   apriPlanner("/planner?formato=desktop&corpo=body:jupiter", {
+    "/planner/bodies/jupiter/seasons": si({ min_altitude_deg: 30, seasons: [] }),
     "/planner/bodies/jupiter": si(giove(lune, passaggi)),
     "/planner/globes": si({ maps: [], rings_from: 1, rings_to: 2 }),
     "/api/v1/gear": si({ rigs: [] }),

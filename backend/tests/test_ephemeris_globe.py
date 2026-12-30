@@ -170,8 +170,7 @@ def test_the_red_spot_crosses_the_meridian_when_the_second_system_reaches_it():
     ],
 )
 def test_the_next_best_season_of_a_planet(body, after, kind, day, elongation):
-    event = globe.next_event(body, _at(after))
-    assert event is not None
+    (event,) = globe.seasons(body, _at(after), 1)
     assert event.kind == kind
     assert abs((event.at.date() - day).days) <= 1
     if elongation is not None:
@@ -181,14 +180,11 @@ def test_the_next_best_season_of_a_planet(body, after, kind, day, elongation):
 @pytest.mark.parametrize("body", ["mercury", "venus"])
 def test_a_greatest_elongation_hours_away_is_still_the_next(body):
     """The top is found among daily samples: one before the first would be lost."""
-    top = globe.next_event(body, _at("2026-12-29T00"))
-    assert top is not None
+    (top,) = globe.seasons(body, _at("2026-12-29T00"), 1)
     for hours in (18, 11, 6, 1):
-        event = globe.next_event(body, top.at - dt.timedelta(hours=hours))
-        assert event is not None
+        (event,) = globe.seasons(body, top.at - dt.timedelta(hours=hours), 1)
         assert abs(event.at - top.at) < dt.timedelta(minutes=30)
-    after = globe.next_event(body, top.at + dt.timedelta(hours=1))
-    assert after is not None
+    (after,) = globe.seasons(body, top.at + dt.timedelta(hours=1), 1)
     assert after.at - top.at > dt.timedelta(days=20)
 
 
@@ -209,23 +205,116 @@ def test_every_passage_of_the_red_spot_is_found_wherever_the_search_starts():
 
 
 def test_the_moon_and_the_sun_have_no_opposition_to_wait_for():
-    assert globe.next_event("moon", _at("2026-12-29T00")) is None
-    assert globe.next_event("sun", _at("2026-12-29T00")) is None
+    assert globe.seasons("moon", _at("2026-12-29T00"), 1) == []
+    assert globe.seasons("sun", _at("2026-12-29T00"), 1) == []
 
 
 @pytest.mark.parametrize("body", ["mars", "jupiter", "saturn", "uranus", "neptune"])
 def test_an_opposition_is_the_instant_the_longitudes_are_half_a_turn_apart(body):
-    event = globe.next_event(body, _at("2026-12-29T00"))
-    assert event is not None
+    (event,) = globe.seasons(body, _at("2026-12-29T00"), 1)
     ahead, apart = globe._elongations(body, [event.at])
     assert abs(ahead[0]) == pytest.approx(180, abs=0.01)
     # the sample of the day before: at most a degree of the Sun's motion away
     assert event.elongation_deg == pytest.approx(apart[0], abs=1.2)
 
 
-def test_past_the_ephemeris_there_is_no_next_season():
-    """DE421 ends in October 2053: two years before, the search would run off it."""
-    assert globe.next_event("jupiter", _at("2052-06-01T00")) is None
+# IMCCE, "Oppositions and elongations" (promenade.imcce.fr/en/pages6/887.html, read on
+# 30/12/2026): instant UT, distance in au, declination.
+OPPOSITIONS = {
+    "mars": [
+        ("2027-02-19T15:50", 0.6779, 15 + 22 / 60), ("2029-03-25T07:48", 0.6491, 1 + 4 / 60),
+        ("2031-05-04T12:03", 0.5589, -15 - 28 / 60), ("2033-06-28T01:29", 0.4272, -27 - 49 / 60),
+        ("2035-09-15T19:38", 0.3817, -8 - 2 / 60), ("2037-11-19T09:09", 0.4996, 20 + 16 / 60),
+        ("2040-01-02T15:26", 0.6136, 26 + 41 / 60), ("2042-02-06T12:04", 0.6719, 19 + 49 / 60),
+        ("2044-03-11T12:50", 0.6679, 6 + 55 / 60), ("2046-04-17T18:06", 0.6012, -8 - 59 / 60),
+        ("2048-06-03T14:50", 0.4797, -24 - 44 / 60), ("2050-08-14T07:50", 0.3742, -20 - 43 / 60),
+    ],
+    "jupiter": [
+        ("2027-02-11T00:28", 4.3612, 15 + 9 / 60), ("2028-03-12T15:36", 4.4403, 4 + 19 / 60),
+        ("2029-04-12T04:04", 4.4491, -7 - 19 / 60), ("2030-05-13T11:32", 4.3854, -17 - 18 / 60),
+        ("2031-06-15T09:19", 4.2647, -22 - 50 / 60), ("2032-07-19T08:33", 4.1213, -21 - 9 / 60),
+        ("2033-08-25T05:39", 4.0022, -11 - 49 / 60), ("2034-10-02T00:57", 3.9531, 2 + 2 / 60),
+        ("2035-11-08T05:41", 3.9941, 15 + 14 / 60), ("2036-12-12T14:41", 4.1075, 22 + 35 / 60),
+        ("2038-01-14T19:57", 4.2495, 21 + 33 / 60), ("2039-02-15T08:01", 4.3733, 13 + 45 / 60),
+    ],
+    "saturn": [
+        ("2027-10-18T00:35", 8.3260, 6 + 52 / 60), ("2028-10-30T17:33", 8.2276, 11 + 33 / 60),
+        ("2029-11-13T14:59", 8.1444, 15 + 45 / 60),
+    ],
+    "uranus": [
+        ("2027-11-30T09:21", 18.3768, 21 + 32 / 60), ("2028-12-03T20:28", 18.3084, 22 + 13 / 60),
+    ],
+    "neptune": [
+        ("2027-09-28T14:18", 28.8681, 44 / 60), ("2028-09-30T02:47", 28.8618, 1 + 35 / 60),
+    ],
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("body", OPPOSITIONS)
+def test_the_oppositions_in_a_row_are_those_of_the_imcce(body):
+    """At 45 degrees north what culminates stands at 45 plus its declination."""
+    known = OPPOSITIONS[body]
+    found = globe.seasons(body, _at("2026-12-30T00"), len(known))
+    faces = globe.globes(body, [s.at for s in found])
+    tops = bodies.culminations(body, [s.at for s in found], 45, 11)
+    heights = bodies.body_altitudes(body, tops, 45, 11)
+    assert len(found) == len(faces) == len(tops) == len(known)
+    for (when, away, declination), s, face, at, altitude in zip(
+        known, found, faces, tops, heights, strict=True
+    ):
+        assert s.kind == "opposition"
+        said = dt.datetime.fromisoformat(when).replace(tzinfo=dt.UTC)
+        assert abs(s.at - said) < dt.timedelta(minutes=3)
+        assert face.distance_au == pytest.approx(away, abs=0.0002)
+        assert altitude == pytest.approx(45 + declination, abs=0.15)
+        assert abs(at - s.at) <= dt.timedelta(hours=12)
+
+
+@pytest.mark.parametrize(
+    ("body", "known"),
+    [
+        # the same page; east is the evening
+        ("mercury", [("2027-02-03", 18.3), ("2027-03-17", -27.6), ("2027-05-28", 22.9),
+                     ("2027-07-15", -20.7), ("2027-09-24", 26.3), ("2027-11-04", -18.8),
+                     ("2028-01-17", 18.8), ("2028-02-27", -26.9), ("2028-05-09", 21.4),
+                     ("2028-06-26", -22.2), ("2028-09-06", 27.1), ("2028-10-17", -18.2)]),
+        ("venus", [("2027-01-03", -47.0), ("2028-03-22", 46.1), ("2028-08-10", -45.8),
+                   ("2029-10-27", 47.0)]),
+    ],
+)  # fmt: skip
+def test_the_elongations_in_a_row_are_those_of_the_imcce(body, known):
+    found = globe.seasons(body, _at("2026-12-30T00"), len(known))
+    assert len(found) == len(known)
+    for (day, elongation), s in zip(known, found, strict=True):
+        assert s.kind == "elongation"
+        assert abs((s.at.date() - dt.date.fromisoformat(day)).days) <= 1
+        assert s.elongation_deg == pytest.approx(elongation, abs=0.1)
+
+
+@pytest.mark.parametrize(
+    ("body", "near", "top", "altitude"),
+    [
+        # Horizons, 11 E 45 N, airless, minute by minute: the highest one
+        ("venus", "2027-01-03T12", "2027-01-03T08:02", 29.0734),
+        ("mercury", "2027-02-03T06", "2027-02-03T12:41", 34.9314),
+        ("mars", "2035-09-15T20", "2035-09-15T23:19", 36.9476),
+        ("mars", "2033-06-28T01", "2033-06-27T23:21", 17.1789),
+    ],
+)
+def test_a_planet_culminates_when_and_where_horizons_says(body, near, top, altitude):
+    """The nearest culmination, before or after the instant."""
+    (at,) = bodies.culminations(body, [_at(near)], 45, 11)
+    (found,) = bodies.body_altitudes(body, [at], 45, 11)
+    said = dt.datetime.fromisoformat(top).replace(tzinfo=dt.UTC)
+    assert abs(at - said) < dt.timedelta(minutes=3)
+    assert found == pytest.approx(altitude, abs=0.005)
+
+
+def test_the_seasons_stop_where_the_ephemeris_does():
+    """DE421 ends in October 2053: the ones before it are said, none is invented after."""
+    found = globe.seasons("jupiter", _at("2052-01-01T00"), 12)
+    assert [s.at.date() for s in found] == [dt.date(2052, 3, 21), dt.date(2053, 4, 20)]
+    assert globe.seasons("jupiter", _at("2053-06-01T00"), 12) == []
 
 
 def test_many_instants_answer_as_one_by_one():

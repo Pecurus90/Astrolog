@@ -26,6 +26,8 @@ ALL: tuple[Body, ...] = get_args(Body)  # every body, in the order above
 
 # A day in seconds.
 _DAY_S = 24 * SECONDS_PER_HOUR  # [C ISO 8601: a day is 24 hours]
+# How fast the sky turns over a site, degrees an hour. [C IERS Conventions 2010, eq. 5.15]
+_SKY_DEG_H = 360 * 1.00273781191135448 / 24
 # DE421 has the giants only as barycentres; their moons move them by milliarcseconds.
 _TARGET = {"sun": "sun", "moon": "moon", "mercury": "mercury", "venus": "venus", "mars": "mars",
            "jupiter": "jupiter barycenter", "saturn": "saturn barycenter",
@@ -131,6 +133,18 @@ def altaz(
     """Topocentric (the Moon's parallax is nearly a degree), geometric: no refraction."""
     alt, az, _ = observed(body, instants, (latitude, longitude)).altaz()
     return [float(a) for a in alt.degrees], [float(a) for a in az.degrees]  # pyright: ignore[reportOptionalIterable, reportGeneralTypeIssues]
+
+
+def culminations(
+    planet: Body, instants: Sequence[dt.datetime], latitude: float, longitude: float
+) -> list[dt.datetime]:
+    """The passage on the site's meridian nearest to each instant, to a couple of minutes, as a
+    planet moves among the stars. Not for the Moon, which runs."""
+    if not instants:
+        return []
+    angle, _, _ = observed(planet, instants, (latitude, longitude)).hadec()
+    return [t - dt.timedelta(hours=p / _SKY_DEG_H)
+            for t, p in zip(instants, np.asarray(angle.degrees).tolist(), strict=True)]  # fmt: skip
 
 
 def body_altitudes(

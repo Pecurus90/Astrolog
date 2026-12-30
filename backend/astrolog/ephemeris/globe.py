@@ -1,5 +1,5 @@
 """The face a body shows (contract: docs/domini/sistema-solare.md): size, phase, axis, central
-meridian and the Sun over it; the Red Spot's passages; the next opposition or elongation."""
+meridian and the Sun over it; the Red Spot's passages; the next oppositions or elongations."""
 
 import datetime as dt
 import math
@@ -76,9 +76,12 @@ _MONTH_DAYS = 365.25 / 12  # [C IAU]
 
 # Inside our orbit: they never reach opposition.
 _INNER = frozenset({"mercury", "venus"})
-# A planet's seasons come back within this many days: Mars is the slowest, 780.
+# Days from one opposition to the next, or between two elongations on the same side.
 # [C NASA Planetary Fact Sheet, synodic periods]
-_SEASON_DAYS = 800
+_SYNODIC_DAYS: dict[Body, float] = {
+    "mercury": 115.9, "venus": 583.9, "mars": 779.9, "jupiter": 398.9, "saturn": 378.1,
+    "uranus": 369.7, "neptune": 367.5,
+}  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -306,7 +309,7 @@ class SeasonKind(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Season:
-    """The next opposition, or greatest elongation, with its elongation from the Sun."""
+    """An opposition, or a greatest elongation, with its elongation from the Sun."""
 
     kind: SeasonKind
     at: dt.datetime
@@ -333,12 +336,16 @@ def _oppositions(
         yield Season(SeasonKind.OPPOSITION, at, float(apart[i]))
 
 
-def next_event(body: Body, after: dt.datetime) -> Season | None:
-    """None for the Sun and the Moon, and past the ephemeris. From the Earth's centre."""
+def seasons(body: Body, after: dt.datetime, count: int) -> list[Season]:
+    """The next `count`, fewer where the ephemeris ends; none for the Sun and the Moon. From the
+    Earth's centre."""
+    if body not in _SYNODIC_DAYS:
+        return []
+    # the first may be a whole turn away, and Mars' turns are uneven: one more
+    turns = math.ceil((count + 1) * _SYNODIC_DAYS[body])
     # a top needs a sample before it: from the day before, or one a few hours away is lost
-    days = [after + dt.timedelta(days=d) for d in range(-1, _SEASON_DAYS)]
-    if body == "moon" or not all(bodies.covers(d) for d in days):
-        return None
+    days = [after + dt.timedelta(days=d) for d in range(-1, turns)]
+    days = [d for d in days if bodies.covers(d)]
     ahead, apart = _elongations(body, days)
     found = _tops(days, ahead, apart) if body in _INNER else _oppositions(days, ahead, apart)
-    return next((s for s in found if s.at >= after), None)
+    return [s for s in found if s.at >= after][:count]

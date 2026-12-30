@@ -641,7 +641,9 @@ del video; la Barlow o il riduttore li provi lì stesso, e anche un *Setup virtu
 bianca* o *Hα*: cambiano insieme la foto di oggi e il filtro dei conti. Per Luna e Sole il **Mosaico** conta i
 pannelli, su tutto il disco o su una zona che disegni. Sulla Luna, un clic dice il nome del cratere, e **Sul terminatore** elenca i crateri e i rilievi che a quell'ora
 hanno il Sole basso e le ombre lunghe: toccane uno e il campo del setup ci va sopra. Su Giove vedi le quattro lune grandi dove sono a quell'ora, e **Lune di Giove** elenca
-quando, nella notte, una gli passa davanti, dietro o nell'ombra, e quando la sua ombra attraversa il disco: un clic porta lì l'ora. Le soglie stanno in
+quando, nella notte, una gli passa davanti, dietro o nell'ombra, e quando la sua ombra attraversa il disco: un clic porta lì l'ora. Per ogni pianeta, in fondo, **Le prossime opposizioni** (per Mercurio e
+Venere, **Le prossime massime elongazioni**) mette in fila gli anni: quanto è grande il disco e quanto sale dal tuo sito. Così vedi, per esempio, in
+quale anno Marte è più grande e se quella volta resta basso; un clic porta lì la data. Le soglie stanno in
 *Impostazioni*, *Planner*.
 
 **Salva come progetto**, sotto la Ripresa e sempre in vista, mette il corpo in *Progetti*, nel gruppo **Sistema solare**, con il

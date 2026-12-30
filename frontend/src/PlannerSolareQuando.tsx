@@ -17,27 +17,10 @@ import {
 } from "./componenti/Grafico"
 import { Icona } from "./componenti/Icona"
 import { Pillola } from "./componenti/Pillola"
-import {
-  type Chiave,
-  decimali,
-  giornoENumero,
-  giornoIso,
-  giornoMeseAnno,
-  gradi,
-  numero,
-  oraDelSito,
-  t,
-} from "./i18n"
+import { type Chiave, decimali, giornoENumero, gradi, oraDelSito, t } from "./i18n"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { asseDellaNotte, oreDellAsse } from "./PlannerDati"
-import {
-  angolo,
-  fraseDelMomento,
-  nomeDelCorpo,
-  quando,
-  sottoIlGiorno,
-  spostato,
-} from "./PlannerSolareDati"
+import { fraseDelMomento, nomeDelCorpo, quando, sottoIlGiorno, spostato } from "./PlannerSolareDati"
 import { GIORNO_MS, ORA_MS } from "./tempo"
 
 // what chose the best moment, when it is not a missing forecast
@@ -354,42 +337,9 @@ function Migliore({
   )
 }
 
-/** The next opposition, or greatest elongation, and what the body is like then. */
-function Stagione({ s, onOra }: { s: DatiDelCorpo["season"]; onOra: (at: string) => void }) {
-  if (!s) return null
-  return (
-    <span className="al-c-planner-solare__riga-55 al-separato">
-      <span className="al-c-planner-solare__colonna-27">
-        <span className="al-testo al-testo--nota al-testo--tenue">
-          {t(`solar.season.${s.kind}`)}
-        </span>
-        <b className="al-testo al-testo--testo al-testo--forte">
-          {giornoMeseAnno(giornoIso(s.at))}
-        </b>
-        <span className="al-testo al-testo--nota al-testo--tenue">
-          {s.kind === "opposition"
-            ? angolo(s.diameter_arcsec)
-            : t(s.elongation_deg > 0 ? "solar.season.evening" : "solar.season.morning", {
-                g: gradi(Math.abs(s.elongation_deg)),
-                d: angolo(s.diameter_arcsec),
-                p: numero(Math.round(s.lit_pct)),
-              })}
-        </span>
-      </span>
-      <button
-        type="button"
-        className="al-bottone al-bottone--tenue al-fisso"
-        onClick={() => onOra(s.at)}
-      >
-        {t("solar.season.go")}
-      </button>
-    </span>
-  )
-}
-
 /**
  * **Quando** (tavola v139 PlannerSolare2 45-55): the best moment of the next day and its stretch,
- * the altitude's curve, the hour one looks at, the days ahead, the next opposition or elongation.
+ * the altitude's curve, the hour one looks at, the days ahead.
  */
 export function CartaDelQuando({
   corpo,
@@ -450,7 +400,6 @@ export function CartaDelQuando({
         at={at}
         onOra={onOra}
       />
-      <Stagione s={dati.season} onOra={onOra} />
     </Carta>
   )
 }

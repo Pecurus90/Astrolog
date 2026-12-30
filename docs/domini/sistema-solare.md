@@ -70,6 +70,26 @@ passaggio = il meridiano centrale la raggiunge; un errore di 1 grado vale 1,7 mi
 | Leggo solo cio' che posso riprendere | `test_a_moon_is_told_with_its_own_times_while_jupiter_can_be_shot` |
 | Lo stesso passaggio ha la stessa ora qui e negli Eventi | `test_the_list_and_the_events_say_the_same_instants` |
 
+## Le opposizioni in fila (`ephemeris/globe.py`, passo 46.6)
+
+- **Le prossime 12**, da adesso e non dall'ora guardata: scegliere un anno non toglie gli altri. Dodici perche' Giove
+  torna alla stessa altezza dopo 12 anni (anno di 11,9 dei nostri, NASA Planetary Fact Sheet); di Marte sono 25
+  anni, col 2035. Mercurio e Venere: le massime elongazioni. Meno di 12 dove finiscono le effemeridi (ottobre 2053).
+- **Diametro, fase e distanza dal Sole** dal sito, al passaggio al meridiano: il massimo di Marte puo' cadere
+  qualche giorno piu' in la'.
+- **Altezza al meridiano** dal sito, al passaggio piu' vicino, senza rifrazione. Sotto l'altezza minima delle
+  Impostazioni «basso»; sotto l'orizzonte «non sorge». Di Mercurio e Venere e' di giorno: si riprendono anche cosi'.
+- Un clic va al passaggio al meridiano: li' la pagina mostra gli stessi numeri della riga.
+- **Scarto dall'IMCCE** (*Oppositions and elongations*, letta il 30/12/2026): 31 opposizioni entro 3 minuti,
+  16 elongazioni entro un giorno e 0,1 gradi. Altezze entro 0,005 gradi da JPL Horizons.
+
+| richiesta | prova |
+|---|---|
+| Vedo in fila gli anni di un pianeta, e quale lo da' piu' grande | `test_the_oppositions_in_a_row_are_those_of_the_imcce`, `test_the_elongations_in_a_row_are_those_of_the_imcce`, `planner-solare-stagioni.test.tsx` |
+| So quanto sale dal mio sito in quell'anno | `test_a_planet_culminates_when_and_where_horizons_says`, `test_a_season_is_low_or_high_from_the_site_and_in_its_hours` |
+| Dopo il clic la pagina dice gli stessi numeri della riga | `test_a_season_says_the_numbers_the_page_shows_after_the_click` |
+| Dove le effemeridi finiscono, finisce la lista | `test_the_seasons_stop_where_the_ephemeris_does` |
+
 ## L'ora migliore (`spine/body_sky.py`)
 
 - **Seeing all'altezza** = previsto · X^0,6 (Kolmogorov), con la massa d'aria di

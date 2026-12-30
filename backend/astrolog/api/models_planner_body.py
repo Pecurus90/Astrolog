@@ -103,13 +103,25 @@ class BodyCurvePoint(BaseModel):
 
 
 class BodySeason(BaseModel):
-    """The next opposition, or the greatest elongation of Mercury and Venus."""
+    """An opposition, or a greatest elongation of Mercury and Venus."""
 
     kind: SeasonKind
     at: str
-    elongation_deg: float
+    elongation_deg: float = Field(description="Positive in the evening sky, negative before dawn.")
     diameter_arcsec: float
     lit_pct: float
+    top_at: str = Field(description="The nearest passage on the site's meridian.")
+    top_altitude_deg: float = Field(description="How high it is there; negative: it never rises.")
+    usable: bool = Field(description="Not under the lowest altitude of the settings.")
+
+
+class PlannerBodySeasons(BaseModel):
+    """Answer of `GET /planner/bodies/{body}/seasons`."""
+
+    min_altitude_deg: int = Field(description="The lowest altitude of the settings.")
+    seasons: list[BodySeason] = Field(
+        description="From now on, in time order; empty for the Sun and the Moon."
+    )
 
 
 class BodyAltitude(BaseModel):
@@ -154,5 +166,4 @@ class PlannerBody(BaseModel):
     min_altitude_deg: int = Field(description="The lowest altitude of the settings.")
     bodies: list[BodyAltitude]
     face: BodyFace | None
-    season: BodySeason | None = Field(description="Null for the Sun and the Moon.")
     here: BodyHere | None

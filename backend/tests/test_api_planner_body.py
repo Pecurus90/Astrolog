@@ -108,7 +108,6 @@ def test_jupiter_at_opposition_is_best_at_its_transit(conn):
     inizio, fine = _ora(meglio["starts_at"]), _ora(meglio["ends_at"])
     assert _ora(SERA) <= inizio < _ora(meglio["moment"]["at"]) < fine
     assert meglio["minutes"] == round((fine - inizio).total_seconds() / 60)
-    assert r["season"]["kind"] == "opposition"
 
 
 def test_the_seeing_chooses_the_hour_and_worsens_with_the_air_mass(conn):
@@ -301,14 +300,71 @@ def test_the_colongitude_stays_within_a_turn_past_full_moon(conn):
     assert faccia["colongitude_deg"] == pytest.approx(450 - faccia["sun_meridian_deg"])
 
 
-def test_the_season_tells_the_body_of_that_day_in_the_site_zone(conn):
+def _stagioni(conn, monkeypatch, corpo, adesso="2026-12-29T00:00:00+00:00"):
+    monkeypatch.setattr(planner_body, "now_iso", lambda: adesso)
+    return planner_body.planner_body_seasons(corpo, conn).model_dump(mode="json")
+
+
+def test_the_season_tells_the_body_of_that_day_in_the_site_zone(conn, monkeypatch):
     _sito(conn, timezone="Asia/Kolkata")
-    stagione = _chiedi(conn, "venus", "2026-12-29T00:00:00+00:00")["season"]
+    stagione = _stagioni(conn, monkeypatch, "venus")["seasons"][0]
     allora = _ora(stagione["at"])
     assert allora.utcoffset() == dt.timedelta(hours=5, minutes=30)
-    vera = globe.globes("venus", [allora])[0]
-    assert stagione["lit_pct"] == pytest.approx(vera.lit_fraction * 100, abs=0.01)
-    assert stagione["diameter_arcsec"] == pytest.approx(vera.diameter_arcsec, abs=0.01)
+    assert stagione["elongation_deg"] == pytest.approx(-47, abs=0.1)
+
+
+@pytest.mark.parametrize("corpo", ["mercury", "venus", "mars"])
+def test_a_season_says_the_numbers_the_page_shows_after_the_click(conn, monkeypatch, corpo):
+    """Stesso istante e stesso posto della pagina: nemmeno l'ultima cifra cambia."""
+    _sito(conn)
+    for s in _stagioni(conn, monkeypatch, corpo)["seasons"]:
+        pagina = _chiedi(conn, corpo, s["top_at"])
+        faccia, qui = pagina["face"], pagina["here"]
+        assert s["top_altitude_deg"] == pytest.approx(qui["altitude_deg"], abs=1e-6)
+        for campo in ("diameter_arcsec", "lit_pct", "elongation_deg"):
+            assert s[campo] == pytest.approx(faccia[campo], abs=1e-6)
+
+
+def test_a_season_is_low_or_high_from_the_site_and_in_its_hours(conn, monkeypatch):
+    """Marte basso nel 2033 (17,2 gradi da 45 nord, Horizons) e alto nel 2037."""
+    _sito(conn)
+    r = _stagioni(conn, monkeypatch, "mars")
+    assert r["min_altitude_deg"] == 30
+    assert len(r["seasons"]) == 12
+    per_anno = {_ora(s["at"]).year: s for s in r["seasons"]}
+    assert per_anno[2033]["top_altitude_deg"] == pytest.approx(17.18, abs=0.01)
+    assert [per_anno[a]["usable"] for a in (2033, 2035, 2037)] == [False, True, True]
+    for s in r["seasons"][:5]:
+        assert _ora(s["top_at"]).utcoffset() in (dt.timedelta(hours=1), dt.timedelta(hours=2))
+
+
+def test_a_season_as_high_as_the_lowest_altitude_is_usable(conn, monkeypatch):
+    _sito(conn)
+    monkeypatch.setattr(bodies, "body_altitudes", lambda *_: [30.0, 29.99] * 6)
+    assert [s["usable"] for s in _stagioni(conn, monkeypatch, "mars")["seasons"][:2]] == [
+        True, False]  # fmt: skip
+
+
+def test_the_sun_and_the_moon_have_no_season(conn, monkeypatch):
+    _sito(conn)
+    assert _stagioni(conn, monkeypatch, "moon")["seasons"] == []
+    assert _stagioni(conn, monkeypatch, "sun")["seasons"] == []
+
+
+@pytest.mark.parametrize("sito", [None, {"timezone": None}])
+def test_without_a_site_or_its_zone_there_are_no_heights(conn, monkeypatch, sito):
+    if sito:
+        _sito(conn, **sito)
+    with pytest.raises(HTTPException) as senza:
+        _stagioni(conn, monkeypatch, "mars")
+    assert (senza.value.status_code, senza.value.detail) == (409, {"code": "no_site"})
+
+
+def test_the_seasons_have_their_address(client, conn):
+    _sito(conn)
+    r = client.get(CORPO.format("mars") + "/seasons")
+    assert r.status_code == 200
+    assert {s["kind"] for s in r.json()["seasons"]} == {"opposition"}
 
 
 @pytest.mark.parametrize(

@@ -2398,6 +2398,8 @@ salvo quelle che questa cambia. In piu':
 - **Lune di Giove (46.4).** Tavola: le quattro col nome, posti simulati. App: i posti veri, anche davanti a Giove, con le
   loro ombre; nell'ombra di Giove solo il contorno. In piu' la carta «Lune di Giove» fra Quando e Ripresa: cosa fanno nella notte.
   Coi nomi che si coprirebbero (Giove sotto 5 px di raggio), o che cadono su nord ed est, restano i punti.
+- **Le prossime opposizioni (46.6).** Tavola: solo la prossima, in fondo a «Quando», con «Porta la data lì». App: una carta
+  dopo Ripresa con le prossime 12, diametro e altezza al meridiano; un clic sulla riga porta la data.
 - **Curva dell'altezza.** Tavola: 14 ore. App: tutta la notte da mezzogiorno a mezzogiorno; per Sole,
   Mercurio e Venere il giorno. Ore scritte ogni tre.
 - **Globo.** Tavola: foto fissa. App: mappa avvolta sul disco, con asse, fase e meridiano dell'ora.
