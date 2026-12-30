@@ -4,6 +4,7 @@ ISS over the Sun and Venus from Stupava on 8 June 2004 (T. Fly, SeeSat-L June 20
 import datetime as dt
 import itertools
 import math
+import types
 
 import numpy as np
 import pytest
@@ -160,6 +161,64 @@ def test_a_strip_wider_than_the_map_is_not_drawn(monkeypatch, half_km, drawn):
     monkeypatch.setattr(satellites, "_to_the_edge", lambda seen, i: np.array([half_km, 0.0]))
     (t,) = _found()
     assert bool(t.track) is drawn
+
+
+def test_with_the_sun_low_the_edges_of_the_map_graze_it_too():
+    """10 January 2027, the Sun at 15 degrees: the ground leans to it, and so do the edges."""
+    start = dt.datetime(2027, 1, 10, 8, tzinfo=dt.UTC)
+    span = (start, start + dt.timedelta(hours=2))
+
+    def seen_from(place):
+        where = (*place, 100.0)
+        (t,) = satellites.transits(Satellite.TIANGONG, TIANGONG_2026, where, span, 80.0)
+        return t
+
+    t = seen_from((45.5, 11.5))
+    for p in (t.track[0], t.track[-1]):
+        for edge in (p.left, p.right):
+            assert math.hypot(*seen_from(edge).nearest) == pytest.approx(
+                975, rel=0.03
+            )  # 300 m of 11 km
+
+
+class _Line:
+    """A line that goes east at an even speed, right over the site at the middle instant."""
+
+    def __init__(self, km_s):
+        self.km_s = km_s
+
+    def seen(self, disc, instants):
+        middle = instants[0] + dt.timedelta(seconds=80)
+        x = [self.km_s * round((t - middle).total_seconds(), 1) for t in instants]
+        return types.SimpleNamespace(ground=np.array([x, np.zeros(len(x)), np.zeros(len(x))]))
+
+    def ground_place(self, there):
+        assert there[2] == 0
+        return round(float(there[0]), 6), float(there[1])
+
+
+def _drawn(monkeypatch, km_s, half_km=lambda i: 5.0):
+    monkeypatch.setattr(satellites, "_to_the_edge", lambda seen, i: np.array([0.0, half_km(i)]))
+    return satellites._track(_Line(km_s), "sun", MORNING)
+
+
+def test_the_map_draws_the_line_from_where_it_comes_near_to_where_it_goes(monkeypatch):
+    track = _drawn(monkeypatch, 10)
+    assert len(track) == 61
+    assert (track[0].line, track[-1].line) == ((-400, 0), (400, 0))
+    assert {(p.left[1], p.right[1]) for p in track} == {(5, -5)}
+
+
+def test_a_slow_line_is_drawn_as_long_as_it_is_followed(monkeypatch):
+    # one sample less at each end: the way there needs a neighbour on both sides
+    track = _drawn(monkeypatch, 1)
+    assert (track[0].line[0], track[-1].line[0]) == (-79.8, 79.8)
+
+
+def test_only_where_the_strip_is_too_wide_it_is_not_drawn(monkeypatch):
+    assert len(_drawn(monkeypatch, 10, lambda i: 400.0)) == 61
+    track = _drawn(monkeypatch, 10, lambda i: 401.0 if i < 400 else 5.0)
+    assert (track[0].line[0], track[-1].line[0]) == (0, 400)
 
 
 def test_the_left_of_the_strip_is_the_left_of_the_way():

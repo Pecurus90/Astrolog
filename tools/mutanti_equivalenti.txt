@@ -449,15 +449,20 @@ astrolog.ephemeris.satellites.x__passes__mutmut_11 0ad9d64f42 a computed altitud
 astrolog.ephemeris.satellites.x__passes__mutmut_18 0ad9d64f42 numpy's own number type: only where it changes is read
 astrolog.ephemeris.satellites.x__passes__mutmut_25 0ad9d64f42 numpy takes any negative length as the one to work out
 astrolog.ephemeris.satellites.x__passes__mutmut_40 0ad9d64f42 the step is one second, as range's own
-astrolog.ephemeris.satellites.x__strip_km__mutmut_5 e32b50edf6 a point off the Earth has none of its three numbers
-astrolog.ephemeris.satellites.x_transits__mutmut_21 3a78e57d3b one second later: the disc rises or sets by thousandths of a degree
-astrolog.ephemeris.satellites.x_transits__mutmut_23 3a78e57d3b one second earlier: the disc rises or sets by thousandths of a degree
-astrolog.ephemeris.satellites.x_transits__mutmut_25 3a78e57d3b a computed altitude is never exactly zero
-astrolog.ephemeris.satellites.x_transits__mutmut_59 3a78e57d3b a computed altitude is never exactly zero
-astrolog.ephemeris.satellites.x_transits__mutmut_61 3a78e57d3b a computed distance is never exactly the limit
+astrolog.ephemeris.satellites.x__to_the_edge__mutmut_5 76e114b3c7 a point off the Earth has none of its three numbers
+astrolog.ephemeris.satellites.x__track__mutmut_11 1f179ab440 one sample more at the end, that nobody reads
+astrolog.ephemeris.satellites.x__track__mutmut_33 1f179ab440 the middle sample is the line's nearest, within 80 km: never far
+astrolog.ephemeris.satellites.x__track__mutmut_42 1f179ab440 the middle sample is the line's nearest, within 80 km: never far
+astrolog.ephemeris.satellites.x_transits__mutmut_21 7ef0124174 one second later: the disc rises or sets by thousandths of a degree
+astrolog.ephemeris.satellites.x_transits__mutmut_23 7ef0124174 one second earlier: the disc rises or sets by thousandths of a degree
+astrolog.ephemeris.satellites.x_transits__mutmut_25 7ef0124174 a computed altitude is never exactly zero
+astrolog.ephemeris.satellites.x_transits__mutmut_59 7ef0124174 a computed altitude is never exactly zero
+astrolog.ephemeris.satellites.x_transits__mutmut_61 7ef0124174 a computed distance is never exactly the limit
 astrolog.ephemeris.satellites.xǁ_Watchǁ__init____mutmut_6 8114876caa a site at sea level or of unknown height, one metre up: under what a transit's line is known to
 astrolog.ephemeris.satellites.xǁ_Watchǁ__init____mutmut_7 8114876caa a thousandth of the site's height: under what a transit's line is known to
 astrolog.ephemeris.satellites.xǁ_Watchǁ__init____mutmut_13 8114876caa a site at sea level or of unknown height, one metre up: under what a transit's line is known to
 astrolog.ephemeris.satellites.xǁ_Watchǁseen__mutmut_28 35bc8df4d6 the letters only name the axes: capitals name the same ones
 astrolog.ephemeris.sky_plane.x_offset_arcsec__mutmut_33 b53c2503bb where the size is zero the place is zero too, whatever it is multiplied by
 astrolog.ephemeris.sky_plane.x_offset_arcsec__mutmut_37 b53c2503bb where the size is zero the place is zero too, whatever it is multiplied by
+astrolog.true_time.xǁTrueTimeǁread__mutmut_10 c92ad65945 a clock moved by exactly a tenth of a second
+astrolog.log.xǁJsonLinesǁformat__mutmut_33 1b6475a1a6 None is as false as False

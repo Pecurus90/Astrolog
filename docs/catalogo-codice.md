@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17433 (funzioni 5144, componenti 925, costanti 3454, classi 1268, metodi 298, tipi 723, regole 5621).
+Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 298, tipi 723, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -2544,6 +2544,7 @@ Voci: 17433 (funzioni 5144, componenti 925, costanti 3454, classi 1268, metodi 2
 - `Tiles.__init__` metodo: Nothing is read or made until the first tile.
 - `Tiles.read` metodo: A tile, from the disk or from OpenStreetMap, or why there is none.
 - `ZOOMS` costante: How near one may look: a country, a house. no wider: a strip is a few hundred km
+- `_NAMED` costante: How the log calls it: a tile's address says where the user lives, and the log is sent around.
 - `_TILE` costante: Where a tile is; the app names itself when it asks.
 
 ## backend/astrolog/group_key.py
@@ -2591,6 +2592,7 @@ Voci: 17433 (funzioni 5144, componenti 925, costanti 3454, classi 1268, metodi 2
 - `JsonLines` classe: Log formatter writing each record as one JSON line, extra fields included.
 - `JsonLines.format` metodo: The record as JSON: UTC time, level, logger, message, extra fields and traceback.
 - `_STANDARD` costante: Attributes every log record has: the rest came with `extra` and go in the JSON line.
+- `_TILE` costante: A tile of the street map in a request's line: it says where the user lives, and the log is sent around. The rest of the line stays.
 - `setup_logging` funzione: Sends the root log to a rotated JSON-lines file in `log_dir`, replacing the app's old one.
 
 ## backend/astrolog/login/account.py
@@ -2708,7 +2710,7 @@ Voci: 17433 (funzioni 5144, componenti 925, costanti 3454, classi 1268, metodi 2
 - `_LIMIT` costante: Too many requests or credits run out: the key holds, a later try may pass.
 - `_REFUSALS` costante: What a service answers when the request is not valid, the key first. The rest (a 500, a 503) is the service down, and says nothing about the key.
 - `_SAID` costante: Log line of each failure kind.
-- `ask` funzione: A service's answer; None when it fails, the reason only in the log.
+- `ask` funzione: A service's answer; None when it fails, the reason only in the log; `named` as above.
 - `ask_told` funzione: The same, and whether the key itself was refused: a 400 may be our question's fault. Of a refusal only the code is logged: the service's text may repeat the request, key inside.
 - `ask_why` funzione: A service's answer, or how it failed.
 - `download` funzione: To a file, in chunks: the MPC's 95 MB of orbits never pass through memory. The timeout is per socket read, not for the whole file.

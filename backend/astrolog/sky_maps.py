@@ -173,14 +173,14 @@ class Tiles:
             return self.bring(url, file, path)
         return content
 
-    def bring(self, url: str, file: Path, path: str) -> bytes | Miss:
+    def bring(self, url: str, file: Path, path: str, named: str | None = None) -> bytes | Miss:
         """From the CDS to the disk. In the silence after a failure only the map's card asks."""
         if path != _CARD and _clock() < self._silent_until:
             return Miss.UNREACHABLE
         file.parent.mkdir(parents=True, exist_ok=True)
         part = file.with_name(f"{file.name}.{threading.get_ident()}{_PART}")
         try:
-            brought = net.ask(lambda u: _fetched(u, part, path), url)
+            brought = net.ask(lambda u: _fetched(u, part, path), url, named)
             if brought is None:
                 self._silent_until = _clock() + SILENCE_S
                 return Miss.UNREACHABLE

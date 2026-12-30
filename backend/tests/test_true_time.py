@@ -1,6 +1,7 @@
 """The true time (eventi.md): one SNTP question, the offset of RFC 5905. The network is
 never touched: the socket is a fake that answers as a server would."""
 
+import socket
 import struct
 
 import pytest
@@ -26,7 +27,8 @@ class Server:
     def now(self):
         return self.clock
 
-    def __call__(self, *_):
+    def __call__(self, *how):
+        assert how == (socket.AF_INET, socket.SOCK_DGRAM)
         return self
 
     def __enter__(self):
@@ -35,8 +37,8 @@ class Server:
     def __exit__(self, *_):
         return None
 
-    def settimeout(self, _):
-        return None
+    def settimeout(self, seconds):
+        assert 0 < seconds < 10  # someone is watching
 
     def sendto(self, question, where):
         self.asked.append(where)
@@ -44,7 +46,8 @@ class Server:
         assert question[0] == 0x23
         self.question = question
 
-    def recvfrom(self, _):
+    def recvfrom(self, room):
+        assert room == 512
         if self.asked[-1][0] in self.silent:
             raise TimeoutError
         here = self.clock + self.trip_s / 2 + self.ahead
@@ -86,8 +89,8 @@ def test_a_second_question_within_a_minute_asks_nobody(serve, monkeypatch):
     server.clock += 59.05  # the two clocks tick apart by some hundredths
     clock.read()
     assert len(server.asked) == 1
-    passed[0] += 2
-    server.clock += 2
+    passed[0] += 1
+    server.clock += 1
     clock.read()
     assert len(server.asked) == 2
 

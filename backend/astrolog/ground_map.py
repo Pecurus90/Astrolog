@@ -15,6 +15,8 @@ _now = time.time
 _TILE = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 # [C the same policy: "cache each tile for at least 7 days"] a month, as the sky's
 KEPT_S = 30 * 86400
+# How the log calls it: a tile's address says where the user lives, and the log is sent around.
+_NAMED = "https://tile.openstreetmap.org"
 # How near one may look: a country, a house. [T] no wider: a strip is a few hundred km
 ZOOMS = range(5, 18)
 # Who made the map, and the page to link. [C openstreetmap.org/copyright]
@@ -33,8 +35,8 @@ class Tiles:
 
     def read(self, z: int, x: int, y: int) -> bytes | Miss:
         """A tile, from the disk or from OpenStreetMap, or why there is none."""
-        side = 1 << z
-        if z not in ZOOMS or not (0 <= x < side and 0 <= y < side):
+        # the zoom first: two to any number asked would fill the memory
+        if z not in ZOOMS or not (0 <= x < 1 << z and 0 <= y < 1 << z):
             return Miss.NO_TILE
         path = f"{z}/{x}/{y}.png"
         file = self.folder / path
@@ -45,5 +47,5 @@ class Tiles:
                 return old
         except OSError:
             pass
-        brought = self._store.bring(_TILE.format(z=z, x=x, y=y), file, path)
+        brought = self._store.bring(_TILE.format(z=z, x=x, y=y), file, path, _NAMED)
         return old if brought is Miss.UNREACHABLE and old is not None else brought

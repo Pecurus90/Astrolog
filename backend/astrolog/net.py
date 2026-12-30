@@ -96,9 +96,11 @@ def ask_why(fetch_: Fetch, url: str) -> tuple[Any, Failure | None]:
     return ask_told(fetch_, url)[:2]
 
 
-def ask_told(fetch_: Fetch, url: str) -> tuple[Any, Failure | None, bool]:
+def ask_told(fetch_: Fetch, url: str, named: str | None = None) -> tuple[Any, Failure | None, bool]:
     """The same, and whether the key itself was refused: a 400 may be our question's fault. Of a
     refusal only the code is logged: the service's text may repeat the request, key inside."""
+    # `named`: how the log calls the service, when its address says where the user lives
+    service = service_of(url) if named is None else named
     try:
         return fetch_(url), None, False
     except urllib.error.HTTPError as err:
@@ -107,7 +109,7 @@ def ask_told(fetch_: Fetch, url: str) -> tuple[Any, Failure | None, bool]:
             failure = Failure.REFUSED
         elif err.code == _LIMIT:
             failure = Failure.LIMITED
-        log.info(_SAID[failure], extra={"service": service_of(url), "code": err.code})
+        log.info(_SAID[failure], extra={"service": service, "code": err.code})
         return None, failure, err.code in _KEY_REFUSED
     except Exception as err:  # noqa: BLE001 - any network failure is "unknown"
         # The socket's reason (an unresolved name, an invalid certificate) is the diagnosis
@@ -116,7 +118,7 @@ def ask_told(fetch_: Fetch, url: str) -> tuple[Any, Failure | None, bool]:
         log.info(
             "rete: servizio non raggiungibile",
             extra={
-                "service": service_of(url),
+                "service": service,
                 "error": type(err).__name__,
                 "reason": f"{type(cause).__name__}: {cause}"
                 if isinstance(err, urllib.error.URLError)
@@ -126,6 +128,6 @@ def ask_told(fetch_: Fetch, url: str) -> tuple[Any, Failure | None, bool]:
         return None, Failure.UNREACHABLE, False
 
 
-def ask(fetch_: Fetch, url: str) -> Any:
-    """A service's answer; None when it fails, the reason only in the log."""
-    return ask_why(fetch_, url)[0]
+def ask(fetch_: Fetch, url: str, named: str | None = None) -> Any:
+    """A service's answer; None when it fails, the reason only in the log; `named` as above."""
+    return ask_told(fetch_, url, named)[0]
