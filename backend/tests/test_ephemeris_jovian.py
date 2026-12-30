@@ -190,6 +190,7 @@ def test_a_moon_far_behind_its_shadow_is_followed_until_it_leaves():
     assert s.moon_leaves - s.enters > dt.timedelta(hours=6)
     own, shadow = s.moon_leaves - s.moon_enters, s.leaves - s.enters
     assert own / shadow == pytest.approx(1, abs=0.05)
+    assert s.enters_at[0] < 0 < s.leaves_at[0]
 
 
 def test_the_search_sees_jupiter_where_it_is_months_later():
