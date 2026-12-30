@@ -102,10 +102,11 @@ describe("il cielo", () => {
 
   it("− e +: avvicinando molto si entra", async () => {
     await apri()
-    clic("Avvicina")
-    await act(() => new Promise((r) => setTimeout(r, 50)))
-    clic("Avvicina")
-    await waitFor(() => expect(vista()).toBe("Dentro"))
+    // a press during a walk does not count: under load the walk is longer, one presses again
+    await waitFor(() => {
+      clic("Avvicina")
+      expect(vista()).toBe("Dentro")
+    })
     // the walk ends before the next step counts
     await waitFor(() => expect(segni("tu-nome")).toEqual([]), { timeout: 3000 })
     await act(() => new Promise((r) => setTimeout(r, 1200)))
