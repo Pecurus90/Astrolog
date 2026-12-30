@@ -1251,3 +1251,4 @@ cinquanta righe alla volta - ora a pagine di venti: venti righe per pagina; un a
 la x chiude la scheda e toglie l'oggetto dall'indirizzo - la scheda sta al posto della lista (Marco 28/12): «← Lista» chiude la scheda e toglie l'oggetto dall'indirizzo
 cielo profondo acceso, gli altri due spenti; la carta porta il nome del sito - il Sistema solare ora si apre: cielo profondo acceso, Eventi spento; la carta porta il nome del sito
 cielo profondo acceso, Eventi spento; la carta porta il nome del sito - gli Eventi ora si aprono: cielo profondo acceso, gli altri da aprire; la carta porta il nome del sito
+test_a_moon_is_told_in_whole_minutes_while_jupiter_can_be_shot - gli stessi istanti degli Eventi, non minuti interi suoi (Marco 30/12): test_a_moon_is_told_with_its_own_times_while_jupiter_can_be_shot

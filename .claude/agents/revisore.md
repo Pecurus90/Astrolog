@@ -34,6 +34,9 @@ vera). Senza prova non e' bloccante. Parole, stile, protezioni per casi che oggi
   componente, classe, metodo, tipo) le 5 piu' simili del catalogo (`docs/catalogo-codice.md`), e
   per classi e tipi anche quelle con meta' dei campi in comune; per ognuna rispondi `diversa` col
   perche', o `si usa` quella. Per una costante aggiunta, grep del valore in `backend/` e `frontend/src/`.
+- **Un conto, un metodo** (Marco 30/12/2026): lo stesso fatto (ora, durata, misura, conteggio) in due
+  pagine esce dallo stesso conto e con lo stesso arrotondamento. Cerca chi altro lo mostra e confronta
+  i valori: una differenza, anche di un minuto o dell'ultima cifra, e' **bloccante**, mai un rilievo a parte.
 - **Il frontend formatta e basta**: nei `.tsx`, un conto che decide (media, soglia, migliore) o un
   tipo scritto a mano per una risposta API.
 - **Per chi non e' Marco**: filtro, camera, cartella o software dati per scontati.

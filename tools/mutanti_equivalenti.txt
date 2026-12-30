@@ -421,10 +421,10 @@ astrolog.ephemeris.jovian.x__cast__mutmut_45 d2bf5fd619 only the warning of a ro
 astrolog.ephemeris.jovian.x__nearest__mutmut_6 ac4e19ebd0 two computed instants equal to the microsecond
 astrolog.ephemeris.jovian.x__nearest__mutmut_8 ac4e19ebd0 two computed instants equal to the microsecond
 astrolog.ephemeris.meetings.x__nearest__mutmut_44 e1017aa360 a computed distance is never exactly the limit
-astrolog.ephemeris.meetings.x__behind__mutmut_13 10207087c6 the stretch ends after every passage: two samples less change nothing
-astrolog.ephemeris.meetings.x__behind__mutmut_14 10207087c6 the stretch ends after every passage: one more sample changes nothing
-astrolog.ephemeris.meetings.x__behind__mutmut_116 10207087c6 a computed cosine is never exactly zero
-astrolog.ephemeris.meetings.x__behind__mutmut_129 10207087c6 only the first of the globes is read
+astrolog.ephemeris.meetings.x__behind__mutmut_13 f12c3230e1 the stretch ends after every passage: two samples less change nothing
+astrolog.ephemeris.meetings.x__behind__mutmut_14 f12c3230e1 the stretch ends after every passage: one more sample changes nothing
+astrolog.ephemeris.meetings.x__behind__mutmut_117 f12c3230e1 a computed cosine is never exactly zero
+astrolog.ephemeris.meetings.x__behind__mutmut_130 f12c3230e1 only the first of the globes is read
 astrolog.ephemeris.meetings.x_occultations__mutmut_11 8387589514 a meeting of two planets has no Moon in front: _behind finds nothing or the same passage, only slower
 astrolog.ephemeris.meetings.x_occultations__mutmut_15 8387589514 a meeting of two planets has no Moon in front: _behind finds nothing or the same passage, only slower
 astrolog.ephemeris.meetings.x_occultations__mutmut_16 8387589514 a meeting of two planets has no Moon in front: _behind finds nothing or the same passage, only slower
@@ -450,7 +450,7 @@ astrolog.ephemeris.satellites.x_transits__mutmut_61 7ef0124174 a computed distan
 astrolog.ephemeris.satellites.xǁ_Watchǁ__init____mutmut_6 8114876caa a site at sea level or of unknown height, one metre up: under what a transit's line is known to
 astrolog.ephemeris.satellites.xǁ_Watchǁ__init____mutmut_7 8114876caa a thousandth of the site's height: under what a transit's line is known to
 astrolog.ephemeris.satellites.xǁ_Watchǁ__init____mutmut_13 8114876caa a site at sea level or of unknown height, one metre up: under what a transit's line is known to
-astrolog.ephemeris.satellites.xǁ_Watchǁseen__mutmut_28 35bc8df4d6 the letters only name the axes: capitals name the same ones
+astrolog.ephemeris.satellites.xǁ_Watchǁseen__mutmut_28 3c10982a3b the letters only name the axes: capitals name the same ones
 astrolog.ephemeris.sky_plane.x_offset_arcsec__mutmut_33 b53c2503bb where the size is zero the place is zero too, whatever it is multiplied by
 astrolog.ephemeris.sky_plane.x_offset_arcsec__mutmut_37 b53c2503bb where the size is zero the place is zero too, whatever it is multiplied by
 astrolog.true_time.xǁTrueTimeǁread__mutmut_10 c92ad65945 a clock moved by exactly a tenth of a second
@@ -467,12 +467,19 @@ astrolog.ephemeris.globe.x_height_over__mutmut_24 c0fb47e486 a sine passes one b
 astrolog.ephemeris.globe.x_height_over__mutmut_30 c0fb47e486 a sine passes one by a rounding only
 astrolog.ephemeris.jovian.x__shown__mutmut_41 89b28397ad a cosine passes one only by its rounding: the depth is the radius either way
 astrolog.ephemeris.jovian.x__finely__mutmut_5 d7599be406 the quotient is cut to a whole number right after
-astrolog.ephemeris.jovian.x__measured__mutmut_36 e638600aa3 an interpolated instant equal to a sample to the microsecond
-astrolog.ephemeris.jovian.x__measured__mutmut_37 e638600aa3 an interpolated instant equal to a sample to the microsecond
-astrolog.ephemeris.jovian.x__measured__mutmut_57 e638600aa3 an interpolated instant equal to a sample to the microsecond
-astrolog.ephemeris.jovian.x__measured__mutmut_58 e638600aa3 an interpolated instant equal to a sample to the microsecond
-astrolog.ephemeris.jovian.x__measured__mutmut_62 e638600aa3 the next sample, 30 s on: the mark moves by tenths of an arcsec, under the theory's own error
-astrolog.ephemeris.jovian.x__measured__mutmut_64 e638600aa3 the sample before, 30 s back: the mark moves by tenths of an arcsec, under the theory's own error
+astrolog.ephemeris.jovian.x__measured__mutmut_36 2eaba5c343 an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_37 2eaba5c343 an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_65 2eaba5c343 an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_66 2eaba5c343 an interpolated instant equal to a sample to the microsecond
+astrolog.ephemeris.jovian.x__measured__mutmut_70 2eaba5c343 the next sample, 30 s on: the mark moves by tenths of an arcsec, under the theory's own error
+astrolog.ephemeris.jovian.x__measured__mutmut_72 2eaba5c343 the sample before, 30 s back: the mark moves by tenths of an arcsec, under the theory's own error
+astrolog.ephemeris.jovian.x__to_the_second__mutmut_4 215d55c354 a span is two instants by its type
+astrolog.ephemeris.jovian.x__to_the_second__mutmut_7 215d55c354 a span is two instants by its type
+astrolog.ephemeris.jovian.x__to_the_second__mutmut_11 215d55c354 a span is two instants by its type
+astrolog.ephemeris.jovian.x__to_the_second__mutmut_23 215d55c354 the edge is seconds from the middle: two seconds less at the end reach it all the same
+astrolog.ephemeris.jovian.x__to_the_second__mutmut_24 215d55c354 the edge is seconds from the middle: one second more at the end changes nothing
+astrolog.ephemeris.jovian.x__to_the_second__mutmut_46 215d55c354 a moon exactly on the edge, to the last digit of a kilometre
+astrolog.ephemeris.jovian.x__to_the_second__mutmut_47 215d55c354 a moon within a kilometre of the edge: a tenth of a second
 astrolog.ephemeris.jovian.x_moons_at__mutmut_35 18c7e0b7ee a moon exactly on the edge, to the last digit of a kilometre
 astrolog.ephemeris.jovian.x_moons_at__mutmut_36 18c7e0b7ee a moon within a kilometre of the edge: a tenth of a second
 astrolog.spine.body_sky.x_sky__mutmut_13 b91524167b the computer's own fixed offset: sums and comparisons are the same

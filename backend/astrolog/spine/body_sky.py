@@ -83,8 +83,8 @@ class Passage:
 
 @dataclass(frozen=True, slots=True)
 class MoonStretch:
-    """A moon of Jupiter over it, behind it or in its shadow, or its shadow over it, in whole
-    minutes; `go_at`: the first of them Jupiter can be shot at."""
+    """A moon of Jupiter over it, behind it or in its shadow, or its shadow over it; `go_at`: the
+    first instant of it Jupiter can be shot at."""
 
     moon: jovian.GalileanMoon
     kind: jovian.Crossing
@@ -283,28 +283,20 @@ def _passages(s: Samples, w: _Window, prefs: Preferences, zone: dt.tzinfo) -> li
     return out
 
 
-# The step of the hours a moon is told by.
-_MINUTE = dt.timedelta(minutes=1)
-
-
-def _minute_from(at: dt.datetime) -> dt.datetime:
-    """The first whole minute not before an instant."""
-    down = at.replace(second=0, microsecond=0)
-    return down if down == at else down + _MINUTE
+# A shorter passage would be a line that starts and ends at the same hour.
+_TOLD_FROM = dt.timedelta(minutes=1)  # [T]
 
 
 def _moons(s: Samples, w: _Window, zone: dt.tzinfo) -> list[MoonStretch]:
-    """What Jupiter's moons do in the window while it can be shot. The minutes are the ones wholly
-    inside, so the hour a line says is one the picture shows it at."""
+    """What Jupiter's moons do in the window while it can be shot, at the instants of `jovian`: the
+    Eventi say the same ones."""
     usable = target.intersect(target.above(s.instants, s.margin.tolist()), [(w.start, w.end)])
     out = []
     for p in jovian.passages(w.start, w.end):
-        first, last = _minute_from(p.starts), p.ends.replace(second=0, microsecond=0)
-        for clear in target.intersect([(first, last)], usable)[:1]:
-            go = _minute_from(clear[0])
-            if go <= clear[1]:
-                times = (t.astimezone(zone) for t in (first, last, go))
-                out.append(MoonStretch(p.moon, p.kind, *times))
+        clear = target.intersect([(p.starts, p.ends)], usable)
+        if clear and p.ends - p.starts >= _TOLD_FROM:
+            times = (t.astimezone(zone) for t in (p.starts, p.ends, clear[0][0]))
+            out.append(MoonStretch(p.moon, p.kind, *times))
     return out
 
 

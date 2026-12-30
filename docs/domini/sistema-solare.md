@@ -57,15 +57,18 @@ passaggio = il meridiano centrale la raggiunge; un errore di 1 grado vale 1,7 mi
 - **Come l'IMCCE**: davanti conta il disco **illuminato** (a novembre 2025 da uno a due minuti di differenza a un bordo).
   Scarto dall'IMCCE su 131 orari di novembre 2025 e marzo 2027: sotto 12 secondi Io, 15 Europa, 35 Ganimede,
   55 Callisto. Posti entro 0,3" da JPL Horizons.
-- **Lista della notte**: solo cio' che capita con Giove da riprendere, in minuti interi dentro il passaggio;
-  un clic va al primo di quei minuti in cui Giove e' utile.
+- **Lista della notte**: solo cio' che capita con Giove da riprendere, da un minuto in su; un clic va al primo
+  istante in cui Giove e' utile.
+- **Stessi istanti degli Eventi** (Marco, 30/12/2026): il primo e l'ultimo secondo interi dentro il passaggio
+  escono da un conto solo (`_to_the_second`), e a schermo si taglia al minuto come ogni ora dell'app.
 
 | richiesta | prova |
 |---|---|
 | Vedo le lune dove sono a quell'ora | `test_the_four_are_where_horizons_puts_them`, `planner-solare-lune.test.tsx` |
 | So quando una passa davanti, dietro o nell'ombra | `test_a_moon_passes_when_the_imcce_says`, `test_an_eclipse_ends_where_the_moon_goes_behind` |
 | L'ora che scelgo in lista mostra quella luna li' | `test_the_moons_do_in_the_picture_what_the_list_says` |
-| Leggo solo cio' che posso riprendere | `test_a_moon_is_told_in_whole_minutes_while_jupiter_can_be_shot` |
+| Leggo solo cio' che posso riprendere | `test_a_moon_is_told_with_its_own_times_while_jupiter_can_be_shot` |
+| Lo stesso passaggio ha la stessa ora qui e negli Eventi | `test_the_list_and_the_events_say_the_same_instants` |
 
 ## L'ora migliore (`spine/body_sky.py`)
 

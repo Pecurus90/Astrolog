@@ -266,7 +266,7 @@ def test_a_moon_passes_when_the_imcce_says(seen, moon, kind, starts, ends):
 def test_an_eclipse_ends_where_the_moon_goes_behind(seen):
     dark = next(p for p in seen if (p.moon, p.kind) == (IO, ECLIPSED))
     behind = next(p for p in seen if (p.moon, p.kind) == (IO, BEHIND))
-    assert abs(behind.starts - dark.ends) < dt.timedelta(seconds=1)
+    assert behind.starts - dark.ends == dt.timedelta(seconds=1)
     assert [p.starts for p in seen[:9]] == sorted(p.starts for p in seen[:9])
 
 
@@ -276,9 +276,8 @@ def test_the_shadows_are_the_ones_of_the_events(found, seen):
         (p,) = (
             p for p in cast if p.moon == s.moon and abs(p.starts - s.enters) < dt.timedelta(hours=1)
         )
-        # the samples fall elsewhere: half of one
-        assert abs((p.starts - s.enters).total_seconds()) < jovian._FINE_S / 2
-        assert abs((p.ends - s.leaves).total_seconds()) < jovian._FINE_S / 2
+        # the samples fall elsewhere, the seconds are the same
+        assert (p.starts, p.ends) == (s.enters, s.leaves)
 
 
 def test_a_passage_begun_before_the_asked_hours_is_whole():
@@ -290,6 +289,7 @@ def test_a_passage_begun_before_the_asked_hours_is_whole():
     assert callisto.starts < middle - dt.timedelta(hours=1)
     assert callisto.ends > middle + dt.timedelta(hours=2)
     assert all(p.starts < middle + dt.timedelta(hours=1) and p.ends > middle for p in got)
+    assert (callisto.starts.microsecond, callisto.ends.microsecond) == (0, 0)
 
 
 # West and South of Jupiter's middle and the diameter, arcsec, from the Earth's centre. [JPL

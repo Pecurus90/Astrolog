@@ -254,6 +254,22 @@ def _finely(start: dt.datetime, end: dt.datetime) -> list[dt.datetime]:
     return [start - side + dt.timedelta(seconds=_FINE_S * i) for i in range(count + 1)]
 
 
+def _to_the_second(moon: GalileanMoon, kind: Crossing, found: Span) -> Span | None:
+    """The first and the last whole second inside a crossing found between samples: the same
+    whoever asks and whatever the samples. None: less than a second."""
+    ends = []
+    for edge, which in zip(found, (0, -1), strict=True):
+        middle = edge.replace(microsecond=0)
+        instants = [middle + dt.timedelta(seconds=s) for s in range(-_FINE_S, _FINE_S + 1)]
+        j = _jupiter(instants)
+        at = place_km(moon, j.tt_jd)
+        inside = np.flatnonzero(_crossed(j, at, _cast(at, j.from_sun, j.pole))[kind] > 0)
+        if not len(inside):
+            return None
+        ends.append(instants[inside[which]])
+    return ends[0], ends[1]
+
+
 def _measured(moon: GalileanMoon, around: Span) -> Shadow | None:
     """A shadow found by the search, to the second; None when it only grazed between samples."""
     instants = _finely(*around)
@@ -265,10 +281,12 @@ def _measured(moon: GalileanMoon, around: Span) -> Shadow | None:
     if found is None or not any(found[0] <= t <= found[1] for t in instants):
         return None
     own = _nearest(above(instants, crossed[Crossing.FRONT].tolist()), *found)
+    own = own and _to_the_second(moon, Crossing.FRONT, own)
     places = _on_disc(j, instants, cast.spot_km)
     inside = [i for i, t in enumerate(instants) if found[0] <= t <= found[1]]
     a, b = (tuple(places[:, i].tolist()) for i in (inside[0], inside[-1]))
-    return Shadow(moon, *found, a, b, *(own or (None, None)))
+    exact = _to_the_second(moon, Crossing.SHADOW, found)
+    return exact and Shadow(moon, *exact, a, b, *(own or (None, None)))
 
 
 def shadows(
@@ -297,7 +315,9 @@ def passages(start: dt.datetime, end: dt.datetime) -> list[MoonPassage]:
         at = place_km(moon, j.tt_jd)
         for kind, inside in _crossed(j, at, _cast(at, j.from_sun, j.pole)).items():
             spans = above(instants, inside.tolist())
-            found += [MoonPassage(moon, kind, *s) for s in spans if intersect([s], [(start, end)])]
+            touching = [s for s in spans if intersect([s], [(start, end)])]
+            exact = (_to_the_second(moon, kind, s) for s in touching)
+            found += [MoonPassage(moon, kind, *s) for s in exact if s]
     return sorted(found, key=lambda p: p.starts)
 
 

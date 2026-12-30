@@ -9940,8 +9940,8 @@ export interface components {
         };
         /**
          * MoonStretch
-         * @description A moon of Jupiter over it, behind it or in its shadow, or its shadow over it, in whole
-         *     minutes; `go_at`: the first of them Jupiter can be shot at.
+         * @description A moon of Jupiter over it, behind it or in its shadow, or its shadow over it; `go_at`: the
+         *     first instant of it Jupiter can be shot at.
          */
         MoonStretch: {
             moon: components["schemas"]["GalileanMoon"];

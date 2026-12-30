@@ -108,7 +108,7 @@ def _behind(planet: Body, around: dt.datetime, site: tuple[float, float]) -> Occ
     instants = [around + dt.timedelta(seconds=_STEP_S * i) for i in range(-half, half + 1)]
     moon_km = np.asarray(bodies.observed("moon", instants, site).position.km)
     moon, behind = unit(moon_km), _seen(planet, instants, site)
-    radius = np.degrees(np.arcsin(MOON_K * EARTH_KM / np.linalg.norm(moon_km, axis=0)))
+    radius = globe.seen_radius_deg(MOON_K * EARTH_KM, np.linalg.norm(moon_km, axis=0))
     spans = above(instants, (radius - apart_deg(moon, behind)).tolist())
     if not spans:
         return None

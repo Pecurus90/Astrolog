@@ -2104,7 +2104,6 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `_magnitude` funzione: The share of the disc's diameter inside the cover.
 - `_moon_course` funzione: The Earth's shadow over the Moon, from the Earth's centre: the same for every site.
 - `_north` funzione: The north of date, by instant.
-- `_radius_deg` funzione: The apparent radius of a globe.
 - `_sun_course` funzione: The Moon over the Sun, from the site.
 - `eclipses` funzione: Those of the Sun and of the Moon with a contact over the site's horizon, in time order.
 
@@ -2195,6 +2194,7 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `pole_and_meridian` funzione: The pole as unit vectors (3 by instant) and the prime meridian in degrees, `days` of TDB from J2000 at the body.
 - `red_spot_passages` funzione: When it crosses the central meridian between two instants in UTC, to a few seconds.
 - `rotation_h` funzione: Hours a body takes to turn once among the stars, whichever way it turns.
+- `seen_radius_deg` funzione: The apparent radius of a sphere from a distance, both in km: every page's.
 
 ## backend/astrolog/ephemeris/grid.py
 
@@ -2255,6 +2255,7 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `_shown` funzione: How far inside the spot is, km, for who looks along `towards` too: past the limb the Earth does not see it, past the terminator the Sun does not light it.
 - `_stretched` funzione: Drawn out along the pole until the flattened globe is a sphere.
 - `_theory` funzione: The terms of the four, with every table as an array.
+- `_to_the_second` funzione: The first and the last whole second inside a crossing found between samples: the same whoever asks and whatever the samples. None: less than a second.
 - `moons_at` funzione: The four as they are seen at an instant, from East to West.
 - `passages` funzione: Every crossing that touches the stretch, whole even where it began before, in time order.
 - `place_km` funzione: From Jupiter's centre, on the axes of J2000: x, y, z by day. The frame of the elements is Jupiter's equator, as in the theory's ELEM2PV.
@@ -5850,7 +5851,7 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `DAYS` costante: the days ahead, the one of the instant first
 - `Day` classe: A night by the date it starts on, or a day: `best` None, never up enough; `highest` where it gets while the sky is good for it, past hours too, None: never over the horizon then.
 - `Moment` classe: An instant in the site's zone, the altitude then and the seeing at that altitude.
-- `MoonStretch` classe: A moon of Jupiter over it, behind it or in its shadow, or its shadow over it, in whole minutes; `go_at`: the first of them Jupiter can be shot at.
+- `MoonStretch` classe: A moon of Jupiter over it, behind it or in its shadow, or its shadow over it; `go_at`: the first instant of it Jupiter can be shot at.
 - `Passage` classe: The Red Spot on Jupiter's central meridian; `usable`: Jupiter can be shot then.
 - `Samples` classe: The whole stretch the answer reads: UTC instants, and an array each.
 - `Samples.all_forecast` metodo: Every one has its seeing: half a forecast would choose the hours it covers.
@@ -5862,14 +5863,13 @@ Voci: 17483 (funzioni 5164, componenti 930, costanti 3469, classi 1275, metodi 2
 - `_ANY_ALTITUDE` costante: The Sun has a best hour every day: there is no other night to wait for.
 - `_CURVE_EVERY` costante: of the samples above: a point every quarter of an hour
 - `_LOOK_AHEAD` costante: How far ahead the best moment is looked for.
-- `_MINUTE` costante: The step of the hours a moon is told by.
 - `_STEP_MIN` costante: the best instant to five minutes
+- `_TOLD_FROM` costante: A shorter passage would be a line that starts and ends at the same hour.
 - `_Window` classe: A night or a day of the site: its date there, its start and its end in UTC.
 - `_best` funzione: The best of the 24 hours after `at`, in UTC, and the stretch around it from `at` on. `low`: never up enough, the highest point stands for it.
 - `_day` funzione: The best of what is left of a window from `at` on; `low` as in `_best`.
 - `_forecast` funzione: Every hour of seeing the windows may read: their nights, and the one before `first`, whose morning belongs to a day that starts at midnight.
-- `_minute_from` funzione: The first whole minute not before an instant.
-- `_moons` funzione: What Jupiter's moons do in the window while it can be shot. The minutes are the ones wholly inside, so the hour a line says is one the picture shows it at.
+- `_moons` funzione: What Jupiter's moons do in the window while it can be shot, at the instants of `jovian`: the Eventi say the same ones.
 - `_passages` funzione: The Red Spot's in the window, each at its nearest sample's altitude.
 - `_seeing` funzione: The nearest hour's forecast, taken as at the zenith, worsened by the air mass.
 - `_seeing_state` funzione: Whether the seeing chose the best moment, or why not.

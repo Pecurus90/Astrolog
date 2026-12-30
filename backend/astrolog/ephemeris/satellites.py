@@ -15,7 +15,7 @@ from skyfield.framelib import itrs
 
 from ..units import ARCSEC_PER_DEG
 from . import EARTH_KM, EARTH_POLAR_KM, bodies
-from .globe import RADIUS_KM
+from .globe import RADIUS_KM, seen_radius_deg
 from .horizon import FULL_TURN
 from .sky_plane import apart_deg, dot, offset_arcsec, unit
 from .target import above
@@ -156,7 +156,7 @@ class _Watch:
             body=unit(body),
             north=np.asarray(t.M)[2],
             range_km=np.linalg.norm(satellite - here, axis=0),
-            disc_deg=np.degrees(np.arcsin(RADIUS_KM[disc] / np.linalg.norm(body, axis=0))),
+            disc_deg=seen_radius_deg(RADIUS_KM[disc], np.linalg.norm(body, axis=0)),
             ground=self.local @ (ground - fixed),
             towards=self.local @ unit(centre - ground),
         )

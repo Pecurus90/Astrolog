@@ -416,7 +416,7 @@ Fonti: C norma: 384; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| VERSION | `2` | T |
+| VERSION | `3` | T |
 | (PAST_DAYS, SATELLITE_DAYS) | `7, 14` | C transit-finder.com/help: over 10-14 days "a rough approximation" |
 | (SKY_DAYS, SHADOW_DAYS) | `1100, 365` | D tavola v139: 1100 |
 | WITHIN_KM | `80.0` | U transit-finder.com/help: "Default is 80 km" |

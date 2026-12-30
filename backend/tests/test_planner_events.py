@@ -306,6 +306,17 @@ def test_two_shadows_together_are_an_event_and_each_alone_an_everyday_one(conn, 
     assert {m.key for m in alone[GalileanMoon.IO].moments} >= {"shadow_enters", "shadow_leaves"}
 
 
+def test_a_new_way_to_compute_rewrites_what_the_old_one_wrote(conn, short, monkeypatch):
+    """Without it the list would keep last week's minutes beside the Solar system's new ones."""
+    short(0, 7)
+    _site(conn)
+    with monkeypatch.context() as old:
+        old.setattr(jovian, "shadows", lambda *_, **__: [])
+        old.setattr(sky_events, "VERSION", sky_events.VERSION - 1)
+        assert _of(_told(conn), EventType.SHADOW) == []
+    assert _of(_told(conn), EventType.SHADOW)
+
+
 def test_the_lowest_altitude_of_the_settings_decides_what_is_low(conn, short):
     short(14)
     _site(conn)

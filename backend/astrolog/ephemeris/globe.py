@@ -166,9 +166,14 @@ def _seen(body: Body, instants: Sequence[dt.datetime], site: tuple[float, float]
     return _Seen(place, distance, days, np.asarray(t.M)[2])
 
 
+def seen_radius_deg(radius_km: float, away_km: np.ndarray | float) -> np.ndarray:
+    """The apparent radius of a sphere from a distance, both in km: every page's."""
+    return np.degrees(np.arcsin(radius_km / away_km))
+
+
 def diameter_arcsec(radius_km: float, away_km: np.ndarray | float) -> np.ndarray:
     """How wide a sphere is seen from a distance, limb to limb."""
-    return 2 * np.degrees(np.arcsin(radius_km / away_km)) * ARCSEC_PER_DEG
+    return 2 * seen_radius_deg(radius_km, away_km) * ARCSEC_PER_DEG
 
 
 def globes(

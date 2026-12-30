@@ -12,6 +12,7 @@ from skyfield.constants import AU_KM
 
 from ..units import ARCSEC_PER_DEG, SECONDS_PER_HOUR
 from . import EARTH_KM, SUN_ARCSEC, bodies, moon
+from .globe import seen_radius_deg
 from .sky_plane import apart_deg, offset_arcsec, unit
 from .target import above
 
@@ -88,11 +89,6 @@ class _Course:
     place: np.ndarray  # of the cover, arcsec West and South
 
 
-def _radius_deg(km: float, away_au: np.ndarray) -> np.ndarray:
-    """The apparent radius of a globe."""
-    return np.degrees(np.arcsin(km / (away_au * AU_KM)))
-
-
 def _north(instants: Sequence[dt.datetime]) -> np.ndarray:
     """The north of date, by instant."""
     return np.asarray(bodies.as_times(instants).M)[2]
@@ -101,15 +97,15 @@ def _north(instants: Sequence[dt.datetime]) -> np.ndarray:
 def _sun_course(instants: Sequence[dt.datetime], site: tuple[float, float]) -> _Course:
     """The Moon over the Sun, from the site."""
     sun, moon_ = (
-        np.asarray(bodies.observed(b, instants, site).position.au) for b in ("sun", "moon")
+        np.asarray(bodies.observed(b, instants, site).position.km) for b in ("sun", "moon")
     )
     far, near = np.linalg.norm(sun, axis=0), np.linalg.norm(moon_, axis=0)
     line, over = sun / far, moon_ / near
     return _Course(
         apart=apart_deg(line, over),
-        disc=_radius_deg(_SUN_KM, far),
-        cover=_radius_deg(MOON_K * EARTH_KM, near),
-        dark=_radius_deg(MOON_K_DARK * EARTH_KM, near),
+        disc=seen_radius_deg(_SUN_KM, far),
+        cover=seen_radius_deg(MOON_K * EARTH_KM, near),
+        dark=seen_radius_deg(MOON_K_DARK * EARTH_KM, near),
         penumbra=None,
         place=offset_arcsec(line, _north(instants), over),
     )
@@ -117,14 +113,14 @@ def _sun_course(instants: Sequence[dt.datetime], site: tuple[float, float]) -> _
 
 def _moon_course(instants: Sequence[dt.datetime]) -> _Course:
     """The Earth's shadow over the Moon, from the Earth's centre: the same for every site."""
-    sun, moon_ = (np.asarray(bodies.observed(b, instants).position.au) for b in ("sun", "moon"))
+    sun, moon_ = (np.asarray(bodies.observed(b, instants).position.km) for b in ("sun", "moon"))
     far, near = np.linalg.norm(sun, axis=0), np.linalg.norm(moon_, axis=0)
     line, shadow = moon_ / near, unit(-sun)
-    wide = _AIR * _radius_deg(EARTH_KM, near) + _radius_deg(EARTH_KM, far)
-    lit = _radius_deg(_SUN_KM, far)
+    wide = _AIR * seen_radius_deg(EARTH_KM, near) + seen_radius_deg(EARTH_KM, far)
+    lit = seen_radius_deg(_SUN_KM, far)
     return _Course(
         apart=apart_deg(line, shadow),
-        disc=_radius_deg(MOON_K * EARTH_KM, near),
+        disc=seen_radius_deg(MOON_K * EARTH_KM, near),
         cover=wide - lit,
         dark=wide - lit,
         penumbra=wide + lit,

@@ -222,20 +222,18 @@ def _passa(luna, cosa, da, a):
 @pytest.mark.parametrize(
     ("da", "a", "attesi"),
     [
-        # minuti interi dentro il passaggio, e si va al primo in cui Giove si riprende
-        (12.3, 40.7, (13, 40, 13)),
-        (12.3001, 40.7001, (13, 40, 13)),
-        (12, 40, (12, 40, 12)),
-        (-20.5, 40.7, (-20, 40, 8)),
-        (-20.5, 90, (-20, 90, 8)),
-        (-20.5, 8, (-20, 8, 8)),
+        # i suoi orari, e si va al primo istante in cui Giove si riprende
+        (12.3, 40.7, (12.3, 40.7, 12.3)),
+        (-20.5, 40.7, (-20.5, 40.7, 7.5)),
+        (-20.5, 90, (-20.5, 90, 7.5)),
+        (20, 21, (20, 21, 20)),
         # finito prima che Giove salga, cominciato dopo che e' sceso, meno di un minuto
-        (-20.5, 7.9, None),
-        (52.4, 90, None),
-        (20.2, 20.9, None),
+        (-20.5, 7.5, None),
+        (52.5, 90, None),
+        (20.2, 21.1, None),
     ],
 )
-def test_a_moon_is_told_in_whole_minutes_while_jupiter_can_be_shot(monkeypatch, da, a, attesi):
+def test_a_moon_is_told_with_its_own_times_while_jupiter_can_be_shot(monkeypatch, da, a, attesi):
     """Giove si riprende da 7,5 a 52,5 minuti dopo `ORA`: a meta' fra due campioni."""
     s = _campioni([40] * 13, [NAN] * 13, margini=[-1, -1, *[1] * 9, -1, -1])
     io = jovian.GalileanMoon.IO
@@ -270,6 +268,28 @@ def test_the_moons_of_the_night_are_jupiter_s_alone(conn):
     assert cielo.highest is not None
     assert cielo.highest.at.tzinfo is ROMA
     assert body_sky.sky(conn, CASA, "saturn", ORA).moons == []
+
+
+@pytest.mark.parametrize("giorno", [(2027, 1, 1), (2027, 2, 11), (2027, 3, 4)])
+def test_the_list_and_the_events_say_the_same_instants(conn, giorno):
+    """Lo stesso passaggio nel Sistema solare e negli Eventi: un conto solo."""
+    ora = dt.datetime(*giorno, 20, tzinfo=dt.UTC)
+    lista = {
+        (m.moon, m.kind, m.starts_at, m.ends_at)
+        for m in body_sky.sky(conn, CASA, "jupiter", ora).moons
+    }
+    mezzogiorno = ora - dt.timedelta(hours=9)
+    eventi = set()
+    for s in jovian.shadows(mezzogiorno, mezzogiorno + dt.timedelta(days=1)):
+        eventi.add((s.moon, jovian.Crossing.SHADOW, s.enters, s.leaves))
+        if s.moon_enters is not None:  # gli Eventi dicono la luna solo insieme alla sua ombra
+            eventi.add((s.moon, jovian.Crossing.FRONT, s.moon_enters, s.moon_leaves))
+    insieme = {
+        v for v in lista if any(v[:2] == e[:2] and v[2] < e[3] and e[2] < v[3] for e in eventi)
+    }
+    assert {v for v in lista if v[1] == jovian.Crossing.SHADOW} <= insieme
+    assert insieme
+    assert insieme <= eventi
 
 
 @pytest.mark.parametrize("longitudine", [91, 60])

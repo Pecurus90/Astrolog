@@ -39,7 +39,7 @@ from .models_planner_events import (
 )
 
 # Raised when an event is computed or told another way: every one is rewritten.
-VERSION = 2  # [T] a counter, not a rule
+VERSION = 3  # [T] a counter, not a rule
 # The days behind that stay in the list, and how far each kind is looked for: past two weeks an
 # orbit says nothing sure. [C transit-finder.com/help: over 10-14 days "a rough approximation"]
 PAST_DAYS, SATELLITE_DAYS = 7, 14
