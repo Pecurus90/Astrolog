@@ -170,10 +170,10 @@ class Tiles:
             content = file.read_bytes()
             os.utime(file)  # seen now: the ceiling takes away the ones seen longest ago
         except OSError:
-            return self._bring(url, file, path)
+            return self.bring(url, file, path)
         return content
 
-    def _bring(self, url: str, file: Path, path: str) -> bytes | Miss:
+    def bring(self, url: str, file: Path, path: str) -> bytes | Miss:
         """From the CDS to the disk. In the silence after a failure only the map's card asks."""
         if path != _CARD and _clock() < self._silent_until:
             return Miss.UNREACHABLE

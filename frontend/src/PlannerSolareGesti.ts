@@ -1,7 +1,7 @@
 import { type PointerEvent, type RefObject, useEffect, useRef, useState } from "react"
 
 import { type Corpo, type Faccia, useMappeDeiCorpi } from "./api/solare"
-import { type Punto, scalaDiPartenza, zonaFra, zoomEntro } from "./PlannerSolareDati"
+import { type Punto, scalaDiPartenza, zonaFra } from "./PlannerSolareDati"
 import type { PianoSolare } from "./PlannerSolareStato"
 
 // px the commands take over the sky and the ruler with the credit under it: the body between them
@@ -10,8 +10,8 @@ const COMANDI = { sopra: 72, sotto: 128 }
 const SOTTO = (COMANDI.sopra - COMANDI.sotto) / 2
 // a press that moves less than this is a click
 const FERMO_PX = 4
-// how much a notch of the wheel zooms
-const RUOTA = 1.0015
+/** How much a notch of the wheel zooms. */
+export const RUOTA = 1.0015
 
 /** Width and height of the sky, px. */
 export interface Misure {
@@ -67,15 +67,11 @@ export function useVista(corpo: Corpo, faccia: Faccia, piano: PianoSolare, box: 
 export type Vista = ReturnType<typeof useVista>
 
 /** The wheel zooms and the page stays still: React's own wheel is passive. */
-export function useRotella(
-  ref: RefObject<HTMLDivElement | null>,
-  corpo: Corpo,
-  { sguardo, setSguardo }: PianoSolare,
-) {
+export function useRotella(ref: RefObject<HTMLDivElement | null>, onGira: (e: WheelEvent) => void) {
   const ruota = useRef<(e: WheelEvent) => void>(() => undefined)
   ruota.current = (e) => {
     e.preventDefault()
-    setSguardo({ ...sguardo, zoom: zoomEntro(corpo, sguardo.zoom * RUOTA ** -e.deltaY) })
+    onGira(e)
   }
   useEffect(() => {
     const el = ref.current

@@ -17,7 +17,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import State
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES as NOT_GZIPPED
 
-from .. import __version__, home_net, sky_maps
+from .. import __version__, ground_map, home_net, sky_maps
 from ..catalog import load as catalog_load
 from ..clock import night_date, now_iso
 from ..db.connect import connect, ensure_database
@@ -41,6 +41,7 @@ from ..spine import (
 from ..spine.stages import StageName
 from ..startup import DEFAULT_PORT, LOCAL_HOSTS
 from ..sun_pictures import SunPictures
+from ..true_time import TrueTime
 from ..weather import climate, forecast, history, setups
 from . import (
     access,
@@ -49,6 +50,7 @@ from . import (
     backup,
     camera_bias,
     dome,
+    event_helps,
     folders,
     gear,
     gear_write,
@@ -455,6 +457,8 @@ def create_app(  # noqa: PLR0913
     app.state.orbits_wake = threading.Event()  # the switch turned on: no wait for the hour
     app.state.orbits_forced = threading.Event()  # "download now", without the month
     app.state.sky_tiles = sky_maps.Tiles(cache_dir() / "hips")
+    app.state.ground_tiles = ground_map.Tiles(cache_dir() / "ground")
+    app.state.true_time = TrueTime()
     app.state.sun_pictures = SunPictures(cache_dir() / "sun")
 
     app.add_middleware(
@@ -525,7 +529,8 @@ def create_app(  # noqa: PLR0913
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, site_horizon, sky,
-                   sky_objects, dome, planner_body, planner_events, planner_globes, solar_projects,
+                   sky_objects, dome, planner_body, planner_events, event_helps, planner_globes,
+                   solar_projects,
                    statistics,
                    settings,
                    settings_nina, nina_link, notifications, phones, login, night_setup, night_plan,

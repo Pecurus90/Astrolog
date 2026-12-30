@@ -40,10 +40,10 @@ export interface Dato {
   s?: string
 }
 
-// a verdict in favour, with its check mark
-const buona = (testo: string): Giudizio => ({ esito: "buona", segno: SEGNO[0], testo })
-// a verdict that asks for care
-const incerta = (testo: string): Giudizio => ({ esito: "incerta", segno: SEGNO[1], testo })
+/** A verdict in favour, with its check mark. */
+export const buona = (testo: string): Giudizio => ({ esito: "buona", segno: SEGNO[0], testo })
+/** A verdict that asks for care. */
+export const incerta = (testo: string): Giudizio => ({ esito: "incerta", segno: SEGNO[1], testo })
 
 /** "Altezza della Luna", with the body's article. */
 export function altezzaDi(e: Evento): string {

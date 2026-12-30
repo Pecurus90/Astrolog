@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from ..ephemeris.bodies import Body
 from ..ephemeris.eclipses import EclipseKind
 from ..ephemeris.jovian import GalileanMoon
+from ..ephemeris.satellites import TrackPoint
 from ..levels import Verdict
 from ..spine.planner_list import SkyState
 
@@ -73,6 +74,10 @@ class EventFace(BaseModel):
     axis_deg: float
 
 
+# A place on the ground: latitude and longitude, degrees.
+type GroundPlace = tuple[float, float]
+
+
 class SatellitePassage(BaseModel):
     """A satellite before the Sun or the Moon."""
 
@@ -89,6 +94,9 @@ class SatellitePassage(BaseModel):
     nearest: PicturePlace
     heading: PicturePlace = Field(description="The way it goes, length one.")
     orbit_at: str = Field(description="The instant its orbit was measured for, UTC.")
+    track: list[TrackPoint] = Field(
+        description="The strip near the site, in the order the satellite goes."
+    )
 
 
 class EclipseSeen(BaseModel):
@@ -183,6 +191,7 @@ class PlannerEvents(BaseModel):
     state: SkyState = Field(description="`ready`, `pending`: not written yet, or `no_site`.")
     site: str | None
     timezone: str | None
+    place: GroundPlace | None = Field(description="The site's.")
     min_altitude_deg: int
     satellites_until: str | None = Field(description="How far their passages are looked for, UTC.")
     until: str | None = Field(description="The same for the others.")

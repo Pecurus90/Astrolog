@@ -2421,8 +2421,14 @@ salvo quelle che questa cambia. In piu':
 
 - **Parti alle, Aggiungi al piano, sequenza.** Tavola: ci sono. App: tolti, gli eventi sono solo
   informazione (Marco 7/12).
-- **Mappa, posti suggeriti, calendario, orologio del computer.** App: mappa, calendario e orologio al passo
-  45.3; niente posti (Marco 29/12).
+- **Mappa (45.3).** Tavola: Leaflet, posti numerati, posizione. App: mappa disegnata da noi, solo striscia, linea e
+  sito; niente posti (Marco 29/12). Sotto: ingrandimento, «Centra sul sito» e credito al posto dei momenti.
+- **Mappa che non arriva (45.3).** Tavola: assente. App: «OpenStreetMap non risponde» e Riprova nel piede, con la linea
+  chiara sotto quella tratteggiata; se non risponde AstroLog, «Mappa non disponibile» e Riprova.
+- **Orologio del computer (45.3).** Tavola: «Orologio del computer», sempre scritto, prima del meteo. App: «Orologio di
+  questo computer», quello che guarda e non il NAS; si controlla con un pulsante, dopo il meteo.
+- **Calendario (45.3).** Tavola: da «parti alle» a 10 minuti dopo l'evento. App: dal primo all'ultimo momento, almeno un
+  minuto; «parti alle» non c'e'.
 - **Dove metterti.** Tavola: i posti. App: distanza e verso della linea centrale, con lo schema della
   striscia; il sito sta sopra o sotto la linea dalla parte vera.
 - **Corpo.** Tavola: foto fissa. App: il globo del Sistema solare, con fase e asse di quell'ora.

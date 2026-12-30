@@ -109,6 +109,9 @@ def test_the_transit_of_2004_is_told_with_where_the_line_is(conn, short):
     assert e.altitude_deg == pytest.approx(63.3, abs=0.2)
     seen = e.satellite
     assert seen is not None
+    assert len(seen.track) > 30
+    # to the metre: five decimals of a degree
+    assert all(round(x, 5) == x for p in seen.track for x in (*p.line, *p.left, *p.right))
     assert (seen.name, seen.inside, seen.outside_km) == ("iss", True, 0)
     assert seen.duration_s == pytest.approx(0.407, abs=0.01)
     assert seen.line_km == pytest.approx(1.2, abs=0.2)
@@ -332,6 +335,7 @@ def test_the_list_says_how_far_it_looks(conn, short):
     assert out.until == "2027-02-03T00:00:00.000Z"
     assert out.shadows_until == "2027-01-11T00:00:00.000Z"
     assert (out.timezone, out.orbits.source) == ("Europe/Rome", "CelesTrak")
+    assert out.place == (45.5, 11.5)
 
 
 def _forecast(conn, night, clouds):

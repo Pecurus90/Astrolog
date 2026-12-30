@@ -3,8 +3,7 @@
 **Cosa succede nel cielo del mio sito, a che ora e per quanto**: satelliti davanti al Sole e alla
 Luna, eclissi, pianeti nascosti dalla Luna, incontri, ombre delle lune di Giove. Aspetto: tavola
 v139 `componenti/PlannerEventi2.dc.html`. Solo informazione: non entrano nel piano che legge
-N.I.N.A. e non lasciano buchi (Marco, 7/12/2026). Mappa della striscia, calendario, orologio del
-computer: passo 45.3; niente posti consigliati (Marco, 29/12/2026).
+N.I.N.A. e non lasciano buchi (Marco, 7/12/2026). Niente posti consigliati (Marco, 29/12/2026).
 
 ## Cosa chiede l'utente
 
@@ -91,6 +90,29 @@ computer: passo 45.3; niente posti consigliati (Marco, 29/12/2026).
   la traccia, a sette giorni di 90: mezzo secondo contro dodici. Di traverso, 0,1 km contro 1,1. Misura nostra
   sugli archivi 2003-2004 di CelesTrak. Per questo la data dell'orbita si dice sempre.
 - **Diametro**: dal lato piu' lungo (ISS 109 m, Tiangong 55 m, Hubble 13,2 m).
+
+## La mappa, il calendario, l'orologio (passo 45.3)
+
+| richiesta | prova |
+|---|---|
+| Vedo la striscia sulla mappa, e chi sta sulla linea vede il satellite in mezzo al disco | `test_who_stands_on_the_map_s_line_sees_it_through_the_middle_and_on_an_edge_grazing`, `test_the_strip_on_the_map_is_the_one_measured` |
+| La mappa si chiede solo dove guardo, e una tessera una volta al mese | `test_a_tile_is_asked_once_at_the_address_of_the_policy`, `test_after_a_month_it_is_asked_again_and_the_old_one_stays_when_nobody_answers` |
+| So di quanto sbaglia l'orologio | `test_the_offset_is_what_the_clock_lacks_without_the_trip`, `test_a_clock_set_since_is_asked_again` |
+
+- **Striscia** (`track`): linea centrale e due bordi, fino a 400 km dal sito e 61 punti, scritti con l'evento. Dove il
+  disco tramonta la striscia finisce.
+- **Mappa**: OpenStreetMap (dati ODbL), scelta da Marco il 27/10. Regole di
+  operations.osmfoundation.org/policies/tiles: indirizzo esatto, AstroLog si presenta, credito sempre a
+  schermo col suo link, tessere tenute almeno 7 giorni (noi 30), mai chieste prima di vederle. Passano dal nostro server
+  (`ground_map.py`, `GET /planner/ground/{z}/{x}/{y}`) e stanno in cache; la mappa si apre solo col pulsante,
+  perche' le tessere dicono a OpenStreetMap che zona si guarda. Disegno nostro, nessuna libreria. Se
+  OpenStreetMap non risponde la pagina lo dice, con Riprova; striscia e sito restano.
+- **Calendario**: file `.ics` (RFC 5545) dal primo all'ultimo momento, almeno un minuto, in UTC.
+- **Orologio**: una domanda SNTP al gesto, scarto della RFC 5905, par. 8 (`true_time.py`, `POST /planner/clock`). Server
+  time.cloudflare.com («offers its version of NTP for free»), poi time.nist.gov (mai piu' di una domanda ogni 4 s), tutti e due nei
+  Crediti; una risposta vale un minuto, o finche' l'orologio non viene regolato. pool.ntp.org no: chi lo
+  mette di partenza in un programma deve chiedere una zona sua. La pagina misura il **computer che guarda**, non il NAS. Da
+  1 secondo in su dice di sincronizzarlo: un transito dura tanto.
 
 ## Le eclissi (`ephemeris/eclipses.py`)
 

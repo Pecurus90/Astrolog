@@ -52,6 +52,7 @@ def planner_events(conn: sqlite3.Connection = Depends(get_db)) -> PlannerEvents:
         state=state,
         site=None if home is None else home.name,
         timezone=None if home is None else home.timezone,
+        place=None if home is None else (home.latitude, home.longitude),
         min_altitude_deg=config.read(conn).planner_solar_alt_deg,
         satellites_until=until.get(sky_events.Part.SATELLITES),
         until=far,

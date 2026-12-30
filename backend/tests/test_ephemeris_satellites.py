@@ -2,6 +2,7 @@
 ISS over the Sun and Venus from Stupava on 8 June 2004 (T. Fly, SeeSat-L June 2004, 0287; ESA)."""
 
 import datetime as dt
+import itertools
 import math
 
 import numpy as np
@@ -116,6 +117,58 @@ def test_the_strip_is_where_the_disc_is_touched(share, inside):
     assert turned == pytest.approx(180, abs=2)
 
 
+def _km(a, b):
+    """East and north kilometres from a place to another, near Stupava."""
+    turn = 111.32 * math.cos(math.radians(STUPAVA[0]))
+    return (b[1] - a[1]) * turn, (b[0] - a[0]) * 111.2
+
+
+def test_the_strip_on_the_map_is_the_one_measured():
+    (t,) = _found()
+    assert 50 <= len(t.track) <= 61
+    # the line passes where it was measured to pass, and its edges are half the strip away
+    away = min(
+        abs(ax * by - ay * bx) / math.hypot(bx - ax, by - ay)
+        for (ax, ay), (bx, by) in (
+            (_km(STUPAVA, p.line), _km(STUPAVA, q.line)) for p, q in itertools.pairwise(t.track)
+        )
+        if min(math.hypot(ax, ay), math.hypot(bx, by)) < 30
+    )
+    assert away == pytest.approx(t.line_km, abs=0.2)  # the lines of the map are straight
+    middle = min(t.track, key=lambda p: math.hypot(*_km(STUPAVA, p.line)))
+    for edge in (middle.left, middle.right):
+        assert math.hypot(*_km(middle.line, edge)) == pytest.approx(t.strip_km / 2, rel=0.01)
+    # both ends as far as the map draws it
+    for end in (t.track[0], t.track[-1]):
+        assert 380 < math.hypot(*_km(STUPAVA, end.line)) < 410
+
+
+def test_who_stands_on_the_map_s_line_sees_it_through_the_middle_and_on_an_edge_grazing():
+    """In the middle of the map as at its ends, 400 km from the site."""
+    (t,) = _found()
+    for p in (t.track[0], t.track[len(t.track) // 2], t.track[-1]):
+        (on_line,) = _found((*p.line, STUPAVA[2]))
+        assert on_line.line_km < 0.05
+        for edge in (p.left, p.right):
+            (on_edge,) = _found((*edge, STUPAVA[2]))
+            assert math.hypot(*on_edge.nearest) == pytest.approx(945, rel=0.01)
+
+
+@pytest.mark.parametrize(("half_km", "drawn"), [(399.0, True), (401.0, False)])
+def test_a_strip_wider_than_the_map_is_not_drawn(monkeypatch, half_km, drawn):
+    """The disc on the horizon there: its cone runs along the ground."""
+    monkeypatch.setattr(satellites, "_to_the_edge", lambda seen, i: np.array([half_km, 0.0]))
+    (t,) = _found()
+    assert bool(t.track) is drawn
+
+
+def test_the_left_of_the_strip_is_the_left_of_the_way():
+    (t,) = _found()
+    p, q = t.track[10], t.track[11]
+    (wx, wy), (lx, ly) = _km(p.line, q.line), _km(p.line, p.left)
+    assert wx * ly - wy * lx > 0
+
+
 def test_how_far_the_line_is_decides_what_is_told():
     (t,) = _found()
     assert _found(within_km=t.line_km - 0.1) == []
@@ -140,7 +193,7 @@ def test_a_station_on_the_other_side_of_the_sky_is_no_transit():
 
 @pytest.mark.parametrize(("satellite", "omm", "where", "evening", "strip_km"), [
     (Satellite.ISS, OMM_2026, (48.2, 16.4, 170), dt.datetime(2027, 1, 11, 18, 30), 22.2),
-    (Satellite.TIANGONG, TIANGONG_2026, (-17.7, 178, 10), dt.datetime(2027, 1, 8, 6, 30), 97.9),
+    (Satellite.TIANGONG, TIANGONG_2026, (-17.7, 178, 10), dt.datetime(2027, 1, 8, 6, 30), 97.4),
 ])  # fmt: skip
 def test_a_disc_on_the_horizon_still_has_a_strip(satellite, omm, where, evening, strip_km):
     """The Moon setting in Vienna, the Sun in Fiji: a moment later the line misses the Earth. The
@@ -151,6 +204,12 @@ def test_a_disc_on_the_horizon_still_has_a_strip(satellite, omm, where, evening,
     assert t.strip_km == pytest.approx(strip_km, abs=0.5)
     assert t.enters is None
     assert t.line_km > t.strip_km / 2
+    # on the map the strip ends where the disc sets, and is never wider than what is drawn
+    assert 1 < len(t.track) < 61
+    turn = 111.32 * math.cos(math.radians(where[0]))
+    for p in t.track:
+        east = (p.left[1] - p.right[1] + 180) % 360 - 180  # across the 180th meridian as well
+        assert math.hypot(east * turn, (p.left[0] - p.right[0]) * 111.2) <= 2 * 405
 
 
 def test_a_place_in_the_picture_goes_west_and_south():

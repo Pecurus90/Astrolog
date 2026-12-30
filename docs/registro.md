@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 892; senza fonte: 0.
-Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 312.
+Valori: 912; senza fonte: 0.
+Fonti: C norma: 383; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 320.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -39,6 +39,13 @@ Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 |---|---|---|
 | sky_fixed@router.get | `router.get("/sky/chart", response_class=Response, responses={200: {...` | C RFC 9110 15.3.1: 200 OK |
 | sky_milky_way@router.get | `"/sky/milky-way", response_class=Response, responses={200: {"conten...` | C RFC 9110 15.3.1: 200 OK |
+
+### api/event_helps.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _STATUS | `{Miss.NO_TILE: 404, Miss.UNREACHABLE: 504}` | C RFC 9110 15.5.5 and 15.6.5 |
+| ground_tile@router.get | `responses={200: {"content": {"image/png": {}}}},` | C RFC 9110 15.3.1: 200 OK |
 
 ### api/folders.py
 
@@ -409,6 +416,7 @@ Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 
 | simbolo | valore | fonte |
 |---|---|---|
+| VERSION | `2` | T |
 | (PAST_DAYS, SATELLITE_DAYS) | `7, 14` | C transit-finder.com/help: over 10-14 days "a rough approximation" |
 | (SKY_DAYS, SHADOW_DAYS) | `1100, 365` | D tavola v139: 1100 |
 | WITHIN_KM | `80.0` | U transit-finder.com/help: "Default is 80 km" |
@@ -727,6 +735,9 @@ Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | SIZE_M | `{Satellite.ISS: 109.0, Satellite.TIANGONG: 55.0, Satellite.HUBBLE: ...` | C NASA, Space Station Facts and Figures; english.www.gov.cn, Wentian; NASA, Hubble |
 | (_SEARCH_S, _PASS_S) | `30, 1` | T |
 | (_NEAR_S, _FINE_S) | `6.0, 0.01` | T |
+| (_TRACK_KM, _TRACK_POINTS) | `400.0, 61` | T |
+| _PLACE_DECIMALS | `5` | T |
+| (_TRACK_S, _TRACK_STEP_S) | `80.0, 0.2` | T |
 | _ROUNDS | `3` | T |
 
 ### ephemeris/stations.py
@@ -749,6 +760,13 @@ Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | simbolo | valore | fonte |
 |---|---|---|
 | FREE_BYTES | `2**30` | T |
+
+### ground_map.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| KEPT_S | `30 * 86400` | C the same policy: "cache each tile for at least 7 days" |
+| ZOOMS | `range(5, 18)` | T |
 
 ### home_net.py
 
@@ -2137,6 +2155,23 @@ Fonti: C norma: 371; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | _KEPT | `2` | T |
 | SOURCES | `18, "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams \...` | C Helioviewer API v2, data sources: 18 HMI continuum, 94 GONG H-alpha |
 | SOURCES | `SunLight.HA: _Source(94, "GONG \u00b7 NISP/NSO/AURA/NSF, NOAA \u00b...` | C Helioviewer API v2, data sources: 18 HMI continuum, 94 GONG H-alpha |
+
+### true_time.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _PORT | `123` | C RFC 5905 7.2 |
+| _WAIT_S | `3.0` | T |
+| _HOLDS_S | `60.0` | T |
+| _SET_S | `0.1` | T |
+| _LENGTH | `48` | C RFC 5905 7.3 |
+| _ASK | `0x23` | C RFC 5905 7.3 |
+| _SERVER | `4` | C RFC 5905 7.3 |
+| _UNSET | `3` | C RFC 5905 7.3 |
+| _LAST_STRATUM | `15` | C RFC 5905 7.3 |
+| _TO_UNIX_S | `2_208_988_800` | C RFC 5905 6 |
+| _WRAP_S | `1 << 32` | C RFC 5905 6 |
+| _FRACTION | `1 << 32` | C RFC 5905 6 |
 
 ### twilight.py
 

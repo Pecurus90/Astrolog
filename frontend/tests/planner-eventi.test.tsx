@@ -86,6 +86,12 @@ const SATELLITE: Satellite = {
   nearest: [100, -200],
   heading: [1, 0],
   orbit_at: "2026-12-29T10:36:28Z",
+  // northward over the site's east, two kilometres and a half on each side
+  track: [45, 45.5, 46].map((lat) => ({
+    line: [lat, 11.51],
+    left: [lat, 11.478],
+    right: [lat, 11.542],
+  })),
 }
 const ISS = evento({
   id: "iss",
@@ -182,6 +188,7 @@ const DATI: EventiDelCielo = {
   state: "ready",
   site: "Colle",
   timezone: "Europe/Rome",
+  place: [45.5, 11.5],
   min_altitude_deg: 30,
   satellites_until: "2027-01-12T00:00:00.000Z",
   until: "2030-01-02T00:00:00.000Z",
@@ -209,6 +216,13 @@ async function apri(dati: Partial<EventiDelCielo> = {}, evento = "", altre = {})
     "/planner/events": si({ ...DATI, ...dati }),
     "/frame": si(CAMPO),
     "/planner/bodies": si({ state: "ready", body: "moon", face: null }),
+    "/planner/ground/": { stato: 404, corpo: {} },
+    "/planner/ground": si({
+      zoom_min: 5,
+      zoom_max: 17,
+      credit: "\u00a9 OpenStreetMap contributors",
+      credit_url: "https://www.openstreetmap.org/copyright",
+    }),
     "/planner/globes": si({ maps: [], rings_from: 1, rings_to: 2 }),
     "/planner/sun": { stato: 503, corpo: {} },
     "/gear": si({ rigs: [RIG] }),
@@ -475,5 +489,69 @@ describe("dove si disegna", () => {
   it("un'ombra e' dove e' all'istante contato", () => {
     expect(avanzamentoDellOmbra(OMBRE, "io")).toBeCloseTo(20 / 140)
     expect(avanzamentoDellOmbra(OMBRE, "europa")).toBe(0)
+  })
+})
+
+describe("la mappa, il calendario, l'orologio", () => {
+  it("la mappa si apre a richiesta, col sito e chi l'ha fatta; solo per un satellite", async () => {
+    await apri()
+    const mappa = await screen.findByRole("radio", { name: "Mappa" })
+    expect(chiamate().some((u) => u.includes("/planner/ground"))).toBe(false)
+    fireEvent.click(mappa)
+    await screen.findByRole("application", { name: /^Mappa della striscia vicino a Colle/ })
+    const chi = await screen.findByRole("link", { name: "\u00a9 OpenStreetMap contributors" })
+    expect(chi.getAttribute("href")).toBe("https://www.openstreetmap.org/copyright")
+    await waitFor(() =>
+      expect(chiamate().some((u) => /\/planner\/ground\/\d+\/\d+\/\d+$/u.test(u))).toBe(true),
+    )
+    fireEvent.click(screen.getByRole("radio", { name: "Disco" }))
+    await screen.findByRole("img", { name: /ISS sulla Luna/ })
+  })
+
+  it("se OpenStreetMap non risponde lo dice, e Riprova chiede di nuovo le strade", async () => {
+    await apri({}, "", { "/planner/ground/": { stato: 504, corpo: {} } })
+    fireEvent.click(await screen.findByRole("radio", { name: "Mappa" }))
+    await screen.findByText(/OpenStreetMap non risponde/)
+    const strade = () => chiamate().filter((u) => /\/planner\/ground\/\d/u.test(u)).length
+    const prima = strade()
+    fireEvent.click(screen.getByRole("button", { name: "Riprova" }))
+    await waitFor(() => expect(strade()).toBe(prima * 2))
+    await screen.findByText(/OpenStreetMap non risponde/)
+  })
+
+  it("se la mappa non si apre dice perche', con Riprova", async () => {
+    await apri({}, "", { "/planner/ground": { stato: 500, corpo: {} } })
+    fireEvent.click(await screen.findByRole("radio", { name: "Mappa" }))
+    await screen.findByText("Mappa non disponibile")
+    screen.getByRole("button", { name: "Riprova" })
+  })
+
+  it("un'eclissi non ha la mappa ne' l'orologio, ma il calendario si'", async () => {
+    await apri({}, "eclissi")
+    await screen.findByRole("button", { name: "Aggiungi al calendario" })
+    expect(screen.queryByRole("radio", { name: "Mappa" })).toBeNull()
+    expect(screen.queryByText("Orologio di questo computer")).toBeNull()
+  })
+
+  it("l'orologio si controlla a richiesta e dice quanto manca", async () => {
+    await apri({}, "", {
+      "/planner/clock": si({ received_ms: ADESSO + 1400, replied_ms: ADESSO + 1400, server: "x" }),
+    })
+    const controlla = await screen.findByRole("button", { name: "Controlla" })
+    expect(chiamate().some((u) => u.includes("/planner/clock"))).toBe(false)
+    fireEvent.click(controlla)
+    await screen.findByText(/indietro di 1,4 s: sincronizzalo/)
+  })
+
+  it("senza un server dell'ora lo dice", async () => {
+    await apri({}, "", { "/planner/clock": { stato: 504, corpo: {} } })
+    fireEvent.click(await screen.findByRole("button", { name: "Controlla" }))
+    await screen.findByText(/server dell'ora non raggiungibile/)
+  })
+
+  it("di un evento passato non c'e' niente da mettere in calendario", async () => {
+    await apri({}, "passato")
+    await screen.findByText("3 giorni fa")
+    expect(screen.queryByRole("button", { name: "Aggiungi al calendario" })).toBeNull()
   })
 })

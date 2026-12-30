@@ -656,12 +656,15 @@ per data, col **tipo** e il **periodo** da scegliere, e in fondo gli eventi dell
 setup: vedi l'evento dentro il suo campo, alla scala vera.
 
 A destra leggi quanto manca, l'ora, se il corpo è abbastanza alto e che nuvole ci sono a quell'ora, quando la
-previsione ci arriva. Le ombre di una luna sola e gli incontri sempre bassi capitano spesso: non stanno in *Tutti i
+previsione ci arriva. *Aggiungi al calendario* salva un file che ogni calendario apre. Le ombre di una luna sola e gli incontri sempre bassi capitano spesso: non stanno in *Tutti i
 tipi*, li trovi scegliendo il loro tipo. Davanti al Sole serve sempre il filtro solare.
 
 Un **satellite** attraversa il disco in un secondo o due, e solo da una striscia di terra larga pochi chilometri:
 *Dove metterti* dice se ci sei dentro, o di quanto sei fuori e da che parte passa la linea centrale, dove il passaggio
-dura di più. L'ora cambia un poco a ogni orbita nuova, che AstroLog scarica da CelesTrak più volte al giorno: ricontrollala
+dura di più. **Mappa**, in alto a destra, mostra la striscia sulle strade: chi sta sulla linea tratteggiata vede il
+satellite passare in mezzo al disco, chi sta sui bordi lo vede sfiorarlo. La mappa viene da OpenStreetMap, che vede quale
+zona guardi: si scarica solo quando la apri. Un transito dura quanto l'errore di un orologio non regolato: *Controlla* dice di quanto è
+avanti o indietro quello del computer che stai usando, chiedendo l'ora esatta a Cloudflare o, se non risponde, al NIST. L'ora cambia un poco a ogni orbita nuova, che AstroLog scarica da CelesTrak più volte al giorno: ricontrollala
 poco prima. I transiti si cercano per due settimane, le ombre su Giove per un anno, il resto per tre. Quanto devono
 essere vicini due corpi per un incontro (5° per partenza) lo decidi in *Impostazioni*, *Planner*.
 

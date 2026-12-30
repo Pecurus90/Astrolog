@@ -130,6 +130,30 @@ const GRUPPI: readonly { titolo: Chiave; voci: readonly Credito[] }[] = [
     titolo: "settings.credits.data",
     voci: [
       {
+        nome: "OpenStreetMap",
+        chi: "\u{00a9} OpenStreetMap contributors \u{00b7} ODbL 1.0",
+        uso: "credits.streets",
+        href: "https://www.openstreetmap.org/copyright",
+      },
+      {
+        nome: "CelesTrak",
+        chi: "T.S. Kelso",
+        uso: "credits.satellites",
+        href: "https://celestrak.org/",
+      },
+      {
+        nome: "Cloudflare Time Services",
+        chi: "Cloudflare, Inc. \u{00b7} Website and Online Services Terms of Use",
+        uso: "credits.clock",
+        href: "https://developers.cloudflare.com/time-services/tos/",
+      },
+      {
+        nome: "NIST Internet Time Service",
+        chi: "National Institute of Standards and Technology, U.S. Department of Commerce",
+        uso: "credits.clockSpare",
+        href: "https://tf.nist.gov/tf-cgi/servers.cgi",
+      },
+      {
         nome: "Up-to-date linear elements of close binaries",
         chi: "J. M. Kreiner, 2004, Acta Astronomica 54, 207",
         uso: "credits.cracow",

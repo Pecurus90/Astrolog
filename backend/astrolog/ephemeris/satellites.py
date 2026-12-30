@@ -1,6 +1,7 @@
 """When a satellite crosses the Sun or the Moon near a site, and where the line on the ground is
 (contract: docs/domini/eventi.md). SGP4 on the orbit CelesTrak publishes."""
 
+import dataclasses
 import datetime as dt
 import math
 from collections.abc import Iterator, Mapping, Sequence
@@ -38,8 +39,23 @@ SIZE_M = {Satellite.ISS: 109.0, Satellite.TIANGONG: 55.0, Satellite.HUBBLE: 13.2
 _SEARCH_S, _PASS_S = 30, 1  # [T]
 # Around the closest instant: how many seconds, and how finely; a crossing lasts about one.
 _NEAR_S, _FINE_S = 6.0, 0.01  # [T]
+# The line on the map: how far from the site it is drawn, and in how many places at most. [T]
+_TRACK_KM, _TRACK_POINTS = 400.0, 61
+# Decimals of a place on the map: a metre.
+_PLACE_DECIMALS = 5  # [T]
+# How long around its nearest instant it is followed, and how finely; it runs over 7 km a second.
+_TRACK_S, _TRACK_STEP_S = 80.0, 0.2  # [T]
 # Rounds of the ground point's own parallax on the Moon: the first leaves metres.
 _ROUNDS = 3  # [T]
+
+
+@dataclass(frozen=True, slots=True)
+class TrackPoint:
+    """The strip at one instant: the centre line and the two edges, latitude and longitude."""
+
+    line: tuple[float, float]
+    left: tuple[float, float]  # of the way it goes
+    right: tuple[float, float]
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +77,7 @@ class Transit:
     line_bearing_deg: float  # towards the line, from North through East
     strip_km: float  # the width from which it touches the disc
     longest_s: float  # through the middle of the disc
+    track: tuple[TrackPoint, ...] = ()  # in the order it goes
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,6 +131,14 @@ class _Watch:
         t = bodies.as_times(instants)
         return np.asarray((self.orbit - self.place).at(t).altaz()[0].degrees)
 
+    def ground_place(self, there: np.ndarray) -> tuple[float, float]:
+        """Latitude and longitude of a ground point, given in km East, North and up from here."""
+        x, y, z = np.asarray(self.place.itrs_xyz.km) + there @ self.local
+        # on the ellipsoid itself: the height above it moves this by less than a metre
+        lat = math.atan2(z * (EARTH_KM / EARTH_POLAR_KM) ** 2, math.hypot(x, y))
+        place = math.degrees(lat), math.degrees(math.atan2(y, x))
+        return round(place[0], _PLACE_DECIMALS), round(place[1], _PLACE_DECIMALS)
+
     def seen(self, disc: Disc, instants: Sequence[dt.datetime]) -> _Seen:
         """Both from the site, and the ground point from which they line up."""
         t = bodies.as_times(instants)
@@ -147,19 +172,47 @@ def _passes(watch: _Watch, start: dt.datetime, end: dt.datetime) -> Iterator[lis
         yield [first + dt.timedelta(seconds=s) for s in range(0, _SEARCH_S * (b - a + 1), _PASS_S)]
 
 
-def _strip_km(seen: _Seen, i: int) -> float:
-    """How wide the ground is from which the satellite touches the disc: the cone of the disc
-    through it, cut by the ground into an ellipse, measured across the track."""
+def _to_the_edge(seen: _Seen, i: int) -> np.ndarray:
+    """From the centre line to the left edge of the strip, km East and North: the cone of the disc
+    through the satellite, cut by the ground into an ellipse, measured across the track."""
     # a disc on the horizon: the line just before or after misses the Earth
     before, after = (j if np.isfinite(seen.ground[0, j]) else i for j in (i - 1, i + 1))
     way = seen.ground[:2, after] - seen.ground[:2, before]
     across = np.array([-way[1], way[0]]) / np.linalg.norm(way)
-    east, north, up = seen.towards[:, i]
+    ground, towards = seen.ground[:, i], seen.towards[:, i]
+    # the satellite from there: on the way to the disc, at its known distance from the site
+    lean = float(ground @ towards)
+    range_km = math.sqrt(lean**2 - float(ground @ ground) + seen.range_km[i] ** 2) - lean
+    east, north, up = towards
     up += (east, north) @ seen.ground[:2, i] / EARTH_KM  # over the horizon there, not at the site
     # the ellipse is drawn out by 1/sin of the altitude, towards the disc
     along = (across @ (east, north)) ** 2 / (east**2 + north**2)
-    radius = seen.range_km[i] * math.tan(math.radians(seen.disc_deg[i]))
-    return float(2 * radius * math.sqrt(along / up**2 + 1 - along))
+    radius = range_km * math.tan(math.radians(seen.disc_deg[i]))
+    return across * radius * math.sqrt(along / up**2 + 1 - along)
+
+
+def _strip_km(seen: _Seen, i: int) -> float:
+    """How wide the ground is from which the satellite touches the disc."""
+    return float(2 * np.linalg.norm(_to_the_edge(seen, i)))
+
+
+def _track(watch: _Watch, disc: Disc, around: dt.datetime) -> tuple[TrackPoint, ...]:
+    """The strip near the site, from where the line comes within reach to where it leaves it."""
+    count = round(_TRACK_S / _TRACK_STEP_S)
+    steps = range(-count, count + 1)
+    seen = watch.seen(disc, [around + dt.timedelta(seconds=_TRACK_STEP_S * i) for i in steps])
+    # not a number where the line misses the Earth: far as well
+    far = np.flatnonzero(~(np.linalg.norm(seen.ground, axis=0) <= _TRACK_KM))
+    first = max([1, *(far[far < count] + 1).tolist()])
+    last = min([2 * count - 1, *(far[far > count] - 1).tolist()])
+    points = []
+    for i in np.unique(np.linspace(first, last, _TRACK_POINTS).round().astype(int)).tolist():
+        middle, edge = seen.ground[:, i], np.append(_to_the_edge(seen, i), 0)
+        if np.linalg.norm(edge) > _TRACK_KM:  # the disc is setting there: no strip to stand in
+            continue
+        places = (watch.ground_place(p) for p in (middle, middle + edge, middle - edge))
+        points.append(TrackPoint(*places))
+    return tuple(points)
 
 
 def _finely(around: dt.datetime) -> list[dt.datetime]:
@@ -234,5 +287,6 @@ def transits(
             nearest = instants[int(np.argmin(seen.apart))], instants[int(np.nanargmin(gap))]
             one = _transit(watch, satellite, disc, *nearest)
             if one.altitude_deg > 0 and one.line_km <= within_km:
-                found.append(one)
+                track = _track(watch, disc, nearest[1])
+                found.append(dataclasses.replace(one, track=track))
     return sorted(found, key=lambda t: t.at)

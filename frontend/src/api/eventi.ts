@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { t } from "../i18n"
 import { MINUTO_MS } from "../tempo"
 import { api } from "./client"
+import { useImmagine } from "./immagine"
 import { MENTRE_LEGGE_MS } from "./rilettura"
 import type { components } from "./schema"
 
@@ -39,5 +40,50 @@ export function useRiprovaOrbite() {
       return data as EventiDelCielo
     },
     onSuccess: (data) => cache.setQueryData(CHIAVE, data),
+  })
+}
+
+/** The street map's bounds and who made it. */
+export function useCartaStradale() {
+  return useQuery({
+    queryKey: ["planner", "ground"],
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/planner/ground")
+      if (error) throw new Error(t("state.unreachable"))
+      return data
+    },
+  })
+}
+
+/** A tile of the street map, in the browser's memory while it is in sight; `onMuta`: the map's
+ *  own server does not answer. */
+export function useTesseraStradale(
+  { z, x, y }: { z: number; x: number; y: number },
+  onMuta: () => void,
+) {
+  return useImmagine(`${z}/${x}/${y}`, async (signal) => {
+    const r = await api.GET("/api/v1/planner/ground/{z}/{x}/{y}", {
+      params: { path: { z, x, y } },
+      parseAs: "blob",
+      signal,
+    })
+    // [C RFC 9110 15.6.5: 504 Gateway Timeout]
+    if (r.response.status === 504 && !signal.aborted) onMuta()
+    return r
+  })
+}
+
+/** What this computer's clock lacks, seconds, asked to a public time server through the backend. */
+export function useScartoDellOrologio() {
+  return useMutation({
+    mutationFn: async () => {
+      const chiesto = Date.now()
+      const { data, error } = await api.POST("/api/v1/planner/clock")
+      const avuto = Date.now()
+      if (error) throw new Error(t("state.unreachable"))
+      // [C RFC 5905 8: theta = 1/2 [(T2 - T1) + (T3 - T4)]]
+      return { scarto_s: (data.received_ms - chiesto + data.replied_ms - avuto) / 2000 }
+    },
   })
 }

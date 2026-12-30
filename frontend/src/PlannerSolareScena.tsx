@@ -18,10 +18,12 @@ import {
   rettangolo,
   terminatore,
   vistaDelGlobo,
+  zoomEntro,
 } from "./PlannerSolareDati"
 import {
   type Misure,
   type Posto,
+  RUOTA,
   type Vista,
   useMisure,
   useRotella,
@@ -336,7 +338,10 @@ export function ScenaDelCorpo({
   // a name holds for the body and the hour it was asked at
   const [tocco, setTocco] = useState<Punto | null>(null)
   useEffect(() => setTocco(null), [corpo, piano.at])
-  useRotella(ref, corpo, piano)
+  const { sguardo, setSguardo } = piano
+  useRotella(ref, (e) =>
+    setSguardo({ ...sguardo, zoom: zoomEntro(corpo, sguardo.zoom * RUOTA ** -e.deltaY) }),
+  )
   const { gesto, gesti } = useTrascina(piano, vista, setTocco)
   const luna = corpo === "moon"
   return (

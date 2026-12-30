@@ -2,10 +2,13 @@ import type { ReactNode } from "react"
 
 import type { EventiDelCielo, Evento, PassaggioDiSatellite } from "./api/eventi"
 import { Carta } from "./componenti/Carta"
+import { scarica } from "./componenti/scarica"
 import { Pillola } from "./componenti/Pillola"
 import { dataLunga, giornoIso, gradi, quantoManca, t, unisci } from "./i18n"
 import { versoDi } from "./PlannerDati"
+import { calendarioDellEvento } from "./PlannerEventiCalendario"
 import { chilometri, titoloDellEvento } from "./PlannerEventiDati"
+import { OrologioDelComputer } from "./PlannerEventiOrologio"
 import { schemaDellaStriscia } from "./PlannerEventiPosti"
 import {
   type Dato,
@@ -29,6 +32,23 @@ function Fatto({ l, children }: { l: string; children: ReactNode }) {
       <span className="al-testo--tenue">{l}</span>
       <span>{children}</span>
     </span>
+  )
+}
+
+/** The event as a file every calendar opens. */
+function AggiungiAlCalendario({ e, sito }: { e: Evento; sito: string }) {
+  const salva = () => {
+    const file = calendarioDellEvento(e, sito, Date.now())
+    scarica(`${e.id}.ics`, new Blob([file], { type: "text/calendar;charset=utf-8" }))
+  }
+  return (
+    <button
+      type="button"
+      className="al-bottone al-bottone--tenue al-c-planner-eventi__testo-37"
+      onClick={salva}
+    >
+      {t("events.calendar")}
+    </button>
   )
 }
 
@@ -66,7 +86,9 @@ export function CartaDelConto({
             {meteo ? <Verdetto g={meteo} /> : t("events.clouds.none")}
           </Fatto>
         )}
+        {!passato && e.satellite && <OrologioDelComputer />}
       </div>
+      {!passato && <AggiungiAlCalendario e={e} sito={dati.site ?? ""} />}
     </Carta>
   )
 }

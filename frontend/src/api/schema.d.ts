@@ -3132,6 +3132,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/ground": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ground
+         * @description The street map's bounds and credit. Always 200.
+         */
+        get: operations["ground"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/ground/{z}/{x}/{y}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ground Tile
+         * @description A tile of the street map: from this server's disk, or brought from OpenStreetMap.
+         *
+         *     404 `no_tile`: there is none there. 504 `map_unreachable`.
+         */
+        get: operations["ground_tile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/clock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Clock
+         * @description Asks a public time server how far this server's clock is, and answers in true time.
+         *
+         *     504 `time_unreachable`: no server answers.
+         */
+        post: operations["check_clock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/globes": {
         parameters: {
             query?: never;
@@ -5982,6 +6046,28 @@ export interface components {
             overlap: boolean;
         };
         /**
+         * ClockReading
+         * @description Answer of `POST /planner/clock`: the two instants of the server's part, in true time. The
+         *     page puts its own two around them (RFC 5905, 8) and has its computer's offset.
+         */
+        ClockReading: {
+            /**
+             * Received Ms
+             * @description When the question arrived, ms from 1970, true time.
+             */
+            received_ms: number;
+            /**
+             * Replied Ms
+             * @description When the answer left, the same.
+             */
+            replied_ms: number;
+            /**
+             * Server
+             * @description Who said the true time.
+             */
+            server: string;
+        };
+        /**
          * Comparison
          * @description The comparison operator of a selection rule: over, under, or either with equal.
          * @enum {string}
@@ -8092,6 +8178,27 @@ export interface components {
          * @enum {string}
          */
         Grade: "good" | "fair" | "poor";
+        /**
+         * GroundMap
+         * @description Answer of `GET /planner/ground`: how near one may look and who made the map.
+         */
+        GroundMap: {
+            /** Zoom Min */
+            zoom_min: number;
+            /** Zoom Max */
+            zoom_max: number;
+            /**
+             * Credit
+             * @description Shown on the map, never translated.
+             */
+            credit: string;
+            /** Credit Url */
+            credit_url: string;
+        };
+        GroundPlace: [
+            number,
+            number
+        ];
         /**
          * Group
          * @description The brief's groups (handoff/design-v59.md, 1.1), the tiles' among them.
@@ -12753,6 +12860,8 @@ export interface components {
             site: string | null;
             /** Timezone */
             timezone: string | null;
+            /** @description The site's. */
+            place: components["schemas"]["GroundPlace"] | null;
             /** Min Altitude Deg */
             min_altitude_deg: number;
             /**
@@ -15442,6 +15551,11 @@ export interface components {
              * @description The instant its orbit was measured for, UTC.
              */
             orbit_at: string;
+            /**
+             * Track
+             * @description The strip near the site, in the order the satellite goes.
+             */
+            track: components["schemas"]["TrackPoint"][];
         };
         /**
          * ScanAllStarted
@@ -19188,6 +19302,27 @@ export interface components {
              * @description 0 to 100, done of `frames`.
              */
             percent: number;
+        };
+        /**
+         * TrackPoint
+         * @description The strip at one instant: the centre line and the two edges, latitude and longitude.
+         */
+        TrackPoint: {
+            /** Line */
+            line: [
+                number,
+                number
+            ];
+            /** Left */
+            left: [
+                number,
+                number
+            ];
+            /** Right */
+            right: [
+                number,
+                number
+            ];
         };
         /**
          * TrialIn
@@ -25386,6 +25521,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlannerEvents"];
+                };
+            };
+        };
+    };
+    ground: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroundMap"];
+                };
+            };
+        };
+    };
+    ground_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                z: number;
+                x: number;
+                y: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_clock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockReading"];
                 };
             };
         };

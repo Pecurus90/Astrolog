@@ -4,6 +4,7 @@ import { useAdesso } from "./adesso"
 import { type EventiDelCielo, type Evento, useEventi } from "./api/eventi"
 import { useSoleDiOggi } from "./api/solare"
 import { Avviso } from "./componenti/Avviso"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { giornoENumero, giornoIso, maiuscola, meseBreve, t, unisci } from "./i18n"
 import { campoScritto } from "./PlannerDati"
 import { CartaDeiDettagli, CartaDelConto } from "./PlannerEventiCarte"
@@ -16,6 +17,7 @@ import {
   titoloDellEvento,
 } from "./PlannerEventiDati"
 import { ElencoDegliEventi } from "./PlannerEventiElenco"
+import { MappaDellaStriscia } from "./PlannerEventiMappa"
 import { ScenaDellEvento } from "./PlannerEventiScena"
 import { Riquadro } from "./PlannerInquadraSetup"
 import { FiltroSolare } from "./PlannerSolare"
@@ -52,13 +54,32 @@ function campoDelRig(rig: RigInUso): string {
   return campoScritto(f.width, f.height)
 }
 
+/** The sky or the street map: only a satellite has a strip on the ground. */
+function SceltaDellaVista({ mappa, onMappa }: { mappa: boolean; onMappa: (si: boolean) => void }) {
+  return (
+    <div className="al-c-planner-eventi__riga-12">
+      <PillolaScelta
+        ruolo="radio"
+        etichetta={t("events.view")}
+        opzioni={[
+          { l: t("events.view.disc"), sel: !mappa, on: () => onMappa(false) },
+          { l: t("events.view.map"), sel: mappa, on: () => onMappa(true) },
+        ]}
+      />
+    </div>
+  )
+}
+
 /** The two choices over the sky: which event, which setup. */
 function Comandi({
   evento,
   rig,
   aperto,
   onApri,
+  vista,
 }: {
+  /** The switch between the sky and the map, where there is one. */
+  vista: ReactNode
   evento: Evento | null
   rig: RigInUso
   aperto: Aperto
@@ -103,6 +124,7 @@ function Comandi({
         {rig && <span className="al-testo--tenue al-testo--di-fila">{campoDelRig(rig)}</span>}
         {freccia}
       </button>
+      {vista}
     </div>
   )
 }
@@ -136,11 +158,13 @@ function SceltaDelRig({
 function Scelte({
   evento,
   rig,
+  vista,
   eventi,
   rigs,
 }: {
   evento: Evento | null
   rig: RigInUso
+  vista: ReactNode
   eventi: (chiudi: () => void) => ReactNode
   rigs: (chiudi: () => void) => ReactNode
 }) {
@@ -153,6 +177,7 @@ function Scelte({
         evento={evento}
         rig={rig}
         aperto={aperto}
+        vista={vista}
         onApri={(a) => setAperto(aperto === a ? null : a)}
       />
       {aperto === "eventi" && eventi(chiudi)}
@@ -172,6 +197,26 @@ function Fianco({ e, dati, adesso }: { e: Evento; dati: EventiDelCielo; adesso: 
         <CartaDeiDettagli e={e} sito={dati.site ?? ""} credito={credito} />
       </div>
     </>
+  )
+}
+
+/** The event in the sky, or its strip on the street map. */
+function Cielo({
+  e,
+  dati,
+  rig,
+  mappa,
+}: {
+  e: Evento
+  dati: EventiDelCielo
+  rig: RigInUso
+  mappa: boolean
+}) {
+  const nome = dati.site ?? ""
+  return mappa && e.satellite && dati.place ? (
+    <MappaDellaStriscia key={e.id} s={e.satellite} sito={dati.place} nome={nome} />
+  ) : (
+    <ScenaDellEvento e={e} sito={nome} rig={rig} />
   )
 }
 
@@ -195,6 +240,7 @@ function PaginaDegliEventi({
 }: DellaPagina & { dati: EventiDelCielo }) {
   const { evento: e, vuoto, ...elenco } = useScelto(dati, chiesto)
   const [setup, usa] = useState(setupIniziale)
+  const [mappa, onMappa] = useState(false)
   const { rigs, rig } = useRigConCampo(setup)
   return (
     <div
@@ -206,13 +252,14 @@ function PaginaDegliEventi({
         aria-label={t("events.stage")}
       >
         {e ? (
-          <ScenaDellEvento e={e} sito={dati.site ?? ""} rig={rig} />
+          <Cielo e={e} dati={dati} rig={rig} mappa={mappa} />
         ) : (
           <div className="al-c-planner-eventi__strato-6 al-filo al-fondo--carta">
             <Avviso tipo="vuoto" titolo={vuoto} />
           </div>
         )}
         <Scelte
+          vista={e?.satellite && <SceltaDellaVista mappa={mappa} onMappa={onMappa} />}
           evento={e}
           rig={rig}
           eventi={(onChiudi) => (

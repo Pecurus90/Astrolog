@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 293, tipi 720, regole 5621).
+Voci: 17433 (funzioni 5144, componenti 925, costanti 3454, classi 1268, metodi 298, tipi 723, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -126,6 +126,15 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 - `sky_milky_way` funzione: The Milky Way's light as a grey picture, black where there is none: right ascension 0 to 360 degrees from left to right, declination 90 to -90 from top to bottom. 304 when the page has it already.
 - `sky_night` funzione: Tonight over the home site: how the sky turns from noon to noon, where the Sun, the Moon and the planets are, and the site's two edges. Read as `tonight_sky` wrote it, never computed; `/tonight` has the same night's hours, twilights and Moon phase.
 - `sky_shot` funzione: What the archive holds, where it is in the sky, with its hours: the map of what was shot. One row per object, so it does not page. The Moon, the planets, comets and asteroids are not here: they have no fixed place.
+
+## backend/astrolog/api/event_helps.py
+
+- `ClockReading` classe: Answer of `POST /planner/clock`: the two instants of the server's part, in true time. The page puts its own two around them (RFC 5905, 8) and has its computer's offset.
+- `GroundMap` classe: Answer of `GET /planner/ground`: how near one may look and who made the map.
+- `_STATUS` costante: The code of each reason a tile is not given.
+- `check_clock` funzione: Asks a public time server how far this server's clock is, and answers in true time.
+- `ground` funzione: The street map's bounds and credit. Always 200.
+- `ground_tile` funzione: A tile of the street map: from this server's disk, or brought from OpenStreetMap.
 
 ## backend/astrolog/api/folders.py
 
@@ -2403,23 +2412,32 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 - `DISCS` costante: what a satellite is seen against
 - `SIZE_M` costante: Largest side, metres: the truss, the solar wings, the tube.
 - `Satellite` classe: The three worth a picture, by their catalogue number at CelesTrak.
+- `TrackPoint` classe: The strip at one instant: the centre line and the two edges, latitude and longitude.
 - `Transit` classe: A satellite before a disc from a site, or beside it. Arcsec from the disc's middle go West and South, as the picture is drawn.
 - `_FINE_S` costante: Around the closest instant: how many seconds, and how finely; a crossing lasts about one.
 - `_NEAR_S` costante: Around the closest instant: how many seconds, and how finely; a crossing lasts about one.
 - `_PASS_S` costante: Seconds between two samples while the passes are searched, and inside one.
+- `_PLACE_DECIMALS` costante: Decimals of a place on the map: a metre.
 - `_ROUNDS` costante: Rounds of the ground point's own parallax on the Moon: the first leaves metres.
 - `_SEARCH_S` costante: Seconds between two samples while the passes are searched, and inside one.
 - `_Seen` classe: A satellite and a disc from a site, by instant; unit vectors on the sky's axes.
 - `_Seen.apart` metodo: Degrees between the two.
+- `_TRACK_KM` costante: The line on the map: how far from the site it is drawn, and in how many places at most.
+- `_TRACK_POINTS` costante: The line on the map: how far from the site it is drawn, and in how many places at most.
+- `_TRACK_S` costante: How long around its nearest instant it is followed, and how finely; it runs over 7 km a second.
+- `_TRACK_STEP_S` costante: How long around its nearest instant it is followed, and how finely; it runs over 7 km a second.
 - `_Watch` classe: One satellite over one site.
 - `_Watch.__init__` metodo: The orbit, the place and its axes: East, North, up.
 - `_Watch.altitude` metodo: Degrees of the satellite over the site.
+- `_Watch.ground_place` metodo: Latitude and longitude of a ground point, given in km East, North and up from here.
 - `_Watch.seen` metodo: Both from the site, and the ground point from which they line up.
 - `_down` funzione: From a satellite against a direction to the ellipsoid at a height, Earth-fixed km; not a number where the line misses the Earth, or the Earth is on the disc's side.
 - `_finely` funzione: The hundredths of a second around an instant.
 - `_may_come_within` funzione: Whether the line, between two samples or at one, may be that near the site. Where it meets the ground or leaves it, it runs hundreds of km in a second: always.
 - `_passes` funzione: Every stretch the satellite is up, second by second, a search step more on each side.
-- `_strip_km` funzione: How wide the ground is from which the satellite touches the disc: the cone of the disc through it, cut by the ground into an ellipse, measured across the track.
+- `_strip_km` funzione: How wide the ground is from which the satellite touches the disc.
+- `_to_the_edge` funzione: From the centre line to the left edge of the strip, km East and North: the cone of the disc through the satellite, cut by the ground into an ellipse, measured across the track.
+- `_track` funzione: The strip near the site, from where the line comes within reach to where it leaves it.
 - `_transit` funzione: The transit whose satellite is nearest the disc at one instant and whose line is nearest the site at another, both known to the second: far from the line they are seconds apart.
 - `transits` funzione: Those whose centre line passes within a distance from the site (latitude, longitude East, metres), in time order. `span` in UTC.
 
@@ -2516,6 +2534,17 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 ## backend/astrolog/frame_type.py
 
 - `FrameType` classe: What a frame is: light, dark, flat, bias, test snapshot, or unknown and asked later.
+
+## backend/astrolog/ground_map.py
+
+- `CREDIT` costante: Who made the map, and the page to link.
+- `CREDIT_URL` costante: What the credit links to.
+- `KEPT_S` costante: a month, as the sky's
+- `Tiles` classe: The tiles on disk, asked again after a month; an old one stays when nobody answers.
+- `Tiles.__init__` metodo: Nothing is read or made until the first tile.
+- `Tiles.read` metodo: A tile, from the disk or from OpenStreetMap, or why there is none.
+- `ZOOMS` costante: How near one may look: a country, a house. no wider: a strip is a few hundred km
+- `_TILE` costante: Where a tile is; the app names itself when it asks.
 
 ## backend/astrolog/group_key.py
 
@@ -5478,9 +5507,9 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 - `Source.suffix` metodo: The tiles' file extension.
 - `Tiles` classe: The maps' files on disk, brought the first time they are asked.
 - `Tiles.__init__` metodo: Nothing is read or made until the first file.
-- `Tiles._bring` metodo: From the CDS to the disk. In the silence after a failure only the map's card asks.
 - `Tiles._files` metodo: What is kept, with size and last look; a file still coming is another request's.
 - `Tiles._keep_the_ceiling` metodo: Counted once, then by what is written; past the ceiling the oldest seen go.
+- `Tiles.bring` metodo: From the CDS to the disk. In the silence after a failure only the map's card asks.
 - `Tiles.read` metodo: A file of the map, from the disk or from the CDS, or why there is none.
 - `_BEGINS` costante: How each file begins, or it is a hotel's login page.
 - `_CARD` costante: the map's own description, the first file Aladin asks
@@ -8759,6 +8788,29 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 - `_picture` funzione: The picture in `part`; a page in its place is as no answer.
 - `_pictures` funzione: The kept ones, the oldest first; a file still coming is not one.
 
+## backend/astrolog/true_time.py
+
+- `Reading` classe: What to add to this computer's clock to have the true time, and who said it.
+- `SERVERS` costante: In turn, the first that answers.
+- `TrueTime` classe: The last reading, asked again when it is a minute old. Or when the clock was set since.
+- `TrueTime.__init__` metodo: Nobody is asked until the first reading.
+- `TrueTime.read` metodo: The offset of this computer's clock; None when no server answers.
+- `_ASK` costante: A question's first byte: no warning, version 4, mode 3, client.
+- `_FRACTION` costante: The parts a second is written in.
+- `_HOLDS_S` costante: a computer's clock drifts by milliseconds in a minute
+- `_LAST_STRATUM` costante: How far from an atomic clock an answer still counts: 0 is a refusal, 16 a clock not set.
+- `_LENGTH` costante: The header of a question and of an answer, bytes.
+- `_PORT` costante: Where a time server listens.
+- `_SERVER` costante: The mode of a server's answer.
+- `_SET_S` costante: over the ticks of both, 16 ms each on Windows
+- `_TO_UNIX_S` costante: From 1900, where NTP counts from, to 1970.
+- `_UNSET` costante: The leap indicator of a clock not set.
+- `_WAIT_S` costante: of each server: someone is watching
+- `_WRAP_S` costante: The count starts again after these seconds: the first time in 2036.
+- `_ask` funzione: The offset one server says. `OSError`: no answer; `ValueError`: not a true time.
+- `_instant` funzione: The instant at a byte of the answer, in the era nearest to this clock.
+- `_stamp` funzione: An instant as NTP writes it.
+
 ## backend/astrolog/twilight.py
 
 - `ASTRO_DEG` costante: Sun's altitude at the end of astronomical twilight, degrees.
@@ -10949,6 +11001,7 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 ## frontend/src/PlannerEventi.tsx
 
 - `Aperto` tipo: The choice open over the sky.
+- `Cielo` componente: The event in the sky, or its strip on the street map.
 - `Comandi` componente: The two choices over the sky: which event, which setup.
 - `DellaPagina` tipo: What the page is given, whatever it shows.
 - `Fianco` componente: Beside the sky: on the Sun the filter first, then when it is and its numbers.
@@ -10956,12 +11009,23 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 - `PlannerEventi` componente: **Planner > Eventi** (tavola v139 PlannerEventi2, eventi.md): what happens in the sky of the home site, when and for how long, drawn in the setup's field. The backend finds the events and writes their numbers; here one is chosen and shown.
 - `RigInUso` tipo: a rig of Attrezzatura, with its field
 - `SceltaDelRig` componente: The rigs to draw the field of, or that there is none.
+- `SceltaDellaVista` componente: The sky or the street map: only a satellite has a strip on the ground.
 - `Scelte` componente: The two commands and the choice one of them opens.
 - `campoDelRig` funzione: A rig's field, as Cielo profondo writes it; nothing without a rig.
 - `useScelto` funzione: The list as chosen, and the event shown: the asked one, else the next.
 
+## frontend/src/PlannerEventiCalendario.ts
+
+- `OTTETTI` costante: how long a line of the file may be
+- `calendarioDellEvento` funzione: The event as a calendar's file: from its first moment to its last, at least a minute.
+- `descrizione` funzione: When and how it is, each thing said once: one may have the other inside.
+- `istante` funzione: An instant as a calendar writes it: "20270101T040758Z".
+- `piegata` funzione: A long line folded, never inside a character.
+- `testo` funzione: A text with the signs a calendar reads as its own.
+
 ## frontend/src/PlannerEventiCarte.tsx
 
+- `AggiungiAlCalendario` componente: The event as a file every calendar opens.
 - `CartaDeiDettagli` componente: **Dettagli** (tavola v139 PlannerEventi2 42-60): where to stand, the contacts, the numbers, how old the orbit is and who to thank.
 - `CartaDelConto` componente: **Quando** (tavola v139 PlannerEventi2 36-41): how far it is, what it is, whether it is seen from here, how high, under which clouds.
 - `Contatto` componente: A moment with its hour and its altitude.
@@ -11008,6 +11072,47 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 - `Riga` componente: One event: its day, what it is, its hour and how far it is.
 - `SceltaDellElenco` tipo: What the list shows, and how to change it.
 
+## frontend/src/PlannerEventiMappa.tsx
+
+- `Disegno` componente: The streets in sight, the strip over them, the site's name in its white pill.
+- `MappaDellaStriscia` componente: **The strip on the street map** (eventi.md): from where the satellite crosses the disc, its centre line, and the site. The tiles come only while it is open, only those in sight.
+- `PASSO` costante: px an arrow key moves the map
+- `PUNTA` costante: the arrow of the way the satellite goes, its tip at the origin
+- `Piede` componente: The map's foot: nearer, farther, back to the site, and who made it, always in sight.
+- `Quadro` componente: One tile of the street map, when it is here.
+- `Striscia` componente: The strip over the streets: its two edges, the centre line, the way it goes, the site.
+- `TACCA` costante: how much of the wheel is a step nearer: one notch
+- `TASTI` costante: where each arrow moves the map, px
+- `useTrascinaMappa` funzione: The drag on the map: where it was taken, moved with the pointer.
+
+## frontend/src/PlannerEventiMappaDati.ts
+
+- `ARIA` costante: the nearest place at the edge of the strip has this much air around
+- `ATTORNO_KM` costante: a strip nobody sees whole is shown at least this many km around the site
+- `LATO` costante: A tile's side.
+- `Luogo` tipo: A place on the ground, degrees: latitude, longitude East.
+- `METRI_PX` costante: metres of a pixel at the equator with the whole world in one tile
+- `Sguardo` tipo: What the map shows: its middle as a share of the whole world, and how near.
+- `Tessera` tipo: One tile: its address and where it goes, px.
+- `avvicinato` funzione: Nearer or farther by some steps, around a point of the box that stays where it is.
+- `contorno` funzione: The strip as a closed shape: one edge there, the other back.
+- `entro` funzione: A zoom the map has.
+- `nelMondo` funzione: A place on the web's Mercator, as a share of the world's side from its top left corner.
+- `rad` funzione: degrees as radians
+- `sguardoDiPartenza` funzione: Where the map opens: the site in the middle, the whole width of the strip in sight.
+- `spostato` funzione: The middle moved by a share of the world, never past the poles.
+- `sullaMappa` funzione: A place on the box, px.
+- `tessereInVista` funzione: The tiles that cover the box, only those in sight: the map's policy forbids asking ahead.
+- `tracciato` funzione: A line of places as an SVG path.
+- `trascinato` funzione: The map dragged by some px.
+- `verso` funzione: Which way the satellite goes at the place of its line nearest the site: that place and the turn of an arrow, degrees clockwise from the right.
+
+## frontend/src/PlannerEventiOrologio.tsx
+
+- `FUORI_S` costante: from here the clock is off by as much as a transit lasts
+- `OrologioDelComputer` componente: **The computer's clock** (tavola v139 PlannerEventi2, "Orologio del computer"): checked against a public time server when asked; the hours of a transit hold only with a clock that is right.
+- `giudizioDellOrologio` funzione: What to say of this computer's clock: how far, which way, whether to set it.
+
 ## frontend/src/PlannerEventiPosti.ts
 
 - `ACCANTO` costante: PlannerEventi2: a line beside the disc is drawn at most this far, in radii
@@ -11049,13 +11154,13 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 - `MINORI` costante: what the sky leaves to the Dettagli: the penumbra, and the moons beside their shadows
 - `Momento` tipo: one of the instants of an event
 - `altezzaDi` funzione: "Altezza della Luna", with the body's article.
-- `buona` funzione: a verdict in favour, with its check mark
+- `buona` funzione: A verdict in favour, with its check mark.
 - `contattiDellEvento` funzione: Every moment of an eclipse or a shadow, with its altitude.
 - `diametro` funzione: How wide a body looks.
 - `fasiDellEvento` funzione: The moments written over the sky: the main ones, with the body up.
 - `giudiziDellEvento` funzione: What to know first: in the strip or not, high enough or not.
 - `giudizioDellAltezza` funzione: How high the body is against the lowest altitude of the settings.
-- `incerta` funzione: a verdict that asks for care
+- `incerta` funzione: A verdict that asks for care.
 - `meteoDellEvento` funzione: The clouds of the hour, with the Meteo's sign.
 - `noteDellEvento` funzione: The lines at the foot of the Dettagli: how old the orbit is, a maximum out of sight, who to thank.
 - `numeriDelPassaggio` funzione: A satellite's numbers.
@@ -11434,7 +11539,7 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 - `FERMO_PX` costante: a press that moves less than this is a click
 - `Misure` tipo: Width and height of the sky, px.
 - `Posto` tipo: The disc on the screen: its middle and its radius, px.
-- `RUOTA` costante: how much a notch of the wheel zooms
+- `RUOTA` costante: How much a notch of the wheel zooms.
 - `SOTTO` costante: how far from the middle of the box the sky's own middle is, px
 - `Vista` tipo: What `useVista` gives.
 - `cieloLibero` funzione: The sky between the commands over it and under it: its size and its middle.
@@ -12962,8 +13067,11 @@ Voci: 17346 (funzioni 5114, componenti 916, costanti 3420, classi 1262, metodi 2
 - `EventiDelCielo` tipo: Answer of `GET /planner/events`: the events of the home site's sky, in time order.
 - `Evento` tipo: One of them, with its clouds.
 - `PassaggioDiSatellite` tipo: A satellite's passage before the Sun or the Moon.
+- `useCartaStradale` funzione: The street map's bounds and who made it.
 - `useEventi` funzione: The events, read again every minute: the round in the background may have rewritten them.
 - `useRiprovaOrbite` funzione: Riprova: the satellites' orbits asked again, at most once every two hours.
+- `useScartoDellOrologio` funzione: What this computer's clock lacks, seconds, asked to a public time server through the backend.
+- `useTesseraStradale` funzione: A tile of the street map, in the browser's memory while it is in sight; `onMuta`: the map's own server does not answer.
 
 ## frontend/src/api/immagine.ts
 
