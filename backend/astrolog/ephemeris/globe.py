@@ -229,6 +229,15 @@ def point_of_place(g: Globe, latitude_deg: float, longitude_deg: float) -> tuple
     return x * scale, y * scale
 
 
+def height_over(place: tuple[float, float], overhead: tuple[float, float]) -> float:
+    """How high something stands over a place of a globe, degrees, from where it is overhead; both
+    as latitude and longitude. The Sun and the Earth over the Moon: far enough to be directions."""
+    (lat, lon), (high_lat, high_lon) = (map(math.radians, p) for p in (place, overhead))
+    sine = math.sin(lat) * math.sin(high_lat)
+    sine += math.cos(lat) * math.cos(high_lat) * math.cos(high_lon - lon)
+    return math.degrees(math.asin(min(1.0, max(-1.0, sine))))
+
+
 def jupiter_second_system(
     instants: Sequence[dt.datetime], site: tuple[float, float] | None = None
 ) -> list[float]:

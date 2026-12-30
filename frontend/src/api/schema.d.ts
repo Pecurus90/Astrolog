@@ -3278,6 +3278,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/moon/terminator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Moon Terminator
+         * @description The craters and mountains with the Sun low over them at an instant, as the Moon is seen from
+         *     home: what throws long shadows. 409 `no_site`; 422 `out_of_ephemeris`.
+         */
+        get: operations["planner_moon_terminator"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/moon/name": {
         parameters: {
             query?: never;
@@ -9901,6 +9922,22 @@ export interface components {
             moonless_dark_left_s: number;
         };
         /**
+         * MoonTerminator
+         * @description Answer of `GET /planner/moon/terminator`: the largest craters, then the largest mountains.
+         */
+        MoonTerminator: {
+            /**
+             * Features
+             * @description Each with the Sun's altitude over it, whether there it rises, and its place in arcsec from the disc's middle toward West and toward South.
+             */
+            features: components["schemas"]["Relief"][];
+            /**
+             * Highest Sun Deg
+             * @description The Sun's altitude they are all under.
+             */
+            highest_sun_deg: number;
+        };
+        /**
          * MoonThatNight
          * @description Which moon there was: the phase and how lit it was, as `night_moons` wrote it.
          */
@@ -14459,6 +14496,34 @@ export interface components {
             own_names: string;
             marks: components["schemas"]["ObjectMarks"];
         };
+        /**
+         * Relief
+         * @description One of them, as it is lit and seen.
+         */
+        Relief: {
+            /** Name */
+            name: string;
+            kind: components["schemas"]["ReliefKind"];
+            /** Diameter Km */
+            diameter_km: number;
+            /** Sun Deg */
+            sun_deg: number;
+            /** Morning */
+            morning: boolean;
+            /** Place */
+            place: [
+                number,
+                number
+            ];
+            /** Size Arcsec */
+            size_arcsec: number;
+        };
+        /**
+         * ReliefKind
+         * @description What it is; plains throw no shadow and are left out.
+         * @enum {string}
+         */
+        ReliefKind: "crater" | "mountain";
         /**
          * RemainOut
          * @description What stays after the discard: frames kept and their time, against every frame chosen.
@@ -25699,6 +25764,38 @@ export interface operations {
                 };
                 content: {
                     "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_moon_terminator: {
+        parameters: {
+            query?: {
+                /** @description The instant; without it, now. */
+                at?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoonTerminator"];
                 };
             };
             /** @description Validation Error */

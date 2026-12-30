@@ -144,4 +144,11 @@ export const enSolare = {
   "solar.note.spot.none": "No passage with Jupiter above {alt}.",
   "solar.note.planets":
     "Exposure under 30 ms, at least 30 frames per second; capture area close around the disc.",
+  "solar.terminator": "On the terminator",
+  "solar.terminator.how": "The Sun is under {alt}: long shadows. A click takes the field there.",
+  "solar.terminator.none": "At this hour no crater or relief has the Sun under {alt}.",
+  "solar.terminator.crater": "crater",
+  "solar.terminator.mountain": "relief",
+  "solar.terminator.sunrise": "Sun at {alt}, rising",
+  "solar.terminator.sunset": "Sun at {alt}, setting",
 } as const

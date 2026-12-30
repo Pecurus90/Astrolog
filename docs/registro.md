@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 912; senza fonte: 0.
-Fonti: C norma: 383; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 320.
+Valori: 915; senza fonte: 0.
+Fonti: C norma: 383; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 323.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1766,6 +1766,14 @@ Fonti: C norma: 383; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | simbolo | valore | fonte |
 |---|---|---|
 | VERSION | `2` | T |
+
+### spine/moon_terminator.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| HIGHEST_SUN_DEG | `10.0` | T |
+| _LOWEST_EARTH_DEG | `15.0` | T |
+| MOST | `{ReliefKind.CRATER: 9, ReliefKind.MOUNTAIN: 4}` | T |
 
 ### spine/mosaic_geometry.py
 

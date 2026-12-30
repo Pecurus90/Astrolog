@@ -17,6 +17,7 @@ import { CartaDelQuando } from "./PlannerSolareQuando"
 import { CartaDellaRipresa } from "./PlannerSolareRipresa"
 import { SalvaDelCorpo } from "./PlannerSolareSalva"
 import { ScenaDelCorpo } from "./PlannerSolareScena"
+import { CartaDelTerminatore } from "./PlannerSolareTerminatore"
 import {
   type Avvio,
   type PianoSolare,
@@ -121,6 +122,7 @@ function Fianco({
               adesso={piano.at === null}
               onOra={piano.setAt}
             />
+            {corpo === "moon" && <CartaDelTerminatore piano={piano} />}
             <CartaDellaRipresa corpo={corpo} dati={dati} piano={piano} />
           </>
         ) : (

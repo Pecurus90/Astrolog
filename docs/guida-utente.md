@@ -639,7 +639,8 @@ Sole, i prossimi giorni); se il corpo resta basso, leggi quanto sale e quando, e
 Sotto, la **Ripresa**: diametro in pixel, scala, campo, rapporto focale contro quello critico del filtro, durata massima
 del video; la Barlow o il riduttore li provi lì stesso, e anche un *Setup virtuale*. Per il **Sole** scegli *Luce
 bianca* o *Hα*: cambiano insieme la foto di oggi e il filtro dei conti. Per Luna e Sole il **Mosaico** conta i
-pannelli, su tutto il disco o su una zona che disegni. Sulla Luna, un clic dice il nome del cratere. Le soglie stanno in
+pannelli, su tutto il disco o su una zona che disegni. Sulla Luna, un clic dice il nome del cratere, e **Sul terminatore** elenca i crateri e i rilievi che a quell'ora
+hanno il Sole basso e le ombre lunghe: toccane uno e il campo del setup ci va sopra. Le soglie stanno in
 *Impostazioni*, *Planner*.
 
 **Salva come progetto**, sotto la Ripresa e sempre in vista, mette il corpo in *Progetti*, nel gruppo **Sistema solare**, con il

@@ -2416,6 +2416,7 @@ salvo quelle che questa cambia. In piu':
   righello resta scura, anche nel Cielo profondo (difetto corretto).
 - **Righello e riquadri.** App: gli stessi pezzi del Cielo profondo.
 - **Impostazioni, Planner.** App: una carta in piu', le soglie del Sistema solare.
+- **Sul terminatore (46.3).** Tavola: non c'e'. App: sulla Luna una carta fra Quando e Ripresa (Marco 29/12).
 
 ## Planner -- Eventi (passo 45.2.2, tavola v139 PlannerEventi2, 30/12)
 

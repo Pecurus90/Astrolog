@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 298, tipi 723, regole 5621).
+Voci: 17457 (funzioni 5154, componenti 926, costanti 3463, classi 1271, metodi 298, tipi 724, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -1127,11 +1127,14 @@ Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 2
 - `GlobeMap` classe: A picture of a body and who to thank.
 - `GlobeMaps` classe: Answer of `GET /planner/globes`. A map is twice as wide as high: north up, longitude from -180 on the left growing eastward. Venus, Uranus and Neptune have none: no face they keep.
 - `MoonPlace` classe: Answer of `GET /planner/moon/name`.
+- `MoonTerminator` classe: Answer of `GET /planner/moon/terminator`: the largest craters, then the largest mountains.
 - `SunToday` classe: Answer of `GET /planner/sun/{light}`: the last picture there is.
 - `_TYPES` costante: by the file's extension
+- `_moon_from_home` funzione: The Moon as the home site sees it; 409 `no_site`, 422 `out_of_ephemeris`.
 - `planner_globe` funzione: A map as shipped, or 304 when the page has it.
 - `planner_globes` funzione: The maps shipped with the app: where each is and its credit.
 - `planner_moon_name` funzione: The IAU's name of what is under a click on the Moon, as it is seen from home at that instant. 409 `no_site`; 422 `out_of_ephemeris`.
+- `planner_moon_terminator` funzione: The craters and mountains with the Sun low over them at an instant, as the Moon is seen from home: what throws long shadows. 409 `no_site`; 422 `out_of_ephemeris`.
 - `planner_sun` funzione: The Sun's last picture in this light, brought from Helioviewer at most once an hour; without network the last one kept, with its instant. 504 `sun_unreachable`: there is none.
 - `planner_sun_picture` funzione: The picture itself, from this server's disk; `at` in its address only tells one from the next. 404 `not_found` before the first.
 
@@ -2183,6 +2186,7 @@ Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 2
 - `_tops` funzione: The greatest elongations among daily samples, each on the parabola of the three around it.
 - `eastward` funzione: A longitude of the body's maps counted eastward, up to 180 either way.
 - `globes` funzione: From the site when given, else from the Earth's centre: for the Moon a degree of libration and almost 2% of the diameter. The body is seen as it was when its light left.
+- `height_over` funzione: How high something stands over a place of a globe, degrees, from where it is overhead; both as latitude and longitude. The Sun and the Earth over the Moon: far enough to be directions.
 - `jupiter_second_system` funzione: Jupiter's central meridian in System II, the one the Red Spot is given in; degrees.
 - `next_event` funzione: None for the Sun and the Moon, and past the ephemeris. From the Earth's centre.
 - `place_on_disc` funzione: Latitude and longitude eastward, up to 180 either way, under a point of the sky given in arcsec from the disc's middle, West and South; for the Moon. None off the disc.
@@ -6488,6 +6492,20 @@ Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 2
 - `rebuild` funzione: Replaces all the site's Moon nights with the given dates: phase, dark hours, main phases, step.
 - `refresh` funzione: The Moon rule changed: the same nights again, at once. Its floor moves the dark without the Moon, so the sky is recomputed, not only the steps.
 - `step` funzione: Rewrites only when a night is missing or the site moved; True when it did. Without a site or a zone there is no sky to compute.
+
+## backend/astrolog/spine/moon_terminator.py
+
+- `HIGHEST_SUN_DEG` costante: The Sun's highest over a place that still stands out: its shadows are over five times as long as what throws them is high. no source gives a limit, only "near the terminator"
+- `MOST` costante: How many of each are worth reading, the largest: a mountain is never as wide as a crater.
+- `Relief` classe: One of them, as it is lit and seen.
+- `ReliefKind` classe: What it is; plains throw no shadow and are left out.
+- `_LOWEST_EARTH_DEG` costante: The Earth's lowest over it: nearer the limb a circle is a line.
+- `_MOUNTAINS` costante: How the IAU's name of what is not a crater begins.
+- `_PATCH` costante: The only albedo feature the IAU names on the Moon: a bright patch on flat ground.
+- `_PLAINS` costante: And how a plain's begins.
+- `_kind` funzione: What the IAU's name says it is; None for what is flat.
+- `_relief` funzione: A feature with the Sun low over it, seen well enough; None for the others.
+- `standing_out` funzione: The largest craters, then the largest mountains, with the Sun low over them.
 
 ## backend/astrolog/spine/mosaic.py
 
@@ -11492,6 +11510,7 @@ Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 2
 - `ALBA_H` costante: the hours that part the night from the day, and the day from the evening
 - `ATTORNO` costante: the same with the field around it: how much air is left
 - `CAMPO_ENORME` costante: PlannerSolare2 `grande`: a field so many times the planet starts close to it.
+- `CAMPO_IN_VISTA` costante: how much of the sky's side the sensor takes once something is brought under it
 - `CORPI` costante: PlannerSolare2 `ORD`: the bodies to choose, the two wide ones first
 - `INTERNI` costante: Shot also in daylight: the notice of how near the Sun they are is theirs.
 - `LARGHI` costante: The bodies that take a mosaic and say the kilometres of a pixel.
@@ -11534,6 +11553,7 @@ Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 2
 - `vistaDelGlobo` funzione: The face as the globe draws it, at its place.
 - `zonaFra` funzione: A zone from corner to corner, no further from the middle than the disc is wide, `largo`: the backend refuses one that leaves the body.
 - `zoomEntro` funzione: How far one may zoom on this body.
+- `zoomSulCampo` funzione: The zoom that shows the sensor well on a wide disc; without a setup, close enough to a crater.
 
 ## frontend/src/PlannerSolareGesti.ts
 
@@ -11634,6 +11654,12 @@ Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 2
 - `useScelte` funzione: What is chosen on the page of a body: hour, Barlow, filter, angle, mosaic, look. It starts from the saved project the page opened on.
 - `useSetupSolare` funzione: The setup in use: a rig of Attrezzatura, or the trial one.
 - `useZona` funzione: The zone on the disc at the hour shown. A saved one follows its place; `zonaLetta`: it is this hour's, not the one of the hour before.
+
+## frontend/src/PlannerSolareTerminatore.tsx
+
+- `CartaDelTerminatore` componente: **Sul terminatore** (sistema-solare.md, "Il terminatore"): the craters and mountains with the Sun low over them at the hour looked at; a click brings the one chosen under the sensor.
+- `infoDelRilievo` funzione: What it is, how wide, how low the Sun is over it and whether it rises.
+- `useSegueIlScelto` funzione: At another hour the one under the sensor has moved on the disc: the sensor follows it; no longer in the list, the whole Moon is back.
 
 ## frontend/src/PlannerSolareTesti.ts
 
@@ -13299,6 +13325,7 @@ Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 2
 - `Faccia` tipo: How the body looks at the instant asked.
 - `FiltroPlanetario` tipo: The filter the critical ratio is computed for.
 - `LuceDelSole` tipo: The two lights the Sun's picture comes in.
+- `RilievoLunare` tipo: A crater or a mountain near the terminator.
 - `ZonaDelMosaico` tipo: A rectangle drawn on the disc, by two opposite corners.
 - `useCampoDelCorpo` funzione: The body in a setup's field; asked only when there is a setup.
 - `useCorpo` funzione: A body at an instant; `at` null: now, asked again every minute.
@@ -13306,6 +13333,7 @@ Voci: 17435 (funzioni 5144, componenti 925, costanti 3456, classi 1268, metodi 2
 - `useMappeDeiCorpi` funzione: The maps shipped with the app and who to thank for each.
 - `useNomeDellaLuna` funzione: What is under a click on the Moon; null: nothing clicked.
 - `useSoleDiOggi` funzione: The Sun's last picture in a light; null: not looking at the Sun.
+- `useTerminatore` funzione: What stands out on the Moon at the instant looked at.
 
 ## frontend/src/api/statistiche.ts
 

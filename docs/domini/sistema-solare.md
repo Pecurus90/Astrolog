@@ -168,12 +168,20 @@ avvolgere sul disco mostra asse, fase e meridiano veri dell'ora scelta, anche se
 - **Sole**: l'ultima foto resta sul disco e si mostra con la sua ora anche senza rete; se non ce
   n'e' nessuna, disco grigio. Le pagine lette di Helioviewer non dicono condizioni d'uso: per questo <!-- software-ok -->
   una domanda l'ora, dal nostro server, anche se l'app si riavvia. Nord solare in alto: la pagina la gira dell'angolo dell'asse.
+- **Il terminatore** (`spine/moon_terminator.py`, passo 46.3): crateri e rilievi col Sole sopra l'orizzonte e sotto 10
+  gradi, all'ora guardata: ombre lunghe piu' di 5 volte l'altezza. Il limite e' nostro: le fonti dicono «near
+  the terminator», nessuna un numero. Fuori mari, golfi, laghi, paludi e Reiner Gamma (per l'IAU una macchia chiara, senza rilievo), e cio' che sta a meno di 15 gradi dal bordo
+  (Terra bassa: un cerchio diventa una linea). I 9 crateri e i 4 rilievi piu' grandi. Altezza del Sole dalla
+  longitudine e latitudine dove e' allo zenit; alba quando la colongitudine e' la longitudine ovest (ALPO,
+  *Lunar Selected Areas Program* handbook, 5a ed., pp. 12-13). Un clic porta il luogo sotto il sensore, che lo
+  segue da un'ora all'altra. Le catene (Montes) non ci sono: il file dei nomi non le ha, come le creste.
 - **Nomi della Luna**: IAU / USGS, 1724 fra crateri, mari, golfi, laghi e monti; vince il piu'
   piccolo che contiene il punto. Fuori i crateri con la lettera e le creste, che sono linee.
 
 | richiesta | prova |
 |---|---|
 | La mappa mette ogni cosa alla sua longitudine | `test_the_longitudes_of_a_map_are_the_real_ones`, `test_the_red_spot_of_the_map_is_at_longitude_zero`, `test_the_map_is_turned_to_what_is_in_the_middle_of_the_disc` |
+| So quali crateri e rilievi hanno le ombre lunghe a quell'ora | `test_the_sun_rises_on_a_crater_at_its_colongitude`, `test_the_colongitude_is_the_one_of_the_almanac`, `test_at_first_quarter_they_are_along_the_middle_and_the_sun_is_low_and_rising` |
 | Tocco la Luna e leggo il nome | `test_a_click_on_the_moon_says_its_name`, `test_a_place_on_the_disc_is_the_place_on_the_moon`, `test_a_click_finds_the_smallest_feature_that_holds_it` |
 | Vedo il Sole di oggi; senza rete l'ultimo visto | `test_the_last_picture_is_brought_and_kept_with_its_instant`, `test_without_network_the_kept_one_and_a_try_a_minute`, `test_it_is_asked_once_an_hour_each_light_on_its_own` |
 | Ogni immagine dice di chi e' | `test_every_picture_says_who_to_thank_and_the_notice_has_it` |

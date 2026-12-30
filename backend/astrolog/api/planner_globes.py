@@ -13,6 +13,8 @@ from ..catalog import globes, sky_chart
 from ..catalog.globes import GlobeFile, MoonName
 from ..ephemeris import globe
 from ..site_of import home_site
+from ..spine import moon_terminator
+from ..spine.moon_terminator import Relief
 from ..sun_pictures import SunLight
 from . import kept_file
 from .deps import get_db
@@ -55,6 +57,16 @@ class MoonPlace(BaseModel):
     """Answer of `GET /planner/moon/name`."""
 
     feature: MoonName | None = Field(description="Null: nothing named there, or off the disc.")
+
+
+class MoonTerminator(BaseModel):
+    """Answer of `GET /planner/moon/terminator`: the largest craters, then the largest mountains."""
+
+    features: list[Relief] = Field(
+        description="Each with the Sun's altitude over it, whether there it rises, and its place "
+        "in arcsec from the disc's middle toward West and toward South."
+    )
+    highest_sun_deg: float = Field(description="The Sun's altitude they are all under.")
 
 
 @router.get("/planner/globes", response_model=GlobeMaps)
@@ -118,6 +130,27 @@ def planner_sun_picture(request: Request, light: SunLight) -> Response:
     return kept_file.answer(request, found.file.stem, _TYPES["png"], found.file.read_bytes)
 
 
+def _moon_from_home(at: dt.datetime | None, conn: sqlite3.Connection) -> globe.Globe:
+    """The Moon as the home site sees it; 409 `no_site`, 422 `out_of_ephemeris`."""
+    now, home = asked_instant(at), home_site(conn)
+    if home is None:
+        raise HTTPException(status_code=409, detail={"code": "no_site"})
+    return globe.globes("moon", [now], (home.latitude, home.longitude))[0]
+
+
+@router.get("/planner/moon/terminator", response_model=MoonTerminator)
+def planner_moon_terminator(
+    at: Annotated[AwareDatetime | None, Query(description="The instant; without it, now.")] = None,
+    conn: sqlite3.Connection = Depends(get_db),
+) -> MoonTerminator:
+    """The craters and mountains with the Sun low over them at an instant, as the Moon is seen from
+    home: what throws long shadows. 409 `no_site`; 422 `out_of_ephemeris`."""
+    return MoonTerminator(
+        features=moon_terminator.standing_out(_moon_from_home(at, conn)),
+        highest_sun_deg=moon_terminator.HIGHEST_SUN_DEG,
+    )
+
+
 @router.get("/planner/moon/name", response_model=MoonPlace)
 def planner_moon_name(
     x: Annotated[float, Query(description="Arcsec from the disc's middle toward West.")],
@@ -127,9 +160,5 @@ def planner_moon_name(
 ) -> MoonPlace:
     """The IAU's name of what is under a click on the Moon, as it is seen from home at that
     instant. 409 `no_site`; 422 `out_of_ephemeris`."""
-    now, home = asked_instant(at), home_site(conn)
-    if home is None:
-        raise HTTPException(status_code=409, detail={"code": "no_site"})
-    moon = globe.globes("moon", [now], (home.latitude, home.longitude))[0]
-    place = globe.place_on_disc(moon, x, y)
+    place = globe.place_on_disc(_moon_from_home(at, conn), x, y)
     return MoonPlace(feature=None if place is None else globes.moon_name_at(*place))

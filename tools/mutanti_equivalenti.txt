@@ -466,3 +466,13 @@ astrolog.ephemeris.sky_plane.x_offset_arcsec__mutmut_33 b53c2503bb where the siz
 astrolog.ephemeris.sky_plane.x_offset_arcsec__mutmut_37 b53c2503bb where the size is zero the place is zero too, whatever it is multiplied by
 astrolog.true_time.xǁTrueTimeǁread__mutmut_10 c92ad65945 a clock moved by exactly a tenth of a second
 astrolog.log.xǁJsonLinesǁformat__mutmut_33 1b6475a1a6 None is as false as False
+astrolog.spine.moon_terminator.x__relief__mutmut_17 457f39fd5b a computed altitude is never exactly zero
+astrolog.spine.moon_terminator.x__relief__mutmut_18 457f39fd5b a computed altitude is never exactly the limit
+astrolog.spine.moon_terminator.x__relief__mutmut_19 457f39fd5b a computed altitude is never exactly the limit
+astrolog.spine.moon_terminator.x__relief__mutmut_34 457f39fd5b only the bodies that count westward are turned: any other name is as the Moon
+astrolog.spine.moon_terminator.x__relief__mutmut_38 457f39fd5b only the bodies that count westward are turned: any other name is as the Moon
+astrolog.spine.moon_terminator.x__relief__mutmut_39 457f39fd5b only the bodies that count westward are turned: any other name is as the Moon
+astrolog.spine.moon_terminator.x__relief__mutmut_41 457f39fd5b with the Sun low it is some eighty degrees away, never overhead
+astrolog.spine.moon_terminator.x__relief__mutmut_42 457f39fd5b with the Sun low it is some eighty degrees away, never within one
+astrolog.ephemeris.globe.x_height_over__mutmut_24 c0fb47e486 a sine passes one by a rounding only
+astrolog.ephemeris.globe.x_height_over__mutmut_30 c0fb47e486 a sine passes one by a rounding only

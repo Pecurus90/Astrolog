@@ -17,7 +17,7 @@ import {
 } from "./api/solare"
 import { giornoIso, giornoMeseAnno, numero, oraDelSito, t } from "./i18n"
 import { giro, haCampo } from "./PlannerInquadraStato"
-import { LARGHI, SGUARDO, type Sguardo, partenza } from "./PlannerSolareDati"
+import { LARGHI, SGUARDO, type Sguardo, partenza, zoomSulCampo } from "./PlannerSolareDati"
 
 /** [T] PlannerSolare2 `ovMeno`: the overlap moves by five, up to half a panel. */
 export const SOVRAPPOSIZIONE = { parte: 20, passo: 5, massima: 50 }
@@ -259,6 +259,7 @@ export function usePianoSolare(corpo: Corpo, setupIniziale: number | null, avvio
   const setup = useSetupSolare(corpo, avvio?.progetto.rig_id ?? setupIniziale)
   const ora = s.at ?? dati.data?.at ?? null
   const z = useZona(s.mosaico.aZona ? s.mosaico.zona : null, avvio && avvio.progetto, ora)
+  const campo = useCampoScelto(corpo, { ...s, zona: z.zona }, setup.chiesto, dati.data)
   return {
     ...s,
     ...z,
@@ -267,7 +268,17 @@ export function usePianoSolare(corpo: Corpo, setupIniziale: number | null, avvio
     setup,
     /** The instant shown. */
     ora,
-    campo: useCampoScelto(corpo, { ...s, zona: z.zona }, setup.chiesto, dati.data),
+    campo,
+    /** Brings something of the disc under the sensor, near enough to see it. */
+    inquadra: ({ name, place: [x, y] }: { name: string; place: readonly [number, number] }) => {
+      // the panels take the sensor's place: they go, or nothing would be over it
+      s.setMosaico({ ...s.mosaico, acceso: false })
+      s.setSguardo({
+        zoom: zoomSulCampo(corpo, dati.data?.face?.diameter_arcsec ?? 0, campo),
+        pan: SGUARDO.pan,
+        mira: { nome: name, x, y },
+      })
+    },
     sole: useSoleDiOggi(corpo === "sun" ? luce : null),
   }
 }

@@ -54,14 +54,16 @@ export function useVista(corpo: Corpo, faccia: Faccia, piano: PianoSolare, box: 
   const { libero, mezzo } = cieloLibero(box)
   const parte = scalaDiPartenza(corpo, faccia, campo, libero, anelli)
   const k = parte.k * sguardo.zoom
+  const { mira } = sguardo
+  const pan = mira ? { x: -mira.x * k, y: -mira.y * k } : sguardo.pan
   const posto: Posto = {
-    cx: mezzo.x + sguardo.pan.x,
-    cy: mezzo.y + sguardo.pan.y,
+    cx: mezzo.x + pan.x,
+    cy: mezzo.y + pan.y,
     r: (faccia.diameter_arcsec / 2) * k,
   }
   // how many times the field is the body, while its edges are out of sight
   const volte = campo && k * campo.width_arcsec > box.w ? parte.volte : null
-  return { k, mezzo, posto, volte }
+  return { k, mezzo, posto, pan, volte }
 }
 /** What `useVista` gives. */
 export type Vista = ReturnType<typeof useVista>
@@ -83,7 +85,11 @@ export function useRotella(ref: RefObject<HTMLDivElement | null>, onGira: (e: Wh
 
 /** The pointer over the sky: a drag moves it, or draws the zone of the mosaic; a still press is a
  *  click, `onTocco` with its place in arcsec from the middle of the disc. */
-export function useTrascina(piano: PianoSolare, { k, posto }: Vista, onTocco: (p: Punto) => void) {
+export function useTrascina(
+  piano: PianoSolare,
+  { k, posto, pan }: Vista,
+  onTocco: (p: Punto) => void,
+) {
   const presa = useRef<{ x: number; y: number; pan: Punto; mosso: boolean } | null>(null)
   const [trascina, setTrascina] = useState(false)
   const { mosaico, setMosaico, sguardo, setSguardo } = piano
@@ -101,7 +107,7 @@ export function useTrascina(piano: PianoSolare, { k, posto }: Vista, onTocco: (p
     gesti: {
       onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
         e.currentTarget.setPointerCapture(e.pointerId)
-        presa.current = { x: e.clientX, y: e.clientY, pan: sguardo.pan, mosso: false }
+        presa.current = { x: e.clientX, y: e.clientY, pan, mosso: false }
       },
       onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
         const q = presa.current
@@ -116,7 +122,7 @@ export function useTrascina(piano: PianoSolare, { k, posto }: Vista, onTocco: (p
             ...mosaico,
             zona: zonaFra({ x: p.x - dx / k, y: p.y - dy / k }, p, (2 * posto.r) / k),
           })
-        else setSguardo({ ...sguardo, pan: { x: q.pan.x + dx, y: q.pan.y + dy } })
+        else setSguardo({ ...sguardo, mira: null, pan: { x: q.pan.x + dx, y: q.pan.y + dy } })
       },
       onPointerUp: (e: PointerEvent<HTMLDivElement>) => {
         const fermo = presa.current?.mosso === false

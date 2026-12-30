@@ -285,9 +285,11 @@ export interface Punto {
 export interface Sguardo {
   zoom: number
   pan: Punto
+  /** What is kept under the sensor, in place of `pan`: its name and its place on the disc. */
+  mira: (Punto & { nome: string }) | null
 }
 /** The start: the whole body in the middle. */
-export const SGUARDO: Sguardo = { zoom: 1, pan: { x: 0, y: 0 } }
+export const SGUARDO: Sguardo = { zoom: 1, pan: { x: 0, y: 0 }, mira: null }
 
 // [T] PlannerSolare2 `zoomIn`: closest look, on the Moon and on the others
 const ZOOM = { luna: 12, altri: 6, minimo: 0.01 }
@@ -295,6 +297,16 @@ const ZOOM = { luna: 12, altri: 6, minimo: 0.01 }
 /** How far one may zoom on this body. */
 export const zoomEntro = (corpo: Corpo, z: number): number =>
   Math.min(corpo === "moon" ? ZOOM.luna : ZOOM.altri, Math.max(ZOOM.minimo, z))
+
+// how much of the sky's side the sensor takes once something is brought under it
+const CAMPO_IN_VISTA = 0.45
+
+/** The zoom that shows the sensor well on a wide disc; without a setup, close enough to a crater. */
+export function zoomSulCampo(corpo: Corpo, disco: number, campo: CampoDelCorpo | null): number {
+  if (!campo) return zoomEntro(corpo, 4)
+  const lungo = Math.max(campo.width_arcsec, campo.height_arcsec)
+  return zoomEntro(corpo, Math.max(1, (CAMPO_IN_VISTA * ATTORNO * disco) / lungo))
+}
 
 /** A zone from corner to corner, no further from the middle than the disc is wide, `largo`: the
  *  backend refuses one that leaves the body. */

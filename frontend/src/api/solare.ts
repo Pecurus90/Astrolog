@@ -126,3 +126,22 @@ export function useNomeDellaLuna(punto: { x: number; y: number } | null, at: str
     },
   })
 }
+
+/** A crater or a mountain near the terminator. */
+export type RilievoLunare = components["schemas"]["Relief"]
+
+/** What stands out on the Moon at the instant looked at. */
+export function useTerminatore(at: string | null) {
+  return useQuery({
+    queryKey: ["planner", "moon-terminator", at],
+    enabled: at !== null,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/planner/moon/terminator", {
+        params: { query: at === null ? {} : { at } },
+      })
+      if (error) throw new Error(t("state.unreachable"))
+      return data as components["schemas"]["MoonTerminator"]
+    },
+  })
+}

@@ -148,4 +148,12 @@ export const itSolare = {
   "solar.note.spot.none": "Nessun passaggio con Giove sopra {alt}.",
   "solar.note.planets":
     "Posa sotto 30 ms, almeno 30 fotogrammi al secondo; area di ripresa stretta attorno al disco.",
+  "solar.terminator": "Sul terminatore",
+  "solar.terminator.how":
+    "Il Sole \u00e8 sotto {alt}: ombre lunghe. Un clic porta il campo l\u00ec.",
+  "solar.terminator.none": "A quest'ora nessun cratere o rilievo ha il Sole sotto {alt}.",
+  "solar.terminator.crater": "cratere",
+  "solar.terminator.mountain": "rilievo",
+  "solar.terminator.sunrise": "Sole a {alt}, sorge",
+  "solar.terminator.sunset": "Sole a {alt}, tramonta",
 } as const
