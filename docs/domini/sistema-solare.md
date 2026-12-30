@@ -169,7 +169,7 @@ avvolgere sul disco mostra asse, fase e meridiano veri dell'ora scelta, anche se
   n'e' nessuna, disco grigio. Le pagine lette di Helioviewer non dicono condizioni d'uso: per questo <!-- software-ok -->
   una domanda l'ora, dal nostro server, anche se l'app si riavvia. Nord solare in alto: la pagina la gira dell'angolo dell'asse.
 - **Il terminatore** (`spine/moon_terminator.py`, passo 46.3): crateri e rilievi col Sole sopra l'orizzonte e sotto 10
-  gradi, all'ora guardata: ombre lunghe piu' di 5 volte l'altezza. Il limite e' nostro: le fonti dicono «near
+  gradi, all'ora guardata: ombre lunghe piu' di 5 volte l'altezza. Il limite e' nostro (Marco, 30/12/2026): le fonti dicono «near
   the terminator», nessuna un numero. Fuori mari, golfi, laghi, paludi e Reiner Gamma (per l'IAU una macchia chiara, senza rilievo), e cio' che sta a meno di 15 gradi dal bordo
   (Terra bassa: un cerchio diventa una linea). I 9 crateri e i 4 rilievi piu' grandi. Altezza del Sole dalla
   longitudine e latitudine dove e' allo zenit; alba quando la colongitudine e' la longitudine ovest (ALPO,

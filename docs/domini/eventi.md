@@ -109,7 +109,7 @@ N.I.N.A. e non lasciano buchi (Marco, 7/12/2026). Niente posti consigliati (Marc
   OpenStreetMap non risponde la pagina lo dice, con Riprova; striscia e sito restano.
 - **Calendario**: file `.ics` (RFC 5545) dal primo all'ultimo momento, almeno un minuto, in UTC.
 - **Orologio**: una domanda SNTP al gesto, scarto della RFC 5905, par. 8 (`true_time.py`, `POST /planner/clock`). Server
-  time.cloudflare.com («offers its version of NTP for free»), poi time.nist.gov (mai piu' di una domanda ogni 4 s), tutti e due nei
+  time.cloudflare.com (Marco, 30/12/2026) («offers its version of NTP for free»), poi time.nist.gov (mai piu' di una domanda ogni 4 s), tutti e due nei
   Crediti; una risposta vale un minuto, o finche' l'orologio non viene regolato. pool.ntp.org no: chi lo
   mette di partenza in un programma deve chiedere una zona sua. La pagina misura il **computer che guarda**, non il NAS. Da
   1 secondo in su dice di sincronizzarlo: un transito dura tanto.
