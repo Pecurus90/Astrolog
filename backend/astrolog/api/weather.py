@@ -4,13 +4,13 @@ joined, every measure judged and the models' agreement counted."""
 import json
 import sqlite3
 from dataclasses import asdict
-from datetime import UTC, datetime
-from typing import Final, cast
+from datetime import UTC, date, datetime
+from typing import Final, Literal, cast
 
 from fastapi import APIRouter, Depends
 
 from .. import net
-from ..clock import night_date, now_iso
+from ..clock import in_zone, night_date, now_iso
 from ..db import config
 from ..db.transaction import transaction
 from ..site_of import Site, home_site, home_tonight
@@ -26,6 +26,7 @@ from .models_weather import (
     MeteoblueKeyOut,
     RefreshStatus,
     WeatherBriefOut,
+    WeatherDayOut,
     WeatherNightOut,
     WeatherOut,
     WeatherRefreshOut,
@@ -43,6 +44,13 @@ _NIGHTS = (
     "SELECT night_date, hours_json, summary_json FROM weather_view"
     " WHERE site_id = ? AND model = ? AND night_date >= ? ORDER BY night_date"
 )
+# A site's forecast days of one model still going or to come at an instant, in date order.
+_DAYS = (
+    "SELECT day_date, hours_json, summary_json FROM weather_day_view"
+    " WHERE site_id = ? AND model = ? AND over_at > ? ORDER BY day_date LIMIT ?"
+)
+# How a day is called by its distance from today at the site.
+_RELATIVE: dict[int, Literal["today", "tomorrow"]] = {0: "today", 1: "tomorrow"}
 # When a site's nights of one kind were last fetched from the sources matching a pattern.
 _LAST_FETCHED = (
     "SELECT MAX(fetched_at) FROM weather_nights WHERE site_id = ? AND kind = ? AND source LIKE ?"
@@ -100,6 +108,30 @@ def _night(row: sqlite3.Row, rank: int, language: str) -> WeatherNightOut:
     )
 
 
+def _day(row: sqlite3.Row, rank: int, today: date) -> WeatherDayOut:
+    """A forecast day for the API: hourly in the first full days, then a trend as the nights'."""
+    summary = json.loads(row["summary_json"])
+    trend = rank >= FULL_NIGHTS
+    if trend:
+        summary.update(measures=[], good_hours=None, good_spans=[], seeing_best=None)
+    ahead = (date.fromisoformat(row["day_date"]) - today).days
+    return WeatherDayOut(
+        day=row["day_date"],
+        relative=_RELATIVE.get(ahead),
+        trend=trend,
+        hours=[] if trend else json.loads(row["hours_json"]),
+        **summary,
+    )
+
+
+def _days(conn: sqlite3.Connection, home: Site, model: str) -> list[WeatherDayOut]:
+    """The days not over yet: today until its sunset, then the next."""
+    now = now_iso()
+    today = cast("datetime", in_zone(now, home.timezone)).date()
+    rows = conn.execute(_DAYS, (home.id, model, now, MAX_NIGHTS)).fetchall()
+    return [_day(r, i, today) for i, r in enumerate(rows)]
+
+
 def _last_request(conn: sqlite3.Connection, site_id: int) -> WeatherRequestOut | None:
     """The site's last forecast request: when it was tried and how it went; None if never."""
     last = fetches.last(conn, site_id, fetches.Source.FORECAST)
@@ -130,7 +162,10 @@ def weather(conn: sqlite3.Connection = Depends(get_db)) -> WeatherOut:
     **Three full nights, then a trend**: from the fourth (`trend`) only the verdict, the clouds,
     the dark hours and the agreement, without usable hours, measures, hours or upper wind. Seeing
     comes only from Meteoblue: an hour it does not cover stays empty. `scales` are the thresholds
-    the judgement used, for the page to draw."""
+    the judgement used, for the page to draw.
+
+    **`days` are the same forecast for the Sun**, three full and then a trend: today until its
+    sunset, then the next; where the Sun does not rise a day has no judged hour."""
     prefs = config.read(conn)
     chosen, language = prefs.weather_model, prefs.language
     empty = WeatherOut(
@@ -148,6 +183,8 @@ def weather(conn: sqlite3.Connection = Depends(get_db)) -> WeatherOut:
         sources=[],
         scales=_scales(conn),
         nights=[],
+        days=[],
+        opens=cast("Literal['deep_sky', 'sun']", prefs.weather_opens),
     )
     home = home_site(conn)
     if home is None:
@@ -167,6 +204,7 @@ def weather(conn: sqlite3.Connection = Depends(get_db)) -> WeatherOut:
                 _LAST_FETCHED, (home.id, forecast.KIND, forecast.source_of("%"))
             ).fetchone()[0],
             "nights": [_night(r, i, language) for i, r in enumerate(rows[:MAX_NIGHTS])],
+            "days": _days(conn, home, chosen),
             "seeing": _seeing(conn, home.id, arrived),
             "last_request": _last_request(conn, home.id),
             "sources": [WeatherSourceOut(source=f, fetched_at=q) for f, q in arrived.items()],

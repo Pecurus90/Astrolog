@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react"
+
 import type { components } from "./api/schema"
 import { oraDelSito, t } from "./i18n"
 
@@ -66,11 +68,45 @@ export function chiaveDelleFasce(
   ]
 }
 
-/** Every edge between two bands, strong where the dark begins or ends. */
-export function confiniDi(fasce: readonly Fascia[], x: (iso: string) => number): Confine[] {
+/** Every edge between two bands, strong where the dark begins or ends; for the Sun, the day. */
+export function confiniDi(
+  fasce: readonly Fascia[],
+  x: (iso: string) => number,
+  forte: "dark" | "day" = "dark",
+): Confine[] {
   return fasce.slice(1).map((b, k) => ({
     x: x(b.starts_at),
     l: oraDelSito(b.starts_at),
-    forte: b.kind === "dark" || fasce[k]?.kind === "dark",
+    forte: b.kind === forte || fasce[k]?.kind === forte,
   }))
+}
+
+/** An hour written under a chart: its two digits and its place, in percent. */
+export type Tacco = { h: string; x: number }
+
+/** Every `ogni` whole hours, read in the site's zone from the curve's steps. */
+export function tacchiDi(passi: { at: string }[], x: (iso: string) => number, ogni = 2): Tacco[] {
+  return passi
+    .filter((p) => {
+      const o = oraDelSito(p.at)
+      return o.endsWith(":00") && Number(o.slice(0, 2)) % ogni === 0
+    })
+    .map((p) => ({ h: oraDelSito(p.at).slice(0, 2), x: x(p.at) / 10 }))
+}
+
+/** The hours under a chart, each at its own place. */
+export function ScalaDelleOre({ tacchi }: { tacchi: Tacco[] }) {
+  return (
+    <span className="al-dash__scala al-flessibile">
+      {tacchi.map((h) => (
+        <span
+          key={h.x}
+          className="al-dash__scala-voce"
+          style={{ "--scala-x": `${h.x}%` } as CSSProperties}
+        >
+          {h.h}
+        </span>
+      ))}
+    </span>
+  )
 }

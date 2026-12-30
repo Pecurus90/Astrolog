@@ -69,6 +69,7 @@ KEYS: dict[str, Key] = {
         "best_match",
         "il modello della previsione: di fabbrica quello che Open-Meteo sceglie per il posto",
     ),
+    "weather_opens": Key(str, "deep_sky", "la prima delle due viste del Meteo nella tavola v139"),
     "moon_good_pct": Key(
         int,
         int(MOON_GREY_PCT),
@@ -198,6 +199,7 @@ class Preferences:
     meteoblue_key: str | None
     campaigns_key: str | None
     weather_model: str
+    weather_opens: str
     moon_good_pct: int
     moon_limit_pct: int
     moon_above_deg: int
@@ -268,6 +270,8 @@ THEME_MODES = ("scuro", "chiaro", "automatico")
 THEME_ACCENTS = ("originale", "ambra", "turchese", "corallo", "ghiaccio")
 # A weather model outside this list would give an empty page with no reason.
 WEATHER_MODELS = ("best_match", "ecmwf_ifs025", "icon_seamless", "gfs_seamless")
+# What the Meteo opens on: the nights for the deep sky, or the days for the Sun.
+WEATHER_TARGETS = ("deep_sky", "sun")
 # Altitudes the Moon may count from, degrees.
 # [C Bara et al. 2021, arXiv 2104.10616: TESS, under -5 degrees the Moon is not felt]
 MOON_FLOORS = (-5, 0, 5, 10)
@@ -277,6 +281,7 @@ TWILIGHTS = ("astronomical", "nautical")
 # Keys whose value must be one of a closed list.
 CHOICES: dict[str, tuple[str, ...] | tuple[int, ...]] = {
     "weather_model": WEATHER_MODELS,
+    "weather_opens": WEATHER_TARGETS,
     "moon_above_deg": MOON_FLOORS,
     "language": LANGUAGES,
     "theme_mode": THEME_MODES,

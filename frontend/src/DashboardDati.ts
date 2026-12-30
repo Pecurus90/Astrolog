@@ -122,7 +122,7 @@ export function ripresaDellaNotte(n: Breve): { tipo: TipoRipresa; testo: string 
 }
 
 /** The outcome pill of a forecast night, or "senza meteo". */
-export function esitoDellaNotte(n: Breve): { esito: Esito; testo: string } {
+export function esitoDellaNotte(n: Pick<Breve, "verdict">): { esito: Esito; testo: string } {
   if (!n.verdict) return { esito: "mancante", testo: t("state.noWeather") }
   const e = ESITO[n.verdict]
   return { esito: e, testo: t(PAROLA[e]) }

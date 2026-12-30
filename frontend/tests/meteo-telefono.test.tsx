@@ -152,7 +152,7 @@ describe("il Meteo sul telefono", () => {
 
     const laNotte = screen.getByRole("region", { name: "La notte" })
     const sotto = laNotte.querySelector(".al-meteo__riga-26") as HTMLElement
-    expect([...sotto.children].map((s) => s.textContent)).toEqual(["20", "00"])
+    expect([...sotto.querySelectorAll("span > span")].map((s) => s.textContent)).toEqual(["20", "00"])
     const tela = screen.getByRole("slider", { name: /^Il cielo/ }).parentElement?.parentElement as HTMLElement
     expect([...(tela.firstElementChild?.children ?? [])].map((s) => s.textContent)).toEqual(["21:00"])
     fireEvent.click(sulGrafico("pioggia"))

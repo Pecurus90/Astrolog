@@ -2,7 +2,7 @@
 on the source: a sky source whose series starts late still gives the night under way."""
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta, tzinfo
 from typing import Any
@@ -16,16 +16,23 @@ from .verdict import Hour
 type Night = tuple[str, list[tuple[int, datetime]]]
 
 
-def covered(timezone: str, times: Sequence[datetime], first: str, *, whole: bool) -> list[Night]:
+def covered(
+    timezone: str,
+    times: Sequence[datetime],
+    first: str,
+    *,
+    whole: bool,
+    window: Callable[[str, str], tuple[datetime, float]] = night_window,
+) -> list[Night]:
     """From `first` on. `whole` stops at the first incomplete night; otherwise a night enters with
-    whatever hours the series has."""
+    whatever hours the series has. With `clock.day_window` the cuts are civil days, for the Sun."""
     if not times:
         return []
     index = {t: i for i, t in enumerate(times)}
     found = []
     day = date.fromisoformat(first)
     while True:
-        start, count = night_window(day.isoformat(), timezone)
+        start, count = window(day.isoformat(), timezone)
         instants = [start.astimezone(UTC) + timedelta(hours=h) for h in range(round(count))]
         pairs = [(index[t], t) for t in instants if t in index]
         if whole and len(pairs) < len(instants):

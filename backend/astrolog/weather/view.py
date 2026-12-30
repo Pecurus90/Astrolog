@@ -17,29 +17,10 @@ from ..levels import MoonRule, broadband_dark_s
 from ..site_of import Site
 from ..units import SECONDS_PER_HOUR
 from ..vocab.filters import shooting
-from . import dew, events, forecast, judge, openmeteo, position, score, setups, verdict
-from .fetches import Source
+from . import day_view, dew, events, forecast, joined, judge, position, score, setups, verdict
 
-SKY_SOURCES = (Source.CAMS, Source.METEOBLUE)  # sources of the sky aloft joined to each hour
-# What the sky sources may bring: every hour carries them, `None` where no source gave a value.
-SKY_FIELDS = ("seeing_arcsec", "aerosol_optical_depth", "dust_ugm3")
 # `weather_view` columns, in order.
 COLUMNS = ("site_id", "night_date", "model", "fetched_at", "hours_json", "summary_json")
-
-# Source names of the forecast models' rows, `open-meteo/<model>` for each model in MODELS.
-_MODEL_SOURCES = tuple(f"open-meteo/{m}" for m in openmeteo.MODELS)
-_IN_MODELS = ", ".join("?" * len(_MODEL_SOURCES))  # segnaposto-ok: the models, constants
-_IN_SKY = ", ".join("?" * len(SKY_SOURCES))  # segnaposto-ok: the sources, constants
-# A site's forecast nights of every model: hours as written, with source and fetch time.
-_MODEL_ROWS = (
-    "SELECT night_date, source, fetched_at, hourly_json FROM weather_nights"  # noqa: S608
-    f" WHERE site_id = ? AND kind = ? AND source IN ({_IN_MODELS})"
-)
-# A site's forecast hours from the sky sources.
-_SKY_ROWS = (
-    "SELECT hourly_json FROM weather_nights"  # noqa: S608
-    f" WHERE site_id = ? AND kind = ? AND source IN ({_IN_SKY})"
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,18 +32,6 @@ class _Night:
     fetched_at: str
     hours: list[verdict.Hour]
     summary: verdict.Summary
-
-
-def _sky_by_hour(conn: sqlite3.Connection, site_id: int) -> dict[str, dict[str, Any]]:
-    """Every sky source's known values by local instant; an hour a source does not give is
-    absent, never filled in."""
-    by_hour: dict[str, dict[str, Any]] = {}
-    for r in conn.execute(_SKY_ROWS, (site_id, forecast.KIND, *SKY_SOURCES)):
-        for o in json.loads(r["hourly_json"]):
-            by_hour.setdefault(o["at"], {}).update(
-                {k: v for k, v in o.items() if k != "at" and v is not None}
-            )
-    return by_hour
 
 
 def _moon_by_hour(site: Site, instants: Sequence[str], floor_deg: float) -> dict[str, int | None]:
@@ -197,53 +166,17 @@ def _moon_night(night: moon.MoonNight) -> dict[str, Any]:
     }
 
 
-def _tenths(value: float | None) -> float | None:
-    """Rounded to a tenth; None stays None."""
-    return None if value is None else round(value, 1)
-
-
-def _agreement(said: Sequence[verdict.Verdict | None], total: int) -> dict[str, int]:
-    """How many models say go, marginal, nogo or do not know; a model that wrote nothing that
-    night does not know, it is not one model fewer."""
-    counts: dict[str, int] = {**dict.fromkeys(verdict.Verdict, 0), "unknown": 0}
-    for v in [*said, *[None] * (total - len(said))]:
-        counts[v or "unknown"] += 1
-    return {**counts, "total": total}
-
-
-def _light(h: verdict.Hour) -> dict:
-    """The hour's Transparency in tenths and its word, judged on the number written."""
-    t = _tenths(score.transparency(h))
-    return {"transparency": t, "verdict": score.verdict_of(t)}
-
-
 def _hours_json(hours: Sequence[verdict.Hour], summary: verdict.Summary, rule: MoonRule) -> str:
-    """Each hour with its words, whether the page draws it and whether it is one of the clear hours
-    of the night, the same the usable hours count."""
-    shown = {h.at for h in judge.shown_hours(hours, summary)}
+    """The night's hours for the page: the clear ones are the same the usable hours count."""
     night, _ = verdict.window(hours)
-    judged = {h.at for h in night}
-    exposure = score.hourly_exposure(hours)
-    return json.dumps(
-        [
-            {
-                **h.row(),
-                **judge.shown_values({**h.values, "dew_spread_c": judge.spread(h)}),
-                "dew_threshold_c": dew.shown_threshold(
-                    judge.spread(h), h.values.get("dew_threshold_c")
-                ),
-                "levels": judge.hour_levels(h, rule),
-                **_light(h),
-                "exposure_s": exposure.get(h.at),
-                "shown": h.at in shown,
-                "judged": h.at in judged,
-                "clear": summary.usable_hours is not None
-                and h.at in judged
-                and verdict.is_clear(h),
-            }
-            for h in hours
-        ]
+    known = summary.usable_hours is not None
+    marks = joined.Marks(
+        shown={h.at for h in judge.shown_hours(hours, summary)},
+        judged={h.at for h in night},
+        clear={h.at for h in night if known and verdict.is_clear(h)},
+        exposure=score.hourly_exposure(hours),
     )
+    return joined.hours_json(hours, rule, marks)
 
 
 def _dew_top(hours: Sequence[verdict.Hour]) -> float | None:
@@ -278,7 +211,7 @@ def _rows(
             "wind_700hpa_tenths": position.tenths_below(usual, wind)
             if usual and wind is not None
             else None,
-            "agreement": _agreement(said, len(openmeteo.MODELS)),
+            "agreement": joined.agreement(said),
             "sky_word": verdict.sky_word(w.summary.cloud_total_pct),
             "cloud_shown_pct": verdict.shown_cloud_pct(w.summary.cloud_total_pct),
             "measures": [asdict(m) for m in judge.measures(w.hours, w.summary, rule)],
@@ -301,46 +234,24 @@ def _rows(
     return rows
 
 
-# The keys of a written hour that are not its quantities.
-_NOT_VALUES = ("at", "sky", "dark", "nautical", "down")
-
-
 def rebuild(conn: sqlite3.Connection, site: Site) -> None:
-    """All of the site's nights or none; other sites stay."""
-    sky = _sky_by_hour(conn, site.id)
-    models = conn.execute(_MODEL_ROWS, (site.id, forecast.KIND, *_MODEL_SOURCES)).fetchall()
-    series = {(r["night_date"], r["source"]): json.loads(r["hourly_json"]) for r in models}
-    instants = sorted({o["at"] for hours in series.values() for o in hours})
+    """All of the site's nights or none, then its days for the Sun; other sites stay."""
+    models = joined.model_rows(conn, site.id, forecast.KIND)
+    instants = sorted({o["at"] for r in models for o in json.loads(r["hourly_json"])})
     prefs = config.read(conn)
     rule = config.moon_rule(prefs)
     lit = _moon_by_hour(site, instants, rule.floor_deg) if instants else {}
-    written = []
-    for r in models:
-        hours = [
-            verdict.Hour(
-                at=o["at"],
-                sky=o["sky"],
-                dark=o.get("dark"),
-                down=o.get("down"),
-                nautical=o.get("nautical"),
-                values={
-                    **{k: v for k, v in o.items() if k not in _NOT_VALUES},
-                    **dict.fromkeys(SKY_FIELDS),
-                    **sky.get(o["at"], {}),
-                    "moon_illumination_pct": lit[o["at"]],
-                    "dew_threshold_c": dew.threshold_c(
-                        o.get("dew_point_c"),
-                        o.get("cloud_total_pct"),
-                        o.get("wind_kmh"),
-                        site.elevation_m,
-                    ),
-                },
-            )
-            for o in series[r["night_date"], r["source"]]
-        ]
-        model = r["source"].removeprefix("open-meteo/")
-        summary = score.assess(hours, rule)
-        written.append(_Night(r["night_date"], model, r["fetched_at"], hours, summary))
+    written = [
+        _Night(
+            r["night_date"],
+            joined.model_of(r),
+            r["fetched_at"],
+            hours,
+            score.assess(hours, rule),
+        )
+        for r, hours in joined.hours_of(conn, site, forecast.KIND, models, lit)
+    ]
+    day_view.rebuild(conn, site, rule)
     replace_rows(
         conn,
         "weather_view",

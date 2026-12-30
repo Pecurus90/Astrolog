@@ -5,17 +5,15 @@ import datetime as dt
 import sqlite3
 import zoneinfo
 from collections.abc import Mapping, Sequence
-from itertools import pairwise
 from typing import Any
 
 from fastapi import APIRouter, Depends
 
 from .. import solar_activity
-from ..clock import iso_z, night_date, seconds_between
+from ..clock import day_window, iso_z, night_date
 from ..ephemeris import NAUTICAL_DEG, geomagnetic, sun
 from ..site_of import Site, home_site
 from ..solar_activity import Source
-from ..units import SECONDS_PER_HOUR
 from .deps import get_db
 from .models_sun import (
     Aurora,
@@ -134,17 +132,12 @@ def _midnight(day: dt.date, zone: zoneinfo.ZoneInfo) -> dt.datetime:
 
 def in_sky(today: dt.date, site: Site, zone: zoneinfo.ZoneInfo) -> SunInSky:
     """When the Sun rises and sets today; above the polar circles perhaps never."""
-    start, end = _midnight(today, zone), _midnight(today + dt.timedelta(days=1), zone)
-    hours = seconds_between(start, end) / SECONDS_PER_HOUR
-    bands = sun.night_bands(start, site.latitude, site.longitude, hours)
-    pairs = list(pairwise(bands))
-    rises = [b.starts_at for a, b in pairs if b.kind == sun.Sky.DAY != a.kind]
-    sets = [a.ends_at for a, b in pairs if a.kind == sun.Sky.DAY != b.kind]
-    stays = "up" if bands[0].kind == sun.Sky.DAY else "down"
+    start, hours = day_window(today.isoformat(), zone.key)
+    day = sun.civil_day(start, site.latitude, site.longitude, hours)
     return SunInSky(
-        rises_at=_told(rises[0], zone) if rises else None,
-        sets_at=_told(sets[-1], zone) if sets else None,
-        always=None if rises or sets else stays,
+        rises_at=_told(day.sunrise, zone) if day.sunrise else None,
+        sets_at=_told(day.sunset, zone) if day.sunset else None,
+        always=None if day.sunrise or day.sunset else "up" if day.up_s else "down",
     )
 
 

@@ -183,6 +183,19 @@
   white-space: normal;
 }
 
+/* The hours under the Weather's chart on the phone, each at its own place as on the desktop; in its
+   row only, or the Dashboard's small chart would lose its own. */
+[data-formato="telefono"] .al-meteo__riga-26 .al-dash__scala {
+  position: relative;
+  flex: 1;
+  height: var(--s-5);
+}
+[data-formato="telefono"] .al-meteo__riga-26 .al-dash__scala-voce {
+  position: absolute;
+  left: var(--scala-x);
+  transform: translateX(-50%);
+}
+
 /* Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head
    (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap. */
 [data-formato="telefono"] [data-pagina="planner"] > section {

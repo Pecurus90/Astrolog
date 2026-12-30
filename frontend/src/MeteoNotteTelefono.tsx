@@ -1,3 +1,4 @@
+import { ScalaDelleOre } from "./CieloFasce"
 import { Carta } from "./componenti/Carta"
 import { SEGNO, TINTA } from "./componenti/esito"
 import { PillolaScelta } from "./componenti/PillolaScelta"
@@ -6,7 +7,7 @@ import type { Formato } from "./componenti/Tema"
 import { t, maiuscola } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { MeteoCielo, oreSotto } from "./MeteoCielo"
-import type { Notte } from "./MeteoDati"
+import { dice, eGiorno, type Periodo } from "./MeteoPeriodo"
 import {
   contoDelleAccese,
   legendaDi,
@@ -48,35 +49,31 @@ export function LaNotteTelefono({
   sguardo: g,
   obiettivo,
   scegliObiettivo,
-  intera,
 }: NotteDaDire) {
-  const sole = obiettivo === "sole"
-  const p = testaDellaNotte(n, prima, obiettivo)
-  const interattivo = !n.trend && !sole && p.grafico
+  const p = testaDellaNotte(n, prima)
+  const interattivo = !n.trend && p.grafico
   const accese = g.accese.filter((a) => spenta(a, n, detto) === null)
   return (
     <Carta
       formato={formato}
-      etichetta={maiuscola(t("ui.word.theNight"))}
+      etichetta={eGiorno(n) ? t("meteo.day.card") : maiuscola(t("ui.word.theNight"))}
       tono="protagonista"
       ritardo={60}
       padding="20px 16px"
       gap="14"
     >
-      {!intera && (
-        <PillolaScelta
-          forma="segmentato"
-          classe="al-scelta--sottili"
-          fondo="protagonista"
-          allinea="inizio"
-          etichetta={t("meteo.objective")}
-          formato={formato}
-          misura="piccola"
-          opzioni={obiettiviDi(obiettivo, scegliObiettivo)}
-        />
-      )}
-      <TestaTelefono p={p} sole={sole} />
-      {!sole && p.grafico && (
+      <PillolaScelta
+        forma="segmentato"
+        classe="al-scelta--sottili"
+        fondo="protagonista"
+        allinea="inizio"
+        etichetta={t("meteo.objective")}
+        formato={formato}
+        misura="piccola"
+        opzioni={obiettiviDi(obiettivo, scegliObiettivo)}
+      />
+      <TestaTelefono p={p} />
+      {p.grafico && (
         <div className="al-meteo__colonna-16">
           {interattivo && <span className="al-meteo__testo-6">{t("meteo.chart.hint.touch")}</span>}
           <MeteoCielo
@@ -85,12 +82,10 @@ export function LaNotteTelefono({
             ora={g.ora}
             scegliOra={g.scegliOra}
             telefono
-            aria={t("meteo.chart.aria", { valore: p.valore, top: p.top })}
+            aria={dice(n, "meteo.chart.aria", { valore: p.valore, top: p.top })}
           />
           <div className="al-meteo__riga-26">
-            {oreSotto(n, true).map((h, k) => (
-              <span key={`${h}${k}`}>{h}</span>
-            ))}
+            <ScalaDelleOre tacchi={oreSotto(n, true)} />
           </div>
         </div>
       )}
@@ -102,7 +97,7 @@ export function LaNotteTelefono({
 }
 
 /** The phone's head: what is said, the big value with its pill, the shooting, the line under. */
-function TestaTelefono({ p, sole }: { p: ReturnType<typeof testaDellaNotte>; sole: boolean }) {
+function TestaTelefono({ p }: { p: ReturnType<typeof testaDellaNotte> }) {
   const pill = pillolaTelefono(p.pillola)
   const fs = p.grande ? "48px" : "32px"
   return (
@@ -118,7 +113,7 @@ function TestaTelefono({ p, sole }: { p: ReturnType<typeof testaDellaNotte>; sol
           </span>
         )}
       </span>
-      {p.ripresa && !sole && (
+      {p.ripresa && (
         <span className="al-meteo__riga-25">
           <Ripresa tipo={p.ripresa.tipo} testo={p.ripresa.testo} forma="riga" />
         </span>
@@ -137,7 +132,7 @@ function ScalaTelefono({
   accese,
 }: {
   detto: Meteo
-  notte: Notte
+  notte: Periodo
   formato: Formato
   sguardo: Sguardo
   accese: ReturnType<Sguardo["accese"]["filter"]>
@@ -145,7 +140,7 @@ function ScalaTelefono({
   return (
     <div className="al-meteo__colonna-17">
       <div className="al-meteo__riga-27">
-        {legendaDi(accese).map((l) => {
+        {legendaDi(n, accese).map((l) => {
           const k = CAMPIONE[l.s] ?? { c: l.k ?? "", b: l.k ?? "" }
           return (
             <span key={l.n} className="al-meteo__riga-28">

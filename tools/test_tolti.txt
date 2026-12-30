@@ -1253,3 +1253,5 @@ cielo profondo acceso, gli altri due spenti; la carta porta il nome del sito - i
 cielo profondo acceso, Eventi spento; la carta porta il nome del sito - gli Eventi ora si aprono: cielo profondo acceso, gli altri da aprire; la carta porta il nome del sito
 test_a_moon_is_told_in_whole_minutes_while_jupiter_can_be_shot - gli stessi istanti degli Eventi, non minuti interi suoi (Marco 30/12): test_a_moon_is_told_with_its_own_times_while_jupiter_can_be_shot
 test_past_the_ephemeris_there_is_no_next_season - la lista finisce dove finiscono le effemeridi, invece di sparire due anni prima: test_the_seasons_stop_where_the_ephemeris_does
+il Sole: la parola sola, la pillola col punto di domanda, niente grafico ne' scala - il Meteo del Sole ora c'e' (passo 46.11): le ore buone, quando, il seeing migliore e i modelli
+l'obiettivo scelto e' acceso, l'altro si sceglie; a riga intera non c'e' - la scelta resta anche dove il Sole non tramonta, o il Sole non si aprirebbe: l'obiettivo scelto e' acceso, l'altro si sceglie; anche a riga intera, o il Sole non si aprirebbe

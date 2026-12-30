@@ -148,6 +148,71 @@ export const TENDENZA = {
   hours: [],
 }
 
+const H = (ora: string) => `2026-09-26T${ora}:00+02:00`
+
+/** Un giorno per il Sole: mattina limpida, nuvole dalle 10, il seeing migliore alle 09. */
+export const GIORNO = {
+  day: "2026-09-26",
+  relative: "today",
+  trend: false,
+  verdict: "go",
+  transparency: 48,
+  cloud_total_pct: 45,
+  sky_word: "scattered",
+  cloud_shown_pct: 45,
+  window_hours: 4,
+  good_hours: 2,
+  good_spans: [{ level: "go", since: H("08:00"), until: H("10:00"), hours: 2 }],
+  seeing_best: { since: H("09:00"), until: H("10:00"), arcsec: 1.4 },
+  without_aerosol: false,
+  shown_from: H("07:00"),
+  shown_until: H("12:00"),
+  sunrise: H("07:05"),
+  sunset: H("19:03"),
+  sun_up_s: 43080,
+  sky_bands: [
+    banda("civil", H("07:00"), H("07:05"), false),
+    banda("day", H("07:05"), H("12:00"), true),
+  ],
+  sun_track: [
+    { at: H("07:00"), altitude_deg: -1.8 },
+    { at: H("08:00"), altitude_deg: 9.4 },
+    { at: H("12:00"), altitude_deg: 41.6 },
+  ],
+  agreement: { go: 3, marginal: 1, nogo: 0, unknown: 0, total: 4 },
+  measures: [
+    misura("cloud", { level: "marginal", value: 45 }),
+    misura("cloud_low", { level: "go", value: 5, all_night: true, since: H("08:00"), until: H("12:00"), hours: 4 }),
+    misura("wind", {
+      level: "marginal", value: 14, axis_max: 45, hours: 1, since: H("10:00"), until: H("11:00"),
+      spans: [{ level: "marginal", since: H("10:00"), until: H("11:00"), hours: 1 }],
+    }),
+    misura("rain", { level: "go", value: 0, peak: 0 }),
+    misura("seeing", { known_hours: 0 }),
+    misura("temperature", { value: 21, peak: 21, peak_at: H("11:00"), peak_until: H("12:00") }),
+    misura("wind_700", { value: 42 }),
+  ],
+  hours: [
+    ora(H("07:00"), "civil", { transparency: 90, verdict: "go", exposure_s: null }),
+    ora(H("08:00"), "day", { judged: true, transparency: 90, verdict: "go", exposure_s: null }),
+    ora(H("10:00"), "day", { judged: true, transparency: 41, verdict: "marginal", exposure_s: null, cloud_total_pct: 50 }),
+    ora(H("12:00"), "day", { judged: true, transparency: null, verdict: null, exposure_s: null }),
+  ],
+}
+
+/** Un giorno di tendenza: ne' ore ne' misure. */
+export const GIORNO_DI_TENDENZA = {
+  ...GIORNO,
+  day: "2026-09-29",
+  relative: null,
+  trend: true,
+  good_hours: null,
+  good_spans: [],
+  seeing_best: null,
+  measures: [],
+  hours: [],
+}
+
 /** La previsione del banco; `altre` aggiunge rotte o sostituisce quelle di qui. */
 export function meteo(corpo: Record<string, unknown>, altre: Record<string, Voce> = {}) {
   rispondi({
@@ -170,6 +235,8 @@ export function meteo(corpo: Record<string, unknown>, altre: Record<string, Voce
           { code: "condensation", steps: [{ level: "marginal", bound: 3, strict: true }], lower_is_worse: true },
         ],
         nights: [],
+        days: [],
+        opens: "deep_sky",
         ...corpo,
       },
     },

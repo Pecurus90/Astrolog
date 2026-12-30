@@ -170,8 +170,19 @@ def _day_of(night_date_str: str) -> date:
 
 def night_window(night_date_str: str, tz_name: str | None) -> tuple[datetime, float]:
     """(start, true hours): a clock-change night lasts 23 or 25 (`seconds_between`)."""
+    return _from_hour(night_date_str, tz_name, _START_HOUR)
+
+
+def day_window(day: str, tz_name: str | None) -> tuple[datetime, float]:
+    """A civil day, midnight to midnight, told as `night_window` tells a night: noon would cut
+    the Sun's day in two."""
+    return _from_hour(day, tz_name, 0)
+
+
+def _from_hour(day_iso: str, tz_name: str | None, hour: int) -> tuple[datetime, float]:
+    """From an hour of a day to the same hour of the next, in the zone: the start, true hours."""
     zone = zoneinfo.ZoneInfo(tz_name) if tz_name else UTC
-    day = _day_of(night_date_str)
-    starts = datetime.combine(day, time(_START_HOUR), tzinfo=zone)
-    ends = datetime.combine(day + timedelta(days=1), time(_START_HOUR), tzinfo=zone)
+    day = _day_of(day_iso)
+    starts = datetime.combine(day, time(hour), tzinfo=zone)
+    ends = datetime.combine(day + timedelta(days=1), time(hour), tzinfo=zone)
     return starts, seconds_between(starts, ends) / SECONDS_PER_HOUR

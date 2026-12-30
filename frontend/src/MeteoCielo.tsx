@@ -1,6 +1,6 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent, TouchEvent } from "react"
 
-import { bandeDi, confiniDi } from "./CieloFasce"
+import { bandeDi, confiniDi, type Tacco, tacchiDi } from "./CieloFasce"
 import { lineaSpezzata } from "./componenti/disegno"
 import {
   AsseDelGrafico,
@@ -13,11 +13,11 @@ import {
   PuntoDelGrafico,
   SvgDelGrafico,
 } from "./componenti/Grafico"
-import { ESITO, SEGNO, TINTA } from "./componenti/esito"
+import { quotaSulloZenit } from "./disegnoDellaLuna"
+import { ESITO, PAROLA as PAROLA_ORA, SEGNO, TINTA } from "./componenti/esito"
 import { numero, oraDelSito, oreEMinuti, t, maiuscola } from "./i18n"
 import {
   type Codice,
-  type Notte,
   type Ora,
   conUnita,
   disegnate,
@@ -28,6 +28,7 @@ import {
   quota,
 } from "./MeteoDati"
 import { MeteoCieloTelefono } from "./MeteoCieloTelefono"
+import { dataDi, dice, eGiorno, type Periodo } from "./MeteoPeriodo"
 
 /**
  * The sky of the night (board v139 `chart`): twilight bands to the minute, the three cloud layers,
@@ -48,6 +49,8 @@ const STRATI = [
 export type Accesa = "humidity" | Codice
 /** Colour of humidity on the sky chart and its legend. */
 export const UMIDITA = "var(--umidita)"
+/** Colour of the Sun's curve on a day's chart and its legend (board `AL.SOLE`). */
+export const SOLE = "var(--sole)"
 
 /** Vertical position on the sky chart of a percentage, 0 at the bottom. */
 export const y = (v: number) => 195 - (v / 100) * 185
@@ -72,8 +75,30 @@ function area(punti: { x: number; v: number | null }[]): string {
   return d
 }
 
+// what the hour gives the night, its Ore di posa; for the Sun the hour's word
+function cieloDellOra(qui: Ora, n: Periodo): string {
+  if (!qui.judged && qui.exposure_s == null) return dice(n, "meteo.chart.outside")
+  if (eGiorno(n) && qui.verdict) return t(PAROLA_ORA[ESITO[qui.verdict]])
+  return qui.exposure_s == null
+    ? maiuscola(t("state.unavailable.word"))
+    : t("meteo.chart.exposure", { n: oreEMinuti(qui.exposure_s) })
+}
+
+// the Sun's altitude at a drawn hour, from the curve the backend wrote
+function soleAllOra(qui: Ora, n: Periodo): { n: string; c: string; v: string }[] {
+  if (!eGiorno(n)) return []
+  const p = n.sun_track.find((s) => Date.parse(s.at) === Date.parse(qui.at))
+  if (!p) return []
+  const v =
+    p.altitude_deg < 0
+      ? t("meteo.day.below")
+      : t("unit.deg", { n: numero(Math.round(p.altitude_deg)) })
+  return [{ n: maiuscola(t("ui.word.sun")), c: SOLE, v }]
+}
+
 /** The tooltip's rows at the chosen hour: Transparency, the layers, the measures on, the sky. */
 function righeDellOra(
+  n: Periodo,
   qui: Ora,
   umidita: boolean,
   destra: Codice | undefined,
@@ -94,16 +119,11 @@ function righeDellOra(
     { n: t("meteo.chart.high"), c: "var(--prot-tenue)", v: pct(qui.cloud_high_pct) },
   ]
   if (umidita) righe.push({ n: t("meteo.chart.humidity"), c: UMIDITA, v: pct(qui.humidity_pct) })
-  righe.push(...righeDellaMisura(qui, destra))
+  righe.push(...soleAllOra(qui, n), ...righeDellaMisura(qui, destra))
   righe.push({
     n: maiuscola(t("ui.word.sky")),
     c: "var(--prot-barra)",
-    v:
-      qui.exposure_s != null
-        ? t("meteo.chart.exposure", { n: oreEMinuti(qui.exposure_s) })
-        : qui.judged
-          ? maiuscola(t("state.unavailable.word"))
-          : t("meteo.chart.outside"),
+    v: cieloDellOra(qui, n),
   })
   return righe
 }
@@ -169,7 +189,7 @@ function misuraADestra(ore: Ora[], destra: Codice | undefined, x: (iso: string) 
 
 /** The chart worked out once for both forms: hours, places, the right measure, the thread's hour. */
 /** The drawn hours and the place of an instant on the chart, from shown_from to shown_until. */
-function scalaDelCielo(n: Notte) {
+function scalaDelCielo(n: Periodo) {
   const ore = disegnate(n)
   const t0 = Date.parse(n.shown_from ?? ore[0]?.at ?? "")
   const t1 = Date.parse(n.shown_until ?? ore[ore.length - 1]?.at ?? "")
@@ -178,8 +198,13 @@ function scalaDelCielo(n: Notte) {
 }
 
 /** What the thread says at its hour: the rows, the same as one line, and the hour. */
-function dettoDellOra(qui: Ora | undefined, umidita: boolean, destra: Codice | undefined) {
-  const righe = qui ? righeDellOra(qui, umidita, destra) : []
+function dettoDellOra(
+  n: Periodo,
+  qui: Ora | undefined,
+  umidita: boolean,
+  destra: Codice | undefined,
+) {
+  const righe = qui ? righeDellOra(n, qui, umidita, destra) : []
   return {
     righe,
     valori: righe.map((r) => `${r.n} ${r.v}`).join(", "),
@@ -187,22 +212,34 @@ function dettoDellOra(qui: Ora | undefined, umidita: boolean, destra: Codice | u
   }
 }
 
+/** The Sun over the horizon on the percent scale, the zenith at the top; nothing below it, nor on
+ *  a night (board `body`). */
+function puntiDelSole(n: Periodo, x: (iso: string) => number): { x: number; v: number | null }[] {
+  if (!eGiorno(n)) return []
+  return n.sun_track.map((p) => {
+    const quotaSole = quotaSulloZenit(p.altitude_deg)
+    return { x: x(p.at), v: quotaSole < 0 ? null : quotaSole }
+  })
+}
+
 /** Everything the sky chart draws for a night: scale, layers, bands, measure, the hour read. */
-export function datiDelCielo(n: Notte, accese: Accesa[], ora: number | null) {
+export function datiDelCielo(n: Periodo, accese: Accesa[], ora: number | null) {
   const { ore, x } = scalaDelCielo(n)
   const fasce = n.sky_bands ?? []
   const destra = accese.find((a): a is Codice => a !== "humidity")
   const misura = destra ? n.measures.find((m) => m.code === destra) : undefined
   const umidita = accese.includes("humidity")
   const qui = ora === null ? undefined : ore[ora]
-  const buio = fasce.filter((b) => b.kind === "dark")
+  // what a trend's mean is said over: the dark, or the day
+  const giudicate = fasce.filter((b) => b.kind === (eGiorno(n) ? "day" : "dark"))
   return {
     ore,
     x,
     punti: (f: (o: Ora) => number | null) => ore.map((o) => ({ x: x(o.at), v: f(o) })),
     interattivo: !n.trend && ore.length > 0,
     fasce,
-    confini: confiniDi(fasce, x),
+    confini: confiniDi(fasce, x, eGiorno(n) ? "day" : "dark"),
+    sole: puntiDelSole(n, x),
     // the first hour without the clouds: hatched from there, and said
     manca: n.trend ? -1 : ore.findIndex((o) => o.cloud_low_pct === null),
     destra,
@@ -211,11 +248,11 @@ export function datiDelCielo(n: Notte, accese: Accesa[], ora: number | null) {
     umidita,
     qui,
     sinistra: qui ? x(qui.at) / 10 : 0,
-    ...dettoDellOra(qui, umidita, destra),
+    ...dettoDellOra(n, qui, umidita, destra),
     ...misuraADestra(ore, destra, x),
     media: n.cloud_total_pct ?? 0,
-    primoBuio: buio[0],
-    ultimoBuio: buio[buio.length - 1],
+    primoBuio: giudicate[0],
+    ultimoBuio: giudicate[giudicate.length - 1],
   }
 }
 
@@ -338,7 +375,7 @@ const PAROLA = {
 
 /** What the sky chart draws, the same on desktop and phone. */
 export interface CieloDaDisegnare {
-  notte: Notte
+  notte: Periodo
   accese: Accesa[]
   /** The hour the thread is on, as an index of the drawn hours; `null`: the night. */
   ora: number | null
@@ -376,10 +413,11 @@ function CieloDesktop({
           {...gestiDelCielo(c, ora, scegliOra, aria, true)}
         >
           <SvgDelGrafico>
-            <MotivoDelMancante notte={n.night} />
+            <MotivoDelMancante notte={dataDi(n)} />
             <FondoDelGrafico bande={bandeDi(c.fasce, x)} crepuscoli={c.confini.map((b) => b.x)} />
+            <CurvaDelSole punti={c.sole} />
             {!n.trend && <StratiDelCielo punti={c.punti} anima />}
-            {mancaDa && <MancanteDelCielo x={x(mancaDa.at)} notte={n.night} />}
+            {mancaDa && <MancanteDelCielo x={x(mancaDa.at)} notte={dataDi(n)} />}
             <LineeDelCielo c={c} trend={n.trend} />
           </SvgDelGrafico>
           <ScritteDelCielo c={c} n={n} />
@@ -387,6 +425,23 @@ function CieloDesktop({
         </div>
       </div>
     </div>
+  )
+}
+
+/** The Sun's altitude over a day, dashed; nothing on a night (board `body`). */
+export function CurvaDelSole({ punti }: { punti: ReturnType<typeof datiDelCielo>["sole"] }) {
+  if (punti.length === 0) return null
+  return (
+    <path
+      data-curva="sole"
+      d={lineaSpezzata(punti, y)}
+      fill="none"
+      stroke={SOLE}
+      strokeWidth={1.75}
+      strokeDasharray="6 4"
+      vectorEffect="non-scaling-stroke"
+      strokeLinecap="round"
+    />
   )
 }
 
@@ -457,9 +512,37 @@ function LineeDelCielo({ c, trend }: { c: ReturnType<typeof datiDelCielo>; trend
   )
 }
 
+/** The trend's sky in words, on its line from the dark's start, or from the day's. */
+function NotaDellaTendenza({
+  n,
+  cielo,
+  media,
+}: {
+  n: Periodo
+  cielo: NonNullable<Periodo["sky_word"]>
+  media: number
+}) {
+  return (
+    <span
+      className="al-meteo__tendenza-nota al-tinta--testo"
+      style={
+        {
+          "--tendenza-x": eGiorno(n) ? "12%" : "21%",
+          "--tendenza-y": `${y(media) / 2}%`,
+        } as CSSProperties
+      }
+    >
+      {dice(n, "meteo.chart.trend", {
+        cielo: t(`weather.sky.word.${cielo}`),
+        pct: numero(n.cloud_shown_pct ?? 0),
+      })}
+    </span>
+  )
+}
+
 /** The words on the chart: where the clouds stop, the trend's sky, the measure's judgements and
  *  its scale on the right. */
-function ScritteDelCielo({ c, n }: { c: ReturnType<typeof datiDelCielo>; n: Notte }) {
+function ScritteDelCielo({ c, n }: { c: ReturnType<typeof datiDelCielo>; n: Periodo }) {
   const { x, destra, misura, yd } = c
   const mancaDa = c.ore[c.manca]
   return (
@@ -472,22 +555,7 @@ function ScritteDelCielo({ c, n }: { c: ReturnType<typeof datiDelCielo>; n: Nott
           {t("meteo.chart.missing", { ora: oraDelSito(mancaDa.at) })}
         </span>
       )}
-      {n.trend && n.sky_word && (
-        <span
-          className="al-meteo__tendenza-nota al-tinta--testo"
-          style={
-            {
-              "--tendenza-x": "21%",
-              "--tendenza-y": `${y(c.media) / 2}%`,
-            } as CSSProperties
-          }
-        >
-          {t("meteo.chart.trend", {
-            cielo: t(`weather.sky.word.${n.sky_word}`),
-            pct: numero(n.cloud_shown_pct ?? 0),
-          })}
-        </span>
-      )}
+      {n.trend && n.sky_word && <NotaDellaTendenza n={n} cielo={n.sky_word} media={c.media} />}
       {destra &&
         c.parole.map((p) => (
           <span
@@ -523,13 +591,11 @@ function ScritteDelCielo({ c, n }: { c: ReturnType<typeof datiDelCielo>; n: Nott
   )
 }
 
-/** The hours under the chart: every two hours, every four on the phone. */
-export function oreSotto(n: Notte, telefono: boolean): string[] {
-  const passo = telefono ? 4 : 2
-  return disegnate(n)
-    .map((o) => oraDelSito(o.at))
-    .filter((o) => o.endsWith(":00") && Number(o.slice(0, 2)) % passo === 0)
-    .map((o) => o.slice(0, 2))
+/** The hours under the chart: every two hours, every four on the phone. A day reads them off the
+ *  Sun's curve, which a trend has too. */
+export function oreSotto(n: Periodo, telefono: boolean): Tacco[] {
+  const { ore, x } = scalaDelCielo(n)
+  return tacchiDi(eGiorno(n) ? n.sun_track : ore, x, telefono ? 4 : 2)
 }
 
 // [T] Meteo.dc.html 530-545: the thread, its point on the Transparency and the hour's tooltip

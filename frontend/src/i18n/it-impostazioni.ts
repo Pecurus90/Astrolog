@@ -28,7 +28,6 @@ export const itImpostazioni = {
   "settings.weather.sub": "la previsione",
   "settings.weather.card": "Previsione",
   "settings.weather.opens": "Meteo apre su",
-  "settings.weather.sunOff": "Sole: non ancora attivo",
   "settings.weather.sources": "Open-Meteo · Meteoblue per il seeing", // glifo-ok: testo della tavola
   "settings.weather.sources.phone":
     "Fonti: Open-Meteo per il meteo, Meteoblue per il seeing. La chiave Meteoblue sta in Servizi.",

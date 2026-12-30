@@ -10,6 +10,7 @@ import { itGuscio } from "./it-guscio"
 import { itImpostazioni } from "./it-impostazioni"
 import { itLetture } from "./it-letture"
 import { itMeteo } from "./it-meteo"
+import { itGiorni } from "./it-giorni"
 import { itMisure } from "./it-misure"
 import { itNotti } from "./it-notti"
 import { itOggetto } from "./it-oggetto"
@@ -43,6 +44,7 @@ export const it = {
   ...itMisure,
   ...itOggetto,
   ...itMeteo,
+  ...itGiorni,
   ...itAttrezzatura,
   ...itArchivio,
   ...itGuscio,

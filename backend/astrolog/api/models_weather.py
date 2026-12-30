@@ -121,7 +121,7 @@ class WeatherHourOut(BaseModel):
 
 
 class WeatherMoonPointOut(BaseModel):
-    """The Moon at a local instant, altitude in degrees to the tenth."""
+    """The Moon, or the Sun, at a local instant: altitude in degrees to the tenth."""
 
     at: str
     altitude_deg: float
@@ -389,6 +389,58 @@ class WeatherNightOut(WeatherBriefOut):
     )
 
 
+class WeatherBestSeeingOut(BaseModel):
+    """The good hour of a day with the lowest seeing: from, to, and its arcseconds."""
+
+    since: str
+    until: str
+    arcsec: float
+
+
+class WeatherDayOut(BaseModel):
+    """A forecast day for whoever shoots the Sun, midnight to midnight at the site: judged on its
+    whole hours from sunrise to sunset, on the night's Transparency and thresholds (ADR 0034) and
+    the night's seeing words. `measures` leave out condensation, dew point and the Moon; the
+    temperature is the highest. `shown_*` is the stretch the page draws, from the hour before the
+    civil dawn to the one after the dusk. A `trend` day carries no good hours, seeing, measures or
+    hours."""
+
+    day: str
+    relative: Literal["today", "tomorrow"] | None
+    trend: bool
+    verdict: Verdict | None = Field(
+        description="The word of its best hour, not of the mean: the Sun wants one hour. Null "
+        "without every judged hour's clouds, and where the Sun does not rise."
+    )
+    transparency: float | None = Field(description="0-100: the mean of the judged hours.")
+    cloud_total_pct: float | None
+    sky_word: Literal["clear", "scattered", "broken", "overcast"] | None
+    cloud_shown_pct: int | None
+    window_hours: int = Field(description="The hours judged; 0 where the Sun does not rise.")
+    good_hours: int | None = Field(
+        description="The hours whose own Transparency is good, counted whole; null when the "
+        "clouds are incomplete and for a trend day."
+    )
+    good_spans: list[WeatherSpanOut] = Field(description="Their unbroken runs, in time order.")
+    seeing_best: WeatherBestSeeingOut | None = Field(
+        description="Among the good hours, the earliest at the same number; null without "
+        "Meteoblue's seeing or without a good hour."
+    )
+    without_aerosol: bool
+    shown_from: str | None
+    shown_until: str | None
+    sunrise: str | None = Field(description="Null when the Sun does not rise in this day.")
+    sunset: str | None = Field(description="Null when the Sun does not set in this day.")
+    sun_up_s: int = Field(description="Seconds with the Sun above the horizon.")
+    sky_bands: list[SkyBandOut]
+    sun_track: list[WeatherMoonPointOut] = Field(
+        description="The Sun's altitude every quarter hour over the drawn hours."
+    )
+    agreement: WeatherAgreementOut
+    measures: list[WeatherMeasureOut]
+    hours: list[WeatherHourOut]
+
+
 class WeatherSourceOut(BaseModel):
     """An upper-air source that wrote something, and when: the page cites it only if present, and
     the CAMS licence wants the year of the data."""
@@ -437,6 +489,12 @@ class WeatherOut(BaseModel):
     sources: list[WeatherSourceOut]
     scales: list[WeatherScaleOut]
     nights: list[WeatherNightOut]
+    days: list[WeatherDayOut] = Field(
+        description="The days for the Sun: today until its sunset, then the next, seven in all."
+    )
+    opens: Literal["deep_sky", "sun"] = Field(
+        description="What the page opens on: the setting `weather_opens`."
+    )
 
 
 # Repeated rather than imported from `weather`, so the route contract does not change shape with

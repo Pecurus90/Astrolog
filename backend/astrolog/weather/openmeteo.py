@@ -34,10 +34,10 @@ VARIABLES = {
     "wind_speed_700hPa": "wind_700hpa_kmh",
 }
 
-# [T] one day back: before noon the night under way began yesterday; eight ahead for it and the
-# six or seven after.
+# [T] one day back: before noon the night under way began yesterday; nine ahead, or the Sun's
+# seventh day from tomorrow would miss its last hours west of Greenwich.
 PAST_DAYS = 1
-FORECAST_DAYS = 8  # [T] the night under way and seven more
+FORECAST_DAYS = 9  # [T] seven whole days from tomorrow, in any time zone
 
 # A single-series reading: the instants, and each quantity's values by our name.
 type Series = tuple[list[datetime], dict[str, list[Any]]]

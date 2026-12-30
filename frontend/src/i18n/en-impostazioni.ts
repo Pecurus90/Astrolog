@@ -26,7 +26,6 @@ export const enImpostazioni = {
   "settings.weather.sub": "the forecast",
   "settings.weather.card": "Forecast",
   "settings.weather.opens": "Weather opens on",
-  "settings.weather.sunOff": "Sun: not active yet",
   "settings.weather.sources": "Open-Meteo · Meteoblue for the seeing", // glifo-ok: board text
   "settings.weather.sources.phone":
     "Sources: Open-Meteo for the weather, Meteoblue for the seeing. The Meteoblue key is in Services.",

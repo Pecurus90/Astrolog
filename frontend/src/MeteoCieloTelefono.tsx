@@ -7,6 +7,7 @@ import { ESITO, SEGNO, TINTA } from "./componenti/esito"
 import { numero, oraDelSito, t } from "./i18n"
 import {
   type CieloDaDisegnare,
+  CurvaDelSole,
   datiDelCielo,
   gestiDelCielo,
   MancanteDelCielo,
@@ -16,6 +17,7 @@ import {
   y,
 } from "./MeteoCielo"
 import { conUnita, parola } from "./MeteoDati"
+import { dataDi, dice } from "./MeteoPeriodo"
 
 /** The phone's sky chart (v76, until step 48): the same data as the desktop, its own drawing. */
 export function MeteoCieloTelefono({ notte: n, accese, ora, scegliOra, aria }: CieloDaDisegnare) {
@@ -66,11 +68,12 @@ export function MeteoCieloTelefono({ notte: n, accese, ora, scegliOra, aria }: C
               overflow: "visible",
             }}
           >
-            <MotivoDelMancante notte={n.night} />
+            <MotivoDelMancante notte={dataDi(n)} />
             <FasceDelCielo fasce={fasce} confini={confini} x={x} />
+            <CurvaDelSole punti={c.sole} />
             {!n.trend && <StratiDelCielo punti={punti} />}
             {manca >= 0 && ore[manca] && (
-              <MancanteDelCielo x={x(ore[manca]?.at ?? "")} notte={n.night} />
+              <MancanteDelCielo x={x(ore[manca]?.at ?? "")} notte={dataDi(n)} />
             )}
             {!n.trend && (
               <>
@@ -178,7 +181,7 @@ export function MeteoCieloTelefono({ notte: n, accese, ora, scegliOra, aria }: C
                 color: "var(--prot-testo)",
               }}
             >
-              {t("meteo.chart.trend", {
+              {dice(n, "meteo.chart.trend", {
                 cielo: t(`weather.sky.word.${n.sky_word}`),
                 pct: numero(n.cloud_shown_pct ?? 0),
               })}

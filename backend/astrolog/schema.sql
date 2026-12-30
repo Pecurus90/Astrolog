@@ -1107,10 +1107,12 @@ CREATE TABLE weather_climate (
 CREATE TABLE weather_nights (
   site_id      INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
   night_date   TEXT NOT NULL,                      -- YYYY-MM-DD nel fuso del sito, come `nights`
-  kind         TEXT NOT NULL CHECK (kind IN ('forecast', 'observed')),
+  -- 'day': il giorno civile della previsione, per il Sole
+  kind         TEXT NOT NULL CHECK (kind IN ('forecast', 'observed', 'day')),
   source       TEXT NOT NULL,                      -- il modello o il servizio
   fetched_at   TEXT NOT NULL,
-  hourly_json  TEXT NOT NULL,                      -- da mezzogiorno a mezzogiorno, ora per ora
+  hourly_json  TEXT NOT NULL,                      -- da mezzogiorno a mezzogiorno, ora per ora;
+                                                   -- 'day': da mezzanotte a mezzanotte
   summary_json TEXT,
   PRIMARY KEY (site_id, night_date, kind, source)
 ) STRICT;
@@ -1127,6 +1129,18 @@ CREATE TABLE weather_view (
   hours_json   TEXT NOT NULL,
   summary_json TEXT NOT NULL,
   PRIMARY KEY (site_id, night_date, model)
+) STRICT;
+
+-- RILEVATO. I giorni della previsione per chi riprende il Sole, come `weather_view` per le notti
+-- (`weather/day_view.py`): le ore dall'alba al tramonto giudicate, le ore buone, il seeing migliore.
+CREATE TABLE weather_day_view (
+  site_id      INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
+  day_date     TEXT NOT NULL,                      -- YYYY-MM-DD nel fuso del sito
+  model        TEXT NOT NULL,
+  over_at      TEXT NOT NULL,                      -- UTC: il tramonto, o la fine del giorno
+  hours_json   TEXT NOT NULL,
+  summary_json TEXT NOT NULL,
+  PRIMARY KEY (site_id, day_date, model)
 ) STRICT;
 
 -- RILEVATO. Il calendario della Luna del sito predefinito, questo mese e il prossimo (lo riscrive

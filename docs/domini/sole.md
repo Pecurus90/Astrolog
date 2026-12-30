@@ -2,7 +2,7 @@
 
 **Com'e' il Sole oggi, e cosa ne arriva di notte**: macchie, brillamenti, regioni attive, Kp a tre
 giorni, aurora dal mio sito. Carta «Sole» della Dashboard, dall'altra parte della Luna; aspetto:
-tavola v139 `Dashboard.dc.html` 55-72. Quando riprenderlo, col seeing di giorno: passo 46.11. Il
+tavola v139 `Dashboard.dc.html` 55-72. Quando riprenderlo, col seeing di giorno: [`meteo.md`](meteo.md), "Il Sole". Il
 corpo, le ore, la foto: [`sistema-solare.md`](sistema-solare.md).
 
 **Fonte: NOAA SWPC, sola** (Marco, 30/12/2026): <https://services.swpc.noaa.gov>, senza chiave, di

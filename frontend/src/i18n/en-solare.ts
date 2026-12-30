@@ -83,7 +83,6 @@ export const enSolare = {
   "solar.hour.plus": "+1 h",
   "solar.day.before": "A day earlier",
   "solar.day.after": "A day later",
-  "solar.days.sun": "The next days",
   "solar.days.over": "over",
   "solar.days.low": "{alt} at most",
   "solar.days.never": "does not rise",

@@ -11,7 +11,7 @@ from enum import StrEnum
 from typing import Any, TypeGuard, cast
 
 from .. import net
-from ..clock import iso_z, night_date
+from ..clock import day_window, iso_z, night_date
 from ..db.replace_table import replace_rows
 from ..site_of import Site
 from ..units import SECONDS_PER_HOUR
@@ -39,6 +39,7 @@ class Outcome(StrEnum):
 type Status = Outcome | net.Failure
 
 KIND = "forecast"  # `weather_nights.kind` of a forecast night
+DAY = "day"  # `weather_nights.kind` of a forecast civil day, midnight to midnight: the Sun's
 
 # The real call, named in this module so the route tests replace it here.
 _fetch = net.fetch
@@ -72,16 +73,17 @@ def write_rows(
     rows: Iterable[NightRow],
     since: str = "",
 ) -> None:
-    """All or nothing for these sources of the site: other sources, other sites, the observed
-    weather and the nights before `since` stay."""
+    """All or nothing for these sources of the site, nights and days: other sources, other sites,
+    the observed weather and the nights before `since` stay."""
     marks = ", ".join("?" * len(sources))  # segnaposto-ok: the sources, the caller's constants
     replace_rows(
         conn,
         "weather_nights",
         COLUMNS,
         [astuple(r) for r in rows],
-        where=f"site_id = ? AND kind = ? AND source IN ({marks}) AND night_date >= ?",
-        args=(site_id, KIND, *sources, since),
+        where=f"site_id = ? AND source IN ({marks})"
+        " AND (kind = ? OR (kind = ? AND night_date >= ?))",
+        args=(site_id, *sources, DAY, KIND, since),
     )
 
 
@@ -90,9 +92,12 @@ def _rows(
     models: Mapping[str, Mapping[str, list[Any]]],
     covered: Sequence[nights.Night],
     fetched_at: str,
+    kind: str,
 ) -> list[NightRow]:
-    """Each model's nights that carry a value, with each hour's sky band; the judgement is
-    `view`'s, which joins the sky sources first."""
+    """Each model's nights, or days by `kind`, that carry a value, with each hour's sky band; the
+    judgement is `view`'s, which joins the sky sources first."""
+    if not covered:
+        return []
     sky = nights.sky(site.latitude, site.longitude, covered)
     tz = zoneinfo.ZoneInfo(cast("str", site.timezone))  # `refresh` returned before without one
     rows = []
@@ -104,7 +109,7 @@ def _rows(
                     NightRow(
                         site.id,
                         night,
-                        KIND,
+                        kind,
                         source_of(model),
                         fetched_at,
                         nights.hours_json(hours),
@@ -143,10 +148,14 @@ def refresh(
     if not covered:
         log.info("meteo: la risposta non porta nessuna notte intera")
         return Outcome.BAD_ANSWER
-    rows = _rows(site, models, covered, iso_z(now or datetime.now(UTC)))  # when it arrived
+    arrived = iso_z(now or datetime.now(UTC))
+    rows = _rows(site, models, covered, arrived, KIND)
     if not rows:
         log.info("meteo: la risposta porta solo ore vuote")
         return Outcome.BAD_ANSWER
+    today = moment.astimezone(zoneinfo.ZoneInfo(zone)).date().isoformat()
+    days = nights.covered(zone, times, today, whole=True, window=day_window)
+    rows += _rows(site, models, days, arrived, DAY)
     write_rows(conn, site.id, [source_of(m) for m in openmeteo.MODELS], rows)
     return Outcome.OK
 

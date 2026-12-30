@@ -12,6 +12,7 @@ import { PX } from "./contiDelSetup"
 import { limite, nome, ottimo, Pillole } from "./MeteoCampionamento"
 import { RaccontoDellaNotte } from "./MeteoEventi"
 import { type CartaDellaNotte, disegnate, type Notte } from "./MeteoDati"
+import { dice, eGiorno, type Periodo } from "./MeteoPeriodo"
 import {
   altriFattori,
   type Carta9,
@@ -107,7 +108,7 @@ export function ComeVaTelefono({ detto, notte: n, prima, formato, sguardo: g }: 
       {elenco}
       {altri && resto.map((f) => riga(f, false))}
       {bottone}
-      {racconto && <RaccontoDellaNotte notte={n} formato={formato} sguardo={g} />}
+      {racconto && !eGiorno(n) && <RaccontoDellaNotte notte={n} formato={formato} sguardo={g} />}
       {fattiEl}
     </Carta>
   )
@@ -121,7 +122,7 @@ export function LeMisureTelefono({
   aggiorna,
 }: {
   detto: Meteo
-  notte: Notte
+  notte: Periodo
   formato: Formato
   sguardo: Sguardo
   aggiorna: () => void
@@ -129,9 +130,9 @@ export function LeMisureTelefono({
   const { carte, qui, altre, visto } = datiDelleMisure(n, detto, g)
   const titolo = (
     <div className="al-meteo__colonna-23">
-      <span className="al-meteo__testo-28">{t("meteo.cards.title")}</span>
+      <span className="al-meteo__testo-28">{dice(n, "meteo.cards.title")}</span>
       <span className="al-meteo__testo-14">
-        {qui ? t("unit.at", { ora: oraDelSito(qui.at) }) : t("meteo.cards.sub.tel")}
+        {qui ? t("unit.at", { ora: oraDelSito(qui.at) }) : dice(n, "meteo.cards.sub.tel")}
       </span>
     </div>
   )
@@ -195,7 +196,7 @@ export function LeMisureTelefono({
           </span>
         ))}
       </div>
-      {visto != null && <CampionamentoTel notte={n} seeing={visto} />}
+      {visto != null && !eGiorno(n) && <CampionamentoTel notte={n} seeing={visto} />}
     </Carta>
   )
 }
@@ -208,7 +209,7 @@ function Dettaglio({
   aggiorna,
 }: {
   carta: Carta9
-  notte: Notte
+  notte: Periodo
   sguardo: Sguardo
   aggiorna: () => void
 }) {

@@ -4395,6 +4395,9 @@ export interface paths {
          *     the dark hours and the agreement, without usable hours, measures, hours or upper wind. Seeing
          *     comes only from Meteoblue: an hour it does not cover stays empty. `scales` are the thresholds
          *     the judgement used, for the page to draw.
+         *
+         *     **`days` are the same forecast for the Sun**, three full and then a trend: today until its
+         *     sunset, then the next; where the Sun does not rise a day has no judged hour.
          */
         get: operations["weather"];
         put?: never;
@@ -20245,6 +20248,18 @@ export interface components {
             total: number;
         };
         /**
+         * WeatherBestSeeingOut
+         * @description The good hour of a day with the lowest seeing: from, to, and its arcseconds.
+         */
+        WeatherBestSeeingOut: {
+            /** Since */
+            since: string;
+            /** Until */
+            until: string;
+            /** Arcsec */
+            arcsec: number;
+        };
+        /**
          * WeatherBriefOut
          * @description A forecast night in brief: its sky, the models' agreement, and the night's mean upper-air
          *     wind with its rank among the site's nights of the last year -- how many in ten had less
@@ -20336,6 +20351,86 @@ export interface components {
              * @description The Sun's bands to the minute over the shown hours, edge to edge, for the chart's twilight; written with the forecast. Empty without them.
              */
             sky_bands?: components["schemas"]["SkyBandOut"][];
+        };
+        /**
+         * WeatherDayOut
+         * @description A forecast day for whoever shoots the Sun, midnight to midnight at the site: judged on its
+         *     whole hours from sunrise to sunset, on the night's Transparency and thresholds (ADR 0034) and
+         *     the night's seeing words. `measures` leave out condensation, dew point and the Moon; the
+         *     temperature is the highest. `shown_*` is the stretch the page draws, from the hour before the
+         *     civil dawn to the one after the dusk. A `trend` day carries no good hours, seeing, measures or
+         *     hours.
+         */
+        WeatherDayOut: {
+            /** Day */
+            day: string;
+            /** Relative */
+            relative: ("today" | "tomorrow") | null;
+            /** Trend */
+            trend: boolean;
+            /** @description The word of its best hour, not of the mean: the Sun wants one hour. Null without every judged hour's clouds, and where the Sun does not rise. */
+            verdict: components["schemas"]["Verdict"] | null;
+            /**
+             * Transparency
+             * @description 0-100: the mean of the judged hours.
+             */
+            transparency: number | null;
+            /** Cloud Total Pct */
+            cloud_total_pct: number | null;
+            /** Sky Word */
+            sky_word: ("clear" | "scattered" | "broken" | "overcast") | null;
+            /** Cloud Shown Pct */
+            cloud_shown_pct: number | null;
+            /**
+             * Window Hours
+             * @description The hours judged; 0 where the Sun does not rise.
+             */
+            window_hours: number;
+            /**
+             * Good Hours
+             * @description The hours whose own Transparency is good, counted whole; null when the clouds are incomplete and for a trend day.
+             */
+            good_hours: number | null;
+            /**
+             * Good Spans
+             * @description Their unbroken runs, in time order.
+             */
+            good_spans: components["schemas"]["WeatherSpanOut"][];
+            /** @description Among the good hours, the earliest at the same number; null without Meteoblue's seeing or without a good hour. */
+            seeing_best: components["schemas"]["WeatherBestSeeingOut"] | null;
+            /** Without Aerosol */
+            without_aerosol: boolean;
+            /** Shown From */
+            shown_from: string | null;
+            /** Shown Until */
+            shown_until: string | null;
+            /**
+             * Sunrise
+             * @description Null when the Sun does not rise in this day.
+             */
+            sunrise: string | null;
+            /**
+             * Sunset
+             * @description Null when the Sun does not set in this day.
+             */
+            sunset: string | null;
+            /**
+             * Sun Up S
+             * @description Seconds with the Sun above the horizon.
+             */
+            sun_up_s: number;
+            /** Sky Bands */
+            sky_bands: components["schemas"]["SkyBandOut"][];
+            /**
+             * Sun Track
+             * @description The Sun's altitude every quarter hour over the drawn hours.
+             */
+            sun_track: components["schemas"]["WeatherMoonPointOut"][];
+            agreement: components["schemas"]["WeatherAgreementOut"];
+            /** Measures */
+            measures: components["schemas"]["WeatherMeasureOut"][];
+            /** Hours */
+            hours: components["schemas"]["WeatherHourOut"][];
         };
         /**
          * WeatherEventOut
@@ -20561,7 +20656,7 @@ export interface components {
         };
         /**
          * WeatherMoonPointOut
-         * @description The Moon at a local instant, altitude in degrees to the tenth.
+         * @description The Moon, or the Sun, at a local instant: altitude in degrees to the tenth.
          */
         WeatherMoonPointOut: {
             /** At */
@@ -20728,6 +20823,17 @@ export interface components {
             scales: components["schemas"]["WeatherScaleOut"][];
             /** Nights */
             nights: components["schemas"]["WeatherNightOut"][];
+            /**
+             * Days
+             * @description The days for the Sun: today until its sunset, then the next, seven in all.
+             */
+            days: components["schemas"]["WeatherDayOut"][];
+            /**
+             * Opens
+             * @description What the page opens on: the setting `weather_opens`.
+             * @enum {string}
+             */
+            opens: "deep_sky" | "sun";
         };
         /**
          * WeatherRefreshOut

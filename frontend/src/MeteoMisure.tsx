@@ -39,6 +39,8 @@ import {
 import { ComeVaTelefono, LeMisureTelefono } from "./MeteoMisureTelefono"
 import type { WeatherOut as Meteo } from "./api/tipi"
 import { nomeDellaMisura } from "./MeteoDati"
+import { fattiDelGiorno, giornoDelSole } from "./MeteoGiorno"
+import { dice, eGiorno, type Giorno, type Periodo } from "./MeteoPeriodo"
 
 /** A card that cannot show its measure, and the words it says instead. */
 export type Stato = { stato: StatoMeteo; parole?: ParoleDellAvviso }
@@ -48,7 +50,7 @@ export type Stato = { stato: StatoMeteo; parole?: ParoleDellAvviso }
 export function statoDellaCarta(
   m: Misura | undefined,
   code: Codice,
-  n: Notte,
+  n: Periodo,
   detto: Meteo,
 ): Stato {
   if (m && m.known_hours > 0) return { stato: "normale" }
@@ -80,8 +82,12 @@ export function statoDellaCarta(
   }
   const nuvole = n.measures.find((x) => x.code === "cloud")?.level === "nogo"
   if (nuvole && (code === "seeing" || code === "aerosol")) return { stato: "non si misura" }
-  return { stato: "non disponibile", parole: { testo: t("meteo.card.missing.text") } }
+  return { stato: "non disponibile", parole: { testo: dice(n, "meteo.card.missing.text") } }
 }
+
+// the cards a night or a day has: by day no condensation (board, `qOff`)
+const carteDi = (n: Periodo): readonly Codice[] =>
+  eGiorno(n) ? CARTE.filter((c) => c !== "condensation") : CARTE
 
 // weather measures that can be switched onto the night chart
 const PLOTTABILI: readonly Codice[] = [
@@ -118,7 +124,7 @@ export type Fattore = {
 }
 
 /** What weighs beside the verdict, worst first as the backend sorts them (board v82 `pesa`). */
-function fattori(n: Notte, detto: Meteo): Fattore[] {
+function fattori(n: Periodo, detto: Meteo): Fattore[] {
   const giudicati = n.measures.flatMap((m): Fattore[] => {
     if (m.code === "cloud" || m.level === null) return []
     if (m.code === "moon") {
@@ -126,7 +132,7 @@ function fattori(n: Notte, detto: Meteo): Fattore[] {
       return [
         {
           code: m.code,
-          n: nomeDellaMisura(m.code),
+          n: nomeDellaMisura(m.code, n),
           esito: Math.min(1, ESITO[m.level]) as 0 | 1,
           parola: parola(m.code, m.level),
           testo: quandoLaLuna(m),
@@ -144,35 +150,37 @@ function fattori(n: Notte, detto: Meteo): Fattore[] {
     const valore =
       m.value === null || m.code === "gust"
         ? ""
-        : ` \u00b7 ${t(`meteo.value.${come}`, { v: conUnita(m.code, m.value) })}`
+        : ` \u00b7 ${dice(n, `meteo.value.${come}`, { v: conUnita(m.code, m.value) })}`
     return [
       {
         code: m.code,
-        n: nomeDellaMisura(m.code),
+        n: nomeDellaMisura(m.code, n),
         esito: ESITO[m.level],
         parola: parola(m.code, m.level),
-        testo: `${quandoDellaMisura(m)}${valore}`,
+        testo: `${quandoDellaMisura(m, n)}${valore}`,
         mette: PLOTTABILI.includes(m.code),
       },
     ]
   })
   // cards without their number come last, with the reason (board: rank -1)
-  const mancano = CARTE.filter((c) => c !== "cloud").flatMap((c): Fattore[] => {
-    const m = n.measures.find((x) => x.code === c)
-    const s = statoDellaCarta(m, c, n, detto)
-    if (s.stato === "normale") return []
-    const k = s.stato.replaceAll(" ", "-")
-    return [
-      {
-        code: c,
-        n: nomeDellaMisura(c),
-        esito: s.stato === "chiave non valida" ? 2 : "mancante",
-        parola: s.parole?.pillola ?? t(`ui.weather.${k}.pill` as Chiave),
-        testo: s.parole?.titolo ?? t(`ui.weather.${k}.title` as Chiave),
-        mette: false,
-      },
-    ]
-  })
+  const mancano = carteDi(n)
+    .filter((c) => c !== "cloud")
+    .flatMap((c): Fattore[] => {
+      const m = n.measures.find((x) => x.code === c)
+      const s = statoDellaCarta(m, c, n, detto)
+      if (s.stato === "normale") return []
+      const k = s.stato.replaceAll(" ", "-")
+      return [
+        {
+          code: c,
+          n: nomeDellaMisura(c, n),
+          esito: s.stato === "chiave non valida" ? 2 : "mancante",
+          parola: s.parole?.pillola ?? t(`ui.weather.${k}.pill` as Chiave),
+          testo: s.parole?.titolo ?? t(`ui.weather.${k}.title` as Chiave),
+          mette: false,
+        },
+      ]
+    })
   return [...giudicati, ...mancano]
 }
 
@@ -206,7 +214,8 @@ function fattiDellaNotte(n: Notte): { k: string; v: string; s: string }[] {
 }
 
 /** What the card beside the night shows: the factors, two in view, the facts, its words. */
-export function datiDiComeVa(n: Notte, detto: Meteo, prima: boolean) {
+export function datiDiComeVa(n: Periodo, detto: Meteo, prima: boolean) {
+  if (eGiorno(n)) return comeVaDiGiorno(n, detto)
   const righe = n.trend ? fattoriDellaTendenza(n) : fattori(n, detto)
   // with the story the facts step aside (board :428); the trend keeps the dark only
   const racconto = !n.trend && n.events.length > 0
@@ -217,6 +226,19 @@ export function datiDiComeVa(n: Notte, detto: Meteo, prima: boolean) {
     racconto,
     giorno: giornoDellaNotte(n, prima),
     ...paroleDiComeVa(n.trend, righe.length, n.window === "sun_down"),
+  }
+}
+
+// a day for the Sun: its factors, no story and no Moon, and always its facts
+function comeVaDiGiorno(g: Giorno, detto: Meteo) {
+  const righe = g.trend ? [] : fattori(g, detto)
+  return {
+    vista: righe.slice(0, 2),
+    resto: righe.slice(2),
+    fatti: fattiDelGiorno(g),
+    racconto: false,
+    giorno: giornoDelSole(g),
+    ...paroleDiComeVa(g.trend, righe.length, false),
   }
 }
 
@@ -327,7 +349,7 @@ export function ComeVa(props: CartaDellaNotte) {
           </span>
         </a>
       )}
-      {d.racconto && <RaccontoDellaNotte notte={n} formato={formato} sguardo={g} />}
+      {d.racconto && !eGiorno(n) && <RaccontoDellaNotte notte={n} formato={formato} sguardo={g} />}
       <div className="al-meteo__griglia-3">
         {d.fatti.map((f) => (
           <span key={f.k} className="al-meteo__colonna-10 al-interno">
@@ -362,7 +384,7 @@ export type Carta9 = {
 }
 
 /** A card's numbers at the night, or at the hour the thread or its own bars point to. */
-function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | null {
+function cartaDi(code: Codice, n: Periodo, detto: Meteo, g: Sguardo): Carta9 | null {
   const m = n.measures.find((x) => x.code === code)
   const forma = FORME[code]
   if (!forma || (!m && code !== "seeing")) return null
@@ -393,7 +415,7 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
   const meteoblue = detto.seeing.meteoblue
   return {
     code,
-    nome: nomeDellaMisura(code),
+    nome: nomeDellaMisura(code, n),
     stato,
     valore: aOra ? cifre(code, v) : m?.value == null ? "?" : cifre(code, m.value),
     unita: forma.unita ? t(forma.unita) : "",
@@ -412,7 +434,7 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
           ora: oraDelSito(qui.at),
         })
       : m && m.level
-        ? `${notte.parola} ${quandoDellaMisura(m)}`
+        ? `${notte.parola} ${quandoDellaMisura(m, n)}`
         : notte.parola,
     sulGrafico: sel,
     mette: PLOTTABILI.includes(code) && stato.stato === "normale",
@@ -429,7 +451,7 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
 }
 
 /** The measures' cards and the other measures, worded for the night or the thread's hour. */
-export function datiDelleMisure(n: Notte, detto: Meteo, g: Sguardo) {
+export function datiDelleMisure(n: Periodo, detto: Meteo, g: Sguardo) {
   const ore = disegnate(n)
   const qui = g.ora == null ? undefined : ore[g.ora]
   const tasto = (code: Codice) => (ev: KeyboardEvent<HTMLDivElement>) => {
@@ -444,7 +466,7 @@ export function datiDelleMisure(n: Notte, detto: Meteo, g: Sguardo) {
     g.fissa(code, Math.max(0, Math.min(ore.length - 1, h)))
   }
   return {
-    carte: CARTE.flatMap((c) => {
+    carte: carteDi(n).flatMap((c) => {
       const k = cartaDi(c, n, detto, g)
       return k ? [k] : []
     }),
@@ -456,7 +478,7 @@ export function datiDelleMisure(n: Notte, detto: Meteo, g: Sguardo) {
         ? [
             {
               code: c,
-              k: nomeDellaMisura(c),
+              k: nomeDellaMisura(c, n),
               v: m.value === null ? "?" : numero(m.value),
               u: FORME[c]?.unita ? t(FORME[c].unita) : "",
               n: sotto(m, n),
@@ -473,7 +495,7 @@ export function datiDelleMisure(n: Notte, detto: Meteo, g: Sguardo) {
  *  phone keeps its v76 card (`LeMisureTelefono`) until step 48. */
 export function LeMisure(props: {
   detto: Meteo
-  notte: Notte
+  notte: Periodo
   formato: Formato
   sguardo: Sguardo
   aggiorna: () => void
@@ -499,10 +521,12 @@ export function LeMisure(props: {
       >
         <div className="al-riga al-riga--base al-tra al-spazio-5">
           <span className="al-testo al-testo--titolo al-testo--forte">
-            {t("meteo.cards.title")}
+            {dice(n, "meteo.cards.title")}
           </span>
           <span className="al-testo al-testo--piccolo al-testo--tenue">
-            {d.qui ? t("meteo.cards.at", { ora: oraDelSito(d.qui.at) }) : t("meteo.cards.sub")}
+            {d.qui
+              ? dice(n, "meteo.cards.at", { ora: oraDelSito(d.qui.at) })
+              : dice(n, "meteo.cards.sub")}
           </span>
         </div>
         <div className="al-meteo__griglia-4">
@@ -556,7 +580,7 @@ export function LeMisure(props: {
           </span>
         ))}
       </Carta>
-      {d.visto != null && <Campionamento notte={n} seeing={d.visto} />}
+      {d.visto != null && !eGiorno(n) && <Campionamento notte={n} seeing={d.visto} />}
     </>
   )
 }

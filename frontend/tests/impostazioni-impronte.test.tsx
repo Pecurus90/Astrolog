@@ -191,8 +191,8 @@ describe("Impostazioni, le impronte della consegna", () => {
 
   it("Meteo", async () => {
     expect(await impronte("meteo", "Previsione", () => Promise.resolve())).toEqual([
-      "ae9cb354",
-      "6b15e942",
+      "e4f66fd1",
+      "9d927029",
     ])
   })
 

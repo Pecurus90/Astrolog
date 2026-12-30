@@ -25,6 +25,8 @@ import {
   rigaDelServizio,
   tessera,
 } from "./MeteoDati"
+import { tesseraDelGiorno } from "./MeteoGiorno"
+import { dataDi, dice, eGiorno, type Periodo } from "./MeteoPeriodo"
 import type { WeatherOut as Previsione } from "./api/tipi"
 import { ComeVa, LeMisure } from "./MeteoMisure"
 import { LaNotte, type Obiettivo } from "./MeteoNotte"
@@ -32,13 +34,11 @@ import { ColonnaTelefono } from "./DashboardTelefono"
 import { LeNottiTelefono, PiedeTelefono, SCHELETRO_TEL } from "./MeteoTelefono"
 
 /**
- * The **Weather** on board v139: the next nights of the home site, one at a time. On top the
- * strip of seven nights with the model and Aggiorna; then the night with its Ore di posa and the
- * sky, what weighs beside the verdict, the measures always in their place, the other measures.
- * Nothing is computed here: verdict, judgements, Ore di posa, order and scales arrive written for
- * each model, and changing model reads another row.
- *
- * - **Out until its step**: the Sun's weather (46.11).
+ * The **Weather** on board v139: the next nights of the home site, one at a time, or for the Sun
+ * the next days. On top the strip of seven with the model and Aggiorna; then the night with its Ore
+ * di posa (the day with its good hours) and the sky, what weighs beside the verdict, the measures
+ * always in their place, the other measures. Nothing is computed here: verdict, judgements, hours,
+ * order and scales arrive written for each model, and changing model reads another row.
  */
 
 // the skeleton's cards at the real ones' sizes (board v139, `SK.desk`)
@@ -123,7 +123,8 @@ export function Meteo() {
   const [accese, setAccese] = useState<Accesa[]>([])
   const [fisse, setFisse] = useState<Partial<Record<string, number>>>({})
   const [aperta, setAperta] = useState<string | null>(null)
-  const [obiettivo, setObiettivo] = useState<Obiettivo>("deep")
+  // null until switched by hand: the page opens on what the settings say (`opens`)
+  const [scelto, setScelto] = useState<Obiettivo | null>(null)
   const detto = meteo.data
 
   const sguardo: Sguardo = {
@@ -170,18 +171,19 @@ export function Meteo() {
     )
   } else {
     const av = avvisoDellaPagina(detto)
-    const notte = av ? undefined : (detto.nights[scelta] ?? detto.nights[0])
-    const prima = notte === detto.nights[0]
-    const sole = obiettivo === "sole"
-    // the Sun never sets: no strip, no Come va, the night card on the whole row
-    const senzaNotte = notte !== undefined && notte.window === null
+    const { obiettivo, elenco } = cosaSiGuarda(detto, scelto)
+    const notte = av ? undefined : (elenco[scelta] ?? elenco[0])
+    const prima = notte === elenco[0]
+    // no hour to judge: no Come va, no measures, the card on the whole row
+    const senzaOre = notte !== undefined && nienteOre(notte)
     const testa = (
       <LeNotti
         detto={detto}
+        elenco={elenco}
         formato={formato}
         scelta={notte}
         scegli={scegliNotte}
-        striscia={!av && !senzaNotte && !sole}
+        striscia={!av && (obiettivo === "sole" || !senzaOre)}
         aggiorna={() => aggiorna.mutate()}
         occupato={aggiorna.isPending}
         modello={modello.variables ?? null}
@@ -220,15 +222,14 @@ export function Meteo() {
           sguardo={sguardo}
           obiettivo={obiettivo}
           scegliObiettivo={(o) => {
-            setObiettivo(o)
-            setOra(null)
-            setAperta(null)
+            setScelto(o)
+            scegliNotte(0)
           }}
-          intera={senzaNotte}
+          intera={senzaOre}
         />
-        {!sole && !senzaNotte && (
+        {!senzaOre && (
           <ComeVa
-            key={notte.night}
+            key={`${obiettivo}${dataDi(notte)}`}
             detto={detto}
             notte={notte}
             prima={prima}
@@ -236,7 +237,7 @@ export function Meteo() {
             sguardo={sguardo}
           />
         )}
-        {!sole && !senzaNotte && !notte.trend && (
+        {!senzaOre && !notte.trend && (
           <LeMisure
             detto={detto}
             notte={notte}
@@ -269,13 +270,28 @@ export function Meteo() {
   return <Pagina formato={formato}>{tel ? corpo : <Tema foglio="nuovo">{corpo}</Tema>}</Pagina>
 }
 
+/** The nights or the days, by the switch or the settings; the nights while no day has come. */
+function cosaSiGuarda(
+  detto: Previsione,
+  scelto: Obiettivo | null,
+): { obiettivo: Obiettivo; elenco: Periodo[] } {
+  const obiettivo = scelto ?? (detto.opens === "sun" ? "sole" : "deep")
+  return obiettivo === "sole" && detto.days.length > 0
+    ? { obiettivo, elenco: detto.days }
+    : { obiettivo: "deep", elenco: detto.nights }
+}
+
+/** The Sun never sets on the night, or never rises on the day. */
+const nienteOre = (p: Periodo): boolean => (eGiorno(p) ? p.window_hours === 0 : p.window === null)
+
 /** What the head card says, worked out once for both forms. */
 export type TestaDelMeteo = ReturnType<typeof testaDelMeteo>
 
 // the head card's words, pills and actions from the forecast and the chosen night
 function testaDelMeteo(p: {
   detto: Previsione
-  scelta: Previsione["nights"][number] | undefined
+  elenco: Periodo[]
+  scelta: Periodo | undefined
   scegli: (i: number) => void
   striscia: boolean
   aggiorna: () => void
@@ -307,8 +323,15 @@ function testaDelMeteo(p: {
       detto.missing === null &&
       !servizio &&
       !(detto.last_request && detto.last_request.status !== "ok"),
-    tessere: detto.nights.map((n, i) => tessera(n, i === 0, n === p.scelta, () => p.scegli(i))),
-    striscia: p.striscia && detto.nights.length > 0,
+    titolo: dice(p.elenco[0], "ui.nights.next"),
+    fila: dice(p.elenco[0], "ui.strip.label"),
+    tessere: p.elenco.map((n, i) => {
+      const scegli = () => p.scegli(i)
+      return eGiorno(n)
+        ? tesseraDelGiorno(n, n === p.scelta, scegli)
+        : tessera(n, i === 0, n === p.scelta, scegli)
+    }),
+    striscia: p.striscia && p.elenco.length > 0,
   }
 }
 
@@ -320,12 +343,10 @@ function LeNotti(props: Omit<Parameters<typeof testaDelMeteo>[0], never> & { for
   const { detto, quando, stato } = d
   // [T] Meteo.dc.html 21-32
   return (
-    <Carta etichetta={t("ui.nights.next")} colonne={12} ritardo={0} padding="s-6 s-7 s-7" gap="s-5">
+    <Carta etichetta={d.titolo} colonne={12} ritardo={0} padding="s-6 s-7 s-7" gap="s-5">
       <div className="al-riga al-riga--in-basso al-tra al-spazio-6">
         <div className="al-colonna al-spazio-2 al-riducibile">
-          <span className="al-testo al-testo--titolo-grande al-testo--forte">
-            {t("ui.nights.next")}
-          </span>
+          <span className="al-testo al-testo--titolo-grande al-testo--forte">{d.titolo}</span>
           {quando.lungo && (
             <span className="al-testo al-testo--piccolo al-testo--tenue">{quando.lungo}</span>
           )}
@@ -352,7 +373,7 @@ function LeNotti(props: Omit<Parameters<typeof testaDelMeteo>[0], never> & { for
       {stato && (
         <Avviso tipo="riga" segno="!" titolo={stato.t} azione={stato.a} onAzione={stato.on} />
       )}
-      {d.striscia && <Striscia notti={d.tessere} etichetta={t("ui.strip.label")} intestazione />}
+      {d.striscia && <Striscia notti={d.tessere} etichetta={d.fila} intestazione />}
     </Carta>
   )
 }

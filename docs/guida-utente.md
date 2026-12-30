@@ -272,8 +272,8 @@ una linea se distano fino a mezzo giro: se fra loro c'e' del cielo libero, dillo
 piano sono gia' quelli giusti. Se la tabella ha tre numeri per riga (*azimut, altezza minima, altezza
 massima*) si legge lo stesso.
 
-Poi **Meteo**: su quale pagina si apre il Meteo -- oggi il deep sky; il Sole arriva insieme al
-Sistema solare -- e da dove vengono i dati: Open-Meteo per il meteo, Meteoblue per il seeing. La
+Poi **Meteo**: su cosa si apre il Meteo -- *Deep sky*, le notti, oppure *Sole*, i giorni; la scelta si
+salva subito -- e da dove vengono i dati: Open-Meteo per il meteo, Meteoblue per il seeing. La
 chiave di Meteoblue sta in *Servizi*, e *Apri Servizi* ti ci porta.
 
 Poi **ASTAP**: il programma che guarda le stelle inquadrate e dice dove
@@ -1315,8 +1315,20 @@ sono d'accordo**, che e' cio' che ti dice quanto fidarti. Il verdetto lo decide 
 (l'aerosol) in ogni ora di buio. Un'ora vale 0 se piove, se c'e' nebbia, se le nuvole sono oltre
 la meta' del cielo, se il vento arriva a 29 km/h o le raffiche passano i 25. La notte e' la media
 delle sue ore, ognuna per la parte di buio che contiene: **buona** da 70, **incerta** da 40,
-**non adatta** sotto. In cima alla carta scegli l'**obiettivo**: *Deep sky*, oppure *Sole*, che
-per ora dice che il meteo del Sole arriva col Sistema solare.
+**non adatta** sotto. In cima alla carta scegli l'**obiettivo**: *Deep sky*, cioe' le notti, oppure
+*Sole*, cioe' i giorni.
+
+**Il Meteo per il Sole.** Con *Sole* la pagina mostra i prossimi sette giorni: oggi finche' il Sole non
+tramonta, poi da domani. Contano le ore intere **dall'alba al tramonto**. Il numero grande sono le **ore
+buone**, quelle con la Trasparenza da 70 in su, e sotto leggi quando sono, l'ora col **seeing migliore**
+fra quelle (con la chiave Meteoblue) e quanti modelli sono d'accordo. Il verdetto del giorno e' quello
+della sua ora migliore, perche' per il Sole basta un'ora: una mattina limpida prima delle nuvole e'
+**buona**, e il numero ti dice quante ore hai. Nei giorni di tendenza leggi le ore di Sole, il cielo e lo
+stesso verdetto, senza sapere a che ora. Il grafico va dall'alba al tramonto e porta, tratteggiata,
+l'altezza del Sole. Le misure sono quelle della notte senza la condensa, e la temperatura e' la massima
+del giorno. Il seeing e' il numero di Meteoblue: il servizio non dice se tiene conto del terreno
+scaldato dal Sole, che di giorno guasta l'aria vicino a te; spesso le ore migliori sono quelle della
+mattina, poco dopo l'alba. Su cosa si apre la pagina lo scegli in *Impostazioni*, *Meteo*.
 
 Accanto, in **Gli altri fattori**, ci sono le misure che pesano accanto al verdetto senza
 cambiarlo -- le nuvole basse, la pioggia, il vento, le raffiche, la condensa, il jet stream, il

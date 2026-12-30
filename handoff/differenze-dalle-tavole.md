@@ -506,7 +506,7 @@ Tavola v82 `Impostazioni.dc.html` (desktop 108-189, telefono 307-398, logica 544
   quando l'app gira sul NAS (`data_root`). Perche': dove sono i file lo sa l'app, non si sceglie.
 - **«il disco «Esterno» non risponde»** nella cartella non raggiungibile. App: «non raggiungibile ·
   1412 frame restano in archivio». Perche': il backend non conosce il nome del disco.
-- **«Meteo apre su» non si salva**: Deep sky e' l'unica pagina; Sole spento come nella tavola.
+- **«Meteo apre su» si salva** (passo 46.11, 30/12/2026): Deep sky o Sole. Tavola: Sole spento, «non ancora attivo».
 
 Scelte diverse:
 - **Il numero della cartella**: «3180 frame in archivio». Tavola: «1240 file FITS». Perche': l'elenco
@@ -1393,8 +1393,23 @@ della tendenza senza «Dalla quarta notte… meno affidabile». Restano diversi:
   «limite del setup {F}″», o «seeing: manca …» senza apertura; sul telefono il limite e' una riga
   sotto «scala · ottimo con seeing fra…» e le due pillole stanno una sopra l'altra (richiesta a Design in
   `per-design.md`). Il nome di un setup senza nome e' «ottica · camera», come la tavola.
-- **Il Sole** (riga 187): «Sole non disponibile» come la tavola; «Meteo apre su» non si salva
-  (gia' scritto sotto Impostazioni). I sette giorni del Sole al passo 46.11.
+- **Il Sole** (righe 98-101, 210-235; passo 46.11, 30/12/2026): i sette giorni ci sono, al posto di
+  «Sole non disponibile». Diversi dalla tavola, per scelta di Marco: «di giorno», dall'alba al
+  tramonto, al posto di «col Sole alto»; ore buone da 70 di Trasparenza, non da 60; il verdetto
+  dell'ora migliore. Diversi per altro: «I prossimi giorni» in testa (la tavola lascia «Le prossime
+  notti»); il primo giorno e' oggi finche' il Sole e' su; la linea della Trasparenza c'e'; il vento a
+  700 hPa senza il confronto, che e' fatto di notti; nella tendenza niente riga «Sole» fra i fattori,
+  ripeteva il fatto sotto; dove il Sole non tramonta o non sorge la scelta dell'obiettivo resta.
+  A schermo, sulla stessa carta: (1) fra i fatti c'e' anche «Trasparenza del giorno 32/100», la media:
+  il verdetto e' dell'ora migliore; (2) sopra il numero «Ore buone · giorno di giovedì 31», e in
+  tendenza «Ore di Sole · giorno di …», non solo «Giorno di …»: dice cosa conta il numero; (3) la
+  tendenza in ore e minuti, «8 h 48», non «11 ore»: e' una durata, non un conto di ore intere;
+  (4) sotto il numero «dalle 08:00 alle 11:00» coi minuti e senza «6 ore», che ripeteva il numero;
+  (5) la nuvoletta tiene la riga «Cielo» con la parola dell'ora; (6) la chiave delle fasce comincia
+  dal giorno, come quella della notte, non dal crepuscolo nautico; (7) il grafico va dall'ora prima
+  dell'alba civile a quella dopo il crepuscolo, non fisso 06-20: sotto, le ore pari che contiene
+  (sul telefono ogni quattro), ognuna al suo posto. La notte di tendenza resta senza ore sotto il
+  grafico: la previsione non le porta, e la notte non ha la curva del Sole da cui leggerle.
 - **Il grafico a ore, non a quarti d'ora** (righe 337-338, 538): la tavola interpola le ore a 57
   punti; l'app disegna le ore che il backend scrive e il filo si sposta di un'ora (una lettura non
   calcola). Le fasce del crepuscolo invece sono al minuto, scritte con la previsione (`sky_bands`).

@@ -2346,7 +2346,7 @@ Fonti: C norma: 396; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| FORECAST_DAYS | `8` | T |
+| FORECAST_DAYS | `9` | T |
 
 ### weather/score.py
 

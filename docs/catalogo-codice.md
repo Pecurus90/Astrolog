@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 298, tipi 731, regole 5621).
+Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 298, tipi 736, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -879,12 +879,14 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `MeteoblueKeyOut` classe: How it went: saved (`ok`), removed (`removed`), or why not; and the hint of the key that is there now.
 - `SkyBandOut` classe: A stretch of night in which the sky is always the same thing: from when to when, and which.
 - `WeatherAgreementOut` classe: How many models say go, marginal, no-go, or do not know, for that night, and out of how many.
+- `WeatherBestSeeingOut` classe: The good hour of a day with the lowest seeing: from, to, and its arcseconds.
 - `WeatherBriefOut` classe: A forecast night in brief: its sky, the models' agreement, and the night's mean upper-air wind with its rank among the site's nights of the last year -- how many in ten had less (`None` until the site's climatology exists). It is what Tonight says.
+- `WeatherDayOut` classe: A forecast day for whoever shoots the Sun, midnight to midnight at the site: judged on its whole hours from sunrise to sunset, on the night's Transparency and thresholds (ADR 0034) and the night's seeing words. `measures` leave out condensation, dew point and the Moon; the temperature is the highest. `shown_*` is the stretch the page draws, from the hour before the civil dawn to the one after the dusk. A `trend` day carries no good hours, seeing, measures or hours.
 - `WeatherEventOut` classe: One event of the night's story (step 13.1), to the minute. `value` is the event's number in its measure's unit (Transparency 0-100 for `verdict`, percent for the clouds and the lit Moon, mm, km/h, arcsec, degrees for the Moon's threshold and a planet's top); `bound` the scale's edge the event names (the clouds' 25 or 50 percent, the condensation's degrees of spread); `until` the end of the dark or of the hours without clouds; `level` the stretch's word, or the Moon's for `moon_above`/`moon_below`; `body` the planet.
 - `WeatherHourOut` classe: An hour of the night, in the site's time zone, with the sky band it has, every source's value joined (the model's; Meteoblue's seeing in arcseconds, only with the key; CAMS aerosol and dust; the Moon's lit percentage while it is up) and each judged measure's word.
 - `WeatherLevelsOut` classe: Each judged measure's word for the hour; `None` where the value is missing (the Moon: where it is below the horizon; the aerosol: also between clear and very hazy).
 - `WeatherMeasureOut` classe: A measure over the night's window. `level` is its worst hour's word (for `cloud`, the verdict) and `since`/`until`/`hours` the hours with that word; `weighs` when it is marginal or no-go and is not the clouds, which make the verdict. `value` is the mean of the known hours (for `rain`, the total), `peak` the worst hour's value and when; `known_*` say which hours were known, so a mean over part of the night is said as such; `known_from_start`/`known_to_end` say whether they reach the window's first/last hour. Neutral measures have no `level`. `spans` gives each unbroken run of a bad word; `axis_*` is the chart's scale over the shown hours (`axis_curve` `sqrt`: the chart grows with the square root of the value). `value` is the cold at its lowest (temperature, condensation), and so the visibility. `estimated_from` `jet`: seeing without Meteoblue's number, its word from the jet stream's no-go hours, said "poor, estimated from the upper wind" (ADR 0034); no value, peak, axis or known hours: no seeing number is known; it does not weigh, the jet already does.
-- `WeatherMoonPointOut` classe: The Moon at a local instant, altitude in degrees to the tenth.
+- `WeatherMoonPointOut` classe: The Moon, or the Sun, at a local instant: altitude in degrees to the tenth.
 - `WeatherNightOut` classe: A forecast night: the summary, its measures in order of importance (the clouds, then the worst word earliest first, then the neutral ones), and its hours from noon to noon. `shown_*` is the stretch the page draws, from the last hour of day before twilight to the first after dawn. A `trend` night carries the summary without usable hours, measures or hours.
 - `WeatherOut` classe: The next nights of the home site for the chosen model. `fetched_at` is when the site's latest forecast arrived, for all models together: `None` until the first one arrives. `missing` tells what prevents having one.
 - `WeatherRefreshOut` classe: How the request went: arrived, or why not.
@@ -1738,9 +1740,13 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `MAX_NIGHTS` costante: the current night and the six after; one more sometimes comes, not shown
 - `REMOVED` costante: the Meteoblue key's status once the user removed it
 - `_ARRIVED` costante: Per sky source, its last fetch of a site's nights from a night on.
+- `_DAYS` costante: A site's forecast days of one model still going or to come at an instant, in date order.
 - `_LAST_FETCHED` costante: When a site's nights of one kind were last fetched from the sources matching a pattern.
 - `_NIGHTS` costante: A site's forecast nights of one model from a night on: hours and summary, in date order.
+- `_RELATIVE` costante: How a day is called by its distance from today at the site.
 - `_SKY_SOURCES` costante: the sources, constants
+- `_day` funzione: A forecast day for the API: hourly in the first full days, then a trend as the nights'.
+- `_days` funzione: The days not over yet: today until its sunset, then the next.
 - `_last_request` funzione: The site's last forecast request: when it was tried and how it went; None if never.
 - `_night` funzione: A forecast night for the API: hourly in the first full nights, then a trend without hours, usable hours, upper wind, events, setups, measures but the Moon; planets named in `language`.
 - `_same_key_status` funzione: The key already saved, last heard ok or limited: nothing to ask, the brake stays.
@@ -1960,6 +1966,8 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `NIGHT_SQL` costante: The frame's night in SQL, for a `GROUP BY`: the column `scan` writes with `night_date` in the site's zone.
 - `_START_HOUR` costante: A night is looked at from noon of its day, in the site's zone.
 - `_day_of` funzione: The calendar day of a `YYYY-MM-DD` night name.
+- `_from_hour` funzione: From an hour of a day to the same hour of the next, in the zone: the start, true hours.
+- `day_window` funzione: A civil day, midnight to midnight, told as `night_window` tells a night: noon would cut the Sun's day in two.
 - `elapsed_s` funzione: Seconds: a test read lasts three seconds, and zero minutes would say nothing happened. `None` for a run still open or an end before the start: a negative is worse than a blank.
 - `in_zone` funzione: Without an offset it is UTC, as the standard says of `DATE-OBS`.
 - `instant` funzione: A Julian day as an instant, UTC; also before 1970, where Windows has no timestamps.
@@ -2002,6 +2010,7 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `TWILIGHTS` costante: Darkness narrowband may start from: astronomical dark or nautical twilight.
 - `VIEW_KEYS` costante: What the forecast view is written from besides the Moon rule: a planet culminates from it.
 - `WEATHER_MODELS` costante: A weather model outside this list would give an empty page with no reason.
+- `WEATHER_TARGETS` costante: What the Meteo opens on: the nights for the deep sky, or the days for the Sun.
 - `_MARGIN_PCT` costante: Frames shot beyond each hundred asked, the rejects' margin.
 - `_SPOT` costante: where the Red Spot's place comes from
 - `_YOURS` costante: source of a factory value no convention fixes
@@ -2545,6 +2554,7 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `FLOORS` costante: Brightest to darkest, each with the floor that holds it up; below the last floor it is dark.
 - `Sky` classe: How dark the Sun leaves the sky: day, civil, nautical or astronomical twilight, or dark.
 - `SkyBand` classe: A stretch of the night under one sky state, from start to end.
+- `SunDay` classe: The Sun over a civil day: its bands, the first rise and the last set (None: not in this day), how long it is up, and when nothing more of it is left in the day.
 - `SunEvents` classe: None: not in this night. Evening is the first crossing down, morning the last up: a dark broken by twilight does not make a second evening.
 - `_AROUND_MIDNIGHT` costante: minutes; equation of time stays within 17
 - `_EVENING` costante: by floor crossed
@@ -2559,6 +2569,7 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `at_least` funzione: A sky at least as dark as `darkest_from`: the same test `sky_spans` cuts with.
 - `bands_of` funzione: The bands of a sampled Sun, in `zone`: who keeps the samples pays the Sun once.
 - `chart_window` funzione: From half before the sunset's hour to half after the sunrise's nearest hour: whole hours sit mid-column (board v37), so both stay inside. Without a sunset or a sunrise, the whole window.
+- `civil_day` funzione: The day from its midnight (`clock.day_window`), read off one sampling of the Sun. Above the polar circles it may rise, set, both or neither.
 - `dark_returns` funzione: The first night from `night` on with astronomical dark: the Sun's lowest point is near solar midnight, sampled around it. None if it never comes within a year.
 - `night_bands` funzione: The bands of a whole night, back in the zone they were asked in.
 - `sky_at` funzione: The band of each instant, without paying for a sampled night.
@@ -9123,6 +9134,21 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `_write` funzione: Writes the site's night-wind percentiles; too few nights or a bad answer: BAD_ANSWER.
 - `step` funzione: One call if due, and its outcome; `None` when not due.
 
+## backend/astrolog/weather/day_view.py
+
+- `COLUMNS` costante: `weather_day_view` columns, in order.
+- `_best_seeing` funzione: The good hour with the steadiest air, the earliest at the same number; None without any.
+- `_best_word` funzione: The day's verdict is its best hour's (meteo.md, "Il Sole"): the Sun wants an hour, where the night's mean would call a clear morning before the clouds unfit.
+- `_good_runs` funzione: Each unbroken run of good hours, in time order.
+- `_is_good` funzione: Its Transparency has the word "good" of the night's verdict.
+- `_marks` funzione: The drawn hours, the judged ones, the good ones when the summary counts them.
+- `_sky_of` funzione: The Sun's times, and over the drawn hours its bands to the minute and its curve.
+- `_word` funzione: The hour's word on the night's thresholds, from the number written.
+- `rebuild` funzione: All of the site's days or none; other sites stay.
+- `shown` funzione: The hours the page draws: from the one before the civil dawn to the one after the dusk.
+- `summary_of` funzione: The day's verdict, its mean Transparency, good hours and measures. As the night's, the verdict and the good hours need the clouds of every judged hour.
+- `window` funzione: The whole hours with the Sun up, from their start to the next one's: 07:26 begins at 08. A day with none keeps the hours it touches; empty where the Sun never rises.
+
 ## backend/astrolog/weather/dew.py
 
 - `CONVECTIVE_MM_DAY_K` costante: Convective heat gain on the air-dew point spread, mm/day per K.
@@ -9186,15 +9212,16 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `Cadence._key` metodo: The site's identity for the cadence: id, coordinates and zone.
 - `Cadence.done` metodo: Records a round for the site; the next is due after the interval, sooner after a failure.
 - `Cadence.due` metodo: Whether a round is due: the home site is new or changed, or its time has come.
+- `DAY` costante: `weather_nights.kind` of a forecast civil day, midnight to midnight: the Sun's
 - `KIND` costante: `weather_nights.kind` of a forecast night
 - `NightRow` classe: A `weather_nights` row: the fields are the table's columns, in order.
 - `Outcome` classe: How a forecast round ended: ok, no site, no time zone, or a bad answer.
 - `REFRESH_EVERY_S` costante: global models run every six hours; every three catches each run a few hours after release.
 - `RETRY_S` costante: sooner after a failed round, but not every minute: a NAS without network would hammer the service for nothing.
-- `_rows` funzione: Each model's nights that carry a value, with each hour's sky band; the judgement is `view`'s, which joins the sky sources first.
+- `_rows` funzione: Each model's nights, or days by `kind`, that carry a value, with each hour's sky band; the judgement is `view`'s, which joins the sky sources first.
 - `refresh` funzione: Asks the forecast for the site and writes it; a code says how it went. A silent or nightless answer deletes nothing: the previous forecast stays with its time.
 - `source_of` funzione: The source name a forecast model's rows carry: `open-meteo/<model>`.
-- `write_rows` funzione: All or nothing for these sources of the site: other sources, other sites, the observed weather and the nights before `since` stay.
+- `write_rows` funzione: All or nothing for these sources of the site, nights and days: other sources, other sites, the observed weather and the nights before `since` stay.
 
 ## backend/astrolog/weather/history.py
 
@@ -9222,16 +9249,37 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `parse` funzione: Hourly observed quantities from the archive's answer; BadAnswerError when incomplete.
 - `step` funzione: One call at most for the nights shot: the outcome, or `None` when there was nothing to ask or a failed round is still waiting.
 
+## backend/astrolog/weather/joined.py
+
+- `Marks` classe: The hours, by instant, the page draws, those judged, those the summary counts as clear, and the exposure each gives (the night's alone).
+- `SKY_FIELDS` costante: What the sky sources may bring: every hour carries them, `None` where no source gave a value.
+- `SKY_SOURCES` costante: sources of the sky aloft joined to each hour
+- `_IN_MODELS` costante: the models, constants
+- `_IN_SKY` costante: the sources, constants
+- `_MODEL_ROWS` costante: A site's forecast nights, or days, of every model: hours as written, with source and fetch time.
+- `_MODEL_SOURCES` costante: Source names of the forecast models' rows, `open-meteo/<model>` for each model in MODELS.
+- `_NOT_VALUES` costante: The keys of a written hour that are not its quantities.
+- `_SKY_ROWS` costante: A site's forecast hours from the sky sources.
+- `_sky_by_hour` funzione: Every sky source's known values by local instant; an hour a source does not give is absent, never filled in.
+- `agreement` funzione: How many models say go, marginal, nogo or do not know; a model that wrote nothing that night does not know, it is not one model fewer.
+- `hours_json` funzione: Each hour with its values as shown, its words and its marks.
+- `hours_of` funzione: Each row with its hours, the sky sources and the dew threshold in; `lit` is the Moon's percentage by instant, where it counts.
+- `light` funzione: The hour's Transparency in tenths and its word, judged on the number written.
+- `model_of` funzione: The model a row comes from, without the service's name.
+- `model_rows` funzione: Every model's nights (`forecast.KIND`) or days (`forecast.DAY`) of a site, as written.
+
 ## backend/astrolog/weather/judge.py
 
 - `Curve` classe: How a chart grows with its value: `sqrt` squeezes the high values, the low ones get room.
+- `DAY_NEUTRAL` costante: Its neutral ones: the heat at its highest, no dew point.
+- `DAY_SCALES` costante: The Sun's day is judged on the night's scales, seeing included (meteo.md, "Il Sole"), but for the dew, which the Sun dries, and the Moon.
 - `GO` costante: Short name of Verdict.GO, the best verdict.
 - `MARGINAL` costante: Short name of Verdict.MARGINAL, the middle verdict.
 - `Measure` classe: A weather quantity the night is judged on: clouds, rain, wind, dew, seeing, Moon and more.
 - `MeasureNight` classe: Over the night's window: the worst hour's level (the clouds': the verdict) and its hours, each bad word's hours, the night's value, the peak, the known hours and the chart's axis.
 - `NEUTRAL` costante: No public threshold: shown as they are, after the judged ones, in the order of the page's cards.
 - `NOGO` costante: Short name of Verdict.NOGO, the worst verdict.
-- `NightValue` classe: How a measure says the night: the cold and the visibility at their lowest.
+- `NightValue` classe: How a measure says the night: the cold and the visibility at their lowest; the heat of a day at its highest.
 - `SCALES` costante: Every judged measure's scale: how to read it, its steps, night value and chart axis.
 - `Scale` classe: How a measure reads an hour; `steps` worst first, an hour crossing none is go. Its chart runs from 0 to at least `axis_top` (no further when `axis_fixed`), else over its values.
 - `ScaleOut` classe: One quantity's thresholds for the page's scale: its steps and whether lower is worse.
@@ -9242,19 +9290,21 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `_READ_BY` costante: An hour's fields by the judged measure that reads them; the others have no word to keep.
 - `_as_bad` funzione: Whether the hour's verdict on the scale is at least as bad as `worst`.
 - `_axis` funzione: From 0 to the floor or the highest value; a line without a floor spans its values.
+- `_bad_word` funzione: The hour's word when it is a bad one.
 - `_crosses` funzione: Whether a value is past a step's bound, on the scale's bad side.
 - `_field` funzione: Reader of one named quantity of an hour.
 - `_moon_steps` funzione: Both bounds belong to the step above, as in `levels.moon_level`.
 - `_night` funzione: `after` maps each hour to the next of the whole night: an end is read, not +60 min.
 - `_seeing_from_jet` funzione: No seeing number: the jet's no-go hours say poor, as an estimate that does not weigh (the jet does); below 126 km/h unknown, no "good" without a source (ADR 0034).
 - `_shown` funzione: To the digits, on the threshold's side of the true value: a jet at 125.6 as "126" would claim it. A scale judged on another quantity just rounds; its threshold is written beside.
-- `_spans` funzione: Each unbroken run of a bad word, in time order: two runs are two spans, never one interval wider than its hours.
-- `_value` funzione: The night's value of a measure (mean, total or minimum), as shown; None without values.
+- `_value` funzione: The night's value of a measure, as its scale says it (`NightValue`), as shown; None without values.
 - `dew_margin` funzione: The spread over its hour's dew threshold (`dew.threshold_c`): under 0, dew.
 - `hour_level` funzione: The hour's word, from what the steps judge: the shown value unless the scale says other.
 - `hour_levels` funzione: Every judged measure's word for the hour; `None` where the value is missing.
 - `level` funzione: A value's verdict on a scale: the first step it crosses, else go; None without a value.
-- `measures` funzione: The clouds and the low clouds first, then the judged measures from the worst word, earliest first, then the neutral ones. The Moon is left out when it is never up in the window.
+- `measures` funzione: The night's measures, on the window its verdict judged.
+- `measures_over` funzione: The clouds and the low clouds first, then the judged measures from the worst word, earliest first, then the neutral ones. The Moon is left out when it is never up in the window.
+- `runs` funzione: Each unbroken run of one word, in time order: two runs are two spans, never one interval wider than its hours. A gap in `hours` breaks it too: a Sun that sets after midnight.
 - `scales` funzione: The thresholds the judgement uses, for the page's scale ticks.
 - `shown_hours` funzione: From `shown_from` to `shown_until`: the stretch the page draws.
 - `shown_values` funzione: An hour's values as the page writes them, like the night's: a judged one to its measure's digits on its word's side of the threshold, any other number to the unit.
@@ -9285,7 +9335,7 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `_EDGES` costante: Grid points across an hour, as offsets from its instant: both edges included.
 - `_STEP_MIN` costante: An hourly value stands for the hour around its instant; its shares are read on this grid.
 - `_share` funzione: Share of the hour with a sky at least as dark as `darkest_from`.
-- `covered` funzione: From `first` on. `whole` stops at the first incomplete night; otherwise a night enters with whatever hours the series has.
+- `covered` funzione: From `first` on. `whole` stops at the first incomplete night; otherwise a night enters with whatever hours the series has. With `clock.day_window` the cuts are civil days, for the Sun.
 - `empty` funzione: No hour carries a value: such a night is not written.
 - `hours` funzione: `sky` adds each hour's band and shares, looked up by instant.
 - `hours_json` funzione: A night's hours as the JSON `weather_nights.hourly_json` holds.
@@ -9294,10 +9344,10 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 ## backend/astrolog/weather/openmeteo.py
 
 - `BadAnswerError` classe: The service answered, but not a forecast.
-- `FORECAST_DAYS` costante: the night under way and seven more
+- `FORECAST_DAYS` costante: seven whole days from tomorrow, in any time zone
 - `FORECAST_URL` costante: Open-Meteo's hourly forecast
 - `MODELS` costante: The first is Open-Meteo's own pick for the place, and the default. The list lives with the config choices, which refuse a model not asked here.
-- `PAST_DAYS` costante: one day back: before noon the night under way began yesterday; eight ahead for it and the six or seven after.
+- `PAST_DAYS` costante: one day back: before noon the night under way began yesterday; nine ahead, or the Sun's seventh day from tomorrow would miss its last hours west of Greenwich.
 - `VARIABLES` costante: Open-Meteo variable -> our name. Total cloud is the model's, never recomputed from the layers.
 - `_hourly` funzione: The hourly block and its instants.
 - `_km` funzione: Cut down to the tenth, never rounded up: 999 m stays under the kilometre of fog.
@@ -9355,7 +9405,7 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `_night_seeing` funzione: The night's mean seeing in the dark, for Statistics. A series that starts inside the night has lost its first hours: what was written before them stays.
 - `_one` funzione: Asks one keyless sky source for the site and writes its nights; the outcome.
 - `_parsed` funzione: A source's answer read as hourly series; None, logged, when it is not one.
-- `_write` funzione: Replaces a source's forecast nights for the site, tonight on; nothing usable: BAD_ANSWER. The seeing of the nights gone by stays, for Statistics.
+- `_write` funzione: Replaces a source's forecast nights for the site, tonight on, and its days, today on; nothing usable: BAD_ANSWER. The seeing of the nights gone by stays, for Statistics.
 - `refresh` funzione: `{source: outcome}`; Meteoblue is there only when it was asked.
 
 ## backend/astrolog/weather/verdict.py
@@ -9387,30 +9437,18 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 ## backend/astrolog/weather/view.py
 
 - `COLUMNS` costante: `weather_view` columns, in order.
-- `SKY_FIELDS` costante: What the sky sources may bring: every hour carries them, `None` where no source gave a value.
-- `SKY_SOURCES` costante: sources of the sky aloft joined to each hour
-- `_IN_MODELS` costante: the models, constants
-- `_IN_SKY` costante: the sources, constants
-- `_MODEL_ROWS` costante: A site's forecast nights of every model: hours as written, with source and fetch time.
-- `_MODEL_SOURCES` costante: Source names of the forecast models' rows, `open-meteo/<model>` for each model in MODELS.
-- `_NOT_VALUES` costante: The keys of a written hour that are not its quantities.
 - `_NO_SKY` costante: Summary's Moon and twilight fields of a night with no sky computed.
 - `_Night` classe: One forecast night as read for the page: model, fetch time, hours and summary.
-- `_SKY_ROWS` costante: A site's forecast hours from the sky sources.
 - `_WINDOW_SKY` costante: The darkest sky each window of the Meteo holds (ADR 0035): the kind is read in it.
-- `_agreement` funzione: How many models say go, marginal, nogo or do not know; a model that wrote nothing that night does not know, it is not one model fewer.
 - `_dew_top` funzione: The night window's highest dew threshold, written on the side of its hour's spread.
-- `_hours_json` funzione: Each hour with its words, whether the page draws it and whether it is one of the clear hours of the night, the same the usable hours count.
-- `_light` funzione: The hour's Transparency in tenths and its word, judged on the number written.
+- `_hours_json` funzione: The night's hours for the page: the clear ones are the same the usable hours count.
 - `_lit` funzione: The night's lit percent at its midnight; None where the ephemeris has none.
 - `_moon_by_hour` funzione: The Moon's lit percentage for the hours it counts (above the rule's floor), else `None`: one per night, at its midnight, as Tonight and effemeridi.md (#141); altitude by the hour.
 - `_moon_night` funzione: The Moon over the drawn hours, every quarter hour, and its first crossing: up at the start it sets or stays (`up`), down it rises or stays (`down`).
 - `_rows` funzione: One `weather_view` row per model night: hours with their words, summary with agreement, usual wind, measures, sky, events and setups.
 - `_skies` funzione: Each drawn window sampled once; the Moon of all windows in one ephemeris call.
-- `_sky_by_hour` funzione: Every sky source's known values by local instant; an hour a source does not give is absent, never filled in.
 - `_sky_fields` funzione: The Moon, the twilight bands and the night's events (step 13.1) as the summary has them; the kind as Tonight and Nights write it, from the night's lit at midnight (#141).
-- `_tenths` funzione: Rounded to a tenth; None stays None.
-- `rebuild` funzione: All of the site's nights or none; other sites stay.
+- `rebuild` funzione: All of the site's nights or none, then its days for the Sun; other sites stay.
 
 ## frontend/src/Anno.tsx
 
@@ -9622,9 +9660,12 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `Confine` tipo: An edge between two bands: its x on the chart, its time, strong at the dark's ends.
 - `Fascia` tipo: A stretch of night with one sky (day, twilights, dark), from `/tonight` or the forecast.
 - `LIVELLO` costante: The band's step of darkness, as the sheet's `--banda-N`.
+- `ScalaDelleOre` componente: The hours under a chart, each at its own place.
+- `Tacco` tipo: An hour written under a chart: its two digits and its place, in percent.
 - `bandeDi` funzione: The bands as the night chart's background stretches (`FondoDelGrafico`): from, to, darkness.
 - `chiaveDelleFasce` funzione: The bands' key under a night chart: day with the sunset, each twilight the night has, the dark with its `buio` words, the sunrise; without dark the deepest twilight says so (boards v139 `bandKey`, Dashboard and Weather, `senzaBuio`).
-- `confiniDi` funzione: Every edge between two bands, strong where the dark begins or ends.
+- `confiniDi` funzione: Every edge between two bands, strong where the dark begins or ends; for the Sun, the day.
+- `tacchiDi` funzione: Every `ogni` whole hours, read in the site's zone from the curve's steps.
 - `tramontoEAlba` funzione: The sunset and the sunrise, edges of the day's bands; null when the night has none.
 
 ## frontend/src/CieloFasceTelefono.tsx
@@ -9880,7 +9921,6 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `serieDi` funzione: The curves of the shown view, on the chart's 1000 units: the Night's or the Solar System's.
 - `sottoOrizzonte` funzione: An altitude as rounded degrees, or "below the horizon" when negative.
 - `sullaLinea` funzione: Where the drawn line passes at `xx`: outside its stretches, null.
-- `tacchiDi` funzione: Every two whole hours, read in the site's zone from the curve's steps.
 - `testaDelSole` funzione: The head of the Solar System view: the highest planet tonight and the others' rise or set.
 - `testaDellaNotte` funzione: The head of the Night view: exposure hours, or what is known without the forecast.
 - `trattiDi` funzione: The shooting band's stretches, in percent of the chart: from, length, broad or narrow.
@@ -10174,7 +10214,8 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 
 ## frontend/src/ImpostazioniMeteo.tsx
 
-- `Meteo` componente: **Meteo** (tavola Impostazioni v82, 131-138 and 332-341): where Meteo opens, and the sources. Deep sky is the only page there is: Sole stays off until the Sun arrives (DECISIONI 9.8), so there is nothing to save yet. The Meteoblue key lives in Servizi only.
+- `Meteo` componente: **Meteo** (tavola Impostazioni v82, 131-138 and 332-341): where Meteo opens, deep sky or the Sun, saved at the touch; and the sources. The Meteoblue key lives in Servizi only.
+- `VISTE` costante: What Meteo opens on, as the setting writes it, with its word.
 
 ## frontend/src/ImpostazioniNina.tsx
 
@@ -10517,6 +10558,8 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `SCHELETRO_DESK` costante: the skeleton's cards at the real ones' sizes (board v139, `SK.desk`)
 - `Sguardo` tipo: What the page keeps while it is open: the chosen night and how its parts are looked at.
 - `TestaDelMeteo` tipo: What the head card says, worked out once for both forms.
+- `cosaSiGuarda` funzione: The nights or the days, by the switch or the settings; the nights while no day has come.
+- `nienteOre` funzione: The Sun never sets on the night, or never rises on the day.
 - `testaDelMeteo` funzione: the head card's words, pills and actions from the forecast and the chosen night
 
 ## frontend/src/MeteoCampionamento.tsx
@@ -10535,26 +10578,32 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `Accesa` tipo: A measure on the chart: humidity in % on the left scale, one judged measure on the right.
 - `CieloDaDisegnare` tipo: What the sky chart draws, the same on desktop and phone.
 - `CieloDesktop` componente: Meteo.dc.html 459-545, `chart`: the sheet's hours chart on the pieces of `grafico.js`
+- `CurvaDelSole` componente: The Sun's altitude over a day, dashed; nothing on a night (board `body`).
 - `FiloDelCielo` componente: Meteo.dc.html 530-545: the thread, its point on the Transparency and the hour's tooltip
 - `LineeDelCielo` componente: The chart's lines over the clouds: Transparency, humidity, dew threshold, the right-hand measure judged hour by hour, and the trend's mean.
 - `MancanteDelCielo` componente: The hatched stretch from `x` to the chart's end: the hours without clouds.
 - `MeteoCielo` componente: Sky chart of a night: twilight bands, cloud layers, Transparency, chosen measures, hour thread. The phone keeps its v76 drawing (`MeteoCieloTelefono`) until step 48.
 - `MotivoDelMancante` componente: The hatch the chart wears from the first hour without clouds.
+- `NotaDellaTendenza` componente: The trend's sky in words, on its line from the dark's start, or from the day's.
 - `PAROLA` costante: Meteo v139 `LVC`: a judged stretch in the outcome's fixed ink, the rest quiet
+- `SOLE` costante: Colour of the Sun's curve on a day's chart and its legend (board `AL.SOLE`).
 - `STRATI` costante: Cloud layers of the sky chart, high to low, with fill opacity, line opacity and width.
 - `ScritteDelCielo` componente: The words on the chart: where the clouds stop, the trend's sky, the measure's judgements and its scale on the right.
 - `StratiDelCielo` componente: The three cloud layers, each an area and its edge; `anima`: they come in one after another.
 - `UMIDITA` costante: Colour of humidity on the sky chart and its legend.
 - `W` costante: Width of the night's sky chart in its own units, from shown_from to shown_until.
 - `area` funzione: SVG path of the filled area under a percentage curve, one piece per unbroken stretch.
+- `cieloDellOra` funzione: what the hour gives the night, its Ore di posa; for the Sun the hour's word
 - `datiDelCielo` funzione: Everything the sky chart draws for a night: scale, layers, bands, measure, the hour read.
 - `dettoDellOra` funzione: What the thread says at its hour: the rows, the same as one line, and the hour.
 - `gestiDelCielo` funzione: The chart's area as a slider over the hours: finger, mouse and keys; a picture on a trend. `lascia`: the mouse leaving goes back to the night (not on the phone, where a tap stays).
 - `misuraADestra` funzione: The right measure's word where it changes inside the window, and its coloured stretches.
-- `oreSotto` funzione: The hours under the chart: every two hours, every four on the phone.
+- `oreSotto` funzione: The hours under the chart: every two hours, every four on the phone. A day reads them off the Sun's curve, which a trend has too.
+- `puntiDelSole` funzione: The Sun over the horizon on the percent scale, the zenith at the top; nothing below it, nor on a night (board `body`).
 - `righeDellOra` funzione: The tooltip's rows at the chosen hour: Transparency, the layers, the measures on, the sky.
 - `righeDellaMisura` funzione: The tooltip's rows of the measure on the right, and the dew threshold beside condensation.
 - `scalaDelCielo` funzione: The chart worked out once for both forms: hours, places, the right measure, the thread's hour. The drawn hours and the place of an instant on the chart, from shown_from to shown_until.
+- `soleAllOra` funzione: the Sun's altitude at a drawn hour, from the curve the backend wrote
 - `tastoDelCielo` funzione: The thread moved by keys: arrows an hour, Home and End the ends, Esc back to the night.
 - `y` funzione: Vertical position on the sky chart of a percentage, 0 at the bottom.
 
@@ -10574,14 +10623,14 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `Forma` tipo: How each card shows a measure: the hour's field, the unit and the line under the value.
 - `Livello` tipo: A judged measure's verdict: go, marginal or no-go.
 - `Misura` tipo: One judged or neutral measure of a night: level, value, peak, bad spans, chart axis.
-- `Notte` tipo: One forecast night of the Weather page: verdict, measures, hours, events, setups.
 - `Ora` tipo: One forecast hour of a night, with every hourly field the cards and charts read.
 - `Protagonista` tipo: The night's big number block: value, verdict pill, shooting advice, subline, layout flags.
 - `Scala` tipo: A judged measure's thresholds, worst first, as the judgement uses them.
-- `accordo` funzione: "n of total" forecast models agreeing with the night's verdict
+- `accordo` funzione: "n of total" forecast models agreeing with the verdict of the night, or of the day
 - `arrivo` funzione: "Previsione Open-Meteo del 30 settembre, 18:05 (2 ore fa) \u00b7 Seeing Meteoblue del ... \u00b7 ora locale del sito", and its short phone form "Open-Meteo 2 ore fa \u00b7 Meteoblue 14 ore fa".
 - `avvisoDellaPagina` funzione: weather page notice when there is no forecast: no site, no time zone, failed request, no nights
 - `capiDellaFinestra` funzione: The night's edges for the facts: "20:48\u201305:48" of the judged window (the backend's flag on each band), or of the astronomical dark alone.
+- `celleDelleNuvole` funzione: The tile's bars: the clouds of each drawn hour, coloured inside the judged ones; none without the clouds' measure (a trend).
 - `cifre` funzione: A value with its unit, or the word that says the service did not give it. A card's number as written: the condensation's spread and threshold always to the tenth.
 - `conUnita` funzione: a measure's value with its unit, or "unknown" when the service gave none
 - `cosaDelModello` funzione: What the forecast model is: the automatic one is the default.
@@ -10592,7 +10641,7 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `livelloDellOra` funzione: The hour's word on a measure: the backend's level, or neutral where the measure has none.
 - `lunaDellaNotte` funzione: The night's Moon for broadband (board `lunaNotte`): "Luna al 62% dalle 23:40 \u00b7 banda larga fino alle 23:40", and its short form for the strip. From the Moon measure the backend wrote.
 - `nomeDelModello` funzione: The forecast model's name: the automatic one says the shared word.
-- `nomeDellaMisura` funzione: A weather measure's name: Seeing and Moon are the words every page says.
+- `nomeDellaMisura` funzione: A weather measure's name: Seeing and Moon are the words every page says; by day the temperature comes without its dew point.
 - `nomeDellaNotte` funzione: "Notte di mercoled\u00ec 30 \u00b7 stanotte", "\u00b7 tendenza" from the fourth.
 - `parola` funzione: A judgement's word: Moon and aerosol have their own, the others the verdict's.
 - `picco` funzione: The peak with its hours, or what the card says in its place.
@@ -10604,6 +10653,7 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `ripresaLuna` funzione: the Moon's shooting advice (wide, narrow, mixed) with its long text, for the main card
 - `senzaPrevisione` funzione: No forecast worth reading: never arrived, or without nights.
 - `sotto` funzione: The line under the value: what the number says, and over which hours.
+- `sottoDiGiorno` funzione: by day: the heat with its hour, and the wind aloft without the nights it is compared with
 - `tessera` funzione: A night's tile in the strip (board `tiles`).
 - `tondo` funzione: Visibility from 10 km on is said in whole kilometres.
 
@@ -10631,6 +10681,23 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `SEGNI` costante: sign inside a verdict event's dot; the unknown one is a question mark
 - `stileDelPunto` funzione: The dot's look by kind (board `dBg`, `dFg`, `dSh`): a verdict's strong ink with the card's sign, the unknown neutral, the Sun and the Moon their colour, the rest a grey ring.
 
+## frontend/src/MeteoGiorno.ts
+
+- `capiDelSole` funzione: From sunrise to sunset; where one is missing, only the other; the whole day up there.
+- `chiaveDelGiorno` funzione: The key under a day's chart: the day with its hours of Sun, then the twilights it has, in the night's order (board `BANDS.key`, objective Sole).
+- `cieloDellaTendenza` funzione: "Nuvole sparse di giorno, 12%", or that the clouds are not there
+- `fattiDelGiorno` funzione: The day's facts below the factors: the Sun over the horizon, and the Transparency outside a trend.
+- `giornoDelSole` funzione: The day the "Come va" card names: "oggi", or "domenica 4".
+- `nomeDelGiorno` funzione: "Giorno di sabato 3 \u00b7 oggi", "\u00b7 tendenza" from the fourth.
+- `ore` funzione: "4 ore", "1 ora"
+- `oreDellaTessera` funzione: the tile's hours: of Sun for a trend, the good ones, or that they are not known
+- `protagonistaDelGiorno` funzione: The big number of a day: its good hours, or the hours of Sun of a trend day.
+- `quando` funzione: "oggi", "domani", or nothing.
+- `rigaDellaTessera` funzione: the tile's second line: when the good hours are, or the sky's word
+- `sottoLeOreBuone` funzione: when the good hours are, the best seeing among them, the models
+- `tesseraDelGiorno` funzione: A day's tile in the strip (board `tiles`, objective Sole).
+- `tuttoBuono` funzione: good from midnight to midnight, where the Sun does not set: "00:00-00:00" would say nothing
+
 ## frontend/src/MeteoMisure.tsx
 
 - `Carta9` tipo: One Weather page measure card, worded for the night or the pointed hour: value, bars, verdict.
@@ -10641,6 +10708,8 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `Stato` tipo: A card that cannot show its measure, and the words it says instead.
 - `altriFattori` funzione: "Altri 3 fattori", "Altro fattore".
 - `cartaDi` funzione: A card's numbers at the night, or at the hour the thread or its own bars point to.
+- `carteDi` funzione: the cards a night or a day has: by day no condensation (board, `qOff`)
+- `comeVaDiGiorno` funzione: a day for the Sun: its factors, no story and no Moon, and always its facts
 - `datiDelleMisure` funzione: The measures' cards and the other measures, worded for the night or the thread's hour.
 - `datiDiComeVa` funzione: What the card beside the night shows: the factors, two in view, the facts, its words.
 - `fattiDellaNotte` funzione: The night's facts below the factors: its dark, and its Transparency outside a trend.
@@ -10661,15 +10730,16 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 
 - `LaNotte` componente: The night's card (board v139 `La notte`): the objective, the big number, the sky and its scale. The phone keeps its v76 card (`LaNotteTelefono`) until step 48.
 - `NotteDaDire` tipo: The night's card reads also the objective, and whether it takes the whole row.
-- `Obiettivo` tipo: The Weather page's target switch: deep sky, or the Sun (its card says it is not available).
+- `Obiettivo` tipo: The Weather page's target switch: the nights for the deep sky, or the days for the Sun.
 - `SCALA` costante: The measures the scale switches on, in the board's order (`SC`).
 - `VoceDellaLegenda` tipo: A legend's entry: its name, the sheet's sign (`data-segno`), its colour and the note.
+- `chiaveDi` funzione: The key under the chart: the night's bands with its dark, or the day's with its Sun.
 - `contoDelleAccese` funzione: "2 accese" beside the scale's title.
 - `legendaDi` funzione: What is on the chart (board `legend`): the three layers, the Transparency, the measures on, the dew threshold's dashed line.
 - `obiettiviDi` funzione: The two targets, as the switch's options.
 - `opzioniDellaScala` funzione: The ticks that switch measures on, a measure never sent left out (board `X.na`).
 - `spenta` funzione: Why a measure cannot go on the chart, or `null`: the reasons the board gives.
-- `testaDellaNotte` funzione: The card's head: the Sun's "not available", else the night's big number.
+- `testaDellaNotte` funzione: The card's head: the night's big number, or the day's for the Sun.
 
 ## frontend/src/MeteoNotteTelefono.tsx
 
@@ -10679,6 +10749,17 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `TestaTelefono` componente: The phone's head: what is said, the big value with its pill, the shooting, the line under.
 - `pillolaTelefono` funzione: the v76 pill of the verdict: its ground, ink and sign
 - `strato` funzione: the cloud layers' swatch: the protagonist's ink at the chart's opacity
+
+## frontend/src/MeteoPeriodo.ts
+
+- `DiGiorno` tipo: the base of a `.day` key, when it is a key too
+- `Doppia` tipo: A key of the night with its sibling for the day (`it-giorni.ts`, `.day`).
+- `Giorno` tipo: One forecast day for the Sun: verdict, good hours, best seeing, measures, hours.
+- `Notte` tipo: One forecast night of the Weather page: verdict, measures, hours, events, setups.
+- `Periodo` tipo: What the page's pieces draw: a night or a day.
+- `dataDi` funzione: The date it goes by.
+- `dice` funzione: A text said of a night, or its sibling said of a day; without either, the night's.
+- `eGiorno` funzione: Whether it is a day for the Sun.
 
 ## frontend/src/MeteoTelefono.tsx
 
@@ -14305,6 +14386,10 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 
 - `enEventi` costante: The Planner's events in English.
 
+## frontend/src/i18n/en-giorni.ts
+
+- `enGiorni` costante: The Weather for the Sun, in English: same keys as `it-giorni.ts`.
+
 ## frontend/src/i18n/en-guscio.ts
 
 - `enGuscio` costante: I testi del **guscio**: il nome dell'app e le voci della barra. File suo perche' non appartengono a nessuna pagina: vivono in `Layout.tsx`, che le pagine le contiene. Toglierle da `en.ts` gli ha dato aria -- ogni file di testi nuovo gli costa due righe, e il tetto e' vicino -- ma il tetto non era sfondato: e' un riordino, non una riparazione. Le voci ci sono **tutte**, anche quelle delle pagine che non esistono ancora: la barra ne mostra solo quelle nate (`docs/domini/navigazione.md`).
@@ -14494,6 +14579,10 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 ## frontend/src/i18n/it-eventi.ts
 
 - `itEventi` costante: The Planner's events: satellites, eclipses, occultations, meetings, shadows on Jupiter.
+
+## frontend/src/i18n/it-giorni.ts
+
+- `itGiorni` costante: I testi del **Meteo in modo Sole** (tavola v139, obiettivo Sole; passo 46.11). Una chiave che finisce in `.day` dice di giorno cio' che la sua base dice della notte: la sceglie `dice` (`MeteoPeriodo.ts`). A schermo "di giorno", non "col Sole alto": si giudica dall'alba al tramonto (Marco, 30/12/2026).
 
 ## frontend/src/i18n/it-guscio.ts
 
@@ -20334,6 +20423,8 @@ Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 2
 - `[data-formato="telefono"] .al-imp-riga.al-imp__nina-blocco-1` regola: Settings › N.I.N.A. on the phone, till step 48: a computer and its address in one column, as v76; the 240 px label sends the address and «Spegni» out of the 390 screen.
 - `[data-formato="telefono"] .al-imp__riga-10 b` regola: Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs under Sposta and out of the card.
 - `[data-formato="telefono"] .al-imp__sel-riga` regola: Settings › frame selection on the phone, till step 48: a criterion row in one column, the v139 three columns (200 px label) leave the 390 screen.
+- `[data-formato="telefono"] .al-meteo__riga-26 .al-dash__scala` regola: The hours under the Weather's chart on the phone, each at its own place as on the desktop; in its row only, or the Dashboard's small chart would lose its own.
+- `[data-formato="telefono"] .al-meteo__riga-26 .al-dash__scala-voce` regola: (di Design, senza commento)
 - `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4)))` regola: Planner Criteri on the phone (Issue #138): four segments overflow 298 px and «Non conta» is cut; they go in two by two, each centred in its cell.
 - `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4))) > *` regola: Each of the four segments centres its label in its cell.
 - `[data-formato="telefono"] .al-plan__strato-44` regola: The phone's Setup virtuale (v84 438) takes the whole width between the margins.

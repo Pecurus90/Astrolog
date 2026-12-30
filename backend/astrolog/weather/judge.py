@@ -2,7 +2,7 @@
 the others weigh beside it with their word and their hours, and never change it."""
 
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
@@ -43,11 +43,13 @@ class Measure(StrEnum):
 
 
 class NightValue(StrEnum):
-    """How a measure says the night: the cold and the visibility at their lowest."""
+    """How a measure says the night: the cold and the visibility at their lowest; the heat of a day
+    at its highest."""
 
     MEAN = "mean"
     TOTAL = "total"
     MIN = "min"
+    MAX = "max"
 
 
 class Curve(StrEnum):
@@ -325,13 +327,15 @@ def _as_bad(scale: Scale, h: Hour, worst: Verdict | None) -> bool:
 
 
 def _value(scale: Scale, values: Sequence[float]) -> float | None:
-    """The night's value of a measure (mean, total or minimum), as shown; None without values."""
+    """The night's value of a measure, as its scale says it (`NightValue`), as shown; None without
+    values."""
     if not values:
         return None
     by = {
         NightValue.MEAN: lambda: sum(values) / len(values),
         NightValue.TOTAL: lambda: sum(values),
         NightValue.MIN: lambda: min(values),
+        NightValue.MAX: lambda: max(values),
     }
     return _shown(scale, by[scale.night]())
 
@@ -386,24 +390,31 @@ def _axis(scale: Scale, shown: Sequence[Hour]) -> tuple[float | None, float | No
     return (min(seen), max(seen)) if seen else (None, None)
 
 
-def _spans(scale: Scale, night: Sequence[Hour], after: dict[str, str]) -> list[Span]:
-    """Each unbroken run of a bad word, in time order: two runs are two spans, never one
-    interval wider than its hours."""
+def runs(
+    hours: Sequence[Hour], word: Callable[[Hour], Verdict | None], after: Mapping[str, str]
+) -> list[Span]:
+    """Each unbroken run of one word, in time order: two runs are two spans, never one interval
+    wider than its hours. A gap in `hours` breaks it too: a Sun that sets after midnight."""
     found: list[Span] = []
     run: list[Hour] = []
-    word: str | None = None
-    for h in [*night, None]:
-        now = None if h is None else hour_level(scale, h)
-        bad = now if now in (MARGINAL, NOGO) else None
-        if run and word and bad != word:
-            since, until, count = when(run, lambda _: True, after)
-            if since is not None and until is not None:
-                found.append(Span(word, since, until, count))
-            run = []
-        if h is not None and bad is not None:
-            run.append(h)
-        word = bad
+    for h, following in zip(hours, [*hours[1:], None], strict=False):
+        said = word(h)
+        if said is None:
+            continue
+        run.append(h)
+        if following and word(following) == said and after.get(h.at) == following.at:
+            continue
+        since, until, count = when(run, lambda _: True, after)
+        if since is not None and until is not None:
+            found.append(Span(said, since, until, count))
+        run = []
     return found
+
+
+def _bad_word(scale: Scale, h: Hour) -> Verdict | None:
+    """The hour's word when it is a bad one."""
+    said = hour_level(scale, h)
+    return said if said in (MARGINAL, NOGO) else None
 
 
 def _night(
@@ -431,7 +442,7 @@ def _night(
     known_span = when(night, lambda h: scale.read(h) is not None, after)
     peak_span = when(night, lambda h: peak_h is not None and h.at == peak_h.at, after)
     axis_min, axis_max = _axis(scale, shown)
-    spans = _spans(scale, night, after) if scale.steps else []
+    spans = runs(night, lambda h: _bad_word(scale, h), after) if scale.steps else []
     # the word's own runs, else the hours as bad as it: what the page lists
     said = [s.hours for s in spans if s.level == worst] or [at_level[2]]
     return MeasureNight(
@@ -494,13 +505,39 @@ def _seeing_from_jet(m: MeasureNight, judged: Sequence[MeasureNight]) -> Measure
 
 
 def measures(hours: Sequence[Hour], summary: Summary, rule: levels.MoonRule) -> list[MeasureNight]:
-    """The clouds and the low clouds first, then the judged measures from the worst word, earliest
-    first, then the neutral ones. The Moon is left out when it is never up in the window."""
+    """The night's measures, on the window its verdict judged."""
     night, _ = window(hours)
     shown = shown_hours(hours, summary)
+    scales_read = (table(rule).values(), NEUTRAL.values())
+    return measures_over(hours, night, shown, summary.cloud_total_pct, scales_read)
+
+
+# The Sun's day is judged on the night's scales, seeing included (meteo.md, "Il Sole"), but for the
+# dew, which the Sun dries, and the Moon.
+DAY_SCALES = [s for s in SCALES.values() if s.code not in (Measure.CONDENSATION, Measure.MOON)]
+# Its neutral ones: the heat at its highest, no dew point.
+DAY_NEUTRAL = [
+    replace(s, lower_is_worse=False, night=NightValue.MAX, second=None)
+    if s.code == Measure.TEMPERATURE
+    else s
+    for s in NEUTRAL.values()
+    if s.code != Measure.DEW_POINT
+]
+
+
+def measures_over(
+    hours: Sequence[Hour],
+    night: Sequence[Hour],
+    shown: Sequence[Hour],
+    cloud_pct: float | None,
+    scales_read: tuple[Iterable[Scale], Iterable[Scale]],
+) -> list[MeasureNight]:
+    """The clouds and the low clouds first, then the judged measures from the worst word, earliest
+    first, then the neutral ones. The Moon is left out when it is never up in the window."""
     after = {h.at: n.at for h, n in zip(hours, hours[1:], strict=False)}
-    clouds_said = cloud_word(summary.cloud_total_pct)
-    judged = [_night(s, night, shown, after, clouds_said) for s in table(rule).values()]
+    clouds_said = cloud_word(cloud_pct)
+    judged_scales, neutral_scales = scales_read
+    judged = [_night(s, night, shown, after, clouds_said) for s in judged_scales]
     judged = [
         _seeing_from_jet(m, judged) for m in judged if m.code != Measure.MOON or m.known_hours
     ]
@@ -511,7 +548,7 @@ def measures(hours: Sequence[Hour], summary: Summary, rule: levels.MoonRule) -> 
             m.since or "~",
         )
     )
-    return [*clouds, *rest, *(_night(s, night, shown, after, None) for s in NEUTRAL.values())]
+    return [*clouds, *rest, *(_night(s, night, shown, after, None) for s in neutral_scales)]
 
 
 @dataclass(frozen=True, slots=True)

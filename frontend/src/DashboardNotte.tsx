@@ -6,7 +6,7 @@ import {
   useState,
 } from "react"
 
-import { bandeDi, chiaveDelleFasce, confiniDi } from "./CieloFasce"
+import { bandeDi, chiaveDelleFasce, confiniDi, ScalaDelleOre, tacchiDi } from "./CieloFasce"
 import { Carta } from "./componenti/Carta"
 import { lineaSpezzata } from "./componenti/disegno"
 import {
@@ -249,16 +249,6 @@ function areaDi(prima: Serie | undefined, y: (v: number) => number): string {
   const p = prima.punti
   const su = p.map((q) => `L${q.x.toFixed(1)} ${y(q.v).toFixed(1)}`).join(" ")
   return `M${p[0]?.x ?? 0} 195 ${su} L${p[p.length - 1]?.x ?? 0} 195 Z`
-}
-
-/** Every two whole hours, read in the site's zone from the curve's steps. */
-function tacchiDi(passi: { at: string }[], x: (iso: string) => number) {
-  return passi
-    .filter((p) => {
-      const o = oraDelSito(p.at)
-      return o.endsWith(":00") && Number(o.slice(0, 2)) % 2 === 0
-    })
-    .map((p) => ({ h: oraDelSito(p.at).slice(0, 2), x: x(p.at) / 10 }))
 }
 
 /** The shooting band's stretches, in percent of the chart: from, length, broad or narrow. */
@@ -637,17 +627,7 @@ export function DashboardNotte({
       <div className="al-colonna al-spazio-3">
         {g.disegnato && <Grafico g={g} />}
         <div className="al-dash__riga-5 al-tinta--prot-tenue" aria-hidden="true">
-          <span className="al-dash__scala al-flessibile">
-            {g.tacchi.map((h) => (
-              <span
-                key={h.x}
-                className="al-dash__scala-voce"
-                style={{ "--scala-x": `${h.x}%` } as CSSProperties}
-              >
-                {h.h}
-              </span>
-            ))}
-          </span>
+          <ScalaDelleOre tacchi={g.tacchi} />
         </div>
         <div className="al-comune__riga-37">
           {g.chiave.map((k) => (

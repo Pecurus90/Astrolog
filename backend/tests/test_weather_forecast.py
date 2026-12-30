@@ -69,7 +69,7 @@ def db(tmp_path):
 def righe(conn):
     return conn.execute(
         "SELECT night_date, source, fetched_at, hourly_json, summary_json FROM weather_nights"
-        " ORDER BY source, night_date"
+        " WHERE kind <> 'day' ORDER BY source, night_date"
     ).fetchall()
 
 

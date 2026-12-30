@@ -395,7 +395,7 @@ export function CartaDelQuando({
         </span>
       </div>
       <Prossime
-        titolo={t(corpo === "sun" ? "solar.days.sun" : "ui.nights.next")}
+        titolo={t(corpo === "sun" ? "ui.nights.next.day" : "ui.nights.next")}
         qui={qui}
         at={at}
         onOra={onOra}

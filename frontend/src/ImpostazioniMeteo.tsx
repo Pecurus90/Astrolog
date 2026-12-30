@@ -1,45 +1,51 @@
 import { Link, useLocation } from "react-router"
 
+import { useRileggi } from "./api/previsione"
 import { CartaImpostazioni } from "./ImpostazioniComune"
+import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Tema } from "./componenti/Tema"
 import { t } from "./i18n"
+import { usePreferenze } from "./preferenze"
+
+/** What Meteo opens on, as the setting writes it, with its word. */
+const VISTE = [
+  { v: "deep_sky", l: "ui.word.deepSky" },
+  { v: "sun", l: "ui.word.sun" },
+] as const
 
 /**
- * **Meteo** (tavola Impostazioni v82, 131-138 and 332-341): where Meteo opens, and the sources.
- * Deep sky is the only page there is: Sole stays off until the Sun arrives (DECISIONI 9.8), so
- * there is nothing to save yet. The Meteoblue key lives in Servizi only.
+ * **Meteo** (tavola Impostazioni v82, 131-138 and 332-341): where Meteo opens, deep sky or the
+ * Sun, saved at the touch; and the sources. The Meteoblue key lives in Servizi only.
  */
 export function Meteo() {
   const formato = useFormato()
   const tel = formato === "telefono"
   const search = useLocation().search
+  const apre = usePreferenze().data?.values.weather_opens
+  const rileggi = useRileggi()
+  const scrivi = useScriviImpostazioni(() => void rileggi())
   const scelte = (
     <span
       role="radiogroup"
       aria-label={t("settings.weather.opens")}
       className="al-scelta al-scelta--linguette al-scelta--sottili"
     >
-      <a
-        href="#"
-        role="radio"
-        aria-checked="true"
-        onClick={gesto(() => {})}
-        className="al-scelta__voce"
-      >
-        {t("ui.word.deepSky")}
-      </a>
-      <a
-        href="#"
-        role="radio"
-        aria-checked="false"
-        aria-disabled="true"
-        onClick={gesto(() => {})}
-        className="al-scelta__voce"
-      >
-        {t("ui.word.sun")}
-      </a>
+      {VISTE.map(({ v, l }) => (
+        <a
+          key={v}
+          href="#"
+          role="radio"
+          aria-checked={apre === v}
+          onClick={gesto(() => {
+            if (apre !== v) scrivi.mutate({ weather_opens: v })
+          })}
+          className="al-scelta__voce"
+        >
+          {t(l)}
+        </a>
+      ))}
     </span>
   )
   const servizi = (
@@ -68,9 +74,6 @@ export function Meteo() {
               </span>
               {scelte}
               <span className="al-testo al-testo--nota al-testo--tenue">
-                {t("settings.weather.sunOff")}
-              </span>
-              <span className="al-testo al-testo--nota al-testo--tenue">
                 {t("settings.weather.sources.phone")}
               </span>
               {servizi}
@@ -82,9 +85,6 @@ export function Meteo() {
                   {t("settings.weather.opens")}
                 </span>
                 {scelte}
-                <span className="al-testo al-testo--nota al-testo--tenue">
-                  {t("settings.weather.sunOff")}
-                </span>
               </span>
               <span className="al-testo al-testo--piccolo al-testo--tenue">
                 {t("settings.weather.sources")}

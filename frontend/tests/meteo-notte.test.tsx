@@ -13,7 +13,8 @@ import type { Notte } from "../src/MeteoDati"
 import type { WeatherOut as Meteo } from "../src/api/tipi"
 import { nomeDellaMisura } from "../src/MeteoDati"
 import { LaNotte, spenta } from "../src/MeteoNotte"
-import { NOTTE, TENDENZA, banda, misura } from "./meteo-banco"
+import type { Giorno, Periodo } from "../src/MeteoPeriodo"
+import { GIORNO, NOTTE, TENDENZA, banda, misura } from "./meteo-banco"
 
 afterEach(cleanup)
 afterEach(() => vi.unstubAllGlobals())
@@ -68,7 +69,7 @@ describe("spenta: perche' una misura non va sul grafico", () => {
 })
 
 type Prove = {
-  notte?: Notte
+  notte?: Periodo
   detto?: Meteo
   prima?: boolean
   telefono?: boolean
@@ -101,7 +102,11 @@ function disegnaLaNotte(p: Prove = {}) {
       intera={p.intera ?? false}
     />,
   )
-  return { sguardo, scegliObiettivo, carta: screen.getByRole("region", { name: "La notte" }) }
+  return {
+    sguardo,
+    scegliObiettivo,
+    carta: screen.getByRole("region", { name: /^(La notte|Il giorno)$/ }),
+  }
 }
 
 const testi = (c: HTMLElement, sel: string) =>
@@ -132,19 +137,6 @@ describe("La notte: l'obiettivo e il numero grande", () => {
     expect(pillola(no)?.textContent).toMatch(/^✕ /)
     expect(pillola(no)?.className).toContain("al-pillola--non-adatta")
   })
-  it("il Sole: la parola sola, la pillola col punto di domanda, niente grafico ne' scala", () => {
-    const { carta } = disegnaLaNotte({ obiettivo: "sole" })
-    expect(carta.querySelector(".al-meteo__testo-3")?.textContent).toBe("Il Sole")
-    expect(grande(carta)?.textContent).toBe("Non disponibile")
-    expect(pillola(carta)?.textContent).toBe("? Sole non disponibile")
-    expect(pillola(carta)?.className).toContain("al-pillola--mancante")
-    expect(carta.querySelector(".al-meteo__testo-5")?.textContent).toBe(
-      "Il meteo del Sole arriva col Sistema solare. Fino ad allora qui non c'è un verdetto.",
-    )
-    expect(carta.querySelector("svg")).toBeNull()
-    expect(within(carta).queryByRole("group", { name: "Sul grafico" })).toBeNull()
-    expect(carta.querySelector(".al-comune__riga-36")).toBeNull()
-  })
   it("la Luna della notte sta sotto il numero solo in Deep sky", () => {
     const luna = misura("moon", {
       level: "nogo",
@@ -156,11 +148,11 @@ describe("La notte: l'obiettivo e il numero grande", () => {
     const n = notte({ shooting: "mixed", measures: [...NOTTE.measures, luna] })
     expect(disegnaLaNotte({ notte: n }).carta.querySelector(".al-comune__riga-36")).not.toBeNull()
     cleanup()
-    expect(
-      disegnaLaNotte({ notte: n, obiettivo: "sole" }).carta.querySelector(".al-comune__riga-36"),
-    ).toBeNull()
+    const giorno = { ...GIORNO, measures: [...GIORNO.measures, luna] } as unknown as Giorno
+    const { carta } = disegnaLaNotte({ notte: giorno, obiettivo: "sole" })
+    expect(carta.querySelector(".al-comune__riga-36")).toBeNull()
   })
-  it("l'obiettivo scelto e' acceso, l'altro si sceglie; a riga intera non c'e'", () => {
+  it("l'obiettivo scelto e' acceso, l'altro si sceglie; anche a riga intera, o il Sole non si aprirebbe", () => {
     const { carta, scegliObiettivo } = disegnaLaNotte()
     const scelta = within(carta).getByRole("tablist", { name: "Obiettivo" })
     const [deep, sole] = within(scelta).getAllByRole("tab")
@@ -176,7 +168,7 @@ describe("La notte: l'obiettivo e il numero grande", () => {
     )
     cleanup()
     const intera = disegnaLaNotte({ intera: true }).carta
-    expect(within(intera).queryByRole("tablist", { name: "Obiettivo" })).toBeNull()
+    expect(within(intera).getByRole("tablist", { name: "Obiettivo" })).toBeTruthy()
   })
   it("sul telefono il numero e' piu' piccolo, e senza verdetto ancora di piu'", () => {
     expect(grande(disegnaLaNotte({ telefono: true }).carta)?.style.fontSize).toBe("48px")

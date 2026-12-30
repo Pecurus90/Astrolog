@@ -1,6 +1,26 @@
 
 backend/astrolog/api/models_statistics.py StatisticsOut -> frontend/src/StatisticheCielo.tsx comeSiMisura: diversa perche' e' la risposta di tutta la pagina; quella scrive la regola del Bortle misurato
 backend/astrolog/api/statistics.py statistics -> backend/astrolog/spine/stats_year.py compared: diversa perche' e' la rotta che raccoglie tutta la pagina; quella taglia l'anno di confronto allo stesso giorno
+frontend/src/CieloFasce.tsx Tacco -> frontend/src/DashboardMeteo.tsx Voce: diversa perche' e' un'ora sotto il grafico grande, sempre centrata; quella una voce del grafico piccolo, col lato a cui si appoggia
+frontend/src/CieloFasce.tsx Tacco -> frontend/src/MeteoCielo.tsx oreSotto: diversa perche' e' la forma di un'ora scritta; quella ne sceglie l'elenco per il Meteo
+frontend/src/CieloFasce.tsx Tacco -> frontend/src/CieloFasce.tsx ScalaDelleOre: diversa perche' e' la forma di un'ora scritta; quella le disegna
+frontend/src/CieloFasce.tsx Tacco -> backend/astrolog/pipeline/card.py iso: diversa perche' e' il posto di un'ora sotto un grafico; quella legge la sensibilita' ISO da un header
+frontend/src/CieloFasce.tsx Tacco -> backend/astrolog/spine/search.py _year: diversa perche' e' il posto di un'ora sotto un grafico; quella legge un anno da una ricerca
+frontend/src/CieloFasce.tsx tacchiDi -> frontend/src/PlannerDati.ts oreDellAsse: diversa perche' prende le ore che si dividono per il passo (08, 12, 16) sulla scala di chi chiama; quella un'ora ogni tante dall'inizio della traccia, sulla sua scala
+frontend/src/CieloFasce.tsx tacchiDi -> frontend/src/CieloFasce.tsx ScalaDelleOre: diversa perche' sceglie le ore e il loro posto; quella le disegna
+frontend/src/CieloFasce.tsx tacchiDi -> frontend/src/RicercaCurva.tsx oraDi: diversa perche' sceglie le ore intere sotto un grafico; quella scrive un'ora UT
+frontend/src/CieloFasce.tsx tacchiDi -> frontend/src/PianoDellaNotteDati.ts daA: diversa perche' sceglie le ore intere sotto un grafico; quella scrive da che ora a che ora
+frontend/src/CieloFasce.tsx tacchiDi -> frontend/src/StatisticheDati.ts voceDopo: diversa perche' sceglie le ore sotto un grafico; quella dice a quale voce porta un tasto
+frontend/src/CieloFasce.tsx ScalaDelleOre -> frontend/src/MeteoCielo.tsx oreSotto: diversa perche' disegna le ore; quella le sceglie per il Meteo
+frontend/src/CieloFasce.tsx ScalaDelleOre -> frontend/src/ImpostazioniPlanner.tsx fuori: diversa perche' disegna le ore sotto un grafico; quella scrive fra quali numeri sta un campo delle Impostazioni
+frontend/src/CieloFasce.tsx ScalaDelleOre -> frontend/src/PlannerSolareTesti.ts voceDellaScala: diversa perche' disegna le ore sotto un grafico; quella dice i secondi d'arco per pixel
+frontend/src/CieloFasce.tsx ScalaDelleOre -> frontend/src/PlannerInquadraSetup.tsx campoEScala: diversa perche' disegna le ore sotto un grafico; quella scrive campo e scala di un setup
+frontend/src/CieloFasce.tsx ScalaDelleOre -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' disegna solo le ore sotto un grafico; quella e' la carta intera, che la usa
+frontend/src/MeteoCielo.tsx oreSotto -> frontend/src/MeteoGiorno.ts ore: diversa perche' sceglie le ore scritte sotto il grafico; quella scrive quante ore buone
+frontend/src/MeteoCielo.tsx oreSotto -> frontend/src/MeteoGiorno.ts oreDellaTessera: diversa perche' sceglie le ore scritte sotto il grafico; quella dice le ore buone sulla tessera della striscia
+frontend/src/MeteoCielo.tsx oreSotto -> frontend/src/CieloFasce.tsx ScalaDelleOre: diversa perche' sceglie le ore del Meteo; quella le disegna
+frontend/src/MeteoCielo.tsx oreSotto -> frontend/src/MeteoCielo.tsx scalaDelCielo: diversa perche' sceglie le ore scritte sotto; quella e' la scala su cui le posa
+frontend/src/MeteoCielo.tsx oreSotto -> frontend/src/StatisticheDati.ts oreSullaPila: diversa perche' sono ore dell'orologio sotto un grafico; quella una durata sopra una pila
 backend/astrolog/spine/stats_facts.py StatsSpot -> frontend/src/api/statistiche.ts PuntiDellaLinea: diversa perche' e' il modello del punto; quella e' il suo tipo generato, a elenco, nel frontend
 backend/astrolog/spine/stats_facts.py StatsSpot -> backend/astrolog/spine/stats_year.py StatsRunning: diversa perche' e' un punto solo; quella il cumulato intero, che di questi punti ne porta molti
 backend/astrolog/spine/stats_facts.py StatsSpot -> backend/astrolog/spine/tower_charts.py TowerPoint: diversa perche' x e' 0-1 lungo il periodo e il valore c'e' sempre; quella ha un istante, y dall'alto e il buco
@@ -322,7 +342,7 @@ frontend/src/StatisticheDati.ts postoSu -> frontend/src/StatisticheGrafico.tsx C
 frontend/src/StatisticheDati.ts postoSu -> frontend/src/StatisticheDati.ts barra: diversa perche' mette il riquadro sopra una voce; quella il rettangolo di una barra
 frontend/src/StatisticheDati.ts postoSu -> frontend/src/cupola/segni.ts Posto: diversa perche' calcola dove sta un riquadro; quella e' lo spazio chiesto attorno a un segno della cupola
 frontend/src/StatisticheDati.ts voceDopo -> frontend/src/RicercaCurva.tsx oraDi: diversa perche' dice a quale voce porta un tasto; quella scrive un'ora UT
-frontend/src/StatisticheDati.ts voceDopo -> frontend/src/DashboardNotte.tsx tacchiDi: diversa perche' dice a quale voce porta un tasto; quella dove stanno le ore sotto una curva
+frontend/src/StatisticheDati.ts voceDopo -> frontend/src/CieloFasce.tsx tacchiDi: diversa perche' dice a quale voce porta un tasto; quella dove stanno le ore sotto una curva
 frontend/src/StatisticheDati.ts voceDopo -> frontend/src/MeteoCielo.tsx tastoDelCielo: diversa perche' si muove fra voci in righe, anche su e giu'; quella sposta il filo di un'ora, ed Esc torna alla notte
 frontend/src/StatisticheDati.ts voceDopo -> frontend/src/Dashboard.tsx PerCominciare: diversa perche' dice a quale voce porta un tasto; quella e' la carta dei primi passi
 frontend/src/StatisticheDati.ts voceDopo -> frontend/src/PlannerInquadraSchema.tsx passoInArcmin: diversa perche' dice a quale voce porta un tasto; quella il passo della griglia del cielo
@@ -24860,3 +24880,552 @@ frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/api/solare.ts useAttivi
 backend/astrolog/solar_activity.py _instant -> backend/astrolog/clock.py iso_z: diversa perche' legge un istante scritto da NOAA, anche senza la Z; per scriverlo usa iso_z
 backend/astrolog/solar_activity.py _instant -> backend/astrolog/clock.py parse_iso: diversa perche' gli istanti di NOAA sono UTC anche senza la Z, e qui si dice; il risultato e' un testo, non un istante
 backend/astrolog/solar_activity.py _instant -> backend/astrolog/ephemeris/in_field.py mid_instant: diversa perche' riscrive un istante di NOAA; quella calcola la meta' della posa di un frame
+backend/astrolog/api/models_weather.py WeatherBestSeeingOut -> backend/astrolog/weather/day_view.py _best_seeing: diversa perche' forma della risposta; quella la calcola
+backend/astrolog/api/models_weather.py WeatherBestSeeingOut -> frontend/src/PlannerSolareQuando.tsx PillolaDelSeeing: diversa perche' dato API; quella disegna una pillola
+backend/astrolog/api/models_weather.py WeatherBestSeeingOut -> frontend/src/MeteoGiorno.ts sottoLeOreBuone: diversa perche' dato API; quella scrive la frase
+backend/astrolog/api/models_weather.py WeatherBestSeeingOut -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' dato API; quella e' una nota sui setup
+backend/astrolog/api/models_weather.py WeatherBestSeeingOut -> backend/astrolog/api/models_gear_numbers.py Sampling: diversa perche' un'ora col suo seeing; quello e' la scala di un setup, nessun campo comune
+backend/astrolog/api/models_weather.py WeatherDayOut -> backend/astrolog/api/models_weather.py WeatherNightOut: diversa perche' giorno del Sole con ore buone; quella ha posa, Luna, setup
+backend/astrolog/api/models_weather.py WeatherDayOut -> backend/astrolog/weather/day_view.py summary_of: diversa perche' forma della risposta; quella la calcola
+backend/astrolog/api/models_weather.py WeatherDayOut -> backend/astrolog/api/models_weather.py WeatherSkyOut: diversa perche' quella e' il cielo di una notte con le ore usabili
+backend/astrolog/api/models_weather.py WeatherDayOut -> frontend/src/MeteoPeriodo.ts Giorno: diversa perche' quello e' il tipo TS preso da questo via OpenAPI
+backend/astrolog/api/models_weather.py WeatherDayOut -> backend/astrolog/api/models_weather.py WeatherHourOut: diversa perche' un giorno; quella e' una sua ora
+backend/astrolog/api/models_weather.py WeatherOut -> backend/astrolog/api/weather.py weather: diversa perche' forma della risposta; quella e' la rotta
+backend/astrolog/api/models_weather.py WeatherOut -> frontend/src/api/tipi.ts WeatherOut: diversa perche' quello e' il tipo TS generato da questo
+backend/astrolog/api/models_weather.py WeatherOut -> frontend/src/MeteoDati.ts avvisoDellaPagina: diversa perche' dato API; quella sceglie un avviso
+backend/astrolog/api/models_weather.py WeatherOut -> backend/astrolog/api/models_weather.py WeatherDayOut: diversa perche' la risposta intera; quello e' un suo giorno
+backend/astrolog/api/models_weather.py WeatherOut -> frontend/src/DashboardMeteo.tsx mancanzaDelMeteo: diversa perche' dato API; quella dice perche' manca
+backend/astrolog/api/sun_card.py in_sky -> backend/astrolog/ephemeris/sun.py civil_day: diversa perche' la usa e ne scrive la forma della carta
+backend/astrolog/api/sun_card.py in_sky -> backend/astrolog/weather/day_view.py _sky_of: diversa perche' carta della Dashboard; quella aggiunge fasce e curva del Meteo
+backend/astrolog/api/sun_card.py in_sky -> backend/astrolog/ephemeris/sun.py SunDay: diversa perche' legge quel dato, non lo ripete
+backend/astrolog/api/sun_card.py in_sky -> backend/astrolog/weather/day_view.py rebuild: diversa perche' solo alba e tramonto; quella scrive la tabella
+backend/astrolog/api/weather.py _day -> backend/astrolog/api/weather.py _night: diversa perche' campi del giorno; quella toglie posa, eventi, setup
+backend/astrolog/api/weather.py _day -> frontend/src/MisureDati.ts linea: diversa perche' riga di tabella in API; quella disegna una linea
+backend/astrolog/api/weather.py _day -> backend/astrolog/api/models_weather.py WeatherNightOut: diversa perche' costruisce un giorno; quello e' il modello della notte
+backend/astrolog/api/weather.py _day -> backend/astrolog/pipeline/night_measures.py _trend: diversa perche' la tendenza li' e' una curva di misure dei frame
+backend/astrolog/api/weather.py _day -> backend/astrolog/spine/night_measures_read.py _stat: diversa perche' quella riassume una misura dei frame
+backend/astrolog/api/weather.py _days -> backend/astrolog/api/sky_events.py _sky: diversa perche' legge i giorni del meteo; quella riscrive eventi
+backend/astrolog/api/weather.py _days -> backend/astrolog/spine/research_campaigns.py _days: diversa perche' elenco di giorni; quella conta i giorni passati
+backend/astrolog/api/weather.py _days -> backend/astrolog/weather/history.py last_due: diversa perche' quella e' l'ultima notte da chiedere all'archivio
+backend/astrolog/api/weather.py _days -> backend/astrolog/clock.py relative_day: diversa perche' quella dice oggi o ieri di un istante; qui oggi o domani di una data
+backend/astrolog/api/weather.py _days -> backend/astrolog/spine/moon_calendar.py nights_of: diversa perche' quella elenca le notti di due mesi
+backend/astrolog/api/weather.py weather -> backend/astrolog/api/models_weather.py WeatherOut: diversa perche' rotta; quello e' il suo modello
+backend/astrolog/api/weather.py weather -> backend/astrolog/api/backup.py _home_zone: diversa perche' quella legge solo il fuso
+backend/astrolog/api/weather.py weather -> backend/astrolog/api/settings.py forecast_follows: diversa perche' legge; quella riscrive la previsione
+backend/astrolog/api/weather.py weather -> backend/astrolog/weather/joined.py model_rows: diversa perche' legge le viste scritte; quella la serie grezza
+backend/astrolog/api/weather.py weather -> backend/astrolog/site_of.py home_site: diversa perche' la chiama per sapere il sito
+backend/astrolog/clock.py night_window -> backend/astrolog/ephemeris/target.py Night: diversa perche' quella tiene il risultato con un sito
+backend/astrolog/clock.py night_window -> backend/astrolog/api/models_search.py FoundNight: diversa perche' quella e' un risultato di ricerca
+backend/astrolog/clock.py night_window -> backend/astrolog/spine/body_sky.py _Window: diversa perche' quella e' la riga di una finestra gia' fatta
+backend/astrolog/clock.py night_window -> backend/astrolog/api/tonight.py _next: diversa perche' quella cerca una notte per la Luna
+backend/astrolog/clock.py night_window -> backend/astrolog/weather/verdict.py shown: diversa perche' quella dice le ore disegnate
+backend/astrolog/clock.py day_window -> backend/astrolog/spine/project_sky.py Nights._midnight: diversa perche' inizio e durata del giorno; quella e' la mezzanotte dentro una notte
+backend/astrolog/clock.py day_window -> backend/astrolog/ephemeris/sun.py SunDay: diversa perche' solo orologio; quello e' il Sole di quel giorno
+backend/astrolog/clock.py day_window -> backend/astrolog/api/sun_card.py _midnight: diversa perche' da' anche le ore vere; quella un istante solo
+backend/astrolog/clock.py day_window -> backend/astrolog/clock.py midnight_of: diversa perche' quella e' la mezzanotte dopo il nome della notte
+backend/astrolog/clock.py day_window -> backend/astrolog/weather/day_view.py rebuild: diversa perche' quella la chiama e scrive la tabella
+backend/astrolog/clock.py _from_hour -> backend/astrolog/api/sun_card.py _midnight: diversa perche' inizio a un'ora data e durata vera; quella solo la mezzanotte
+backend/astrolog/clock.py _from_hour -> backend/astrolog/spine/tower_charts.py TowerHour: diversa perche' quella e' una tacca dell'asse
+backend/astrolog/clock.py _from_hour -> backend/astrolog/spine/body_sky.py _windows: diversa perche' quella elenca cinque finestre di un corpo
+backend/astrolog/clock.py _from_hour -> backend/astrolog/clock.py midnight_of: diversa perche' quella da' un istante, None senza fuso
+backend/astrolog/clock.py _from_hour -> backend/astrolog/api/sky_events.py _day: diversa perche' quella e' l'inizio di un giorno in UTC
+backend/astrolog/ephemeris/sun.py SunDay -> backend/astrolog/weather/day_view.py _sky_of: diversa perche' il dato; quella lo scrive per la pagina
+backend/astrolog/ephemeris/sun.py SunDay -> backend/astrolog/ephemeris/sun.py civil_day: diversa perche' il dato che quella restituisce
+backend/astrolog/ephemeris/sun.py SunDay -> backend/astrolog/clock.py day_window: diversa perche' quella e' solo orologio
+backend/astrolog/ephemeris/sun.py SunDay -> backend/astrolog/api/sun_card.py in_sky: diversa perche' quella lo legge per la carta
+backend/astrolog/ephemeris/sun.py SunDay -> frontend/src/DashboardSole.tsx pilloleDelGiorno: diversa perche' quella scrive pillole sull'attivita' solare
+backend/astrolog/ephemeris/sun.py civil_day -> backend/astrolog/ephemeris/sun.py SunDay: diversa perche' il calcolo; quello e' il suo risultato
+backend/astrolog/ephemeris/sun.py civil_day -> backend/astrolog/api/sun_card.py in_sky: diversa perche' quella ora chiama questa, il conto e' uno
+backend/astrolog/ephemeris/sun.py civil_day -> backend/astrolog/weather/day_view.py _sky_of: diversa perche' quella taglia il risultato alle ore disegnate
+backend/astrolog/ephemeris/sun.py civil_day -> backend/astrolog/ephemeris/sun.py night_bands: diversa perche' da' anche alba, tramonto e curva dallo stesso campionamento
+backend/astrolog/ephemeris/sun.py civil_day -> backend/astrolog/clock.py day_window: diversa perche' quella da' solo inizio e durata
+backend/astrolog/weather/day_view.py window -> frontend/src/MeteoGiorno.ts oreDellaTessera: diversa perche' quella scrive un testo
+backend/astrolog/weather/day_view.py window -> backend/astrolog/weather/view.py _hours_json: diversa perche' sceglie ore; quella le scrive
+backend/astrolog/weather/day_view.py window -> backend/astrolog/api/models_weather.py WeatherDayOut: diversa perche' quello e' il modello della risposta
+backend/astrolog/weather/day_view.py window -> backend/astrolog/weather/verdict.py window: diversa perche' ore intere col Sole su; quella le ore di buio
+backend/astrolog/weather/day_view.py window -> backend/astrolog/spine/stats_facts.py by_use: diversa perche' quella somma ore per setup
+backend/astrolog/weather/day_view.py shown -> backend/astrolog/api/models_weather.py WeatherDayOut: diversa perche' quello e' il modello della risposta
+backend/astrolog/weather/day_view.py shown -> backend/astrolog/weather/day_view.py window: diversa perche' ore disegnate, crepuscolo compreso; quella le giudicate
+backend/astrolog/weather/day_view.py shown -> backend/astrolog/spine/night_light.py of: diversa perche' quella mette le ore sulla griglia del piano
+backend/astrolog/weather/day_view.py shown -> backend/astrolog/weather/verdict.py Summary: diversa perche' quello e' il sunto di una notte
+backend/astrolog/weather/day_view.py shown -> backend/astrolog/ephemeris/sun.py SunEvents: diversa perche' quelli sono istanti del Sole di notte
+backend/astrolog/weather/day_view.py _good_runs -> backend/astrolog/spine/project_ahead.py _runs: diversa perche' tratti di ore; quella mesi ciclici
+backend/astrolog/weather/day_view.py _good_runs -> backend/astrolog/spine/project_ahead.py window_until: diversa perche' quella ragiona sui mesi di una stagione
+backend/astrolog/weather/day_view.py _good_runs -> backend/astrolog/weather/day_view.py summary_of: diversa perche' quella la chiama per il sunto
+backend/astrolog/weather/day_view.py _good_runs -> backend/astrolog/weather/judge.py runs: diversa perche' la chiama con la parola 'buona'; quella spezza i tratti per tutti
+backend/astrolog/weather/day_view.py _good_runs -> backend/astrolog/spine/project_ahead.py best_run: diversa perche' tutti i tratti di ore buone; quella il tratto migliore di mesi
+backend/astrolog/weather/day_view.py _best_seeing -> backend/astrolog/api/models_weather.py WeatherBestSeeingOut: diversa perche' calcola; quello e' la forma
+backend/astrolog/weather/day_view.py _best_seeing -> frontend/src/MeteoGiorno.ts sottoLeOreBuone: diversa perche' quella scrive la frase
+backend/astrolog/weather/day_view.py _best_seeing -> frontend/src/PlannerSolareQuando.tsx PillolaDelSeeing: diversa perche' quella disegna una pillola
+backend/astrolog/weather/day_view.py _best_seeing -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' quella e' una nota sui setup
+backend/astrolog/weather/day_view.py _best_seeing -> backend/astrolog/weather/setups.py judged: diversa perche' l'ora col seeing minore; quella giudica i setup
+backend/astrolog/weather/day_view.py _word -> backend/astrolog/spine/night_light.py _spans: diversa perche' parola di un'ora; quella unisce ore uguali
+backend/astrolog/weather/day_view.py _word -> backend/astrolog/weather/day_view.py _is_good: diversa perche' la parola; quella chiede se e' buona
+backend/astrolog/weather/day_view.py _word -> backend/astrolog/weather/judge.py _bad_word: diversa perche' la parola della Trasparenza dell'ora; quella di una misura, solo se cattiva
+backend/astrolog/weather/day_view.py _word -> backend/astrolog/weather/judge.py hour_levels: diversa perche' Trasparenza; quella ogni misura
+backend/astrolog/weather/day_view.py _word -> backend/astrolog/weather/day_view.py _best_word: diversa perche' un'ora; quella il giorno
+backend/astrolog/weather/day_view.py _is_good -> backend/astrolog/weather/score.py verdict_of: diversa perche' si/no su un'ora, passando da quella
+backend/astrolog/weather/day_view.py _is_good -> backend/astrolog/spine/stats_facts.py Weather: diversa perche' quello e' il cielo osservato di una notte
+backend/astrolog/weather/day_view.py _is_good -> backend/astrolog/weather/day_view.py summary_of: diversa perche' quella la usa per il giorno
+backend/astrolog/weather/day_view.py _is_good -> backend/astrolog/weather/joined.py light: diversa perche' quella da' numero e parola
+backend/astrolog/weather/day_view.py _is_good -> backend/astrolog/weather/day_view.py _word: diversa perche' un si' o no sopra quella
+backend/astrolog/weather/day_view.py _best_word -> backend/astrolog/spine/night_calendar.py _best: diversa perche' ora migliore del giorno; quella la notte migliore fra piu' siti
+backend/astrolog/weather/day_view.py _best_word -> backend/astrolog/weather/day_view.py _word: diversa perche' il giorno; quella un'ora
+backend/astrolog/weather/day_view.py _best_word -> backend/astrolog/api/models_weather.py WeatherLevelsOut: diversa perche' quello e' il modello dei giudizi orari
+backend/astrolog/weather/day_view.py _best_word -> backend/astrolog/weather/day_view.py summary_of: diversa perche' quella la chiama
+backend/astrolog/weather/day_view.py _best_word -> backend/astrolog/weather/verdict.py cloud_word: diversa perche' quella giudica le sole nuvole
+backend/astrolog/weather/day_view.py summary_of -> backend/astrolog/api/models_weather.py WeatherDayOut: diversa perche' calcola; quello e' la forma
+backend/astrolog/weather/day_view.py summary_of -> backend/astrolog/weather/day_view.py _marks: diversa perche' il sunto; quella i segni delle ore
+backend/astrolog/weather/day_view.py summary_of -> backend/astrolog/weather/score.py assess: diversa perche' verdetto dell'ora migliore e ore buone; quella pesa il buio e la posa
+backend/astrolog/weather/day_view.py summary_of -> backend/astrolog/weather/day_view.py _is_good: diversa perche' quella giudica un'ora
+backend/astrolog/weather/day_view.py summary_of -> backend/astrolog/weather/day_view.py _good_runs: diversa perche' il riassunto intero; quella ne e' un pezzo
+backend/astrolog/weather/day_view.py _marks -> backend/astrolog/weather/view.py _hours_json: diversa perche' segni del giorno; quella quelli della notte con la posa
+backend/astrolog/weather/day_view.py _marks -> backend/astrolog/weather/day_view.py summary_of: diversa perche' segna ore; quella le riassume
+backend/astrolog/weather/day_view.py _marks -> backend/astrolog/weather/joined.py hours_json: diversa perche' prepara cio' che quella scrive
+backend/astrolog/weather/day_view.py _marks -> backend/astrolog/weather/joined.py Marks: diversa perche' riempie quel dato
+backend/astrolog/weather/day_view.py _marks -> frontend/src/MeteoGiorno.ts oreDellaTessera: diversa perche' quella scrive un testo
+backend/astrolog/weather/day_view.py _sky_of -> backend/astrolog/ephemeris/sun.py SunDay: diversa perche' lo scrive in JSON
+backend/astrolog/weather/day_view.py _sky_of -> backend/astrolog/weather/events.py _sun: diversa perche' quella fa eventi della notte
+backend/astrolog/weather/day_view.py _sky_of -> backend/astrolog/weather/events.py _span: diversa perche' quella e' l'arco del racconto della notte
+backend/astrolog/weather/day_view.py _sky_of -> backend/astrolog/ephemeris/sun.py civil_day: diversa perche' ne taglia il risultato alle ore disegnate
+backend/astrolog/weather/day_view.py _sky_of -> backend/astrolog/api/sun_card.py in_sky: diversa perche' quella e' per la Dashboard, senza fasce ne' curva
+backend/astrolog/weather/day_view.py rebuild -> backend/astrolog/weather/view.py rebuild: diversa perche' giorni; quella le notti, e chiama questa
+backend/astrolog/weather/day_view.py rebuild -> backend/astrolog/api/sun_card.py in_sky: diversa perche' scrive la tabella; quella dice alba e tramonto
+backend/astrolog/weather/day_view.py rebuild -> backend/astrolog/clock.py day_window: diversa perche' la chiama per il giorno civile
+backend/astrolog/weather/day_view.py rebuild -> backend/astrolog/spine/night_light.py read: diversa perche' scrive; quella legge una notte
+backend/astrolog/weather/day_view.py rebuild -> backend/astrolog/spine/year.py same_day: diversa perche' quella sposta una data di un anno
+backend/astrolog/weather/forecast.py write_rows -> backend/astrolog/weather/joined.py model_rows: diversa perche' scrive; quella legge
+backend/astrolog/weather/forecast.py _rows -> backend/astrolog/weather/history.py _write: diversa perche' prepara la previsione; quella scrive l'osservato
+backend/astrolog/weather/forecast.py _rows -> backend/astrolog/weather/sky.py _write: diversa perche' modelli con le fasce; quella una fonte del cielo
+backend/astrolog/weather/forecast.py _rows -> backend/astrolog/weather/climate.py _night_means: diversa perche' quella media il vento solito
+backend/astrolog/weather/forecast.py _rows -> backend/astrolog/weather/joined.py model_rows: diversa perche' prepara righe; quella le legge
+backend/astrolog/weather/forecast.py _rows -> backend/astrolog/api/tonight_sky.py rebuild: diversa perche' quella riscrive il cielo di Stanotte
+backend/astrolog/weather/forecast.py refresh -> backend/astrolog/weather/history.py _write: diversa perche' chiede la previsione; quella scrive l'archivio
+backend/astrolog/weather/forecast.py refresh -> backend/astrolog/weather/sky.py _write: diversa perche' quella scrive una fonte del cielo gia' chiesta
+backend/astrolog/weather/forecast.py refresh -> backend/astrolog/weather/forecast.py Outcome: diversa perche' quello e' l'esito che restituisce
+backend/astrolog/weather/forecast.py refresh -> backend/astrolog/weather/climate.py step: diversa perche' quella chiede il vento solito
+backend/astrolog/weather/forecast.py refresh -> backend/astrolog/weather/rounds.py refresh: diversa perche' quella e' il giro di tutte le fonti e chiama questa
+backend/astrolog/weather/joined.py model_rows -> backend/astrolog/spine/night_light.py read: diversa perche' serie grezza di tutti i modelli; quella una notte del modello scelto
+backend/astrolog/weather/joined.py model_rows -> backend/astrolog/weather/openmeteo.py forecast_url: diversa perche' legge il database; quella compone un indirizzo
+backend/astrolog/weather/joined.py model_rows -> backend/astrolog/weather/forecast.py source_of: diversa perche' quella fa il nome della fonte
+backend/astrolog/weather/joined.py model_rows -> backend/astrolog/api/weather.py weather: diversa perche' quella e' la rotta sulle viste
+backend/astrolog/weather/joined.py model_rows -> backend/astrolog/weather/view.py rebuild: diversa perche' quella la chiama e giudica
+backend/astrolog/weather/joined.py model_of -> backend/astrolog/weather/forecast.py source_of: diversa perche' e' l'inverso, e la usa
+backend/astrolog/weather/joined.py model_of -> backend/astrolog/site_of.py Site.of: diversa perche' quella fa un sito da una riga
+backend/astrolog/weather/joined.py model_of -> backend/astrolog/spine/rig_card.py title_of: diversa perche' quella fa il titolo di un setup
+backend/astrolog/weather/joined.py model_of -> backend/astrolog/group_key.py GroupKey.of: diversa perche' quella fa la chiave di un gruppo di frame
+backend/astrolog/weather/joined.py model_of -> backend/astrolog/spine/inventory.py _row: diversa perche' quella converte una riga dell'inventario
+backend/astrolog/weather/joined.py _sky_by_hour -> backend/astrolog/weather/nights.py hours: diversa perche' unisce fonti lette; quella taglia una serie appena arrivata
+backend/astrolog/weather/joined.py _sky_by_hour -> backend/astrolog/pipeline/setup_gusts.py _gusts: diversa perche' quella legge le raffiche osservate
+backend/astrolog/weather/joined.py _sky_by_hour -> backend/astrolog/weather/verdict.py Hour.row: diversa perche' quella scrive un'ora
+backend/astrolog/weather/joined.py _sky_by_hour -> backend/astrolog/spine/stats_quality.py StatsSkyHour: diversa perche' quello e' il cielo misurato per ora
+backend/astrolog/weather/joined.py _sky_by_hour -> backend/astrolog/weather/judge.py hour_levels: diversa perche' valori; quella giudizi
+backend/astrolog/weather/joined.py hours_of -> backend/astrolog/weather/judge.py dew_margin: diversa perche' compone l'ora; quella ne legge il margine di rugiada
+backend/astrolog/weather/joined.py hours_of -> backend/astrolog/weather/view.py _dew_top: diversa perche' quella cerca la soglia piu' alta della notte
+backend/astrolog/weather/joined.py hours_of -> backend/astrolog/api/models_weather.py WeatherHourOut: diversa perche' quello e' il modello dell'ora
+backend/astrolog/weather/joined.py hours_of -> backend/astrolog/weather/nights.py hours: diversa perche' rilegge e unisce; quella taglia la serie del servizio
+backend/astrolog/weather/joined.py hours_of -> backend/astrolog/weather/dew.py _sky_factor: diversa perche' quella e' un pezzo della formula della rugiada
+backend/astrolog/weather/joined.py light -> backend/astrolog/weather/day_view.py _is_good: diversa perche' numero e parola; quella un si/no
+backend/astrolog/weather/joined.py light -> backend/astrolog/weather/events.py _verdicts: diversa perche' un'ora; quella eventi per tratto
+backend/astrolog/weather/joined.py light -> backend/astrolog/weather/day_view.py _word: diversa perche' quella ne prende la parola
+backend/astrolog/weather/joined.py light -> backend/astrolog/weather/verdict.py is_clear: diversa perche' Trasparenza; quella le sole nuvole
+backend/astrolog/weather/joined.py light -> backend/astrolog/api/models_weather.py WeatherLevelsOut: diversa perche' quello e' il modello dei giudizi
+backend/astrolog/weather/joined.py Marks -> backend/astrolog/weather/day_view.py _marks: diversa perche' il dato; quella lo riempie per il giorno
+backend/astrolog/weather/joined.py Marks -> backend/astrolog/weather/view.py _hours_json: diversa perche' il dato; quella lo riempie per la notte
+backend/astrolog/weather/joined.py Marks -> backend/astrolog/weather/joined.py hours_json: diversa perche' il dato; quella lo legge
+backend/astrolog/weather/joined.py Marks -> backend/astrolog/weather/verdict.py is_clear: diversa perche' insiemi di ore; quella giudica un'ora
+backend/astrolog/weather/joined.py Marks -> backend/astrolog/weather/verdict.py Summary: diversa perche' segni ora per ora; quello il sunto
+backend/astrolog/weather/joined.py hours_json -> backend/astrolog/weather/view.py _dew_top: diversa perche' scrive le ore; quella una soglia
+backend/astrolog/weather/joined.py hours_json -> backend/astrolog/weather/judge.py dew_margin: diversa perche' quella legge un margine
+backend/astrolog/weather/joined.py hours_json -> backend/astrolog/weather/view.py _hours_json: diversa perche' parte comune; quella ci passa i segni della notte
+backend/astrolog/weather/joined.py hours_json -> backend/astrolog/weather/day_view.py _marks: diversa perche' quella prepara i segni del giorno
+backend/astrolog/weather/joined.py hours_json -> backend/astrolog/weather/events.py _condensation: diversa perche' quella e' un evento del racconto
+backend/astrolog/weather/joined.py agreement -> backend/astrolog/api/models_weather.py WeatherAgreementOut: diversa perche' conta; quello e' la forma
+backend/astrolog/weather/joined.py agreement -> frontend/src/MeteoDati.ts accordo: diversa perche' conta; quella scrive il testo
+backend/astrolog/weather/joined.py agreement -> backend/astrolog/levels.py Verdict: diversa perche' quello e' l'insieme delle parole
+backend/astrolog/weather/joined.py agreement -> backend/astrolog/research/mpc_pages.py unknown: diversa perche' quella legge un nome rifiutato dall'MPC
+backend/astrolog/weather/joined.py agreement -> backend/astrolog/weather/score.py verdict_of: diversa perche' quella giudica un numero
+backend/astrolog/weather/judge.py NightValue -> backend/astrolog/weather/judge.py _value: diversa perche' il modo; quella lo applica
+backend/astrolog/weather/judge.py NightValue -> backend/astrolog/ephemeris/target.py TargetNight: diversa perche' quello e' un oggetto in una notte
+backend/astrolog/weather/judge.py NightValue -> backend/astrolog/spine/object_measures_read.py _night_key: diversa perche' quella fa una chiave di gruppo
+backend/astrolog/weather/judge.py NightValue -> frontend/src/MeteoDati.ts tondo: diversa perche' quella arrotonda la visibilita'
+backend/astrolog/weather/judge.py NightValue -> backend/astrolog/api/models_weather.py WeatherMeasureOut: diversa perche' quello e' una misura intera
+backend/astrolog/weather/judge.py NightValue -> backend/astrolog/api/models_site.py Range: diversa perche' modi di riassumere; quello i limiti di un'impostazione
+backend/astrolog/weather/judge.py _value -> backend/astrolog/selection/rewrite.py stats_of: diversa perche' un valore secondo la scala; quella statistiche dei frame
+backend/astrolog/weather/judge.py _value -> backend/astrolog/weather/judge.py _axis: diversa perche' quella da' i capi dell'asse
+backend/astrolog/weather/judge.py _value -> backend/astrolog/weather/judge.py level: diversa perche' numero; quella giudizio
+backend/astrolog/weather/judge.py _value -> backend/astrolog/weather/nights.py empty: diversa perche' quella dice se una notte e' vuota
+backend/astrolog/weather/judge.py _value -> backend/astrolog/weather/judge.py hour_level: diversa perche' quella giudica un'ora
+backend/astrolog/weather/judge.py runs -> backend/astrolog/weather/day_view.py _good_runs: diversa perche' la regola dei tratti; quella la usa per le ore buone
+backend/astrolog/weather/judge.py runs -> backend/astrolog/api/models_weather.py WeatherSpanOut: diversa perche' calcola i tratti; quella e' la forma nella risposta
+backend/astrolog/weather/judge.py runs -> backend/astrolog/weather/judge.py Span: diversa perche' li costruisce; quello e' il tratto
+backend/astrolog/weather/judge.py runs -> backend/astrolog/weather/day_view.py window: diversa perche' tratti di una parola; quella sceglie le ore da giudicare
+backend/astrolog/weather/judge.py runs -> backend/astrolog/spine/night_light.py _spans: diversa perche' ore del meteo con una parola; quella fasce del cielo
+backend/astrolog/weather/judge.py _bad_word -> backend/astrolog/weather/judge.py _as_bad: diversa perche' la parola se cattiva; quella confronta con la peggiore
+backend/astrolog/weather/judge.py _bad_word -> backend/astrolog/weather/judge.py hour_level: diversa perche' filtra quella, che da' ogni parola
+backend/astrolog/weather/judge.py _bad_word -> backend/astrolog/weather/day_view.py _word: diversa perche' una misura; quella la Trasparenza dell'ora
+backend/astrolog/weather/judge.py _bad_word -> backend/astrolog/spine/night_plan.py PlanError.__init__: diversa perche' un giudizio del meteo; quello un errore del piano
+backend/astrolog/weather/judge.py _bad_word -> backend/astrolog/levels.py Verdict: diversa perche' sceglie fra i verdetti; quello e' l'elenco
+backend/astrolog/weather/judge.py _night -> backend/astrolog/weather/judge.py MeasureNight: diversa perche' la costruisce; quella e' la forma
+backend/astrolog/weather/judge.py _night -> backend/astrolog/api/models_weather.py WeatherMeasureOut: diversa perche' calcola; quella e' la forma nella risposta
+backend/astrolog/weather/judge.py _night -> backend/astrolog/weather/judge.py _as_bad: diversa perche' una misura sulla notte; quella una domanda su un'ora
+backend/astrolog/weather/judge.py _night -> backend/astrolog/weather/judge.py hour_level: diversa perche' una misura sulla notte; quella la parola di un'ora
+backend/astrolog/weather/judge.py _night -> backend/astrolog/weather/judge.py _axis: diversa perche' una misura intera; quella solo la scala del grafico
+backend/astrolog/weather/judge.py measures -> backend/astrolog/weather/view.py _hours_json: diversa perche' misure della notte; quella le ore
+backend/astrolog/weather/judge.py measures -> backend/astrolog/weather/view.py _rows: diversa perche' quella la chiama e fa la riga
+backend/astrolog/weather/judge.py measures -> backend/astrolog/weather/judge.py measures_over: diversa perche' sceglie finestra e scale della notte e passa a quella
+backend/astrolog/weather/judge.py measures -> backend/astrolog/weather/view.py _Night: diversa perche' quello e' il dato letto
+backend/astrolog/weather/judge.py measures -> backend/astrolog/weather/judge.py shown_hours: diversa perche' quella sceglie le ore disegnate
+backend/astrolog/weather/judge.py measures_over -> backend/astrolog/weather/judge.py measures: diversa perche' parte comune a notte e giorno; quella la chiama
+backend/astrolog/weather/judge.py measures_over -> backend/astrolog/weather/day_view.py summary_of: diversa perche' quella la chiama per il giorno
+backend/astrolog/weather/judge.py measures_over -> backend/astrolog/weather/events.py _clouds: diversa perche' quella fa eventi di nuvole
+backend/astrolog/weather/judge.py measures_over -> backend/astrolog/api/models_weather.py WeatherNightOut: diversa perche' quello e' il modello
+backend/astrolog/weather/judge.py measures_over -> frontend/src/MeteoDati.ts celleDelleNuvole: diversa perche' quella disegna barrette
+backend/astrolog/weather/nights.py covered -> backend/astrolog/spine/body_sky.py _windows: diversa perche' taglia una serie; quella elenca finestre di un corpo
+backend/astrolog/weather/nights.py covered -> backend/astrolog/spine/research_search.py next_whole: diversa perche' quella cerca un minimo di una stella
+backend/astrolog/weather/nights.py covered -> backend/astrolog/clock.py day_window: diversa perche' la riceve come taglio
+backend/astrolog/weather/nights.py covered -> backend/astrolog/ephemeris/target.py Night: diversa perche' quella e' una notte a un sito
+backend/astrolog/weather/nights.py covered -> backend/astrolog/ephemeris/sun.py civil_day: diversa perche' quella calcola il Sole
+backend/astrolog/weather/sky.py _write -> backend/astrolog/weather/forecast.py _rows: diversa perche' quella aggiunge le fasce ai modelli
+backend/astrolog/weather/view.py _hours_json -> backend/astrolog/weather/day_view.py _marks: diversa perche' notte con posa e ore serene; quella il giorno
+backend/astrolog/weather/view.py _hours_json -> backend/astrolog/weather/judge.py measures: diversa perche' ore; quella misure
+backend/astrolog/weather/view.py _hours_json -> backend/astrolog/weather/view.py _Night: diversa perche' quello e' il dato letto
+backend/astrolog/weather/view.py _hours_json -> backend/astrolog/weather/verdict.py Summary: diversa perche' quello e' il sunto che legge
+backend/astrolog/weather/view.py _hours_json -> backend/astrolog/api/weather.py _night: diversa perche' scrive; quella legge per l'API
+backend/astrolog/weather/view.py _rows -> backend/astrolog/weather/judge.py measures: diversa perche' la chiama per una colonna del sunto
+backend/astrolog/weather/view.py _rows -> backend/astrolog/api/weather.py _night: diversa perche' scrive la tabella; quella la rilegge
+backend/astrolog/weather/view.py _rows -> backend/astrolog/api/weather.py summary_of: diversa perche' quella legge un sunto
+backend/astrolog/weather/view.py _rows -> backend/astrolog/weather/view.py _Night: diversa perche' quello e' il suo ingresso
+backend/astrolog/weather/view.py _rows -> backend/astrolog/weather/history.py _summary_json: diversa perche' quella riassume l'osservato
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/weather/day_view.py rebuild: diversa perche' notti; chiama quella per i giorni
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/api/tonight_sky.py rebuild: diversa perche' quella riscrive il cielo di Stanotte
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/spine/moon_calendar.py rebuild: diversa perche' quella scrive il calendario della Luna
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/spine/night_light.py read: diversa perche' scrive; quella legge
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/spine/backup.py _restore_site: diversa perche' quella rimette un sito da un backup
+frontend/src/CieloFasce.tsx confiniDi -> frontend/src/CieloFasceTelefono.tsx FasceDelCielo: diversa perche' calcola i bordi; quella li disegna
+frontend/src/CieloFasce.tsx confiniDi -> frontend/src/CupolaBarra.tsx faseDelCielo: diversa perche' quella dice la fase a un istante
+frontend/src/CieloFasce.tsx confiniDi -> frontend/src/CieloFasce.tsx Confine: diversa perche' quello e' il tipo che restituisce
+frontend/src/CieloFasce.tsx confiniDi -> frontend/src/PianoDellaNotteTraccia.tsx Cielo: diversa perche' quello disegna le fasce del piano
+frontend/src/CieloFasce.tsx confiniDi -> frontend/src/CieloFasce.tsx bandeDi: diversa perche' bordi; quella i tratti di fondo
+frontend/src/DashboardDati.ts esitoDellaNotte -> frontend/src/PianoDellaNotteDati.ts verdettoDellaNotte: diversa perche' pillola; quella la riga del sito con la posa
+frontend/src/DashboardDati.ts esitoDellaNotte -> frontend/src/MisureDati.ts EsitoDelGruppo: diversa perche' quello riguarda un gruppo di frame
+frontend/src/DashboardDati.ts esitoDellaNotte -> frontend/src/PlannerSolareTesti.ts Voce: diversa perche' quella e' un numero della ripresa
+frontend/src/DashboardDati.ts esitoDellaNotte -> frontend/src/NottiDati.ts esitoDi: diversa perche' esito e parola; quella un numero per le notti passate
+frontend/src/DashboardDati.ts esitoDellaNotte -> frontend/src/TuttoDellOggetto.tsx esitiDelleNotti: diversa perche' quella mappa le notti di un oggetto
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/DashboardNotteTelefono.tsx DashboardNotteTelefono: diversa perche' la forma larga; quella del telefono, fino al passo 48
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/MeteoNotte.tsx LaNotte: diversa perche' stanotte in Dashboard; quella una notte o un giorno del Meteo
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' la notte; quella la Luna e il Sole
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/DashboardLunaTelefono.tsx DashboardLunaTelefono: diversa perche' la notte; quella la Luna sul telefono
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' la carta di stanotte; quella i numeri del Riepilogo
+frontend/src/ImpostazioniMeteo.tsx Meteo -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' la sezione; quella una riga con un campo
+frontend/src/ImpostazioniMeteo.tsx Meteo -> frontend/src/PlannerEventiCarte.tsx Numero: diversa perche' quello e' un numero con etichetta
+frontend/src/ImpostazioniMeteo.tsx Meteo -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' quella elenca gli oggetti di una notte
+frontend/src/Meteo.tsx Meteo -> frontend/src/ImpostazioniNinaNotte.tsx CartaNotte: diversa perche' quella e' un'impostazione del piano
+frontend/src/Meteo.tsx cosaSiGuarda -> frontend/src/MeteoNotte.tsx Obiettivo: diversa perche' sceglie l'elenco; quello e' il tipo
+frontend/src/Meteo.tsx cosaSiGuarda -> frontend/src/MeteoNotte.tsx obiettiviDi: diversa perche' quella fa le voci del comando
+frontend/src/Meteo.tsx cosaSiGuarda -> frontend/src/api/salvataggio.ts obiettivoDi: diversa perche' quello e' l'obiettivo di ore di un progetto
+frontend/src/Meteo.tsx cosaSiGuarda -> frontend/src/MeteoNotte.tsx NotteDaDire: diversa perche' quello e' il tipo della carta
+frontend/src/Meteo.tsx cosaSiGuarda -> frontend/src/api/salvataggio.ts RigaConObiettivo: diversa perche' quella e' una riga di filtro di un progetto
+frontend/src/Meteo.tsx nienteOre -> frontend/src/PlannerInquadraTelefono.tsx NIENTE: diversa perche' quello e' un gestore vuoto
+frontend/src/Meteo.tsx nienteOre -> frontend/src/MeteoGiorno.ts ore: diversa perche' quella scrive un numero di ore
+frontend/src/Meteo.tsx nienteOre -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' quella distingue giorno e notte
+frontend/src/Meteo.tsx nienteOre -> backend/astrolog/weather/day_view.py window: diversa perche' legge il conto che quella scrive
+frontend/src/Meteo.tsx nienteOre -> frontend/src/MeteoCielo.tsx oreSotto: diversa perche' un si' o no sulle ore giudicate; quella le ore scritte sotto il grafico
+frontend/src/Meteo.tsx testaDelMeteo -> frontend/src/api/registro.ts Modello: diversa perche' quello e' il modello di un rapporto
+frontend/src/Meteo.tsx LeNotti -> frontend/src/MeteoTelefono.tsx LeNottiTelefono: diversa perche' desktop; quella il telefono fino al passo 48, stessi dati
+frontend/src/Meteo.tsx LeNotti -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' testata; quella le misure
+frontend/src/Meteo.tsx LeNotti -> frontend/src/MeteoMisureTelefono.tsx Dettaglio: diversa perche' quello e' una carta aperta sul telefono
+frontend/src/Meteo.tsx LeNotti -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' quella dice gli altri fattori
+frontend/src/Meteo.tsx LeNotti -> frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono: diversa perche' quello e' il menu dei modelli
+frontend/src/MeteoCielo.tsx cieloDellOra -> frontend/src/MeteoCielo.tsx dettoDellOra: diversa perche' una riga; quella tutto il riquadro
+frontend/src/MeteoCielo.tsx cieloDellOra -> frontend/src/MeteoCielo.tsx righeDellOra: diversa perche' quella la chiama per l'ultima riga
+frontend/src/MeteoCielo.tsx cieloDellOra -> frontend/src/DashboardNotte.tsx momentoDi: diversa perche' quella legge le curve della Dashboard
+frontend/src/MeteoCielo.tsx cieloDellOra -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' quella e' una carta del Planner
+frontend/src/MeteoCielo.tsx cieloDellOra -> frontend/src/AppAbbinata.tsx Voce: diversa perche' quella e' un bottone della barra
+frontend/src/MeteoCielo.tsx soleAllOra -> frontend/src/MeteoCielo.tsx puntiDelSole: diversa perche' testo a un'ora; quella i punti della curva
+frontend/src/MeteoCielo.tsx soleAllOra -> frontend/src/PlannerSolareLune.tsx inCorso: diversa perche' quella dice se un fenomeno e' in corso
+frontend/src/MeteoCielo.tsx soleAllOra -> frontend/src/MeteoCielo.tsx cieloDellOra: diversa perche' altezza del Sole; quella il giudizio dell'ora
+frontend/src/MeteoCielo.tsx soleAllOra -> frontend/src/DashboardSole.tsx CartaDelSole: diversa perche' quello e' il tipo della carta NOAA
+frontend/src/MeteoCielo.tsx soleAllOra -> frontend/src/DashboardLuna.tsx DashboardSole: diversa perche' quello carica una carta
+frontend/src/MeteoCielo.tsx righeDellOra -> frontend/src/MeteoCielo.tsx cieloDellOra: diversa perche' quella e' una sua riga
+frontend/src/MeteoCielo.tsx scalaDelCielo -> frontend/src/DashboardNotte.tsx asseDi: diversa perche' ore disegnate del Meteo; quella l'asse della Dashboard
+frontend/src/MeteoCielo.tsx scalaDelCielo -> backend/astrolog/weather/judge.py shown_hours: diversa perche' mette in posizione le ore che quella sceglie
+frontend/src/MeteoCielo.tsx scalaDelCielo -> frontend/src/MeteoCielo.tsx oreSotto: diversa perche' il posto di un istante; quella lo usa per le ore
+frontend/src/MeteoCielo.tsx scalaDelCielo -> frontend/src/MeteoGiorno.ts ore: diversa perche' quella scrive un numero
+frontend/src/MeteoCielo.tsx scalaDelCielo -> frontend/src/StatisticheDati.ts oreSullaPila: diversa perche' quella scrive ore su una colonna
+frontend/src/MeteoCielo.tsx dettoDellOra -> frontend/src/MeteoCielo.tsx righeDellOra: diversa perche' la chiama e ne fa un testo
+frontend/src/MeteoCielo.tsx dettoDellOra -> frontend/src/MeteoCielo.tsx cieloDellOra: diversa perche' quella e' una riga sola
+frontend/src/MeteoCielo.tsx dettoDellOra -> frontend/src/MeteoCielo.tsx righeDellaMisura: diversa perche' quella e' la sola misura a destra
+frontend/src/MeteoCielo.tsx dettoDellOra -> frontend/src/PlannerSolareQuando.tsx CartaDelQuando: diversa perche' quella e' una carta del Planner
+frontend/src/MeteoCielo.tsx dettoDellOra -> frontend/src/MeteoCielo.tsx datiDelCielo: diversa perche' quella la include nel grafico
+frontend/src/MeteoCielo.tsx puntiDelSole -> frontend/src/MeteoCielo.tsx CurvaDelSole: diversa perche' punti; quella il tratto
+frontend/src/MeteoCielo.tsx puntiDelSole -> frontend/src/DashboardLuna.tsx DashboardSole: diversa perche' quello carica una carta
+frontend/src/MeteoCielo.tsx puntiDelSole -> frontend/src/DashboardNotte.tsx vistaDi: diversa perche' quella sceglie la vista della Dashboard
+frontend/src/MeteoCielo.tsx puntiDelSole -> frontend/src/MeteoCielo.tsx soleAllOra: diversa perche' quella e' il testo a un'ora
+frontend/src/MeteoCielo.tsx puntiDelSole -> frontend/src/DashboardSole.tsx CartaDelSole: diversa perche' quello e' un tipo
+frontend/src/MeteoCielo.tsx datiDelCielo -> frontend/src/MeteoCielo.tsx dettoDellOra: diversa perche' tutto il grafico; quella un'ora
+frontend/src/MeteoCielo.tsx datiDelCielo -> frontend/src/MeteoCielo.tsx CieloDesktop: diversa perche' dati; quella li disegna
+frontend/src/MeteoCielo.tsx datiDelCielo -> frontend/src/MeteoCielo.tsx righeDellOra: diversa perche' quella fa le righe del riquadro
+frontend/src/MeteoCielo.tsx datiDelCielo -> frontend/src/MeteoCielo.tsx righeDellaMisura: diversa perche' quella e' la sola misura a destra
+frontend/src/MeteoCielo.tsx datiDelCielo -> frontend/src/MeteoCieloTelefono.tsx MeteoCieloTelefono: diversa perche' dati; quella li disegna sul telefono
+frontend/src/MeteoCielo.tsx CieloDesktop -> frontend/src/PlannerSolareQuando.tsx CurvaDelCorpo: diversa perche' quella e' l'altezza di un corpo
+frontend/src/MeteoCielo.tsx CurvaDelSole -> frontend/src/MeteoCielo.tsx LineeDelCielo: diversa perche' sola curva del Sole, serve anche al telefono
+frontend/src/MeteoCielo.tsx CurvaDelSole -> frontend/src/MeteoCielo.tsx puntiDelSole: diversa perche' disegna i punti di quella
+frontend/src/MeteoCielo.tsx CurvaDelSole -> frontend/src/MeteoCieloTelefono.tsx MeteoCieloTelefono: diversa perche' quella la usa
+frontend/src/MeteoCielo.tsx CurvaDelSole -> frontend/src/MeteoCielo.tsx StratiDelCielo: diversa perche' quella disegna le nuvole
+frontend/src/MeteoCielo.tsx CurvaDelSole -> frontend/src/StatisticheCielo.tsx LineaDelCielo: diversa perche' quella e' una linea per mesi
+frontend/src/MeteoCielo.tsx NotaDellaTendenza -> frontend/src/MeteoGiorno.ts cieloDellaTendenza: diversa perche' scritta sul grafico con altro testo; quella sotto il numero
+frontend/src/MeteoCielo.tsx NotaDellaTendenza -> frontend/src/MeteoCielo.tsx ScritteDelCielo: diversa perche' quella la contiene
+frontend/src/MeteoCielo.tsx NotaDellaTendenza -> frontend/src/MeteoGiorno.ts rigaDellaTessera: diversa perche' quella e' la riga della tessera
+frontend/src/MeteoCielo.tsx NotaDellaTendenza -> frontend/src/MeteoDati.ts nomeDellaNotte: diversa perche' quella e' il nome della notte
+frontend/src/MeteoCielo.tsx NotaDellaTendenza -> frontend/src/StatisticheCielo.tsx Cielo: diversa perche' quello e' un tipo delle Statistiche
+frontend/src/MeteoCielo.tsx ScritteDelCielo -> frontend/src/MeteoCieloTelefono.tsx MeteoCieloTelefono: diversa perche' scritte del desktop; quella tutto il telefono
+frontend/src/MeteoCielo.tsx ScritteDelCielo -> frontend/src/MeteoCielo.tsx NotaDellaTendenza: diversa perche' la contiene
+frontend/src/MeteoCielo.tsx ScritteDelCielo -> frontend/src/MeteoCielo.tsx righeDellaMisura: diversa perche' quella fa righe del riquadro
+frontend/src/MeteoCielo.tsx ScritteDelCielo -> frontend/src/componenti/Scheletro.tsx Parola: diversa perche' quella e' una parola in attesa
+frontend/src/MeteoCielo.tsx ScritteDelCielo -> frontend/src/DashboardMeteo.tsx useMeteoDellaNotte: diversa perche' quella legge i dati della Dashboard
+frontend/src/MeteoCieloTelefono.tsx MeteoCieloTelefono -> frontend/src/MeteoCielo.tsx CurvaDelSole: diversa perche' la usa per il Sole
+frontend/src/MeteoDati.ts CartaDellaNotte -> frontend/src/pagine.tsx PianoDellaNotte: diversa perche' quella e' un'altra pagina
+frontend/src/MeteoDati.ts CartaDellaNotte -> frontend/src/MeteoNotteTelefono.tsx ScalaTelefono: diversa perche' quella disegna la legenda
+frontend/src/MeteoDati.ts Forma -> frontend/src/SelezioneDati.ts m: diversa perche' misure del meteo; quella dei frame
+frontend/src/MeteoDati.ts Forma -> frontend/src/SelezioneDati.ts Misura: diversa perche' quella e' una misura della Selezione, un campo comune solo
+frontend/src/MeteoDati.ts Forma -> frontend/src/SelezioneDati.ts unitaDi: diversa perche' quella e' l'unita' di una soglia
+frontend/src/MeteoDati.ts Forma -> frontend/src/PlannerInquadraSetup.tsx sottoDelSetup: diversa perche' quella scrive la riga di un setup
+frontend/src/MeteoDati.ts Forma -> frontend/src/SelezioneDati.ts cifre: diversa perche' quella sceglie i decimali dei frame
+frontend/src/MeteoDati.ts nomeDellaMisura -> backend/astrolog/api/models_weather.py WeatherBestSeeingOut: diversa perche' quello e' un dato API
+frontend/src/MeteoDati.ts nomeDellaMisura -> backend/astrolog/weather/judge.py spread: diversa perche' quella calcola uno scarto
+frontend/src/MeteoDati.ts nomeDellaMisura -> backend/astrolog/weather/judge.py Measure: diversa perche' nome a schermo; quello i codici
+frontend/src/MeteoDati.ts sottoDiGiorno -> frontend/src/MeteoDati.ts sotto: diversa perche' il ramo del giorno, chiamato da quella
+frontend/src/MeteoDati.ts sottoDiGiorno -> frontend/src/MeteoDati.ts picco: diversa perche' riga sotto il valore; quella il picco
+frontend/src/MeteoDati.ts sottoDiGiorno -> frontend/src/MeteoDati.ts nomeDellaMisura: diversa perche' quella e' il nome
+frontend/src/MeteoDati.ts sottoDiGiorno -> frontend/src/PlannerEventiCalendario.ts descrizione: diversa perche' quella descrive un evento in calendario
+frontend/src/MeteoDati.ts sottoDiGiorno -> frontend/src/api/tipi.ts WeatherOut: diversa perche' quello e' il tipo della risposta
+frontend/src/MeteoDati.ts sotto -> frontend/src/DashboardDati.ts sottoDellaNotte: diversa perche' una misura; quella la notte intera
+frontend/src/MeteoDati.ts sotto -> frontend/src/MeteoDati.ts sottoDiGiorno: diversa perche' passa a quella quando e' un giorno
+frontend/src/MeteoDati.ts sotto -> frontend/src/MeteoDati.ts Campo: diversa perche' quello e' il tipo del campo
+frontend/src/MeteoDati.ts sotto -> backend/astrolog/weather/judge.py Measure: diversa perche' quello elenca le misure
+frontend/src/MeteoDati.ts sotto -> backend/astrolog/weather/view.py _rows: diversa perche' quella scrive il database
+frontend/src/MeteoDati.ts picco -> frontend/src/MeteoDati.ts sottoDiGiorno: diversa perche' il picco; quella la riga sotto
+frontend/src/MeteoDati.ts picco -> backend/astrolog/weather/judge.py _night: diversa perche' scrive; quella calcola la misura
+frontend/src/MeteoDati.ts picco -> backend/astrolog/weather/judge.py MeasureNight: diversa perche' quello e' il dato
+frontend/src/MeteoDati.ts picco -> backend/astrolog/api/models_weather.py WeatherMeasureOut: diversa perche' quello e' il modello
+frontend/src/MeteoDati.ts picco -> frontend/src/RicercaDati.ts rigaDellaVisita: diversa perche' quella descrive una visita della Ricerca
+frontend/src/MeteoDati.ts disegnate -> frontend/src/MeteoCielo.tsx scalaDelCielo: diversa perche' quella le mette in scala
+frontend/src/MeteoDati.ts disegnate -> backend/astrolog/weather/judge.py shown_hours: diversa perche' legge il segno che quella decide
+frontend/src/MeteoDati.ts disegnate -> backend/astrolog/weather/view.py _hours_json: diversa perche' legge; quella scrive
+frontend/src/MeteoDati.ts disegnate -> backend/astrolog/weather/day_view.py shown: diversa perche' legge il segno che quella decide
+frontend/src/MeteoDati.ts disegnate -> frontend/src/MeteoPeriodo.ts Periodo: diversa perche' filtra le ore; quello e' il tipo
+frontend/src/MeteoDati.ts intervalli -> frontend/src/Stanotte.tsx trattiSenzaLuna: diversa perche' con la somma delle ore; quella i tratti senza Luna
+frontend/src/MeteoDati.ts intervalli -> frontend/src/PlannerDati.ts trattiVisibili: diversa perche' quella dice quando un oggetto e' visibile
+frontend/src/MeteoDati.ts intervalli -> frontend/src/MeteoGiorno.ts sottoLeOreBuone: diversa perche' quella aggiunge seeing e modelli, e il conto sta nel numero grande
+frontend/src/MeteoDati.ts intervalli -> frontend/src/MeteoGiorno.ts ore: diversa perche' quella scrive solo il numero
+frontend/src/MeteoDati.ts intervalli -> frontend/src/MeteoDati.ts quandoDellaMisura: diversa perche' quella sceglie i tratti e chiama questa
+frontend/src/MeteoDati.ts quandoDellaMisura -> frontend/src/MeteoDati.ts intervalli: diversa perche' sceglie i tratti; quella li scrive
+frontend/src/MeteoDati.ts quandoDellaMisura -> frontend/src/MeteoMisure.tsx quandoLaLuna: diversa perche' la Luna ha parole sue
+frontend/src/MeteoDati.ts quandoDellaMisura -> backend/astrolog/weather/judge.py MeasureNight: diversa perche' quello e' il dato
+frontend/src/MeteoDati.ts quandoDellaMisura -> frontend/src/PianoDellaNotteDati.ts nelPiano: diversa perche' quella dice i blocchi del piano
+frontend/src/MeteoDati.ts quandoDellaMisura -> backend/astrolog/weather/judge.py Span: diversa perche' quello e' un tratto
+frontend/src/MeteoDati.ts accordo -> backend/astrolog/weather/joined.py agreement: diversa perche' scrive il conto di quella
+frontend/src/MeteoDati.ts accordo -> backend/astrolog/api/models_weather.py WeatherAgreementOut: diversa perche' quello e' il dato
+frontend/src/MeteoDati.ts accordo -> frontend/src/DashboardDati.ts sottoDellaNotte: diversa perche' quella e' la riga intera della Dashboard
+frontend/src/MeteoDati.ts accordo -> backend/astrolog/weather/score.py verdict_of: diversa perche' quella giudica
+frontend/src/MeteoDati.ts accordo -> backend/astrolog/api/models_nights.py DayNight: diversa perche' quella e' una notte nel calendario
+frontend/src/MeteoDati.ts celleDelleNuvole -> backend/astrolog/weather/verdict.py shown_cloud_pct: diversa perche' barrette; quella arrotonda la copertura
+frontend/src/MeteoDati.ts celleDelleNuvole -> backend/astrolog/api/sky_events.py _clouds: diversa perche' quella mette le nuvole accanto agli eventi
+frontend/src/MeteoDati.ts celleDelleNuvole -> frontend/src/PlannerEventiTesti.ts meteoDellEvento: diversa perche' quella scrive le nuvole di un evento
+frontend/src/MeteoDati.ts celleDelleNuvole -> backend/astrolog/weather/judge.py measures_over: diversa perche' quella giudica le misure
+frontend/src/MeteoDati.ts celleDelleNuvole -> backend/astrolog/weather/verdict.py cloud_word: diversa perche' quella giudica la media
+frontend/src/MeteoDati.ts tessera -> frontend/src/DashboardDati.ts bandeDellaPosa: diversa perche' quella scrive la posa per banda
+frontend/src/MeteoDati.ts tessera -> frontend/src/DashboardDati.ts oreDellaNotte: diversa perche' quella e' un testo della Dashboard
+frontend/src/MeteoDati.ts tessera -> frontend/src/MeteoDati.ts protagonista: diversa perche' quella e' il numero grande
+frontend/src/MeteoDati.ts tessera -> frontend/src/MeteoGiorno.ts tesseraDelGiorno: diversa perche' notte con posa e Luna; quella ore buone, barrette in comune
+frontend/src/MeteoDati.ts tessera -> frontend/src/DashboardDati.ts orePosa: diversa perche' quella scrive solo le ore di posa
+frontend/src/MeteoGiorno.ts ore -> frontend/src/MeteoGiorno.ts oreDellaTessera: diversa perche' solo il numero; quella sceglie cosa dire
+frontend/src/MeteoGiorno.ts ore -> frontend/src/StatisticheDati.ts oreSullaPila: diversa perche' ore intere in parole; quella decimi su una colonna
+frontend/src/MeteoGiorno.ts ore -> frontend/src/MeteoCielo.tsx oreSotto: diversa perche' un conto in parole; quella le ore sotto il grafico
+frontend/src/MeteoGiorno.ts ore -> frontend/src/StatisticheDati.ts inOre: diversa perche' quella converte secondi
+frontend/src/MeteoGiorno.ts ore -> frontend/src/MeteoGiorno.ts protagonistaDelGiorno: diversa perche' quella la usa nel numero grande
+frontend/src/MeteoGiorno.ts quando -> frontend/src/MeteoGiorno.ts giornoDelSole: diversa perche' solo oggi o domani; quella ripiega sulla data
+frontend/src/MeteoGiorno.ts quando -> frontend/src/DashboardNotte.tsx quandoDellEvento: diversa perche' quella dice l'ora di un sorgere
+frontend/src/MeteoGiorno.ts quando -> frontend/src/RicercaInvii.tsx quando: diversa perche' quella e' la data di un invio
+frontend/src/MeteoGiorno.ts quando -> frontend/src/Backup.tsx quando: diversa perche' quella e' la data di un file
+frontend/src/MeteoGiorno.ts quando -> frontend/src/DashboardLuna.tsx oggiNelMese: diversa perche' quella e' un numero per il calendario
+frontend/src/MeteoGiorno.ts nomeDelGiorno -> frontend/src/MeteoDati.ts nomeDellaNotte: diversa perche' oggi e domani li dice il backend; quella dice stanotte
+frontend/src/MeteoGiorno.ts nomeDelGiorno -> frontend/src/MeteoGiorno.ts giornoDelSole: diversa perche' titolo intero; quella il giorno breve
+frontend/src/MeteoGiorno.ts nomeDelGiorno -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' quella distingue il tipo
+frontend/src/MeteoGiorno.ts nomeDelGiorno -> frontend/src/PlannerSolareDati.ts quando: diversa perche' quella dice giorno e ora di un istante
+frontend/src/MeteoGiorno.ts nomeDelGiorno -> frontend/src/MeteoMisure.tsx comeVaDiGiorno: diversa perche' quella prepara una carta
+frontend/src/MeteoGiorno.ts giornoDelSole -> frontend/src/MeteoDati.ts giornoDellaNotte: diversa perche' oggi o domani dal backend; quella stanotte
+frontend/src/MeteoGiorno.ts giornoDelSole -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' quella distingue il tipo
+frontend/src/MeteoGiorno.ts giornoDelSole -> frontend/src/PlannerSolareDati.ts quando: diversa perche' quella dice anche l'ora di un istante
+frontend/src/MeteoGiorno.ts giornoDelSole -> frontend/src/MeteoGiorno.ts nomeDelGiorno: diversa perche' quella e' il titolo intero
+frontend/src/MeteoGiorno.ts giornoDelSole -> frontend/src/MeteoMisure.tsx comeVaDiGiorno: diversa perche' quella la usa
+frontend/src/MeteoGiorno.ts capiDelSole -> backend/astrolog/weather/events.py _sun: diversa perche' scrive; quella fa eventi della notte
+frontend/src/MeteoGiorno.ts capiDelSole -> backend/astrolog/spine/theme.py shown: diversa perche' quella sceglie il tema dell'app
+frontend/src/MeteoGiorno.ts capiDelSole -> backend/astrolog/weather/events.py _span: diversa perche' quella e' l'arco della notte
+frontend/src/MeteoGiorno.ts capiDelSole -> backend/astrolog/api/sun_card.py in_sky: diversa perche' scrive; quella da' i dati alla Dashboard
+frontend/src/MeteoGiorno.ts capiDelSole -> backend/astrolog/weather/day_view.py _sky_of: diversa perche' scrive i dati di quella
+frontend/src/MeteoGiorno.ts cieloDellaTendenza -> frontend/src/MeteoCielo.tsx NotaDellaTendenza: diversa perche' testo sotto il numero; quella la scritta sul grafico
+frontend/src/MeteoGiorno.ts cieloDellaTendenza -> backend/astrolog/weather/verdict.py shown_cloud_pct: diversa perche' scrive il numero di quella
+frontend/src/MeteoGiorno.ts cieloDellaTendenza -> frontend/src/MeteoGiorno.ts rigaDellaTessera: diversa perche' frase; quella la riga breve
+frontend/src/MeteoGiorno.ts cieloDellaTendenza -> backend/astrolog/weather/verdict.py sky_word: diversa perche' scrive la parola di quella
+frontend/src/MeteoGiorno.ts cieloDellaTendenza -> frontend/src/DashboardDati.ts cieloDellaNotte: diversa perche' quella aggiunge la pioggia della notte
+frontend/src/MeteoGiorno.ts tuttoBuono -> frontend/src/MeteoGiorno.ts oreDellaTessera: diversa perche' un si' o no; quella il testo delle ore
+frontend/src/MeteoGiorno.ts tuttoBuono -> frontend/src/AppAbbinata.tsx Tutto: diversa perche' un giorno tutto sereno; quello una carta delle app abbinate
+frontend/src/MeteoGiorno.ts tuttoBuono -> backend/astrolog/api/models_weather.py WeatherDayOut: diversa perche' un si' o no sul giorno; quella e' la forma
+frontend/src/MeteoGiorno.ts tuttoBuono -> frontend/src/MeteoPeriodo.ts Giorno: diversa perche' un si' o no sul giorno; quello e' il tipo
+frontend/src/MeteoGiorno.ts tuttoBuono -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' chiede se e' tutto sereno; quella se e' un giorno
+frontend/src/MeteoGiorno.ts sottoLeOreBuone -> frontend/src/PlannerSolareQuando.tsx PillolaDelSeeing: diversa perche' riga di testo; quella una pillola all'altezza del corpo
+frontend/src/MeteoGiorno.ts sottoLeOreBuone -> backend/astrolog/api/models_weather.py WeatherBestSeeingOut: diversa perche' quello e' il dato
+frontend/src/MeteoGiorno.ts sottoLeOreBuone -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' quella e' una nota sui setup
+frontend/src/MeteoGiorno.ts sottoLeOreBuone -> backend/astrolog/spine/body_sky.py _seeing_state: diversa perche' quella dice se il seeing conta nel Planner
+frontend/src/MeteoGiorno.ts sottoLeOreBuone -> backend/astrolog/levels.py sampling_of: diversa perche' scrive una frase; quella giudica il campionamento
+frontend/src/MeteoGiorno.ts protagonistaDelGiorno -> frontend/src/MeteoGiorno.ts oreDellaTessera: diversa perche' testata; quella la tessera
+frontend/src/MeteoGiorno.ts protagonistaDelGiorno -> frontend/src/MeteoDati.ts protagonista: diversa perche' ore buone; quella ore di posa e finestre di buio
+frontend/src/MeteoGiorno.ts protagonistaDelGiorno -> frontend/src/MeteoPeriodo.ts Giorno: diversa perche' quello e' il tipo
+frontend/src/MeteoGiorno.ts protagonistaDelGiorno -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' quella distingue il tipo
+frontend/src/MeteoGiorno.ts protagonistaDelGiorno -> frontend/src/MeteoGiorno.ts ore: diversa perche' la usa per il numero
+frontend/src/MeteoGiorno.ts oreDellaTessera -> frontend/src/MeteoGiorno.ts protagonistaDelGiorno: diversa perche' tessera; quella la testata con pillola e sotto
+frontend/src/MeteoGiorno.ts oreDellaTessera -> frontend/src/MeteoGiorno.ts ore: diversa perche' la usa quando le ore si sanno
+frontend/src/MeteoGiorno.ts oreDellaTessera -> frontend/src/MeteoPeriodo.ts Giorno: diversa perche' quello e' il tipo
+frontend/src/MeteoGiorno.ts oreDellaTessera -> frontend/src/MeteoGiorno.ts tuttoBuono: diversa perche' il testo delle ore; quella un si' o no
+frontend/src/MeteoGiorno.ts oreDellaTessera -> frontend/src/MeteoGiorno.ts tesseraDelGiorno: diversa perche' le ore; quella la tessera intera, che la usa
+frontend/src/MeteoGiorno.ts rigaDellaTessera -> frontend/src/MeteoGiorno.ts cieloDellaTendenza: diversa perche' riga breve con le ore; quella una frase
+frontend/src/MeteoGiorno.ts rigaDellaTessera -> frontend/src/MeteoGiorno.ts oreDellaTessera: diversa perche' quando; quella quante
+frontend/src/MeteoGiorno.ts rigaDellaTessera -> frontend/src/MeteoDati.ts tessera: diversa perche' quella e' la tessera della notte
+frontend/src/MeteoGiorno.ts rigaDellaTessera -> backend/astrolog/weather/verdict.py sky_word: diversa perche' scrive la parola di quella
+frontend/src/MeteoGiorno.ts rigaDellaTessera -> backend/astrolog/weather/day_view.py _is_good: diversa perche' quella giudica un'ora
+frontend/src/MeteoGiorno.ts tesseraDelGiorno -> frontend/src/componenti/Striscia.tsx NotteStriscia: diversa perche' riempie quel tipo
+frontend/src/MeteoGiorno.ts tesseraDelGiorno -> frontend/src/MeteoDati.ts tessera: diversa perche' campi del giorno; barrette gia' in comune
+frontend/src/MeteoGiorno.ts tesseraDelGiorno -> frontend/src/MeteoGiorno.ts oreDellaTessera: diversa perche' la usa per un campo
+frontend/src/MeteoGiorno.ts tesseraDelGiorno -> frontend/src/MeteoPeriodo.ts Giorno: diversa perche' scrive la tessera; quello e' il tipo
+frontend/src/MeteoGiorno.ts tesseraDelGiorno -> frontend/src/MeteoGiorno.ts protagonistaDelGiorno: diversa perche' la tessera della striscia; quella il numero grande
+frontend/src/MeteoGiorno.ts chiaveDelGiorno -> frontend/src/MeteoGiorno.ts giornoDelSole: diversa perche' legenda delle fasce; quella un nome
+frontend/src/MeteoGiorno.ts chiaveDelGiorno -> frontend/src/MeteoNotte.tsx chiaveDi: diversa perche' quella sceglie fra questa e la notte
+frontend/src/MeteoGiorno.ts chiaveDelGiorno -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' quella distingue il tipo
+frontend/src/MeteoGiorno.ts chiaveDelGiorno -> frontend/src/DashboardSole.tsx pilloleDelGiorno: diversa perche' quella dice l'attivita' solare
+frontend/src/MeteoGiorno.ts chiaveDelGiorno -> backend/astrolog/ephemeris/sun.py Sky: diversa perche' quello elenca le fasce
+frontend/src/MeteoGiorno.ts fattiDelGiorno -> frontend/src/MeteoMisure.tsx fattiDellaNotte: diversa perche' Sole sopra l'orizzonte; quella il buio
+frontend/src/MeteoGiorno.ts fattiDelGiorno -> frontend/src/MeteoMisure.tsx comeVaDiGiorno: diversa perche' quella la usa
+frontend/src/MeteoGiorno.ts fattiDelGiorno -> backend/astrolog/spine/stats_seasons.py _of_transparency: diversa perche' quella e' una mediana delle Statistiche
+frontend/src/MeteoGiorno.ts fattiDelGiorno -> frontend/src/MeteoGiorno.ts giornoDelSole: diversa perche' quella e' un nome
+frontend/src/MeteoGiorno.ts fattiDelGiorno -> frontend/src/MeteoMisure.tsx datiDiComeVa: diversa perche' quella prepara tutta la carta
+frontend/src/MeteoMisure.tsx statoDellaCarta -> frontend/src/DashboardMeteo.tsx cartaDi: diversa perche' perche' manca; quella i numeri della Dashboard
+frontend/src/MeteoMisure.tsx statoDellaCarta -> frontend/src/MeteoNotte.tsx spenta: diversa perche' avviso della carta; quella il motivo sulla scala
+frontend/src/MeteoMisure.tsx statoDellaCarta -> backend/astrolog/weather/judge.py _seeing_from_jet: diversa perche' quella stima il seeing dal jet
+frontend/src/MeteoMisure.tsx statoDellaCarta -> frontend/src/componenti/CardMeteo.tsx StatoMeteo: diversa perche' quello e' il tipo degli stati
+frontend/src/MeteoMisure.tsx statoDellaCarta -> frontend/src/MeteoMisure.tsx Stato: diversa perche' quello e' il tipo che restituisce
+frontend/src/MeteoMisure.tsx carteDi -> frontend/src/ImpostazioniComune.tsx DueCarteInAttesa: diversa perche' elenco di codici; quella uno scheletro
+frontend/src/MeteoMisure.tsx carteDi -> frontend/src/ImpostazioniComune.tsx AttesaImpostazioni: diversa perche' quella e' uno scheletro
+frontend/src/MeteoMisure.tsx carteDi -> frontend/src/MeteoPeriodo.ts dataDi: diversa perche' quella da' la data
+frontend/src/MeteoMisure.tsx carteDi -> frontend/src/MeteoDati.ts Codice: diversa perche' quello e' il tipo del codice
+frontend/src/MeteoMisure.tsx carteDi -> frontend/src/MeteoPeriodo.ts Periodo: diversa perche' quello e' un tipo
+frontend/src/MeteoMisure.tsx fattori -> frontend/src/MeteoMisure.tsx cartaDi: diversa perche' righe dei fattori; quella una carta coi numeri
+frontend/src/MeteoMisure.tsx fattori -> frontend/src/MeteoMisure.tsx fattoriDellaTendenza: diversa perche' quella e' la sola Luna in tendenza
+frontend/src/MeteoMisure.tsx fattori -> frontend/src/MeteoMisure.tsx Fattore: diversa perche' quello e' il tipo della riga
+frontend/src/MeteoMisure.tsx fattori -> backend/astrolog/api/access.py _refused: diversa perche' quello e' un errore di accesso
+frontend/src/MeteoMisure.tsx fattori -> frontend/src/MeteoDati.ts parola: diversa perche' la usa per la parola
+frontend/src/MeteoMisure.tsx datiDiComeVa -> frontend/src/MeteoMisure.tsx comeVaDiGiorno: diversa perche' passa a quella per il giorno; qui racconto e Luna
+frontend/src/MeteoMisure.tsx datiDiComeVa -> frontend/src/MeteoDati.ts giornoDellaNotte: diversa perche' la usa per il nome
+frontend/src/MeteoMisure.tsx datiDiComeVa -> frontend/src/MeteoDati.ts nomeDellaNotte: diversa perche' quella e' un titolo
+frontend/src/MeteoMisure.tsx datiDiComeVa -> frontend/src/MisureDati.ts linea: diversa perche' quella disegna una linea
+frontend/src/MeteoMisure.tsx datiDiComeVa -> frontend/src/MeteoGiorno.ts fattiDelGiorno: diversa perche' quella fa solo i fatti del giorno
+frontend/src/MeteoMisure.tsx comeVaDiGiorno -> frontend/src/MeteoMisure.tsx datiDiComeVa: diversa perche' il ramo del giorno, senza racconto ne' Luna
+frontend/src/MeteoMisure.tsx comeVaDiGiorno -> frontend/src/MeteoGiorno.ts giornoDelSole: diversa perche' la usa per il nome
+frontend/src/MeteoMisure.tsx comeVaDiGiorno -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' quella distingue il tipo
+frontend/src/MeteoMisure.tsx comeVaDiGiorno -> frontend/src/MeteoGiorno.ts fattiDelGiorno: diversa perche' la usa per i fatti
+frontend/src/MeteoMisure.tsx comeVaDiGiorno -> frontend/src/MeteoGiorno.ts nomeDelGiorno: diversa perche' quella e' il titolo della testata
+frontend/src/MeteoMisure.tsx ComeVa -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' quella mostra mediane di un progetto
+frontend/src/MeteoMisure.tsx ComeVa -> frontend/src/MeteoNotte.tsx LaNotte: diversa perche' quella e' la carta col grafico
+frontend/src/MeteoMisure.tsx cartaDi -> frontend/src/MeteoCielo.tsx cieloDellOra: diversa perche' quella e' una riga del riquadro
+frontend/src/MeteoMisure.tsx datiDelleMisure -> frontend/src/MeteoMisure.tsx cartaDi: diversa perche' tutte le carte; quella una
+frontend/src/MeteoMisure.tsx datiDelleMisure -> frontend/src/MeteoMisure.tsx fattori: diversa perche' quella fa i fattori accanto al verdetto
+frontend/src/MeteoMisure.tsx datiDelleMisure -> frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono: diversa perche' dati; quella li disegna
+frontend/src/MeteoMisure.tsx datiDelleMisure -> frontend/src/MeteoDati.ts conUnita: diversa perche' quella scrive un valore
+frontend/src/MeteoMisure.tsx datiDelleMisure -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' dati; quella li disegna
+frontend/src/MeteoMisure.tsx LeMisure -> frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono: diversa perche' desktop; quella il telefono v76 fino al passo 48
+frontend/src/MeteoMisure.tsx LeMisure -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' misure; quella i fattori
+frontend/src/MeteoMisure.tsx LeMisure -> frontend/src/MeteoCampionamento.tsx Campionamento: diversa perche' quella confronta setup e seeing
+frontend/src/MeteoMisure.tsx LeMisure -> frontend/src/MeteoNotte.tsx LaNotte: diversa perche' quella e' la carta col grafico
+frontend/src/MeteoMisure.tsx LeMisure -> frontend/src/MeteoMisureTelefono.tsx Dettaglio: diversa perche' quello e' una carta aperta sul telefono
+frontend/src/MeteoMisureTelefono.tsx ComeVaTelefono -> frontend/src/MeteoMisureTelefono.tsx Dettaglio: diversa perche' quello e' una misura aperta
+frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' telefono v76 fino al passo 48, stessi dati
+frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono -> frontend/src/MeteoMisureTelefono.tsx ComeVaTelefono: diversa perche' misure; quella i fattori
+frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono -> frontend/src/MeteoMisureTelefono.tsx CampionamentoTel: diversa perche' la contiene, solo di notte
+frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono -> frontend/src/MeteoMisureTelefono.tsx Dettaglio: diversa perche' contiene quella carta aperta
+frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono -> frontend/src/DashboardTelefono.tsx MeteoTelefono: diversa perche' quella sono sei carte della Dashboard
+frontend/src/MeteoMisureTelefono.tsx Dettaglio -> frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono: diversa perche' una carta aperta; quella l'insieme
+frontend/src/MeteoMisureTelefono.tsx Dettaglio -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' quella e' l'insieme sul desktop
+frontend/src/MeteoMisureTelefono.tsx Dettaglio -> frontend/src/DashboardMeteo.tsx MeteoDellaNotte: diversa perche' quella e' la carta della Dashboard
+frontend/src/MeteoMisureTelefono.tsx Dettaglio -> frontend/src/MeteoMisureTelefono.tsx ComeVaTelefono: diversa perche' quella dice i fattori
+frontend/src/MeteoMisureTelefono.tsx Dettaglio -> frontend/src/componenti/CardMeteoTelefono.tsx CardMeteoTelefono: diversa perche' il dettaglio sotto; quello la tessera chiusa
+frontend/src/MeteoNotte.tsx spenta -> frontend/src/MeteoMisure.tsx statoDellaCarta: diversa perche' motivo sulla scala; quella l'avviso della carta
+frontend/src/MeteoNotte.tsx spenta -> backend/astrolog/api/models_gear_numbers.py Sampling: diversa perche' quello e' la scala di un setup
+frontend/src/MeteoNotte.tsx spenta -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' quella e' una nota del Planner
+frontend/src/MeteoNotte.tsx spenta -> backend/astrolog/weather/setups.py judged: diversa perche' quella giudica i setup
+frontend/src/MeteoNotte.tsx spenta -> frontend/src/PlannerSolareQuando.tsx PillolaDelSeeing: diversa perche' quella e' una pillola
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/api/registro.ts Protagonista: diversa perche' quello e' un oggetto del rapporto
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/MeteoDati.ts giornoDellaNotte: diversa perche' numero grande; quella un nome
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' la usa per scegliere
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/MeteoDati.ts nomeDellaNotte: diversa perche' quella e' il titolo
+frontend/src/MeteoNotte.tsx testaDellaNotte -> frontend/src/MeteoPeriodo.ts Periodo: diversa perche' quello e' il tipo
+frontend/src/MeteoNotte.tsx chiaveDi -> frontend/src/PlannerDati.ts buioSulGrafico: diversa perche' legenda; quella la posizione del buio
+frontend/src/MeteoNotte.tsx chiaveDi -> frontend/src/Stanotte.tsx trattiDelBuio: diversa perche' quella scrive i tratti del buio
+frontend/src/MeteoNotte.tsx chiaveDi -> frontend/src/DashboardNotte.tsx notaDelBuio: diversa perche' quella e' una nota della Dashboard
+frontend/src/MeteoNotte.tsx chiaveDi -> frontend/src/CieloFasce.tsx chiaveDelleFasce: diversa perche' la usa per la notte, quella del giorno per il Sole
+frontend/src/MeteoNotte.tsx chiaveDi -> frontend/src/DashboardNotte.tsx inizioDi: diversa perche' quella e' il primo passo del cursore
+frontend/src/MeteoNotte.tsx legendaDi -> frontend/src/StatisticheGrafico.tsx Note: diversa perche' quelle sono note sotto un disegno
+frontend/src/MeteoNotte.tsx legendaDi -> frontend/src/StatisticheDati.ts noteDellAnno: diversa perche' quella scrive note delle Statistiche
+frontend/src/MeteoNotte.tsx legendaDi -> frontend/src/PlannerSolareTesti.ts noteDellaRipresa: diversa perche' quella scrive consigli di ripresa
+frontend/src/MeteoNotteTelefono.tsx LaNotteTelefono -> frontend/src/DashboardTelefono.tsx MeteoTelefono: diversa perche' quella sono sei carte della Dashboard
+frontend/src/MeteoNotteTelefono.tsx LaNotteTelefono -> frontend/src/MeteoNotte.tsx contoDelleAccese: diversa perche' la carta del telefono; quella il conto delle misure accese
+frontend/src/MeteoNotteTelefono.tsx TestaTelefono -> frontend/src/MeteoMisureTelefono.tsx CampionamentoTel: diversa perche' testata; quella i setup
+frontend/src/MeteoNotteTelefono.tsx TestaTelefono -> frontend/src/MeteoNotte.tsx LaNotte: diversa perche' quella e' la carta intera del desktop
+frontend/src/MeteoNotteTelefono.tsx TestaTelefono -> frontend/src/componenti/CardMeteoTelefono.tsx CardMeteoTelefono: diversa perche' quello e' il pezzo di una misura
+frontend/src/MeteoNotteTelefono.tsx TestaTelefono -> frontend/src/DashboardNotteTelefono.tsx DashboardNotteTelefono: diversa perche' quella e' della Dashboard
+frontend/src/MeteoNotteTelefono.tsx TestaTelefono -> frontend/src/MeteoMisureTelefono.tsx ComeVaTelefono: diversa perche' quella dice i fattori
+frontend/src/MeteoPeriodo.ts Notte -> frontend/src/DashboardDati.ts NotteMeteo: diversa perche' c'era gia', solo spostata da MeteoDati; quello serve alla Dashboard, tutti e due presi dall'API
+frontend/src/MeteoPeriodo.ts Notte -> frontend/src/NottiDati.ts Notte: diversa perche' quella e' una notte ripresa
+frontend/src/MeteoPeriodo.ts Notte -> backend/astrolog/spine/night_view.py weather: diversa perche' quella e' la riga meteo del piano
+frontend/src/MeteoPeriodo.ts Notte -> frontend/src/DashboardMeteo.tsx Misura: diversa perche' quella e' una misura
+frontend/src/MeteoPeriodo.ts Notte -> frontend/src/MeteoPeriodo.ts Giorno: diversa perche' quello e' il giorno per il Sole
+frontend/src/MeteoPeriodo.ts Giorno -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' tipo; quella lo riconosce
+frontend/src/MeteoPeriodo.ts Giorno -> frontend/src/MeteoGiorno.ts protagonistaDelGiorno: diversa perche' quella ne scrive il numero
+frontend/src/MeteoPeriodo.ts Giorno -> frontend/src/MeteoGiorno.ts oreDellaTessera: diversa perche' quella ne scrive le ore
+frontend/src/MeteoPeriodo.ts Giorno -> backend/astrolog/weather/day_view.py summary_of: diversa perche' quella lo calcola
+frontend/src/MeteoPeriodo.ts Giorno -> backend/astrolog/api/models_weather.py WeatherDayOut: diversa perche' tipo TS preso da quello via OpenAPI
+frontend/src/MeteoPeriodo.ts Periodo -> frontend/src/MeteoPeriodo.ts dataDi: diversa perche' tipo; quella ne legge la data
+frontend/src/MeteoPeriodo.ts Periodo -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' tipo; quella lo distingue
+frontend/src/MeteoPeriodo.ts Periodo -> frontend/src/RiepilogoComune.tsx TitoloDelRiepilogo: diversa perche' quello e' un titolo
+frontend/src/MeteoPeriodo.ts Periodo -> frontend/src/MeteoNotte.tsx testaDellaNotte: diversa perche' quella ne fa la testata
+frontend/src/MeteoPeriodo.ts Periodo -> frontend/src/TuttoDellOggetto.tsx periodo: diversa perche' quello e' l'arco di riprese di un oggetto
+frontend/src/MeteoPeriodo.ts eGiorno -> frontend/src/MeteoPeriodo.ts Giorno: diversa perche' riconosce quel tipo
+frontend/src/MeteoPeriodo.ts eGiorno -> frontend/src/MeteoGiorno.ts giornoDelSole: diversa perche' si/no; quella un nome
+frontend/src/MeteoPeriodo.ts eGiorno -> frontend/src/MeteoPeriodo.ts dataDi: diversa perche' quella da' la data
+frontend/src/MeteoPeriodo.ts eGiorno -> frontend/src/componenti/CalendarioNotti.tsx GiornoCliccabile: diversa perche' quello e' una casella del calendario
+frontend/src/MeteoPeriodo.ts eGiorno -> frontend/src/PlannerSolareDati.ts quando: diversa perche' quella scrive un istante
+frontend/src/MeteoPeriodo.ts dataDi -> frontend/src/MeteoPeriodo.ts Periodo: diversa perche' quello e' il tipo
+frontend/src/MeteoPeriodo.ts dataDi -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' la usa per scegliere il campo
+frontend/src/MeteoPeriodo.ts dataDi -> frontend/src/MeteoGiorno.ts giornoDelSole: diversa perche' data grezza; quella un nome
+frontend/src/MeteoPeriodo.ts dataDi -> frontend/src/TuttoDellOggetto.tsx periodo: diversa perche' quello e' l'arco di riprese di un oggetto
+frontend/src/MeteoPeriodo.ts dataDi -> frontend/src/i18n/index.ts giornoDelMese: diversa perche' quella scrive una data
+frontend/src/MeteoPeriodo.ts DiGiorno -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' tipo sulle chiavi dei testi; quella guarda un dato
+frontend/src/MeteoPeriodo.ts DiGiorno -> frontend/src/MeteoGiorno.ts giornoDelSole: diversa perche' quella scrive un nome
+frontend/src/MeteoPeriodo.ts DiGiorno -> frontend/src/DashboardSole.tsx pilloleDelGiorno: diversa perche' quella scrive pillole
+frontend/src/MeteoPeriodo.ts DiGiorno -> frontend/src/componenti/CalendarioNotti.tsx GiornoCliccabile: diversa perche' quello e' una casella del calendario
+frontend/src/MeteoPeriodo.ts DiGiorno -> frontend/src/MeteoGiorno.ts chiaveDelGiorno: diversa perche' li' la chiave e' la legenda del grafico
+frontend/src/MeteoPeriodo.ts Doppia -> frontend/src/MeteoPeriodo.ts dice: diversa perche' tipo della chiave; quella la traduce
+frontend/src/MeteoPeriodo.ts Doppia -> frontend/src/MeteoDati.ts Forma: diversa perche' quella descrive una carta
+frontend/src/MeteoPeriodo.ts Doppia -> frontend/src/DashboardSole.tsx pilloleDelGiorno: diversa perche' quella scrive pillole
+frontend/src/MeteoPeriodo.ts Doppia -> frontend/src/MeteoGiorno.ts giornoDelSole: diversa perche' quella scrive un nome
+frontend/src/MeteoPeriodo.ts Doppia -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' quella guarda un dato
+frontend/src/MeteoPeriodo.ts dice -> frontend/src/MeteoPeriodo.ts Doppia: diversa perche' quello e' il tipo della sua chiave
+frontend/src/MeteoPeriodo.ts dice -> frontend/src/TorreParole.ts chiave: diversa perche' quella cerca le parole di un codice del plugin
+frontend/src/MeteoPeriodo.ts dice -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' quella scrive una misura dei frame
+frontend/src/MeteoPeriodo.ts dice -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' quella e' una nota sull'orizzonte
+frontend/src/MeteoPeriodo.ts dice -> frontend/src/MisureDati.ts chiaveDi: diversa perche' quella da' la chiave di una misura dei frame
+frontend/src/MeteoTelefono.tsx LeNottiTelefono -> frontend/src/Meteo.tsx LeNotti: diversa perche' telefono v76 fino al passo 48, stessi dati
+frontend/src/MeteoTelefono.tsx LeNottiTelefono -> frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono: diversa perche' lo contiene
+frontend/src/MeteoTelefono.tsx LeNottiTelefono -> frontend/src/MeteoMisureTelefono.tsx Dettaglio: diversa perche' quello e' una misura aperta
+frontend/src/MeteoTelefono.tsx LeNottiTelefono -> frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono: diversa perche' quella mostra le misure
+frontend/src/MeteoTelefono.tsx LeNottiTelefono -> frontend/src/MeteoMisureTelefono.tsx ComeVaTelefono: diversa perche' quella dice i fattori

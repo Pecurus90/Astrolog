@@ -279,3 +279,38 @@ l'orizzonte.». Il telefono resta quello della v76 fino al passo 48. Le differen
 disegnano solo cio' che il backend manda: le ore da disegnare (`shown`), la scala di ogni carta
 (`axis_*`), il giudizio di ogni ora (`levels`) e le fasce del Sole al minuto per il crepuscolo
 (`sky_bands`, scritte con la previsione come la Luna ogni 15 minuti; tavola v82, 23/11/2026).
+
+## Il Sole: i giorni al posto delle notti (passo 46.11, 30/12/2026)
+
+La stessa previsione per chi riprende il Sole: `days` di `GET /weather`, `weather/day_view.py`,
+tabella `weather_day_view`; la serie grezza sta in `weather_nights`, tipo `day`. Aspetto: tavola v139,
+`Meteo.dc.html` con obiettivo Sole. L'attivita' del Sole: [`sole.md`](sole.md).
+
+| richiesta | prova |
+|---|---|
+| Passo da Deep sky a Sole e vedo sette giorni: oggi fino al tramonto, poi da domani | `test_today_stays_first_until_its_sunset_then_tomorrow`, `test_seven_days_are_whole_from_tomorrow_even_far_west`, *si passa al Sole e si torna: giorni in testa, il giorno, le misure del giorno* |
+| Il giorno conta le ore intere dall'alba al tramonto | `test_only_the_whole_hours_with_the_sun_up_are_judged`, `test_a_day_without_a_whole_hour_keeps_the_hours_the_sun_touches` |
+| Leggo quante ore buone ci sono, quando, e il seeing migliore fra quelle | `test_a_clear_morning_and_a_cloudy_afternoon`, `test_two_clear_stretches_are_two_spans`, `test_a_sun_that_sets_after_midnight_leaves_two_spans`, `test_the_best_seeing_is_looked_for_among_the_good_hours`, *le ore buone, quando, il seeing migliore e i modelli* |
+| Senza le nuvole di tutte le ore il giorno non si valuta | `test_an_hour_without_clouds_leaves_the_day_without_a_verdict` |
+| Le misure si dicono di giorno, senza condensa ne' Luna | `test_the_measures_of_a_day_leave_out_the_dew_and_the_moon`, *niente condensa fra le carte ne' fra i fattori* |
+| Dove il Sole non sorge, o non tramonta, lo dice | `test_where_the_sun_does_not_rise_no_hour_is_judged`, `test_where_the_sun_does_not_set_the_day_ends_at_midnight` |
+| Sotto il grafico leggo le ore, ognuna al suo posto, anche in tendenza | *le ore sotto stanno al loro posto anche se si parte da un'ora dispari; in tendenza ci sono* |
+| Scelgo su cosa si apre il Meteo | `test_the_route_says_the_days_and_what_the_page_opens_on`, *si sceglie Sole e si salva; ritoccare la scelta accesa non scrive* |
+
+- **Quali ore** (Marco, 30/12/2026): dall'alba al tramonto, non «col Sole alto» della tavola. A 45
+  gradi nord il Sole di dicembre arriva a 21, e la AAVSO scrive che molti osservatori trovano il
+  seeing migliore «in the morning after sunrise», e consiglia il Sole basso invece del mezzogiorno
+  (*Solar Observing Guide* V1.1, p. 13 e Appendice A, p. 20). Contano le ore intere (alba 07:05: dalle 08);
+  se non ce n'e' nessuna, quelle che il Sole tocca. A schermo: «di giorno».
+- **Ora buona** (Marco, 30/12/2026): la sua Trasparenza e' da 70, la soglia e le regole che
+  azzerano della notte (ADR 0034). Il numero grande le conta; niente «ore di posa», il Sole si
+  riprende a filmati.
+- **Il verdetto e' quello dell'ora migliore** (Marco, 30/12/2026), non della media: al Sole basta
+  un'ora, e una mattina limpida prima delle nuvole con la media usciva «non adatta». La media resta
+  fra i fatti, «Trasparenza del giorno». In tendenza il verdetto e' lo stesso, senza le ore.
+- **Il seeing di giorno**: stesso numero di Meteoblue e stesse parole della notte, buono fino a 2"
+  (Marco, DECISIONI v32). La pagina di meteoblue non dice se il numero vale di giorno ne' se conta
+  il suolo scaldato dal Sole (letta il 30/12/2026): la guida lo dice.
+- **Fuori di giorno**: condensa e punto di rugiada, Luna, campionamento dei setup, racconto. Il
+  vento a 700 hPa non si confronta col solito, che e' fatto di notti. La temperatura e' la massima.
+- **`weather_opens`**: `deep_sky` di fabbrica, o `sun`; il cambio nella pagina non la tocca.

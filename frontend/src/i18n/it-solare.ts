@@ -87,7 +87,6 @@ export const itSolare = {
   "solar.hour.plus": "+1 h",
   "solar.day.before": "Un giorno prima",
   "solar.day.after": "Un giorno dopo",
-  "solar.days.sun": "I prossimi giorni",
   "solar.days.over": "passata",
   "solar.days.low": "al massimo {alt}",
   "solar.days.never": "non sorge",

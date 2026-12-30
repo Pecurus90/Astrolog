@@ -23,19 +23,19 @@ import {
   unDecimale,
   valoreEUnita,
 } from "./i18n"
+import { dice, type Doppia, eGiorno, type Notte, type Periodo } from "./MeteoPeriodo"
 
 /**
  * The Weather page's words (board v82), from what `/weather` wrote: here a sentence is chosen and
  * a number written, never a number made. The Dashboard shares the cards' lines.
  */
 
-// One forecast night of the Weather page: verdict, measures, hours, events, setups.
-export type Notte = Meteo["nights"][number]
+export type { Notte }
 
 /** What a card of the chosen night reads, on desktop and phone. */
 export interface CartaDellaNotte {
   detto: Meteo
-  notte: Notte
+  notte: Periodo
   prima: boolean
   formato: Formato
   sguardo: Sguardo
@@ -66,7 +66,7 @@ type Campo =
   | "wind_700hpa_kmh"
 
 // How each card shows a measure: the hour's field, the unit and the line under the value.
-export type Forma = { campo: Campo; unita?: Chiave; sotto?: Chiave }
+export type Forma = { campo: Campo; unita?: Chiave; sotto?: Doppia | "weather.card.condensation" }
 // hourly field, unit and subline of each weather measure card
 export const FORME: Partial<Record<Codice, Forma>> = {
   cloud: { campo: "cloud_total_pct", unita: "weather.unit.pct", sotto: "weather.card.mean" },
@@ -102,9 +102,11 @@ export const CARTE: readonly Codice[] = [
 // weather measures outside the fixed cards: temperature, dust, 700 hPa wind
 export const ALTRE: readonly Codice[] = ["temperature", "dust", "wind_700"]
 
-/** A weather measure's name: Seeing and Moon are the words every page says. */
-export const nomeDellaMisura = (c: Codice): string =>
-  maiuscola(
+/** A weather measure's name: Seeing and Moon are the words every page says; by day the temperature
+ *  comes without its dew point. */
+export const nomeDellaMisura = (c: Codice, p?: Periodo): string => {
+  if (c === "temperature") return maiuscola(dice(p, "weather.measure.temperature"))
+  return maiuscola(
     t(
       c === "seeing"
         ? "ui.word.seeing"
@@ -113,6 +115,7 @@ export const nomeDellaMisura = (c: Codice): string =>
           : (`weather.measure.${c}` as Chiave),
     ),
   )
+}
 
 /** The forecast model's name: the automatic one says the shared word. */
 export const nomeDelModello = (m: string): string =>
@@ -156,11 +159,20 @@ export function conUnita(code: Codice, v: number | null): string {
   return u ? valoreEUnita(cifre(code, v), t(u)) : cifre(code, v)
 }
 
+// by day: the heat with its hour, and the wind aloft without the nights it is compared with
+function sottoDiGiorno(m: Misura, n: Periodo): string {
+  if (m.code === "temperature")
+    return m.peak_at ? t("weather.card.highest", { ora: oraDelSito(m.peak_at) }) : ""
+  const riga = FORME[m.code]?.sotto ?? "weather.card.mean"
+  return riga === "weather.card.condensation" ? "" : dice(n, riga)
+}
+
 /** The line under the value: what the number says, and over which hours. */
-export function sotto(m: Misura, n: Notte): string {
+export function sotto(m: Misura, n: Periodo): string {
   if (m.code === "seeing" && m.known_until && !m.known_all_night) {
     return t("weather.card.seeing.part", { a: oraDelSito(m.known_until) })
   }
+  if (eGiorno(n)) return sottoDiGiorno(m, n)
   if (m.code === "temperature") {
     const rugiada = n.measures.find((x) => x.code === "dew_point")?.value
     return rugiada == null
@@ -182,7 +194,7 @@ export function sotto(m: Misura, n: Notte): string {
 }
 
 /** The peak with its hours, or what the card says in its place. */
-export function picco(m: Misura, n: Notte): string {
+export function picco(m: Misura, n: Periodo): string {
   // no hour given: "never below" or "no rain" would be an invented fact
   if (m.known_hours === 0) return ""
   if (m.code === "wind") {
@@ -199,7 +211,9 @@ export function picco(m: Misura, n: Notte): string {
     const prima = m.spans[0]
     const soglia = prima
       ? n.hours.find((o) => o.at === prima.since)?.dew_threshold_c
-      : n.dew_threshold_top_c
+      : eGiorno(n)
+        ? null // a day has no condensation: nothing to say
+        : n.dew_threshold_top_c
     if (soglia == null) return ""
     return prima
       ? t("weather.card.dewSince", {
@@ -228,17 +242,18 @@ export function picco(m: Misura, n: Notte): string {
 }
 
 /** The hours the page draws. */
-export const disegnate = (n: Notte): Ora[] => n.hours.filter((o) => o.shown)
+export const disegnate = (n: Periodo): Ora[] => n.hours.filter((o) => o.shown)
 
 /** "dalle 21:00 alle 23:00, 2 ore", runs joined; "tutta la notte" when the backend says they
  * cover the window (`all_night`). */
 export function intervalli(
   tratti: { since: string; until: string; hours: number }[],
   tutta: boolean,
+  n?: Periodo,
 ): string {
   const ore = tratti.reduce((k, s) => k + s.hours, 0)
   if (!tratti.length) return ""
-  if (tutta) return t("frame.moon.all")
+  if (tutta) return dice(n, "frame.moon.all")
   const pezzi = tratti.map((s) =>
     t("unit.span", { da: oraDelSito(s.since), a: oraDelSito(s.until) }),
   )
@@ -249,13 +264,13 @@ export function intervalli(
 }
 
 /** The hours that carry the measure's word for the night. */
-export function quandoDellaMisura(m: Misura): string {
+export function quandoDellaMisura(m: Misura, n?: Periodo): string {
   if (m.level === null) return ""
   const suoi = m.spans.filter((s) => s.level === m.level)
-  if (suoi.length) return intervalli(suoi, m.all_night)
+  if (suoi.length) return intervalli(suoi, m.all_night, n)
   if (m.since && m.until)
-    return intervalli([{ since: m.since, until: m.until, hours: m.hours }], m.all_night)
-  return t("frame.moon.all")
+    return intervalli([{ since: m.since, until: m.until, hours: m.hours }], m.all_night, n)
+  return dice(n, "frame.moon.all")
 }
 
 /** The pill of a measure: its word, or the bounds a value with no word sits between. */
@@ -289,8 +304,8 @@ export function nomeDellaNotte(n: Notte, prima: boolean): string {
 export const giornoDellaNotte = (n: Notte, prima: boolean): string =>
   prima ? t("ui.word.tonight") : giornoENumero(n.night)
 
-// "n of total" forecast models agreeing with the night's verdict
-const accordo = (n: Notte): string => {
+// "n of total" forecast models agreeing with the verdict of the night, or of the day
+export const accordo = (n: Periodo): string => {
   const a = n.agreement
   const d = n.verdict ? a[n.verdict] : a.unknown
   return t(d === 1 ? "dashboard.agreement.one" : "dashboard.agreement", {
@@ -430,6 +445,19 @@ const ripresaDi = (n: Notte): Pick<NotteStriscia, "rip"> => {
   return r ? { rip: { tipo: r.tipo, testo: r.breve } } : {}
 }
 
+/** The tile's bars: the clouds of each drawn hour, coloured inside the judged ones; none without
+ *  the clouds' measure (a trend). */
+export function celleDelleNuvole(n: Periodo): CellaMeteo[] {
+  if (!n.measures.some((m) => m.code === "cloud")) return []
+  return disegnate(n).map((o) => {
+    const v = o.cloud_total_pct
+    return {
+      h: v === null ? 100 : 20 + v * 0.8,
+      esito: v === null || !o.judged || !o.levels.cloud ? null : ESITO[o.levels.cloud],
+    }
+  })
+}
+
 /** A night's tile in the strip (board `tiles`). */
 export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void): NotteStriscia {
   const es = n.verdict ? ESITO[n.verdict] : ("mancante" as const)
@@ -454,14 +482,6 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
         : n.sky_word
           ? t(`weather.sky.word.${n.sky_word}`).toLowerCase()
           : ""
-  const cloud = n.measures.find((m) => m.code === "cloud")
-  const celle: CellaMeteo[] = disegnate(n).map((o) => {
-    const v = o.cloud_total_pct
-    return {
-      h: v === null ? 100 : 20 + v * 0.8,
-      esito: v === null || !o.judged || !o.levels.cloud ? null : ESITO[o.levels.cloud],
-    }
-  })
   const tag = prima ? t("ui.word.tonight") : ""
   return {
     day: giornoENumero(n.night, true),
@@ -474,7 +494,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
     ...ripresaDi(n),
     hours: ore,
     range,
-    cells: cloud ? celle : [],
+    cells: celleDelleNuvole(n),
     on,
   }
 }

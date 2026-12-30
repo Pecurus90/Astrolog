@@ -228,7 +228,7 @@ def _seeing_scritto(conn):
         r[0]: r[1]
         for r in conn.execute(
             "SELECT night_date, json_extract(summary_json, '$.seeing_arcsec') FROM weather_nights"
-            " WHERE source = 'meteoblue' ORDER BY night_date"
+            " WHERE source = 'meteoblue' AND kind = 'forecast' ORDER BY night_date"
         )
     }
 

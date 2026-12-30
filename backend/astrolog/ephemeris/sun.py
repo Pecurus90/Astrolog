@@ -5,8 +5,18 @@ import datetime as dt
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from itertools import pairwise
 
-from . import ASTRO_DEG, CIVIL_DEG, NAUTICAL_DEG, RISESET_DEG, bodies
+from ..clock import spans_s
+from . import (
+    ASTRO_DEG,
+    CIVIL_DEG,
+    GRID_STEP_MIN,
+    NAUTICAL_DEG,
+    RISESET_DEG,
+    TRACK_STEP_MIN,
+    bodies,
+)
 from .grid import between
 
 
@@ -59,6 +69,43 @@ def bands_of(
         SkyBand(b.starts_at.astimezone(zone), b.ends_at.astimezone(zone), b.kind)
         for b in sky_bands(instants, alts)
     ]
+
+
+@dataclass(frozen=True, slots=True)
+class SunDay:
+    """The Sun over a civil day: its bands, the first rise and the last set (None: not in this
+    day), how long it is up, and when nothing more of it is left in the day."""
+
+    bands: list[SkyBand]
+    sunrise: dt.datetime | None
+    sunset: dt.datetime | None
+    up_s: int
+    over_at: dt.datetime
+    # the altitude every `TRACK_STEP_MIN` minutes from midnight, to the tenth, for the chart
+    curve: list[tuple[dt.datetime, float]]
+
+
+def civil_day(start: dt.datetime, latitude: float, longitude: float, hours: float) -> SunDay:
+    """The day from its midnight (`clock.day_window`), read off one sampling of the Sun. Above the
+    polar circles it may rise, set, both or neither."""
+    instants, alts = bodies.sampled_night("sun", start, latitude, longitude, hours)
+    bands = bands_of(instants, alts, start.tzinfo)
+    stride = TRACK_STEP_MIN // GRID_STEP_MIN
+    pairs = list(pairwise(bands))
+    rises = [b.starts_at for a, b in pairs if b.kind == Sky.DAY != a.kind]
+    sets = [b.starts_at for a, b in pairs if a.kind == Sky.DAY != b.kind]
+    up = [(b.starts_at, b.ends_at) for b in bands if b.kind == Sky.DAY]
+    return SunDay(
+        bands=bands,
+        sunrise=rises[0] if rises else None,
+        sunset=sets[-1] if sets else None,
+        up_s=round(spans_s(up)),
+        over_at=up[-1][1] if up else bands[-1].ends_at,
+        curve=[
+            (at.astimezone(start.tzinfo), round(alt, 1))
+            for at, alt in zip(instants[::stride], alts[::stride], strict=True)
+        ],
+    )
 
 
 @dataclass(frozen=True, slots=True)

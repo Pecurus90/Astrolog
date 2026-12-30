@@ -13,6 +13,7 @@ import { enGuscio } from "./en-guscio"
 import { enImpostazioni } from "./en-impostazioni"
 import { enLetture } from "./en-letture"
 import { enMeteo } from "./en-meteo"
+import { enGiorni } from "./en-giorni"
 import { enMisure } from "./en-misure"
 import { enNotti } from "./en-notti"
 import { enOggetto } from "./en-oggetto"
@@ -52,6 +53,7 @@ export const en = {
   ...enSolare,
   ...enSolver,
   ...enMeteo,
+  ...enGiorni,
   ...enComponenti,
   ...enTelaio,
   ...enSelezione,

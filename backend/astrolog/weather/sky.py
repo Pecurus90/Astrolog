@@ -10,13 +10,13 @@ from datetime import UTC, datetime
 from typing import Any, cast
 
 from .. import net
-from ..clock import iso_z, night_of, night_window
+from ..clock import day_window, iso_z, night_of, night_window
 from ..db import config, troubles
 from ..db.troubles import What
 from ..site_of import Site
 from . import cams, meteoblue, nights, verdict
 from .fetches import Source
-from .forecast import KIND, NightRow, Outcome, Status, write_rows
+from .forecast import DAY, KIND, NightRow, Outcome, Status, write_rows
 from .openmeteo import BadAnswerError, Series
 
 log = logging.getLogger(__name__)
@@ -74,8 +74,8 @@ def _write(
     series: Series | None,
     now: datetime,
 ) -> Outcome:
-    """Replaces a source's forecast nights for the site, tonight on; nothing usable: BAD_ANSWER.
-    The seeing of the nights gone by stays, for Statistics."""
+    """Replaces a source's forecast nights for the site, tonight on, and its days, today on;
+    nothing usable: BAD_ANSWER. The seeing of the nights gone by stays, for Statistics."""
     if series is None:
         return Outcome.BAD_ANSWER
     times, values = series
@@ -94,6 +94,10 @@ def _write(
     if not rows:
         log.info("meteo: una fonte del cielo non porta nessuna notte", extra={"source": source})
         return Outcome.BAD_ANSWER
+    today = now.astimezone(tz).date().isoformat()
+    for day, pairs in nights.covered(zone, times, today, whole=False, window=day_window):
+        told_hours = nights.hours_json(nights.hours(values, pairs, tz))
+        rows.append(NightRow(site.id, day, DAY, source, iso_z(now), told_hours, None))
     write_rows(conn, site.id, [source], rows, since=current if seeing else "")
     return Outcome.OK
 
