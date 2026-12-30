@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17597 (funzioni 5213, componenti 937, costanti 3507, classi 1290, metodi 298, tipi 731, regole 5621).
+Voci: 17596 (funzioni 5213, componenti 937, costanti 3506, classi 1290, metodi 298, tipi 731, regole 5621).
 
 ## backend/astrolog/__main__.py
 
@@ -1654,7 +1654,6 @@ Voci: 17597 (funzioni 5213, componenti 937, costanti 3507, classi 1290, metodi 2
 - `_FLARES_SPAN` costante: The span a day's activity is judged on.
 - `_LARGEST` costante: How many regions the card lists and numbers on the disc.
 - `_LATE` costante: How late the data are before the card says so: two rounds missed.
-- `_LETTERS` costante: a flare's classes, each ten times the one before
 - `_LOOKS` costante: How often the Sun is looked at within a slot, to know if it gets dark.
 - `_MANY` costante: A strong M flare, and how many flares lift the word a step.
 - `_READ` costante: The card written for where the site is now.
@@ -1669,7 +1668,7 @@ Voci: 17597 (funzioni 5213, componenti 937, costanti 3507, classi 1290, metodi 2
 - `_largest` funzione: The largest, then those with more spots, then the newest.
 - `_midnight` funzione: A day's first instant at the site.
 - `_old` funzione: No card here, or one of an hour ago or of the site's day before.
-- `_strength` funzione: Orders the classes: letter, then number.
+- `_strength` funzione: Orders the classes: letter, A B C M X as in the alphabet, then number.
 - `_strongest` funzione: The strongest of these flares; None without any.
 - `_told` funzione: An instant with the site's clock, to the second.
 - `_written` funzione: The card for where the site is now, and when it was written.

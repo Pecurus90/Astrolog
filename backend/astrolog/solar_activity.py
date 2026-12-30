@@ -58,8 +58,7 @@ class Source(StrEnum):
 
 def _instant(text: str) -> str:
     """One of their instants, UTC with or without its letter, in the database's form."""
-    moment = datetime.fromisoformat(text)
-    return iso_z(moment if moment.tzinfo else moment.replace(tzinfo=UTC))
+    return iso_z(datetime.fromisoformat(text).replace(tzinfo=UTC))
 
 
 def _days(answer: object) -> list[dict]:

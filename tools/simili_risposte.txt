@@ -24857,3 +24857,6 @@ frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/DashboardSole.tsx Regio
 frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/DashboardSole.tsx Disco: diversa perche' chiede la foto e i suoi segni; quella disegna il solo disco
 frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/FotoDelSole.tsx SoleDiOggi: diversa perche' chiede la foto; quella e' il tipo generato della risposta
 frontend/src/api/solare.ts useSoleDiOggi -> frontend/src/api/solare.ts useAttivitaDelSole: diversa perche' chiede la foto in una luce, da Helioviewer; quella i dati di NOAA della carta
+backend/astrolog/solar_activity.py _instant -> backend/astrolog/clock.py iso_z: diversa perche' legge un istante scritto da NOAA, anche senza la Z; per scriverlo usa iso_z
+backend/astrolog/solar_activity.py _instant -> backend/astrolog/clock.py parse_iso: diversa perche' gli istanti di NOAA sono UTC anche senza la Z, e qui si dice; il risultato e' un testo, non un istante
+backend/astrolog/solar_activity.py _instant -> backend/astrolog/ephemeris/in_field.py mid_instant: diversa perche' riscrive un istante di NOAA; quella calcola la meta' della posa di un frame

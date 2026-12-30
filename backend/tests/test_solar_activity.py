@@ -113,13 +113,23 @@ def test_the_last_four_days_with_the_latest_at_the_end(conn, service):
 
 
 def test_a_number_not_measured_is_not_a_number(conn, service):
-    line = "2026 12 29 -999     -1      240      1    -999      *   1\n"
+    line = "2026 12 29    0     -1      240      1    -999      *   1\n"
     service.answers["text/daily-solar-indices.txt"] = line
     solar_activity.step(conn, NOW)
     assert _read(conn, Source.DAYS) == [{"day": "2026-12-29", "flux": None, "wolf": None}]
     service.answers["text/daily-solar-indices.txt"] = line.replace("-1 ", " 0 ")
     solar_activity.step(conn, _after(hours=1))
     assert _read(conn, Source.DAYS)[0]["wolf"] == 0
+
+
+def test_one_file_that_arrives_is_enough_to_say_so(conn, service):
+    path = "text/daily-solar-indices.txt"
+    service.answers[path] = None
+    solar_activity.step(conn, NOW)
+    # a flux of one is a measure, of zero is not
+    service.answers[path] = "2026 12 29    1     86      240      1    -999      *   1\n"
+    assert solar_activity.step(conn, _after(minutes=30)) is True
+    assert _read(conn, Source.DAYS) == [{"day": "2026-12-29", "flux": 1, "wolf": 86}]
 
 
 def test_a_region_as_the_card_wants_it(conn, service):

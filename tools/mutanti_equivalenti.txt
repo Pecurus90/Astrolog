@@ -487,3 +487,5 @@ astrolog.ephemeris.jovian.x__to_the_second__mutmut_47 215d55c354 a moon within a
 astrolog.ephemeris.jovian.x_moons_at__mutmut_35 18c7e0b7ee a moon exactly on the edge, to the last digit of a kilometre
 astrolog.ephemeris.jovian.x_moons_at__mutmut_36 18c7e0b7ee a moon within a kilometre of the edge: a tenth of a second
 astrolog.spine.body_sky.x_sky__mutmut_13 b91524167b the computer's own fixed offset: sums and comparisons are the same
+astrolog.solar_activity.x__filled__mutmut_5 91bdb401b3 the file's first three hours are in the file: its own value wins either way
+astrolog.solar_activity.x__filled__mutmut_6 91bdb401b3 the file's last three hours are in the file: its own value wins either way

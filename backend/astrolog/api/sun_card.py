@@ -5,6 +5,7 @@ import datetime as dt
 import sqlite3
 import zoneinfo
 from collections.abc import Mapping, Sequence
+from itertools import pairwise
 from typing import Any
 
 from fastapi import APIRouter, Depends
@@ -56,29 +57,27 @@ _TOP_KP = 9
 _FLARES_SPAN = dt.timedelta(hours=24)
 # A strong M flare, and how many flares lift the word a step. [C as above]
 _STRONG_M, _MANY = 5.0, 5
-_LETTERS = "ABCMX"  # a flare's classes, each ten times the one before
 
 Kept = Mapping[Source, tuple[Any, str]]
 
 
-def _strength(flare_class: str) -> tuple[int, float]:
-    """Orders the classes: letter, then number."""
-    return _LETTERS.index(flare_class[0]), float(flare_class[1:])
+def _strength(flare_class: str) -> tuple[str, float]:
+    """Orders the classes: letter, A B C M X as in the alphabet, then number."""
+    return flare_class[0], float(flare_class[1:])
 
 
 def activity_of(classes: Sequence[str]) -> SolarActivity:
     """NOAA's word for a day with these flares."""
     felt = [_strength(c) for c in classes]
-    small, medium = _LETTERS.index("C"), _LETTERS.index("M")
-    strong = sum(s >= (medium, _STRONG_M) for s in felt)
-    felt_m = sum(s >= (medium, 0) for s in felt)
+    strong = sum(s >= ("M", _STRONG_M) for s in felt)
+    felt_m = sum(letter >= "M" for letter, _ in felt)
     if strong >= _MANY:
         return SolarActivity.VERY_HIGH
     if strong or felt_m >= _MANY:
         return SolarActivity.HIGH
     if felt_m:
         return SolarActivity.MODERATE
-    return SolarActivity.LOW if any(s >= (small, 0) for s in felt) else SolarActivity.VERY_LOW
+    return SolarActivity.LOW if any(letter >= "C" for letter, _ in felt) else SolarActivity.VERY_LOW
 
 
 def whole_kp(kp: float) -> int:
@@ -138,7 +137,7 @@ def in_sky(today: dt.date, site: Site, zone: zoneinfo.ZoneInfo) -> SunInSky:
     start, end = _midnight(today, zone), _midnight(today + dt.timedelta(days=1), zone)
     hours = seconds_between(start, end) / SECONDS_PER_HOUR
     bands = sun.night_bands(start, site.latitude, site.longitude, hours)
-    pairs = list(zip(bands, bands[1:], strict=False))
+    pairs = list(pairwise(bands))
     rises = [b.starts_at for a, b in pairs if b.kind == sun.Sky.DAY != a.kind]
     sets = [a.ends_at for a, b in pairs if a.kind == sun.Sky.DAY != b.kind]
     stays = "up" if bands[0].kind == sun.Sky.DAY else "down"

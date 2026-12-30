@@ -130,6 +130,9 @@ def test_regions_late_do_not_pass_for_a_clean_sun(site):
         assert card.day is not None
         assert (card.day.day, card.day.spots, card.day.groups) == ("2026-12-29", None, None)
         assert (card.day.wolf, card.regions) == (33, [])
+    alone = _card(site, _kept(days=[_day("2026-12-29", 33)], regions=[])).day
+    assert alone is not None
+    assert (alone.day, alone.wolf) == ("2026-12-29", 33)
 
 
 def test_a_day_without_spots_is_zero(site):
@@ -275,6 +278,23 @@ def test_the_sun_rises_and_sets_today(site):
     assert (dark.rises_at, dark.sets_at, dark.always) == (None, None, "down")
     south = _card(site, where=(-77.8, 166.7, "Antarctica/McMurdo")).sky
     assert (south.rises_at, south.sets_at, south.always) == (None, None, "up")
+
+
+def test_the_sun_of_a_day_that_never_gets_dark(site):
+    there = replace(site, latitude=61.22, longitude=-149.9)
+    sky = sun_card.in_sky(dt.date(2027, 6, 21), there, zoneinfo.ZoneInfo("America/Anchorage"))
+    # USNO, aa.usno.navy.mil, Anchorage on 21/6/2027: 4:20 and 23:43, twilight all night
+    for said, usno in ((sky.rises_at, "04:20"), (sky.sets_at, "23:43")):
+        assert said is not None and said.endswith("-08:00")
+        published = dt.datetime.fromisoformat(f"2027-06-21T{usno}:00-08:00")
+        assert abs(dt.datetime.fromisoformat(said) - published) < dt.timedelta(seconds=45)
+
+
+def test_the_day_the_midnight_sun_begins_it_only_rises(site):
+    there = replace(site, latitude=TROMSO[0], longitude=TROMSO[1])
+    sky = sun_card.in_sky(dt.date(2027, 5, 17), there, zoneinfo.ZoneInfo(TROMSO[2]))
+    assert sky.rises_at is not None
+    assert (sky.sets_at, sky.always) == (None, None)
 
 
 @pytest.fixture
