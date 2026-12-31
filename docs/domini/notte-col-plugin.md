@@ -62,7 +62,7 @@ Regole del piano automatico, conflitti e Luna in [`piano-della-notte.md`](piano-
 | **Orizzonte**: gli orari del blocco stanno dentro la finestra del sito, bordo basso e bordo alto col margine ([`sito.md`](sito.md), *L'orizzonte*). Un ostacolo a meta' notte chiude il blocco; un secondo blocco se la finestra dopo e' >= `min_block_s` | [M 9/12, 11/12, D8] | AL |
 | Zona del flip = conflitto nel piano; il flip lo fa il trigger di N.I.N.A. coi numeri del profilo | [M 7/12]; [NINA] Options › Imaging | AL, NI |
 | Piano **statico a blocchi**, la fine del blocco e' un limite rigido | [M 19/10]; hard stop di [TS] | AL, PL |
-| **Stelle**: blocchi `tipo: stelle` nel crepuscolo per i progetti con «stelle si'», con righe proprie (frame brevi R, G, B), fuori da `min_block_s`. Il plugin oggi li **ignora con un avviso** finche' non li esegue (fase futura nel suo PIANO.md) | [M 9/12, D4; 12/12] | AL |
+| **Stelle**: blocchi `tipo: stelle` nel crepuscolo per i progetti con «stelle si'», con righe proprie (frame brevi R, G, B), fuori da `min_block_s`. Il plugin li esegue come un blocco `oggetto`, contenitore «{nome} · stelle» (sua F6) | [M 9/12, D4; 13/12] | AL, PL |
 | Flat: nessun blocco; nel piano «flat si'/no» e, senza pannello, `flat_cielo` (par. 6); li fa il plugin a fine notte col numero del profilo | ADR-001, M 18/12 | AL, PL |
 | Le ore «non adatte» del meteo si evitano nella composizione finche' c'e' altro posto, non sono un conflitto; dopo la generazione il meteo non tocca il piano; regola in [`piano-della-notte.md`](piano-della-notte.md) regola 6; il piano del plugin non porta il meteo | [M 19/10, 12/12] | AL |
 | Nessun oggetto fuori in tutta la notte: niente piano, «Nessun progetto alto piu' di {n} gradi stanotte.» e da che notte il primo torna su | [M 9/12] | AL |
@@ -90,7 +90,8 @@ D9]) restano in [`piano-della-notte.md`](piano-della-notte.md) *Ricerca*, passo 
 | **Oggi si compongono `minimo`, `transito`, `variabile`, `campagna`, `supernova`, `neo` e `cometa`** (passi 44.6.2-44.6.8; `campagna` e `supernova` hanno la forma di `variabile` con una riga per filtro, e una `campagna` da seguire una riga sola fino a `fine`, con la guida (accordo 26/12); `supernova` il plugin la esegue gia', `campagna` con la stessa sequenza, accordo 25/12; regole in [`ricerca.md`](ricerca.md)); sono tutti i tipi di sopra. Senza elenco «Manca l'elenco delle binarie a eclisse: scaricalo in AstroLog, Ricerca.», e una frase simile per gli altri tipi. I frame `minimo` annunciati (`oggetto` = `nome` del blocco) dicono quando la serie copre l'evento: la stella è «già fatta» ed esce dal piano automatico; un `neo` o una `cometa` ripresi per la durata del blocco in due notti vanno in fondo all'elenco, una `variabile` esce finché non torna la sua cadenza (ricerca.md) | [M 24/12] | AL |
 | Un minimo non attraversa la zona del flip nemmeno col cambio che lo precede (`inizio` lo comprende), se il setup non dice Sì a «Flip al meridiano durante le serie di Ricerca» (`research_flip`, vuoto = No) | piano-della-notte *Il flip nelle serie* [M 7/12] | AL |
 | Il piano di Ricerca si fa per ogni setup, anche senza progetti aperti; la tendina del plugin resta quella del §5 | [Ded] | AL |
-| Campi dei passi dopo R1 (cadenza, dither dei NEO, soglia del ricentro, dark dei frame a posa misurata): si scrivono qui coi nomi quando il plugin arriva a quel passo | ADR-002 | AL, PL |
+| **Non mandati, col motivo** (44.5.2, 31/12): cadenza, perche' l'AAVSO la da' in giorni (M 26/12); `dither` dei NEO, perche' assente vale no; `ricentro_arcmin`, `sfocatura_passi` e `mag_v`, facoltativi: i transiti sono guidati e la posa la misura ExoPlanets; dark dei frame a posa misurata, perche' le calibrazioni non sono di AstroLog (§9). Non controllati: la saturazione delle stelle di confronto e il loro posto nel campo, che si guardano nell'inquadratura | [Ded]; ADR-002 | AL, PL |
+| Un oggetto che lascia il NEOCP dopo l'ultimo giro (ogni 6 ore, `research/moving.py`) resta nel piano con `sorgente` `neocp`: NEOCP Helper non lo trova e il plugin salta il blocco | [Ded] | AL, PL |
 
 ## 5. Setup, sito, tempi, avvio e fine
 
@@ -282,7 +283,7 @@ salvato, e i blocchi passati si saltano da soli. Flat: non si mandano, li trova 
 | D1 | 9/12 | Flat e dark | flat col pannello, dark dalla libreria | flat dal plugin col profilo (§3) |
 | D2 | 9/12 | Nuvole a meta' notte col sensore | pausa e ripresa | lo fa il plugin col sensore (§1) |
 | D3 | 9/12 | Centratura fallita | riprova, poi salta | tentativi del profilo (ADR-001) |
-| D4 | 9/12 | Stelle nel crepuscolo | blocchi «stelle» | li compone AstroLog, il plugin li ignora per ora (§3) |
+| D4 | 9/12 | Stelle nel crepuscolo | blocchi «stelle» | li compone AstroLog, li esegue il plugin (§3) |
 | D5 | 9/12 | Avvio | evento + scarto; prima chi e' gia' fuori e scende prima | valida (§3, §5) |
 | D6 | 9/12 | Nuvole senza sensore | decide la previsione, pausa meteo | superata: il meteo non cambia il piano (§1) |
 | D7 | 9/12 | Postazione | setup e sito | valida (§5) |
