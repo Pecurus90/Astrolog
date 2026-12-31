@@ -51,7 +51,7 @@
   },
   "overrides": {
     "htmlparser2": "12.0.0",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.28",
     "qs": "6.16.1"
   }
 }
