@@ -9,7 +9,7 @@ import pytest
 from astrolog.api import research as api_research
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
-from astrolog.research import binaries, lists
+from astrolog.research import binaries, lists, vizier
 
 ORA = datetime(2026, 12, 24, 20, 0, tzinfo=UTC)
 CRACOVIA = """STAR             M0     (ERR)        Period (ERR)           NUMBER OF MINIMA
@@ -171,7 +171,8 @@ def test_the_mirror_answers_when_the_cds_does_not(conn, monkeypatch):
 def test_a_third_server_answers_when_the_cds_and_harvard_do_not(conn, monkeypatch):
     """31/12/2026: il CDS 404, Harvard un rinvio a se stesso (301), il Sudafrica no."""
     esito, rete = _giro(conn, monkeypatch, unistra=_http(404), harvard=_http(301))
-    assert esito == "ok" and "idia" in rete.chiesti[-1]
+    assert esito == "ok"
+    assert rete.chiesti[-3:] == [s + binaries.GCVS_QUERY for s in vizier.SERVERS]
 
 
 def test_a_star_out_of_the_lists_leaves_the_copy_and_the_others_keep_their_id(conn, monkeypatch):
