@@ -182,6 +182,14 @@ class NightSetups(BaseModel):
     auto: NightAuto
 
 
+class FilterTint(BaseModel):
+    """A filter's colour in the app, `#rrggbb`."""
+
+    model_config = _WIRE
+    dark: str = Field(alias="scuro", description="On a dark ground.")
+    light: str = Field(alias="chiaro", description="On a light ground.")
+
+
 class WheelPlace(BaseModel):
     """A position of the setup's wheel and its filter, which the plugin shows read only."""
 
@@ -190,6 +198,10 @@ class WheelPlace(BaseModel):
     name: str = Field(alias="nome", description="Its name in N.I.N.A.")
     filter: str | None = Field(alias="filtro", description="Null: empty, or not known.")
     to_confirm: bool = Field(alias="da_confermare", description="The user confirms it in Gear.")
+    tints: list[FilterTint] = Field(
+        alias="tinte",
+        description="One: plain; more: oblique stripes in order; empty: grey, no known filter.",
+    )
 
 
 class PlannableSetup(BaseModel):

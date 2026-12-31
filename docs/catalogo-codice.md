@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 301, tipi 737, regole 5623).
+Voci: 17777 (funzioni 5296, componenti 941, costanti 3573, classi 1306, metodi 301, tipi 737, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -448,6 +448,7 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 - `Count` classe: 'Ha 12 x 300 s / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min': null, not written.
 - `CountRow` classe: A filter's frames in the block.
 - `Edge` classe: One end of the night: the event asked, the one used (null: the window's edge).
+- `FilterTint` classe: A filter's colour in the app, `#rrggbb`.
 - `Flip` classe: The flip zone: the pause before the transit to the latest flip after it.
 - `MoonBandSpan` classe: A Moon band's seconds it may shoot tonight, from and to; bands in the rows' order.
 - `MoonPoint` classe: The Moon at one instant; `counts` above the Moon rule's floor: dashed on the page.
@@ -947,6 +948,7 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 - `_limit` funzione: A field's bounds from its own guards: the PUT's check is the screen's.
 - `_limits` funzione: Every bounded field of the written night.
 - `_out` funzione: The written night of one setup, with its profile's values beside.
+- `_places` funzione: The wheel as N.I.N.A. last said it, each place with its filter's name and tints.
 - `night_setups` funzione: Impostazioni > N.I.N.A., "Piano della notte": every setup by name, the bounds of each number and what an empty field stands for.
 - `plannable_setups` funzione: The setups a night plan can be made for: those with an open project. The plugin fills its dropdown, one choice per N.I.N.A. profile, and sends the `id` as `setup_id`.
 - `read_night_setup` funzione: The setup's night times, flip and flat; null where the user wrote nothing. Beside, what the plugin's asks said of the N.I.N.A. profile: `from_profile` and `auto`. 404.
@@ -2898,11 +2900,12 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 - `ALERT` costante: the one switch
 - `Kind` classe: What an alert tells.
 - `_BROKEN` costante: the roof, as the plugin writes it
-- `_CALM` costante: Nobody is woken for these.
+- `_CALM` costante: Nobody is woken for these; a copy failed leaves the frames where they were.
 - `_CLOSING_S` costante: an observatory's roof takes a minute or two
 - `_HOUR_S` costante: units
+- `_LASTING` costante: News for longer than a trouble of the moment.
 - `_LATE_S` costante: A sequence that waits for the cooling, or for the dark, starts a little late.
-- `_LONG_S` costante: a trouble; the night's summary
+- `_LONG_S` costante: a trouble; the night's summary, a copy
 - `_LOOKS` costante: Every look at one card.
 - `_LOST_S` costante: The guide star lost this long is worth a word: PHD2 often finds it sooner.
 - `_MINUTE_S` costante: units
@@ -2917,13 +2920,14 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 - `_SETTLE_S` costante: AstroLog just awake: the plugin sends its queue every 30 s, its status every 15. Until then, what is missing says nothing.
 - `_SEVERAL` costante: Several setups silent together are the network's fault.
 - `_SHUT` costante: the roof, as the plugin writes it
-- `_SOON_S` costante: a trouble; the night's summary
+- `_SOON_S` costante: a trouble; the night's summary, a copy
 - `_TIDY_S` costante: Parking and closing at the night's end take their time: warming, flats.
 - `_TOLD_APART` costante: Events at the plugin's error level that have an alert of their own.
 - `_Teller` classe: Makes the notices of a card, in the app's language.
 - `_Teller.__call__` metodo: A notice of this setup's night; `episode` tells it from the night's others, `said` is what its words need.
 - `_UNSAFE_S` costante: Not safe by the live status alone: its event may be on its way.
 - `_begun` funzione: Something was started or shot tonight.
+- `_copy` funzione: The copy of the night's frames failed, once a night: it runs after the sequence's end.
 - `_cut` funzione: A sequence that never said its end: N.I.N.A. closed, or fell and was opened again; since when. None: neither.
 - `_disk` funzione: The frames still planned do not fit.
 - `_ends` funzione: An end: at once when complete; stopped, only if it does not start again.
@@ -2946,7 +2950,7 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 - `_starts` funzione: A start; one just after a stop or another start is the same sequence.
 - `_unsafe` funzione: Not safe, by the plugin's events; or by the live status, that has no event when it was already so at the start.
 - `_untidy` funzione: The sequence over for a while, N.I.N.A. still open: the mount not parked, the roof open.
-- `found` funzione: Everything tonight's cards say now that is worth telling, whether already told or not. `up_since`: AstroLog awake from then; before, the silence was its own.
+- `found` funzione: Everything the cards say now that is worth telling, whether already told or not. `up_since`: AstroLog awake from then; before, the silence was its own.
 
 ## backend/astrolog/notify/push.py
 
@@ -8741,6 +8745,7 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 
 - `CLOSED` costante: N.I.N.A. closed by its user, not a fault; an autofocus that worked.
 - `COMPLETE` costante: The outcome of a sequence that got to its end.
+- `COPY_FAILED` costante: The copy of the frames to another disk failed: it runs after the sequence's end.
 - `Card` classe: A setup's night.
 - `Card._to_come_px` metodo: The pixels of the frames still planned tonight, at the last frame's size.
 - `Card.altitude_deg` metodo: The object's altitude now, on the curve written with the plan.
@@ -8777,6 +8782,7 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 - `TowerObject` classe: An object of the night with its frames so far.
 - `UNSAFE` costante: The kinds of event the state is read from, as the plugin writes them.
 - `_COMPUTERS` costante: Whether a computer with the plugin may call, or one without a key (the NAS) asked a plan.
+- `_COPIES` costante: The nights with a copy failed from an instant on.
 - `_EVENTS` costante: A setup's events of a night, in order.
 - `_FRAMES` costante: A setup's frames of a night, in order; one without its start is where it arrived.
 - `_LIVE` costante: The setups whose plugin sent a status.
@@ -8803,6 +8809,7 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 - `all_offline` funzione: How long since the last of several setups went silent, when none answers: the network.
 - `cards` funzione: Every living setup the plugin named, by name, each with its last night; a plan alone makes one only tonight, or it would hide the last night shot. N.I.N.A. open is one without nights.
 - `connected` funzione: A computer with the plugin has its key, or one without a key (the NAS) has called.
+- `copies_failed` funzione: The nights whose copy failed since then: after noon the setup's card may be of the next.
 - `diary_of` funzione: A setup's diary of a night.
 - `night_of` funzione: A setup's frames and events of a night, in order.
 - `shooting` funzione: How many setups are shooting.
@@ -9131,6 +9138,12 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 - `moves` funzione: A body or a comet: no fixed project yet (planner.md, Sistema solare); an added object stays put.
 - `name_in` funzione: A body's name in one of the app's languages.
 - `slug_of` funzione: Object key of the Moon or a planet: `body:` and the body.
+
+## backend/astrolog/vocab/filter_tints.py
+
+- `_PLAIN` costante: A passband's colour, `#rrggbb`, on a dark ground and on a light one.
+- `_STRIPES` costante: The passbands drawn as stripes of others, in this order.
+- `tints` funzione: Its colours, dark ground and light: one is plain, more are stripes in order, none is grey (no filter, or a passband not known).
 
 ## backend/astrolog/vocab/filters.py
 

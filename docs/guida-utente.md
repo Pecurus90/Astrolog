@@ -864,7 +864,7 @@ impedisce. Se pensi che qualcuno l'abbia letta, premi *Nuova chiave*. **Un NAS s
 messo su Internet**: prima impostala, poi apri la porta.
 
 **Errori e avvisi della notte.** Quando in N.I.N.A. un'istruzione fallisce, un dispositivo si
-scollega o la sequenza si ferma, il plugin lo dice ad AstroLog, che lo salva e lo scrive nel suo
+scollega, la copia dei frame non riesce o la sequenza si ferma, il plugin lo dice ad AstroLog, che lo salva e lo scrive nel suo
 log: il file `astrolog.log` nella cartella `log`, dentro la cartella dei dati (*Dove stanno i tuoi
 dati*). Cerca `N.I.N.A.:`; accanto trovi l'ora, l'istruzione o il dispositivo e il messaggio di
 N.I.N.A. Gli stessi errori e avvisi si leggono nella *Torre di controllo*.
@@ -1109,7 +1109,9 @@ dati; sullo stesso NAS, due container con due porte e, meglio, due nomi.
   aperto quando dovrebbe chiudersi;
 - un setup fuori linea da cinque minuti, o N.I.N.A. che risponde ma non fa arrivare frame;
 - il disco che non basta per i frame ancora in piano; la montatura non parcheggiata o il tetto aperto un
-  quarto d'ora dopo la fine.
+  quarto d'ora dopo la fine;
+- la copia dei frame su un NAS o un altro disco che non riesce, se l'hai accesa nel plugin: i frame restano
+  sul PC di N.I.N.A.
 
 Dell'**Archivio**: la scansione finita, solo se ha trovato file nuovi, con quante domande ti aspettano in
 *Da confermare*; la scansione che non arriva in fondo o la cartella che non risponde da dieci minuti; i

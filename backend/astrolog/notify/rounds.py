@@ -15,7 +15,7 @@ from ..db import config
 from ..db.connect import connect
 from ..db.transaction import transaction
 from ..site_of import home_site
-from ..spine import backup, tower
+from ..spine import backup
 from . import app_alerts, nina_alerts, register, research_alerts
 from .register import Notice
 
@@ -63,7 +63,7 @@ def round_once(host: Host, now: dt.datetime, up_since: dt.datetime, *, slow: boo
         prefs, home = config.read(conn), home_site(conn)
         tonight = str(night_date(iso_z(now), home.timezone if home else None))
         looks: list[Callable[[], Iterable[Notice]]] = [
-            lambda: nina_alerts.found(tower.cards(conn, now, tonight), up_since, prefs.language)
+            lambda: nina_alerts.found(conn, now, tonight, up_since, prefs.language)
         ]
         if slow:
             research = research_alerts.LOOKS if prefs.research_on else ()

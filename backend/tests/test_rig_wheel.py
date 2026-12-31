@@ -813,10 +813,12 @@ def test_an_ask_with_objects_writes_the_wheel_and_sends_its_names_back(app):
     (visto,) = client.get("/api/v1/stanotte/setup").json()["setup"]
     assert (visto["ruota"], visto["ruota_posti"]) == (True, 3)
     assert visto["filtri"] == [
-        {"posizione": 0, "nome": "L", "filtro": "Lum", "da_confermare": False},
-        {"posizione": 1, "nome": "H", "filtro": "Ha", "da_confermare": False},
-        {"posizione": 2, "nome": "Boh", "filtro": None, "da_confermare": True},
-    ]
+        {"posizione": 0, "nome": "L", "filtro": "Lum", "da_confermare": False,
+         "tinte": [{"scuro": "#dfe4ee", "chiaro": "#7a8291"}]},
+        {"posizione": 1, "nome": "H", "filtro": "Ha", "da_confermare": False,
+         "tinte": [{"scuro": "#ff3b5c", "chiaro": "#c8102e"}]},
+        {"posizione": 2, "nome": "Boh", "filtro": None, "da_confermare": True, "tinte": []},
+    ]  # fmt: skip
     # an ask without the wheel keeps the last names
     piano = client.post(PIANO, json={"setup_id": rig, "nina": CASA}).json()
     righe = {r["filtro"] for b in piano["blocchi"] for f in b["fasce"] for r in f["righe"]}

@@ -164,6 +164,7 @@ export const itTorre = {
   "tower.event.flip": "Flip fatto",
   "tower.event.messa_a_fuoco": "Messa a fuoco",
   "tower.event.nina_chiuso": "N.I.N.A. chiuso",
+  "tower.event.copia_fallita": "Copia dei frame fallita",
   "tower.event.focus.hfr": "HFR {hfr}",
   "tower.event.focus.at": "posizione {posizione}",
 } as const

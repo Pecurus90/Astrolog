@@ -53,11 +53,11 @@ class Setup:
         with transaction(self.conn):
             assert live_status.arrive(self.conn, s, None)
 
-    def evento(self, quando, kind, arriva=None, **campi):
+    def evento(self, quando, kind, arriva=None, sera=NOTTE, **campi):
         """`POST /stanotte/stato`; `arriva`: piu' tardi, dalla coda su disco del plugin."""
         self.n += 1
         e = NightEvent(
-            id=f"{self.id}-{self.n}", setup_id=self.id, night_date=NOTTE, kind=kind,
+            id=f"{self.id}-{self.n}", setup_id=self.id, night_date=sera, kind=kind,
             happened_at=iso_z(quando), arrived_at=iso_z(arriva or quando), **campi,
         )  # fmt: skip
         with transaction(self.conn):
@@ -79,7 +79,7 @@ class Setup:
                 tuple(riga.values()),
             )
 
-    def piano(self, inizio, fine, chiesto=None, nomi=("M 31",), frames=10):
+    def piano(self, inizio, fine, chiesto=None, nomi=("M 31",), frames=10, sera=NOTTE):
         """Il piano chiesto dal plugin: blocchi uguali fra inizio e fine."""
         passo = (fine - inizio) / len(nomi)
         blocchi = [
@@ -90,7 +90,7 @@ class Setup:
         self.conn.execute(
             "INSERT INTO asked_plans (setup_id, site_id, night_date, ends_at, min_altitude_deg,"
             " blocks_json, asked_at) VALUES (?, 1, ?, ?, 30, ?, ?)",
-            (self.id, NOTTE, iso_z(fine), json.dumps([asdict(b) for b in blocchi]),
+            (self.id, sera, iso_z(fine), json.dumps([asdict(b) for b in blocchi]),
              iso_z(chiesto or ora(15))),
         )  # fmt: skip
 

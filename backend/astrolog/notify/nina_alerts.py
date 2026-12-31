@@ -2,6 +2,7 @@
 arrived, and what silence says. The register keeps what was already told."""
 
 import datetime as dt
+import sqlite3
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -44,7 +45,7 @@ _TIDY_S = 15 * _MINUTE_S  # [T]
 # Several setups silent together are the network's fault.
 _SEVERAL = 2  # [D tavola Torre di controllo v93]
 # How long each is news: past it a phone turned on would tell an old fact.
-_SOON_S, _LONG_S = 2 * _HOUR_S, 8 * _HOUR_S  # [T] a trouble; the night's summary
+_SOON_S, _LONG_S = 2 * _HOUR_S, 8 * _HOUR_S  # [T] a trouble; the night's summary, a copy
 
 _OPEN, _SHUT, _BROKEN = "aperto", "chiuso", "errore"  # the roof, as the plugin writes it
 _PARKED = "parcheggiata"  # the mount's
@@ -69,14 +70,19 @@ class Kind(StrEnum):
     NO_FRAMES = "no_frames"
     DISK = "disk"
     UNTIDY = "untidy"
+    COPY_FAILED = "copy_failed"
 
 
 # Events at the plugin's error level that have an alert of their own.
-_TOLD_APART = frozenset({STAR_LOST, tower.UNSAFE, tower.STARTED, tower.ENDED, tower.CLOSED})
+_TOLD_APART = frozenset(
+    {STAR_LOST, tower.UNSAFE, tower.STARTED, tower.ENDED, tower.CLOSED, tower.COPY_FAILED}
+)
 # One trouble that lights several: the later takes the earlier's place on the device.
 _ONE_PLACE = frozenset({Kind.UNSAFE, Kind.SAFE, Kind.STOPPED, Kind.ROOF_SHUT, Kind.ROOF_OPEN})
-# Nobody is woken for these.
-_CALM = frozenset({Kind.STARTED, Kind.COMPLETE, Kind.SAFE})
+# Nobody is woken for these; a copy failed leaves the frames where they were.
+_CALM = frozenset({Kind.STARTED, Kind.COMPLETE, Kind.SAFE, Kind.COPY_FAILED})
+# News for longer than a trouble of the moment.
+_LASTING = frozenset({Kind.COMPLETE, Kind.STOPPED, Kind.COPY_FAILED})
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,7 +120,7 @@ class _Teller:
                 body=words.short(body, BODY_MOST),
                 path="/torre-di-controllo",
                 tag=f"nina-{c.setup_id}-{place}",
-                lasts_s=_LONG_S if kind in (Kind.COMPLETE, Kind.STOPPED) else _SOON_S,
+                lasts_s=_LONG_S if kind in _LASTING else _SOON_S,
                 urgent=kind not in _CALM,
             ),
             rest_s=rest_s,
@@ -133,15 +139,22 @@ def _since_s(c: Card, iso: str) -> float:
     return seconds_between(_at(iso), c.now)
 
 
-def found(cards: Sequence[Card], up_since: dt.datetime, language: str) -> list[Notice]:
-    """Everything tonight's cards say now that is worth telling, whether already told or not.
+def found(
+    conn: sqlite3.Connection, now: dt.datetime, tonight: str, up_since: dt.datetime, language: str
+) -> list[Notice]:
+    """Everything the cards say now that is worth telling, whether already told or not.
     `up_since`: AstroLog awake from then; before, the silence was its own."""
-    tonight = [c for c in cards if c.tonight and seconds_between(up_since, c.now) >= _SETTLE_S]
-    out = _silences(tonight, up_since, language)
-    for c in tonight:
+    if seconds_between(up_since, now) < _SETTLE_S:
+        return []
+    cards = [c for c in tower.cards(conn, now, tonight) if c.tonight]
+    out = _silences(cards, up_since, language)
+    for c in cards:
         tell = _Teller(c, language)
         for look in _LOOKS:
             out += look(c, tell)
+    # copied after noon, the frames are of the night before
+    for c in tower.copies_failed(conn, now, tonight, now - dt.timedelta(seconds=_LONG_S)):
+        out += _copy(c, _Teller(c, language))
     return sorted(out, key=lambda n: n.at)
 
 
@@ -262,6 +275,13 @@ def _errors(c: Card, tell: _Teller) -> Iterator[Notice]:
             "code": e.kind,
         }
         yield tell(Kind.ERROR, _at(e.at), what, said)
+
+
+def _copy(c: Card, tell: _Teller) -> Iterator[Notice]:
+    """The copy of the night's frames failed, once a night: it runs after the sequence's end."""
+    e = next((e for e in c.events if e.kind == tower.COPY_FAILED), None)
+    if e is not None:
+        yield tell(Kind.COPY_FAILED, _at(e.at), said={"reason": e.reason})
 
 
 def _news_from(live: LiveStatus, since: str) -> dt.datetime:

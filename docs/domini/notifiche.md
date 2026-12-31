@@ -26,6 +26,7 @@ cosa parte acceso) e' di Claude.
 | Fuori linea | a sequenza avviata e non finita, da 5 min [T]; piu' setup insieme = un avviso, la rete | calcolato in lettura |
 | N.I.N.A. collegato, nessun frame in arrivo | come `silent`, con lo stato dal vivo fresco | c'e' |
 | Disco del PC di ripresa quasi pieno | non basta per i frame da fare; una per notte | calcolato in lettura |
+| Copia dei frame su un altro disco fallita | `copia_fallita`, una per notte, anche dopo la fine e dopo mezzogiorno, pure se il setup ha gia' novita' della notte nuova: la copia parte a sequenza finita. Vale 8 ore; non conta fra gli errori del riepilogo, i frame restano sul PC | c'e' |
 | Fine notte non in ordine: montatura non parcheggiata, tetto aperto | dopo 15 min [T] dalla fine, finche' N.I.N.A. e' aperta | c'e' |
 
 **Come si decidono** (`notify/nina_alerts.py`, `notify/rounds.py`): ogni 20 secondi [T] un giro guarda le schede
@@ -48,7 +49,7 @@ della Torre e il registro dice cosa e' nuovo; la richiesta del plugin non aspett
 - `live_status` tiene da quando `phase`, `roof` e `safe` sono come sono: l'ultimo stato da solo non lo dice.
 - Titolo e testo si tagliano a 120 e 400 caratteri: le parole del plugin possono essere lunghe, e un servizio
   push prende 4096 byte (RFC 8030 7.2).
-- **Vale come notizia** 2 ore [T], il riepilogo di fine sequenza 8: dopo si annota e basta. Chi non passa si
+- **Vale come notizia** 2 ore [T], il riepilogo di fine sequenza e la copia fallita 8: dopo si annota e basta. Chi non passa si
   riprova dopo 30 secondi, poi il doppio, al piu' ogni quarto d'ora [T], finche' vale.
 - L'interruttore parte acceso: il si' lo da' gia' il dispositivo. Spento, gli episodi si annotano lo
   stesso: a riaccenderlo non si racconta il passato.

@@ -7470,6 +7470,22 @@ export interface components {
             frames?: number | null;
         };
         /**
+         * FilterTint
+         * @description A filter's colour in the app, `#rrggbb`.
+         */
+        FilterTint: {
+            /**
+             * Scuro
+             * @description On a dark ground.
+             */
+            scuro: string;
+            /**
+             * Chiaro
+             * @description On a light ground.
+             */
+            chiaro: string;
+        };
+        /**
          * FilterUsed
          * @description A filter you shot something with, with the time given to it and its untimed frames.
          *
@@ -16537,7 +16553,7 @@ export interface components {
             quando_utc?: string | null;
             /**
              * Tipo
-             * @description `istruzione_fallita`, `dispositivo_scollegato`, ...: any text is kept.
+             * @description `istruzione_fallita`, `dispositivo_scollegato`, `copia_fallita`, ...: any text is kept.
              */
             tipo?: string | null;
             /**
@@ -21210,6 +21226,11 @@ export interface components {
              * @description The user confirms it in Gear.
              */
             da_confermare: boolean;
+            /**
+             * Tinte
+             * @description One: plain; more: oblique stripes in order; empty: grey, no known filter.
+             */
+            tinte: components["schemas"]["FilterTint"][];
         };
         /**
          * WheelQuestion

@@ -8,8 +8,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from itertools import groupby, pairwise
 
+from ..clock import iso_z, seconds_between
 from ..clock import kept as _at
-from ..clock import seconds_between
 from . import asked_plan, focus_run, live_picture, live_status, rigs, tower_live
 from .asked_plan import AskedBlock, AskedPlan, AskedRow
 from .focus_run import FocusRun
@@ -25,6 +25,8 @@ _QUIET_S = 15 * 60  # [T] a guard, not a rule
 STARTED, ENDED, UNSAFE, SAFE = "sequenza_avviata", "sequenza_finita", "non_sicuro", "sicuro"
 # N.I.N.A. closed by its user, not a fault; an autofocus that worked.
 CLOSED, FOCUS = "nina_chiuso", "messa_a_fuoco"
+# The copy of the frames to another disk failed: it runs after the sequence's end.
+COPY_FAILED = "copia_fallita"
 # The outcome of a sequence that got to its end.
 COMPLETE = "completata"
 # The plugin's levels a card keeps the last of.
@@ -55,6 +57,11 @@ _EVENTS = (
     "SELECT COALESCE(happened_at, arrived_at) AS at, arrived_at, kind, level, object_name,"
     " instruction, reason, device, outcome, focus_json FROM night_events"
     " WHERE setup_id = ? AND night_date = ? ORDER BY at, id"
+)
+# The nights with a copy failed from an instant on.
+_COPIES = (
+    "SELECT DISTINCT setup_id, night_date FROM night_events WHERE kind = ?"
+    " AND COALESCE(happened_at, arrived_at) >= ? AND night_date <= ?"
 )
 # Whether a computer with the plugin may call, or one without a key (the NAS) asked a plan.
 _COMPUTERS = (
@@ -499,6 +506,15 @@ def cards(conn: sqlite3.Connection, now: dt.datetime, tonight: str) -> list[Card
         if setup in names
     ]
     return sorted(out, key=lambda c: (c.name, c.setup_id))
+
+
+def copies_failed(
+    conn: sqlite3.Connection, now: dt.datetime, tonight: str, since: dt.datetime
+) -> list[Card]:
+    """The nights whose copy failed since then: after noon the setup's card may be of the next."""
+    names = rigs.titles(conn)
+    nights = conn.execute(_COPIES, (COPY_FAILED, iso_z(since), tonight)).fetchall()
+    return [_card(conn, s, names[s], night, now, tonight) for s, night in nights if s in names]
 
 
 def _card(  # noqa: PLR0913

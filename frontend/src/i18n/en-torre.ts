@@ -164,6 +164,7 @@ export const enTorre = {
   "tower.event.flip": "Flip done",
   "tower.event.messa_a_fuoco": "Autofocus",
   "tower.event.nina_chiuso": "N.I.N.A. closed",
+  "tower.event.copia_fallita": "Copying the frames failed",
   "tower.event.focus.hfr": "HFR {hfr}",
   "tower.event.focus.at": "position {posizione}",
 } as const

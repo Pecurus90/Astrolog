@@ -64,7 +64,8 @@ class SentEvent(BaseModel):
     kind: Text = Field(
         default=None,
         alias="tipo",
-        description="`istruzione_fallita`, `dispositivo_scollegato`, ...: any text is kept.",
+        description="`istruzione_fallita`, `dispositivo_scollegato`, `copia_fallita`, ...: any"
+        " text is kept.",
     )
     level: Text = Field(
         default=None, alias="livello", description="`info`, `avviso`, `errore`: any text is kept."

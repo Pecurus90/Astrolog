@@ -530,6 +530,7 @@ describe("le parole della Torre", () => {
     [{ kind: "flip" }, "Flip fatto"],
     [{ kind: "messa_a_fuoco" }, "Messa a fuoco"],
     [{ kind: "nina_chiuso" }, "N.I.N.A. chiuso"],
+    [{ kind: "copia_fallita", level: "errore" }, "Copia dei frame fallita"],
     [{ kind: "di_domani", level: "avviso" }, "Altro avviso"],
     [{ kind: "di_domani", level: "info" }, "Altro evento"],
     [{ kind: "other", level: "errore" }, "Altro errore"],

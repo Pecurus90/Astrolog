@@ -14,12 +14,15 @@ from ..spine import (
     night_flats,
     night_frame,
     night_setup,
+    planner_create,
     research_moving,
     rig_filters,
     step_times,
 )
+from ..vocab.filter_tints import tints
 from .deps import get_db
 from .models_night_plan import (
+    FilterTint,
     NightAuto,
     NightLimit,
     NightSetupIn,
@@ -36,9 +39,30 @@ from .rig_key import rig_key_by_id
 router = APIRouter(prefix="/api/v1", tags=["night plan"])
 
 
+def _places(conn: sqlite3.Connection, rig_key: str) -> list[WheelPlace]:
+    """The wheel as N.I.N.A. last said it, each place with its filter's name and tints."""
+    owned = rig_filters.owned(conn)
+    bands = {f.name: f.passband for f in planner_create.owned(conn)}
+    out = []
+    for x in rig_filters.read(conn, rig_key):
+        if x.nina_name is None:
+            continue
+        name = rig_filters.of_place(owned, x)[1]
+        colours = [] if name is None else tints(bands[name])
+        out.append(
+            WheelPlace(
+                posizione=x.position,
+                nome=x.nina_name,
+                filtro=name,
+                da_confermare=not x.confirmed,
+                tinte=[FilterTint(scuro=dark, chiaro=light) for dark, light in colours],
+            )
+        )
+    return out
+
+
 def setups(conn: sqlite3.Connection) -> list[PlannableSetup]:
     """The dropdown's rows; the 422 `setup_mancante` lists the same."""
-    owned = rig_filters.owned(conn)
     return [
         PlannableSetup(
             id=p.id,
@@ -47,16 +71,7 @@ def setups(conn: sqlite3.Connection) -> list[PlannableSetup]:
             colore=p.colour,
             ruota=p.wheel,
             ruota_posti=p.wheel_slots,
-            filtri=[
-                WheelPlace(
-                    posizione=x.position,
-                    nome=x.nina_name,
-                    filtro=rig_filters.of_place(owned, x)[1],
-                    da_confermare=not x.confirmed,
-                )
-                for x in rig_filters.read(conn, p.rig_key)
-                if x.nina_name is not None
-            ],
+            filtri=_places(conn, p.rig_key),
         )
         for p in night_setup.plannable(conn)
     ]

@@ -40,6 +40,7 @@ _NINA = {
             "Restano {free_gb} GB: non bastano per i frame ancora in piano.",
         ),
         "untidy": ("fine notte non in ordine", "{left}"),
+        "copy_failed": ("copia dei frame fallita", "I frame restano sul PC di N.I.N.A. {reason}"),
     },
     "en": {
         "started": ("sequence started", "{objects}"),
@@ -67,6 +68,7 @@ _NINA = {
             "{free_gb} GB left: not enough for the frames still planned.",
         ),
         "untidy": ("the night did not end in order", "{left}"),
+        "copy_failed": ("copying the frames failed", "They are still on the N.I.N.A. PC. {reason}"),
     },
 }
 # The pieces the texts are made of.
@@ -343,6 +345,8 @@ def _made(language: str, kind: str, said: Mapping[str, Any]) -> dict[str, str]:
         return {"total": _total(language, said), "how": pieces[said["how"]] if said["how"] else ""}
     if kind == "error":
         return _error(language, said)
+    if kind == "copy_failed":
+        return {"reason": said["reason"] or ""}
     if kind == "disk":
         return {"free_gb": _decimal(language, said["free_gb"])}
     if kind == "untidy":

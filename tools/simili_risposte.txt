@@ -25744,3 +25744,38 @@ backend/astrolog/spine/trial_plan.py _between -> backend/astrolog/site_of.py _li
 backend/astrolog/spine/trial_plan.py _between -> backend/astrolog/ephemeris/horizon.py altitude_at: diversa perche' sceglie fra punti dati; quella interpola l'orizzonte
 backend/astrolog/spine/trial_plan.py _pointings -> backend/astrolog/spine/trial_plan.py Schedule: diversa perche' mette i posti nei blocchi; quella e' la loro durata, che legge
 backend/astrolog/spine/trial_plan.py _pointings -> backend/astrolog/ephemeris/moon.py _join: diversa perche' mette i posti nei blocchi; quella unisce tratti di buio
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/api/models_night_plan.py TrialBlock: diversa perche' e' un evento che il plugin manda; quella un puntamento della prova che riceve
+backend/astrolog/api/models_night_events.py SentEvent -> backend/astrolog/api/models_night_plan.py TrialNight: diversa perche' e' un evento che il plugin manda; quella le ore della prova che riceve
+backend/astrolog/api/models_night_plan.py FilterTint -> backend/astrolog/api/models_night_plan.py WheelPlace: diversa perche' e' un colore; quella il posto della ruota che ne porta la lista
+backend/astrolog/api/models_night_plan.py FilterTint -> backend/astrolog/api/models_night_plan.py NinaFilter: diversa perche' e' un colore che va al plugin; quella un posto della ruota che ne arriva
+backend/astrolog/api/models_night_plan.py FilterTint -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' e' un colore di un filtro; quella un evento della sequenza
+backend/astrolog/api/models_night_plan.py FilterTint -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' e' un colore di un filtro; quella un frame appena salvato
+backend/astrolog/api/models_night_plan.py FilterTint -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' e' un colore di un filtro; quella un setup della tendina
+backend/astrolog/api/models_night_plan.py WheelPlace -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' e' un posto della ruota; quella un evento della sequenza
+backend/astrolog/api/models_night_plan.py WheelPlace -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' e' un posto della ruota; quella un frame appena salvato
+backend/astrolog/api/models_night_plan.py WheelPlace -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' e' un posto della ruota; quella un blocco del piano
+backend/astrolog/api/night_setup.py _places -> backend/astrolog/api/gear.py _places: diversa perche' da' al plugin i soli posti detti da N.I.N.A., coi colori; quella la carta di Attrezzatura, posti vuoti compresi
+backend/astrolog/api/night_setup.py _places -> backend/astrolog/spine/rig_wheel.py matrix: diversa perche' elenca i posti; quella cerca il filtro proprio di una camera a colori
+backend/astrolog/api/night_setup.py _places -> backend/astrolog/spine/rig_wheel.py names: diversa perche' elenca i posti; quella da' il nome in N.I.N.A. di ogni filtro
+backend/astrolog/api/night_setup.py _places -> backend/astrolog/api/models_gear.py RigPlace: diversa perche' riempie la tendina del plugin; quella e' la forma di un posto in Attrezzatura
+backend/astrolog/api/night_setup.py _places -> backend/astrolog/spine/plan_missing.py _wheel: diversa perche' elenca i posti; quella dice cosa manca alla ruota per fare il piano
+backend/astrolog/notify/nina_alerts.py _Teller.__call__ -> backend/astrolog/notify/app_alerts.py Now.seen: diversa perche' fa un avviso da mandare; quella una riga del registro che nessuno riceve
+backend/astrolog/notify/nina_alerts.py found -> backend/astrolog/spine/tower.py copies_failed: diversa perche' fa tutti gli avvisi di N.I.N.A.; quella legge le notti con la copia fallita, che usa
+backend/astrolog/notify/nina_alerts.py found -> backend/astrolog/spine/live_status.py arrive: diversa perche' legge e fa avvisi; quella scrive lo stato arrivato
+backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/spine/tower.py copies_failed: diversa perche' fa l'avviso di una notte; quella trova le notti
+backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/spine/copies.py decide: diversa perche' parla della copia dei file su un altro disco; quella dei frame doppi in archivio
+backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/research/lists.py _rows: diversa perche' fa un avviso; quella conta le righe di un elenco scaricato
+backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/notify/nina_alerts.py _errors: diversa perche' vale una per notte e anche dopo la fine; quella una per dispositivo o istruzione, fino alla fine
+backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/notify/nina_alerts.py _starts: diversa perche' dice la copia fallita; quella l'avvio della sequenza
+backend/astrolog/notify/words.py _made -> backend/astrolog/notify/words.py _app_parts: diversa perche' fa le parti dei testi di N.I.N.A.; quella dei testi dell'app
+backend/astrolog/notify/words.py _made -> backend/astrolog/notify/words.py _said_parts: diversa perche' fa le parti dei testi di N.I.N.A.; quella del riepilogo della sera e delle agenzie
+backend/astrolog/spine/tower.py copies_failed -> backend/astrolog/notify/nina_alerts.py _copy: diversa perche' trova le notti; quella fa l'avviso di una
+backend/astrolog/spine/tower.py copies_failed -> backend/astrolog/spine/tower.py cards: diversa perche' da' le notti con la copia fallita, anche passate; quella l'ultima notte di ogni setup
+backend/astrolog/spine/tower.py copies_failed -> backend/astrolog/notify/nina_alerts.py found: diversa perche' legge le notti con la copia fallita; quella fa tutti gli avvisi e la usa
+backend/astrolog/spine/tower.py copies_failed -> backend/astrolog/api/tonight_sky.py _nights: diversa perche' legge notti gia' passate dagli eventi; quella dice stanotte e la prossima
+backend/astrolog/spine/tower.py copies_failed -> backend/astrolog/spine/tower.py _card: diversa perche' sceglie le notti; quella fa la scheda di una, e la usa
+backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/spine/planner_create.py trial_filters: diversa perche' da' i colori di una banda; quella i filtri di un setup di prova
+backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/selection/view.py _order: diversa perche' da' i colori di una banda; quella l'ordine delle schede
+backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/spine/planner_create.py Filter: diversa perche' da' i colori di una banda; quella e' un filtro del setup
+backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/spine/night_measures_read.py filters: diversa perche' da' i colori di una banda; quella elenca i filtri della notte
+backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/catalog/lookup.py readings: diversa perche' da' i colori di una banda; quella le voci di catalogo di un nome

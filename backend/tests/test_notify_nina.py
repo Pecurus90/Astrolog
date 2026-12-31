@@ -10,6 +10,7 @@ from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.db.transaction import transaction
 from astrolog.notify import nina_alerts, push, words
+from astrolog.spine import tower
 from astrolog.spine.live_status import Phase
 from group_bench import luogo
 from nina_bench import Notte, Setup, ora
@@ -204,6 +205,80 @@ def test_what_fails_after_the_end_is_someone_packing_up(notte, corre):
     corre.evento(ora(21, 12), "dispositivo_scollegato", level="errore", device="camera")
     assert notte.giro(ora(21, 13)) == ["FRA400: sequenza completata"]
     assert notte.ultima.body == "1 frame, 0,1 h."
+
+
+COPIA = "copia_fallita"
+
+
+def test_a_copy_that_fails_after_the_end_is_told_once_with_its_reason(notte, corre):
+    """`sequenza_finita` arriva prima dell'attesa e della copia (ADR-005 del plugin)."""
+    corre.evento(ora(29), FINE, outcome="completata")
+    corre.vivo(ora(29), phase="ferma", object_name=None, mount_phase="parcheggiata", roof="chiuso")
+    assert notte.giro(ora(29))[-1] == "FRA400: sequenza completata"
+    corre.vivo(ora(33, 1))
+    corre.evento(ora(33), COPIA, level="errore", reason="Exit code 16")
+    corre.evento(ora(33, 0, 30), COPIA, level="errore", reason="Exit code 16")
+    assert notte.giri(ora(33, 1), ora(33, 2)) == ["FRA400: copia dei frame fallita"]
+    m = notte.ultima
+    assert m.body == "I frame restano sul PC di N.I.N.A. Exit code 16"
+    assert (m.urgent, m.lasts_s) == (False, 8 * 3600 - 60)
+    adesso, notte_sua = ora(33, 2), "2026-12-12"
+    (carta,) = tower.copies_failed(notte.conn, adesso, notte_sua, ora(33))
+    assert [carta] == tower.cards(notte.conn, adesso, notte_sua)
+    assert tower.copies_failed(notte.conn, adesso, notte_sua, ora(33, 1)) == []
+
+
+@pytest.mark.parametrize("ore, avvisi", [(7, ["FRA400: copia dei frame fallita"]), (9, [])])
+def test_a_copy_failed_is_news_until_the_evening(notte, corre, ore, avvisi):
+    corre.evento(ora(29), FINE, outcome="completata")
+    notte.giro(ora(29))
+    corre.evento(ora(30), COPIA, arriva=ora(30 + ore), level="errore")
+    assert notte.giro(ora(30 + ore)) == avvisi
+
+
+def test_a_copy_after_noon_belongs_to_the_night_before_and_is_told(notte, corre):
+    corre.evento(ora(29), FINE, outcome="completata")
+    notte.giro(ora(29))
+    corre.evento(ora(38), COPIA, level="errore")  # le 15 del 13: la notte di oggi e' un'altra
+    corre.evento(ora(38), "istruzione_fallita", level="errore", instruction="Center")
+    assert notte.giro(ora(38), da=ora(37, 59)) == []  # AstroLog appena sveglio
+    assert notte.giro(ora(38, 1), da=ora(37, 59)) == ["FRA400: copia dei frame fallita"]
+    assert notte.ultima.body == "I frame restano sul PC di N.I.N.A."
+
+
+@pytest.mark.parametrize("novita", ["piano", "evento"])
+def test_a_copy_after_noon_is_told_even_if_the_new_night_has_news(notte, corre, novita):
+    """La scheda passa alla notte nuova, la copia porta ancora quella della sera prima."""
+    corre.evento(ora(29), FINE, outcome="completata")
+    notte.giro(ora(29))
+    if novita == "piano":
+        corre.piano(ora(44), ora(52), chiesto=ora(37), sera="2026-12-13")
+    else:
+        corre.evento(ora(37), "dispositivo_collegato", sera="2026-12-13")
+    corre.evento(ora(38), COPIA, level="errore")
+    assert notte.giri(ora(38), ora(38, 5)) == ["FRA400: copia dei frame fallita"]
+
+
+def test_a_copy_failed_is_not_an_error_of_the_night(notte, corre):
+    corre.evento(ora(21, 1), COPIA, level="errore")
+    corre.evento(ora(21, 2), FINE, outcome="completata")
+    assert notte.giro(ora(21, 2)) == [
+        "FRA400: copia dei frame fallita", "FRA400: sequenza completata",
+    ]  # fmt: skip
+    assert notte.ultima.body == "1 frame, 0,1 h."
+
+
+@pytest.mark.parametrize("come", ["chiuso", "caduto"])
+def test_nina_closed_while_it_waits_for_the_copy_stays_finished(notte, corre, come):
+    corre.evento(ora(29), FINE, outcome="completata")
+    corre.vivo(ora(29), phase="ferma", object_name=None, mount_phase="parcheggiata", roof="chiuso")
+    notte.giro(ora(29))
+    corre.vivo(ora(31))
+    if come == "chiuso":
+        corre.evento(ora(31), "nina_chiuso")
+    assert notte.giri(ora(31), ora(31, 30), ogni_s=60) == []
+    (carta,) = tower.cards(notte.conn, ora(31, 30), "2026-12-12")
+    assert (carta.state, carta.since) == (tower.State.FINISHED, iso_z(ora(29)))
 
 
 def test_not_safe_then_safe_again_each_once_in_the_same_place(notte, corre):
