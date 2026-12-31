@@ -22,6 +22,8 @@ type Notte = components["schemas"]["NightSetupOut"]
 type Corpo = components["schemas"]["NightSetupIn"]
 // A number's bounds as the PUT checks them.
 type Limite = components["schemas"]["NightLimit"]
+// A step's time as the plugin has measured it.
+type Misurato = components["schemas"]["NightStepTime"]
 // The night's number fields.
 type Numero = {
   [K in keyof Corpo]-?: NonNullable<Corpo[K]> extends number ? K : never
@@ -281,6 +283,7 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
       auto: _a,
       from_profile: _p,
       guide_at_least: _g,
+      measured: _m,
       ...corpo
     } = cache.getQueryData<Notte>(chiave) ?? notte
     scrivi.mutate({ ...corpo, ...cambio })
@@ -307,6 +310,7 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
         valore={notte[r.k] ?? null}
         auto={auto(r.k)}
         limite={elenco.limits[r.k]}
+        misurato={notte.measured[r.k]}
         onNumero={(n) => manda({ [r.k]: n })}
       />
     )
@@ -484,15 +488,49 @@ function useScritto(valore: number | null, limite: Limite | undefined, intero = 
 
 /** The help at a number's right: the automatic value and where it comes from, the one a written
  *  field goes back to, or the row's own. */
-function notaDi(riga: Riga, valore: number | null, auto: string | null): string {
+function notaDi(
+  riga: Riga,
+  valore: number | null,
+  auto: string | null,
+  misurato: Misurato | undefined,
+): string {
   const aiuto = riga.s ?? riga.m
   if (auto === null) return aiuto ? t(aiuto) : ""
-  return valore === null
-    ? t("settings.night.auto.from", {
-        v: auto,
-        da: t(riga.s ?? riga.a ?? "settings.night.profile"),
-      })
-    : t("settings.night.auto.empty", { v: auto })
+  if (valore !== null) return t("settings.night.auto.empty", { v: auto })
+  const notti = misurato?.nights ? "settings.night.auto.guide" : "settings.night.auto.trial"
+  const da = misurato ? notti : (riga.s ?? riga.a ?? "settings.night.profile")
+  return t("settings.night.auto.from", { v: auto, da: t(da) })
+}
+
+/** The measured time beside a written number far from it, and the press that writes it. */
+function Proposta({
+  misurato,
+  unita,
+  campo,
+  onUsa,
+}: {
+  misurato: Misurato
+  unita: string
+  campo: string
+  onUsa: () => void
+}) {
+  const v = numero(misurato.seconds)
+  return (
+    <span className="al-riga al-spazio-3">
+      {t(misurato.nights ? "settings.night.measured" : "settings.night.measured.trial", {
+        v,
+        u: unita,
+      })}
+      <button
+        type="button"
+        className="al-bottone al-bottone--testo"
+        aria-label={t("settings.night.measured.use.aria", { v, u: unita, campo })}
+        onClick={onUsa}
+      >
+        {t("settings.night.measured.use")}
+      </button>
+    </span>
+  )
 }
 
 /** A number of the night: written freely, sent on leaving the field when it changed and fits. */
@@ -502,6 +540,7 @@ function RigaNumero({
   valore,
   limite,
   auto,
+  misurato,
   onNumero,
 }: {
   riga: Riga
@@ -510,14 +549,29 @@ function RigaNumero({
   limite: Limite | undefined
   /** What an empty field stands for; null: nothing. */
   auto: string | null
+  /** How long the plugin has measured this step to take. */
+  misurato: Misurato | undefined
   onNumero: (n: number | null) => void
 }) {
   const { s, errore, setScritto, lascia } = useScritto(valore, limite)
   const salva = () => lascia(onNumero)
   const etichetta = maiuscola(t(riga.l))
   const unita = t(riga.u.u)
+  const nota = misurato?.propose ? (
+    <Proposta
+      misurato={misurato}
+      unita={unita}
+      campo={etichetta}
+      onUsa={() => {
+        setScritto(null)
+        onNumero(misurato.seconds)
+      }}
+    />
+  ) : (
+    notaDi(riga, valore, auto, misurato)
+  )
   return (
-    <Fila tel={tel} etichetta={etichetta} nota={notaDi(riga, valore, auto)} errore={errore}>
+    <Fila tel={tel} etichetta={etichetta} nota={nota} errore={errore}>
       <span className="al-riga al-spazio-3">
         <input
           type="text"
@@ -554,7 +608,7 @@ function Fila({
 }: {
   tel: boolean
   etichetta: string
-  nota: string
+  nota: ReactNode
   errore?: string
   sotto?: boolean
   children: ReactNode

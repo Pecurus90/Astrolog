@@ -6,7 +6,7 @@ import sqlite3
 from fastapi import APIRouter, Depends
 
 from ..db.transaction import transaction
-from ..spine import night_events
+from ..spine import night_events, night_steps
 from .deps import get_db
 from .models_night_events import SentEvent
 from .plugin_values import Taken
@@ -23,7 +23,11 @@ def take_event(body: SentEvent, conn: sqlite3.Connection = Depends(get_db)) -> T
     """An error or a warning of the night: kept, and written in the app's log at its level.
     Unknown or wrong values are kept as text or as null, never refused; the same `id` again
     changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the
-    plugin tries again."""
+    plugin tries again. A `passo_finito` is no news: its duration goes to the setup's times, and
+    `new` is false too for one of no use (no setup of AstroLog, no name, no duration)."""
+    if (step := body.finished_step()) is not None:
+        with transaction(conn):
+            return Taken(id=body.id, new=night_steps.arrive(conn, body.setup_id, step))
     with transaction(conn):
         kept = night_events.arrive(conn, body.event())
     if kept is not None:  # after the commit: an event tried again is in the log once

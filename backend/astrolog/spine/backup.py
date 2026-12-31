@@ -6,6 +6,7 @@ import logging
 import os
 import sqlite3
 import threading
+from dataclasses import fields
 from pathlib import Path
 from typing import Any, Final, NamedTuple
 
@@ -30,6 +31,7 @@ from . import (
     site_requeue,
     solar_projects,
 )
+from .night_steps import NightStep
 
 log = logging.getLogger(__name__)
 
@@ -420,6 +422,8 @@ _SELECTION: Final = (
     ("rig_night", ("rig_key", *night_setup.FIELDS)),
     # the setup's N.I.N.A. profile as the plugin last said it: no user answer, so not counted
     ("rig_profile", ("rig_key", *night_setup.PROFILE_FIELDS)),
+    # its last nights' steps: no scan reads them again, and the plan's times come from them
+    ("night_steps", tuple(f.name for f in fields(NightStep))),
     # the filters of the setup's wheel (attrezzatura.md)
     ("rig_filters", rig_filters.COLUMNS),
     # Ricerca > Statistiche: how the user's report looks

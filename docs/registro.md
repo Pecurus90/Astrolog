@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 944; senza fonte: 0.
-Fonti: C norma: 397; U usanza: 17; D metodo: 106; M misura: 30; P decisione: 74; T tecnico: 328.
+Valori: 949; senza fonte: 0.
+Fonti: C norma: 397; U usanza: 17; D metodo: 106; M misura: 31; P decisione: 75; T tecnico: 331.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1893,6 +1893,12 @@ Fonti: C norma: 397; U usanza: 17; D metodo: 106; M misura: 30; P decisione: 74;
 |---|---|---|
 | STEP_MIN | `5` | D tavola v97 Piano della notte: blocks move by 5 min, arrows by 5 |
 
+### spine/night_steps.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (_NIGHTS, _TRIALS) | `10, 1` | T |
+
 ### spine/night_view.py
 
 | simbolo | valore | fonte |
@@ -2167,6 +2173,15 @@ Fonti: C norma: 397; U usanza: 17; D metodo: 106; M misura: 30; P decisione: 74;
 | simbolo | valore | fonte |
 |---|---|---|
 | CALENDAR_STEPS_H | `(2, 4, 6)` | P ADR 0024 |
+
+### spine/step_times.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _COVERED | `0.9` | P docs/domini/notte-col-plugin.md par. 8: replayed on 10 real nights |
+| _ACCIDENT | `3` | M docs/domini/notte-col-plugin.md par. 8: 10 nights, 95 s at most and one 869 |
+| _REAL_ENOUGH | `3` | T |
+| (_FAR_SHARE, _FAR_S) | `0.25, 2` | T |
 
 ### spine/tower.py
 

@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import Any
 
 from ..vocab.instruments import InstrumentKind
-from . import guide_limit, project_read, rigs, unfiltered
+from . import guide_limit, project_read, rigs, step_times, unfiltered
 
 
 class StartEvent(StrEnum):
@@ -358,6 +358,7 @@ def for_the_night(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
     not known to cool, filter changes without a wheel."""
     ns = read(conn, rig_key)
     automatics = _times(read_profile(conn, rig_key))
+    automatics |= {f: t.seconds for f, t in step_times.read(conn, rig_key).items()}
     if (rig := dict(rigs.rigs_with_keys(conn)).get(rig_key)) is not None:
         automatics |= guide_limit.automatic(conn, rig["id"], ns.guide_loss_pct)
     ns = replace(ns, **{k: v for k, v in automatics.items() if getattr(ns, k) is None})

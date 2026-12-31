@@ -255,7 +255,6 @@ costanti	backend/astrolog/spine/objects.py	SQL a mano: object_id IS NOT NULL
 costanti	backend/astrolog/spine/planner_create.py	SQL a mano: is_none = 0
 costanti	backend/astrolog/spine/planner_create.py	SQL a mano: kind = 'filter'
 costanti	backend/astrolog/spine/planner_list.py	SQL a mano: catalog_slug IS NOT NULL
-costanti	backend/astrolog/spine/planner_list.py	SQL a mano: subject = 'rig'
 costanti	backend/astrolog/spine/planner_setups.py	SQL a mano: subject = 'rig'
 costanti	backend/astrolog/spine/previews.py	SQL a mano: catalog_slug IS NOT NULL
 costanti	backend/astrolog/spine/previews.py	SQL a mano: is_primary = 1

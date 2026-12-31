@@ -17,7 +17,7 @@ from ..db import config
 from ..site_of import home_site
 from ..units import ARCMIN_PER_DEG
 from ..vocab.bodies import ADDED_SLUG
-from . import catalog_sky, project_panels, project_read
+from . import catalog_sky, project_panels, project_read, rigs
 
 
 class ListName(StrEnum):
@@ -292,15 +292,12 @@ def rig_field(
     conn: sqlite3.Connection, rig_id: int, cols: int = 1, rows: int = 1, overlap_pct: float = 0
 ) -> tuple[float, float] | None:
     """The field `gear_numbers` wrote, of the mosaic when asked; None: the rig lacks a datum."""
-    row = conn.execute(
-        "SELECT numbers_json FROM gear_numbers WHERE subject = 'rig' AND subject_id = ?", (rig_id,)
-    ).fetchone()
-    side = json.loads(row[0]).get("field", {}) if row else {}
-    if side.get("width") is None or side.get("height") is None:
+    panel = rigs.written_field(conn, rig_id)
+    if panel is None:
         return None
     return (
-        project_panels.mosaic_side(side["width"], cols, overlap_pct),
-        project_panels.mosaic_side(side["height"], rows, overlap_pct),
+        project_panels.mosaic_side(panel[0], cols, overlap_pct),
+        project_panels.mosaic_side(panel[1], rows, overlap_pct),
     )
 
 

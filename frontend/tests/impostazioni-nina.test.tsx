@@ -50,7 +50,7 @@ async function vaiANina(camere: { stato: number; corpo: unknown } = { stato: 200
     "/api/v1/settings/setup/night": { stato: 200, corpo: NOTTE },
     "/api/v1/settings/setup/1/night": {
       stato: 200,
-      corpo: { rig_id: 1, auto: {}, from_profile: {} },
+      corpo: { rig_id: 1, auto: {}, from_profile: {}, measured: {} },
     },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "PATCH /api/v1/settings": { stato: 200, corpo: impostazioni(true) },

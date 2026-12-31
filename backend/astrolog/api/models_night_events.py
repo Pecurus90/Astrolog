@@ -7,7 +7,16 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 from ..clock import now_iso
 from ..spine.focus_run import FocusPoint, FocusRun
 from ..spine.night_events import NightEvent
-from .plugin_values import Id, Instant, Number, Positive, Text, Whole, group
+from ..spine.night_steps import NightStep
+from .plugin_values import Exposure, Flag, Id, Instant, Number, Positive, Text, Whole, group
+
+# The kind of event that measures a step of the night: kept apart, no line of the diary.
+_STEP_DONE = "passo_finito"
+# An event's fields that only a finished step has.
+_STEP_FIELDS = (
+    "step", "started_at", "duration_s", "tries", "distance_deg", "filter_name", "filter_from",
+    "trial",
+)  # fmt: skip
 
 
 def _groups(value: object) -> list[Any]:
@@ -73,9 +82,42 @@ class SentEvent(BaseModel):
     focus: Annotated[SentFocus | None, BeforeValidator(group)] = Field(
         default=None, alias="fuoco", description="Of `messa_a_fuoco` alone."
     )
+    step: Text = Field(
+        default=None,
+        alias="passo",
+        description="From here on, of `passo_finito` alone: `puntamento`, `autofocus`, ...: any "
+        "text is kept.",
+    )
+    started_at: Instant = Field(default=None, alias="inizio_utc")
+    duration_s: Exposure = Field(default=None, alias="durata_s")
+    tries: Whole = Field(default=None, alias="tentativi_fatti", description="Those made.")
+    distance_deg: Positive = Field(default=None, alias="distanza_deg")
+    filter_name: Text = Field(default=None, alias="filtro", description="The one it ends on.")
+    filter_from: Text = Field(default=None, alias="filtro_da")
+    trial: Flag = Field(
+        default=None, alias="prova", description="From the sequence that only measures the times."
+    )
 
     def event(self) -> NightEvent:
         """The row to keep, arrived now."""
-        said = self.model_dump(exclude={"night_id", "focus"})
+        said = self.model_dump(exclude={"night_id", "focus", *_STEP_FIELDS})
         focus = self.focus.run().text() if self.focus else None
         return NightEvent(**said, night_date=self.night_id, focus_json=focus, arrived_at=now_iso())
+
+    def finished_step(self) -> NightStep | None:
+        """The finished step this event tells; None: it is another event."""
+        if self.kind != _STEP_DONE:
+            return None
+        return NightStep(
+            id=self.id,
+            night_date=self.night_id,
+            step=self.step,
+            started_at=self.started_at or self.happened_at,
+            duration_s=self.duration_s,
+            attempts=self.tries,
+            distance_deg=self.distance_deg,
+            filter_name=self.filter_name,
+            filter_from=self.filter_from,
+            trial=bool(self.trial),
+            arrived_at=now_iso(),
+        )

@@ -120,6 +120,14 @@ class NightSetupIn(BaseModel):
     )
 
 
+class NightStepTime(BaseModel):
+    """How long a step of the setup's night takes, measured by the plugin."""
+
+    seconds: int = Field(description="What 9 of its last nights in 10 stay within.")
+    nights: int = Field(description="The real nights behind it; 0: only the trial's sequence.")
+    propose: bool = Field(description="The written number is far from it: the page offers it.")
+
+
 class NightSetupOut(NightSetupIn):
     """The setup's night as written, and what its N.I.N.A. profile says beside it."""
 
@@ -129,8 +137,11 @@ class NightSetupOut(NightSetupIn):
         "written, read only."
     )
     auto: dict[str, float] = Field(
-        description="What an empty field stands for, from the profile: 'automatico (value)'. A "
-        "field not here has no automatic value."
+        description="What an empty field stands for, measured or else from the profile: "
+        "'automatico (value)'. A field not here has no automatic value."
+    )
+    measured: dict[str, NightStepTime] = Field(
+        description="The fields whose time the plugin has measured on this setup."
     )
     guide_at_least: bool = Field(
         description="The automatic guiding limit is its lowest, 1.5 times the usual guiding or "

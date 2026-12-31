@@ -4136,7 +4136,8 @@ export interface paths {
          * @description An error or a warning of the night: kept, and written in the app's log at its level.
          *     Unknown or wrong values are kept as text or as null, never refused; the same `id` again
          *     changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the
-         *     plugin tries again.
+         *     plugin tries again. A `passo_finito` is no news: its duration goes to the setup's times, and
+         *     `new` is false too for one of no use (no setup of AstroLog, no name, no duration).
          */
         post: operations["take_event"];
         delete?: never;
@@ -11237,10 +11238,17 @@ export interface components {
             };
             /**
              * Auto
-             * @description What an empty field stands for, from the profile: 'automatico (value)'. A field not here has no automatic value.
+             * @description What an empty field stands for, measured or else from the profile: 'automatico (value)'. A field not here has no automatic value.
              */
             auto: {
                 [key: string]: number;
+            };
+            /**
+             * Measured
+             * @description The fields whose time the plugin has measured on this setup.
+             */
+            measured: {
+                [key: string]: components["schemas"]["NightStepTime"];
             };
             /**
              * Guide At Least
@@ -11284,6 +11292,27 @@ export interface components {
                 [key: string]: components["schemas"]["NightLimit"];
             };
             auto: components["schemas"]["NightAuto"];
+        };
+        /**
+         * NightStepTime
+         * @description How long a step of the setup's night takes, measured by the plugin.
+         */
+        NightStepTime: {
+            /**
+             * Seconds
+             * @description What 9 of its last nights in 10 stay within.
+             */
+            seconds: number;
+            /**
+             * Nights
+             * @description The real nights behind it; 0: only the trial's sequence.
+             */
+            nights: number;
+            /**
+             * Propose
+             * @description The written number is far from it: the page offers it.
+             */
+            propose: boolean;
         };
         /**
          * NightVerdict
@@ -16530,6 +16559,34 @@ export interface components {
             esito?: string | null;
             /** @description Of `messa_a_fuoco` alone. */
             fuoco?: components["schemas"]["SentFocus"] | null;
+            /**
+             * Passo
+             * @description From here on, of `passo_finito` alone: `puntamento`, `autofocus`, ...: any text is kept.
+             */
+            passo?: string | null;
+            /** Inizio Utc */
+            inizio_utc?: string | null;
+            /** Durata S */
+            durata_s?: number | null;
+            /**
+             * Tentativi Fatti
+             * @description Those made.
+             */
+            tentativi_fatti?: number | null;
+            /** Distanza Deg */
+            distanza_deg?: number | null;
+            /**
+             * Filtro
+             * @description The one it ends on.
+             */
+            filtro?: string | null;
+            /** Filtro Da */
+            filtro_da?: string | null;
+            /**
+             * Prova
+             * @description From the sequence that only measures the times.
+             */
+            prova?: boolean | null;
         };
         /**
          * SentFocus

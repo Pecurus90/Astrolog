@@ -323,7 +323,7 @@ N.I.N.A. (Marco 21/12, passo 44.4.2.2). Un vuoto calcolato si scrive «automatic
   [`notte-col-plugin.md`](notte-col-plugin.md) §5); prima della prima richiesta li scrive l'utente;
   «Flip al meridiano durante le serie di Ricerca: Si' / No».
 - **Tempi della notte, per setup** (Marco, 9/12/2026: supera «per postazione»), scritti
-  dall'utente: il plugin ripartito non manda passi ne' durate (12/12). Senza numeri: vuoti, fonte
+  dall'utente; vuoti, prima il misurato (Marco 31/12, notte-col-plugin.md §8). Senza numeri: vuoti, fonte
   «nessuna convenzione: scegli tu» (nessuna fonte da' tempi standard; Target Scheduler non li
   stima); «Scrivi tempi larghi: il margine sta dentro il numero.». Raffreddamento, riscaldamento,
   puntamento, autofocus e dither lasciati vuoti prendono l'automatico dal profilo di N.I.N.A.

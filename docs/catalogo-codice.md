@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 298, tipi 736, regole 5623).
+Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 300, tipi 737, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -420,9 +420,12 @@ Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 2
 
 - `SentEvent` classe: Body of `POST /stanotte/stato`: what happened to N.I.N.A.'s sequence.
 - `SentEvent.event` metodo: The row to keep, arrived now.
+- `SentEvent.finished_step` metodo: The finished step this event tells; None: it is another event.
 - `SentFocus` classe: An autofocus from N.I.N.A.'s report.
 - `SentFocus.run` metodo: The autofocus to keep, its points from the lowest position.
 - `SentPoint` classe: A position tried by an autofocus.
+- `_STEP_DONE` costante: The kind of event that measures a step of the night: kept apart, no line of the diary.
+- `_STEP_FIELDS` costante: An event's fields that only a finished step has.
 - `_groups` funzione: The groups of a list; empty for anything else.
 
 ## backend/astrolog/api/models_night_measures.py
@@ -454,6 +457,7 @@ Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 2
 - `NightSetupOut` classe: The setup's night as written, and what its N.I.N.A. profile says beside it.
 - `NightSetupRow` classe: A setup of Impostazioni > N.I.N.A.: id for the night routes, name, its line.
 - `NightSetups` classe: Answer of `/settings/setup/night`: every setup, the numbers' bounds, the empty fields.
+- `NightStepTime` classe: How long a step of the setup's night takes, measured by the plugin.
 - `NightVerdict` classe: 'notte buona, 6 h 10 di posa su 9 h di buio': the Meteo's summary of the night.
 - `NinaFilter` classe: A position of the profile's wheel (N.I.N.A.'s `FilterInfo`).
 - `NinaProfile` classe: What N.I.N.A.'s profile says: where it is, the wheel's filters, and the values kept per setup (`night_setup.Profile`): a key not sent keeps the last one, a null clears it (a panel: keeps it; the flip counts only whole).
@@ -912,7 +916,7 @@ Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 2
 ## backend/astrolog/api/night_events.py
 
 - `_LEVELS` costante: The plugin's `livello` in the log. A level it may add later is not to be missed: a warning.
-- `take_event` funzione: An error or a warning of the night: kept, and written in the app's log at its level. Unknown or wrong values are kept as text or as null, never refused; the same `id` again changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the plugin tries again.
+- `take_event` funzione: An error or a warning of the night: kept, and written in the app's log at its level. Unknown or wrong values are kept as text or as null, never refused; the same `id` again changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the plugin tries again. A `passo_finito` is no news: its duration goes to the setup's times, and `new` is false too for one of no use (no setup of AstroLog, no name, no duration).
 
 ## backend/astrolog/api/night_measures.py
 
@@ -7158,6 +7162,21 @@ Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 2
 - `open_sky` funzione: Per instant of an object's path: above its floor and under the high edge; the floor there is the horizon, not the minimum altitude; over the high edge.
 - `shown` funzione: A row's place in every list of filters of the app: L R G B, Ha OIII SII, then the rest.
 
+## backend/astrolog/spine/night_steps.py
+
+- `NightStep` classe: One finished step, its fields the table's columns; None: the plugin did not say it.
+- `_FIELDS` costante: The field of the setup's night each step measures, by the plugin's word. Warming and flats are not here: they come after the last frame and move nothing of the plan.
+- `_FORGET` costante: Older nights of a step than its last ones.
+- `_KEPT` costante: A step's durations.
+- `_NIGHTS` costante: ten as the guiding limit's; a trial before the last is out of date
+- `_PANEL_FIELD` costante: A slew inside the setup's own field: from a mosaic's panel to the next.
+- `_SLEW` costante: A slew with its centring, as the plugin writes it; between a mosaic's panels too.
+- `_TRIALS` costante: ten as the guiding limit's; a trial before the last is out of date
+- `_across_deg` funzione: The diagonal of the setup's field: the next panel is never further. None: not known.
+- `_times` funzione: Forgets the step's old nights; the time of its field, or of a slew's two.
+- `arrive` funzione: Caller's transaction. Keeps the step and writes its setup's time; `False`: already there, or of no use without a setup of AstroLog, a night, a name and a duration.
+- `follow` funzione: Every setup's times again, with the rigs' numbers: steps came back from a backup, went to another setup's name, or a rig's field changed.
+
 ## backend/astrolog/spine/night_timeline.py
 
 - `_SHOOTING` costante: The page's word for the Moon rule's level while the Moon counts.
@@ -8341,6 +8360,7 @@ Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 2
 - `titles` funzione: Each rig as Gear titles it (`rig_card.title`): where a page names a rig away from Gear.
 - `titles_by_key` funzione: Rig key -> (rig id, its title).
 - `write_spacers` funzione: Before counting: the hours of a spacer are its rigs'.
+- `written_field` funzione: One panel's sides in degrees, as `gear_numbers` wrote them; None: the rig lacks a datum.
 
 ## backend/astrolog/spine/search.py
 
@@ -8685,6 +8705,21 @@ Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 2
 - `setups` funzione: Most hours first; the FWHM is the median of the nights' medians, each night one vote.
 - `totals` funzione: Dark counts once per night and setup, as the hours do: two setups have twice the dark.
 - `volumes` funzione: The compared year runs whole, its hours at the same day are said beside.
+
+## backend/astrolog/spine/step_times.py
+
+- `StepTime` classe: A step's time in whole seconds and the real nights behind it; 0: the trial's alone.
+- `StepTime.far_from` metodo: Whether a number the user wrote is far enough to say it; nothing written is not.
+- `_ACCIDENT` costante: A night this many times the middle one is an accident (clouds, a lost star), not the setup.
+- `_COVERED` costante: The share of the last nights the value covers.
+- `_FAR_S` costante: night to night it moves less; the flip is known to 2 s
+- `_FAR_SHARE` costante: night to night it moves less; the flip is known to 2 s
+- `_READ` costante: A setup's measured times.
+- `_REAL_ENOUGH` costante: as many as the guiding limit asks before it speaks
+- `_WRITE` costante: One of them, over the last.
+- `of_nights` funzione: From each night's mean, as the plan multiplies the time by its times: what 9 nights in 10 stay within, accidents apart; the worst with fewer. None: nothing measured.
+- `read` funzione: The setup's measured times by field of its night.
+- `write` funzione: Caller's transaction. The field's time; None: no longer measured.
 
 ## backend/astrolog/spine/theme.py
 
@@ -10297,6 +10332,7 @@ Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 2
 - `Gruppo` componente: A group's head: its name, its units at the right (board `al-imp__riga-25`).
 - `Limite` tipo: A number's bounds as the PUT checks them.
 - `MIN` costante: Minutes: from the Sun's event, and the meridian's three as N.I.N.A. shows them.
+- `Misurato` tipo: A step's time as the plugin has measured it.
 - `Notte` tipo: A setup's night as written; null where nothing is.
 - `NotteDelSetup` componente: The chosen setup's night: from `?setup=`, else the first by name.
 - `Numero` tipo: The night's number fields.
@@ -10304,6 +10340,7 @@ Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 2
 - `PCT` costante: Per cent: the part of the field.
 - `PER_OGGETTO` costante: Per object: slew and centre, autofocus.
 - `PX` costante: Pixels: the streak of a NEO.
+- `Proposta` componente: The measured time beside a written number far from it, and the press that writes it.
 - `RICERCA` costante: NEOs and comets: how far one may trail, how much of the field it may cross.
 - `Riga` tipo: A number row: field, label, unit, the help at its right, where its automatic value comes from, what an automatic value still to come waits for.
 - `RigaEvento` componente: Start or end: a Sun event and minutes from it; "automatico" clears both.

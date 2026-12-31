@@ -25492,3 +25492,103 @@ backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/ri
 frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/TorreParole.ts chiave: diversa perche' tipo di una riga della carta; l'altra e' una funzione che cerca una parola nel dizionario
 frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' tipo di una riga numerica; l'altra e' un componente sui bordi del sito
 frontend/src/ImpostazioniNinaNotte.tsx notaDi -> frontend/src/PrimoAvvioCornice.tsx CampoAvvio: diversa perche' sceglie il testo d'aiuto di un numero; l'altra disegna un campo del primo avvio
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/api/tower.py _focus: diversa perche' traduce il corpo arrivato nella riga da salvare; quella prepara l'ultimo autofocus per la pagina
+backend/astrolog/api/models_night_events.py SentEvent.finished_step -> backend/astrolog/spine/night_steps.py NightStep: diversa perche' costruisce quella riga dal corpo della richiesta
+backend/astrolog/api/models_night_events.py SentEvent.finished_step -> backend/astrolog/spine/night_steps.py _times: diversa perche' traduce un passo arrivato, senza database; quella ricava il tempo dalle notti tenute
+backend/astrolog/api/models_night_events.py SentEvent.finished_step -> backend/astrolog/weather/judge.py _crosses: diversa perche' il passo e' un'azione della notte; li' e' un gradino della scala del meteo
+backend/astrolog/api/models_night_events.py SentEvent.finished_step -> backend/astrolog/spine/night_steps.py arrive: diversa perche' traduce il corpo; quella trova setup e notte e salva
+backend/astrolog/api/models_night_events.py SentEvent.finished_step -> frontend/src/PianoDellaNotteDati.ts nomeDelPasso: diversa perche' legge un passo mandato dal plugin; quella scrive il nome di un passo del piano
+backend/astrolog/api/models_night_plan.py NightStepTime -> backend/astrolog/spine/step_times.py StepTime: diversa perche' e' la forma dell'API, col campo `propose` gia' deciso; quella e' il valore della spina
+backend/astrolog/api/models_night_plan.py NightStepTime -> backend/astrolog/spine/night_steps.py _times: diversa perche' e' la forma della risposta; quella ricava i tempi dalle notti tenute
+backend/astrolog/api/models_night_plan.py NightStepTime -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' e' il tempo di un passo solo; quella tutta la notte del setup, che ne porta molti
+backend/astrolog/api/models_night_plan.py NightStepTime -> backend/astrolog/spine/step_times.py read: diversa perche' e' la forma della risposta; quella legge i tempi dal database
+backend/astrolog/api/models_night_plan.py NightStepTime -> frontend/src/ImpostazioniNinaNotte.tsx Misurato: diversa perche' e' il modello; Misurato e' il suo tipo generato dall'OpenAPI, col nome corto
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/spine/step_times.py read: diversa perche' e' la forma della risposta; quella legge dal database i soli tempi misurati
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/api/models_night_plan.py NightStepTime: diversa perche' e' tutta la notte del setup; quella il tempo di un passo, che sta in `measured`
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/api/models_night_plan.py SharedPlan: diversa perche' sono i tempi scritti di un setup; quella e' il piano composto di una notte
+backend/astrolog/api/night_events.py take_event -> backend/astrolog/spine/night_steps.py arrive: diversa perche' e' la rotta: transazione e risposta; chiama quella per tenere un passo finito
+backend/astrolog/api/night_events.py take_event -> backend/astrolog/api/live.py take_status: diversa perche' tiene un evento o un passo per sempre, una volta per id; quella riscrive l'ultimo stato del setup
+backend/astrolog/api/night_events.py take_event -> backend/astrolog/spine/live_status.py is_setup: diversa perche' prende un evento del plugin; quella dice solo se un setup esiste
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/spine/step_times.py read: diversa perche' la chiama e unisce i tempi misurati alla notte scritta
+backend/astrolog/spine/gear_numbers.py write -> backend/astrolog/spine/inventory.py rigs: diversa perche' calcola e scrive i numeri; quella li legge gia' scritti per la pagina
+backend/astrolog/spine/gear_numbers.py write -> backend/astrolog/spine/gear_numbers.py _rig_card: diversa perche' scrive i numeri di tutti; quella mette insieme le schede di un setup, e la chiama
+backend/astrolog/spine/gear_numbers.py write -> frontend/src/api/tipi.ts RigNumbers: diversa perche' scrive i numeri; quello e' il loro tipo nel frontend
+backend/astrolog/spine/gear_numbers.py write -> backend/astrolog/spine/rig_numbers.py pieces: diversa perche' scrive la tabella intera; quella da' i soli pezzi letti dai numeri di un setup, e la chiama
+backend/astrolog/spine/gear_numbers.py write -> backend/astrolog/spine/rigs.py write_spacers: diversa perche' scrive i numeri derivati; quella mette gli spaziatori fra le parti dei setup prima dei conti
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/rigs.py key_of: diversa perche' riempie i vuoti della notte; quella da' la chiave di un setup dal suo id
+backend/astrolog/spine/night_steps.py NightStep -> backend/astrolog/spine/night_events.py NightEvent: diversa perche' e' un passo con la sua durata, che conta nei tempi; quello una notizia del diario, con livello e testo
+backend/astrolog/spine/night_steps.py NightStep -> backend/astrolog/api/models_night_events.py SentEvent.finished_step: diversa perche' e' la riga della tabella; quella la costruisce dal corpo della richiesta
+backend/astrolog/spine/night_steps.py NightStep -> backend/astrolog/spine/night_steps.py _times: diversa perche' e' la riga di un passo; quella ricava il tempo da molte
+backend/astrolog/spine/night_steps.py NightStep -> backend/astrolog/spine/announced_frames.py Shot: diversa perche' e' un passo finito con la durata; quella una posa annunciata, per le ore del progetto
+backend/astrolog/spine/night_steps.py NightStep -> backend/astrolog/weather/forecast.py NightRow: diversa perche' e' un passo della sequenza; quella il riassunto meteo di una notte
+backend/astrolog/spine/night_steps.py arrive -> backend/astrolog/spine/step_times.py read: diversa perche' tiene un passo e riscrive il suo tempo; quella legge i tempi scritti
+backend/astrolog/spine/night_steps.py arrive -> backend/astrolog/spine/night_steps.py follow: diversa perche' prende un passo nuovo e riscrive il solo suo tempo; quella riscrive i tempi di tutti i setup
+backend/astrolog/spine/night_steps.py arrive -> backend/astrolog/spine/step_times.py write: diversa perche' tiene il passo e ne ricava il tempo; chiama quella per scriverlo
+backend/astrolog/spine/night_steps.py arrive -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' salva un passo del plugin; quello e' la notte del setup che il piano usa
+backend/astrolog/spine/night_steps.py arrive -> backend/astrolog/spine/live_status.py is_setup: diversa perche' le serve la chiave del setup, non solo sapere se esiste, e poi salva
+backend/astrolog/spine/night_steps.py follow -> backend/astrolog/spine/step_times.py read: diversa perche' riscrive i tempi di tutti dai passi tenuti; quella legge quelli di un setup
+backend/astrolog/spine/night_steps.py follow -> backend/astrolog/spine/step_times.py write: diversa perche' riscrive la tabella intera; quella un campo di un setup
+backend/astrolog/spine/night_steps.py follow -> backend/astrolog/spine/night_steps.py arrive: diversa perche' nessun passo arriva: rifa' i tempi di tutti dopo un ripristino, una rinomina o un campo cambiato
+backend/astrolog/spine/night_steps.py follow -> backend/astrolog/spine/night_timeline.py _steps: diversa perche' riscrive i tempi misurati; quella elenca i passi del piano con la loro durata
+backend/astrolog/spine/night_steps.py follow -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' riscrive i tempi misurati; quella da' il setup ai minimi della Ricerca
+backend/astrolog/spine/night_steps.py _times -> backend/astrolog/spine/step_times.py StepTime: diversa perche' raccoglie le notti di un passo e ne ricava il tempo; quello e' il tempo ricavato
+backend/astrolog/spine/night_steps.py _times -> backend/astrolog/api/models_night_events.py SentEvent.finished_step: diversa perche' ricava il tempo dalle notti tenute; quella traduce un passo arrivato
+backend/astrolog/spine/night_steps.py _times -> backend/astrolog/api/models_night_plan.py NightStepTime: diversa perche' ricava il tempo; quella e' la sua forma nella risposta
+backend/astrolog/spine/night_steps.py _times -> backend/astrolog/spine/night_steps.py NightStep: diversa perche' ricava il tempo da molti passi; quello e' la riga di uno
+backend/astrolog/spine/night_steps.py _times -> backend/astrolog/spine/step_times.py read: diversa perche' ricava i tempi dai passi; quella li legge gia' scritti
+backend/astrolog/spine/night_steps.py _across_deg -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' da' la sola diagonale, dalla chiave; quella il setup intero per il Planner, con un errore se manca il campo
+backend/astrolog/spine/night_steps.py _across_deg -> backend/astrolog/spine/sky_objects.py Field: diversa perche' e' la diagonale in gradi; quella la forma coi due lati
+backend/astrolog/spine/night_steps.py _across_deg -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' da' la diagonale del campo; quella il setup ai minimi della Ricerca
+backend/astrolog/spine/night_steps.py _across_deg -> backend/astrolog/research/residuals.py _number: diversa perche' il campo e' quello inquadrato in cielo; li' e' una colonna di una riga di testo
+backend/astrolog/spine/night_steps.py _across_deg -> backend/astrolog/spine/night_sky.py _centres: diversa perche' misura quanto e' largo il campo; quella dice dove stanno i centri dei pannelli
+backend/astrolog/spine/planner_list.py rig_field -> backend/astrolog/spine/rigs.py written_field: diversa perche' la chiama e ne fa il campo del mosaico chiesto
+backend/astrolog/spine/planner_list.py rig_field -> backend/astrolog/spine/sky_objects.py least_mosaic: diversa perche' da' il campo di un mosaico gia' scelto; quella sceglie il piu' piccolo che tiene l'oggetto
+backend/astrolog/spine/planner_list.py rig_field -> backend/astrolog/spine/project_panels.py mosaic_side: diversa perche' legge il campo del setup; chiama quella per ognuno dei due lati
+backend/astrolog/spine/planner_list.py rig_field -> backend/astrolog/spine/body_frame.py _step: diversa perche' da' i lati di tutto il campo; quella la distanza da un pannello al vicino
+backend/astrolog/spine/planner_list.py rig_field -> backend/astrolog/spine/project_frames.py _panel_at: diversa perche' da' il campo del setup; quella dice in quale pannello cade un punto
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/planner_list.py rig_field: diversa perche' legge un pannello solo, e sta qui perche' normalize e identify ci arrivano senza passare dal Planner; quella la chiama e ne fa il mosaico
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/inventory.py _numbers: diversa perche' da' i due lati di un setup, o niente se ne manca uno; quella tutti i numeri di tutti per la pagina
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/gear_numbers.py write: diversa perche' legge il campo che quella ha scritto
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' da' i soli lati, None se mancano; quella il setup intero per il Planner, con un errore se manca il campo
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/night_sky.py FieldGap: diversa perche' da' il campo; quella dice perche' un setup non ce l'ha
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/gear_delete.py _drop: diversa perche' legge il campo di un setup; quella cancella le righe derivate di un pezzo o di un setup tolto
+backend/astrolog/spine/step_times.py StepTime -> backend/astrolog/spine/night_steps.py _times: diversa perche' e' il tempo di un passo; quella lo ricava dalle notti tenute
+backend/astrolog/spine/step_times.py StepTime -> backend/astrolog/api/models_night_plan.py NightStepTime: diversa perche' e' il valore della spina; quella la forma dell'API, col `propose` gia' deciso
+backend/astrolog/spine/step_times.py StepTime -> backend/astrolog/spine/step_times.py of_nights: diversa perche' e' il risultato; quella e' la regola che lo ricava
+backend/astrolog/spine/step_times.py StepTime -> backend/astrolog/spine/step_times.py write: diversa perche' e' il valore; quella lo scrive nel database
+backend/astrolog/spine/step_times.py StepTime -> frontend/src/ImpostazioniNinaNotte.tsx Misurato: diversa perche' e' il valore della spina; quello il tipo generato della risposta, nel frontend
+backend/astrolog/spine/step_times.py StepTime.far_from -> backend/astrolog/research/register.py _around: diversa perche' confronta due durate; quella da' gli istanti attorno a una misura
+backend/astrolog/spine/step_times.py StepTime.far_from -> backend/astrolog/research/residuals.py Residual.size: diversa perche' dice si' o no fra due durate; quella e' la grandezza di uno scarto in cielo
+backend/astrolog/spine/step_times.py StepTime.far_from -> backend/astrolog/research/by_measure.py far: diversa perche' confronta secondi di tempo, con una quota e un minimo; quella un secondo d'arco fisso su un posto in cielo
+backend/astrolog/spine/step_times.py StepTime.far_from -> backend/astrolog/spine/tower.py TowerObject: diversa perche' confronta due durate; quello e' un oggetto della notte nella Torre
+backend/astrolog/spine/step_times.py StepTime.far_from -> backend/astrolog/api/sky_events.py shadows_until: diversa perche' confronta due durate; quella dice fino a quando si cercano le ombre delle lune
+backend/astrolog/spine/step_times.py of_nights -> backend/astrolog/spine/step_times.py StepTime: diversa perche' e' la regola; quello il suo risultato
+backend/astrolog/spine/step_times.py of_nights -> backend/astrolog/api/models_night_plan.py NightStepTime: diversa perche' e' la regola; quella la forma del tempo nella risposta
+backend/astrolog/spine/step_times.py of_nights -> backend/astrolog/spine/night_steps.py _times: diversa perche' e' la regola pura sulle medie; quella legge i passi dal database e la chiama
+backend/astrolog/spine/step_times.py of_nights -> backend/astrolog/spine/stats_facts.py StatsSite: diversa perche' ricava una durata da piu' notti; quello e' un sito delle Statistiche
+backend/astrolog/spine/step_times.py of_nights -> backend/astrolog/pipeline/roots.py _keys: diversa perche' ricava una durata da piu' notti; quella da' le chiavi per confrontare cartelle
+backend/astrolog/spine/step_times.py read -> backend/astrolog/spine/step_times.py write: diversa perche' legge i tempi di un setup; quella ne scrive uno
+backend/astrolog/spine/step_times.py read -> backend/astrolog/spine/night_steps.py follow: diversa perche' legge i tempi scritti; quella li riscrive tutti dai passi
+backend/astrolog/spine/step_times.py read -> backend/astrolog/spine/night_steps.py arrive: diversa perche' legge i tempi scritti; quella tiene un passo nuovo
+backend/astrolog/spine/step_times.py read -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' legge dal database i soli tempi misurati; quella e' la forma della risposta intera
+backend/astrolog/spine/step_times.py read -> backend/astrolog/spine/night_setup.py read: diversa perche' legge i tempi misurati dal plugin; quella i numeri scritti dall'utente
+backend/astrolog/spine/step_times.py write -> backend/astrolog/spine/step_times.py read: diversa perche' scrive un tempo; quella li legge
+backend/astrolog/spine/step_times.py write -> backend/astrolog/spine/night_steps.py follow: diversa perche' scrive un campo di un setup; quella riscrive la tabella intera
+backend/astrolog/spine/step_times.py write -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' scrive un tempo misurato; quella da' il setup ai minimi della Ricerca
+backend/astrolog/spine/step_times.py write -> backend/astrolog/spine/night_steps.py arrive: diversa perche' scrive il tempo gia' ricavato; quella tiene il passo, lo ricava e la chiama
+backend/astrolog/spine/step_times.py write -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' scrive un tempo misurato; quella legge un setup per il Planner
+frontend/src/ImpostazioniNinaNotte.tsx Misurato -> frontend/src/api/registro.ts LuogoMisurato: diversa perche' e' la durata di un passo della notte; quello una posizione misurata in cielo
+frontend/src/ImpostazioniNinaNotte.tsx Misurato -> frontend/src/MisureDati.ts FrameMisurato: diversa perche' e' la durata di un passo della notte; quello un frame coi suoi valori
+frontend/src/ImpostazioniNinaNotte.tsx Misurato -> frontend/src/api/registro.ts OggettoMisurato: diversa perche' e' la durata di un passo della notte; quello un oggetto del registro delle misure
+frontend/src/ImpostazioniNinaNotte.tsx Misurato -> frontend/src/ImpostazioniNinaNotte.tsx Proposta: diversa perche' e' il tipo del tempo; quella lo mostra col pulsante Usa
+frontend/src/ImpostazioniNinaNotte.tsx Misurato -> backend/astrolog/api/models_night_plan.py NightStepTime: diversa perche' e' il tipo generato da quel modello, col nome corto
+frontend/src/ImpostazioniNinaNotte.tsx notaDi -> frontend/src/ImpostazioniNinaNotte.tsx Proposta: diversa perche' da' il solo testo d'aiuto; quella e' la proposta col pulsante, al suo posto quando il numero e' lontano
+frontend/src/ImpostazioniNinaNotte.tsx Proposta -> frontend/src/ImpostazioniNinaNotte.tsx RigaNumero: diversa perche' e' la nota di una riga; quella la riga intera col campo, che la usa
+frontend/src/ImpostazioniNinaNotte.tsx Proposta -> frontend/src/ImpostazioniNinaNotte.tsx Misurato: diversa perche' mostra il tempo col pulsante; quello ne e' il tipo
+frontend/src/ImpostazioniNinaNotte.tsx Proposta -> frontend/src/api/registro.ts LuogoMisurato: diversa perche' e' un componente della carta; quello il tipo di una posizione in cielo
+frontend/src/ImpostazioniNinaNotte.tsx Proposta -> frontend/src/ImpostazioniNinaNotte.tsx notaDi: diversa perche' porta un pulsante che scrive il valore; quella solo testo
+frontend/src/ImpostazioniNinaNotte.tsx Proposta -> frontend/src/MisureDati.ts FrameMisurato: diversa perche' e' un componente della carta; quello il tipo di un frame misurato
+frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/ImpostazioniNinaNotte.tsx Proposta: diversa perche' e' la riga intera col campo; quella la nota accanto, che questa usa
+frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/ImpostazioniNinaNotte.tsx notaDi: diversa perche' disegna la riga; quella ne sceglie il testo d'aiuto, e la chiama
+frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' prende decimali, vuoto e segno coi limiti dell'API e il tempo misurato; quella intere cifre della Luna, con la fonte
+frontend/src/ImpostazioniNinaNotte.tsx Fila -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' e' solo la forma della riga, con qualunque controllo dentro; quella porta il suo campo numerico

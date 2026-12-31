@@ -926,7 +926,12 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   puntamento, autofocus e dither lasciati vuoti diventano *automatico*, col valore ricavato dal
   profilo di N.I.N.A. fra parentesi. Per puntamento e autofocus conta solo i frame, non i movimenti
   della montatura e del focheggiatore: se il tuo setup ci mette di piu', scrivi il tuo numero;
-  vuotando il campo torni all'automatico. Anche lo scaricamento diventa automatico, dalle pause fra i
+  vuotando il campo torni all'automatico. Dopo la prima notte ripresa col plugin non serve piu': il
+  plugin misura quanto durano davvero puntamento, autofocus, cambi filtro, dither, flip, park e
+  tetto, e l'app tiene per ogni setup il tempo che basta nove notti su dieci. Nel campo
+  vuoto vale quello («dalle tue ultime notti»). Se invece hai scritto un numero lontano dal vero, accanto leggi
+  «le tue ultime notti: 84 s» con *Usa*: il tuo numero cambia solo se lo premi. Raffreddamento e
+  riscaldamento restano quelli scritti o del profilo, i minuti che N.I.N.A. esegue; i flat li scrivi tu. Anche lo scaricamento diventa automatico, dalle pause fra i
   frame che il plugin annuncia, se il dithering non e' a ogni frame. Gli altri, se non li scrivi, nel piano valgono zero. Se
   durante la notte non rifai mai l'autofocus, scrivi 0 in *Un autofocus ogni*.
 - **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi (in minuti, come li mostra N.I.N.A.) arrivano dal profilo di

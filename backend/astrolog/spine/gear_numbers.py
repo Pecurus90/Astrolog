@@ -9,7 +9,7 @@ from typing import Any
 from ..db.replace_table import replace_rows
 from ..frame_type import FrameType
 from ..vocab.instruments import InstrumentKind
-from . import gear, rigs
+from . import gear, night_steps, rigs
 from . import rig_numbers as rn
 
 # Part kinds that guide: scope or OAG, one guide per rig.
@@ -122,3 +122,4 @@ def write(conn: sqlite3.Connection) -> None:
         }
         rows.append(("rig", rig["id"], json.dumps(written)))
     replace_rows(conn, "gear_numbers", _COLUMNS, rows)
+    night_steps.follow(conn)  # a slew is a panel's or an object's by the rig's field

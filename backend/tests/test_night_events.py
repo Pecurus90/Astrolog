@@ -10,7 +10,7 @@ import pytest
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.log import setup_logging
-from astrolog.spine import night_events
+from astrolog.spine import focus_run, night_events
 from conftest import one, rows
 from group_bench import luogo
 from night_bench import M31, progetto, setup
@@ -118,6 +118,14 @@ def test_every_field_of_every_kind_is_kept(client_vuoto, conn):
     assert (a["kind"], a["object_name"], a["device"]) == (
         "dispositivo_scollegato", "M 31", "camera")  # fmt: skip
     assert _salvato(conn, "b")["outcome"] == "fermata"
+
+
+def test_an_autofocus_is_kept_with_its_report(client_vuoto, conn):
+    fuoco = {"posizione": 5120, "hfr": 2.1, "filtro": "L", "punti": [{"posizione": 5100, "hfr": 3}]}
+    _manda(client_vuoto, {"id": "f", "tipo": "messa_a_fuoco", "fuoco": fuoco})
+    tenuto = focus_run.read(_salvato(conn, "f")["focus_json"])
+    detto = (tenuto.position, tenuto.hfr_px, tenuto.filter_name, len(tenuto.points))
+    assert detto == (5120, 2.1, "L", 1)
 
 
 def test_unknown_texts_stay_and_what_cannot_be_read_is_null(client_vuoto, conn, registro):

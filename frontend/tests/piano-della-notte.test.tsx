@@ -564,7 +564,7 @@ describe("il Piano della notte", () => {
   })
 
   it("un tempo scritto dal rimando rifa' il piano al ritorno, anche entro il minuto", async () => {
-    const notte = { auto: {}, from_profile: {}, rig_id: 7, slew_s: null }
+    const notte = { auto: {}, from_profile: {}, measured: {}, rig_id: 7, slew_s: null }
     rispondiPiano(piano({ missing_times: ["slew_s"] }), {
       "GET /api/v1/settings/setup/night": {
         stato: 200,

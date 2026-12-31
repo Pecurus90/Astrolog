@@ -250,6 +250,18 @@ def key_of(conn: sqlite3.Connection, rig_id: int) -> str:
     return decl_key(_rig(conn, rig_id))
 
 
+def written_field(conn: sqlite3.Connection, rig_id: int) -> tuple[float, float] | None:
+    """One panel's sides in degrees, as `gear_numbers` wrote them; None: the rig lacks a datum."""
+    row = conn.execute(
+        "SELECT numbers_json FROM gear_numbers WHERE subject = ? AND subject_id = ?",
+        (counts.Subject.RIG, rig_id),
+    ).fetchone()
+    side = json.loads(row[0]).get("field", {}) if row else {}
+    if side.get("width") is None or side.get("height") is None:
+        return None
+    return side["width"], side["height"]
+
+
 def says_no_wheel(conn: sqlite3.Connection, rig_key: str) -> bool:
     """Whether the user said the rig has no filter wheel."""
     return declared(conn, EntityType.RIG, rig_key, RigField.NO_WHEEL) is not None

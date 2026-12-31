@@ -29,7 +29,10 @@ afterEach(pulisci)
 type Notte = components["schemas"]["NightSetupOut"]
 
 // the night as the PUT takes it, nothing written
-const SCRITTA: Omit<Notte, "rig_id" | "auto" | "from_profile" | "guide_at_least"> = {
+const SCRITTA: Omit<
+  Notte,
+  "rig_id" | "auto" | "from_profile" | "guide_at_least" | "measured"
+> = {
   start_event: null, start_offset_min: null, end_event: null, end_offset_min: null,
   cool_s: null, unpark_s: null, open_s: null, park_s: null, close_s: null,
   warm_s: null, slew_s: null, focus_s: null, filter_s: null, dither_s: null,
@@ -45,6 +48,7 @@ const VUOTA: Omit<Notte, "rig_id"> = {
   auto: {},
   from_profile: {},
   guide_at_least: false,
+  measured: {},
 }
 
 const libero = { min: 0, min_in: true, max: null, max_in: true }
@@ -252,6 +256,45 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     fireEvent.change(soglia, { target: { value: "1,2" } })
     fireEvent.blur(soglia)
     await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ guide_limit_arcsec: 1.2 }))
+  })
+
+  it("un tempo misurato vale nel campo vuoto e dice da dove viene, notti o prova", async () => {
+    const carta = await vaiANotte({
+      auto: { slew_s: 84, focus_s: 170, open_s: 40 },
+      measured: {
+        slew_s: { seconds: 84, nights: 7, propose: false },
+        focus_s: { seconds: 170, nights: 0, propose: false },
+        open_s: { seconds: 40, nights: 1, propose: false },
+      },
+    })
+    expect(await within(carta).findByText("automatico (84) · dalle tue ultime notti")).toBeTruthy()
+    expect(within(carta).getByText("automatico (170) · dalla prova dei tempi")).toBeTruthy()
+    expect(within(carta).getByText("automatico (40) · dalle tue ultime notti")).toBeTruthy()
+    expect(within(carta).queryByRole("button", { name: /^Usa/ })).toBeNull()
+  })
+
+  it("un numero lontano dal misurato lo dice accanto, e solo Usa lo cambia", async () => {
+    const carta = await vaiANotte({
+      slew_s: 180,
+      focus_s: 60,
+      filter_s: 8,
+      auto: { slew_s: 84, focus_s: 170, filter_s: 7 },
+      measured: {
+        slew_s: { seconds: 84, nights: 7, propose: true },
+        focus_s: { seconds: 170, nights: 0, propose: true },
+        filter_s: { seconds: 7, nights: 7, propose: false },
+      },
+    })
+    expect(await within(carta).findByText("le tue ultime notti: 84 s")).toBeTruthy()
+    expect(within(carta).getByText("la prova dei tempi: 170 s")).toBeTruthy()
+    expect(within(carta).getByText("vuoto: automatico (7)")).toBeTruthy()
+    expect(within(carta).getAllByRole("button", { name: /^Usa/ })).toHaveLength(2)
+    expect(messi()).toHaveLength(0)
+    fireEvent.click(
+      within(carta).getByRole("button", { name: "Usa 84 s per Puntamento e centratura" }),
+    )
+    await waitFor(() => expect(messi()).toHaveLength(1))
+    expect(messi()[0]?.corpo).toEqual({ ...SCRITTA, slew_s: 84, focus_s: 60, filter_s: 8 })
   })
 
   it("la soglia al suo minimo lo dice: la perdita chiesta la vorrebbe piu' bassa", async () => {

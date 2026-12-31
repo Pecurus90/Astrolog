@@ -16,6 +16,7 @@ from ..spine import (
     night_setup,
     research_moving,
     rig_filters,
+    step_times,
 )
 from .deps import get_db
 from .models_night_plan import (
@@ -25,6 +26,7 @@ from .models_night_plan import (
     NightSetupOut,
     NightSetupRow,
     NightSetups,
+    NightStepTime,
     PlannableSetup,
     PlannableSetups,
     WheelPlace,
@@ -110,6 +112,7 @@ def _out(conn: sqlite3.Connection, rig_id: int, key: str) -> NightSetupOut:
     """The written night of one setup, with its profile's values beside."""
     got = night_setup.read(conn, key)
     profile = night_setup.read_profile(conn, key)
+    measured = step_times.read(conn, key)
     return NightSetupOut(
         rig_id=rig_id,
         from_profile=night_setup.from_profile(got, profile),
@@ -117,6 +120,13 @@ def _out(conn: sqlite3.Connection, rig_id: int, key: str) -> NightSetupOut:
             **night_setup.automatic(profile, night_setup.cools(conn, key)),
             **research_moving.automatic(conn, rig_id, key),
             **guide_limit.automatic(conn, rig_id, got.guide_loss_pct),
+            **{f: t.seconds for f, t in measured.items()},
+        },
+        measured={
+            f: NightStepTime(
+                seconds=t.seconds, nights=t.nights, propose=t.far_from(getattr(got, f))
+            )
+            for f, t in measured.items()
         },
         guide_at_least=guide_limit.at_least(conn, rig_id, got.guide_loss_pct),
         **{f: getattr(got, f) for f in night_setup.FIELDS},

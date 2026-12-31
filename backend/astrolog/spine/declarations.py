@@ -315,6 +315,7 @@ NAME_KEYED: dict[str, tuple[str, ...]] = {
 NAME_KEYED_DERIVED: dict[str, tuple[str, ...]] = {
     "selection_groups": _BOTH,
     "announced_frames": ("filter_key",),
+    "night_steps": ("rig_key",),
 }
 
 

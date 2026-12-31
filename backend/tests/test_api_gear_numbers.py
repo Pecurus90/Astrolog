@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from astrolog.api import work
 from astrolog.api.app import create_app
 from astrolog.db.connect import connect
-from astrolog.spine import backup, rig_numbers
+from astrolog.spine import backup, gear_numbers, rig_numbers
 from astrolog.weather import setups
 from group_bench import ROMA, attrezzo, corri, luogo, posa, prepara
 from test_api_gear_write import correggi, crea, pezzo
@@ -97,6 +97,17 @@ def test_the_weather_reads_the_rig_with_its_name_and_floor_from_the_written_numb
     assert rig.scale_arcsec_px == pytest.approx(0.852, abs=0.001)
     assert rig.floor_arcsec == pytest.approx(1.070, abs=0.001)
     assert "label" not in il_setup(archivio)["numbers"]
+
+
+def test_the_floor_is_on_the_scale_the_rig_s_frames_were_binned_at(archivio, db_path):
+    ottica = pezzo(archivio, "optics", "TS 130 APO")
+    correggi(archivio, ottica["id"], aperture_mm=130.0)
+    with connect(db_path) as conn:
+        conn.execute("UPDATE frames SET binning = 2, image_type = 'light'")
+        gear_numbers.write(conn)
+        (rig,) = setups.rigs(conn)
+    atteso = rig_numbers.seeing_floor_arcsec(130.0, 2 * rig.scale_arcsec_px)
+    assert rig.floor_arcsec == pytest.approx(atteso)
 
 
 def test_the_page_reads_the_numbers_and_never_computes_them(archivio):

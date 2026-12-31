@@ -2419,6 +2419,34 @@ CREATE TABLE rig_profile (
   frame_gap_s      REAL CHECK (frame_gap_s >= 0)
 ) STRICT;
 
+-- DICHIARATO. I passi finiti della notte con la loro durata, dal plugin (notte-col-plugin.md par. 8):
+-- `passo_finito` di `POST /stanotte/stato`. Solo le notti che contano: le ultime dieci per passo.
+CREATE TABLE night_steps (
+  id           TEXT PRIMARY KEY CHECK (id <> ''),  -- uuid del plugin: due volte, conta uno
+  rig_key      TEXT NOT NULL CHECK (rig_key <> ''),  -- come `projects.rig_key`
+  night_date   TEXT NOT NULL,    -- la sera, come `night_events`
+  step         TEXT NOT NULL,    -- com'e' scritto: 'puntamento', 'autofocus', 'dither', ...
+  started_at   TEXT,             -- UTC al millisecondo con la Z
+  duration_s   REAL NOT NULL CHECK (duration_s >= 0),
+  attempts     INTEGER,          -- quelli fatti
+  distance_deg REAL,             -- del puntamento
+  filter_name  TEXT,             -- il posto della ruota in N.I.N.A.; di un cambio, quello d'arrivo
+  filter_from  TEXT,
+  trial        INTEGER NOT NULL CHECK (trial IN (0, 1)),  -- dalla sequenza di prova dei tempi
+  arrived_at   TEXT NOT NULL
+) STRICT;
+CREATE INDEX night_steps_step ON night_steps (rig_key, step);  -- il conto a ogni arrivo
+
+-- RILEVATO. Quanto dura ogni passo di un setup, da `night_steps` a ogni arrivo
+-- (`spine/night_steps.py`): vale nei campi vuoti di `rig_night`.
+CREATE TABLE rig_step_times (
+  rig_key TEXT NOT NULL CHECK (rig_key <> ''),  -- come `projects.rig_key`
+  field   TEXT NOT NULL,                        -- la colonna di `rig_night`
+  seconds INTEGER NOT NULL CHECK (seconds >= 0),
+  nights  INTEGER NOT NULL CHECK (nights >= 0),  -- le notti vere; 0: solo la prova
+  PRIMARY KEY (rig_key, field)
+) STRICT, WITHOUT ROWID;
+
 -- DICHIARATO. I filtri di un setup, posto per posto della ruota (attrezzatura.md, "I filtri del
 -- setup"); senza ruota i posti sono solo l'ordine. Le righe di N.I.N.A. portano il nome del profilo.
 CREATE TABLE rig_filters (
