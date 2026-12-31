@@ -8,7 +8,7 @@ import pytest
 
 from astrolog.db.connect import connect
 from astrolog.pipeline import behind
-from astrolog.spine import guide_limit
+from astrolog.spine import guide_limit, research_moving
 from conftest import insert_frame
 from group_bench import luogo
 from night_bench import M31, progetto, setup
@@ -68,14 +68,17 @@ def _riga(conn, rig):
 
 def test_the_perfect_picture_is_the_frames_without_their_guiding(banco):
     _, conn, rig, _ = banco
-    for g, rms in (("2026-12-01", 0.5), ("2026-12-02", 0.7), ("2026-12-03", 0.6)):
+    for g, rms in (("2026-12-01", 0.8), ("2026-12-02", 1.0), ("2026-12-03", 0.9)):
         _notte(conn, rig, g, rms=rms)
-    assert _riga(conn, rig) == (2.0, 0.6, 3)
+    assert _riga(conn, rig) == (2.0, 0.9, 3)
+    for g in (4, 5, 6, 7):  # stelle piu' strette di un secondo d'arco: valgono come le altre
+        _notte(conn, rig, f"2026-12-0{g}", perfetta=0.9, rms=0.3)
+    assert _riga(conn, rig) == (0.9, 0.3, 7)
 
 
 def test_each_night_has_one_vote_and_only_the_last_ten_count(banco):
     _, conn, rig, _ = banco
-    for g in range(1, 5):
+    for g in range(1, 9):
         _notte(conn, rig, f"2026-11-0{g}", perfetta=5.0)  # oltre le ultime dieci
     for g in range(10, 16):
         _notte(conn, rig, f"2026-11-{g}", perfetta=2.0)
@@ -182,6 +185,21 @@ def test_the_card_says_when_the_lowest_limit_wins_over_the_loss(banco):
     assert client.get(notte).json()["guide_at_least"] is False
     basso = client.put(notte, json={"guide_loss_pct": 20}).json()  # chiederebbe 0,80
     assert (basso["guide_at_least"], basso["auto"]["guide_limit_arcsec"]) == (True, 0.9)
+
+
+def test_the_card_asks_every_automatic_of_its_own_setup(banco, monkeypatch):
+    client, _, rig, key = banco
+    chiesti = []
+
+    def finto(_, *chi):
+        chiesti.append(chi)
+        return {}
+
+    monkeypatch.setattr(research_moving, "automatic", finto)
+    assert client.get(f"/api/v1/settings/setup/{rig}/night").json()["auto"] == {
+        "guide_loss_pct": 30
+    }
+    assert chiesti == [(rig, key)]
 
 
 def test_a_written_limit_needs_no_nights(banco):

@@ -256,3 +256,20 @@ def test_the_profile_follows_a_renamed_camera_and_the_backup(app):
     rigs.follow_piece(conn, InstrumentKind.CAMERA, "ASI2600MM", "ZWO ASI2600MM Pro")
     nuova = "Esprit 100|ZWO ASI2600MM Pro|550.0"
     assert night_setup.read_profile(conn, nuova) == atteso
+
+
+def test_the_steps_a_setup_does_not_have_last_zero(app):
+    """Senza ruota niente cambio filtro, senza raffreddamento niente attese: anche se scritti."""
+    _, conn = app
+    scritti = {"filter_s": 5.0, "cool_s": 600.0, "warm_s": 300.0, "slew_s": 40.0}
+    rig, senza = setup(conn, ruota=None, camera="EOS 700D", ottica="Newton 200")
+    conn.execute("UPDATE instruments SET cooled = 0 WHERE name = 'EOS 700D'")
+    rigs.declare_no_wheel(conn, rig)
+    _, con = setup(conn)
+    for key in (senza, con):
+        night_setup.write(conn, key, scritti)
+    ns = night_setup.for_the_night(conn, senza)
+    assert (ns.filter_s, ns.cool_s, ns.warm_s, ns.slew_s) == (0.0, 0.0, 0.0, 40.0)
+    ns = night_setup.for_the_night(conn, con)
+    assert (ns.filter_s, ns.cool_s, ns.warm_s, ns.slew_s) == (5.0, 600.0, 300.0, 40.0)
+    assert night_setup.cools(conn, "nessuno|nessuna|1.0") is False

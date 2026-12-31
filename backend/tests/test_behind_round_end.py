@@ -12,6 +12,7 @@ from astrolog.pipeline import (
     setup_gusts,
     sqm_measure,
 )
+from astrolog.selection import rewrite as selection_rewrite
 from astrolog.spine import guide_limit
 
 ADESSO = "2001-02-03T04:05:06.000Z"
@@ -19,6 +20,7 @@ LAVORI = [
     (sqm_measure, "inherit_biases", "bias delle grafie nuove non dati"),
     (frame_suggestions, "rebuild", "regole fra frame non riscritte"),
     (frame_judgments, "rebuild", "giudizi di gruppo non riscritti"),
+    (selection_rewrite, "rewrite", "selezione dei frame non riscritta"),
     (setup_gusts, "rebuild", "raffiche dei setup non riscritte"),
     (guide_limit, "rebuild", "guida dei setup non riscritta"),
 ]
