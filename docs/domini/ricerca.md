@@ -202,7 +202,7 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
 `backend/tests/test_research_visits.py`, `test_research_variables.py`, `frontend/tests/ricerca-variabili.test.tsx`.
 Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
 
-- **Fonte**: VSX dell'AAVSO da VizieR B/vsx, ogni mese, con lo stesso specchio del GCVS; VizieR ci mette 14-19 s a
+- **Fonte**: VSX dell'AAVSO da VizieR B/vsx, ogni mese, con gli stessi specchi del GCVS; VizieR ci mette 14-19 s a
   domanda. 2684 lente e un centinaio e mezzo di veloci il 25/12/2026. Il VSX non da' errori di epoca e periodo.
 - **Lente**: Mire (M) e semiregolari (SR, SRA, SRB, SRC), almeno una magnitudine di escursione in V; Cefeidi (DCEP,
   DCEPS, CEP, CWA, CWB, CW) e RV Tauri (RV, RVA, RVB), almeno 0,3 (44.6.10). Massimo fino a mag 11. **Una visita**: 3 frame, 5 minuti o poco piu', a qualunque ora.
@@ -312,7 +312,7 @@ Passo 44.6.2, `spine/research_events.py`, `spine/research_exposure.py`, `researc
 - **Fonti**: l'ora dagli elementi di Kreiner aggiornati a Cracovia (`EPHEM.TXT`), non da VizieR
   J/AcA/54/207 fermo al 2004: contro 22 minimi misurati dal 2022 lo scarto mediano e' 13 minuti
   invece di 122. Posto, magnitudini e durata dell'eclisse dal GCVS (VizieR B/gcvs, prima il CDS
-  poi lo specchio di Harvard). Fuori chi non ha errori noti, magnitudini o, se EA, la durata. Si
+  poi gli specchi di Harvard e del Sudafrica). Fuori chi non ha errori noti, magnitudini o, se EA, la durata. Si
   scarica col pulsante della Ricerca, poi da solo ogni mese (Marco, 24/12/2026).
 - **Ordine**: prima chi ha l'ultimo minimo misurato piu' vecchio, dove la misura serve di piu'; a
   pari anno il piu' alto (Marco, 24/12/2026; per i minimi supera la regola 7).

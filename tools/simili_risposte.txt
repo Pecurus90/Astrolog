@@ -9973,6 +9973,9 @@ backend/astrolog/research/vizier.py ask -> backend/astrolog/research/lists.py as
 backend/astrolog/research/vizier.py ask -> backend/astrolog/net.py ask: diversa perche' prova il CDS poi lo specchio; le altre fanno una richiesta sola
 backend/astrolog/research/vizier.py ask -> backend/astrolog/research/moving.py _ask: diversa perche' prova il CDS poi lo specchio; le altre fanno una richiesta sola
 backend/astrolog/research/vizier.py ask -> backend/astrolog/place.py _ask: diversa perche' prova il CDS poi lo specchio; le altre fanno una richiesta sola
+backend/astrolog/research/vizier.py ask -> backend/astrolog/net.py ask_why: diversa perche' prova i server di VizieR in fila; quella fa una richiesta sola e dice com'e' fallita
+backend/astrolog/research/vizier.py ask -> backend/astrolog/true_time.py TrueTime.read: diversa perche' chiede un catalogo in http; quella l'ora ai server NTP
+backend/astrolog/research/vizier.py ask -> backend/astrolog/true_time.py _ask: diversa perche' chiede un catalogo in http; quella l'ora a un server NTP
 backend/astrolog/research/vizier.py rows -> backend/astrolog/spine/objects.py together: diversa perche' legge le righe di VizieR, prima stava in binaries.py; le altre leggono altri formati
 backend/astrolog/research/vizier.py rows -> backend/astrolog/astap.py read_ini_text: diversa perche' legge le righe di VizieR, prima stava in binaries.py; le altre leggono altri formati
 backend/astrolog/research/vizier.py rows -> backend/astrolog/spine/night_block.py _names: diversa perche' legge le righe di VizieR, prima stava in binaries.py; le altre leggono altri formati

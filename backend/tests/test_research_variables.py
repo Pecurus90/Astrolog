@@ -203,7 +203,7 @@ def test_the_mirror_answers_when_the_cds_does_not(db_path, monkeypatch):
     monkeypatch.setattr(variables, "_fetch", risponde)
     conn = connect(db_path)
     assert lists.refresh(conn, variables.LIST, ORA) == "ok"
-    assert chiesti == [s + q for q in variables.QUERIES for s in vizier.SERVERS]
+    assert chiesti == [s + q for q in variables.QUERIES for s in vizier.SERVERS[:2]]
     assert [tuple(r) for r in conn.execute("SELECT kind, name FROM periodic_stars")] == [
         ("variabile", "R Leo")
     ]

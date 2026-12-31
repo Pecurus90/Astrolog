@@ -5212,8 +5212,8 @@ Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 3
 
 ## backend/astrolog/research/vizier.py
 
-- `SERVERS` costante: VizieR's servers, the CDS first, then its official mirror.
-- `ask` funzione: The answer to a query, from the mirror when the CDS does not give one.
+- `SERVERS` costante: VizieR's servers, the CDS first, then its mirrors: Harvard and South Africa.
+- `ask` funzione: The answer to a query, from the first server that gives one.
 - `rows` funzione: The rows of a tab-separated answer: names, units and dashes, then the data.
 
 ## backend/astrolog/robust.py

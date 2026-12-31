@@ -71,7 +71,7 @@ def _http(codice: int) -> urllib.error.HTTPError:
     return urllib.error.HTTPError("https://x", codice, "no", None, None)  # type: ignore[arg-type]
 
 
-BUONA = {"krakow": CRACOVIA, "unistra": _vizier(), "harvard": _vizier()}
+BUONA = {"krakow": CRACOVIA, "unistra": _vizier(), "harvard": _vizier(), "idia": _vizier()}
 
 
 def test_the_elements_read_the_error_on_the_last_digits_and_leave_out_unknown_ones():
@@ -168,6 +168,12 @@ def test_the_mirror_answers_when_the_cds_does_not(conn, monkeypatch):
     assert esito == "ok" and "harvard" in rete.chiesti[-1]
 
 
+def test_a_third_server_answers_when_the_cds_and_harvard_do_not(conn, monkeypatch):
+    """31/12/2026: il CDS 404, Harvard un rinvio a se stesso (301), il Sudafrica no."""
+    esito, rete = _giro(conn, monkeypatch, unistra=_http(404), harvard=_http(301))
+    assert esito == "ok" and "idia" in rete.chiesti[-1]
+
+
 def test_a_star_out_of_the_lists_leaves_the_copy_and_the_others_keep_their_id(conn, monkeypatch):
     _giro(conn, monkeypatch)
     prima = _righe(conn)
@@ -191,7 +197,7 @@ def test_a_star_keeps_its_id_and_takes_the_new_elements(conn, monkeypatch):
     [
         ({"krakow": OSError("giu'")}, "unreachable"),
         ({"krakow": _http(403)}, "refused"),
-        ({"unistra": _http(404), "harvard": _http(429)}, "limited"),
+        ({"unistra": _http(404), "harvard": _http(503), "idia": _http(429)}, "limited"),
         ({"krakow": "<html>manutenzione</html>"}, "bad_answer"),
     ],
 )

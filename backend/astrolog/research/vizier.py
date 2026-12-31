@@ -1,20 +1,25 @@
 """VizieR's catalogues as tab-separated text: one question, the first server that answers."""
 
 from collections.abc import Callable, Iterator
+from contextlib import suppress
 
 from . import lists
 
-# VizieR's servers, the CDS first, then its official mirror.
-SERVERS = ("https://vizier.cds.unistra.fr", "https://vizier.cfa.harvard.edu")
+# VizieR's servers, the CDS first, then its mirrors: Harvard and South Africa.
+SERVERS = (
+    "https://vizier.cds.unistra.fr",
+    "https://vizier.cfa.harvard.edu",
+    "https://vizier.idia.ac.za",
+)
 
 
 def ask(fetch: Callable[[str], object], query: str) -> str:
-    """The answer to a query, from the mirror when the CDS does not give one."""
-    first, last = SERVERS
-    try:
-        return str(lists.ask(fetch, first + query))
-    except lists.StoppedError:
-        return str(lists.ask(fetch, last + query))
+    """The answer to a query, from the first server that gives one."""
+    *others, last = SERVERS
+    for server in others:
+        with suppress(lists.StoppedError):
+            return str(lists.ask(fetch, server + query))
+    return str(lists.ask(fetch, last + query))
 
 
 def rows(text: str) -> Iterator[dict[str, str]]:
