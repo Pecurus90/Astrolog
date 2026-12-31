@@ -140,6 +140,16 @@ def test_unknown_texts_stay_and_what_cannot_be_read_is_null(client_vuoto, conn, 
     assert [r["msg"] for r in registro()] == ["N.I.N.A.: di_domani", "N.I.N.A.: evento senza tipo"]
 
 
+def test_a_trial_s_event_stands_in_the_log_alone(client_vuoto, conn, registro):
+    """44.5.2.4: chi prova i tempi trova l'errore nel log; la notte non lo ha."""
+    assert _manda(client_vuoto, {**VERO, "prova": True}) == {"id": VERO["id"], "new": False}
+    assert one(conn, "SELECT COUNT(*) FROM night_events") == 0
+    (riga,) = registro()
+    assert (riga["level"], riga["msg"]) == (
+        "ERROR", "N.I.N.A., prova dei tempi: istruzione_fallita")  # fmt: skip
+    assert riga["event"]["reason"] == MOTIVO
+
+
 @pytest.mark.parametrize("corpo", [{}, {"id": None}, {"id": "  "}, {"id": 7}])
 def test_only_without_an_id_it_is_refused(client_vuoto, conn, corpo):
     assert client_vuoto.post(STATO, json={**corpo, "tipo": "sicuro"}).status_code == 422

@@ -489,3 +489,9 @@ astrolog.ephemeris.jovian.x_moons_at__mutmut_36 18c7e0b7ee a moon within a kilom
 astrolog.spine.body_sky.x_sky__mutmut_13 b91524167b the computer's own fixed offset: sums and comparisons are the same
 astrolog.solar_activity.x__filled__mutmut_5 91bdb401b3 the file's first three hours are in the file: its own value wins either way
 astrolog.solar_activity.x__filled__mutmut_6 91bdb401b3 the file's last three hours are in the file: its own value wins either way
+astrolog.spine.trial_plan.x__free__mutmut_39 064520c88c a computed altitude is never exactly 80 degrees: < and <= agree
+astrolog.spine.trial_plan.x__off_the_moon__mutmut_5 7d5831d6da the Moon's computed altitude is never exactly the floor: <= and < agree
+astrolog.spine.trial_plan.x__off_the_moon__mutmut_18 7d5831d6da a computed separation is never exactly the avoidance: >= and > agree
+astrolog.spine.trial_plan.x__between__mutmut_12 3a5bf036f3 a computed separation is never exactly 15 degrees: >= and > agree
+astrolog.spine.trial_plan.x__between__mutmut_13 3a5bf036f3 a computed separation is never exactly 15 degrees: >= and > agree
+astrolog.spine.trial_plan.x__pointings__mutmut_46 a8a6489bd0 a computed separation is never exactly 15 degrees: >= and > agree

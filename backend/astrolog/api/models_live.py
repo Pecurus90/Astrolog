@@ -99,13 +99,18 @@ class SentStatus(_Part):
         default=None, alias="tetto", description="`aperto`, `chiuso`, `in_movimento`, `errore`."
     )
     safe: Flag = Field(default=None, alias="sicuro")
+    trial: Flag = Field(
+        default=None,
+        alias="prova",
+        description="From the sequence that only measures the times: only the equipment counts.",
+    )
 
     def status(self, setup_id: int, now: str) -> LiveStatus:
         """The row to keep, arrived now."""
         shot, guide = self.exposure or LiveExposure(), self.guide or LiveGuide()
         camera, mount = self.camera or LiveCamera(), self.mount or LiveMount()
         air = self.weather or LiveWeather()
-        return LiveStatus(
+        said = LiveStatus(
             setup_id=setup_id,
             interval_s=min(self.interval_s or _EVERY_S, _SLOWEST_S),
             said_at=self.said_at or now,
@@ -134,6 +139,7 @@ class SentStatus(_Part):
             safe=self.safe,
             arrived_at=now,
         )
+        return said.of_trial() if self.trial else said
 
 
 class Heard(BaseModel):

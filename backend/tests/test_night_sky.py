@@ -363,7 +363,7 @@ _L = night_sky.Line("l", "L", MoonBand.BROAD, 300.0, 1, 3600.0, 0.0, 3600.0)
 
 
 def _candidato(db, cielo, sito=CASA, chiude=False):
-    dove = night_sky._Where(cielo, sito, config.read(db))
+    dove = night_sky.Where(cielo, sito, config.read(db))
     return night_sky._candidate(dove, (1, 0, 1, "M 42", *M42), (_L,), (), chiude)
 
 

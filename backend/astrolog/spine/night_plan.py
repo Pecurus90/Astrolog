@@ -73,10 +73,12 @@ _ASKED = (
 
 
 class NightKind(StrEnum):
-    """The two plans always ready (notte-col-plugin.md par. 4); the plugin's `notte`."""
+    """The plugin's `notte`: the two plans always ready (notte-col-plugin.md par. 4), and the trial
+    of the setup's times, never saved (`trial_plan`)."""
 
     DEEPSKY = "deepsky"
     RESEARCH = "ricerca"
+    TRIAL = "prova"
 
 
 # A saved plan's key: setup, site, evening, kind.

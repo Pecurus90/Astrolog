@@ -4060,6 +4060,8 @@ export interface paths {
          *     made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle").
          *     `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked; the first
          *     plan gives them their place first.
+         *     `notte: prova`: the short sequence that measures the setup's times, on any setup; never saved,
+         *     the night's plans stay as they are.
          *     `nina.filtri` is written on the setup, place by place, for Attrezzatura.
          *     Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the
          *     list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of
@@ -4137,7 +4139,9 @@ export interface paths {
          *     Unknown or wrong values are kept as text or as null, never refused; the same `id` again
          *     changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the
          *     plugin tries again. A `passo_finito` is no news: its duration goes to the setup's times, and
-         *     `new` is false too for one of no use (no setup of AstroLog, no name, no duration).
+         *     `new` is false too for one of no use (no setup of AstroLog, no name, no duration). What a trial
+         *     of the times says (`prova`) goes in the log alone, `new` false: it is not the night's. Only
+         *     N.I.N.A. closed is kept all the same.
          */
         post: operations["take_event"];
         delete?: never;
@@ -10689,10 +10693,11 @@ export interface components {
         };
         /**
          * NightKind
-         * @description The two plans always ready (notte-col-plugin.md par. 4); the plugin's `notte`.
+         * @description The plugin's `notte`: the two plans always ready (notte-col-plugin.md par. 4), and the trial
+         *     of the setup's times, never saved (`trial_plan`).
          * @enum {string}
          */
-        NightKind: "deepsky" | "ricerca";
+        NightKind: "deepsky" | "ricerca" | "prova";
         /**
          * NightLimit
          * @description A number's bounds as the PUT checks them; null: no bound on that side.
@@ -13511,8 +13516,12 @@ export interface components {
          * @description Start and end, null for a night without dark; camera always sent, null: it does not cool.
          */
         PluginNight: {
-            /** @description Always the ask's one (par. 6). */
-            tipo: components["schemas"]["NightKind"];
+            /**
+             * Tipo
+             * @description Always the ask's one (par. 6).
+             * @enum {string}
+             */
+            tipo: "deepsky" | "ricerca";
             /**
              * Night Id
              * @description AAAA-MM-GG of the evening; the plugin sends it back.
@@ -16700,6 +16709,11 @@ export interface components {
             tetto?: string | null;
             /** Sicuro */
             sicuro?: boolean | null;
+            /**
+             * Prova
+             * @description From the sequence that only measures the times: only the equipment counts.
+             */
+            prova?: boolean | null;
         };
         /**
          * Series
@@ -19846,6 +19860,37 @@ export interface components {
             ];
         };
         /**
+         * TrialBlock
+         * @description A pointing of the trial, J2000: a place of the sky, no object.
+         */
+        TrialBlock: {
+            /**
+             * Tipo
+             * @constant
+             */
+            tipo: "prova";
+            /**
+             * Progetto Id
+             * @description Always null.
+             */
+            progetto_id: null;
+            /** Nome */
+            nome: string;
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /** Inizio */
+            inizio: string;
+            /** Fine */
+            fine: string;
+            /**
+             * Flip
+             * @description The last one's: N.I.N.A.'s flip comes minutes after the slew.
+             */
+            flip: boolean;
+        };
+        /**
          * TrialIn
          * @description Only to look: never saved.
          */
@@ -19869,6 +19914,67 @@ export interface components {
              * @description Null: no focal ratio.
              */
             aperture_mm?: number | null;
+        };
+        /**
+         * TrialNight
+         * @description When the trial of the setup's times runs; null start and end: nothing to do tonight.
+         */
+        TrialNight: {
+            /**
+             * Tipo
+             * @constant
+             */
+            tipo: "prova";
+            /**
+             * Night Id
+             * @description AAAA-MM-GG of the evening; the plugin sends it back.
+             */
+            night_id: string;
+            /** Inizio */
+            inizio: string | null;
+            /**
+             * Fine
+             * @description The last block's end; then park and roof.
+             */
+            fine: string | null;
+            /**
+             * Sole Max Deg
+             * @description Nothing opens nor moves with the Sun over it.
+             */
+            sole_max_deg: number;
+            /** Dither N */
+            dither_n: number;
+            /**
+             * Camera
+             * @description Always null: nothing is cooled.
+             */
+            camera: null;
+            /**
+             * Limite Guida
+             * @description Always null: no frames.
+             */
+            limite_guida: null;
+        };
+        /**
+         * TrialPlan
+         * @description The trial of the setup's times (par. 8): 2 or 3 blocks, or none and a warning says why.
+         */
+        TrialPlan: {
+            notte: components["schemas"]["TrialNight"];
+            /** Blocchi */
+            blocchi: components["schemas"]["TrialBlock"][];
+            /**
+             * Flat
+             * @constant
+             */
+            flat: false;
+            /**
+             * Flat Cielo
+             * @description Always null.
+             */
+            flat_cielo: null;
+            /** Avvisi */
+            avvisi: string[];
         };
         /**
          * Tried
@@ -27544,7 +27650,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PluginPlan"];
+                    "application/json": components["schemas"]["PluginPlan"] | components["schemas"]["TrialPlan"];
                 };
             };
             /** @description Validation Error */

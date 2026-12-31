@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 949; senza fonte: 0.
-Fonti: C norma: 397; U usanza: 17; D metodo: 106; M misura: 31; P decisione: 75; T tecnico: 331.
+Valori: 961; senza fonte: 0.
+Fonti: C norma: 397; U usanza: 17; D metodo: 107; M misura: 31; P decisione: 75; T tecnico: 342.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -112,6 +112,7 @@ Fonti: C norma: 397; U usanza: 17; D metodo: 106; M misura: 31; P decisione: 75;
 | PluginFlatSky.altitude_deg | `Field(gt=0, le=90, alias="altezza_deg")` | D notte-col-plugin.md par. 6 |
 | PluginFlatSky.azimuth_deg | `Field(ge=0, lt=360, alias="azimut_deg", description="East of north.")` | D notte-col-plugin.md par. 6: 0 <= azimut_deg < 360 |
 | PluginGuideLimit.min_points | `Field(ge=3, le=60, alias="punti_minimi")` | D the plugin's GuideLimitReader |
+| TrialNight.dithers | `Field(ge=1, le=10, alias="dither_n")` | D notte-col-plugin.md par. 8: 1 to 10 |
 
 ### api/models_planner.py
 
@@ -2207,6 +2208,23 @@ Fonti: C norma: 397; U usanza: 17; D metodo: 106; M misura: 31; P decisione: 75;
 |---|---|---|
 | _PIXEL_BYTES | `2` | C FITS standard 4.0, par. 4.4.1.1: BITPIX 16, two bytes |
 | _GIB | `2**30` | C IEC 80000-13: gibi |
+
+### spine/trial_plan.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| DITHERS | `5` | T |
+| _LEAD | `dt.timedelta(minutes=5)` | T |
+| _AT_LEAST_S | `"open_s": 120, "unpark_s": 30, "slew_s": 180, "focus_s": 300, "filt...` | T |
+| _AT_LEAST_S | `"flip_s": 300, "park_s": 60, "close_s": 120,` | T |
+| _GUIDE_S | `240` | T |
+| (_SPARE_S, _FLIP_SPARE_S) | `60, 120` | T |
+| _HOURS_DEG | `(-30, -45, -60, -75, 30, 45, 60, 75)` | T |
+| _DECS_DEG | `tuple(range(-75, 76, 15))` | T |
+| _FLIP_DECS_DEG | `tuple(range(-75, 76, 5))` | T |
+| _HIGHEST_DEG | `80.0` | T |
+| (_SHORT_DEG, _LONG_DEG, _LEAST_DEG) | `30.0, 60.0, 15.0` | T |
+| _PASSES | `3` | T |
 
 ### spine/year.py
 

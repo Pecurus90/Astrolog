@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 300, tipi 737, regole 5623).
+Voci: 17767 (funzioni 5292, componenti 941, costanti 3568, classi 1305, metodi 301, tipi 737, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -490,6 +490,9 @@ Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 3
 - `Times` classe: A count's part: how many and each one's seconds.
 - `ToShoot` classe: A filter's seconds still to shoot, margin included.
 - `Totals` classe: Seconds of the night by part.
+- `TrialBlock` classe: A pointing of the trial, J2000: a place of the sky, no object.
+- `TrialNight` classe: When the trial of the setup's times runs; null start and end: nothing to do tonight.
+- `TrialPlan` classe: The trial of the setup's times (par. 8): 2 or 3 blocks, or none and a warning says why.
 - `WeatherStretch` classe: One stretch of the timeline's Meteo row: unbroken hours with one word.
 - `WheelPlace` classe: A position of the setup's wheel and its filter, which the plugin shows read only.
 - `Why` classe: A reason of the block's hour; the page words it.
@@ -916,7 +919,8 @@ Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 3
 ## backend/astrolog/api/night_events.py
 
 - `_LEVELS` costante: The plugin's `livello` in the log. A level it may add later is not to be missed: a warning.
-- `take_event` funzione: An error or a warning of the night: kept, and written in the app's log at its level. Unknown or wrong values are kept as text or as null, never refused; the same `id` again changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the plugin tries again. A `passo_finito` is no news: its duration goes to the setup's times, and `new` is false too for one of no use (no setup of AstroLog, no name, no duration).
+- `_say` funzione: The event in the app's log, at its level.
+- `take_event` funzione: An error or a warning of the night: kept, and written in the app's log at its level. Unknown or wrong values are kept as text or as null, never refused; the same `id` again changes nothing. Written also while a scan runs; if the database stays busy, a 5xx and the plugin tries again. A `passo_finito` is no news: its duration goes to the setup's times, and `new` is false too for one of no use (no setup of AstroLog, no name, no duration). What a trial of the times says (`prova`) goes in the log alone, `new` false: it is not the night's. Only N.I.N.A. closed is kept all the same.
 
 ## backend/astrolog/api/night_measures.py
 
@@ -928,13 +932,15 @@ Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 3
 - `_VERDICT` costante: The Meteo summary's fields the night card says.
 - `_blocks_of` funzione: A setup of the dropdown, its line and its saved plan's blocks that night; None: none saved.
 - `_is_date` funzione: AAAA-MM-GG, a real day.
-- `_setup` funzione: The setup asked, or the only one with open projects; else 422 `setup_mancante` with the dropdown's list. Without `projects` (Ricerca) any setup asked.
+- `_setup` funzione: The setup asked, or the only one with open projects; else 422 `setup_mancante` with the dropdown's list. Without `projects` (Ricerca, the trial) any setup asked.
+- `_trial` funzione: The trial of the night asked, with a change of filter for each place of the wheel.
 - `acted` funzione: The plan after the page's action, 422 with its code when refused; without `plans` (no setup, no open project) an empty one, never saved.
-- `asked_night` funzione: The night asked, or tonight's, and tonight; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`.
+- `asked_day` funzione: The evening asked, or tonight's, and tonight's; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`.
+- `asked_night` funzione: The night asked, or tonight's, and tonight, with the 422s of `asked_day`.
 - `asked_site` funzione: `site_id` wins; then the site within 1 km of the profile; else home, with a note (also without coordinates, or at 0, 0).
 - `page_head` funzione: What the night card says on both pages: setups, site, the strip, the Meteo's verdict, whether the other plan has blocks too.
 - `page_plan` funzione: The plan for the page after its action, opened on the automatic one: the strip's nights, the timeline, blocks with bands, count, why, conflicts and flip; proposals; totals; the stamps of the plugin's ask. The 422s of the plugin's route, plus `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`; for Aggiungi `in_plan` (already there), `not_up` (no fit hour in the free time), `no_room` (free stretches too short). Without open projects the setups stay in the dropdown and nothing is saved.
-- `plugin_plan` funzione: The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle"). `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked; the first plan gives them their place first. `nina.filtri` is written on the setup, place by place, for Attrezzatura. Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning. 404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `no_active_site`.
+- `plugin_plan` funzione: The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle"). `notte: ricerca`: the events of the night, on any setup, only the `tipi` asked; the first plan gives them their place first. `notte: prova`: the short sequence that measures the setup's times, on any setup; never saved, the night's plans stay as they are. `nina.filtri` is written on the setup, place by place, for Attrezzatura. Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning. 404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`, `no_active_site`.
 
 ## backend/astrolog/api/night_setup.py
 
@@ -2929,7 +2935,8 @@ Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 3
 - `_marks` funzione: The sequence's starts and ends, in order.
 - `_news_from` funzione: So since the afternoon, it is news from when the sequence went as it goes.
 - `_no_frames` funzione: N.I.N.A. answers, on an object, and no frame comes.
-- `_not_started` funzione: The plan was asked, its first block's hour is past, and nothing started. Conditions not safe explain it, and are told on their own; N.I.N.A. closed is its user's choice.
+- `_not_started` funzione: The plan was asked, its first block's hour is past, and nothing started. Conditions not safe explain it, and are told on their own; N.I.N.A. closed is its user's choice, a trial too.
+- `_on_trial` funzione: The setup is measuring its times now: nothing of the night.
 - `_roof` funzione: In error; shut while it shoots; open with conditions not safe. Shut at the night's end, or because it is not safe, is as it should be.
 - `_running` funzione: N.I.N.A. says now that a sequence runs, waiting included.
 - `_safe` funzione: Safe again for a while, if the contrary was told: the live status says it, else the last event. Sooner, clouds that come back would leave the wrong word on the phone.
@@ -6617,10 +6624,12 @@ Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 3
 - `GUIDE_BACK` costante: and has it again
 - `Guide` classe: PHD2's state, as the plugin writes it; `calibra` and `ferma` pass through.
 - `LiveStatus` classe: One status, its fields the table's columns; None: N.I.N.A. does not say it.
+- `LiveStatus.of_trial` metodo: What a trial's status says of the night: the equipment, and that no object of it is being shot.
 - `MISSED` costante: Offline after this many statuses missed.
 - `OBJECT` costante: a new one began
 - `Phase` classe: The sequence, as the plugin writes it.
 - `STAR_LOST` costante: PHD2 looks for its guide star
+- `_BESIDE_THE_SEQUENCE` costante: The fields that do not tell what the sequence does.
 - `_LAST_GUIDE` costante: What a setup's night last said of its guide star.
 - `_MOVING` costante: The mount moves: its side is not settled yet.
 - `_changes` funzione: The diary's kinds and levels this status brings: a new object, a flip on the same one, the guide star lost and found.
@@ -7015,7 +7024,7 @@ Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 3
 - `Night.prefs` metodo: The Planner's preferences.
 - `Night.setup` metodo: The setup's night as it runs (`night_setup.for_the_night`).
 - `Night.timing` metodo: The sums of its written times.
-- `NightKind` classe: The two plans always ready (notte-col-plugin.md par. 4); the plugin's `notte`.
+- `NightKind` classe: The plugin's `notte`: the two plans always ready (notte-col-plugin.md par. 4), and the trial of the setup's times, never saved (`trial_plan`).
 - `PlanError` classe: The page asked for something the plan cannot do: the code says what.
 - `PlanError.__init__` metodo: `code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span, bad_rounds, bad_exposure, in_plan, not_up, no_room, fixed_hour.
 - `ROUND_FRAMES` costante: The most frames per round the page's + reaches; more is refused (bad_rounds).
@@ -7144,10 +7153,10 @@ Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 3
 - `STEP_MIN` costante: The grid of the night, in minutes.
 - `Supernova` classe: What a supernova wants of its block: a few frames in each filter the setup has.
 - `Visit` classe: What a pulsating variable asks of its block, at any hour it is up: a few frames, or a whole cycle of a fast one.
+- `Where` classe: The night, the site and the preferences every candidate is computed with.
 - `_CAMERA_OF` costante: The camera of a setup, by name; null without one.
 - `_OF_SETUP` costante: The setup's open projects.
 - `_STARS` costante: The star rows (D4) of every open project.
-- `_Where` classe: The night, the site and the preferences every candidate is computed with.
 - `_band_at` funzione: The Sun band holding `t`; past the last, the last.
 - `_candidate` funzione: Floor, transit and each row's allowed instants: up, its twilight, its Moon distance.
 - `_centres` funzione: Each panel's centre; one centre for the whole field. A setup without its field has no panels (mosaico.md): one centre too, and what the field lacks.
@@ -8839,6 +8848,40 @@ Voci: 17727 (funzioni 5277, componenti 941, costanti 3551, classi 1298, metodi 3
 - `gear` funzione: The equipment; `to_come_px`, the pixels of the frames still planned, None when unknown.
 - `guide` funzione: The guiding; None without a guider.
 - `offline` funzione: It sent statuses and stopped. Other news long after the last one: its plugin sends no more of them, and the silence is read from the frames.
+
+## backend/astrolog/spine/trial_plan.py
+
+- `DITHERS` costante: the plugin takes 1 to 10
+- `Pointing` classe: A block: where, J2000 degrees, from when to when; `flip`: N.I.N.A. flips in it.
+- `Schedule` classe: The trial's blocks from its start; the last one's meridian; when all is parked and shut.
+- `Trial` classe: The night's trial; no pointings, none to do, and a word says why.
+- `Word` classe: What the plugin shows of a trial cut short, or of none: ready Italian sentences.
+- `_AT_LEAST_S` costante: Seconds given to each step, or the setup's own number when longer: short, a step is cut. over the real nights of par. 8: slews 45-95 s, dithers 35-61
+- `_DECS_DEG` costante: nearer the pole a slew is no usual one
+- `_FLIP_DECS_DEG` costante: Declinations tried on the meridian, where one hour angle is all there is.
+- `_FLIP_SPARE_S` costante: Spare time after a slew, and before the flip and after it.
+- `_GUIDE_S` costante: PHD2 may have to calibrate before it guides.
+- `_HIGHEST_DEG` costante: Near the zenith a dome and an altazimuth mount turn all the way round.
+- `_HOURS_DEG` costante: the first one wins a tie
+- `_LEAD` costante: From the ask to the start: the user still has to start the sequence.
+- `_LEAST_DEG` costante: The two slews wanted, a short one and a long one, and the least that is one.
+- `_LONG_DEG` costante: The two slews wanted, a short one and a long one, and the least that is one.
+- `_PASSES` costante: the second already moves it by arcseconds
+- `_ROOF` costante: A roof of zero seconds is no roof.
+- `_SHORT_DEG` costante: The two slews wanted, a short one and a long one, and the least that is one.
+- `_SKIES` costante: The darkest sky the night has, and the Sun nobody moves over: stars to solve and to guide on.
+- `_SPARE_S` costante: Spare time after a slew, and before the flip and after it.
+- `_between` funzione: The one place a short slew from the first and a long one from the last; none, no slew.
+- `_free` funzione: Those high enough and clear of the site's edges all through; away from the Moon, if any.
+- `_from_first` funzione: How far each is from the best of another set.
+- `_off_the_moon` funzione: Those as far from the Moon, when it is up, as a narrowband filter goes; none, all with the farthest first.
+- `_pointings` funzione: One place per block; the middle one is left out when it has none. Empty: the first or the last has none.
+- `_points` funzione: Every declination at every hour angle at an instant, nearest the celestial equator first: there PHD2 calibrates best.
+- `_start` funzione: The first whole minute with room for the trial in the darkest sky that has it, and the Sun's altitude there; None: no room.
+- `_step_s` funzione: Seconds given to a step of the night.
+- `answer` funzione: The trial as the plugin reads it: no project, no bands, nothing the camera shoots.
+- `plan` funzione: The trial of the night `day` for a setup whose wheel has `filters` places: with the flip if its numbers are known and it fits, else without.
+- `schedule` funzione: The first block does everything on one field, the others are slews; with `flip` the last stays until N.I.N.A.'s flip, `flip_after_min` past the meridian, is over.
 
 ## backend/astrolog/spine/typeless.py
 

@@ -28,6 +28,7 @@ class Phase(StrEnum):
     RUNNING = "in_corso"
     WAITING = "attesa"
     STILL = "ferma"
+    TRIAL = "prova"  # the app's own: the sequence that measures the times, not the night's
 
 
 class Guide(StrEnum):
@@ -83,6 +84,21 @@ class LiveStatus:
     roof_since: str | None = None
     safe_since: str | None = None
     arrived_at: str
+
+    def of_trial(self) -> "LiveStatus":
+        """What a trial's status says of the night: the equipment, and that no object of it is
+        being shot."""
+        return LiveStatus(
+            phase=Phase.TRIAL, **{name: getattr(self, name) for name in _BESIDE_THE_SEQUENCE}
+        )
+
+
+# The fields that do not tell what the sequence does.
+_BESIDE_THE_SEQUENCE: Final = (
+    "setup_id", "interval_s", "said_at", "night_date", "camera_temp_c", "cooler_pct",
+    "mount_phase", "pier_side", "air_temp_c", "dew_point_c", "disk_free_gb", "roof", "safe",
+    "arrived_at",
+)  # fmt: skip
 
 
 def arrive(conn: sqlite3.Connection, status: LiveStatus, project_id: int | None) -> bool:

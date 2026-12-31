@@ -932,7 +932,8 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   vuoto vale quello («dalle tue ultime notti»). Se invece hai scritto un numero lontano dal vero, accanto leggi
   «le tue ultime notti: 84 s» con *Usa*: il tuo numero cambia solo se lo premi. Raffreddamento e
   riscaldamento restano quelli scritti o del profilo, i minuti che N.I.N.A. esegue; i flat li scrivi tu. Anche lo scaricamento diventa automatico, dalle pause fra i
-  frame che il plugin annuncia, se il dithering non e' a ogni frame. Gli altri, se non li scrivi, nel piano valgono zero. Se
+  frame che il plugin annuncia, se il dithering non e' a ogni frame. Gli altri, se non li scrivi, nel piano valgono zero. Non
+  vuoi aspettare una notte intera? C'e' la *Prova dei tempi*, qui sotto. Se
   durante la notte non rifai mai l'autofocus, scrivi 0 in *Un autofocus ogni*.
 - **Il flip**: pausa prima del meridiano, minuti dopo e minuti massimi (in minuti, come li mostra N.I.N.A.) arrivano dal profilo di
   N.I.N.A., che e' chi esegue il flip: li leggi e li cambi la'. Finche' il plugin non ha chiesto un
@@ -958,6 +959,16 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   conta: numero di flat × (posa + 3 s), piu' fino a un minuto perche' il plugin trovi la posa.
 - **Temperatura della camera**: una per stagione (inverno da dicembre a febbraio, e cosi' via; a
   sud dell'equatore si rovesciano). Vuota, vale quella del profilo di N.I.N.A.
+
+**Prova dei tempi.** Misura in una sera quanto dura ogni passo del setup, senza aspettare la prima notte di ripresa.
+Il pulsante sta nel plugin, *Misura i tempi del setup* (arriva con una delle sue prossime versioni): crea
+una sequenza breve, tu la avvii. AstroLog sceglie tre punti del cielo liberi dai tuoi ostacoli e l'ora: col cielo
+gia' buio, o cinque minuti dopo che l'hai chiesta. La sequenza apre il tetto, se c'e', punta, mette a fuoco, prova tutti i
+filtri, guida e fa qualche dither; poi due puntamenti ancora, l'ultimo poco prima del meridiano, cosi' N.I.N.A. fa un flip
+vero; alla fine parcheggia e chiude. Conta da mezz'ora a un'ora: di piu' se nel profilo di N.I.N.A. la pausa prima del
+flip e' lunga. Non salva frame e non tocca il piano della notte: la *Torre di controllo* e le notifiche non la scambiano per
+la notte, e i suoi errori li trovi nel file `astrolog.log`. Se il flip non si puo' misurare, o stanotte non c'e' posto per la prova, N.I.N.A. ti
+dice perche'. I tempi misurati valgono finche' non hai tre notti vere, poi contano solo quelle.
 
 **Ritoccare.** Trascini un blocco per spostarlo e i suoi bordi per allungarlo o accorciarlo; coi
 tasti, frecce di 5 minuti, con Maiuscolo di 15, *Canc* lo toglie. Toccando un blocco apri il suo

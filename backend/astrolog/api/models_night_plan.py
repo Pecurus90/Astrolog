@@ -413,7 +413,9 @@ class PluginNight(BaseModel):
     """Start and end, null for a night without dark; camera always sent, null: it does not cool."""
 
     model_config = _WIRE
-    kind: NightKind = Field(alias="tipo", description="Always the ask's one (par. 6).")
+    kind: Literal["deepsky", "ricerca"] = Field(
+        alias="tipo", description="Always the ask's one (par. 6)."
+    )
     night_id: str = Field(description="AAAA-MM-GG of the evening; the plugin sends it back.")
     start: PluginEdge | None = Field(alias="avvio")
     end: PluginEdge | None = Field(alias="fine")
@@ -431,6 +433,47 @@ class PluginPlan(BaseModel):
     blocks: list[PluginBlock] = Field(alias="blocchi")
     flat: bool = Field(description="'Flat a fine notte' of the setup.")
     flat_sky: PluginFlatSky | None = Field(alias="flat_cielo", description="Null: no sky flats.")
+    warnings: list[str] = Field(alias="avvisi")
+
+
+class TrialNight(BaseModel):
+    """When the trial of the setup's times runs; null start and end: nothing to do tonight."""
+
+    model_config = _WIRE
+    kind: Literal["prova"] = Field(alias="tipo")
+    night_id: str = Field(description="AAAA-MM-GG of the evening; the plugin sends it back.")
+    start: str | None = Field(alias="inizio")
+    end: str | None = Field(alias="fine", description="The last block's end; then park and roof.")
+    sun_most_deg: float = Field(
+        lt=0, alias="sole_max_deg", description="Nothing opens nor moves with the Sun over it."
+    )
+    dithers: int = Field(ge=1, le=10, alias="dither_n")  # [D notte-col-plugin.md par. 8: 1 to 10]
+    camera: None = Field(description="Always null: nothing is cooled.")
+    guide_limit: None = Field(alias="limite_guida", description="Always null: no frames.")
+
+
+class TrialBlock(BaseModel):
+    """A pointing of the trial, J2000: a place of the sky, no object."""
+
+    model_config = _WIRE
+    kind: Literal["prova"] = Field(alias="tipo")
+    project_id: None = Field(alias="progetto_id", description="Always null.")
+    name: str = Field(alias="nome")
+    ra_deg: float
+    dec_deg: float
+    start: str = Field(alias="inizio")
+    end: str = Field(alias="fine")
+    flip: bool = Field(description="The last one's: N.I.N.A.'s flip comes minutes after the slew.")
+
+
+class TrialPlan(BaseModel):
+    """The trial of the setup's times (par. 8): 2 or 3 blocks, or none and a warning says why."""
+
+    model_config = _WIRE
+    night: TrialNight = Field(alias="notte")
+    blocks: list[TrialBlock] = Field(alias="blocchi")
+    flat: Literal[False]
+    flat_sky: None = Field(alias="flat_cielo", description="Always null.")
     warnings: list[str] = Field(alias="avvisi")
 
 

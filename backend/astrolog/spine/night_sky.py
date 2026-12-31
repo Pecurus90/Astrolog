@@ -278,7 +278,7 @@ def candidates(conn: sqlite3.Connection, ns: NightSky, site: Site, rig_key: str)
     slots = project_read.slots_by_project(conn)
     stars = _stars(conn, prefs)
     mine = {r[0] for r in conn.execute(_OF_SETUP, (rig_key,))}
-    where = _Where(ns, site, prefs)
+    where = Where(ns, site, prefs)
     out = []
     for r in project_read.rows(conn):
         if r["id"] not in mine or r["rig_id"] is None or r["framing"] is None:
@@ -375,7 +375,7 @@ def _whole(slots: list[dict]) -> list[dict]:
 
 
 @dataclass(frozen=True, slots=True)
-class _Where:
+class Where:
     """The night, the site and the preferences every candidate is computed with."""
 
     sky: NightSky
@@ -384,7 +384,7 @@ class _Where:
 
 
 def _of_project(
-    where: _Where,
+    where: Where,
     r: dict,
     slots: list[dict],
     stars: tuple[Line, ...],
@@ -483,7 +483,7 @@ def open_sky(
 
 
 def _candidate(
-    where: _Where,
+    where: Where,
     ident: tuple[int, int, int, str, float, float],
     lines: tuple[Line, ...],
     stars: tuple[Line, ...],

@@ -456,6 +456,58 @@ def test_the_plan_s_night_wins_over_the_clock_s(banco):
         "2026-12-13"]  # fmt: skip
 
 
+def _prova(banco, da):
+    """La sequenza di prova dei tempi come la manda il plugin: `prova` vero ovunque."""
+    banco.evento(da, "sequenza_avviata", prova=True)
+    banco.vivo(da, prova=True, oggetto="Prova 1", blocco="prova", guida={"fase": "guida"},
+               posa={"posa_s": None}, tetto="aperto", montatura={"fase": "insegue"})  # fmt: skip
+    banco.vivo(da + 15, prova=True, oggetto="Prova 2", blocco="prova", tetto="aperto",
+               guida={"fase": "stella_persa"}, montatura={"fase": "insegue"})  # fmt: skip
+    banco.evento(da + 16, "messa_a_fuoco", prova=True, fuoco={"posizione": 5000, "punti": []})
+    banco.evento(da + 17, "istruzione_fallita", prova=True, livello="errore", istruzione="Center")
+    banco.evento(da + 18, "sequenza_finita", prova=True, esito="completata")
+
+
+def test_a_trial_does_not_open_the_night(banco):
+    """44.5.2.4: la Torre dice N.I.N.A. aperto e gli apparecchi, non una notte partita o finita."""
+    _prova(banco, 0)
+    scheda = banco.scheda(20)
+    assert (scheda["state"], scheda["object"], scheda["guide"]) == ("idle", None, None)
+    assert (scheda["last_error"], scheda["exposure"], scheda["focus"]) == (None, None, None)
+    assert scheda["gear"]["roof"] == "aperto"
+    assert live_status.of(banco.conn, banco.rig).phase == live_status.Phase.TRIAL
+    assert banco.diario() == []
+    assert banco.conn.execute("SELECT COUNT(*) FROM night_events").fetchone()[0] == 0
+
+
+def test_a_trial_does_not_close_nor_change_the_night(banco):
+    """Una notte finita resta finita alla sua ora; una cominciata dopo la prova va come sempre."""
+    banco.evento(0, "sequenza_avviata")
+    banco.posa(310)
+    banco.evento(400, "sequenza_finita", esito="fermata")
+    _prova(banco, 500)
+    scheda = banco.scheda(520)
+    assert (scheda["state"], scheda["since"]) == ("stopped", "2026-12-12T21:06:40+01:00")
+    banco.evento(600, "sequenza_avviata")
+    banco.vivo(610, guida={"fase": "guida"})
+    assert banco.scheda(612)["state"] == "shooting"
+    assert "guide_back" not in banco.diario()
+
+
+def test_nina_closed_in_a_trial_is_still_closed(banco):
+    """`nina_chiuso` e' un fatto di N.I.N.A., non della prova: senza, sarebbe fuori linea."""
+    _prova(banco, 0)
+    banco.evento(20, "nina_chiuso", prova=True)
+    assert banco.scheda(300)["state"] == "closed"
+
+
+@pytest.mark.parametrize("prova", [False, None, "forse"])
+def test_without_a_trial_said_the_night_is_the_real_one(banco, prova):
+    banco.evento(0, "sequenza_avviata", prova=prova)
+    banco.vivo(5, prova=prova)
+    assert banco.scheda()["state"] == "shooting"
+
+
 @pytest.mark.parametrize(
     ("guida", "detta"),
     [({}, False), ({"fase": "ferma"}, True), ({"rms_arcsec": 0.5}, True), (None, False)],

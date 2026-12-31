@@ -160,6 +160,11 @@ def _running(c: Card) -> bool:
     return c.current is not None and c.current.phase in (Phase.RUNNING, Phase.WAITING)
 
 
+def _on_trial(c: Card) -> bool:
+    """The setup is measuring its times now: nothing of the night."""
+    return c.current is not None and c.current.phase == Phase.TRIAL
+
+
 def _shooting(c: Card) -> bool:
     """On an object now with nothing that explains a stop: safe, the roof not shut."""
     live = c.current
@@ -319,8 +324,10 @@ def _roof(c: Card, tell: _Teller) -> Iterator[Notice]:
 
 def _not_started(c: Card, tell: _Teller) -> Iterator[Notice]:
     """The plan was asked, its first block's hour is past, and nothing started. Conditions not safe
-    explain it, and are told on their own; N.I.N.A. closed is its user's choice."""
+    explain it, and are told on their own; N.I.N.A. closed is its user's choice, a trial too."""
     if c.plan is None or not c.plan.blocks or _begun(c) or _running(c) or c.closed_at is not None:
+        return
+    if _on_trial(c):
         return
     first, live = c.plan.blocks[0].start, c.current
     due = max(first, c.plan.asked_at)
@@ -358,6 +365,8 @@ def _untidy(c: Card, tell: _Teller) -> Iterator[Notice]:
     """The sequence over for a while, N.I.N.A. still open: the mount not parked, the roof open."""
     live = c.current
     if live is None or c.since is None or c.state not in (State.FINISHED, State.STOPPED):
+        return
+    if _on_trial(c):  # it opens and moves on purpose
         return
     mount = live.mount_phase is not None and live.mount_phase != _PARKED
     roof = live.roof == _OPEN

@@ -408,8 +408,9 @@ def _live_state(
     begun = _begun(frames, events)
     if not begun:
         return State.READY if plan else State.IDLE
-    # still, its end never told: N.I.N.A. fell and was opened again
-    return State.STOPPED if live.phase == Phase.STILL and live.said_at > max(begun) else None
+    # still, or on a trial, its end never told: N.I.N.A. fell and was opened again
+    still = live.phase in (Phase.STILL, Phase.TRIAL)
+    return State.STOPPED if still and live.said_at > max(begun) else None
 
 
 def _state(  # noqa: PLR0913

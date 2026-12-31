@@ -25592,3 +25592,152 @@ frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/ImpostazioniNi
 frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/ImpostazioniNinaNotte.tsx notaDi: diversa perche' disegna la riga; quella ne sceglie il testo d'aiuto, e la chiama
 frontend/src/ImpostazioniNinaNotte.tsx RigaNumero -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' prende decimali, vuoto e segno coi limiti dell'API e il tempo misurato; quella intere cifre della Luna, con la fonte
 frontend/src/ImpostazioniNinaNotte.tsx Fila -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' e' solo la forma della riga, con qualunque controllo dentro; quella porta il suo campo numerico
+backend/astrolog/api/models_live.py SentStatus -> backend/astrolog/api/models_night_plan.py TrialBlock: diversa perche' e' lo stato che il plugin manda, ogni campo tollerato; quello un puntamento che AstroLog risponde
+backend/astrolog/api/models_live.py SentStatus -> backend/astrolog/api/models_night_plan.py TrialNight: diversa perche' e' lo stato che il plugin manda; quella l'orario della prova che AstroLog risponde
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py TrialNight: diversa perche' ha avvio e fine coi passi, raffreddamento e guida; quella solo due istanti, il Sole e i dither
+backend/astrolog/api/models_night_plan.py TrialNight -> backend/astrolog/api/models_night_plan.py TrialBlock: diversa perche' e' la prova intera; quello uno dei suoi puntamenti
+backend/astrolog/api/models_night_plan.py TrialNight -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' ha due istanti, il Sole e i dither, senza camera ne' guida; quella avvio e fine coi passi della notte vera
+backend/astrolog/api/models_night_plan.py TrialNight -> backend/astrolog/api/models_night_plan.py TrialPlan: diversa perche' e' la parte notte; quello la risposta intera che la contiene
+backend/astrolog/api/models_night_plan.py TrialNight -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' e' una risposta di AstroLog; quello un evento che arriva dal plugin
+backend/astrolog/api/models_night_plan.py TrialNight -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' e' l'orario di tutta la prova; quello un blocco di un oggetto con le sue bande
+backend/astrolog/api/models_night_plan.py TrialBlock -> backend/astrolog/api/models_night_plan.py TrialNight: diversa perche' e' un puntamento; quella l'orario di tutta la prova
+backend/astrolog/api/models_night_plan.py TrialBlock -> backend/astrolog/api/models_night_plan.py TrialPlan: diversa perche' e' un puntamento; quello la risposta intera che ne ha la lista
+backend/astrolog/api/models_night_plan.py TrialBlock -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' e' un puntamento da eseguire; quello un fatto accaduto, mandato dal plugin
+backend/astrolog/api/models_night_plan.py TrialBlock -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' e' un puntamento senza pose; quello un frame gia' salvato, mandato dal plugin
+backend/astrolog/api/models_night_plan.py TrialBlock -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' non ha progetto, bande ne' pose e il flip e' un si' o no; quello e' un oggetto da riprendere
+backend/astrolog/api/models_night_plan.py TrialBlock -> backend/astrolog/spine/trial_plan.py Pointing: diversa perche' e' la forma sul filo, coi nomi italiani e gli istanti scritti; quello il puntamento calcolato
+backend/astrolog/api/models_night_plan.py TrialPlan -> backend/astrolog/api/models_night_plan.py TrialBlock: diversa perche' e' la risposta intera; quello uno dei suoi puntamenti
+backend/astrolog/api/models_night_plan.py TrialPlan -> backend/astrolog/api/models_night_plan.py TrialNight: diversa perche' e' la risposta intera; quella la sua parte notte
+backend/astrolog/api/models_night_plan.py TrialPlan -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' ha gli stessi cinque nomi per accordo col plugin, ma notte e blocchi di prova e i flat sempre assenti
+backend/astrolog/api/models_night_plan.py TrialPlan -> frontend/src/api/planner.ts TrialIn: diversa perche' prova i tempi di un setup vero; quello e' un telescopio scritto a mano per inquadrare
+backend/astrolog/api/models_night_plan.py TrialPlan -> backend/astrolog/spine/night_plan.py NightKind: diversa perche' e' la forma della risposta; quello l'elenco dei tipi che il plugin puo' chiedere
+backend/astrolog/api/night_events.py take_event -> backend/astrolog/api/night_events.py _say: diversa perche' e' la rotta che decide se tenere l'evento; quella ne scrive solo la riga nel log, e la chiama
+backend/astrolog/api/night_events.py _say -> backend/astrolog/spine/tower.py Card.last: diversa perche' scrive un evento nel log; quella trova l'ultimo di un livello per la Torre
+backend/astrolog/api/night_events.py _say -> backend/astrolog/spine/research_view.py _event: diversa perche' scrive nel log un evento di N.I.N.A.; quella da' il minimo di una stella candidata
+backend/astrolog/api/night_events.py _say -> backend/astrolog/api/models_planner_events.py ListedEvent: diversa perche' scrive nel log un evento di N.I.N.A.; quello e' il modello di un evento del cielo
+backend/astrolog/api/night_events.py _say -> backend/astrolog/weather/events.py NightEvent: diversa perche' scrive nel log un evento di N.I.N.A.; quello e' un cambio del meteo
+backend/astrolog/api/night_events.py _say -> backend/astrolog/spine/night_events.py arrive: diversa perche' scrive solo nel log; quella tiene l'evento nel database
+backend/astrolog/api/night_plan.py asked_night -> backend/astrolog/spine/asked_plan.py of: diversa perche' compone la notte chiesta; quella legge l'ultimo piano gia' chiesto dal setup
+backend/astrolog/api/night_plan.py asked_night -> backend/astrolog/spine/tower.py _card: diversa perche' compone la notte da pianificare; quella la carta della Torre di un setup
+backend/astrolog/api/night_plan.py asked_night -> backend/astrolog/api/night_plan.py asked_day: diversa perche' compone la notte coi suoi candidati; quella controlla solo la data, e la chiama
+backend/astrolog/api/night_plan.py asked_day -> backend/astrolog/api/night_plan.py asked_night: diversa perche' controlla solo la data; quella ci compone sopra la notte, e la prova non ne ha bisogno
+backend/astrolog/api/night_plan.py asked_day -> backend/astrolog/api/planner_body.py asked_instant: diversa perche' da' la sera chiesta e rifiuta le passate; quella un istante dentro le effemeridi
+backend/astrolog/api/night_plan.py asked_day -> backend/astrolog/spine/night_frame.py night_of: diversa perche' controlla la sera chiesta coi suoi 422; quella trova la notte in corso
+backend/astrolog/api/night_plan.py asked_day -> backend/astrolog/api/paths.py _refuse: diversa perche' controlla una data; quella rifiuta una cartella
+backend/astrolog/api/night_plan.py asked_day -> backend/astrolog/api/projects.py _object_or_raise: diversa perche' controlla una data; quella un oggetto che non puo' fare un progetto
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/night_plan.py _trial: diversa perche' e' la rotta per ogni tipo di notte; quella prepara i soli dati della prova, e la chiama
+backend/astrolog/api/night_plan.py _trial -> frontend/src/api/planner.ts TrialIn: diversa perche' compone la prova dei tempi; quello e' un telescopio scritto a mano per inquadrare
+backend/astrolog/api/night_plan.py _trial -> backend/astrolog/notify/nina_alerts.py _on_trial: diversa perche' compone la prova; quella dice se un setup la sta facendo adesso
+backend/astrolog/api/night_plan.py _trial -> backend/astrolog/notify/words.py trial: diversa perche' compone la prova dei tempi; quella da' il testo della notifica di prova
+backend/astrolog/api/night_plan.py _trial -> backend/astrolog/api/models_planner_frame.py OneSetupIn: diversa perche' compone la prova dei tempi; quello e' una richiesta del Planner su un setup
+backend/astrolog/api/night_plan.py _trial -> backend/astrolog/spine/trial_plan.py plan: diversa perche' legge notte, setup e preferenze dal database; quella ci calcola la prova, senza database
+backend/astrolog/notify/nina_alerts.py _on_trial -> backend/astrolog/api/night_plan.py _trial: diversa perche' legge lo stato dal vivo; quella compone la prova da mandare
+backend/astrolog/notify/nina_alerts.py _on_trial -> frontend/src/api/planner.ts TrialIn: diversa perche' dice se la prova dei tempi e' in corso; quello e' un telescopio scritto a mano per inquadrare
+backend/astrolog/notify/nina_alerts.py _on_trial -> backend/astrolog/spine/live_status.py LiveStatus.of_trial: diversa perche' legge la fase; quella e' chi la scrive all'arrivo
+backend/astrolog/notify/nina_alerts.py _on_trial -> backend/astrolog/api/models_night_plan.py TrialPlan: diversa perche' dice se la prova e' in corso; quello ne e' il piano mandato al plugin
+backend/astrolog/notify/nina_alerts.py _on_trial -> backend/astrolog/spine/night_plan.py NightKind: diversa perche' legge lo stato dal vivo; quello e' l'elenco dei tipi di notte da chiedere
+backend/astrolog/spine/live_status.py Phase -> backend/astrolog/notify/nina_alerts.py _running: diversa perche' e' l'elenco delle fasi; quella ne riconosce due come sequenza in corso
+backend/astrolog/spine/live_status.py Phase -> backend/astrolog/spine/night_plan.py NightKind: diversa perche' dice cosa fa la sequenza adesso; quello che piano si chiede
+backend/astrolog/spine/live_status.py Phase -> backend/astrolog/notify/nina_alerts.py _on_trial: diversa perche' e' l'elenco delle fasi; quella ne riconosce una, la prova
+backend/astrolog/spine/live_status.py LiveStatus.of_trial -> backend/astrolog/spine/tower.py _live_state: diversa perche' toglie dallo stato cio' che non e' della notte; quella ne ricava lo stato della carta
+backend/astrolog/spine/live_status.py LiveStatus.of_trial -> frontend/src/api/planner.ts TrialIn: diversa perche' riduce uno stato arrivato da N.I.N.A.; quello e' un telescopio scritto a mano per inquadrare
+backend/astrolog/spine/live_status.py LiveStatus.of_trial -> backend/astrolog/spine/tower.py _of_night: diversa perche' toglie i campi della sequenza; quella scarta lo stato di una notte dopo
+backend/astrolog/spine/live_status.py LiveStatus.of_trial -> backend/astrolog/notify/nina_alerts.py _on_trial: diversa perche' scrive la fase di prova; quella la legge per far tacere gli avvisi
+backend/astrolog/spine/live_status.py LiveStatus.of_trial -> backend/astrolog/notify/words.py trial: diversa perche' riduce uno stato; quella da' il testo della notifica di prova
+backend/astrolog/spine/night_plan.py NightKind -> frontend/src/api/planner.ts TrialIn: diversa perche' e' l'elenco dei tipi di notte; quello un telescopio scritto a mano per inquadrare
+backend/astrolog/spine/night_plan.py NightKind -> backend/astrolog/api/models_night_plan.py TrialPlan: diversa perche' e' il tipo che si chiede; quello la forma della risposta di uno di essi
+backend/astrolog/spine/night_plan.py NightKind -> backend/astrolog/api/night_plan.py _trial: diversa perche' e' l'elenco dei tipi; quella compone la notte di uno di essi
+backend/astrolog/spine/night_plan.py NightKind -> backend/astrolog/notify/nina_alerts.py _on_trial: diversa perche' e' il tipo che si chiede; quella dice se la prova e' in corso
+backend/astrolog/spine/night_plan.py NightKind -> backend/astrolog/notify/words.py trial: diversa perche' e' l'elenco dei tipi di notte; quella il testo della notifica di prova
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/spine/night_sky.py left_out: diversa perche' da' i progetti che la notte puo' usare; quella gli altri, col motivo
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' calcola tutti i candidati; quella ritrova quello di un blocco
+backend/astrolog/spine/night_sky.py Where -> backend/astrolog/spine/night_plan.py Night.prefs: diversa perche' tiene insieme cielo, sito e preferenze; quella da' le sole preferenze di una notte composta
+backend/astrolog/spine/night_sky.py Where -> backend/astrolog/spine/night_compose.py Rules: diversa perche' dice dove e quando si guarda il cielo; quello i tempi del setup
+backend/astrolog/spine/night_sky.py Where -> backend/astrolog/spine/group.py _Placed: diversa perche' e' la notte da calcolare; quello il sito dato a un frame gia' ripreso
+backend/astrolog/spine/night_sky.py Where -> backend/astrolog/api/tonight_sky.py _written: diversa perche' tiene i dati di una notte; quella elenca le notti gia' scritte nel database
+backend/astrolog/spine/night_sky.py Where -> backend/astrolog/spine/backup.py _restore_site: diversa perche' tiene i dati di una notte; quella rimette un sito da un backup
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/project_frames.py _panel_at: diversa perche' fa un candidato per pannello; quella dice in che pannello cade un punto
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/trial_plan.py _off_the_moon: diversa perche' da' gli istanti buoni di un oggetto, riga per riga; quella sceglie fra molti punti a un solo istante
+backend/astrolog/spine/tower.py _live_state -> backend/astrolog/spine/live_status.py LiveStatus.of_trial: diversa perche' ricava lo stato della carta; quella riduce lo stato di una prova all'arrivo
+backend/astrolog/spine/tower.py _live_state -> backend/astrolog/notify/nina_alerts.py _shooting: diversa perche' ricava lo stato della carta; quella dice se si riprende senza niente che spieghi una sosta
+backend/astrolog/spine/trial_plan.py Word -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' sono le frasi della prova; quella disegna la zona del flip
+backend/astrolog/spine/trial_plan.py Word -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' sono le frasi della prova; quello gli istanti della zona del flip
+backend/astrolog/spine/trial_plan.py Word -> backend/astrolog/spine/trial_plan.py plan: diversa perche' sono le frasi; quella sceglie la prova e quale frase dire
+backend/astrolog/spine/trial_plan.py Word -> backend/astrolog/spine/night_block.py flip_lost_s: diversa perche' sono le frasi della prova; quella conta i secondi che il flip toglie alle pose
+backend/astrolog/spine/trial_plan.py Word -> backend/astrolog/spine/night_answer.py Empty: diversa perche' dice perche' manca la prova o il suo flip; quello perche' e' vuoto un piano di progetti
+backend/astrolog/spine/trial_plan.py Schedule -> backend/astrolog/spine/night_block.py flip_zone: diversa perche' tiene le durate della prova dall'inizio; quella la zona del flip attorno a un transito
+backend/astrolog/spine/trial_plan.py Schedule -> backend/astrolog/spine/trial_plan.py schedule: diversa perche' e' il risultato; quella chi lo calcola
+backend/astrolog/spine/trial_plan.py Schedule -> backend/astrolog/spine/trial_plan.py _pointings: diversa perche' tiene i soli tempi; quella ci trova un posto in cielo per ognuno
+backend/astrolog/spine/trial_plan.py Schedule -> backend/astrolog/spine/night_view.py flip_view: diversa perche' tiene i tempi della prova; quella la zona del flip per la pagina
+backend/astrolog/spine/trial_plan.py Schedule -> backend/astrolog/spine/night_plan.py Saved: diversa perche' sono durate mai salvate; quello un piano della notte salvato
+backend/astrolog/spine/trial_plan.py Pointing -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' e' un posto in cielo coi suoi istanti; quella disegna la zona del flip
+backend/astrolog/spine/trial_plan.py Pointing -> backend/astrolog/spine/asked_plan.py AskedBlock: diversa perche' e' un posto senza oggetto, mai salvato; quello un blocco del piano chiesto, con la sua altezza
+backend/astrolog/spine/trial_plan.py Pointing -> backend/astrolog/spine/tower.py Next: diversa perche' e' un puntamento da fare; quello cio' che la Torre annuncia
+backend/astrolog/spine/trial_plan.py Pointing -> backend/astrolog/spine/tower.py Card.next: diversa perche' e' un puntamento da fare; quella elenca cio' che viene per la Torre
+backend/astrolog/spine/trial_plan.py Pointing -> backend/astrolog/spine/night_view.py flip_view: diversa perche' e' un puntamento e dice solo se ha il flip; quella ne da' la zona per la pagina
+backend/astrolog/spine/trial_plan.py Pointing -> backend/astrolog/api/models_night_plan.py TrialBlock: diversa perche' e' il puntamento calcolato, con istanti veri; quello la forma sul filo, coi nomi italiani
+backend/astrolog/spine/trial_plan.py Trial -> backend/astrolog/spine/trial_plan.py plan: diversa perche' e' il risultato; quella chi lo calcola
+backend/astrolog/spine/trial_plan.py Trial -> backend/astrolog/spine/trial_plan.py answer: diversa perche' e' la prova calcolata; quella la scrive nella forma del plugin
+backend/astrolog/spine/trial_plan.py Trial -> frontend/src/api/planner.ts TrialIn: diversa perche' e' la prova dei tempi; quello un telescopio scritto a mano per inquadrare
+backend/astrolog/spine/trial_plan.py Trial -> backend/astrolog/notify/words.py trial: diversa perche' e' la prova dei tempi; quella il testo della notifica di prova
+backend/astrolog/spine/trial_plan.py Trial -> backend/astrolog/api/night_plan.py _trial: diversa perche' e' il risultato; quella ne legge i dati dal database e lo chiede
+backend/astrolog/spine/trial_plan.py _from_first -> backend/astrolog/api/sites.py _points: diversa perche' misura distanze in cielo; quella elenca i punti dell'orizzonte per la pagina
+backend/astrolog/spine/trial_plan.py _from_first -> backend/astrolog/spine/trial_plan.py _off_the_moon: diversa perche' misura la distanza da un puntamento; quella tiene i punti lontani dalla Luna
+backend/astrolog/spine/trial_plan.py _from_first -> backend/astrolog/site_of.py _line: diversa perche' misura distanze in cielo; quella legge un bordo dell'orizzonte dal JSON
+backend/astrolog/spine/trial_plan.py _from_first -> backend/astrolog/api/site_horizon.py _last_points: diversa perche' misura distanze in cielo; quella e' un errore 409 dell'orizzonte
+backend/astrolog/spine/trial_plan.py _from_first -> backend/astrolog/ephemeris/edges.py whole: diversa perche' misura distanze in cielo; quella controlla che un bordo abbia due punti
+backend/astrolog/spine/trial_plan.py _step_s -> backend/astrolog/api/models_night_events.py SentEvent.finished_step: diversa perche' da' i secondi da riservare a un passo; quella legge un passo finito dall'evento
+backend/astrolog/spine/trial_plan.py _step_s -> backend/astrolog/spine/night_timeline.py _steps: diversa perche' riserva almeno un minimo di sicurezza; quella elenca i passi col tempo scritto, per la pagina
+backend/astrolog/spine/trial_plan.py _step_s -> backend/astrolog/spine/night_steps.py NightStep: diversa perche' da' i secondi da riservare; quello e' un passo finito, misurato
+backend/astrolog/spine/trial_plan.py _step_s -> backend/astrolog/weather/judge.py _crosses: diversa perche' da' i secondi di un passo del setup; quella confronta un valore del meteo con una soglia
+backend/astrolog/spine/trial_plan.py _step_s -> backend/astrolog/spine/step_times.py StepTime: diversa perche' da' i secondi da riservare; quello e' il tempo misurato sulle notti vere
+backend/astrolog/spine/trial_plan.py schedule -> backend/astrolog/spine/night_block.py flip_zone: diversa perche' mette in fila i blocchi della prova; quella la zona del flip attorno a un transito gia' noto
+backend/astrolog/spine/trial_plan.py schedule -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' calcola i tempi della prova; quella disegna la zona del flip
+backend/astrolog/spine/trial_plan.py schedule -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' calcola i tempi della prova; quello e' la forma della zona del flip per la pagina
+backend/astrolog/spine/trial_plan.py schedule -> backend/astrolog/spine/night_block.py flip_lost_s: diversa perche' riserva al flip il tempo massimo; quella conta quanto toglie alle pose
+backend/astrolog/spine/trial_plan.py schedule -> backend/astrolog/spine/night_view.py flip_view: diversa perche' calcola i tempi della prova; quella la zona del flip di un blocco per la pagina
+backend/astrolog/spine/trial_plan.py _start -> backend/astrolog/api/planner_body.py _minute: diversa perche' trova quando la prova ci sta; quella scrive un istante al minuto
+backend/astrolog/spine/trial_plan.py _start -> backend/astrolog/weather/day_view.py _sky_of: diversa perche' trova quando la prova ci sta; quella da' Sole e fasce del buio alla pagina del meteo
+backend/astrolog/spine/trial_plan.py _start -> backend/astrolog/weather/nights.py _share: diversa perche' trova un inizio nel buio; quella la parte buia di un'ora
+backend/astrolog/spine/trial_plan.py _start -> backend/astrolog/spine/night_sky.py _band_at: diversa perche' cerca il primo tratto buio lungo abbastanza; quella la fascia del Sole a un istante
+backend/astrolog/spine/trial_plan.py _start -> backend/astrolog/api/sky_events.py _day: diversa perche' trova un inizio nel buio; quella l'inizio di un giorno in UTC
+backend/astrolog/spine/trial_plan.py _points -> backend/astrolog/spine/trial_plan.py _free: diversa perche' fa la griglia dei punti; quella ne tiene quelli liberi
+backend/astrolog/spine/trial_plan.py _points -> backend/astrolog/ephemeris/moon.py separations_many_deg: diversa perche' fa punti da angolo orario e declinazione; quella ne misura la distanza dalla Luna
+backend/astrolog/spine/trial_plan.py _points -> backend/astrolog/ephemeris/many.py fixed_altaz: diversa perche' va dall'angolo orario all'ascensione retta; quella dalle coordinate di un oggetto all'altezza
+backend/astrolog/spine/trial_plan.py _points -> backend/astrolog/research/moving.py _rises: diversa perche' fa la griglia dei punti; quella dice se una declinazione sale abbastanza al sito
+backend/astrolog/spine/trial_plan.py _points -> backend/astrolog/pipeline/altitude.py observed: diversa perche' fa punti da un angolo orario; quella l'altezza dei frame gia' ripresi
+backend/astrolog/spine/trial_plan.py _free -> backend/astrolog/spine/trial_plan.py _off_the_moon: diversa perche' guarda altezza e ostacoli; quella solo la Luna, e la chiama per ultima
+backend/astrolog/spine/trial_plan.py _free -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' filtra punti per la durata di un blocco; quella calcola la notte intera del catalogo
+backend/astrolog/spine/trial_plan.py _free -> backend/astrolog/spine/night_timeline.py altitude: diversa perche' sceglie i punti liberi; quella da' la curva di un blocco alla pagina
+backend/astrolog/spine/trial_plan.py _free -> backend/astrolog/api/site_horizon.py delete_horizon_points: diversa perche' sceglie punti del cielo; quella cancella i punti dell'orizzonte di un sito
+backend/astrolog/spine/trial_plan.py _free -> backend/astrolog/spine/research_visits.py over: diversa perche' vuole il punto libero per tutto il blocco, minuto per minuto; quella da' il percorso di ogni stella nella notte
+backend/astrolog/spine/trial_plan.py _off_the_moon -> backend/astrolog/spine/night_block.py moon_nearest_deg: diversa perche' sceglie fra molti punti a un istante; quella il minimo di un oggetto lungo un blocco
+backend/astrolog/spine/trial_plan.py _off_the_moon -> backend/astrolog/spine/night_sky.py _candidate: diversa perche' sceglie fra molti punti, e mai nessuno; quella gli istanti buoni di un oggetto, riga per riga
+backend/astrolog/spine/trial_plan.py _off_the_moon -> backend/astrolog/db/config.py moon_rule: diversa perche' applica la regola ai punti; quella legge le soglie dalle preferenze, e la chiama
+backend/astrolog/spine/trial_plan.py _off_the_moon -> backend/astrolog/spine/night_block.py moon_conflict: diversa perche' sceglie dove puntare; quella scrive il conflitto di una banda per la pagina
+backend/astrolog/spine/trial_plan.py _off_the_moon -> backend/astrolog/db/config.py moon_avoidance: diversa perche' applica la distanza ai punti; quella la legge dalle preferenze, e la chiama
+backend/astrolog/spine/trial_plan.py _pointings -> backend/astrolog/clock.py spans_s: diversa perche' trova un posto per ogni tratto; quella somma quanto durano dei tratti
+backend/astrolog/spine/trial_plan.py _pointings -> backend/astrolog/spine/night_plan.py _after: diversa perche' trova un posto per ogni blocco della prova; quella sposta un blocco dopo l'avvio
+backend/astrolog/spine/trial_plan.py _pointings -> backend/astrolog/spine/night_compose.py bounds: diversa perche' trova i posti in cielo; quella i limiti di tempo dei blocchi di progetto
+backend/astrolog/spine/trial_plan.py _pointings -> backend/astrolog/spine/trial_plan.py Pointing: diversa perche' sceglie i puntamenti; quello e' la forma di uno
+backend/astrolog/spine/trial_plan.py _pointings -> backend/astrolog/spine/trial_plan.py plan: diversa perche' trova i posti a tempi gia' decisi; quella decide i tempi e il flip, e la chiama
+backend/astrolog/spine/trial_plan.py plan -> backend/astrolog/spine/trial_plan.py Trial: diversa perche' calcola la prova; quello e' il risultato
+backend/astrolog/spine/trial_plan.py plan -> frontend/src/PianoDellaNotteBlocco.tsx ZonaDelFlip: diversa perche' calcola la prova; quella disegna la zona del flip
+backend/astrolog/spine/trial_plan.py plan -> backend/astrolog/api/night_plan.py _trial: diversa perche' calcola senza database; quella ne legge i dati e la chiama
+backend/astrolog/spine/trial_plan.py plan -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' calcola la prova; quello e' la forma della zona del flip per la pagina
+backend/astrolog/spine/trial_plan.py plan -> backend/astrolog/spine/tower.py Card.next: diversa perche' calcola la prova; quella elenca cio' che viene per la Torre
+backend/astrolog/spine/trial_plan.py answer -> backend/astrolog/spine/trial_plan.py Trial: diversa perche' scrive la forma del plugin; quella e' la prova calcolata
+backend/astrolog/spine/trial_plan.py answer -> backend/astrolog/spine/trial_plan.py plan: diversa perche' scrive la forma del plugin; quella calcola la prova
+backend/astrolog/spine/trial_plan.py answer -> backend/astrolog/api/models_night_plan.py TrialNight: diversa perche' riempie la risposta; quella ne dichiara la parte notte
+backend/astrolog/spine/trial_plan.py answer -> backend/astrolog/api/models_night_plan.py TrialBlock: diversa perche' riempie la risposta; quello ne dichiara un blocco
+backend/astrolog/spine/trial_plan.py answer -> frontend/src/PlannerSolareStato.ts useProva: diversa perche' scrive la prova dei tempi; quella tiene il telescopio scritto a mano per i pianeti
+backend/astrolog/spine/trial_plan.py _step_s -> backend/astrolog/spine/research_moving.py _known: diversa perche' da' i secondi di un passo con un minimo; quella il minore dei valori detti dall'MPC
+backend/astrolog/spine/trial_plan.py _points -> backend/astrolog/pipeline/setup_gusts.py _fwhm_by_hour: diversa perche' mette punti nel cielo per angolo orario; quella raggruppa la FWHM per ora
+backend/astrolog/spine/trial_plan.py _points -> backend/astrolog/ephemeris/many.py fixed_altaz_paired: diversa perche' va dall'angolo orario alle coordinate; quella dalle coordinate all'altezza
+backend/astrolog/spine/trial_plan.py _between -> backend/astrolog/api/site_horizon.py _last_points: diversa perche' sceglie un posto fra due puntamenti; quella e' un errore sui punti dell'orizzonte
+backend/astrolog/spine/trial_plan.py _between -> backend/astrolog/api/sites.py _points: diversa perche' sceglie un posto del cielo; quella mostra i punti dell'orizzonte
+backend/astrolog/spine/trial_plan.py _between -> backend/astrolog/spine/trial_plan.py _from_first: diversa perche' sceglie; quella misura le distanze, e la chiama
+backend/astrolog/spine/trial_plan.py _between -> backend/astrolog/site_of.py _line: diversa perche' sceglie un posto del cielo; quella legge un bordo dal JSON
+backend/astrolog/spine/trial_plan.py _between -> backend/astrolog/ephemeris/horizon.py altitude_at: diversa perche' sceglie fra punti dati; quella interpola l'orizzonte
+backend/astrolog/spine/trial_plan.py _pointings -> backend/astrolog/spine/trial_plan.py Schedule: diversa perche' mette i posti nei blocchi; quella e' la loro durata, che legge
+backend/astrolog/spine/trial_plan.py _pointings -> backend/astrolog/ephemeris/moon.py _join: diversa perche' mette i posti nei blocchi; quella unisce tratti di buio

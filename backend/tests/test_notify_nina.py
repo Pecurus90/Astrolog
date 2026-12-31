@@ -10,6 +10,7 @@ from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.db.transaction import transaction
 from astrolog.notify import nina_alerts, push, words
+from astrolog.spine.live_status import Phase
 from group_bench import luogo
 from nina_bench import Notte, Setup, ora
 
@@ -347,6 +348,24 @@ def test_a_plan_asked_after_its_hour_counts_from_the_ask(notte, fra):
     fra.piano(ora(20), ora(28), chiesto=ora(22))
     assert notte.giro(ora(22, 9)) == []
     assert notte.giro(ora(22, 10)) == ["FRA400: la sequenza non è partita"]
+
+
+def test_a_trial_of_the_times_explains_why_it_has_not_started(notte, fra):
+    """La prova dei tempi sta usando il setup: il piano parte dopo."""
+    fra.piano(ora(20), ora(28))
+    fra.vivo(ora(20, 5), phase=Phase.TRIAL, safe=True)
+    fra.vivo(ora(20, 30))
+    assert notte.giri(ora(20, 29, 40), ora(20, 30)) == []
+    fra.vivo(ora(20, 31), phase="ferma")
+    assert notte.giro(ora(20, 31)) == ["FRA400: la sequenza non è partita"]
+
+
+def test_a_trial_after_the_night_is_not_a_night_left_open(notte, corre):
+    corre.evento(ora(21, 10), FINE, outcome="completata")
+    corre.vivo(ora(21, 10), phase=Phase.TRIAL, object_name=None, guide_phase=None,
+               mount_phase="insegue", roof="aperto")  # fmt: skip
+    corre.vivo(ora(21, 40))
+    assert not any("in ordine" in t for t in notte.giri(ora(21, 39), ora(21, 40)))
 
 
 @pytest.mark.parametrize("come", ["avviata", "in attesa", "non sicuro", "chiuso"])

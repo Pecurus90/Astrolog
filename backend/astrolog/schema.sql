@@ -2606,7 +2606,7 @@ CREATE TABLE live_status (
   night_date       TEXT,             -- come `night_events`
   block            TEXT,
   object_name      TEXT,
-  phase            TEXT,             -- 'in_corso', 'attesa', 'ferma'
+  phase            TEXT,             -- 'in_corso', 'attesa', 'ferma'; 'prova': la prova dei tempi, solo gli apparecchi
   wait_ends_at     TEXT,
   exposing         INTEGER NOT NULL CHECK (exposing IN (0, 1)),
   exposure_start   TEXT,
