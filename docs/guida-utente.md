@@ -931,7 +931,8 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   tetto, e l'app tiene per ogni setup il tempo che basta nove notti su dieci. Nel campo
   vuoto vale quello («dalle tue ultime notti»). Se invece hai scritto un numero lontano dal vero, accanto leggi
   «le tue ultime notti: 84 s» con *Usa*: il tuo numero cambia solo se lo premi. Raffreddamento e
-  riscaldamento restano quelli scritti o del profilo, i minuti che N.I.N.A. esegue; i flat li scrivi tu. Anche lo scaricamento diventa automatico, dalle pause fra i
+  riscaldamento restano quelli scritti o del profilo, i minuti che N.I.N.A. esegue; i flat li scrivi tu, e anche il flip se
+  riprendi senza guida. Anche lo scaricamento diventa automatico, dalle pause fra i
   frame che il plugin annuncia, se il dithering non e' a ogni frame. Gli altri, se non li scrivi, nel piano valgono zero. Non
   vuoi aspettare una notte intera? C'e' la *Prova dei tempi*, qui sotto. Se
   durante la notte non rifai mai l'autofocus, scrivi 0 in *Un autofocus ogni*.

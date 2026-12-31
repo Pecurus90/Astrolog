@@ -194,6 +194,8 @@ ACCORDO del plugin, «Tempi dei passi»). In `/stanotte/stato`, `tipo` `passo_fi
   invece di 2. Un puntamento da 869 s fra altri di 45-95 e' l'incidente.
 - **La sequenza di prova** (`prova` vero) vale come una notte finche' le notti vere sono meno di tre.
 - **Un puntamento dentro il campo del setup** (la diagonale) e' uno spostamento fra pannelli, non un oggetto.
+- **Il flip** arriva solo se dentro il flip N.I.N.A. fa ripartire la guida: senza guida collegata, o con la guida
+  diretta, resta il numero scritto (banco TT1 del plugin, 31/12).
 - **Riscaldamento e flat** non si misurano: vengono a fine notte e non cambiano il piano [M 31/12].
 - **La carta**: vuoto = «automatico (84) · dalle tue ultime notti»; scritto e lontano (oltre 2 s e oltre un quarto
   del misurato) = «le tue ultime notti: 84 s» con «Usa». Il numero dell'utente cambia solo col suo clic.
