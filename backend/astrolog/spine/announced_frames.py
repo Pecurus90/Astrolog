@@ -6,6 +6,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import NamedTuple
 
+from .counts import COUNTED
+
 # The plan's block of star frames (D4): the project's, outside its hours.
 STARS = "stelle"
 
@@ -62,6 +64,14 @@ _STAR_FRAMES = f"SELECT f.id {_SAME} WHERE a.block = '{STARS}'"  # The star bloc
 # SQL: frame `f` was not announced from a star block.
 NOT_STARS = f"f.id NOT IN ({_STAR_FRAMES})"
 
+# Setup, night, star width and guide RMS of the frames that have both; copies and rejected out.
+_GUIDED = f"""
+SELECT f.rig_id, f.local_night, s.fwhm_arcsec, a.guide_rms_arcsec
+{_SAME} JOIN pipeline_sky s ON s.frame_id = f.id JOIN rigs g ON g.id = f.rig_id
+WHERE {COUNTED} AND f.local_night IS NOT NULL
+  AND s.fwhm_arcsec IS NOT NULL AND a.guide_rms_arcsec > 0 AND f.exposure_s >= ?
+"""
+
 
 class Match(NamedTuple):
     """A frame of the archive, and whether the Selection put it out of it."""
@@ -76,6 +86,11 @@ def matches(conn: sqlite3.Connection) -> dict[str, list[Match]]:
     for announced, frame, aside in conn.execute(_MATCHES):
         out[announced].append(Match(frame, aside is not None))
     return dict(out)
+
+
+def guided(conn: sqlite3.Connection, shortest_s: float) -> list[tuple[int, str, float, float]]:
+    """Setup, night, star FWHM and guide RMS, arcsec, of every frame with both, from an exposure."""
+    return [tuple(r) for r in conn.execute(_GUIDED, (shortest_s,))]
 
 
 def star_frames(conn: sqlite3.Connection) -> set[int]:

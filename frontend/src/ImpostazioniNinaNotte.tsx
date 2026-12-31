@@ -28,8 +28,9 @@ type Numero = {
 }[keyof Corpo]
 // A unit: short beside the field, long for who listens ("min", "minuti").
 type Unita = { u: Chiave; a: Chiave }
-// A number row: field, label, unit, the help at its right, where its automatic value comes from.
-type Riga = { k: Numero; l: Chiave; u: Unita; s?: Chiave; a?: Chiave }
+// A number row: field, label, unit, the help at its right, where its automatic value comes from,
+// what an automatic value still to come waits for.
+type Riga = { k: Numero; l: Chiave; u: Unita; s?: Chiave; a?: Chiave; m?: Chiave }
 
 // Query key of the setups' list.
 const ELENCO = ["settings", "night"] as const
@@ -45,6 +46,8 @@ const GRADI: Unita = { u: "settings.night.unit.deg", a: "settings.night.unit.deg
 const PX: Unita = { u: "settings.night.unit.px", a: "settings.night.unit.px.long" }
 // Per cent: the part of the field.
 const PCT: Unita = { u: "settings.night.unit.pct", a: "settings.night.unit.pct.long" }
+// Seconds of arc: the guiding.
+const ARCSEC: Unita = { u: "settings.night.unit.arcsec", a: "settings.night.unit.arcsec.long" }
 // Degrees Celsius: the camera's temperature.
 const C: Unita = { u: "settings.night.unit.c", a: "settings.night.unit.c" }
 
@@ -74,6 +77,17 @@ const DURANTE: Riga[] = [
   { k: "flip_pause_min", l: "plan.legend.pause", u: MIN, s: "settings.night.fromProfile" },
   { k: "flip_after_min", l: "settings.night.flipAfter", u: MIN, s: "settings.night.fromProfile" },
   { k: "flip_max_min", l: "settings.night.flipMax", u: MIN, s: "settings.night.fromProfile" },
+]
+// When N.I.N.A. stops a frame for its guiding: the loss accepted, and the RMS it becomes.
+const GUIDA: Riga[] = [
+  { k: "guide_loss_pct", l: "settings.night.guideLoss", u: PCT, a: "settings.night.auto.loss" },
+  {
+    k: "guide_limit_arcsec",
+    l: "settings.night.guideLimit",
+    u: ARCSEC,
+    a: "settings.night.auto.guide",
+    m: "settings.night.auto.guide.wait",
+  },
 ]
 // Shown with "Flat a fine notte" yes: minutes per filter, the Sun of the sky flats.
 const FLAT: Riga[] = [
@@ -266,6 +280,7 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
       rig_id: _,
       auto: _a,
       from_profile: _p,
+      guide_at_least: _g,
       ...corpo
     } = cache.getQueryData<Notte>(chiave) ?? notte
     scrivi.mutate({ ...corpo, ...cambio })
@@ -337,6 +352,14 @@ function Campi({ notte, elenco, nome }: { notte: Notte; elenco: Elenco; nome: st
       {DURANTE.map(riga)}
       <SiNoDeiFlat notte={notte} tel={tel} manda={manda} />
       {notte.flat_on && FLAT.map(riga)}
+      <Gruppo t="settings.night.group.guide" u="settings.night.group.guide.u" />
+      {GUIDA.map((r) =>
+        riga(
+          r.k === "guide_limit_arcsec" && notte.guide_at_least
+            ? { ...r, a: "settings.night.auto.guide.least" }
+            : r,
+        ),
+      )}
       <Gruppo t="nav.research" u="settings.night.group.research.u" />
       {RICERCA.map(riga)}
       <RigaSiNo
@@ -462,7 +485,8 @@ function useScritto(valore: number | null, limite: Limite | undefined, intero = 
 /** The help at a number's right: the automatic value and where it comes from, the one a written
  *  field goes back to, or the row's own. */
 function notaDi(riga: Riga, valore: number | null, auto: string | null): string {
-  if (auto === null) return riga.s ? t(riga.s) : ""
+  const aiuto = riga.s ?? riga.m
+  if (auto === null) return aiuto ? t(aiuto) : ""
   return valore === null
     ? t("settings.night.auto.from", {
         v: auto,

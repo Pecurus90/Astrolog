@@ -25429,3 +25429,66 @@ frontend/src/MeteoTelefono.tsx LeNottiTelefono -> frontend/src/MeteoTelefono.tsx
 frontend/src/MeteoTelefono.tsx LeNottiTelefono -> frontend/src/MeteoMisureTelefono.tsx Dettaglio: diversa perche' quello e' una misura aperta
 frontend/src/MeteoTelefono.tsx LeNottiTelefono -> frontend/src/MeteoMisureTelefono.tsx LeMisureTelefono: diversa perche' quella mostra le misure
 frontend/src/MeteoTelefono.tsx LeNottiTelefono -> frontend/src/MeteoMisureTelefono.tsx ComeVaTelefono: diversa perche' quella dice i fattori
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' corpo scritto dall'utente per la notte di un setup; l'altra e' la risposta calcolata dell'inquadratura di un corpo
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' impostazioni di un setup; l'altra e' la scheda di un oggetto del cielo, zero campi in comune
+backend/astrolog/api/models_night_plan.py PluginGuideLimit -> backend/astrolog/spine/night_answer.py _guide_limit: diversa perche' e' il modello che valida la risposta; l'altra riempie quei due campi
+backend/astrolog/api/models_night_plan.py PluginGuideLimit -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' soglia mandata al plugin; l'altra mostra la guida gia' avvenuta dell'ultimo frame
+backend/astrolog/api/models_night_plan.py PluginGuideLimit -> backend/astrolog/spine/rig_numbers.py _guide_scale_number: diversa perche' RMS che ferma il frame; l'altra e' la scala in arcsec per pixel della camera di guida
+backend/astrolog/api/models_night_plan.py PluginGuideLimit -> backend/astrolog/spine/tower_live.py guide: diversa perche' soglia del piano; l'altra e' lo stato dal vivo della guida nella Torre
+backend/astrolog/api/models_night_plan.py PluginGuideLimit -> frontend/src/contiDelSetup.ts guida: diversa perche' RMS massimo del piano; l'altra e' la riga della scala di guida in Attrezzatura
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/spine/night_setup.py Profile: diversa perche' compone la risposta della carta; Profile e' la riga dei valori del profilo di N.I.N.A.
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/pipeline/behind.py Behind._serve: diversa perche' funzione gia' esistente, una voce in piu': lavori di fine giro; l'altra serve la coda dei lavori dell'utente
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/selection/hours.py rewrite: diversa perche' lancia i lavori di fine giro; l'altra riscrive le ore dopo una selezione
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/pipeline/behind.py Behind._after_the_sky: diversa perche' tabelle per setup e camera a fine giro; l'altra lancia gli stadi per frame dopo la soluzione
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/pipeline/behind.py _same_for_all: diversa perche' l'altra rifa' solo le anteprime sulla curva del gruppo
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/spine/group.py group_frames: diversa perche' l'altra raggruppa i frame in notti e sessioni
+backend/astrolog/spine/announced_frames.py guided -> backend/astrolog/spine/night_answer.py _guide_limit: diversa perche' legge i frame con stelle e guida; l'altra scrive la soglia nel piano
+backend/astrolog/spine/announced_frames.py guided -> backend/astrolog/spine/research_visits.py guided: diversa perche' righe misurate dall'archivio; l'altra e' un si' o no: conviene avviare la guida in una visita di Ricerca
+backend/astrolog/spine/announced_frames.py guided -> backend/astrolog/spine/tower.py Frame: diversa perche' una lettura SQL su tutti i setup; l'altra e' il tipo di un frame nella Torre
+backend/astrolog/spine/announced_frames.py guided -> backend/astrolog/spine/guide_limit.py rebuild: diversa perche' legge le righe; rebuild la chiama e ne fa le mediane
+backend/astrolog/spine/announced_frames.py guided -> backend/astrolog/api/models_tower.py TowerFrame: diversa perche' lettura di quattro colonne; l'altra e' il modello di risposta della Torre
+backend/astrolog/spine/guide_limit.py rebuild -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' riscrive la tabella derivata rig_guide; l'altra legge un setup
+backend/astrolog/spine/guide_limit.py rebuild -> backend/astrolog/spine/rigs.py _rig: diversa perche' riscrive la tabella derivata rig_guide; l'altra legge un setup o solleva LookupError
+backend/astrolog/spine/guide_limit.py rebuild -> backend/astrolog/spine/project_read.py found: diversa perche' l'altra trova i setup con frame di un oggetto e senza progetto
+backend/astrolog/spine/guide_limit.py rebuild -> backend/astrolog/spine/stats_year.py setups: diversa perche' stesso voto per notte, altro fatto: FWHM senza la guida sulle ultime dieci notti; l'altra da' ore e FWHM intera delle Statistiche
+backend/astrolog/spine/guide_limit.py rebuild -> backend/astrolog/spine/gear_delete.py InRigError: diversa perche' l'altra e' un errore di cancellazione dell'attrezzatura
+backend/astrolog/spine/guide_limit.py limit_arcsec -> backend/astrolog/spine/guide_limit.py _widening_rms: diversa perche' la chiama, poi mette i confini
+backend/astrolog/spine/guide_limit.py limit_arcsec -> backend/astrolog/spine/night_answer.py _guide_limit: diversa perche' fa il conto della soglia; l'altra la mette nel piano, scritta a mano o automatica
+backend/astrolog/spine/guide_limit.py limit_arcsec -> backend/astrolog/spine/guide_limit.py at_least: diversa perche' la soglia; quella dice solo se ha vinto il minimo
+backend/astrolog/spine/guide_limit.py limit_arcsec -> backend/astrolog/spine/guide_limit.py automatic: diversa perche' formula pura; automatic legge la riga del setup e la chiama
+backend/astrolog/spine/guide_limit.py limit_arcsec -> backend/astrolog/spine/guide_limit.py _least: diversa perche' la chiama per il confine basso
+backend/astrolog/spine/guide_limit.py _widening_rms -> backend/astrolog/spine/guide_limit.py limit_arcsec: diversa perche' la formula nuda; quella ci mette i confini
+backend/astrolog/spine/guide_limit.py _widening_rms -> backend/astrolog/spine/guide_limit.py at_least: diversa perche' la formula; quella la confronta col minimo
+backend/astrolog/spine/guide_limit.py _widening_rms -> backend/astrolog/spine/guide_limit.py automatic: diversa perche' la formula; quella legge la riga del setup
+backend/astrolog/spine/guide_limit.py _widening_rms -> backend/astrolog/spine/night_answer.py _guide_limit: diversa perche' la formula; quella mette la soglia nel piano
+backend/astrolog/spine/guide_limit.py _widening_rms -> backend/astrolog/spine/guide_limit.py rebuild: diversa perche' dalla foto perfetta all'RMS; quella ricava la foto perfetta
+backend/astrolog/spine/guide_limit.py _least -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' un conto; quella e' la forma della risposta
+backend/astrolog/spine/guide_limit.py _least -> backend/astrolog/weather/position.py tenths_below: diversa perche' il minimo della guida; quella un arrotondamento del meteo
+backend/astrolog/spine/guide_limit.py _least -> backend/astrolog/spine/guide_limit.py limit_arcsec: diversa perche' il confine basso; quella lo usa
+backend/astrolog/spine/guide_limit.py _least -> backend/astrolog/weather/climate.py _moved: diversa perche' il minimo della guida; quella il clima di un sito
+backend/astrolog/spine/guide_limit.py _least -> backend/astrolog/spine/night_answer.py _guide_limit: diversa perche' il minimo; quella mette la soglia nel piano
+backend/astrolog/spine/guide_limit.py at_least -> backend/astrolog/spine/guide_limit.py automatic: diversa perche' un si' o no sul minimo; quella i valori automatici
+backend/astrolog/spine/guide_limit.py at_least -> backend/astrolog/spine/guide_limit.py _widening_rms: diversa perche' la chiama e la confronta col minimo
+backend/astrolog/spine/guide_limit.py at_least -> backend/astrolog/spine/guide_limit.py limit_arcsec: diversa perche' un si' o no; quella la soglia
+backend/astrolog/spine/guide_limit.py at_least -> backend/astrolog/api/night_setup.py _out: diversa perche' un si' o no; quella compone la risposta e la chiama
+backend/astrolog/spine/guide_limit.py at_least -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' il conto; quella e' la forma della risposta
+backend/astrolog/spine/guide_limit.py automatic -> backend/astrolog/spine/guide_limit.py at_least: diversa perche' i valori automatici; quella un si' o no sul minimo
+backend/astrolog/spine/guide_limit.py automatic -> backend/astrolog/spine/guide_limit.py limit_arcsec: diversa perche' legge rig_guide e usa limit_arcsec per il conto
+backend/astrolog/spine/guide_limit.py automatic -> backend/astrolog/spine/guide_limit.py _widening_rms: diversa perche' legge la riga del setup; quella e' la formula
+backend/astrolog/spine/guide_limit.py automatic -> backend/astrolog/api/night_setup.py _out: diversa perche' _out la chiama e unisce gli automatici nella risposta
+backend/astrolog/spine/guide_limit.py automatic -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' i valori; quella e' la forma della risposta
+backend/astrolog/spine/night_answer.py _guide_limit -> backend/astrolog/api/models_night_plan.py PluginGuideLimit: diversa perche' compone il valore; l'altra lo valida
+backend/astrolog/spine/night_answer.py _guide_limit -> frontend/src/TorreDati.ts guidaDelFrame: diversa perche' soglia del piano; l'altra mostra la guida dell'ultimo frame
+backend/astrolog/spine/night_answer.py _guide_limit -> backend/astrolog/spine/tower_live.py guide: diversa perche' soglia del piano; l'altra e' lo stato dal vivo
+backend/astrolog/spine/night_answer.py _guide_limit -> backend/astrolog/spine/guide_limit.py limit_arcsec: diversa perche' prende la soglia gia' decisa dal setup e aggiunge i punti minimi; l'altra la calcola
+backend/astrolog/spine/night_answer.py _guide_limit -> backend/astrolog/api/tower.py _frame: diversa perche' l'altra compone un frame per la pagina della Torre
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/spine/tower.py Frame: diversa perche' tipo gia' esistente, due campi in piu': impostazioni di un setup, non un frame annunciato
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/api/models_tower.py TowerFrame: diversa perche' impostazioni di un setup; l'altra porta le misure di un frame
+backend/astrolog/spine/night_setup.py cools -> backend/astrolog/spine/announced_arrival.py _colour: diversa perche' dice se la camera raffredda; l'altra se e' a colori
+backend/astrolog/spine/night_setup.py cools -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' un si' o no sulla camera; l'altra da' il setup come lo chiedono i minimi
+backend/astrolog/spine/night_setup.py cools -> backend/astrolog/spine/rig_numbers.py _field: diversa perche' l'altra calcola il campo inquadrato in gradi
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' riempie i vuoti della notte del setup; l'altra da' il setup ai minimi
+backend/astrolog/spine/night_setup.py for_the_night -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' parte dalla chiave e da' la notte intera; l'altra legge la riga di un setup dal suo id
+frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/TorreParole.ts chiave: diversa perche' tipo di una riga della carta; l'altra e' una funzione che cerca una parola nel dizionario
+frontend/src/ImpostazioniNinaNotte.tsx Riga -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' tipo di una riga numerica; l'altra e' un componente sui bordi del sito
+frontend/src/ImpostazioniNinaNotte.tsx notaDi -> frontend/src/PrimoAvvioCornice.tsx CampoAvvio: diversa perche' sceglie il testo d'aiuto di un numero; l'altra disegna un campo del primo avvio

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 298, tipi 736, regole 5623).
+Voci: 17696 (funzioni 5269, componenti 940, costanti 3535, classi 1295, metodi 298, tipi 736, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -473,6 +473,7 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 - `PluginEdge` classe: One end of the night: UTC instant, event used (null: the window's edge), offset.
 - `PluginFlatRow` classe: One sky flat series: `filtro` absent on a setup without a wheel.
 - `PluginFlatSky` classe: Dawn sky flats (par. 6): the Sun altitude they start at, where to point, broad first.
+- `PluginGuideLimit` classe: Where a frame is stopped: total guide RMS, looked at from this many guide steps.
 - `PluginNight` classe: Start and end, null for a night without dark; camera always sent, null: it does not cool.
 - `PluginPlan` classe: The plan the plugin reads (par. 6): instants with their offset, ready Italian warnings.
 - `PluginRow` classe: A row of a band: `filtro` absent on a setup without a wheel.
@@ -489,6 +490,8 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 - `WheelPlace` classe: A position of the setup's wheel and its filter, which the plugin shows read only.
 - `Why` classe: A reason of the block's hour; the page words it.
 - `_COLDEST_C` costante: Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a -5 frost; above +30 nothing cools.
+- `_GUIDE_HIGHEST` costante: Guide RMS the plugin takes, arcsec: outside it refuses the whole plan (its GuideLimitReader.cs).
+- `_GUIDE_LOWEST` costante: Guide RMS the plugin takes, arcsec: outside it refuses the whole plan (its GuideLimitReader.cs).
 - `_OFFSET` costante: An offset past three hours would move the night to another event: the event is the choice.
 - `_SUN_LOWEST_DEG` costante: Lowest Sun for dawn sky flats: the plugin's range (its SkyFlatsReader.cs).
 - `_TIME` costante: Minutes and seconds are never negative; a written 0 says "this setup has no such step".
@@ -3143,6 +3146,7 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 - `Behind.submit` metodo: A user's job, on this thread before the queue: the round in course yields (its ASTAP killed, its roots back in the queue). False once closed: the job never runs.
 - `JOB_FALLEN` costante: Log line: a queued job raised.
 - `_BIASES_FALLEN` costante: Log: SQM biases not inherited.
+- `_GUIDE_FALLEN` costante: Log: setup guiding limits not rebuilt.
 - `_GUSTS_FALLEN` costante: Log: setup wind gusts not rebuilt.
 - `_JUDGMENTS_FALLEN` costante: Log: group judgments not rebuilt.
 - `_SAME_FALLEN` costante: Log text when the group-wide preview curves fail to refresh.
@@ -5684,9 +5688,11 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 - `NOT_STARS` costante: SQL: frame `f` was not announced from a star block.
 - `STARS` costante: The plan's block of star frames (D4): the project's, outside its hours.
 - `Shot` classe: One announced frame, in the table's column order; None: N.I.N.A. did not say it.
+- `_GUIDED` costante: Setup, night, star width and guide RMS of the frames that have both; copies and rejected out.
 - `_MATCHES` costante: Every announced frame with its frame of the archive, and whether the Selection put it out.
 - `_SAME` costante: Same shot: start to the millisecond, size and exposure, as `pipeline/fingerprint.py`; a header without fractions of a second is told by the file's name. The plugin sends no camera name.
 - `_STAR_FRAMES` costante: The star blocks' alone.
+- `guided` funzione: Setup, night, star FWHM and guide RMS, arcsec, of every frame with both, from an exposure.
 - `matches` funzione: Announced id -> the archive's frames of the same shot (more than one: copies).
 - `star_frames` funzione: The archive's frames announced from a star block: no goal, so no hours (D4).
 
@@ -6396,6 +6402,27 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 - `session` funzione: A missing rig compares as the schema's key does, or two rigless frames would not meet in the same session.
 - `set_frame_group` funzione: Links a frame to its night and session.
 
+## backend/astrolog/spine/guide_limit.py
+
+- `FWHM_PER_RMS` costante: Star FWHM per arcsec of total guide RMS, the error even on the two axes: 2 sqrt(2 ln 2) / sqrt(2).
+- `LOSS_PCT` costante: How much wider guiding may make the stars than the same picture guided perfectly, per cent.
+- `MIN_POINTS` costante: Guide steps before the limit looks: with 15 an early swing stops frames that would end well.
+- `_COLUMNS` costante: The derived table's columns, as `rebuild` writes them.
+- `_FEWEST_FRAMES` costante: Measured frames that make a night.
+- `_FEWEST_NIGHTS` costante: Nights under which the setup is not known.
+- `_HIGHEST` costante: Nor over this, arcsec.
+- `_LOWEST` costante: An automatic limit is never under these, arcsec and times the usual guiding: good nights go on.
+- `_NIGHTS` costante: The last nights of a setup that count, one vote each.
+- `_OVER_USUAL` costante: An automatic limit is never under these, arcsec and times the usual guiding: good nights go on.
+- `_READ` costante: One setup's perfect picture and usual guiding.
+- `_SHORTEST_S` costante: Exposure, seconds, under which guiding has no time to drift.
+- `_least` funzione: The lowest automatic limit of a setup with this usual guiding.
+- `_widening_rms` funzione: The guide RMS that widens the perfect picture by the loss, bounds apart.
+- `at_least` funzione: Whether the automatic limit is the lowest one, not what the loss asks: the card says it.
+- `automatic` funzione: What the setup's two empty fields stand for; no limit without enough nights.
+- `limit_arcsec` funzione: The total guide RMS that widens the perfect picture by the loss, inside its bounds.
+- `rebuild` funzione: Every setup again, from the frames whose stars and guiding are both known.
+
 ## backend/astrolog/spine/header_asks.py
 
 - `_JUDGE` costante: Writes a frame's three judgements.
@@ -6762,6 +6789,7 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
 - `_flat_sky` funzione: Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning.
 - `_flat_warnings` funzione: The end moved up for the sky flats, or why there are none tonight.
+- `_guide_limit` funzione: The guide RMS that stops a frame; null: the setup's nights do not say it yet.
 - `_hidden` funzione: High enough in the dark, yet behind the site's edges.
 - `_idle` funzione: Why no project is proposed, for the page and the plugin: the last word is too little time. None when the projects left out already say theirs.
 - `_left_out` funzione: One word per project: those no night can plan, then the planned ones that shoot a row without a filter on a setup with a wheel.
@@ -7078,7 +7106,7 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 - `automatic` funzione: What an empty field of the card stands for: "automatico (value)"; seasons, the profile's temperature (the plan sends null for it). Nothing of cooling for a camera not known to cool.
 - `cools` funzione: Whether the setup has a camera known to cool.
 - `every` funzione: Every setup, by name: Impostazioni writes a night before the first project.
-- `for_the_night` funzione: The night as it runs: an empty time is the profile's automatic one. Zero, no such step: cooling and warming of a camera not known to cool, filter changes without a wheel.
+- `for_the_night` funzione: The night as it runs, automatics in the empty fields. Zero, no such step: cooling of a camera not known to cool, filter changes without a wheel.
 - `from_profile` funzione: The flip's numbers and the panel once the profile has said them: read only on the card.
 - `listed` funzione: The page's dropdown: the plannable setups; with no open project, every setup (board v100, nessun progetto, keeps 'FRA400' and its line).
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
@@ -10250,6 +10278,7 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 
 ## frontend/src/ImpostazioniNinaNotte.tsx
 
+- `ARCSEC` costante: Seconds of arc: the guiding.
 - `ATTESA` costante: prettier-ignore
 - `AVVII` costante: Start events, lightest first as the API lists them, with their words.
 - `AVVIO_CHIUSURA` costante: Impostazioni v139 `planner.tempi` (soglie.js:51-61), groups in its order; the words are the Night plan's own (`plan.time.*`, `plan.step.*`), capitalised.
@@ -10264,6 +10293,7 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 - `FLAT` costante: Shown with "Flat a fine notte" yes: minutes per filter, the Sun of the sky flats.
 - `Fila` componente: A row: label, control, note. Desktop: the board's three columns (`al-imp__griglia-9`), the error under the control. Phone: label, note and error stacked, the control at the right (board `al-imp__riga-41`), or under them when `sotto` (an event and its minutes do not fit beside).
 - `GRADI` costante: Degrees: the Sun of the sky flats.
+- `GUIDA` costante: When N.I.N.A. stops a frame for its guiding: the loss accepted, and the RMS it becomes.
 - `Gruppo` componente: A group's head: its name, its units at the right (board `al-imp__riga-25`).
 - `Limite` tipo: A number's bounds as the PUT checks them.
 - `MIN` costante: Minutes: from the Sun's event, and the meridian's three as N.I.N.A. shows them.
@@ -10275,7 +10305,7 @@ Voci: 17669 (funzioni 5261, componenti 940, costanti 3517, classi 1294, metodi 2
 - `PER_OGGETTO` costante: Per object: slew and centre, autofocus.
 - `PX` costante: Pixels: the streak of a NEO.
 - `RICERCA` costante: NEOs and comets: how far one may trail, how much of the field it may cross.
-- `Riga` tipo: A number row: field, label, unit, the help at its right, where its automatic value comes from.
+- `Riga` tipo: A number row: field, label, unit, the help at its right, where its automatic value comes from, what an automatic value still to come waits for.
 - `RigaEvento` componente: Start or end: a Sun event and minutes from it; "automatico" clears both.
 - `RigaNumero` componente: A number of the night: written freely, sent on leaving the field when it changed and fits.
 - `RigaSiNo` componente: A yes or no of the night; without `onScelta` it is the profile's, read only.

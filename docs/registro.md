@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 932; senza fonte: 0.
-Fonti: C norma: 396; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; T tecnico: 327.
+Valori: 944; senza fonte: 0.
+Fonti: C norma: 397; U usanza: 17; D metodo: 106; M misura: 30; P decisione: 74; T tecnico: 328.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -100,14 +100,18 @@ Fonti: C norma: 396; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | _OFFSET | `Field(default=None, ge=-180, le=180)` | D notte-col-plugin.md par. 5: within 3 h |
 | (_COLDEST_C, _WARMEST_C) | `-50, 30` | C ZWO ASI183 manual v1.4: Delta T 40-45 C at 30 C ambient |
 | _SUN_LOWEST_DEG | `-20` | D notte-col-plugin.md par. 6: -20 <= sole_deg < 0 |
+| (_GUIDE_LOWEST, _GUIDE_HIGHEST) | `0.5, 3.0` | D notte-col-plugin.md par. 6: limite_guida |
 | NightSetupIn.streak_px | `le=50,` | T |
 | NightSetupIn.field_pct | `ge=10,` | T |
 | NightSetupIn.field_pct | `le=100,` | T |
+| NightSetupIn.guide_loss_pct | `ge=5,` | T |
+| NightSetupIn.guide_loss_pct | `le=100,` | T |
 | PluginBlock.exposure_most_s | `ge=3,` | D notte-col-plugin.md par. 6: over an exposure of 2 s at least |
 | PluginBlock.peak_pct | `ge=20,` | D notte-col-plugin.md par. 6: 20 to 80 |
 | PluginBlock.peak_pct | `le=80,` | D notte-col-plugin.md par. 6: 20 to 80 |
 | PluginFlatSky.altitude_deg | `Field(gt=0, le=90, alias="altezza_deg")` | D notte-col-plugin.md par. 6 |
 | PluginFlatSky.azimuth_deg | `Field(ge=0, lt=360, alias="azimut_deg", description="East of north.")` | D notte-col-plugin.md par. 6: 0 <= azimut_deg < 360 |
+| PluginGuideLimit.min_points | `Field(ge=3, le=60, alias="punti_minimi")` | D the plugin's GuideLimitReader |
 
 ### api/models_planner.py
 
@@ -1736,6 +1740,20 @@ Fonti: C norma: 396; U usanza: 17; D metodo: 98; M misura: 29; P decisione: 73; 
 | simbolo | valore | fonte |
 |---|---|---|
 | BAR_FLOOR_PCT | `3.0` | T |
+
+### spine/guide_limit.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| LOSS_PCT | `30` | P docs/domini/notte-col-plugin.md par. 6: each setup can change it |
+| MIN_POINTS | `30` | M docs/domini/notte-col-plugin.md par. 6: 711 frames replayed |
+| FWHM_PER_RMS | `2 * math.sqrt(math.log(2))` | C en.wikipedia.org/wiki/Full_width_at_half_maximum |
+| (_LOWEST, _OVER_USUAL) | `0.8, 1.5` | D the plugin's docs/ACCORDO.md, "limite_guida" |
+| _HIGHEST | `3.0` | D the plugin's docs/ACCORDO.md, "limite_guida" |
+| _NIGHTS | `10` | D the plugin's research "perdita accettata", par. 2 |
+| _FEWEST_NIGHTS | `3` | D the plugin's research "perdita accettata", par. 2 |
+| _FEWEST_FRAMES | `5` | D the plugin's docs/ASTROLOG-IN-ATTESA.md par. 1 |
+| _SHORTEST_S | `60` | D the plugin's research "perdita accettata", par. 2 |
 
 ### spine/identify.py
 

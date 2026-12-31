@@ -2392,6 +2392,9 @@ CREATE TABLE rig_night (
   -- NEO e comete (ricerca.md): la scia ammessa e la parte del campo che possono attraversare
   streak_px        INTEGER CHECK (streak_px BETWEEN 1 AND 50),   -- NULL: automatica
   field_pct        INTEGER CHECK (field_pct BETWEEN 10 AND 100),  -- del lato corto; NULL: 80
+  -- limite della guida (notte-col-plugin.md par. 6): quanto puo' allargare le stelle; NULL: 30
+  guide_loss_pct   REAL CHECK (guide_loss_pct BETWEEN 5 AND 100),
+  guide_limit_arcsec REAL CHECK (guide_limit_arcsec BETWEEN 0.5 AND 3),  -- NULL: da `rig_guide`
   CHECK ((start_event IS NULL) = (start_offset_min IS NULL)),
   CHECK ((end_event IS NULL) = (end_offset_min IS NULL))
 ) STRICT;
@@ -2789,6 +2792,15 @@ CREATE TABLE pipeline_setup_gusts (
   -- il frame e' perso; NULL: oltre la raffica piu' forte misurata, non si estrapola
   unusable_kmh     REAL CHECK (unusable_kmh >= uncertain_kmh),
   hours            INTEGER NOT NULL CHECK (hours >= 10)  -- i punti del conto
+) STRICT;
+
+-- RILEVATO. Le stelle del setup a guida perfetta e la sua guida di sempre, mediane delle ultime notti
+-- (notte-col-plugin.md par. 6, `spine/guide_limit.py`, a fine giro): riga da tre notti in su.
+CREATE TABLE rig_guide (
+  rig_id              INTEGER PRIMARY KEY REFERENCES rigs (id) ON DELETE CASCADE,
+  perfect_fwhm_arcsec REAL NOT NULL CHECK (perfect_fwhm_arcsec > 0),
+  guide_rms_arcsec    REAL NOT NULL CHECK (guide_rms_arcsec > 0),
+  nights              INTEGER NOT NULL CHECK (nights >= 3)
 ) STRICT;
 
 -- RILEVATO. Misure col cielo (pipeline/sky_measure.py, docs/domini/misure.md): una riga per frame

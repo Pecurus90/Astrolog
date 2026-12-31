@@ -13,6 +13,7 @@ from ..clock import iso_z, parse_iso
 from ..db import config
 from ..vocab.filters import MoonBand
 from . import (
+    guide_limit,
     night_block,
     night_compose,
     night_flats,
@@ -190,6 +191,12 @@ def _camera(n: Night, cooled: bool | None) -> dict | None:
     }
 
 
+def _guide_limit(n: Night) -> dict | None:
+    """The guide RMS that stops a frame; null: the setup's nights do not say it yet."""
+    rms = n.setup.guide_limit_arcsec
+    return None if rms is None else {"rms_arcsec": rms, "punti_minimi": guide_limit.MIN_POINTS}
+
+
 def plugin(  # noqa: PLR0913
     n: Night,
     saved: Saved,
@@ -231,6 +238,7 @@ def plugin(  # noqa: PLR0913
             "avvio": _plugin_edge(f.start, start),
             "fine": _plugin_edge(f.end, None),
             "camera": _camera(n, cooled),
+            "limite_guida": _guide_limit(n),
         },
         "blocchi": out_blocks,
         "flat": bool(n.setup.flat_on),

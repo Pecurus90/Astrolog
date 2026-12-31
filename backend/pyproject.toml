@@ -362,7 +362,9 @@ ignore_imports = ["astrolog.astap -> astrolog.fits.header_wcs", "astrolog.astap 
                   "astrolog.selection.hours -> astrolog.spine.typeless_folders",
                   "astrolog.pipeline.night_measures -> astrolog.spine.counts",
                   # le mediane di un progetto contano gli stessi frame delle sue ore: fuori le stelle (44.5.3)
-                  "astrolog.pipeline.night_measures -> astrolog.spine.announced_frames"]
+                  "astrolog.pipeline.night_measures -> astrolog.spine.announced_frames",
+                  # la guida dei setup unisce frame annunciati e stelle misurate, a fine giro (44.5.2.2)
+                  "astrolog.pipeline.behind -> astrolog.spine.guide_limit"]
 
 [[tool.importlinter.contracts]]
 name = "la vecchia non importa la nuova"

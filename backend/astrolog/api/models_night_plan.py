@@ -23,6 +23,9 @@ _COLDEST_C, _WARMEST_C = -50, 30
 # Lowest Sun for dawn sky flats: the plugin's range (its SkyFlatsReader.cs).
 _SUN_LOWEST_DEG = -20  # [D notte-col-plugin.md par. 6: -20 <= sole_deg < 0]
 
+# Guide RMS the plugin takes, arcsec: outside it refuses the whole plan (its GuideLimitReader.cs).
+_GUIDE_LOWEST, _GUIDE_HIGHEST = 0.5, 3.0  # [D notte-col-plugin.md par. 6: limite_guida]
+
 
 class NightSetupIn(BaseModel):
     """A setup's night, written whole: a field not sent is cleared. Null: not written."""
@@ -103,6 +106,18 @@ class NightSetupIn(BaseModel):
         default=None,
         description="'Flip al meridiano durante le serie di Ricerca'; null: No.",
     )
+    guide_loss_pct: float | None = Field(
+        default=None,
+        ge=5,  # [T] under it the limit is the guiding of a perfect night
+        le=100,  # [T] stars twice as wide
+        description="Quanto la guida puo' allargare le stelle, per cento; null: 30.",
+    )
+    guide_limit_arcsec: float | None = Field(
+        default=None,
+        ge=_GUIDE_LOWEST,
+        le=_GUIDE_HIGHEST,
+        description="RMS totale della guida che ferma il frame, secondi d'arco; null: automatico.",
+    )
 
 
 class NightSetupOut(NightSetupIn):
@@ -116,6 +131,10 @@ class NightSetupOut(NightSetupIn):
     auto: dict[str, float] = Field(
         description="What an empty field stands for, from the profile: 'automatico (value)'. A "
         "field not here has no automatic value."
+    )
+    guide_at_least: bool = Field(
+        description="The automatic guiding limit is its lowest, 1.5 times the usual guiding or "
+        "0.8: the loss asked for less."
     )
 
 
@@ -371,6 +390,14 @@ class PluginFlatSky(BaseModel):
     series: list[PluginFlatRow] = Field(min_length=1, alias="serie")
 
 
+class PluginGuideLimit(BaseModel):
+    """Where a frame is stopped: total guide RMS, looked at from this many guide steps."""
+
+    model_config = _WIRE
+    rms_arcsec: float = Field(ge=_GUIDE_LOWEST, le=_GUIDE_HIGHEST)
+    min_points: int = Field(ge=3, le=60, alias="punti_minimi")  # [D the plugin's GuideLimitReader]
+
+
 class PluginNight(BaseModel):
     """Start and end, null for a night without dark; camera always sent, null: it does not cool."""
 
@@ -380,6 +407,9 @@ class PluginNight(BaseModel):
     start: PluginEdge | None = Field(alias="avvio")
     end: PluginEdge | None = Field(alias="fine")
     camera: PluginCamera | None
+    guide_limit: PluginGuideLimit | None = Field(
+        alias="limite_guida", description="Null: no limit, too few nights to know the setup."
+    )
 
 
 class PluginPlan(BaseModel):

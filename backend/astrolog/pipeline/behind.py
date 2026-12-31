@@ -258,6 +258,7 @@ _BIASES_FALLEN = "bias delle grafie nuove non dati"  # Log: SQM biases not inher
 _SUGGESTIONS_FALLEN = "regole fra frame non riscritte"  # Log: frame suggestions not rebuilt.
 _JUDGMENTS_FALLEN = "giudizi di gruppo non riscritti"  # Log: group judgments not rebuilt.
 _GUSTS_FALLEN = "raffiche dei setup non riscritte"  # Log: setup wind gusts not rebuilt.
+_GUIDE_FALLEN = "guida dei setup non riscritta"  # Log: setup guiding limits not rebuilt.
 _SELECTION_FALLEN = "selezione dei frame non riscritta"  # Log: frame selection not rewritten.
 
 
@@ -290,6 +291,7 @@ def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
     """On the setups and cameras the stages after the sky just wrote; each apart, one fallen does
     not stop the others."""
     from ..selection import rewrite as selection_rewrite
+    from ..spine import guide_limit
     from . import (  # not at app start
         frame_judgments,
         frame_suggestions,
@@ -303,6 +305,7 @@ def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
         (lambda: frame_judgments.rebuild(conn), _JUDGMENTS_FALLEN),
         (lambda: selection_rewrite.rewrite(conn), _SELECTION_FALLEN),
         (lambda: setup_gusts.rebuild(conn), _GUSTS_FALLEN),
+        (lambda: guide_limit.rebuild(conn), _GUIDE_FALLEN),
     )
     for work, fallen in works:
         try:

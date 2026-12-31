@@ -11088,6 +11088,16 @@ export interface components {
              * @description 'Flip al meridiano durante le serie di Ricerca'; null: No.
              */
             research_flip?: boolean | null;
+            /**
+             * Guide Loss Pct
+             * @description Quanto la guida puo' allargare le stelle, per cento; null: 30.
+             */
+            guide_loss_pct?: number | null;
+            /**
+             * Guide Limit Arcsec
+             * @description RMS totale della guida che ferma il frame, secondi d'arco; null: automatico.
+             */
+            guide_limit_arcsec?: number | null;
         };
         /**
          * NightSetupOut
@@ -11206,6 +11216,16 @@ export interface components {
              * @description 'Flip al meridiano durante le serie di Ricerca'; null: No.
              */
             research_flip?: boolean | null;
+            /**
+             * Guide Loss Pct
+             * @description Quanto la guida puo' allargare le stelle, per cento; null: 30.
+             */
+            guide_loss_pct?: number | null;
+            /**
+             * Guide Limit Arcsec
+             * @description RMS totale della guida che ferma il frame, secondi d'arco; null: automatico.
+             */
+            guide_limit_arcsec?: number | null;
             /** Rig Id */
             rig_id: number;
             /**
@@ -11222,6 +11242,11 @@ export interface components {
             auto: {
                 [key: string]: number;
             };
+            /**
+             * Guide At Least
+             * @description The automatic guiding limit is its lowest, 1.5 times the usual guiding or 0.8: the loss asked for less.
+             */
+            guide_at_least: boolean;
         };
         /**
          * NightSetupRow
@@ -13443,6 +13468,16 @@ export interface components {
             serie: components["schemas"]["PluginFlatRow"][];
         };
         /**
+         * PluginGuideLimit
+         * @description Where a frame is stopped: total guide RMS, looked at from this many guide steps.
+         */
+        PluginGuideLimit: {
+            /** Rms Arcsec */
+            rms_arcsec: number;
+            /** Punti Minimi */
+            punti_minimi: number;
+        };
+        /**
          * PluginNight
          * @description Start and end, null for a night without dark; camera always sent, null: it does not cool.
          */
@@ -13457,6 +13492,8 @@ export interface components {
             avvio: components["schemas"]["PluginEdge"] | null;
             fine: components["schemas"]["PluginEdge"] | null;
             camera: components["schemas"]["PluginCamera"] | null;
+            /** @description Null: no limit, too few nights to know the setup. */
+            limite_guida: components["schemas"]["PluginGuideLimit"] | null;
         };
         /**
          * PluginPlan

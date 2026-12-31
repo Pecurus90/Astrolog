@@ -934,6 +934,15 @@ d'uno li scegli in cima. Ogni numero si salva appena lasci il campo.
   piano li scrivi tu. *Meridian flip* e' la durata del solo flip: se usi la pausa, l'attesa la
   aggiunge l'app. *Flip al meridiano durante le serie di Ricerca* parte da No: la serie di un minimo
   si ferma prima del flip; col Si' il flip puo' cadere nella serie, ma mai dentro l'eclisse.
+- **Il limite della guida**: N.I.N.A. ferma un frame quando la guida va male (vento, cavi che tirano).
+  Tu dici quanto la guida puo' allargare le stelle rispetto allo stesso frame con la guida perfetta:
+  di partenza il 30 %. L'app conosce le stelle di quel setup dalle ultime dieci notti riprese col
+  plugin e lette dalla scansione, toglie la parte della guida e ne ricava l'*RMS che ferma il frame*,
+  in secondi d'arco: ottica, pixel e seeing del tuo posto ci sono gia' dentro, quindi ogni setup ha il
+  suo. Servono almeno tre notti; prima non c'e' limite, a meno che tu non lo scriva. L'automatico non
+  scende sotto una volta e mezza la tua guida di sempre, per non fermare le notti buone. Un numero piu'
+  basso da' stelle piu' piccole e meno ore. Serve il plugin PHD2 Tools in N.I.N.A., e in PHD2 la focale
+  e i pixel della camera di guida. Un frame fermato non si salva e non si rifa': il giro va avanti.
 - **NEO e comete**: *Scia ammessa su un frame*, in pixel, decide la posa; *Parte del campo che puo'
   attraversare*, in per cento del lato corto, decide quanto dura il blocco. Vuoti, l'app usa 6 secondi
   d'arco (o la larghezza delle stelle nei tuoi frame, se e' minore) e l'80%.

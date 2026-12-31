@@ -32,8 +32,8 @@ NINA = {
     "camera_raffreddamento_min": 8,
     "camera_riscaldamento_min": 2.5,
 }
-# NEO e comete: automatici anche prima di ogni richiesta del plugin.
-SENZA_PROFILO = {"field_pct": 80, "streak_px": 4}
+# NEO, comete e guida: automatici anche prima di ogni richiesta del plugin.
+SENZA_PROFILO = {"field_pct": 80, "streak_px": 4, "guide_loss_pct": 30}
 AUTOMATICI = {
     "focus_s": 90.0,  # (2 x 4 + 1) x 10 s
     "slew_s": 60.0,  # 2 x 30 s

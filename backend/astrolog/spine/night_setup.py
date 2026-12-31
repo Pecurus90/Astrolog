@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import Any
 
 from ..vocab.instruments import InstrumentKind
-from . import project_read, rigs, unfiltered
+from . import guide_limit, project_read, rigs, unfiltered
 
 
 class StartEvent(StrEnum):
@@ -64,6 +64,8 @@ class NightSetup:
     research_flip: bool | None = None  # a flip inside a Ricerca series; None: no
     streak_px: int | None = None  # how far a NEO may trail on a frame; None: `research_moving`
     field_pct: int | None = None  # the part of the field it may cross; None: the same
+    guide_loss_pct: float | None = None  # how much guiding may widen the stars; None: `guide_limit`
+    guide_limit_arcsec: float | None = None  # the guide RMS that stops a frame; None: the same
 
 
 FIELDS = tuple(f.name for f in fields(NightSetup))  # the table's columns after `rig_key`
@@ -346,16 +348,18 @@ def _cooled(conn: sqlite3.Connection, camera: str) -> bool | None:
 
 def cools(conn: sqlite3.Connection, rig_key: str) -> bool:
     """Whether the setup has a camera known to cool."""
-    cameras = {key: r["camera"] for key, r in rigs.rigs_with_keys(conn)}
-    camera = cameras.get(rig_key)
+    rig = dict(rigs.rigs_with_keys(conn)).get(rig_key)
+    camera = rig["camera"] if rig else None
     return bool(camera and _cooled(conn, camera))
 
 
 def for_the_night(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
-    """The night as it runs: an empty time is the profile's automatic one. Zero, no such step:
-    cooling and warming of a camera not known to cool, filter changes without a wheel."""
+    """The night as it runs, automatics in the empty fields. Zero, no such step: cooling of a camera
+    not known to cool, filter changes without a wheel."""
     ns = read(conn, rig_key)
     automatics = _times(read_profile(conn, rig_key))
+    if (rig := dict(rigs.rigs_with_keys(conn)).get(rig_key)) is not None:
+        automatics |= guide_limit.automatic(conn, rig["id"], ns.guide_loss_pct)
     ns = replace(ns, **{k: v for k, v in automatics.items() if getattr(ns, k) is None})
     if rigs.says_no_wheel(conn, rig_key):
         ns = replace(ns, filter_s=0.0)

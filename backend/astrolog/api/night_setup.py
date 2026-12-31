@@ -9,7 +9,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic.fields import FieldInfo
 
 from ..db.transaction import transaction
-from ..spine import night_flats, night_frame, night_setup, research_moving, rig_filters
+from ..spine import (
+    guide_limit,
+    night_flats,
+    night_frame,
+    night_setup,
+    research_moving,
+    rig_filters,
+)
 from .deps import get_db
 from .models_night_plan import (
     NightAuto,
@@ -109,7 +116,9 @@ def _out(conn: sqlite3.Connection, rig_id: int, key: str) -> NightSetupOut:
         auto={
             **night_setup.automatic(profile, night_setup.cools(conn, key)),
             **research_moving.automatic(conn, rig_id, key),
+            **guide_limit.automatic(conn, rig_id, got.guide_loss_pct),
         },
+        guide_at_least=guide_limit.at_least(conn, rig_id, got.guide_loss_pct),
         **{f: getattr(got, f) for f in night_setup.FIELDS},
     )
 

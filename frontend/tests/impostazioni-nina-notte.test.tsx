@@ -29,7 +29,7 @@ afterEach(pulisci)
 type Notte = components["schemas"]["NightSetupOut"]
 
 // the night as the PUT takes it, nothing written
-const SCRITTA: Omit<Notte, "rig_id" | "auto" | "from_profile"> = {
+const SCRITTA: Omit<Notte, "rig_id" | "auto" | "from_profile" | "guide_at_least"> = {
   start_event: null, start_offset_min: null, end_event: null, end_offset_min: null,
   cool_s: null, unpark_s: null, open_s: null, park_s: null, close_s: null,
   warm_s: null, slew_s: null, focus_s: null, filter_s: null, dither_s: null,
@@ -40,7 +40,12 @@ const SCRITTA: Omit<Notte, "rig_id" | "auto" | "from_profile"> = {
 } // prettier-ignore
 
 // the same as the GET answers it, before any ask of the plugin
-const VUOTA: Omit<Notte, "rig_id"> = { ...SCRITTA, auto: {}, from_profile: {} }
+const VUOTA: Omit<Notte, "rig_id"> = {
+  ...SCRITTA,
+  auto: {},
+  from_profile: {},
+  guide_at_least: false,
+}
 
 const libero = { min: 0, min_in: true, max: null, max_in: true }
 const ELENCO: components["schemas"]["NightSetups"] = {
@@ -224,6 +229,42 @@ describe("Impostazioni › N.I.N.A., Piano della notte", () => {
     fireEvent.change(campo, { target: { value: "60" } })
     fireEvent.blur(campo)
     await waitFor(() => expect(messi()[1]?.corpo).toMatchObject({ field_pct: 60 }))
+  })
+
+  it("il limite della guida: la perdita, la soglia che ne esce, e l'attesa delle notti", async () => {
+    const carta = await vaiANotte({ auto: { guide_loss_pct: 30 } })
+    const perdita = await within(carta).findByLabelText(
+      "Stelle più larghe, al massimo, in per cento",
+    )
+    expect(within(carta).getByText("automatico (30) · rispetto alla guida perfetta")).toBeTruthy()
+    expect(
+      within(carta).getByText("automatico dopo 3 notti col plugin, lette dalla scansione"),
+    ).toBeTruthy()
+    fireEvent.change(perdita, { target: { value: "20" } })
+    fireEvent.blur(perdita)
+    await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ guide_loss_pct: 20 }))
+  })
+
+  it("la soglia della guida automatica si legge coi centesimi e si scrive a mano", async () => {
+    const carta = await vaiANotte({ auto: { guide_loss_pct: 30, guide_limit_arcsec: 1.02 } })
+    const soglia = await within(carta).findByLabelText("RMS che ferma il frame, in secondi d’arco")
+    expect(within(carta).getByText("automatico (1,02) · dalle tue ultime notti")).toBeTruthy()
+    fireEvent.change(soglia, { target: { value: "1,2" } })
+    fireEvent.blur(soglia)
+    await waitFor(() => expect(messi()[0]?.corpo).toMatchObject({ guide_limit_arcsec: 1.2 }))
+  })
+
+  it("la soglia al suo minimo lo dice: la perdita chiesta la vorrebbe piu' bassa", async () => {
+    const carta = await vaiANotte({
+      guide_loss_pct: 20,
+      guide_at_least: true,
+      auto: { guide_loss_pct: 30, guide_limit_arcsec: 0.9 },
+    })
+    expect(
+      await within(carta).findByText(
+        "automatico (0,9) · il minimo: 1,5 volte la tua guida di sempre, mai sotto 0,8",
+      ),
+    ).toBeTruthy()
   })
 
   it("un campo vuotato manda null", async () => {

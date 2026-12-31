@@ -200,6 +200,8 @@ Tavola: `handoff/desktop/pagine/componenti/Telaio.dc.html`, `Menu.dc.html`, `Ric
   tre numeri del meridiano, come N.I.N.A. Perche': un unpark dura secondi (Marco 25/12).
 - **Setup in Impostazioni, N.I.N.A.** Tavola `Impostazioni` v139: niente Ricerca. App: gruppo *Ricerca* con
   scia ammessa, parte del campo e flip nelle serie. Perche': i numeri del setup stanno in un posto (Marco 7/12).
+- **Limite della guida in Impostazioni, N.I.N.A.** Tavola: non c'e'. App: gruppo con «Stelle più larghe, al massimo»
+  e «RMS che ferma il frame». Perche': lo decide AstroLog per setup (Marco 31/12).
 - **Stati che la tavola non ha**: senza filtro adatto, posto della ruota da confermare, senza setup,
   scarico non riuscito, minimi tolti, notte senza minimi. Per NEO e comete: «Mancano NEO e comete.» con lo
   scarico, filtro mancante, focale o camera mancanti, tolti dal piano («Tolti dal piano N fra NEO e comete»).
