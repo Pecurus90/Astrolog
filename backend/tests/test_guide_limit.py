@@ -203,3 +203,13 @@ def test_a_written_limit_needs_no_nights(banco):
 def test_a_number_the_plugin_would_refuse_is_not_written(banco, corpo):
     client, _, rig, _ = banco
     assert client.put(f"/api/v1/settings/setup/{rig}/night", json=corpo).status_code == 422
+
+
+def test_a_loss_that_asks_exactly_for_the_lowest_limit_is_not_overruled(banco):
+    _, conn, rig, _ = banco
+    chiesto = guide_limit._widening_rms(2.0, 30)
+    solita = chiesto / 1.5
+    assert guide_limit._least(solita) == chiesto  # pari, fino all'ultima cifra
+    conn.execute("INSERT INTO rig_guide VALUES (?, 2.0, ?, 3)", (rig, solita))
+    assert guide_limit.at_least(conn, rig, None) is False
+    assert guide_limit.at_least(conn, rig, 29) is True
