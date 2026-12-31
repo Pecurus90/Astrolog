@@ -278,10 +278,10 @@ def _errors(c: Card, tell: _Teller) -> Iterator[Notice]:
 
 
 def _copy(c: Card, tell: _Teller) -> Iterator[Notice]:
-    """The copy of the night's frames failed, once a night: it runs after the sequence's end."""
-    e = next((e for e in c.events if e.kind == tower.COPY_FAILED), None)
-    if e is not None:
-        yield tell(Kind.COPY_FAILED, _at(e.at), said={"reason": e.reason})
+    """The copy of the night's frames failed, after the sequence's end; tried again, one episode."""
+    for e in c.events:
+        if e.kind == tower.COPY_FAILED:
+            yield tell(Kind.COPY_FAILED, _at(e.at), said={"reason": e.reason})
 
 
 def _news_from(live: LiveStatus, since: str) -> dt.datetime:

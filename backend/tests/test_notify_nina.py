@@ -261,10 +261,9 @@ def test_a_copy_after_noon_is_told_even_if_the_new_night_has_news(notte, corre, 
 
 def test_a_copy_failed_is_not_an_error_of_the_night(notte, corre):
     corre.evento(ora(21, 1), COPIA, level="errore")
+    assert notte.giro(ora(21, 1)) == ["FRA400: copia dei frame fallita"]  # la sequenza va ancora
     corre.evento(ora(21, 2), FINE, outcome="completata")
-    assert notte.giro(ora(21, 2)) == [
-        "FRA400: copia dei frame fallita", "FRA400: sequenza completata",
-    ]  # fmt: skip
+    assert notte.giro(ora(21, 2)) == ["FRA400: sequenza completata"]
     assert notte.ultima.body == "1 frame, 0,1 h."
 
 

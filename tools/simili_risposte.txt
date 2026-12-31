@@ -25779,3 +25779,6 @@ backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/selection/view.
 backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/spine/planner_create.py Filter: diversa perche' da' i colori di una banda; quella e' un filtro del setup
 backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/spine/night_measures_read.py filters: diversa perche' da' i colori di una banda; quella elenca i filtri della notte
 backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/catalog/lookup.py readings: diversa perche' da' i colori di una banda; quella le voci di catalogo di un nome
+backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/notify/register.py new: diversa perche' trova le copie fallite di una scheda; quella toglie dagli avvisi trovati quelli gia' detti
+backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/notify/nina_alerts.py _Teller.__call__: diversa perche' sceglie gli eventi da dire; quella ne costruisce l'avviso, ed e' usata qui
+backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/notify/register.py Notice: diversa perche' e' una ricerca negli eventi; quella la forma di un avviso

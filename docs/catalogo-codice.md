@@ -2927,7 +2927,7 @@ Voci: 17777 (funzioni 5296, componenti 941, costanti 3573, classi 1306, metodi 3
 - `_Teller.__call__` metodo: A notice of this setup's night; `episode` tells it from the night's others, `said` is what its words need.
 - `_UNSAFE_S` costante: Not safe by the live status alone: its event may be on its way.
 - `_begun` funzione: Something was started or shot tonight.
-- `_copy` funzione: The copy of the night's frames failed, once a night: it runs after the sequence's end.
+- `_copy` funzione: The copy of the night's frames failed, after the sequence's end; tried again, one episode.
 - `_cut` funzione: A sequence that never said its end: N.I.N.A. closed, or fell and was opened again; since when. None: neither.
 - `_disk` funzione: The frames still planned do not fit.
 - `_ends` funzione: An end: at once when complete; stopped, only if it does not start again.
