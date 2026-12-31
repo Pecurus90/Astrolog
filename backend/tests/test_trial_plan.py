@@ -7,6 +7,7 @@ import json
 import numpy as np
 import pytest
 
+from astrolog.api import night_plan as api_night_plan
 from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.ephemeris import bodies
@@ -14,6 +15,7 @@ from astrolog.ephemeris.many import fixed_altaz_many
 from astrolog.ephemeris.sun import Sky, SkyBand
 from astrolog.site_of import home_site
 from astrolog.spine import night_frame, night_setup, night_sky, trial_plan
+from astrolog.spine.night_plan import NightKind
 from astrolog.spine.night_setup import NightSetup
 from astrolog.units import angular_separations_deg
 from conftest import one
@@ -269,6 +271,16 @@ def test_the_night_plan_keeps_its_own_shape(banco):
     assert "avvio" in r.json()["notte"]
 
 
+@pytest.mark.parametrize("tipo", [NightKind.DEEPSKY, NightKind.RESEARCH])
+@pytest.mark.parametrize("al_cielo", [True, False])
+def test_both_night_plans_are_told_whether_the_sky_flats_will_run(banco, tipo, al_cielo):
+    night_setup.write(banco.conn, banco.key, {"flat_on": True})
+    sito = home_site(banco.conn)
+    assert sito is not None
+    n, _ = api_night_plan.asked_night(banco.conn, banco.key, sito, None, al_cielo, tipo)
+    assert (n.kind, n.sky.frame.flats is not None) == (tipo, al_cielo)
+
+
 @pytest.mark.parametrize(
     "night_id,codice", [("ieri", "notte_non_valida"), ("2026-12-01", "notte_passata")]
 )
@@ -316,6 +328,7 @@ def test_it_starts_on_a_whole_minute_and_leaves_one_before_the_sun():
     presto = SERA - dt.timedelta(hours=3)
     inizio, sole = trial_plan._start(_notte(1), presto, 30 * MINUTO)
     assert (inizio.isoformat(), sole) == ("2026-12-12T16:01:00+00:00", -12)
+    assert inizio.tzinfo is dt.UTC  # non il fuso del computer, che puo' avere le stesse ore
     alba = SERA + dt.timedelta(hours=1)
     giusta = alba - MINUTO - inizio
     assert trial_plan._start(_notte(1), presto, giusta) == (inizio, -12)
