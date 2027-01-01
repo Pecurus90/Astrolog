@@ -360,6 +360,10 @@ ignore_imports = ["astrolog.astap -> astrolog.fits.header_wcs", "astrolog.astap 
                   "astrolog.selection.hours -> astrolog.spine.archive_criteria",
                   "astrolog.selection.hours -> astrolog.spine.gear_usage",
                   "astrolog.selection.hours -> astrolog.spine.typeless_folders",
+                  # i frame senza file: chi conta, la risposta e il nome dell'oggetto, dalla loro casa (46.13.4)
+                  "astrolog.selection.gone -> astrolog.spine.counts",
+                  "astrolog.selection.gone -> astrolog.spine.declarations",
+                  "astrolog.selection.gone -> astrolog.spine.objects",
                   "astrolog.pipeline.night_measures -> astrolog.spine.counts",
                   # le mediane di un progetto contano gli stessi frame delle sue ore: fuori le stelle (44.5.3)
                   "astrolog.pipeline.night_measures -> astrolog.spine.announced_frames",
@@ -431,6 +435,9 @@ ignore_imports = ["astrolog.api.folders -> astrolog.pipeline.walk",
                   # e un frame eliminato esce dai giudizi e dalle regole fra frame (#141)
                   "astrolog.selection.hours -> astrolog.pipeline.frame_judgments",
                   "astrolog.selection.hours -> astrolog.pipeline.frame_suggestions",
+                  # quali cartelle sono attive e quali letture si riprovano lo dice la scansione (46.13.4)
+                  "astrolog.selection.gone -> astrolog.pipeline.roots",
+                  "astrolog.selection.gone -> astrolog.pipeline.changes",
                   "astrolog.weather.history -> astrolog.pipeline.setup_gusts"]
 
 [[tool.importlinter.contracts]]
