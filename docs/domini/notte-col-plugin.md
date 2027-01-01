@@ -228,7 +228,7 @@ pulsante del plugin, `POST /stanotte/piano` con `notte: "prova"`: una sequenza b
   con sette filtri (945 richieste simulate il 31/12: 7 siti dal polo all'equatore, 3 orizzonti, 5 mesi, 3 ore, 3
   flip; ogni regola di qui tenuta in ognuna).
 - **Niente da fare**: nessun blocco, `inizio` e `fine` null, l'avviso dice se manca il buio o il cielo libero.
-- **Gli eventi con `prova` vero** stanno solo nel log («N.I.N.A., prova dei tempi: …»), `new` falso: niente diario,
+- **Gli eventi con `prova` vero** stanno solo nel log («N.I.N.A., prova dei tempi: …»), `new` falso, tranne `passo_finito` (tenuto in `night_steps`, `new` vero): niente diario,
   Torre, notifiche. Resta `nina_chiuso`, un fatto di N.I.N.A. In `/vivo` restano gli apparecchi (camera, montatura, meteo,
   disco, tetto, sicurezza): niente oggetto, posa, guida. Finche' dura, «la sequenza non e' partita» e «fine notte non in ordine» tacciono.
 
