@@ -26469,3 +26469,135 @@ backend/astrolog/spine/night_clock.py unreliable -> backend/astrolog/robust.py _
 backend/astrolog/spine/night_clock.py unreliable -> backend/astrolog/units.py median_of: diversa perche' le ore rovinate da un orologio fuori
 backend/astrolog/spine/night_clock.py unreliable -> backend/astrolog/pipeline/night_rigs.py _spread: diversa perche' le ore rovinate da un orologio fuori
 backend/astrolog/spine/night_clock.py unreliable -> backend/astrolog/selection/shots.py Shot.value: diversa perche' le ore rovinate da un orologio fuori
+backend/astrolog/api/models_research.py FilterShot -> backend/astrolog/spine/research_view.py _block: diversa perche' un filtro del blocco col codice del rapporto e la posa
+backend/astrolog/api/models_research.py FilterShot -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' un filtro del blocco col codice del rapporto e la posa
+backend/astrolog/api/models_research.py FilterShot -> backend/astrolog/api/models_research.py RoundsBlock: diversa perche' un filtro del blocco col codice del rapporto e la posa
+backend/astrolog/api/models_research.py FilterShot -> backend/astrolog/api/models_projects.py NotFoundFilter: diversa perche' un filtro del blocco col codice del rapporto e la posa
+backend/astrolog/api/models_research.py FilterShot -> backend/astrolog/api/models_review.py OfferFilter: diversa perche' un filtro del blocco col codice del rapporto e la posa
+backend/astrolog/api/models_research.py FilterShot -> backend/astrolog/spine/tower.py TowerObject: diversa perche' un filtro del blocco col codice del rapporto e la posa
+backend/astrolog/api/models_research.py Series -> backend/astrolog/api/models_research.py RoundsBlock: diversa perche' una serie a ora fissa nel piano
+backend/astrolog/api/models_research.py MovingBlock -> backend/astrolog/api/models_research.py RoundsBlock: diversa perche' un NEO o una cometa nel piano
+backend/astrolog/api/models_research.py VisitBlock -> backend/astrolog/api/models_research.py RoundsBlock: diversa perche' una visita a una variabile nel piano
+backend/astrolog/api/models_research.py RoundsBlock -> backend/astrolog/api/models_tower.py TowerRow: diversa perche' un blocco a giri di filtri nel piano
+backend/astrolog/spine/night_answer.py _first_shot -> backend/astrolog/spine/night_timeline.py _part: diversa perche' quando la notte parte davvero
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/api/night_plan.py _blocks_of: diversa perche' la risposta intera al plugin
+backend/astrolog/spine/night_answer.py _in_parts -> backend/astrolog/spine/signature.py key_of: diversa perche' divide il blocco di un oggetto veloce
+backend/astrolog/spine/night_answer.py _in_parts -> backend/astrolog/spine/declarations.py rig_key_parts: diversa perche' divide il blocco di un oggetto veloce
+backend/astrolog/spine/night_answer.py _in_parts -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' divide il blocco di un oggetto veloce
+backend/astrolog/spine/night_answer.py _in_parts -> backend/astrolog/spine/research_events.py clash: diversa perche' divide il blocco di un oggetto veloce
+backend/astrolog/spine/night_answer.py _in_parts -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' divide il blocco di un oggetto veloce
+backend/astrolog/spine/night_answer.py _exposure_most -> backend/astrolog/spine/research_events.py series_seconds: diversa perche' il limite della posa misurata dal plugin
+backend/astrolog/spine/night_answer.py _before -> backend/astrolog/spine/guide_limit.py _least: diversa perche' il tempo che serve prima di un blocco
+backend/astrolog/spine/night_answer.py _before -> backend/astrolog/spine/research_rounds.py series: diversa perche' il tempo che serve prima di un blocco
+backend/astrolog/spine/night_answer.py _before -> backend/astrolog/spine/night_answer.py _exposure_most: diversa perche' il tempo che serve prima di un blocco
+backend/astrolog/spine/night_answer.py _before -> backend/astrolog/spine/research_exposure.py series_exposure: diversa perche' il tempo che serve prima di un blocco
+backend/astrolog/spine/night_answer.py _before -> backend/astrolog/spine/night_setup.py _times: diversa perche' il tempo che serve prima di un blocco
+backend/astrolog/spine/night_answer.py _recentre -> backend/astrolog/api/instrument_answer.py refused: diversa perche' di quanto puo' derivare una serie lunga
+backend/astrolog/spine/night_answer.py _recentre -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' di quanto puo' derivare una serie lunga
+backend/astrolog/spine/night_answer.py _recentre -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' di quanto puo' derivare una serie lunga
+backend/astrolog/spine/night_answer.py _recentre -> backend/astrolog/research/elements.py likely_km: diversa perche' di quanto puo' derivare una serie lunga
+backend/astrolog/spine/night_answer.py _recentre -> backend/astrolog/spine/trial_plan.py _between: diversa perche' di quanto puo' derivare una serie lunga
+backend/astrolog/spine/night_block.py count -> backend/astrolog/spine/night_block.py Count: diversa perche' conta i frame di un blocco
+backend/astrolog/spine/night_block.py count -> backend/astrolog/api/models_night_plan.py Count: diversa perche' conta i frame di un blocco
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/spine/night_block.py count: diversa perche' i secondi di un giro
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/spine/night_compose.py need_min: diversa perche' i secondi di un giro
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/spine/night_view.py _count_view: diversa perche' i secondi di un giro
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/sun_pictures.py _picture: diversa perche' i secondi di un giro
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/api/models_night_plan.py Count: diversa perche' i secondi di un giro
+backend/astrolog/spine/night_plan.py _exposure -> backend/astrolog/spine/tower.py Card.exposure: diversa perche' la posa scritta a mano in un blocco
+backend/astrolog/spine/night_sky.py Supernova -> frontend/src/RicercaDati.ts noteDellaSupernova: diversa perche' cosa chiede una supernova
+backend/astrolog/spine/research_done.py _followed -> backend/astrolog/spine/stats_quality.py _lines: diversa perche' se i frame riempiono il blocco
+backend/astrolog/spine/research_done.py covered -> backend/astrolog/spine/research_done.py _followed: diversa perche' se i frame coprono un tratto senza buchi
+backend/astrolog/spine/research_done.py covered -> backend/astrolog/spine/stats_quality.py _lines: diversa perche' se i frame coprono un tratto senza buchi
+backend/astrolog/spine/research_done.py covered -> backend/astrolog/spine/stats_quality.py _stretches: diversa perche' se i frame coprono un tratto senza buchi
+backend/astrolog/spine/research_events.py _rank -> backend/astrolog/spine/research_supernovae.py named: diversa perche' il posto di un filtro in un ordine
+backend/astrolog/spine/research_events.py series_seconds -> backend/astrolog/spine/night_answer.py _exposure_most: diversa perche' i secondi da cui si taglia la posa di un evento
+backend/astrolog/spine/research_events.py series_seconds -> backend/astrolog/spine/project_tonight.py _seen: diversa perche' i secondi da cui si taglia la posa di un evento
+backend/astrolog/spine/research_events.py series_seconds -> backend/astrolog/api/plugin_values.py _exposure: diversa perche' i secondi da cui si taglia la posa di un evento
+backend/astrolog/spine/research_events.py series_seconds -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' i secondi da cui si taglia la posa di un evento
+backend/astrolog/spine/research_events.py series_seconds -> backend/astrolog/spine/research_words.py _no_transit: diversa perche' i secondi da cui si taglia la posa di un evento
+backend/astrolog/spine/research_exposure.py on_galaxy -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' la portata con la luce della galassia dietro
+backend/astrolog/spine/research_exposure.py on_galaxy -> backend/astrolog/spine/research_supernovae.py _galaxy: diversa perche' la portata con la luce della galassia dietro
+backend/astrolog/spine/research_exposure.py on_galaxy -> backend/astrolog/spine/research_rounds.py Star: diversa perche' la portata con la luce della galassia dietro
+backend/astrolog/spine/research_exposure.py on_galaxy -> backend/astrolog/spine/research_supernovae.py _rounds: diversa perche' la portata con la luce della galassia dietro
+backend/astrolog/spine/research_exposure.py on_galaxy -> backend/astrolog/pipeline/trails.py _Hough.examined: diversa perche' la portata con la luce della galassia dietro
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_exposure.py stack: diversa perche' sceglie la posa di una serie
+backend/astrolog/spine/research_exposure.py stack -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' quanti frame sommare
+backend/astrolog/spine/research_exposure.py stack -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' quanti frame sommare
+backend/astrolog/spine/research_exposure.py stack -> backend/astrolog/spine/research_exposure.py few_exposure: diversa perche' quanti frame sommare
+backend/astrolog/spine/research_exposure.py stack -> backend/astrolog/spine/research_rounds.py series: diversa perche' quanti frame sommare
+backend/astrolog/spine/research_exposure.py stack -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' quanti frame sommare
+backend/astrolog/spine/research_formula.py report_code -> frontend/src/api/registro.ts Report: diversa perche' il codice AAVSO di un filtro
+backend/astrolog/spine/research_formula.py report_code -> backend/astrolog/api/models_research.py FilterShot: diversa perche' il codice AAVSO di un filtro
+backend/astrolog/spine/research_formula.py report_code -> backend/astrolog/research/period_report.py PeriodReport: diversa perche' il codice AAVSO di un filtro
+backend/astrolog/spine/research_formula.py report_code -> frontend/src/api/registro.ts Pagine: diversa perche' il codice AAVSO di un filtro
+backend/astrolog/spine/research_formula.py report_code -> backend/astrolog/api/models_review.py OnlineFound.of: diversa perche' il codice AAVSO di un filtro
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/night_compose.py need_min: diversa perche' posa, pezzi e dither di un oggetto in moto
+backend/astrolog/spine/research_moving.py _moving -> backend/astrolog/spine/night_block.py _round_s: diversa perche' posa, pezzi e dither di un oggetto in moto
+backend/astrolog/spine/research_rounds.py Star -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' dice fra quali magnitudini sta una stella stanotte
+backend/astrolog/spine/research_rounds.py Star -> backend/astrolog/spine/research_supernovae.py _rounds: diversa perche' dice fra quali magnitudini sta una stella stanotte
+backend/astrolog/spine/research_rounds.py Star -> backend/astrolog/spine/research_exposure.py on_galaxy: diversa perche' dice fra quali magnitudini sta una stella stanotte
+backend/astrolog/spine/research_rounds.py Rounds.exposure_s -> backend/astrolog/spine/research_rounds.py in_turn: diversa perche' la posa del primo filtro
+backend/astrolog/spine/research_rounds.py Rounds.exposure_s -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' la posa del primo filtro
+backend/astrolog/spine/research_rounds.py Rounds.exposure_s -> backend/astrolog/spine/tower.py Card.exposure: diversa perche' la posa del primo filtro
+backend/astrolog/spine/research_rounds.py Rounds.exposure_s -> backend/astrolog/spine/planner_create.py start_exposure: diversa perche' la posa del primo filtro
+backend/astrolog/spine/research_rounds.py Rounds.exposure_s -> backend/astrolog/api/tonight_sky.py sky_band: diversa perche' la posa del primo filtro
+backend/astrolog/spine/research_rounds.py rounds -> backend/astrolog/spine/research_rounds.py Rounds.exposure_s: diversa perche' pose e giri di una stella nei suoi filtri
+backend/astrolog/spine/research_rounds.py rounds -> backend/astrolog/spine/research_exposure.py stack: diversa perche' pose e giri di una stella nei suoi filtri
+backend/astrolog/spine/research_rounds.py rounds -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' pose e giri di una stella nei suoi filtri
+backend/astrolog/spine/research_rounds.py rounds -> backend/astrolog/spine/research_supernovae.py _rounds: diversa perche' pose e giri di una stella nei suoi filtri
+backend/astrolog/spine/research_rounds.py in_turn -> backend/astrolog/spine/research_rounds.py Rounds.exposure_s: diversa perche' compone il blocco da pose e giri gia' scelti
+backend/astrolog/spine/research_rounds.py in_turn -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' compone il blocco da pose e giri gia' scelti
+backend/astrolog/spine/research_rounds.py in_turn -> backend/astrolog/spine/research_rounds.py Rounds: diversa perche' compone il blocco da pose e giri gia' scelti
+backend/astrolog/spine/research_rounds.py in_turn -> backend/astrolog/spine/research_rounds.py series: diversa perche' compone il blocco da pose e giri gia' scelti
+backend/astrolog/spine/research_rounds.py in_turn -> backend/astrolog/spine/research_exposure.py _steps: diversa perche' compone il blocco da pose e giri gia' scelti
+backend/astrolog/spine/research_rounds.py candidate -> backend/astrolog/spine/tower.py _tally: diversa perche' il candidato col blocco trovato
+backend/astrolog/spine/research_supernovae.py candidates -> backend/astrolog/spine/research_supernovae.py _rounds: diversa perche' le supernove della notte e le galassie da sole
+backend/astrolog/spine/research_supernovae.py candidates -> backend/astrolog/spine/research_campaigns.py too_bright: diversa perche' le supernove della notte e le galassie da sole
+backend/astrolog/spine/research_supernovae.py _rounds -> backend/astrolog/spine/research_supernovae.py _galaxy: diversa perche' il blocco di una supernova sulla sua galassia
+backend/astrolog/spine/research_supernovae.py _rounds -> backend/astrolog/spine/research_supernovae.py candidates: diversa perche' il blocco di una supernova sulla sua galassia
+backend/astrolog/spine/research_supernovae.py _rounds -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' il blocco di una supernova sulla sua galassia
+backend/astrolog/spine/research_supernovae.py _rounds -> backend/astrolog/spine/night_sky.py Supernova: diversa perche' il blocco di una supernova sulla sua galassia
+backend/astrolog/spine/research_supernovae.py _rounds -> backend/astrolog/spine/research_campaigns.py candidates: diversa perche' il blocco di una supernova sulla sua galassia
+backend/astrolog/spine/research_supernovae.py _galaxy -> backend/astrolog/spine/research_supernovae.py _rounds: diversa perche' il blocco della galassia da sola
+backend/astrolog/spine/research_supernovae.py _galaxy -> backend/astrolog/spine/night_sky.py Supernova: diversa perche' il blocco della galassia da sola
+backend/astrolog/spine/research_supernovae.py _galaxy -> backend/astrolog/spine/research_exposure.py Reach.longest_s: diversa perche' il blocco della galassia da sola
+backend/astrolog/spine/research_supernovae.py _galaxy -> backend/astrolog/spine/research_exposure.py on_galaxy: diversa perche' il blocco della galassia da sola
+backend/astrolog/spine/research_supernovae.py _galaxy -> backend/astrolog/spine/research_rounds.py rounds: diversa perche' il blocco della galassia da sola
+backend/astrolog/spine/research_supernovae.py _is_gone -> backend/astrolog/spine/research_words.py _no_visit: diversa perche' se la supernova e' sparita da un anno
+backend/astrolog/spine/research_supernovae.py _is_gone -> backend/astrolog/spine/research_view.py _visit_block: diversa perche' se la supernova e' sparita da un anno
+backend/astrolog/spine/research_supernovae.py _is_gone -> backend/astrolog/spine/research_visits.py lasts: diversa perche' se la supernova e' sparita da un anno
+backend/astrolog/spine/research_supernovae.py _is_gone -> backend/astrolog/spine/night_sky.py Supernova: diversa perche' se la supernova e' sparita da un anno
+backend/astrolog/spine/research_supernovae.py _is_gone -> frontend/src/RicercaDati.ts noteDellaVariabile: diversa perche' se la supernova e' sparita da un anno
+backend/astrolog/spine/research_supernovae.py _before -> backend/astrolog/spine/night_sky.py Supernova: diversa perche' cerca in archivio la galassia prima dell'esplosione
+backend/astrolog/spine/research_supernovae.py _before -> backend/astrolog/spine/tower.py Card.objects: diversa perche' cerca in archivio la galassia prima dell'esplosione
+backend/astrolog/spine/research_supernovae.py _before -> backend/astrolog/spine/stats_quality.py _legend: diversa perche' cerca in archivio la galassia prima dell'esplosione
+backend/astrolog/spine/research_supernovae.py _before -> backend/astrolog/spine/night_calendar.py shots: diversa perche' cerca in archivio la galassia prima dell'esplosione
+backend/astrolog/spine/research_supernovae.py _before -> backend/astrolog/spine/research_supernovae.py candidates: diversa perche' cerca in archivio la galassia prima dell'esplosione
+backend/astrolog/spine/research_view.py _block -> backend/astrolog/api/models_research.py FilterShot: diversa perche' cio' che mostra un blocco qualunque
+backend/astrolog/spine/research_view.py _block -> backend/astrolog/spine/asked_plan.py _rows: diversa perche' cio' che mostra un blocco qualunque
+backend/astrolog/spine/research_view.py _block -> backend/astrolog/spine/night_view.py _row: diversa perche' cio' che mostra un blocco qualunque
+frontend/src/RicercaDati.ts filtriNelRapporto -> frontend/src/MisureDati.ts filtriDi: diversa perche' i filtri di un blocco col codice e la posa
+frontend/src/RicercaDati.ts filtriNelRapporto -> frontend/src/PianoDellaNotteDati.ts filtri: diversa perche' i filtri di un blocco col codice e la posa
+frontend/src/RicercaDati.ts filtriNelRapporto -> frontend/src/ProgettiDati.ts nottiNonTrovate: diversa perche' i filtri di un blocco col codice e la posa
+frontend/src/RicercaDati.ts filtriNelRapporto -> frontend/src/RiepilogoComune.tsx FiltriInTesta: diversa perche' i filtri di un blocco col codice e la posa
+frontend/src/RicercaDati.ts filtriNelRapporto -> backend/astrolog/spine/planner_create.py RigFilters: diversa perche' i filtri di un blocco col codice e la posa
+backend/astrolog/api/models_research.py FilterShot -> backend/astrolog/api/models_research.py DraggedBlock: diversa perche' un filtro del blocco col codice del rapporto e la posa
+backend/astrolog/api/models_research.py Series -> backend/astrolog/api/models_research.py DraggedBlock: diversa perche' una serie a ora fissa nel piano
+backend/astrolog/api/models_research.py DraggedBlock -> backend/astrolog/api/models_research.py Series: diversa perche' i campi comuni dei blocchi che si trascinano
+backend/astrolog/api/models_research.py DraggedBlock -> backend/astrolog/api/models_tower.py TowerRow: diversa perche' i campi comuni dei blocchi che si trascinano
+backend/astrolog/api/models_research.py DraggedBlock -> backend/astrolog/api/models_night_plan.py Block: diversa perche' i campi comuni dei blocchi che si trascinano
+backend/astrolog/api/models_research.py DraggedBlock -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' i campi comuni dei blocchi che si trascinano
+backend/astrolog/api/models_research.py DraggedBlock -> backend/astrolog/api/models_research.py CampaignStar: diversa perche' i campi comuni dei blocchi che si trascinano
+backend/astrolog/api/models_research.py MovingBlock -> backend/astrolog/spine/research_words.py _no_moving: diversa perche' un NEO o una cometa nel piano
+backend/astrolog/api/models_research.py MovingBlock -> frontend/src/api/ricerca.ts InMoto: diversa perche' un NEO o una cometa nel piano
+backend/astrolog/api/models_research.py MovingBlock -> backend/astrolog/api/models_research.py SupernovaBlock: diversa perche' un NEO o una cometa nel piano
+backend/astrolog/api/models_research.py VisitBlock -> backend/astrolog/api/models_research.py SupernovaBlock: diversa perche' una visita a una variabile nel piano
+backend/astrolog/api/models_research.py RoundsBlock -> backend/astrolog/spine/research_rounds.py Rounds: diversa perche' un blocco a giri di filtri nel piano
+backend/astrolog/api/models_research.py RoundsBlock -> backend/astrolog/api/models_research.py SupernovaBlock: diversa perche' un blocco a giri di filtri nel piano
+backend/astrolog/api/models_research.py RoundsBlock -> backend/astrolog/api/models_research.py CampaignBlock: diversa perche' un blocco a giri di filtri nel piano
+backend/astrolog/api/models_research.py RoundsBlock -> backend/astrolog/api/models_research.py DraggedBlock: diversa perche' un blocco a giri di filtri nel piano
+backend/astrolog/spine/research_done.py _followed -> backend/astrolog/spine/stats_quality.py _stretches: diversa perche' se i frame riempiono il blocco
+backend/astrolog/spine/research_supernovae.py _order -> backend/astrolog/weather/joined.py Marks: diversa perche' l'ordine delle supernove proposte
+frontend/src/RicercaNotte.tsx EditorDelBlocco -> frontend/src/PlannerEventiCarte.tsx Numero: diversa perche' il riquadro del blocco scelto, con la posa da cambiare
+frontend/src/RicercaNotte.tsx EditorDelBlocco -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' il riquadro del blocco scelto, con la posa da cambiare

@@ -74,7 +74,7 @@ def test_a_planned_object_says_all_of_itself(db):
     }  # fmt: skip
     assert {k: b[k] for k in chi} == chi
     assert (b["filter"], b["exposure_s"], b["exposure_from"]) == ("L", 33, "start")
-    assert b["frames"] == 3600 // 33
+    assert b["frames"] == int(3600 // (33 + 45 / 5))  # un dither ogni cinque frame
     assert (b["altitude"][0]["at"], b["altitude"][-1]["at"]) == (b["start"], b["end"])
     inizio, fine = (dt.datetime.fromisoformat(b[k]) for k in ("start", "end"))
     assert fine - inizio == ORA
@@ -120,7 +120,8 @@ def test_the_plugin_reads_where_and_how_far_it_may_trail(db):
     assert (neo["sorgente"], neo["strisciata_max_px"]) == ("mpc", 4)
     assert (neo["ra_deg"], neo["dec_deg"]) == (pytest.approx(300), pytest.approx(80))
     ((riga,),) = [f["righe"] for f in neo["fasce"]]
-    assert (riga["posa_s"], riga["binning"], riga["pose_per_giro"]) == (60, 1, 1)
+    assert (riga["posa_s"], riga["binning"], riga["pose_per_giro"]) == (60, 1, 5)
+    assert neo["dither"] is True
     assert not {"sorgente", "strisciata_max_px"} & set(minimo)
 
 

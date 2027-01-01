@@ -22,6 +22,8 @@ from .announced_frames import Shot
 
 # A hole this long, as a share of what must be shot, interrupts a series.
 HOLE_MOST = 0.1  # [D ricerca.md, "Gia' fatta": a tenth of it, edges too]
+# The same of a NEO or a comet: N.I.N.A. finds and centres it again between its parts.
+_HOLE_MOVING = 0.25  # [T] a change of ten minutes in the shortest hour
 # The kinds whose frames say something is done.
 _KINDS = (*research_events.KINDS, *research_plan.FREE)
 # A star of a list by its name.
@@ -125,7 +127,8 @@ def _followed(
         return False
     asked = min(b.end - b.start for b in blocks)
     span = (frames[0][0], max(end for _, end in frames))
-    return span[1] - span[0] >= asked * (1 - HOLE_MOST) and covered(span, frames)
+    hole = _HOLE_MOVING if kind in research_moving.KINDS else HOLE_MOST
+    return span[1] - span[0] >= asked * (1 - HOLE_MOST) and covered(span, frames, hole)
 
 
 def _keys(conn: sqlite3.Connection, ids: set[int | None]) -> set[str] | None:
@@ -134,10 +137,10 @@ def _keys(conn: sqlite3.Connection, ids: set[int | None]) -> set[str] | None:
     return keys if len(keys) == len(ids) else None
 
 
-def covered(event: Span, frames: Sequence[Span]) -> bool:
-    """Whether frames by start leave no hole over `HOLE_MOST` of the event, its edges too."""
+def covered(event: Span, frames: Sequence[Span], hole: float = HOLE_MOST) -> bool:
+    """Whether frames by start leave no hole over that share of the event, its edges too."""
     first, last = event
-    most = (last - first) * HOLE_MOST
+    most = (last - first) * hole
     seen = first
     for start, end in frames:
         if start - seen > most:

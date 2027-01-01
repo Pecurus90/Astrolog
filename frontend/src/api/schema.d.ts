@@ -5785,12 +5785,17 @@ export interface components {
             altitude: components["schemas"]["AltitudePoint"][];
             /**
              * Filter
-             * @description Its filters, in the order they are shot.
+             * @description Its filters, in the order they are shot; null: a setup without one to name.
              */
             filter: string | null;
             /**
+             * Filters
+             * @description Each with its own exposure.
+             */
+            filters: components["schemas"]["FilterShot"][];
+            /**
              * Exposure S
-             * @description The same in every filter.
+             * @description The first filter's; by hand, every one's.
              */
             exposure_s: number;
             /**
@@ -5799,11 +5804,6 @@ export interface components {
              * @enum {string}
              */
             exposure_from: "frames" | "start" | "hand";
-            /**
-             * Exposure Most S
-             * @description Over it its few frames do not fit the block.
-             */
-            exposure_most_s: number;
             /**
              * Frames
              * @description In every filter together.
@@ -5814,6 +5814,11 @@ export interface components {
              * @description Two when the measured stars are wide enough.
              */
             binning: number;
+            /**
+             * Exposure Most S
+             * @description Over it its few frames do not fit the block.
+             */
+            exposure_most_s: number;
             /**
              * Kind
              * @constant
@@ -7490,6 +7495,22 @@ export interface components {
              * @description Stars (tavola v93 Planner:965): the goal is frames x exposure.
              */
             frames?: number | null;
+        };
+        /**
+         * FilterShot
+         * @description A filter of a block: its name, its code in a report, its exposure.
+         */
+        FilterShot: {
+            /** Name */
+            name: string | null;
+            /**
+             * Code
+             * @description The AAVSO's: a colour set's red is TR, not R.
+             * @enum {string}
+             */
+            code: "U" | "B" | "V" | "R" | "I" | "TB" | "TG" | "TR" | "CV" | "CBB" | "SR" | "SI";
+            /** Exposure S */
+            exposure_s: number;
         };
         /**
          * FilterTint
@@ -10434,6 +10455,48 @@ export interface components {
          * @description A planned NEO or comet: it may be dragged, whole.
          */
         MovingBlock: {
+            /** Id */
+            id: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Altitude
+             * @description On the night's grid, start to end.
+             */
+            altitude: components["schemas"]["AltitudePoint"][];
+            /**
+             * Filter
+             * @description Its filters, in the order they are shot; null: a setup without one to name.
+             */
+            filter: string | null;
+            /**
+             * Filters
+             * @description Each with its own exposure.
+             */
+            filters: components["schemas"]["FilterShot"][];
+            /**
+             * Exposure S
+             * @description The first filter's; by hand, every one's.
+             */
+            exposure_s: number;
+            /**
+             * Exposure From
+             * @description As in a series.
+             * @enum {string}
+             */
+            exposure_from: "frames" | "start" | "hand";
+            /**
+             * Frames
+             * @description In every filter together.
+             */
+            frames: number;
+            /**
+             * Binning
+             * @description Two when the measured stars are wide enough.
+             */
+            binning: number;
             /**
              * Kind
              * @enum {string}
@@ -10479,37 +10542,6 @@ export interface components {
              * @description The longest by hand: over it the object trails, or three frames do not fit.
              */
             exposure_most_s: number;
-            /** Id */
-            id: string;
-            /** Start */
-            start: string;
-            /** End */
-            end: string;
-            /**
-             * Altitude
-             * @description On the night's grid, start to end.
-             */
-            altitude: components["schemas"]["AltitudePoint"][];
-            /**
-             * Filter
-             * @description Null: a setup without a filter to name.
-             */
-            filter: string | null;
-            /** Exposure S */
-            exposure_s: number;
-            /**
-             * Exposure From
-             * @description As in a series.
-             * @enum {string}
-             */
-            exposure_from: "frames" | "start" | "hand";
-            /** Frames */
-            frames: number;
-            /**
-             * Binning
-             * @description Two when the measured stars are wide enough.
-             */
-            binning: number;
         };
         /**
          * MovingOut
@@ -13613,6 +13645,16 @@ export interface components {
              * @description `neo` and `cometa` only: how far it may trail, pixels at the row's binning.
              */
             strisciata_max_px?: number | null;
+            /**
+             * Dither
+             * @description `neo` only: after each round of `pose_per_giro` frames, they are stacked.
+             */
+            dither?: boolean | null;
+            /**
+             * Ricentro Arcmin
+             * @description A series over two hours only: centred again past this drift.
+             */
+            ricentro_arcmin?: number | null;
             /**
              * Preparazione
              * @description A series in one filter: from here the plugin points, focuses and measures the exposure; `inizio` is then the first frame's, without the change.
@@ -16985,6 +17027,8 @@ export interface components {
              * @description Null: a setup without a filter to name.
              */
             filter: string | null;
+            /** Filters */
+            filters: components["schemas"]["FilterShot"][];
             /** Exposure S */
             exposure_s: number;
             /**
@@ -19213,12 +19257,17 @@ export interface components {
             altitude: components["schemas"]["AltitudePoint"][];
             /**
              * Filter
-             * @description Its filters, in the order they are shot.
+             * @description Its filters, in the order they are shot; null: a setup without one to name.
              */
             filter: string | null;
             /**
+             * Filters
+             * @description Each with its own exposure.
+             */
+            filters: components["schemas"]["FilterShot"][];
+            /**
              * Exposure S
-             * @description The same in every filter.
+             * @description The first filter's; by hand, every one's.
              */
             exposure_s: number;
             /**
@@ -19227,11 +19276,6 @@ export interface components {
              * @enum {string}
              */
             exposure_from: "frames" | "start" | "hand";
-            /**
-             * Exposure Most S
-             * @description Over it its few frames do not fit the block.
-             */
-            exposure_most_s: number;
             /**
              * Frames
              * @description In every filter together.
@@ -19242,6 +19286,11 @@ export interface components {
              * @description Two when the measured stars are wide enough.
              */
             binning: number;
+            /**
+             * Exposure Most S
+             * @description Over it its few frames do not fit the block.
+             */
+            exposure_most_s: number;
             /**
              * Kind
              * @constant
@@ -19301,6 +19350,16 @@ export interface components {
              * @description Its page in the Transient Name Server.
              */
             url: string;
+            /**
+             * Alone
+             * @description Gone, a year after the last visit: its galaxy is shot without it.
+             */
+            alone: boolean;
+            /**
+             * Galaxy Night
+             * @description The archive's last night of its galaxy, this setup's, before it blew up.
+             */
+            galaxy_night: string | null;
         };
         /**
          * SupernovaProposal
@@ -19366,6 +19425,16 @@ export interface components {
              * @description Its page in the Transient Name Server.
              */
             url: string;
+            /**
+             * Alone
+             * @description Gone, a year after the last visit: its galaxy is shot without it.
+             */
+            alone: boolean;
+            /**
+             * Galaxy Night
+             * @description The archive's last night of its galaxy, this setup's, before it blew up.
+             */
+            galaxy_night: string | null;
             /** Planned */
             planned: boolean;
             /**
@@ -20523,6 +20592,48 @@ export interface components {
          * @description A planned visit: a few frames, or a fast one's whole cycle; it may be dragged whole.
          */
         VisitBlock: {
+            /** Id */
+            id: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /**
+             * Altitude
+             * @description On the night's grid, start to end.
+             */
+            altitude: components["schemas"]["AltitudePoint"][];
+            /**
+             * Filter
+             * @description Its filters, in the order they are shot; null: a setup without one to name.
+             */
+            filter: string | null;
+            /**
+             * Filters
+             * @description Each with its own exposure.
+             */
+            filters: components["schemas"]["FilterShot"][];
+            /**
+             * Exposure S
+             * @description The first filter's; by hand, every one's.
+             */
+            exposure_s: number;
+            /**
+             * Exposure From
+             * @description As in a series.
+             * @enum {string}
+             */
+            exposure_from: "frames" | "start" | "hand";
+            /**
+             * Frames
+             * @description In every filter together.
+             */
+            frames: number;
+            /**
+             * Binning
+             * @description Two when the measured stars are wide enough.
+             */
+            binning: number;
             /**
              * Kind
              * @constant
@@ -20567,42 +20678,11 @@ export interface components {
              * @description The night of the last visit before this one, on any setup; null: never.
              */
             last: string | null;
-            /** Id */
-            id: string;
-            /** Start */
-            start: string;
-            /** End */
-            end: string;
-            /**
-             * Altitude
-             * @description On the night's grid, start to end.
-             */
-            altitude: components["schemas"]["AltitudePoint"][];
-            /**
-             * Filter
-             * @description Null: a setup without a filter to name.
-             */
-            filter: string | null;
-            /** Exposure S */
-            exposure_s: number;
-            /**
-             * Exposure From
-             * @description As in a series.
-             * @enum {string}
-             */
-            exposure_from: "frames" | "start" | "hand";
             /**
              * Exposure Most S
              * @description Over it its few frames do not fit the block, or a cycle has too few points.
              */
             exposure_most_s: number;
-            /** Frames */
-            frames: number;
-            /**
-             * Binning
-             * @description Two when the measured stars are wide enough.
-             */
-            binning: number;
         };
         /**
          * VisitProposal

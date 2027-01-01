@@ -33,6 +33,16 @@ FIELD_PCT = 80  # [U NEOCP Helper, SensorAreaUsage: 0.8]
 POSITIONS = 3  # [C MPC, Reporting Observations: at least three observations a night]
 # Minutes they are spread over.
 ARC_MIN = 60  # [C MPC, Reporting Observations: over a period of an hour or so]
+# The shortest arc that says an orbit, minutes.
+ARC_LEAST_MIN = 30  # [C BAA, NEO follow-up 5.3: 30 to 60 minutes]
+# Blocks in a row at most for one that leaves the field sooner than that.
+PARTS_MOST = 3  # [C BAA, NEO follow-up 5.3: a fast one is centred again along its track]
+# Frames stacked along the motion, at least: under them a dither takes time for nothing.
+STACK_LEAST = 11  # [C MPC, Tycho Tracker: minimum 11; dithering "absolutely essential"]
+# Frames between two dithers: of a long frame, of one shorter than this many seconds.
+DITHER_EVERY, LONG_S = (5, 10), 30  # [D the plugin's ACCORDO: 5 to 10, or it takes half the time]
+# A dither nobody wrote nor measured, seconds.
+DITHER_S = 45  # [D trial_plan.py: 35-61 s over real nights]
 # Signal over noise of one position, its frames stacked along the motion.
 SNR_LEAST = 5  # [T] a detection at five sigma
 # The faintest object proposed to a setup without measured frames.
@@ -220,17 +230,30 @@ def _moving(  # noqa: PLR0913
     half = min(setup.width_deg, setup.height_deg) * ARCSEC_PER_DEG * share / 2
     room = half - SIGMAS * (sigma or 0.0)
     crossing = math.inf if rate == 0 else room / rate  # minutes, the change before it included
-    minutes = min(ARC_MIN, crossing - rules.timing.change_s / 60)
+    change = rules.timing.change_s / 60
+    minutes = min(ARC_MIN, crossing - change)
     length = _CELL * int(max(0.0, minutes) / STEP_MIN)
     download = rules.setup.download_s or 0.0
     frames = int(length / dt.timedelta(seconds=exposure + download))
-    if frames < POSITIONS or _too_faint(mag, reach, frames * exposure):
+    if frames < POSITIONS:
+        return None
+    parts = 1
+    if minutes < ARC_LEAST_MIN:
+        parts = min(PARTS_MOST, math.ceil(ARC_LEAST_MIN / (minutes + change)))
+    whole = _CELL * int((parts * minutes + (parts - 1) * change) / STEP_MIN)
+    every, dither = 0, 0.0
+    if r["kind"] == "neo" and parts * frames >= STACK_LEAST:
+        every = DITHER_EVERY[exposure < LONG_S]
+        dither = DITHER_S if rules.setup.dither_s is None else rules.setup.dither_s
+        frames = int(length / dt.timedelta(seconds=exposure + download + dither / every))
+    if _too_faint(mag, reach, parts * frames * exposure):
         return None
     by_hand = float(int(min(trailing, length.total_seconds() / POSITIONS - download)))
     wanted = None if r["wanted"] is None else bool(r["wanted"])
     return Moving(
-        r["source"], r["title"], rate, sigma, streak_px, exposure, by_hand, length, mag,
-        wanted, reach.measured, shot, track.ra, track.dec,
+        r["source"], r["title"], rate, sigma, streak_px, exposure, by_hand, whole, mag,
+        wanted, reach.measured, shot, track.ra, track.dec, dither_every=every,
+        dither_s=dither, parts=parts,
     )  # fmt: skip
 
 

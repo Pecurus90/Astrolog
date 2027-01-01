@@ -130,7 +130,7 @@ costanti	backend/astrolog/api/sites.py	SQL a mano: is_default = 1
 costanti	backend/astrolog/catalog/load.py	SQL a mano: id = 1
 costanti	backend/astrolog/frame_previews.py	SQL a mano: outcome = 'written'
 costanti	backend/astrolog/frame_previews.py	SQL a mano: state = 'present'
-costanti	backend/astrolog/levels.py | backend/astrolog/pipeline/noise.py | backend/astrolog/pipeline/pixels.py | backend/astrolog/pipeline/timeouts.py | backend/astrolog/robust.py | backend/astrolog/spine/project_offers.py | backend/astrolog/spine/project_panels.py | backend/astrolog/weather/dew.py | frontend/src/dati.ts	20: BIWEIGHT_ITERATIONS = CUTOFF_POWER = MAX_ROUNDS = MIN_IMAGE_SIDE_PX = MIN_SOLVED = OVERLAP_PCT = OVERLAP_START_PCT = PER_VOLTA = TILT_PROBLEM_PCT
+costanti	backend/astrolog/levels.py | backend/astrolog/pipeline/noise.py | backend/astrolog/pipeline/pixels.py | backend/astrolog/pipeline/timeouts.py | backend/astrolog/robust.py | backend/astrolog/spine/project_offers.py | backend/astrolog/spine/project_panels.py | backend/astrolog/spine/research_events.py | backend/astrolog/weather/dew.py | frontend/src/dati.ts	20: BIWEIGHT_ITERATIONS = CUTOFF_POWER = MAX_ROUNDS = MIN_IMAGE_SIDE_PX = MIN_SOLVED = OVERLAP_PCT = OVERLAP_START_PCT = PER_VOLTA = TILT_PROBLEM_PCT = TRANSIT_ALT_DEG
 costanti	backend/astrolog/levels.py | backend/astrolog/pipeline/trails.py | backend/astrolog/weather/verdict.py	25: CLOUD_GO_MAX_PCT = MOON_GREY_PCT = RUN_WINDOW
 costanti	backend/astrolog/orbits/fetch.py	SQL a mano: id = 1
 costanti	backend/astrolog/pipeline/background.py | backend/astrolog/pipeline/trails.py	32: MIN_TILE_PX = TILE_PX

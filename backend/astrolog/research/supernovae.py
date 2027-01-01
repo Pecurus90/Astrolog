@@ -149,8 +149,11 @@ _UPSERT = (
     f" VALUES ({', '.join(f':{f}' for f in _FIELDS)}) ON CONFLICT (designation) DO UPDATE SET "
     + ", ".join(f"{f} = excluded.{f}" for f in _FIELDS if f != "designation")
 )
-# Takes out those the page no longer follows.
-_DROP = "DELETE FROM supernovae WHERE designation NOT IN (SELECT value FROM json_each(?))"
+# Takes out those the page no longer follows, but the user's own: a year later their galaxy is shot.
+_DROP = (
+    "DELETE FROM supernovae WHERE designation NOT IN (SELECT value FROM json_each(?))"
+    " AND name NOT IN (SELECT name FROM research_done WHERE kind = 'supernova')"
+)
 # Once classified an AT is an SN, and back if it was a mistake: its nights follow its name.
 _RENAME = (
     "UPDATE research_done SET name ="

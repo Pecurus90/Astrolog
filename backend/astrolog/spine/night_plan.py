@@ -130,6 +130,7 @@ class Night:
     moving_gap: research_moving.Gap | None = None  # Ricerca: why no NEO nor comet was
     unwritten: tuple[str, ...] = ()  # Ricerca: the setup's numbers its exposures had to guess
     gain: int | None = None  # the camera's, as N.I.N.A. last said
+    field_deg: tuple[float, float] | None = None  # Ricerca: the setup's; None: a datum is missing
 
     @property
     def setup(self) -> night_setup.NightSetup:
@@ -248,7 +249,8 @@ def research(  # noqa: PLR0913
         for kind in research_events.KINDS if stars is None else {r["kind"] for r in stars}:
             found[kind] = research_events.candidates(conn, n.sky, site, rig, rules, kind, stars)
         if stars is None:
-            moving, moving_gap = research_moving.candidates(conn, n.sky, site, rig, rules)
+            dithers = replace(rules, setup=replace(quiet, dither_s=n.setup.dither_s))
+            moving, moving_gap = research_moving.candidates(conn, n.sky, site, rig, dithers)
             moving = research_moving.second_nights(conn, moving, n.sky.frame.day)
             visits, visit_gap = research_visits.candidates(conn, n.sky, site, rig, rules)
             campaigns, campaign_gap = research_campaigns.candidates(conn, n.sky, site, rig, rules)
@@ -263,6 +265,7 @@ def research(  # noqa: PLR0913
         moving_gap=moving_gap, visit_gap=visit_gap, campaign_gap=campaign_gap,
         supernova_gap=supernova_gap, unwritten=() if rig is None else rig.unwritten,
         gain=night_setup.read_profile(conn, rig_key).camera_gain,
+        field_deg=None if rig is None else rigs.written_field(conn, rig.id),
     )  # fmt: skip
 
 
@@ -576,7 +579,8 @@ def _exposure(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     low, high = config.RANGES["planner_broad_s"]
     if c is not None and c.free is not None:
         high = c.free.most_s
-    if c is None or not (c.event or c.free) or (s is not None and not low <= s <= high):
+    fits = s is None or low <= s <= high or (c is not None and s == c.lines[0].exposure_s)
+    if c is None or not (c.event or c.free) or not fits:
         raise PlanError("bad_exposure")
     blocks[i] = replace(blocks[i], exposure_s=None if s == c.lines[0].exposure_s else s)
     return blocks

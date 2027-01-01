@@ -153,7 +153,7 @@ def test_the_exposure_spares_the_brightest_it_may_be_and_measures_where_it_shoul
     monkeypatch.setattr(
         events.research_exposure,
         "start_exposure",
-        lambda r, chiara, debole, s: chiesti.append((round(chiara, 1), round(debole, 1))),
+        lambda r, chiara, debole, s, stacked: chiesti.append((round(chiara, 1), round(debole, 1))),
     )
     for fase in (0.25, 0.0, 0.5):
         db.execute("DELETE FROM periodic_stars")

@@ -364,6 +364,17 @@ class PluginBlock(BaseModel):
         alias="strisciata_max_px",
         description="`neo` and `cometa` only: how far it may trail, pixels at the row's binning.",
     )
+    dither: bool | None = Field(
+        default=None,
+        description="`neo` only: after each round of `pose_per_giro` frames, they are stacked.",
+    )
+    recentre_arcmin: int | None = Field(
+        default=None,
+        ge=1,  # [D notte-col-plugin.md par. 6: 1 to 10]
+        le=10,  # [D notte-col-plugin.md par. 6: 1 to 10]
+        alias="ricentro_arcmin",
+        description="A series over two hours only: centred again past this drift.",
+    )
     ready_from: str | None = Field(
         default=None,
         alias="preparazione",

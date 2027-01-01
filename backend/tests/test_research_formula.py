@@ -431,7 +431,9 @@ def test_a_red_variable_through_r_is_exposed_for_its_r(db, monkeypatch):
     _mira(db, fase=0.5)
     chieste = []
     monkeypatch.setattr(
-        exposure, "start_exposure", lambda r, chiara, debole, s: chieste.append((chiara, debole))
+        exposure,
+        "start_exposure",
+        lambda r, chiara, debole, s, stacked: chieste.append((chiara, debole)),
     )
     assert _notte(db, key).candidates == ()
     ((chiara, debole),) = chieste

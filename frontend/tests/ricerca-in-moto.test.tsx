@@ -56,6 +56,7 @@ const BLOCCO: InMoto = {
   exposure_from: "start",
   frames: 55,
   binning: 1,
+  filters: [{ name: "V", code: "V", exposure_s: 60 }],
 }
 const STATO = {
   site_id: 1,

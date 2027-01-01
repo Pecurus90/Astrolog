@@ -5,7 +5,7 @@ import datetime as dt
 import math
 import sqlite3
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -37,19 +37,27 @@ class Star:
     brightest: float
     faintest: float
     type: str = ""
+    fainter: Mapping[str, float] = field(default_factory=dict)  # magnitudes under its V, by band
+    on_galaxy: bool = False  # its frames are stacked, over a galaxy's light
 
 
 @dataclass(frozen=True, slots=True)
 class Rounds:
-    """One star's block: its bands in turn, the same exposure in each."""
+    """One star's block: its bands in turn, each with its exposure."""
 
     bands: tuple[str, ...]
-    exposure_s: float
-    most_s: float  # the longest by hand: over it its frames do not fit the block
+    exposures: tuple[float, ...]  # as the bands
+    most_s: float  # the longest by hand, in every band: over it its frames do not fit the block
     length: dt.timedelta
     computed: bool  # its exposure comes from the setup's own frames
     long: bool = False  # one series in one filter, not a few frames in each
     defocus: bool = False  # in focus it fills its pixel too soon for a series
+    frames: int = FRAMES  # in each band
+
+    @property
+    def exposure_s(self) -> float:
+        """The first band's."""
+        return self.exposures[0]
 
 
 def glasses(conn: sqlite3.Connection, rig: Rig, bands: Iterable[str] = BANDS) -> Glasses:
@@ -74,24 +82,33 @@ def _brightest(g: Glasses, band: str, star: Star) -> float:
 
 def rounds(g: Glasses, asked: Iterable[str], star: Star, rules: Rules) -> Rounds | None:
     """The block of a star; None: too bright or too faint for the setup in every filter asked."""
-    wanted = set(asked)
-    found = {
-        b: research_exposure.few_exposure(g.reaches[b], _brightest(g, b, star), star.faintest)
-        for b in g.by_band
-        if b in wanted
-    }
-    exposures = {b: e for b, e in found.items() if e is not None}
-    if not exposures:
-        return None
-    exposure = float(min(exposures.values()))  # one for all: no filter fills its pixels
+    wanted, most = set(asked), research_exposure.STACKED_MOST if star.on_galaxy else 1
+    exposures, frames = {}, FRAMES
+    for b in g.by_band:
+        if b not in wanted:
+            continue
+        reach = research_exposure.on_galaxy(g.reaches[b]) if star.on_galaxy else g.reaches[b]
+        faintest = star.faintest + star.fainter.get(b, 0.0)
+        exposure = research_exposure.few_exposure(reach, _brightest(g, b, star), faintest, most)
+        if exposure is None:
+            continue
+        exposures[b] = float(exposure)
+        if star.on_galaxy:
+            frames = max(frames, research_exposure.stack(reach, faintest, exposure))
+    return in_turn(g, exposures, frames, rules) if exposures else None
+
+
+def in_turn(g: Glasses, exposures: Mapping[str, float], frames: int, rules: Rules) -> Rounds:
+    """The block of so many frames in each band, one band after the other."""
     download, change = rules.setup.download_s or 0.0, rules.setup.filter_s or 0.0
     around = download + (change if len(exposures) > 1 else 0.0)  # what each frame takes besides
-    lap = len(exposures) * (exposure + around)
-    length = CELL * math.ceil(FRAMES * lap / CELL.total_seconds())
-    most = length.total_seconds() / (FRAMES * len(exposures)) - around
+    lap = sum(exposures.values()) + len(exposures) * around
+    length = CELL * math.ceil(frames * lap / CELL.total_seconds())
+    most = length.total_seconds() / (frames * len(exposures)) - around
     return Rounds(
-        tuple(exposures), exposure, float(int(min(most, research_exposure.LONGEST_S))), length,
-        all(g.reaches[b].measured for b in exposures),
+        tuple(exposures), tuple(exposures.values()),
+        float(int(min(most, research_exposure.LONGEST_S))), length,
+        all(g.reaches[b].measured for b in exposures), frames=frames,
     )  # fmt: skip
 
 
@@ -115,7 +132,7 @@ def series(  # noqa: PLR0913
             most = min(length.total_seconds() / frames - download, research_exposure.LONGEST_S)
             soft = research_exposure.defocus(reach, _brightest(g, b, star))
             return Rounds(
-                (b,), float(exposure), float(int(most)), length, reach.measured, True, soft
+                (b,), (float(exposure),), float(int(most)), length, reach.measured, True, soft
             )
     return None
 
@@ -127,14 +144,15 @@ def fits(s: Over, r: Rounds) -> bool:
 
 def candidate(row: sqlite3.Row, s: Over, g: Glasses, r: Rounds, kind: str) -> Candidate:
     """A star of a list with its block, one row a filter; what it asks is the caller's."""
-    # the row's seconds: its few frames, or the whole series
-    length = r.length if r.long else FRAMES * dt.timedelta(seconds=r.exposure_s)
-    lines = tuple(
-        one_row(g.by_band[b], r.exposure_s, length, research_exposure.binning(g.reaches[b]))
-        for b in r.bands
-    )
+    lines = []
+    for b, exposure_s in zip(r.bands, r.exposures, strict=True):
+        # the row's seconds: its few frames, or the whole series
+        length = r.length if r.long else r.frames * dt.timedelta(seconds=exposure_s)
+        bins = research_exposure.binning(g.reaches[b])
+        lines.append(one_row(g.by_band[b], exposure_s, length, bins))
     return Candidate(
-        row["id"], 0, 1, row["name"], row["ra_deg"], row["dec_deg"], lines, (), s.up, s.walled,
+        row["id"], 0, 1, row["name"], row["ra_deg"], row["dec_deg"], tuple(lines), (), s.up,
+        s.walled,
         s.roofed, np.repeat(s.ok[:, None], len(lines), axis=1), s.transit, closes=False, alt=s.alt,
         kind=kind,
     )  # fmt: skip

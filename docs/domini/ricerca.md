@@ -143,8 +143,10 @@ schermo: `RicercaInMoto.tsx`, prove `frontend/tests/ricerca-in-moto.test.tsx`.
   Una posa a mano oltre la scia di oggi (setup cambiato, moto riscaricato) scende al massimo di oggi.
 - **Durata**: un'ora (MPC: circa un'ora), meno se l'oggetto attraversa prima mezzo campo utile: la parte
   scritta nel setup (`field_pct`), vuota 80% del
-  lato corto (NEOCP Helper). Contano il cambio e due deviazioni della sua posizione. Un oggetto veloce
-  ha un blocco piu' corto, non piu' blocchi. Sotto 3 frame non si propone.
+  lato corto (NEOCP Helper). Contano il cambio e due deviazioni della sua posizione. Un oggetto che ci sta meno di 30 minuti
+  diventa due o tre blocchi di fila col suo nome, ognuno ricentrato (BAA, NEO follow-up 5.3: 30-60 minuti; 46.13.8). Sotto 3 frame per blocco non si propone.
+- **Dither** dei NEO (46.13.8): con almeno 11 frame da sommare (MPC, Tycho Tracker: minimo 11, dither «absolutely essential»), ogni 5 frame, o 10 sotto i 30 s; il suo
+  tempo e' nel conto. La scia ammessa va al plugin nei pixel del binning.
 - **Chi e' troppo debole** resta fuori: tre posizioni nel blocco, ognuna a segnale 5 volte il rumore coi
   frame sommati; senza frame misurati, fino a mag 18.
 - **Cielo**: buio della banda larga, altezza minima e bordi del sito, solo le ore date dall'MPC; dalla
@@ -217,7 +219,11 @@ sito; `GET /research/moving`, `POST /research/moving/refresh`.
 - **Blocco**: tutto il transito piu' due volte l'errore della previsione, con un'ora per lato (ExoClock I,
   4.1) e mai meno di mezz'ora (Conti 3.4). Se le ultime misure lo danno in anticipo o in ritardo (O-C) il
   blocco copre l'ora pubblicata e quella spostata; la riga lo dice da 5 minuti in su.
-- **Filtro**: rosso, poi luminanza o trasparente (ExoClock I, 4.1). Verde, blu e V non si usano.
+- **Filtro**: rosso, poi I o i', poi CBB (Conti 4.5), poi luminanza o trasparente (ExoClock I, 4.1). Verde, blu e V non si usano.
+- **Altezza e posa** (46.13.8): la stella sta sopra i 20 gradi per tutto il blocco (ExoClock I, 3.1.2). La posa non passa i due minuti (Exoplanet Watch 3.2, dal
+  rapporto del plugin: 30-120 s). La preparazione conta puntamento, fuoco e quattro prove alla posa massima, ognuna con risoluzione (15 s) e scaricamento; un tempo che
+  nessuno ha scritto ne' misurato vale quello solito (180, 300 e 5 s).
+- **Ricentro** (46.13.8): ogni serie in un filtro oltre due ore (ADR-002 del plugin, scelta 3) si ricentra se deriva di un ventesimo del lato corto, 1-10 primi.
 - **Telescopio**: fuori i pianeti che chiedono un diametro maggiore di quello scritto in Attrezzatura.
   Diametro non scritto: il pianeta si propone, prima chi chiede meno, e dice il diametro che serve (la pagina e il plugin dicono di scriverlo); nel
   piano entra solo a mano.
@@ -296,15 +302,16 @@ Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
   Vul, non HD 189733); l'altro sta nella nota e la trova per nome.
 - **«not active»** nelle note parla degli avvisi vecchi, scritti dopo quello che vale: si toglie. Resta se lo e' anche il
   primo avviso (b Per, SS Cyg, ASAS J190559-2109.4): l'AAVSO a quelle non da' priorita', quindi stanno gia' dietro.
-- **Filtri**: V per nome o il verde, B, R; I e U solo per nome (i filtri a colori valgono TB, TG, TR, AAVSO Guide 2022 p. 109).
+- **Filtri**: V per nome o il verde, B, R; I e U solo per nome. Ogni blocco della Ricerca dice i filtri col codice del rapporto: TB, TG, TR quelli a colori (AAVSO Guide
+  2022 p. 109), CV il trasparente, CBB, SR, SI; B e R senza TB e TR solo se il nome dice Johnson, Bessell o Cousins (`report_code`).
 - **Da seguire**: la cadenza sotto il giorno (5 stelle su 390 il 25/12/2026), o la nota che dice «time series», «light curve» o «cadence <10
   min» e non «snapshot». Una serie sola nel primo filtro chiesto che la misura (V, B, I, R, U), con la guida: un ciclo se sta fra una e
   cinque ore, se no 2,4 ore, la cadenza piu' corta del Target Tool. Un ciclo cosi' corto che cento
   punti l'uno non ci stanno resta fuori. Un blocco salvato di tre giri di una stella che ora va seguita esce dal piano. «Gia' ripresa» a nove decimi del blocco senza un buco, come le veloci.
 - **Il ritmo nell'avviso**: alcune note dicono solo «see Alert Notice for cadence». aavso.org non si legge da programma: la riga
   riporta la nota e porta all'avviso.
-- **Blocco** delle altre: tre giri, un frame per ogni filtro chiesto che la ruota ha, a un'ora qualunque, dopo minimi e transiti. Posa
-  una per tutti, la piu' corta fra i filtri, come le visite alle variabili. Nessuno dice quant'e' stanotte: non satura al suo massimo, e si
+- **Blocco** delle altre: tre giri, un frame per ogni filtro chiesto che la ruota ha, a un'ora qualunque, dopo minimi e transiti. Ogni
+  filtro ha la sua posa (46.13.8); a mano, una per tutti. Nessuno dice quant'e' stanotte: non satura al suo massimo, e si
   propone se si misura a meta' fra massimo e minimo.
 - **Ordine**: prima le prioritarie, poi chi aspetta da piu' cadenze nel filtro piu' indietro (fino a dieci), poi la piu'
   luminosa. Un piano prende da solo quelle gia' seguite e 5 nuove.
@@ -328,9 +335,14 @@ Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
 - **Fresca**: misurata da chiunque negli ultimi 30 giorni. La magnitudine e' quella, col suo giorno: mai «stanotte».
   La posa e la portata contano che intanto cala: 1,1 magnitudini in 15 giorni nel primo mese dal massimo (Phillips 1993),
   poi 0,01 al giorno (cobalto 56).
-- **Cadenza**: ogni 2 notti fino a 15 giorni dal giorno piu' luminoso, poi ogni 4 (Stahl et al. 2019, Lick: 1-2 vicino al
-  massimo, 2-4 dopo; i 15 giorni sono il dm15 di Phillips 1993).
-- **Blocco**: tre giri in V (o verde), B, R, I, quelli della ruota, come le campagne; a un'ora qualunque.
+- **Cadenza**: ogni 2 notti fino a 15 giorni dal giorno piu' luminoso, poi ogni 4: scelta nostra, piu' fitta della mediana di Lick, 5,4 giorni (Stahl
+  et al. 2019, riletto l'1/1/2027); i 15 giorni sono il dm15 di Phillips 1993.
+- **Blocco** (46.13.8): giri in V (o verde), B, R, I, quelli della ruota, a un'ora qualunque, ogni filtro con la sua posa: il B conta fino a 1,1 magnitudini di
+  meno nel mese dopo il massimo (Phillips et al. 1999). Il fondo e' doppio, la galassia brillante come un cielo buio (Freeman 1970). Giri da 3 a 16 (Richmond e
+  Vietje, JAAVSO 45, 2017: 5-16), quanti ne servono a un errore di 0,03 magnitudini, la sistematica di Stahl 2019; anche i deboli entrano sommando.
+- **La galassia da sola** (46.13.8): da togliere ai frame della supernova (Stahl 2019, 3.3: dopo che e' sparita, o da prima dell'esplosione). L'archivio del setup l'ha
+  gia' se un frame risolto in quei filtri la tiene nel campo due mesi prima del massimo; se no, un anno dopo l'ultima ripresa il piano la propone una volta, blocco
+  `supernova` col nome `SN ... template`, cinque giri alla posa piu' lunga. Chi l'utente ha seguito resta in tabella quando la pagina non la elenca piu'.
 - **Ordine**: chi si segue gia', le classificate, chi e' vicino al massimo, le piu' luminose. Un piano prende le seguite e 5 nuove.
 - **Gia' ripresa**: tre giri, come le campagne. La stessa notte il blocco resta nel piano, se la si vuole rifare.
 - **Un nome che cambia**: classificata, da «AT» passa a «SN» e porta con se' le notti gia' fatte, anche

@@ -117,7 +117,8 @@ def test_the_edges_of_frame_and_block(db, monkeypatch):
     portata = moving.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=9.0)
     monkeypatch.setattr(moving.research_exposure, "reach", lambda *a: portata)
     (m,) = con(1.0, (meta - 16) / 2)
-    assert (m.exposure_s, m.length) == (300, 15 * MIN)  # tre frame da cinque minuti, giusti
+    # due blocchi di tre frame da cinque minuti, giusti
+    assert (m.exposure_s, m.parts, m.length) == (300, 2, 30 * MIN)
     night_setup.write(db, key, {"slew_s": 0, "focus_s": 0, "download_s": 1})
     assert con(1.0, (meta - 16) / 2) == []  # con lo scaricamento sono due
 
@@ -126,8 +127,8 @@ def test_the_setup_s_own_streak_and_field_win(db):
     _, key = _setup(db, slew_s=0, focus_s=0, streak_px=2, field_pct=40)
     _oggetto(db, moto=50.0)
     m = _solo(db, key).moving
-    # meta' scia, meta' campo: 1173" a 50"/min sono 23 minuti
-    assert (m.streak_px, m.exposure_s, m.length) == (2, 3, 20 * MIN)
+    # meta' scia, meta' campo: 1173" a 50"/min sono 23 minuti, due volte
+    assert (m.streak_px, m.exposure_s, m.length) == (2, 3, 45 * MIN)
 
 
 def test_what_the_two_empty_fields_stand_for(db, monkeypatch):

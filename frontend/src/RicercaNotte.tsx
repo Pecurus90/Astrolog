@@ -22,6 +22,7 @@ import {
   massimoDellaPosa,
   nomeDi,
   oraDellEvento,
+  filtriNelRapporto,
   origineDellaPosa,
   RIFIUTO_RICERCA,
   rigaDellaSerie,
@@ -333,6 +334,7 @@ function EditorDelBlocco({ b, fai }: { b: Serie | Libero; fai: (d: AzioneRicerca
         <span className="al-testo al-testo--testo">{frameDellaSerie(b)}</span>
       </div>
       <span className="al-testo al-testo--nota al-testo--tenue">{origineDellaPosa(b)}</span>
+      <span className="al-testo al-testo--nota al-testo--tenue">{filtriNelRapporto(b)}</span>
       {libero && (
         <span className="al-testo al-testo--nota al-testo--tenue">{massimoDellaPosa(b)}</span>
       )}

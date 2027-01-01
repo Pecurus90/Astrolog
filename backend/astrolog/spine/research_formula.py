@@ -26,6 +26,31 @@ U_NAME, I_NAME = (
     re.compile(rf"^(?:(?:bessell?|johnson|cousins|photometric)\s+)?{x}$", re.IGNORECASE)
     for x in ("U", "Ic?")
 )
+# The same for the Sloan i': "SDSS i", "i'".
+SLOAN_I_NAME = re.compile(
+    r"^(?:sdss|sloan)[\s_-]*i['\u2032\u2019p]?$|^i['\u2032\u2019]$", re.IGNORECASE
+)
+# The Sloan r', an R all the same.
+_SLOAN_R_NAME = re.compile(
+    r"^(?:sdss|sloan)[\s_-]*r['\u2032\u2019p]?$|^r['\u2032\u2019]$", re.IGNORECASE
+)
+# The "exoplanet" filter, which stops the blue alone.
+CBB_NAME = re.compile(r"\bCBB\b|blue[\s_-]*block|exoplanet", re.IGNORECASE)
+# A photometric B or R by its name; without one it is a colour set's.
+_JOHNSON_NAME = re.compile(
+    r"^(?:bessell?|johnson|cousins|photometric)\s+([BR])c?$|^([R])c$", re.IGNORECASE
+)
+# The code of a filter in a report to the AAVSO, by its name, then by its passband.
+# [C AAVSO Guide 2022 p. 109: TB, TG, TR; AAVSO Exoplanet WebObs, app. B: CV, CBB, SR, SI]
+_CODES = ((V_NAME, "V"), (U_NAME, "U"), (I_NAME, "I"), (_SLOAN_R_NAME, "SR"), (SLOAN_I_NAME, "SI"),
+          (CBB_NAME, "CBB"))  # fmt: skip
+# A colour set's filters, and a colour camera's green.
+_TRICOLOUR: dict[str, str] = {
+    Passband.R: "TR", Passband.G: "TG", Passband.B: "TB", Passband.OSC: "TG",
+    Passband.OSC_UVIR: "TG",
+}  # fmt: skip
+# All the light, its zero point V's.
+_UNFILTERED = "CV"  # [C AAVSO Exoplanet WebObs, app. B]
 # Photons a second on a square centimetre from a star of V = 0, by band.
 # [C SVO Filter Profile Service, Generic/Bessell: Vega zero point times W_eff over h c / lambda]
 _PHOTONS = {"U": 4.68e5, "B": 1.297e6, "V": 8.88e5, "R": 1.114e6, "I": 6.76e5}
@@ -125,10 +150,19 @@ class Rig(NamedTuple):
 
 def band_of(glass: Filter) -> str | None:
     """The photometric band a filter stands for; None: it lets all the light through."""
-    for band, name in (("V", V_NAME), ("U", U_NAME), ("I", I_NAME)):
+    for band, name in (("V", V_NAME), ("U", U_NAME), ("I", I_NAME), ("I", SLOAN_I_NAME)):
         if name.search(glass.name):
             return band
     return _BANDS.get(glass.passband)
+
+
+def report_code(name: str | None, passband: str | None) -> str:
+    """What a report calls a filter: a colour set's R is no Cousins R, and is said TR."""
+    said = name or ""
+    if (johnson := _JOHNSON_NAME.search(said)) is not None:
+        return (johnson[1] or johnson[2]).upper()
+    named = next((code for pattern, code in _CODES if pattern.search(said)), None)
+    return named or _TRICOLOUR.get(passband or "", _UNFILTERED)
 
 
 def redder_mag(glass: Filter, type_: str) -> float:

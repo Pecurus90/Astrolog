@@ -108,6 +108,9 @@ class Moving:
     ra: np.ndarray  # per instant, degrees
     dec: np.ndarray
     settled: bool = True  # once done it comes last; False: one night only, a second is wanted
+    dither_every: int = 0  # frames between two dithers; 0: none
+    dither_s: float = 0.0  # what each takes
+    parts: int = 1  # blocks in a row for N.I.N.A., the object found and centred again in each
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,6 +173,8 @@ class Supernova:
     most_s: float  # the longest by hand: over it its frames do not fit the block
     length: dt.timedelta
     computed: bool  # its exposure comes from the setup's own frames
+    alone: bool = False  # gone by now: its galaxy is shot without it
+    galaxy_night: str | None = None  # the archive's last night of its galaxy before it blew up
 
 
 @dataclass(frozen=True)

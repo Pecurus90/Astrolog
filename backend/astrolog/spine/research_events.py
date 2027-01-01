@@ -7,6 +7,7 @@ import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from typing import Final
 
 import numpy as np
 
@@ -22,7 +23,9 @@ from .night_compose import Block, Rules
 from .night_sky import Candidate, Event, Line, NightSky, Planet, open_sky, shown
 from .planner_create import Filter, rig_filters
 from .research_exposure import Reach
+from .research_formula import CBB_NAME as _CBB
 from .research_formula import I_NAME as _I
+from .research_formula import SLOAN_I_NAME as _SLOAN_I
 from .research_formula import U_NAME as _U
 from .research_formula import V_NAME as _V
 from .research_formula import Rig
@@ -122,7 +125,10 @@ RED_STAR: Order = (
     _V, _GREEN, _COLOUR_CAMERA, frozenset({Passband.B}), _I, _RED,
 )  # fmt: skip
 # A transit: its timing is the better the redder; green and blue are not for it.
-RED_FIRST: Order = (_RED, _CLEAR)  # [C ExoClock I 4.1: R or I, else luminance or clear]
+# [C ExoClock I 4.1: R or I Cousins, else luminance or clear; Conti 4.5: r', i', CBB]
+RED_FIRST: Order = (_RED, _I, _SLOAN_I, _CBB, _CLEAR)
+# A transit is shot with its star over this all along.
+TRANSIT_ALT_DEG: Final = 20.0  # [C ExoClock I 3.1.2: at least 20 degrees above the horizon]
 
 # The filters an AAVSO campaign asks for, with what stands for each: a colour set's green, blue and
 # red are observed as TG, TB and TR.
@@ -140,9 +146,11 @@ _ORDERS = {MINIMUM: PHOTOMETRIC, TRANSIT: RED_FIRST}
 
 def _rank(f: Filter, order: Order) -> int | None:
     """A filter's place in an order; None: not in it."""
-    named = next((p for p in (_V, _U, _I) if p.search(f.name)), None)
-    if named is not None:
-        return order.index(named) if named in order else None
+    named = next((p for p in (_V, _U, _I, _SLOAN_I, _CBB) if p.search(f.name)), None)
+    if named in order:
+        return order.index(named)
+    if named in (_V, _U, _I, _SLOAN_I):  # blue blocking lets nearly all the light through
+        return None
     groups = ((k, g) for k, g in enumerate(order) if isinstance(g, frozenset))
     return next((k for k, g in groups if f.passband in g), None)
 
@@ -428,10 +436,11 @@ def _candidate(night: Night, x: _Seen, glass: Filter, reach: Reach) -> Candidate
     """The minimum with its block and its row, or why it does not fit whole or the setup cannot
     measure the star."""
     up, walled, roofed = open_sky(x.alt, x.az, night.site, night.rules.prefs)
-    event = _event(night, x, up, reach.measured)
+    high = up & (x.alt >= TRANSIT_ALT_DEG) if x.row["kind"] == TRANSIT else up
+    event = _event(night, x, high, reach.measured)
     if isinstance(event, Miss):
         return event
-    series_s = (event.last - event.first).total_seconds()
+    series_s = series_seconds(event, x.row["kind"])
     bright, soft = x.row["mag_max"], not event.flip  # a flip focuses again
     exposure = research_exposure.start_exposure(reach, bright, x.row["mag_min"], series_s, soft)
     if exposure is None:
@@ -446,6 +455,13 @@ def _candidate(night: Night, x: _Seen, glass: Filter, reach: Reach) -> Candidate
         up, walled, roofed, (up & night.dark)[:, None], x.transit, closes=False, alt=x.alt,
         event=event, kind=row["kind"], defocus=soft and research_exposure.defocus(reach, bright),
     )  # fmt: skip
+
+
+def series_seconds(e: Event, kind: str) -> float:
+    """The seconds an event's exposure is cut from; a transit's give two minutes at most."""
+    most = research_exposure.TRANSIT_S * research_exposure.FRAMES_LEAST
+    shot = (e.last - e.first).total_seconds()
+    return min(shot, most) if kind == TRANSIT else shot
 
 
 def _event(night: Night, x: _Seen, up: np.ndarray, computed: bool) -> Event | Miss:

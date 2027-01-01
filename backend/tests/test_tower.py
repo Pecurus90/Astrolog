@@ -327,7 +327,7 @@ def test_a_transit_starts_when_the_plugin_was_told(banco, monkeypatch):
     normale = banco.piano(rig)["blocchi"][0]["inizio"]
     assert _utc(banco.scheda()["next"][0]["at"]) == _utc(normale)
     monkeypatch.setattr(Candidate, "series", True)
-    monkeypatch.setattr(night_answer, "_trials", lambda p: dt.timedelta())
+    monkeypatch.setattr(night_answer, "_before", lambda n, p: SCARTO)
     monkeypatch.setattr(night_answer, "_measured", lambda *_: {})
     banco.piano(rig)
     assert _utc(banco.scheda()["next"][0]["at"]) == _utc(normale) + SCARTO

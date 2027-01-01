@@ -1201,6 +1201,18 @@ stella che satura in meno di mezzo minuto la si riprende meglio **sfocata**: l'a
 guardando l'ultimo autofocus, e poi misura la posa sulla stella vera. Quei frame hanno stelle larghe apposta e non contano
 quando l'app guarda quanto sono nitide le tue immagini.
 
+**I filtri nel rapporto.** Aperto un blocco, la pagina dice ogni filtro col codice da scrivere all'AAVSO e la sua posa: il rosso
+di un set RGB e' *TR*, non *R*; il verde *TG*, il blu *TB*, la luminanza *CV*. Solo i filtri fotometrici, col nome che lo
+dice (*Johnson B*, *Rc*, *V*), hanno la lettera sola.
+
+**La galassia di una supernova.** Una supernova sta dentro la luce della sua galassia, e per misurarla bene quella luce va
+tolta. Serve un'immagine della galassia senza di lei, con lo stesso setup e gli stessi filtri. Se nel tuo archivio c'e'
+gia', la pagina ti dice la notte. Se no l'app te la propone un anno dopo la tua ultima ripresa, col nome della supernova e
+*template*.
+
+**Gli asteroidi veloci.** Se un asteroide esce dal campo in meno di mezz'ora, il suo blocco si divide in due o tre di fila:
+N.I.N.A. chiede ogni volta dov'e' e lo rimette al centro.
+
 **L'ora del computer.** Un transito o un minimo valgono per l'ora in cui succedono, e un asteroide veloce per il posto in cui
 sta a quell'ora. A ogni avvio della sequenza il plugin misura di quanto sbaglia l'orologio del PC: lo trovi nel diario della
 notte, e se e' troppo per un oggetto c'e' scritto *ora non affidabile per* e il suo nome.

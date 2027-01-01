@@ -358,10 +358,10 @@ def test_the_plugin_gets_when_to_prepare_and_the_exposure_s_limits(client, db):
     (b,) = piano["blocchi"]
     assert (b["tipo"], b["nome"], b["guida"], b["flip"]) == ("transito", "X-1b", True, False)
     assert b["fasce"][0]["inizio"] == b["inizio"]
-    # tre ore in 50 punti: 216 s; quattro prove di quella posa, piu' puntamento e fuoco
-    assert (b["posa_max_s"], b["picco_pct"]) == (216, 45)
+    # al massimo due minuti; quattro prove, risolte e scaricate, piu' il cambio
+    assert (b["posa_max_s"], b["picco_pct"]) == (120, 45)
     prima = _ora(b["inizio"]) - _ora(b["preparazione"])
-    assert prima == dt.timedelta(minutes=6, seconds=4 * 216)
+    assert prima == dt.timedelta(minutes=6, seconds=4 * (120 + 20))
     assert piano["avvisi"] == [a for a in piano["avvisi"] if "transiti" not in a]
     avvio = _ora(piano["notte"]["avvio"]["ora_utc"].replace("Z", "+00:00"))
     assert avvio + 10 * MIN <= _ora(b["preparazione"])
@@ -413,7 +413,7 @@ def test_a_meridian_after_the_series_does_not_hold_the_preparation(client, db):
     db.commit()
     (b,) = _chiedi(client, rig)["blocchi"]
     prima = _ora(b["inizio"]) - _ora(b["preparazione"])
-    assert (b["flip"], prima) == (False, dt.timedelta(minutes=6, seconds=4 * 216))
+    assert (b["flip"], prima) == (False, dt.timedelta(minutes=6, seconds=4 * (120 + 20)))
 
 
 def _alla_stessa_ora(db):
@@ -469,7 +469,7 @@ def test_the_preparation_waits_for_the_block_before(client, db):
     minimo, transito = _chiedi(client, rig)["blocchi"]
     assert (minimo["tipo"], transito["tipo"]) == ("minimo", "transito")
     vuoto = _ora(transito["inizio"]) - _ora(minimo["fine"])
-    attesa = min(vuoto, dt.timedelta(minutes=6, seconds=4 * 72))
+    attesa = min(vuoto, dt.timedelta(minutes=6, seconds=4 * (72 + 20)))
     assert _ora(transito["inizio"]) - _ora(transito["preparazione"]) == attesa
     assert _ora(minimo["preparazione"]) < _ora(minimo["inizio"])
 

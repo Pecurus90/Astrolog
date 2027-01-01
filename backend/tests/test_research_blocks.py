@@ -100,7 +100,7 @@ def test_with_measured_frames_the_star_s_width_is_the_streak(db, monkeypatch):
     [
         (2.0, None, 60),
         (50.0, None, 40),  # 2347" di mezzo campo utile in 46,9 minuti, 6 di cambio
-        (50.0, 500.0, 20),  # due deviazioni tolgono 1000"
+        (50.0, 500.0, 45),  # due deviazioni tolgono 1000": 20,9 minuti, due volte col cambio
         (50.0, 950.0, None),
         (2.0, 1200.0, None),  # potrebbe essere fuori dal campo
     ],
@@ -137,7 +137,7 @@ def test_with_measured_frames_the_setup_s_own_limit(db, monkeypatch):
     _, key = _setup(db)
     _oggetto(db, mag=20.0, moto=2.0)
     m = _con_portata(db, key, monkeypatch, 1e8).moving
-    frame = int(m.length.total_seconds() // m.exposure_s)
+    frame = int(m.length.total_seconds() // (m.exposure_s + 45 / m.dither_every))
     soglia = 5 * 10**8 / (frame * m.exposure_s / 3) ** 0.5
     assert _con_portata(db, key, monkeypatch, soglia * 1.01) is not None
     assert _con_portata(db, key, monkeypatch, soglia * 0.99) is None

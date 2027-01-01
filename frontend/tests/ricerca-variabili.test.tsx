@@ -45,6 +45,7 @@ const BLOCCO: Visita = {
   exposure_most_s: 95,
   frames: 5,
   binning: 2,
+  filters: [{ name: "V", code: "V", exposure_s: 45 }],
 }
 const TROVATA: StellaTrovata = { ...NESSUNA, kind: "variabile", name: "R Leo" }
 

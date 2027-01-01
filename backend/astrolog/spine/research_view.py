@@ -18,6 +18,7 @@ from .night_answer import shared_view
 from .night_plan import Night, Saved
 from .night_sky import Candidate, Event, Moving
 from .night_view import Planned, at, flip_view, planned
+from .research_formula import report_code
 
 # An object's own page in the official register. [C Transient Name Server: object pages]
 _TNS = "https://www.wis-tns.org/object/"
@@ -104,7 +105,7 @@ def _moving_block(n: Night, p: Planned) -> dict:
 
 
 def _block(n: Night, p: Planned, computed: bool) -> dict:
-    """What a block of any kind shows; a campaign's filters share its exposure."""
+    """What a block of any kind shows; `exposure_s` is its first filter's."""
     b, c = p.block, p.cand
     line = c.lines[0]
     frames = night_block.count(b, p.bands, c, n.rules, wheel=len(c.lines) > 1).frames
@@ -115,6 +116,14 @@ def _block(n: Night, p: Planned, computed: bool) -> dict:
         "end": at(n, b.end),
         "altitude": night_timeline.altitude(n, p),
         "filter": ", ".join(ln.filter_name for ln in c.lines if ln.filter_name) or None,
+        "filters": [
+            {
+                "name": ln.filter_name,
+                "code": report_code(ln.filter_name, ln.passband),
+                "exposure_s": ln.exposure_s,
+            }
+            for ln in c.lines
+        ],
         "exposure_s": line.exposure_s,
         "exposure_from": _exposure_from(p, computed),
         "frames": sum(frames.values()),
@@ -275,6 +284,8 @@ def _of_supernova(c: Candidate) -> dict:
         "cadence_days": x.cadence_days,
         "last": x.last,
         "url": _TNS + x.designation,
+        "alone": x.alone,
+        "galaxy_night": x.galaxy_night,
     }
 
 

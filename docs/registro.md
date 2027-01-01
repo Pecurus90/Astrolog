@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 990; senza fonte: 0.
-Fonti: C norma: 405; U usanza: 17; D metodo: 121; M misura: 31; P decisione: 75; T tecnico: 349.
+Valori: 1009; senza fonte: 0.
+Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75; T tecnico: 354.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -113,6 +113,7 @@ Fonti: C norma: 405; U usanza: 17; D metodo: 121; M misura: 31; P decisione: 75;
 | NightSetupIn.field_pct | `le=100,` | T |
 | NightSetupIn.guide_loss_pct | `ge=5,` | T |
 | NightSetupIn.guide_loss_pct | `le=100,` | T |
+| PluginBlock.recentre_arcmin | `le=10,` | D notte-col-plugin.md par. 6: 1 to 10 |
 | PluginBlock.exposure_most_s | `ge=3,` | D notte-col-plugin.md par. 6: over an exposure of 2 s at least |
 | PluginBlock.peak_pct | `ge=20,` | D notte-col-plugin.md par. 6: 20 to 80 |
 | PluginBlock.peak_pct | `le=80,` | D notte-col-plugin.md par. 6: 20 to 80 |
@@ -1853,6 +1854,10 @@ Fonti: C norma: 405; U usanza: 17; D metodo: 121; M misura: 31; P decisione: 75;
 |---|---|---|
 | PEAK_PCT | `45` | M |
 | TRIALS | `4` | U AstroLog plugin, "Calculate exposure time" |
+| SOLVE_S | `15` | T |
+| USUAL_S | `{"slew_s": 180, "focus_s": 300, "download_s": 5}` | D trial_plan.py: over real nights |
+| RECENTRE_AFTER | `dt.timedelta(hours=2)` | D the plugin's ADR-002, choice 3 |
+| (_DRIFT_SHARE, _DRIFT_ARCMIN) | `0.05, (1, 10)` | T; D ACCORDO R3 |
 
 ### spine/night_clock.py
 
@@ -2034,6 +2039,7 @@ Fonti: C norma: 405; U usanza: 17; D metodo: 121; M misura: 31; P decisione: 75;
 | simbolo | valore | fonte |
 |---|---|---|
 | HOLE_MOST | `0.1` | D ricerca.md, "Gia' fatta": a tenth of it, edges too |
+| _HOLE_MOVING | `0.25` | T |
 
 ### spine/research_events.py
 
@@ -2047,6 +2053,7 @@ Fonti: C norma: 405; U usanza: 17; D metodo: 121; M misura: 31; P decisione: 75;
 | BASE_BEST_D | `60 / 1440` | C ExoClock I 4.1: one hour before and after |
 | SIGMAS | `2` | C two standard deviations hold 95 % of the errors |
 | INCH_MM | `25.4` | C the international inch |
+| TRANSIT_ALT_DEG | `20.0` | C ExoClock I 3.1.2: at least 20 degrees above the horizon |
 
 ### spine/research_exposure.py
 
@@ -2056,6 +2063,9 @@ Fonti: C norma: 405; U usanza: 17; D metodo: 121; M misura: 31; P decisione: 75;
 | LONGEST_S | `300` | C AAVSO Guide 2022: time series from 30 s to 5 min |
 | ERROR_MOST_MAG | `0.054` | C AAVSO Guide 2022 p. 99: signal to noise over 20 |
 | ENOUGH_MAG | `0.01` | C AAVSO CCD Observing Manual 2011 pp. 19, 24: .01 mag, error 1/(S/N) |
+| STACK_MAG | `0.03` | C Stahl et al. 2019: 0.03 mag of systematic uncertainty in BVRI |
+| STACKED_MOST | `16` | C Richmond and Vietje, JAAVSO 45 (2017): 5 to 16 a filter |
+| TRANSIT_S | `120` | D the plugin's research, Exoplanet Watch Observer's Manual 3.2: 30 to 120 s |
 | _MAG | `2.5 / math.log(10)` | C Pogson: m = -2.5 log10 F |
 | FRAMES_LEAST | `50` | D piano-della-notte.md: enough points on both branches |
 | A_CYCLE | `100` | C AAVSO Guide 2022 8.2: one every hundredth of the period |
@@ -2104,6 +2114,11 @@ Fonti: C norma: 405; U usanza: 17; D metodo: 121; M misura: 31; P decisione: 75;
 | FIELD_PCT | `80` | U NEOCP Helper, SensorAreaUsage: 0.8 |
 | POSITIONS | `3` | C MPC, Reporting Observations: at least three observations a night |
 | ARC_MIN | `60` | C MPC, Reporting Observations: over a period of an hour or so |
+| ARC_LEAST_MIN | `30` | C BAA, NEO follow-up 5.3: 30 to 60 minutes |
+| PARTS_MOST | `3` | C BAA, NEO follow-up 5.3: a fast one is centred again along its track |
+| STACK_LEAST | `11` | C MPC, Tycho Tracker: minimum 11; dithering "absolutely essential" |
+| (DITHER_EVERY, LONG_S) | `(5, 10), 30` | D the plugin's ACCORDO: 5 to 10, or it takes half the time |
+| DITHER_S | `45` | D trial_plan.py: 35-61 s over real nights |
 | SNR_LEAST | `5` | T |
 | START_MAG | `18.0` | T |
 | HEAD_FAINTER_MAG | `3.0` | T |
@@ -2125,10 +2140,14 @@ Fonti: C norma: 405; U usanza: 17; D metodo: 121; M misura: 31; P decisione: 75;
 | simbolo | valore | fonte |
 |---|---|---|
 | FRESH | `dt.timedelta(days=30)` | C Bright Supernova: "*", more than a month old |
-| (NEAR_EVERY_D, LATER_EVERY_D) | `2, 4` | C Stahl et al. 2019: 1-2 days near it, 2-4 thereafter |
+| (NEAR_EVERY_D, LATER_EVERY_D) | `2, 4` | T |
 | NEAR_DAYS | `15` | C Phillips 1993: dm15, the decline of a type Ia in its first 15 days |
 | (FADE_FIRST_MAG, FADE_LATER_MAG) | `1.1 / NEAR_DAYS, 0.0098` | C Phillips 1993; Co-56, 77.2 days |
 | FADE_FIRST | `2 * dt.timedelta(NEAR_DAYS)` | C Phillips 1993, fig. 1: a type Ia's break at 30 |
+| REDDENS_MAG | `1.1` | C Phillips et al. 1999, eq. 1: B-V 1.08 thirty days after the maximum |
+| GONE | `dt.timedelta(days=365)` | C Stahl et al. 2019 3.3: once faded beyond detection; T the year |
+| GALAXY_FRAMES | `5` | C Richmond and Vietje, JAAVSO 45 (2017): 5 in each passband |
+| BEFORE | `dt.timedelta(days=60)` | T |
 
 ### spine/research_visits.py
 

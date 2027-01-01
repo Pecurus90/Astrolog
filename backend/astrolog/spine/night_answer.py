@@ -11,6 +11,7 @@ import numpy as np
 
 from ..clock import iso_z, parse_iso
 from ..db import config
+from ..units import ARCMIN_PER_DEG
 from ..vocab.filters import MoonBand
 from . import (
     guide_limit,
@@ -18,6 +19,7 @@ from . import (
     night_compose,
     night_flats,
     night_timeline,
+    research_events,
     research_exposure,
     research_visits,
     research_words,
@@ -32,6 +34,14 @@ from .night_view import Planned, at, block_view, planned, proposals, weather
 PEAK_PCT = 45  # [M]
 # Frames of the longest exposure N.I.N.A. may take to measure the right one.
 TRIALS = 4  # [U AstroLog plugin, "Calculate exposure time"]
+# A trial's plate solve, seconds: N.I.N.A. finds the star by it.
+SOLVE_S = 15  # [T]
+# The seconds of a step nobody wrote nor measured, before a series.
+USUAL_S = {"slew_s": 180, "focus_s": 300, "download_s": 5}  # [D trial_plan.py: over real nights]
+# A series longer than this may drift: the plugin centres it again past a part of the field.
+RECENTRE_AFTER = dt.timedelta(hours=2)  # [D the plugin's ADR-002, choice 3]
+# That part of the field's short side, and the arcminutes the plugin takes.
+_DRIFT_SHARE, _DRIFT_ARCMIN = 0.05, (1, 10)  # [T] far over a guided night's; [D ACCORDO R3]
 # The plugin wants `preparazione` before `inizio`, also with no time written for the change.
 _A_SECOND = dt.timedelta(seconds=1)
 
@@ -50,8 +60,8 @@ def _first_shot(n: Night, blocks: Sequence[Planned]) -> dt.datetime | None:
         return None
     if not blocks:
         return f.start.at
-    lead = dt.timedelta(seconds=n.timing.start_s + n.timing.change_s)
-    return max(f.start.at, min(p.block.start - _trials(p) for p in blocks) - lead)
+    lead = dt.timedelta(seconds=n.timing.start_s)
+    return max(f.start.at, min(p.block.start - _before(n, p) for p in blocks) - lead)
 
 
 def _edge(n: Night, edge: Edge | None, slid: dt.datetime | None) -> dict | None:
@@ -214,6 +224,8 @@ def plugin(  # noqa: PLR0913
     for i, p in enumerate(blocks):
         if p.cand.series:
             out_blocks[i] |= _measured(n, p, blocks[i - 1].block.end if i else None)
+    pairs = zip(blocks, out_blocks, strict=True)
+    out_blocks = [x for p, b in pairs for x in _in_parts(n, p, b, change)]
     filters = list(wheel.values()) if has_wheel and wheel is not None else None
     research = n.kind == NightKind.RESEARCH
     left = [] if research else _left_out(n, blocks, has_wheel)
@@ -336,10 +348,17 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
         p.cand.campaign is not None or p.cand.supernova is not None
     ):  # its few frames need the guide only when they are long
         series = p.cand.campaign is not None and p.cand.campaign.series
-        long = series or p.cand.lines[0].exposure_s > research_exposure.START_S
+        longest = max(ln.exposure_s for ln in p.cand.lines)
+        long = series or longest > research_exposure.START_S
         own = {"guida": long, "flip": False}
     if m is not None:
-        own = {"guida": True, "flip": False, "sorgente": m.source, "strisciata_max_px": m.streak_px}
+        # in the file's pixels: NEOCP Helper counts those, two by two when binned
+        streak = max(1, m.streak_px // p.cand.lines[0].binning)
+        own = {"guida": True, "flip": False, "sorgente": m.source, "strisciata_max_px": streak}
+        if m.dither_every:
+            own["dither"] = True
+            for row in (row for band in bands for row in band["righe"]):
+                row["pose_per_giro"] = m.dither_every
     return {
         "tipo": p.block.kind,
         "progetto_id": None if own else p.block.project_id,
@@ -353,22 +372,44 @@ def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -
     }
 
 
+def _in_parts(n: Night, p: Planned, whole: dict, change: dt.timedelta) -> list[dict]:
+    """A fast object's block as so many in a row, each with its change: N.I.N.A. asks where it is
+    and centres it again. Any other stays one."""
+    parts = 1 if p.cand.moving is None else p.cand.moving.parts
+    if parts == 1:
+        return [whole]
+    start = p.block.start - change
+    each = dt.timedelta(seconds=int((p.block.end - start).total_seconds()) // parts)
+    out = []
+    for k in range(parts):
+        span = {"inizio": at(n, start + k * each), "fine": at(n, start + (k + 1) * each)}
+        out.append({**whole, **span, "fasce": [{**x, **span} for x in whole["fasce"]]})
+    return out
+
+
 def _exposure_most(p: Planned) -> int:
     """Seconds a series' measured exposure must stay under, always over the plan's own."""
     e, free = p.cand.event, p.cand.free
     if e is not None:
-        most = research_exposure.longest_exposure((e.last - e.first).total_seconds())
+        seconds = research_events.series_seconds(e, p.block.kind)
+        most = research_exposure.longest_exposure(seconds)
     else:
         assert free is not None  # a series has its hour, or any it is up
         most = free.most_s
     return max(int(most), int(p.bands[0].rows[0][0].exposure_s) + 1)
 
 
-def _trials(p: Planned) -> dt.timedelta:
-    """The time N.I.N.A. takes to measure a series' exposure; no other block has it."""
+def _before(n: Night, p: Planned) -> dt.timedelta:
+    """What comes before a block: its change; for a series the trials of its exposure too, each
+    solved and downloaded, and a time nobody wrote takes its usual seconds."""
+    s = n.setup
     if not p.cand.series:
-        return dt.timedelta()
-    return dt.timedelta(seconds=TRIALS * _exposure_most(p))
+        return dt.timedelta(seconds=n.timing.change_s)
+    steps = (x if x is not None else USUAL_S[k] for k, x in (
+        ("slew_s", s.slew_s), ("focus_s", s.focus_s)))  # fmt: skip
+    download = USUAL_S["download_s"] if s.download_s is None else s.download_s
+    trial = _exposure_most(p) + download + SOLVE_S
+    return dt.timedelta(seconds=math.ceil(sum(steps) + TRIALS * trial))
 
 
 def _measured(n: Night, p: Planned, free_from: dt.datetime | None) -> dict:
@@ -379,7 +420,7 @@ def _measured(n: Night, p: Planned, free_from: dt.datetime | None) -> dict:
         edges = night_compose.bounds(n.sky, n.timing)
         assert edges is not None  # the night has a block
         free_from = n.sky.at(edges[0]) - change
-    wanted = p.block.start - change - _trials(p)
+    wanted = p.block.start - _before(n, p)
     e, zone = p.cand.event, night_block.flip_zone(n.setup, p.cand.transit)
     if e is not None and not e.flip and zone is not None and zone[1] < p.block.start:
         # whole second after it: no fractions in the plugin's hours
@@ -389,7 +430,18 @@ def _measured(n: Night, p: Planned, free_from: dt.datetime | None) -> dict:
         "posa_max_s": _exposure_most(p),
         "picco_pct": PEAK_PCT,
         "sfocare": p.cand.defocus,
+        **_recentre(n, p),
     }
+
+
+def _recentre(n: Night, p: Planned) -> dict:
+    """How far a long series may drift before it is centred again; nothing for a short one, or
+    while the setup's field is not known."""
+    if n.field_deg is None or p.block.end - p.block.start <= RECENTRE_AFTER:
+        return {}
+    least, most = _DRIFT_ARCMIN
+    drift = round(min(n.field_deg) * ARCMIN_PER_DEG * _DRIFT_SHARE)
+    return {"ricentro_arcmin": min(most, max(least, drift))}
 
 
 def _plugin_rows(rows: Sequence[tuple[Line, int]], has_wheel: bool) -> list[dict]:

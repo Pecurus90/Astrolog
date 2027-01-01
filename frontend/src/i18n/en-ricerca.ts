@@ -200,6 +200,14 @@ export const enRicerca = {
   "research.supernova.mag": "mag {mag} on {giorno}",
   "research.supernova.peak": "Brightest so far mag {mag}, on {giorno}. A visit every {n} days.",
   "research.supernova.page": "Transient Name Server",
+  "research.supernova.alone":
+    "It has been gone for a year: its galaxy is shot alone, to subtract from your frames of back then.",
+  "research.supernova.galaxy": "Its galaxy without it is already in your archive: {giorno}.",
+  "research.supernova.galaxy.later":
+    "The app proposes its galaxy alone a year after your last visit.",
+  "research.filters": "Filters in the AAVSO report: {filtri}.",
+  "research.filters.one": "{nome} ({codice}) {s} s",
+  "research.filters.bare": "no filter",
   "research.supernova.how":
     "First those you already follow, then the classified near their maximum, then the brightest.",
   "research.supernova.none": "No supernova is within this rig’s reach tonight.", // glifo-ok: text

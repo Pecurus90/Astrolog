@@ -236,7 +236,8 @@ def test_the_rounds_count_a_change_only_between_filters(
     vetri = research_rounds.glasses(db, night_plan.rig_of(db, key))
     stella = research_rounds.Star(12.0, 12.0)
     giri = research_rounds.rounds(vetri, filtri, stella, _notte(db, key).rules)
-    assert giri == research_rounds.Rounds(tuple(filtri), 60.0, massima, durata * MIN, False)
+    pose = (60.0,) * len(filtri)
+    assert giri == research_rounds.Rounds(tuple(filtri), pose, massima, durata * MIN, False)
 
 
 def test_the_candidate_is_the_star_with_its_path(db):
@@ -244,7 +245,7 @@ def test_the_candidate_is_the_star_with_its_path(db):
     _elenco(db, _riga())
     (r,) = research_supernovae.named(db)
     vetri = research_rounds.glasses(db, night_plan.rig_of(db, key), ("V",))
-    giri = research_rounds.Rounds(("V",), 60.0, 100.0, 5 * MIN, False)
+    giri = research_rounds.Rounds(("V",), (60.0,), 100.0, 5 * MIN, False)
     quando = dt.datetime(2026, 12, 24, 22, tzinfo=dt.UTC)
     su, muro, tetto, buone = (np.array(x, bool) for x in ([1, 1], [0, 1], [1, 0], [1, 1]))
     s = research_visits.Over(0, np.array([40.0, 41.0]), su, muro, tetto, buone, quando)
@@ -252,7 +253,7 @@ def test_the_candidate_is_the_star_with_its_path(db):
     assert (c.panel, c.panel_count, c.stars, c.closes, c.transit) == (0, 1, (), False, quando)
     assert (c.up is su, c.walled is muro, c.roofed is tetto, c.alt is s.alt) == (True,) * 4
     assert research_rounds.fits(s, giri)  # due caselle da cinque minuti
-    lunghi = research_rounds.Rounds(("V",), 60.0, 100.0, 10 * MIN, False)
+    lunghi = research_rounds.Rounds(("V",), (60.0,), 100.0, 10 * MIN, False)
     assert not research_rounds.fits(s, lunghi)
 
 
@@ -283,9 +284,9 @@ def test_how_faint_it_may_have_become_since_anybody_measured_it(vista, massimo, 
 
 
 def test_one_that_has_faded_out_of_reach_is_not_proposed(db):
-    """A 15,8 un 10 cm arriva; venti giorni dopo il massimo non piu'."""
+    """A 17 un 10 cm arriva sommando sedici frame; venti giorni dopo il massimo non piu'."""
     _, key = _setup(db, *RUOTA)
-    fresca = {"Last Observed": "2026/12/24", "Max Mag Date": "2026/12/24", "Latest Mag": "15.8"}
+    fresca = {"Last Observed": "2026/12/24", "Max Mag Date": "2026/12/24", "Latest Mag": "17.0"}
     vecchia = fresca | {"Last Observed": "2026/12/04", "Max Mag Date": "2026/12/04"}
     _elenco(db, _riga("2026aa", **vecchia), _riga("2026ab", **fresca))
     assert _nomi(db, key) == ["SN 2026ab"]

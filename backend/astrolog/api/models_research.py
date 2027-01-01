@@ -59,6 +59,16 @@ class Planet(BaseModel):
     )
 
 
+class FilterShot(BaseModel):
+    """A filter of a block: its name, its code in a report, its exposure."""
+
+    name: str | None
+    code: Literal[
+        "U", "B", "V", "R", "I", "TB", "TG", "TR", "CV", "CBB", "SR", "SI"
+    ] = Field(description="The AAVSO's: a colour set's red is TR, not R.")  # fmt: skip
+    exposure_s: float
+
+
 class Series(BaseModel):
     """A planned series: a minimum or a transit at its predicted hour, never moved."""
 
@@ -74,6 +84,7 @@ class Series(BaseModel):
     end: str
     altitude: list[AltitudePoint] = Field(description="On the night's grid, start to end.")
     filter: str | None = Field(description="Null: a setup without a filter to name.")
+    filters: list[FilterShot]
     exposure_s: float
     exposure_from: Literal["frames", "start", "hand"] = Field(
         description="Computed from the setup's measured frames, the starting one, or the user's."
@@ -113,6 +124,23 @@ class Minimum(BaseModel):
     clash: Clash | None
 
 
+class DraggedBlock(BaseModel):
+    """What every planned block that may stand at any hour shows; it is dragged whole."""
+
+    id: str
+    start: str
+    end: str
+    altitude: list[AltitudePoint] = Field(description="On the night's grid, start to end.")
+    filter: str | None = Field(
+        description="Its filters, in the order they are shot; null: a setup without one to name."
+    )
+    filters: list[FilterShot] = Field(description="Each with its own exposure.")
+    exposure_s: float = Field(description="The first filter's; by hand, every one's.")
+    exposure_from: Literal["frames", "start", "hand"] = Field(description="As in a series.")
+    frames: int = Field(description="In every filter together.")
+    binning: int = Field(description="Two when the measured stars are wide enough.")
+
+
 class MovingObject(BaseModel):
     """What a NEO or a comet says of itself, planned or proposed."""
 
@@ -136,18 +164,8 @@ class MovingObject(BaseModel):
     )
 
 
-class MovingBlock(MovingObject):
+class MovingBlock(MovingObject, DraggedBlock):
     """A planned NEO or comet: it may be dragged, whole."""
-
-    id: str
-    start: str
-    end: str
-    altitude: list[AltitudePoint] = Field(description="On the night's grid, start to end.")
-    filter: str | None = Field(description="Null: a setup without a filter to name.")
-    exposure_s: float
-    exposure_from: Literal["frames", "start", "hand"] = Field(description="As in a series.")
-    frames: int
-    binning: int = Field(description="Two when the measured stars are wide enough.")
 
 
 class MovingProposal(MovingObject):
@@ -194,21 +212,12 @@ class Variable(BaseModel):
     )
 
 
-class VisitBlock(Variable):
+class VisitBlock(Variable, DraggedBlock):
     """A planned visit: a few frames, or a fast one's whole cycle; it may be dragged whole."""
 
-    id: str
-    start: str
-    end: str
-    altitude: list[AltitudePoint] = Field(description="On the night's grid, start to end.")
-    filter: str | None = Field(description="Null: a setup without a filter to name.")
-    exposure_s: float
-    exposure_from: Literal["frames", "start", "hand"] = Field(description="As in a series.")
     exposure_most_s: float = Field(
         description="Over it its few frames do not fit the block, or a cycle has too few points."
     )
-    frames: int
-    binning: int = Field(description="Two when the measured stars are wide enough.")
 
 
 class VisitProposal(Variable):
@@ -225,19 +234,10 @@ class Notice(BaseModel):
     url: str
 
 
-class RoundsBlock(BaseModel):
+class RoundsBlock(DraggedBlock):
     """A few frames in each filter in turn: what every such block shows."""
 
-    id: str
-    start: str
-    end: str
-    altitude: list[AltitudePoint] = Field(description="On the night's grid, start to end.")
-    filter: str | None = Field(description="Its filters, in the order they are shot.")
-    exposure_s: float = Field(description="The same in every filter.")
-    exposure_from: Literal["frames", "start", "hand"] = Field(description="As in a series.")
     exposure_most_s: float = Field(description="Over it its few frames do not fit the block.")
-    frames: int = Field(description="In every filter together.")
-    binning: int = Field(description="Two when the measured stars are wide enough.")
 
 
 class CampaignStar(BaseModel):
@@ -290,6 +290,12 @@ class SupernovaStar(BaseModel):
     cadence_days: int = Field(description="It asks to be shot every so many days.")
     last: str | None = Field(description="The night of the user's last visit; null: never.")
     url: str = Field(description="Its page in the Transient Name Server.")
+    alone: bool = Field(
+        description="Gone, a year after the last visit: its galaxy is shot without it."
+    )
+    galaxy_night: str | None = Field(
+        description="The archive's last night of its galaxy, this setup's, before it blew up."
+    )
 
 
 class SupernovaBlock(SupernovaStar, RoundsBlock):

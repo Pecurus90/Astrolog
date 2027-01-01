@@ -7,7 +7,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import type { StellaTrovata, Supernova, SupernovaDaFare } from "../src/api/ricerca"
-import { noteDellaSupernova, rigaDellaSupernova } from "../src/RicercaDati"
+import { filtriNelRapporto, noteDellaSupernova, rigaDellaSupernova } from "../src/RicercaDati"
 import { pulisci } from "./banco"
 import { apri, CERCA, cerca, chieste, LETTO, NESSUNA, RICERCA } from "./ricerca-banco"
 
@@ -29,6 +29,8 @@ const STELLA = {
   cadence_days: 4,
   last: "2026-12-05",
   url: TNS,
+  alone: false,
+  galaxy_night: null,
 } satisfies Partial<SupernovaDaFare>
 const SOLA: SupernovaDaFare = { ...STELLA, planned: false, room: true }
 const BLOCCO: Supernova = {
@@ -46,6 +48,7 @@ const BLOCCO: Supernova = {
   exposure_most_s: 90,
   frames: 8,
   binning: 1,
+  filters: [{ name: "V", code: "V", exposure_s: 60 }],
 }
 const TROVATA: StellaTrovata = { ...NESSUNA, kind: "supernova", name: "SN 2026ahvu" }
 
@@ -87,6 +90,30 @@ describe("le supernove proposte", () => {
       "non ancora classificata · mag 13,4 il 16 dicembre · in V, B",
     )
     expect(noteDellaSupernova(nuova)).toHaveLength(1)
+  })
+
+  it("la sua galassia: sparita da un anno, gia' in archivio, o da riprendere", () => {
+    const note = (campi: Partial<SupernovaDaFare>) =>
+      noteDellaSupernova({ ...SOLA, last: "2026-12-05", ...campi })
+    expect(note({}).at(-1)).toBe(
+      "La sua galassia da sola te la propone l’app un anno dopo l’ultima visita.",
+    )
+    expect(note({ galaxy_night: "2025-03-02" }).at(-1)).toMatch(
+      /^La sua galassia senza di lei è già nel tuo archivio: 2 mar/, // glifo-ok: testo
+    )
+    expect(note({ alone: true })).toHaveLength(2)
+    expect(note({ alone: true })[0]).toMatch(/^È sparita da un anno/) // glifo-ok: testo
+  })
+
+  it("ogni filtro col suo codice per il rapporto e la sua posa", () => {
+    const filters: Supernova["filters"] = [
+      { name: "V", code: "V", exposure_s: 60 },
+      { name: "Blu", code: "TB", exposure_s: 120 },
+      { name: null, code: "CV", exposure_s: 30 },
+    ]
+    expect(filtriNelRapporto({ ...BLOCCO, filters })).toBe(
+      "Filtri nel rapporto AAVSO: V (V) 60 s · Blu (TB) 120 s · nessun filtro (CV) 30 s.",
+    )
   })
 
   it("nessuna stanotte, e l'elenco che manca col suo pulsante", async () => {

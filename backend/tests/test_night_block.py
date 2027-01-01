@@ -140,7 +140,7 @@ def _fascia(da, secondi, *righe):
 
 def _conto(fasce, ns=None, *, transita=False, ruota=True):
     b = Block("b", "oggetto", 1, 0, _t(18), _t(22))
-    c = SimpleNamespace(transits_in=lambda da, a: transita)
+    c = SimpleNamespace(transits_in=lambda da, a: transita, moving=None)
     regole = SimpleNamespace(setup=ns or NightSetup(), prefs=SimpleNamespace(nina_dither_every=2))
     return night_block.count(b, fasce, c, regole, ruota)  # type: ignore[arg-type]
 

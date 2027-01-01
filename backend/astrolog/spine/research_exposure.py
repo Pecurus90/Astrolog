@@ -3,7 +3,7 @@ does not saturate, from what the setup's own measured frames say; the user chang
 
 import math
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -18,6 +18,12 @@ LONGEST_S = 300  # [C AAVSO Guide 2022: time series from 30 s to 5 min]
 ERROR_MOST_MAG = 0.054  # [C AAVSO Guide 2022 p. 99: signal to noise over 20]
 # A few frames need no longer than this error: only a curve is the better the longer they are.
 ENOUGH_MAG = 0.01  # [C AAVSO CCD Observing Manual 2011 pp. 19, 24: .01 mag, error 1/(S/N)]
+# The error wanted of a supernova's frames together: under it the colours of the filters rule.
+STACK_MAG = 0.03  # [C Stahl et al. 2019: 0.03 mag of systematic uncertainty in BVRI]
+# The most frames stacked in a filter.
+STACKED_MOST = 16  # [C Richmond and Vietje, JAAVSO 45 (2017): 5 to 16 a filter]
+# A transit's longest frame: its edges last a quarter of an hour.
+TRANSIT_S = 120  # [D the plugin's research, Exoplanet Watch Observer's Manual 3.2: 30 to 120 s]
 # Magnitudes of a relative error of one.
 _MAG = 2.5 / math.log(10)  # [C Pogson: m = -2.5 log10 F]
 # Frames over the event, both branches: the timing fits a curve, not two points.
@@ -110,6 +116,11 @@ def defocus(r: Reach, brightest: float) -> bool:
     return r.fills_s(brightest) < DEFOCUS_S
 
 
+def on_galaxy(r: Reach) -> Reach:
+    """The reach for a star over its galaxy, as bright as a dark sky: twice the light behind it."""
+    return replace(r, snr_1s=r.snr_1s / math.sqrt(2))  # [C Freeman 1970: a disc's centre, B 21.65]
+
+
 def longest_exposure(series_s: float) -> float:
     """Seconds a frame may reach in a series: a point of the curve too wide says no hour."""
     return min(LONGEST_S, series_s / FRAMES_LEAST)
@@ -141,24 +152,32 @@ def _error_mag(r: Reach, mag: float, exposure_s: float) -> float:
     return _MAG / (r.snr_1s * 10 ** (-0.4 * mag) * math.sqrt(exposure_s))
 
 
-def few_exposure(r: Reach, brightest: float, faintest: float) -> int | None:
+def few_exposure(r: Reach, brightest: float, faintest: float, stacked: int = 1) -> int | None:
     """Seconds of each of a few frames: the shortest whose error is small enough, or the longest
-    that spares the pixels, always so when not measured; None: out of the setup's reach."""
+    that spares the pixels, always so when not measured; None: out of reach, `stacked` in."""
     # there is no curve to sample
-    longest = start_exposure(r, brightest, faintest, LONGEST_S * FRAMES_LEAST)
+    longest = start_exposure(r, brightest, faintest, LONGEST_S * FRAMES_LEAST, stacked=stacked)
     if longest is None or not r.measured:
         return longest
     good = (s for s in STEPS_S if _error_mag(r, faintest, s) <= ENOUGH_MAG)
     return min(longest, next(good, longest))
 
 
-def start_exposure(
-    r: Reach, brightest: float, faintest: float, series_s: float, soft: bool = False
-) -> int | None:
-    """Seconds of a frame for a star between two magnitudes over a series; None: too bright or
-    too faint for the setup. `soft`: as in `too_bright`."""
+def start_exposure(  # noqa: PLR0913
+    r: Reach, brightest: float, faintest: float, series_s: float, soft: bool = False,
+    stacked: int = 1,
+) -> int | None:  # fmt: skip
+    """Seconds of a frame for a star between two magnitudes over a series; None: too bright or too
+    faint for the setup, so many frames `stacked`. `soft`: as in `too_bright`."""
     most = min(longest_exposure(series_s), r.longest_s, r.fills_s(brightest))
     fit = [s for s in _steps(soft) if s <= most]
-    if not fit or too_short(series_s) or _error_mag(r, faintest, fit[-1]) > ERROR_MOST_MAG:
+    if not fit or too_short(series_s):
         return None
-    return fit[-1]
+    faint = _error_mag(r, faintest, fit[-1]) / math.sqrt(stacked) > ERROR_MOST_MAG
+    return None if faint else fit[-1]
+
+
+def stack(r: Reach, faintest: float, exposure_s: float) -> int:
+    """How many frames of a star that faint say all that is worth, `STACKED_MOST` at most."""
+    wanted = math.ceil((_error_mag(r, faintest, exposure_s) / STACK_MAG) ** 2)
+    return min(STACKED_MOST, wanted)

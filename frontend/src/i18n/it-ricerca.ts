@@ -208,6 +208,14 @@ export const itRicerca = {
   "research.supernova.mag": "mag {mag} il {giorno}",
   "research.supernova.peak": "Massimo finora mag {mag}, il {giorno}. Una visita ogni {n} giorni.",
   "research.supernova.page": "Transient Name Server",
+  "research.supernova.alone":
+    "È sparita da un anno: si riprende la sua galassia da sola, da togliere ai tuoi frame di allora.", // glifo-ok: testo
+  "research.supernova.galaxy": "La sua galassia senza di lei è già nel tuo archivio: {giorno}.", // glifo-ok: testo
+  "research.supernova.galaxy.later":
+    "La sua galassia da sola te la propone l’app un anno dopo l’ultima visita.", // glifo-ok: testo
+  "research.filters": "Filtri nel rapporto AAVSO: {filtri}.",
+  "research.filters.one": "{nome} ({codice}) {s} s",
+  "research.filters.bare": "nessun filtro",
   "research.supernova.how":
     "Prima chi segui già, poi le classificate vicine al massimo, poi le più luminose.", // glifo-ok: testo
   "research.supernova.none": "Stanotte nessuna supernova è alla portata di questo setup.", // glifo-ok: testo

@@ -49,6 +49,7 @@ const BLOCCO: Campagna = {
   exposure_most_s: 90,
   frames: 8,
   binning: 1,
+  filters: [{ name: "V", code: "V", exposure_s: 60 }],
 }
 const TROVATA: StellaTrovata = { ...NESSUNA, kind: "campagna", name: "CH Cyg" }
 

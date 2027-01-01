@@ -288,6 +288,8 @@ describe("l'oggetto scelto", () => {
       "/api/v1/planner/sensors": { stato: 200, corpo: { groups: [] } },
       "/api/v1/sky/maps": { stato: 200, corpo: { maps: [] } },
     })
+    // the flight needs the engine: without it the frame opens at once
+    await waitFor(() => expect(screen.queryByText("Preparo il cielo…")).toBeNull())
     clic("Pianifica")
     const piano = () => new URLSearchParams(window.location.search).get("piano")
     expect(piano()).toBeNull()

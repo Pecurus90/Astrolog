@@ -386,8 +386,26 @@ export function noteDellaSupernova(s: SupernovaDaFare): string[] {
     }),
   ]
   if (s.last !== null) note.push(t("research.visit.last", { giorno: giornoDelMese(s.last) }))
+  if (s.alone) return [t("research.supernova.alone"), ...note.slice(1)]
+  if (s.galaxy_night !== null)
+    note.push(t("research.supernova.galaxy", { giorno: giornoMeseAnno(s.galaxy_night) }))
+  else if (s.last !== null) note.push(t("research.supernova.galaxy.later"))
   return note
 }
+
+/** "V (V) 60 s / Blu (TB) 120 s": each filter as a report to the AAVSO calls it, and its exposure. */
+export const filtriNelRapporto = (b: Serie | Libero): string =>
+  t("research.filters", {
+    filtri: b.filters
+      .map((f) =>
+        t("research.filters.one", {
+          nome: f.name ?? t("research.filters.bare"),
+          codice: f.code,
+          s: numero(f.exposure_s),
+        }),
+      )
+      .join(" \u00b7 "),
+  })
 
 // Over it no frame goes, whatever the block. [C AAVSO Guide 2022: series from 30 s to 5 min]
 const POSA_MASSIMA_S = 300

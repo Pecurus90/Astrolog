@@ -121,11 +121,14 @@ def count(
     flip = flip_lost_s(ns)
     out.flip = c.transits_in(b.start, b.end) and flip is not None
     lost = flip or 0.0 if out.flip else 0.0
-    every = max(1, prefs.nina_dither_every)
+    every, dither_s, m = max(1, prefs.nina_dither_every), ns.dither_s or 0.0, c.moving
+    if m is not None:  # its own dithers, and the changes between its parts
+        every, dither_s = max(1, m.dither_every), m.dither_s
+        lost += (m.parts - 1) * rules.timing.change_s
     for part in parts:
         length = (part.end - part.start).total_seconds() - lost
         lost = max(0.0, -length)  # what a short band cannot pay, the next one does
-        lap = _round_s(part, ns, every, wheel)
+        lap = _round_s(part, ns, dither_s / every, wheel)
         laps = int(max(0.0, length) // lap) if lap > 0 else 0
         for ln, n in part.rows:
             out.frames[ln.filter_key] = out.frames.get(ln.filter_key, 0) + laps * n
@@ -139,11 +142,11 @@ def count(
     return out
 
 
-def _round_s(part: Band, ns: NightSetup, every: int, wheel: bool) -> float:
-    """One round's seconds: frames and their download, dithers every N, filter changes."""
+def _round_s(part: Band, ns: NightSetup, dither_s: float, wheel: bool) -> float:
+    """One round's seconds: frames with their download and `dither_s`, filter changes."""
     frames = sum(n for _, n in part.rows)
     s = sum(n * (ln.exposure_s + (ns.download_s or 0.0)) for ln, n in part.rows)
-    s += frames / every * (ns.dither_s or 0.0)
+    s += frames * dither_s
     if wheel and len(part.rows) > 1:
         s += len(part.rows) * (ns.filter_s or 0.0)
     return s
