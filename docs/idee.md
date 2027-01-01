@@ -53,4 +53,5 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
 - **Previsione prima della Luna nel giro** (15/11/2026): calendario 6 s prima, il sito nuovo aspetta.
 - **Difetti delle tavole gia' portate** (Marco, 1/12/2026): `auditore` sulla logica simulata, `/ripara`.
 - **Archivio, «Anche in corso con {setup}»** (tavola v83, da decidere): oggi lo dice Progetti.
+- **Selezione dei frame, togliere la pagina** (Marco 1/1/2027: «molto interessante», decide dopo l'audit del 46.14). Dubbio suo: entra nell'elaborazione. Proposta: via pagina, soglie, formule e file spostati; restano le misure; in corso, i frame rovinati segnalati nella notte con Scarta / Tieni e ore aggiornate; finito il progetto, si rilegge la cartella o l'utente scrive le ore usate; forse il registro del programma di stacking (da provare).
 - **Pipeline delle calibrazioni** (Marco, 10/12/2026): libreria e abbinamento ai light, mai in ore; `pipeline/card.py` oggi salta, domani smista.
