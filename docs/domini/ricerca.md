@@ -111,7 +111,10 @@ mono). `spine/research_formula.py`; prove `backend/tests/test_research_formula.p
   l'ostruzione × ottica e filtro (0,9 l'uno) × efficienza × aria; la parte che cade nel pixel centrale (gaussiana); il cielo di periferia.
   Il pixel resta sotto il 65% del tetto, che e' il minore fra convertitore e pozzo pieno, meno il bias. Riscontro: 103 mm f/5,4, ASI2600MM a
   0,25 e-/ADU, V = 9, FWHM 3" danno 6,2 s, come lo script del plugin.
-- **Da dove i numeri**: la scheda in Attrezzatura, poi i file, poi il profilo di N.I.N.A. (`rig_profile`). La FWHM dai frame del setup in
+- **Da dove i numeri**: la scheda in Attrezzatura, poi i file, poi il profilo di N.I.N.A. (`rig_profile`). Bit, efficienza e pozzo pieno
+  anche dal sensore (`vocab/data/sensors.json`, `light`: pagine dei produttori lette l'1/1/2027, 41 sensori), dal nome scritto sulla scheda o,
+  senza nome, da pixel e lati entro l'1%; fra sensori uguali di misura vale il caso che satura prima, e niente se di uno non si sa (46.13.6.1).
+  Nessun produttore scrive gli elettroni per ADU come numero: si chiedono sempre. La FWHM dai frame del setup in
   qualunque filtro, il bias da quelli che lo dicono.
 - **Elettroni per ADU**: come li da' il produttore, un passo del convertitore. Il tetto in elettroni e' passo × 2^bit del convertitore:
   la scala a 16 bit dei file non lo cambia, quindi non serve saperla ne' controllarla. Quelli di N.I.N.A. sono del file: × 2^`camera_bit`.

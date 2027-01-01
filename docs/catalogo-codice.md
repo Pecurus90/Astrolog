@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17885 (funzioni 5336, componenti 943, costanti 3626, classi 1313, metodi 304, tipi 740, regole 5623).
+Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 304, tipi 740, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -9304,16 +9304,22 @@ Voci: 17885 (funzioni 5336, componenti 943, costanti 3626, classi 1313, metodi 3
 
 - `FILE` costante: the shipped sensor list
 - `Group` classe: The sensors of one use, for the sensor picker.
+- `Light` classe: What a sensor makes of the light, as its camera's maker says; None: no page says it.
 - `Sensor` classe: A known camera sensor: name, pixel size, resolution, colour, uses and its source.
 - `Sensor.height_mm` metodo: The sensor's height in millimetres, from pixel size and rows.
 - `Sensor.width_mm` metodo: The sensor's width in millimetres, from pixel size and columns.
 - `Use` classe: What a sensor is made for: deep sky, planetary, solar, or other.
 - `_ORDER` costante: Order of the sensor groups for each use asked.
+- `_SAME` costante: How far a camera's pixel and sides may be from the list's: makers cut a few columns.
+- `_all_light` funzione: The shipped light of the sensors, read once.
+- `_darkest` funzione: One answer for sensors that cannot be told apart: the number that saturates first, or none when one of them says nothing.
 - `_in` funzione: Whether a sensor belongs to a use's group; `other` holds those with no use.
 - `_row` funzione: One sensor from a file row; `other` among its uses is dropped, no use means other.
 - `all_sensors` funzione: The shipped sensor list, largest first, read once.
 - `groups` funzione: A sensor of two uses sits in both groups; empty groups are left out.
+- `light_of` funzione: A camera's light by the sensor written on its card, else by the only row of the list with its pixel and its sides.
 - `read` funzione: Largest first. One bad row spoils the file: a half list would hide sensors silently.
+- `read_light` funzione: Each sensor's light by its name; empty for a file that cannot be read, as `read`.
 
 ## backend/astrolog/vocab/variables.py
 

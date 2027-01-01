@@ -26281,3 +26281,29 @@ frontend/src/RicercaDati.ts prossimoDi -> backend/astrolog/api/models_tower.py T
 frontend/src/RicercaDati.ts prossimoDi -> frontend/src/TorreDati.ts righeDopo: diversa perche' scrive quando la stella si riprende di nuovo
 frontend/src/RicercaNotte.tsx AvvisiDelPiano -> frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura: diversa perche' mostra gli avvisi sopra il piano della Ricerca
 backend/astrolog/spine/research_moving.py _streak_px -> backend/astrolog/spine/stats_facts.py in_pixels: diversa perche' da' i pixel di scia ammessi
+backend/astrolog/spine/research_formula.py read -> backend/astrolog/spine/plan_missing.py _camera: diversa perche' legge i numeri del setup dalle tre fonti e dice quali mancano
+backend/astrolog/vocab/sensors.py Light -> backend/astrolog/vocab/sensors.py light_of: diversa perche' e' la forma dei tre numeri di luce di un sensore
+backend/astrolog/vocab/sensors.py Light -> backend/astrolog/vocab/sensors.py read_light: diversa perche' e' la forma dei tre numeri di luce di un sensore
+backend/astrolog/vocab/sensors.py Light -> backend/astrolog/vocab/sensors.py _all_light: diversa perche' e' la forma dei tre numeri di luce di un sensore
+backend/astrolog/vocab/sensors.py Light -> backend/astrolog/api/models_planner_frame.py SensorOut: diversa perche' e' la forma dei tre numeri di luce di un sensore
+backend/astrolog/vocab/sensors.py Light -> backend/astrolog/api/models_gear.py InstrumentCard: diversa perche' e' la forma dei tre numeri di luce di un sensore
+backend/astrolog/vocab/sensors.py read_light -> backend/astrolog/vocab/sensors.py _all_light: diversa perche' legge dal file la luce per nome; la lista dei sensori e' un'altra parte
+backend/astrolog/vocab/sensors.py read_light -> backend/astrolog/vocab/sensors.py read: diversa perche' legge dal file la luce per nome; la lista dei sensori e' un'altra parte
+backend/astrolog/vocab/sensors.py read_light -> backend/astrolog/catalog/bundle.py read: diversa perche' legge dal file la luce per nome; la lista dei sensori e' un'altra parte
+backend/astrolog/vocab/sensors.py read_light -> backend/astrolog/vocab/sensors.py light_of: diversa perche' legge dal file la luce per nome; la lista dei sensori e' un'altra parte
+backend/astrolog/vocab/sensors.py read_light -> backend/astrolog/vocab/sensors.py Light: diversa perche' legge dal file la luce per nome; la lista dei sensori e' un'altra parte
+backend/astrolog/vocab/sensors.py _all_light -> backend/astrolog/vocab/sensors.py light_of: diversa perche' tiene in memoria la luce letta una volta
+backend/astrolog/vocab/sensors.py _all_light -> backend/astrolog/vocab/sensors.py all_sensors: diversa perche' tiene in memoria la luce letta una volta
+backend/astrolog/vocab/sensors.py _all_light -> backend/astrolog/vocab/sensors.py read_light: diversa perche' tiene in memoria la luce letta una volta
+backend/astrolog/vocab/sensors.py _all_light -> backend/astrolog/spine/night_compose.py weighed_s: diversa perche' tiene in memoria la luce letta una volta
+backend/astrolog/vocab/sensors.py _all_light -> backend/astrolog/sun_pictures.py SunPictures.latest: diversa perche' tiene in memoria la luce letta una volta
+backend/astrolog/vocab/sensors.py _darkest -> backend/astrolog/sun_pictures.py SunLight: diversa perche' fonde piu' sensori che non si distinguono nel caso che satura prima
+backend/astrolog/vocab/sensors.py _darkest -> backend/astrolog/spine/declarations.py TypeAnswer: diversa perche' fonde piu' sensori che non si distinguono nel caso che satura prima
+backend/astrolog/vocab/sensors.py _darkest -> backend/astrolog/api/models_planner_frame.py SensorList: diversa perche' fonde piu' sensori che non si distinguono nel caso che satura prima
+backend/astrolog/vocab/sensors.py _darkest -> backend/astrolog/vocab/sensors.py _all_light: diversa perche' fonde piu' sensori che non si distinguono nel caso che satura prima
+backend/astrolog/vocab/sensors.py _darkest -> backend/astrolog/vocab/sensors.py Light: diversa perche' fonde piu' sensori che non si distinguono nel caso che satura prima
+backend/astrolog/vocab/sensors.py light_of -> backend/astrolog/vocab/sensors.py _all_light: diversa perche' trova la luce di una camera dal nome o dalla misura del sensore
+backend/astrolog/vocab/sensors.py light_of -> backend/astrolog/spine/night_compose.py weighed_s: diversa perche' trova la luce di una camera dal nome o dalla misura del sensore
+backend/astrolog/vocab/sensors.py light_of -> backend/astrolog/vocab/sensors.py Light: diversa perche' trova la luce di una camera dal nome o dalla misura del sensore
+backend/astrolog/vocab/sensors.py light_of -> backend/astrolog/vocab/sensors.py read_light: diversa perche' trova la luce di una camera dal nome o dalla misura del sensore
+backend/astrolog/vocab/sensors.py light_of -> backend/astrolog/sun_pictures.py SunPictures.latest: diversa perche' trova la luce di una camera dal nome o dalla misura del sensore

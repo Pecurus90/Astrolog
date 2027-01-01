@@ -34,6 +34,8 @@ from test_research_supernovae import _pagina
 from test_research_supernovae import _riga as _supernova
 from test_research_visits import _mira
 
+# Lati che nessun sensore dell'elenco ha: niente si compila da solo.
+NESSUN_SENSORE = {"width_px": 1000, "height_px": 1000}
 V = Filter("V", "OTHER")
 L = Filter("L", "L")
 # L'esempio rifatto a parte dal plugin (docs/ricerche/2027-01-01-posa-saturazione.py): rifrattore
@@ -79,7 +81,7 @@ def _vero(db, *filtri):
     """Il setup dell'esempio, scritto a mano in Attrezzatura: nessun frame, nessun plugin."""
     rig, key = _setup(db, *(filtri or (("V", "OTHER"),)))
     _scheda(db, "optics", aperture_mm=103.0, optical_design="refractor")
-    _scheda(db, adc_bits=16, qe_pct=82.0, e_per_adu=0.25, full_well_e=50000.0)
+    _scheda(db, adc_bits=16, qe_pct=82.0, e_per_adu=0.25, full_well_e=50000.0, **NESSUN_SENSORE)
     return rig, key
 
 
@@ -244,7 +246,7 @@ def test_what_n_i_n_a_says_fills_what_nobody_wrote(db):
     rig, key = _setup(db, ("V", "OTHER"))
     _scheda(db, "optics", aperture_mm=None, optical_design=None)
     vuota = dict.fromkeys(("adc_bits", "qe_pct", "e_per_adu", "full_well_e", "pixel_size_um"))
-    _scheda(db, **vuota)
+    _scheda(db, **vuota, **NESSUN_SENSORE)
     db.execute("UPDATE rigs SET focal_mm = NULL")
     tutti = ("focal_mm", "aperture_mm", "obstruction_pct", "pixel_size_um", "qe_pct", "e_per_adu",
              "full_well_e")  # fmt: skip
@@ -264,6 +266,21 @@ def test_what_n_i_n_a_says_fills_what_nobody_wrote(db):
     g, manca = formula.read(db, rig, key)
     assert (g.focal_mm, g.aperture_mm, g.pixel_um, g.obstruction, g.qe) == (600, 90, 5, 0.3, 0.5)
     assert (g.range_e, manca) == (4096, ("adc_bits",))  # dodici bit: il meno
+
+
+def test_a_known_sensor_fills_what_the_card_leaves_empty(db):
+    """Dal nome scritto o dalla geometria della camera; cio' che e' scritto sulla scheda vince."""
+    rig, key = _vero(db)
+    _scheda(db, adc_bits=None, qe_pct=None, full_well_e=None)
+    assert formula.read(db, rig, key)[1] == ("adc_bits", "qe_pct", "full_well_e")
+    _scheda(db, sensor="Sony imx571 BSI")
+    g, manca = formula.read(db, rig, key)
+    assert (g.qe, g.range_e, g.full_well_e, manca) == (0.91, 16384, 50000, ())
+    _scheda(db, sensor=None, width_px=6248, height_px=4176)
+    assert formula.read(db, rig, key) == (g, ())
+    _scheda(db, qe_pct=80.0, adc_bits=14, full_well_e=40000.0)
+    g, _ = formula.read(db, rig, key)
+    assert (g.qe, g.range_e, g.full_well_e) == (0.8, 4096, 40000)
 
 
 def test_a_reflector_s_secondary_is_asked_a_lens_has_none(db):

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 985; senza fonte: 0.
-Fonti: C norma: 404; U usanza: 17; D metodo: 117; M misura: 31; P decisione: 75; T tecnico: 349.
+Valori: 986; senza fonte: 0.
+Fonti: C norma: 404; U usanza: 17; D metodo: 118; M misura: 31; P decisione: 75; T tecnico: 349.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -2328,6 +2328,12 @@ Fonti: C norma: 404; U usanza: 17; D metodo: 117; M misura: 31; P decisione: 75;
 | BORTLE_FLOORS | `(7, 18.38), (8, 17.80))` | C ASTAP unit_sqm.pas bortle(): 21.99 21.89 21.69 21.25 19.50 18.94 18.38 17.80; software-ok |
 | (BORTLE_TOP, BORTLE_BOTTOM) | `22.00, 16.00` | C Falchi 2016: "22.0 mag/arcsec2" |
 | (SQM_MIN, SQM_MAX) | `7.0, 23.0` | C Unihedron SQM-LU FAQ: "about 7 (brightest) to 23 (darkest)" |
+
+### vocab/sensors.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _SAME | `0.01` | D planner.md, "Il setup": a real frame falls on a row within 1 % |
 
 ### vocab/variables.py
 

@@ -5,7 +5,7 @@ import math
 import re
 import sqlite3
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any, NamedTuple
 
 import numpy as np
@@ -13,6 +13,7 @@ import numpy as np
 from ..robust import MIN_VALUES
 from ..units import scale_arcsec_px
 from ..vocab.filters import Passband
+from ..vocab.sensors import light_of
 from ..vocab.variables import is_cold
 from . import gear, night_setup, research_exposure
 from .planner_create import Filter
@@ -81,7 +82,7 @@ _TEN_CM_MM = 100.0  # [D the same telescope]
 # The setup's two cards.
 _CARDS = """
 SELECT r.focal_mm, r.camera_id, o.aperture_mm, o.optical_design, o.obstruction_pct,
-  c.adc_bits, c.qe_pct, c.full_well_e, c.e_per_adu, c.pixel_from_sky_um
+  c.sensor, c.adc_bits, c.qe_pct, c.full_well_e, c.e_per_adu, c.pixel_from_sky_um
 FROM rigs r LEFT JOIN instruments o ON o.id = r.optics_id
 LEFT JOIN instruments c ON c.id = r.camera_id WHERE r.id = ?
 """
@@ -198,9 +199,13 @@ def _obstruction(card: Mapping[str, Any]) -> float | None:
 def read(conn: sqlite3.Connection, rig_id: int, rig_key: str) -> tuple[Gear, tuple[str, ...]]:
     """The setup's numbers, the written before the files' and the profile's; and the fields of Gear
     nobody filled, in the card's order."""
-    card = conn.execute(_CARDS, (rig_id,)).fetchone()
+    card = dict(conn.execute(_CARDS, (rig_id,)).fetchone())
     p = night_setup.read_profile(conn, rig_key)
     specs = gear.camera_specs(conn).get(card["camera_id"], {})
+    sides = (specs.get(k) for k in ("pixel_size_um", "width_px", "height_px"))
+    # the card's silence is filled by what the sensor's makers say
+    told = asdict(light_of(card["sensor"], *sides))
+    card |= {k: v for k, v in told.items() if card[k] is None}
     focal = card["focal_mm"] or p.focal_mm
     said = p.focal_mm / p.focal_ratio if p.focal_mm and p.focal_ratio else None
     widths = [r[0] for r in conn.execute(_WIDTHS, (rig_id,))]

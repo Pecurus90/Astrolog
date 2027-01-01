@@ -118,6 +118,55 @@ def test_a_file_is_read_whole_largest_first(tmp_path):
     assert sensors.read() == sensors.all_sensors()
 
 
+def test_every_light_has_its_source_and_every_sensor_listed_has_its_light():
+    righe = json.loads(sensors.FILE.read_text(encoding="utf-8"))["light"]
+    for nome, riga in righe.items():
+        assert riga["url"].startswith("https://"), nome
+        luce = sensors.Light(riga["adc_bits"], riga["qe_pct"], riga["full_well_e"])
+        assert luce != sensors.Light(), nome
+        assert sensors.light_of(nome, None, None, None) == luce
+        assert luce.adc_bits in {None, 10, 12, 14, 16} and 0 < (luce.qe_pct or 50) <= 100, nome
+        assert (luce.full_well_e or 5000) >= 5000, nome
+    assert "IMX662" not in righe and "IMX485" not in righe  # nessuna pagina letta ne parla
+
+
+L = sensors.Light
+
+
+@pytest.mark.parametrize(
+    "scritto, geometria, luce",
+    [
+        ("imx571", (None, None, None), L(16, 91, 50000)),
+        ("Sony IMX533 mono", (3.76, 6248, 4176), L(14, 91, 50000)),  # il nome vince
+        ("Sony, non so", (3.76, 6248, 4176), L()),
+        (None, (3.76, 6248, 4176), L(16, 91, 50000)),
+        ("", (3.79, 6248, 4176), L(16, 91, 50000)),
+        (None, (3.85, 6248, 4176), L()),
+        (None, (3.76, 6400, 4176), L()),
+        (None, (3.76, 6248, 4300), L()),
+        (None, (4.63, 4144, 2822), L(14, 75, 63700)),  # l'IMX492 in bin 2 non conta
+        (None, (5.86, 1920, 1200), L(12, 77, 32000)),
+        (None, (2.9, 3840, 2160), L()),  # IMX585 o IMX485: del secondo non si sa
+        (None, (3.75, 1280, 960), L(12)),  # IMX225 e AR0130 hanno in comune i bit
+        ("IMX464 IMX664", (None, None, None), L(12, 91, 12000)),  # il caso che satura prima
+        (None, (None, 6248, 4176), L()),
+        (None, (3.76, None, 4176), L()),
+        (None, (3.76, 6248, None), L()),
+        (None, (None, None, None), L()),
+    ],
+)
+def test_the_light_of_a_camera_is_its_sensor_s(scritto, geometria, luce):
+    assert sensors.light_of(scritto, *geometria) == luce
+
+
+def test_an_unreadable_light_is_none_for_all(tmp_path):
+    rotto = tmp_path / "sensors.json"
+    for testo in ("{", '{"sensors": []}', '{"light": []}', '{"light": {"X": {"adc_bits": 12}}}'):
+        rotto.write_text(testo, encoding="utf-8")
+        assert sensors.read_light(rotto) == {}
+    assert sensors.read_light(tmp_path / "manca.json") == {}
+
+
 def test_a_use_without_its_own_order_opens_on_deep_sky():
     altri = [g.use for g in sensors.groups(Use.OTHER)]
     assert altri == [g.use for g in sensors.groups(Use.DEEP_SKY)]

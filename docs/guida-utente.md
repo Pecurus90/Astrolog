@@ -1190,7 +1190,9 @@ gia' una decina di frame con quel filtro, la posa viene da quelli. Se no la calc
 minuto. Per farlo servono alcuni numeri, che scrivi in *Attrezzatura*: l'**apertura** e l'**ostruzione** del telescopio,
 l'**efficienza** della camera, il suo **pozzo pieno** (*full well*) e i suoi **elettroni per ADU** al guadagno che usi, coi **bit del convertitore**. Li trovi
 nella pagina della camera sul sito di chi la fa; gli elettroni per ADU copiali come stanno nel grafico del guadagno (spesso *e-/ADU* o
-*Gain*), senza conti. Il plugin di N.I.N.A. ne manda alcuni da solo, e quelli che scrivi tu vincono. Finche' ne manca uno la
+*Gain*), senza conti. Dei sensori piu' usati l'app conosce gia' bit,
+efficienza e pozzo pieno: li prende dal nome del sensore, o dalla sua misura. Il plugin di N.I.N.A. manda altri numeri da
+solo, e quelli che scrivi tu vincono. Finche' ne manca uno la
 pagina ti dice quale: intanto tiene la posa corta e lascia fuori le stelle luminose. Cercata per nome, una stella
 troppo luminosa per il tuo setup lo dice.
 
