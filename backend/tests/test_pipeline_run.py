@@ -2,6 +2,7 @@
 schermo; una cartella che non parte e' scritta nel log e saltata."""
 
 import threading
+from contextlib import nullcontext
 
 import pytest
 
@@ -127,14 +128,36 @@ def test_skies_written_for_another_place_take_what_reads_them_along(
 
     fatti = []
     monkeypatch.setattr(run_module, "rebuild", lambda conn_, now: None)
-    monkeypatch.setattr(run_module, "without_brightness", lambda conn_: [4])
-    monkeypatch.setattr(behind_module.night_measures, "rebuild", lambda c: fatti.append("notti"))
-    monkeypatch.setattr(behind_module, "_end_of_round", lambda c, now: fatti.append("giudizi"))
+    visti = []  # la stessa connessione e la stessa ora a tutti
+
+    def dice(cosa, risposta=None):
+        def finto(*chi):
+            visti.append(chi)
+            fatti.append(cosa) if cosa else None
+            return risposta
+
+        return finto
+
+    class Finta:
+        def close(self):
+            fatti.append("chiusa")
+
+    vera = Finta()
+    monkeypatch.setattr(behind_module, "connect", lambda p, **_: vera if p == db_path else None)
+    monkeypatch.setattr(behind_module, "now_iso", lambda: "ora")
+    monkeypatch.setattr(behind_module, "transaction", lambda c: nullcontext())
+    monkeypatch.setattr(run_module, "sky_of_sites", dice("cieli"))
+    monkeypatch.setattr(run_module, "without_brightness", dice("", [4]))
+    monkeypatch.setattr(behind_module.night_measures, "rebuild", dice("notti"))
+    monkeypatch.setattr(behind_module, "_end_of_round", dice("giudizi"))
     behind = Behind(db_path, tmp_path / "work", lambda conn: None, lambda c: cambiati)
     monkeypatch.setattr(behind, "_run", lambda roots, stop: fatti.append(roots))
     behind.refresh_sky()
     behind.join(10.0)
-    assert fatti == (["notti", "giudizi", [4]] if cambiati else [])
+    dopo = ["notti", "giudizi", "chiusa", [4]] if cambiati else ["chiusa"]
+    assert fatti == ["cieli", *dopo]
+    seguono = [(vera,), (vera, "ora"), (vera,)] if cambiati else []
+    assert visti == [(vera, "ora"), *seguono]
 
 
 def test_a_brightness_lost_in_a_round_is_measured_in_the_next_one(

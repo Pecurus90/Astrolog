@@ -72,6 +72,34 @@ def test_each_filter_has_its_own_exposure(regole):
     assert giri.most_s == 85
 
 
+def test_a_star_with_no_galaxy_behind_is_judged_on_one_frame(regole):
+    """A 300 s l'errore e' 0,054 a magnitudine 14,84: un decimo piu' debole non entra da sola."""
+    vetri = _vetri(B=replace(PORTATA, full_s=1.0))
+    assert research_rounds.rounds(vetri, "B", research_rounds.Star(14.8, 14.8), regole) is not None
+    assert research_rounds.rounds(vetri, "B", research_rounds.Star(14.9, 14.9), regole) is None
+
+
+def test_a_filter_left_out_does_not_stop_the_others(regole):
+    """Il primo non e' chiesto, il secondo satura: il terzo resta."""
+    vetri = _vetri(R=PORTATA, V=replace(PORTATA, full_s=1e-9), B=PORTATA)
+    giri = research_rounds.rounds(vetri, "VB", research_rounds.Star(10.0, 10.0), regole)
+    assert giri.bands == ("B",)
+
+
+def test_the_parts_of_a_block_are_whole_seconds(db):  # noqa: F811
+    _, key = _setup(db)
+    _oggetto(db)
+    n = _notte(db, key)
+    (c,) = n.candidates
+    b = night_plan.Block("x", "neo", 1, 0, MEZZANOTTE, MEZZANOTTE + dt.timedelta(seconds=100))
+    p = night_answer.Planned(b, replace(c, moving=replace(c.moving, parts=3)), [])
+    pezzi = night_answer._in_parts(n, p, {"fasce": []}, dt.timedelta())
+    lunghi = [
+        dt.datetime.fromisoformat(x["fine"]) - dt.datetime.fromisoformat(x["inizio"]) for x in pezzi
+    ]
+    assert lunghi == [dt.timedelta(seconds=33)] * 3
+
+
 def test_an_exposure_by_hand_is_every_filter_s(db):  # noqa: F811
     """Uguale a quella del primo filtro, cambia le altre; uguale a tutte, e' quella dell'app."""
     _, key = _setup(db, *RUOTA)
@@ -201,7 +229,8 @@ def test_a_year_later_the_galaxy_alone_is_shot_once(db):  # noqa: F811
     [
         ("2025-09-27", 300.0, "V", True),
         ("2025-09-28", 300.0, "V", False),  # a due mesi dal massimo puo' gia' esserci
-        ("2025-09-01", 310.0, "V", False),
+        ("2025-09-01", 301.7, "V", True),  # a 0,30 gradi, mezzo lato corto e' 0,35
+        ("2025-09-01", 302.5, "V", False),  # a 0,43
         ("2025-09-01", 300.0, "Ha", False),
         (None, 300.0, "V", False),
     ],
@@ -311,7 +340,43 @@ def test_a_comet_or_a_few_frames_have_no_dither(db):  # noqa: F811
     assert _solo(db, key).moving.dither_s == 100
     db.execute("UPDATE moving_targets SET kind = 'cometa'")
     (b,) = _piano(_notte(db, key))["blocchi"]
+    assert _solo(db, key).moving.dither_s == 0
     assert "dither" not in b and b["fasce"][0]["righe"][0]["pose_per_giro"] == 1
+
+
+def test_eleven_frames_are_enough_to_dither(db):  # noqa: F811
+    _, key = _setup(db, download_s=250)
+    _oggetto(db, moto=1.0)  # undici da 310 s in un'ora
+    assert _solo(db, key).moving.dither_every == 5
+    night_setup.write(db, key, {"slew_s": 180, "focus_s": 180, "download_s": 268})
+    assert _solo(db, key).moving.dither_every == 0
+
+
+def test_a_frame_of_thirty_seconds_is_a_long_one(db):  # noqa: F811
+    rig, key = _setup(db)
+    scia = 4 * research_moving.rig_setup(db, rig).scale_arcsec_px * 60  # secondi d'arco x s
+    for secondi, ogni in ((30.5, 5), (29.5, 10)):
+        db.execute("DELETE FROM moving_targets")
+        _oggetto(db, moto=scia / secondi)
+        m = _solo(db, key).moving
+        assert (m.exposure_s, m.dither_every) == (int(secondi), ogni)
+
+
+def test_download_and_dithers_take_from_the_stacked_signal(db, monkeypatch):  # noqa: F811
+    """Tre posizioni a segnale cinque: coi frame che restano tolti scaricamento e dither."""
+    _, key = _setup(db, download_s=60)
+    _oggetto(db, mag=20.0, moto=5.0)
+
+    def entra(snr):
+        portata = Reach(full_s=1.0, snr_1s=snr, fwhm_px=9.0)
+        monkeypatch.setattr(research_moving.research_exposure, "reach", lambda *_: portata)
+        return next(iter(_notte(db, key).candidates), None)
+
+    m = entra(1e9).moving
+    frame = int(3600 // (m.exposure_s + 60 + 45 / m.dither_every))
+    soglia = 5 * 10**8 / (frame * m.exposure_s / 3) ** 0.5
+    assert entra(soglia * 1.01) is not None
+    assert entra(soglia * 0.99) is None
 
 
 def test_the_streak_is_said_in_the_file_s_pixels(db, monkeypatch):  # noqa: F811

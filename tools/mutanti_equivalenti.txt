@@ -498,5 +498,17 @@ astrolog.spine.trial_plan.x__off_the_moon__mutmut_18 7d5831d6da a computed separ
 astrolog.spine.trial_plan.x__between__mutmut_12 3a5bf036f3 a computed separation is never exactly 15 degrees: >= and > agree
 astrolog.spine.trial_plan.x__between__mutmut_13 3a5bf036f3 a computed separation is never exactly 15 degrees: >= and > agree
 astrolog.spine.trial_plan.x__pointings__mutmut_46 a8a6489bd0 a computed separation is never exactly 15 degrees: >= and > agree
+astrolog.pipeline.behind.xǁBehindǁ_rebuild_sky__mutmut_3 8213785d60 the connection is made and used on this thread alone
+astrolog.pipeline.behind.xǁBehindǁ_rebuild_sky__mutmut_5 8213785d60 the connection is made and used on this thread alone
+astrolog.pipeline.behind.xǁBehindǁ_rebuild_sky__mutmut_6 8213785d60 the connection is made and used on this thread alone
+astrolog.spine.research_supernovae.x__before__mutmut_37 94996e1d19 a computed separation is never exactly half the side
+astrolog.spine.research_exposure.x_defocus__mutmut_2 cad82e4ba8 a computed time is never exactly 30 seconds
+astrolog.spine.research_exposure.x_few_exposure__mutmut_24 028e5a4bd0 a computed error is never exactly 0.01
+astrolog.spine.research_exposure.x_start_exposure__mutmut_29 a480851369 a computed error is never exactly 0.054
+astrolog.spine.research_formula.x_report_code__mutmut_3 6cf50a6d27 no pattern matches XXXX, as none matches an empty name
+astrolog.spine.research_formula.x_report_code__mutmut_21 6cf50a6d27 no passband is called XXXX, nor is one empty
+astrolog.spine.night_answer.x__measured__mutmut_32 7ac9f3a053 an event leaves a change after the zone: it never starts at its end
+astrolog.spine.research_moving.x__moving__mutmut_93 54f8f1f9b4 one minute is no cell of the grid, as none is
+astrolog.spine.research_moving.x__moving__mutmut_105 54f8f1f9b4 thirty minutes with their change are one part anyway
 astrolog.spine.research_supernovae.x_too_bright__mutmut_7 44ce681f6f the default bands add U alone, which a supernova is never asked in
 astrolog.spine.research_supernovae.x_too_bright__mutmut_15 44ce681f6f whether it fills its pixel does not read the faintest

@@ -38,6 +38,13 @@ def test_each_block_takes_the_last_measure_before_it_or_the_first():
     assert unreliable([], blocchi, None) == {}
 
 
+def test_one_block_at_ease_does_not_hide_the_next():
+    m = Measure("18", 0.25, 0.0)
+    blocchi = [_blocco("minimo", "A", "19"), _blocco("neo", "B", "20")]
+    assert unreliable([m], blocchi, 1.0) == {m: ["B"]}  # un decimo di pixel: 0,2 s
+    assert unreliable([m], blocchi, 1.6) == {}  # 0,32 s
+
+
 @pytest.mark.parametrize("errore, precisione, male", [(-0.9, 0.1, False), (-0.9, 0.11, True)])
 def test_the_error_counts_with_how_sure_it_is(errore, precisione, male):
     m = Measure("18", errore, precisione)
