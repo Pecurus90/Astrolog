@@ -145,7 +145,7 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
 
 ### Crea
 
-- **Schema suggerito** dal tipo (emissione SHO, planetarie e resti HOO, il resto LRGB); a colori
+- **Schema suggerito** dal tipo (emissione e ammassi con nebulosa SHO, planetarie e resti HOO, il resto LRGB); a colori
   niente SHO e HOO, schemi «Nessun filtro» e «Multibanda» (aiuto: «dual band, tri band, quad band»).
 - **Filtri** di Attrezzatura usati o scelti per il setup. Colore: nessun filtro, UV/IR, multibanda,
   anti-inquinamento; mono: L, R, G, B, banda singola (dal numero di bande: la matrice di Bayer). Gli

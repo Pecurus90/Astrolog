@@ -18,6 +18,7 @@ const TIPI: Record<string, Chiave> = {
   OPEN_CLUSTER: "archive.type.openCluster",
   GLOBULAR_CLUSTER: "archive.type.globularCluster",
   STAR_CLUSTER: "archive.type.starCluster",
+  CLUSTER_NEBULA: "archive.type.clusterNebula",
   STAR: "archive.type.star",
   DOUBLE_STAR: "archive.type.doubleStar",
   NOVA_WR: "archive.type.novaWr",

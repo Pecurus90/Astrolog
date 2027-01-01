@@ -168,7 +168,7 @@ di galassie), nebulosa (oscura, a emissione, a riflessione, planetaria, regione 
 supernova), ammasso (aperto, globulare, stellare), stella (anche doppia, nova, Wolf-Rayet), altro,
 e "non si sa" per chi il catalogo non conosce. La tavola raggruppa per la prima parola del nome
 italiano, che metterebbe gli ammassi di galassie con gli ammassi stellari; la famiglia sta in
-`catalog/family.TYPE_FAMILY`. **Le produzioni** contano le coppie ottica e camera dei
+`catalog/family.TYPE_FAMILY`. **Un ammasso con nebulosa ha due famiglie** (`CLUSTER_NEBULA`, 36 voci: M 42, Cuore, Anima; Marco 1/1/2027, #187): esce con tutti e due i filtri, qui e nel Planner (`type_groups`), e la riga dice «ammasso con nebulosa». **Le produzioni** contano le coppie ottica e camera dei
 frame della riga nel periodo, sito e setup scelti, come `productions.py`; un mosaico e' "mosaico".
 
 **In testa, tutto l'archivio** (tavola, «240 oggetti, di cui 3 mosaici · 486 ore · 18 430 frame

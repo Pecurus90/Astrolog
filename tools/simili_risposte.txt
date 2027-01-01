@@ -25878,3 +25878,37 @@ backend/astrolog/spine/identify_link.py _of_another_body -> backend/astrolog/spi
 backend/astrolog/spine/identify_link.py _of_another_body -> backend/astrolog/spine/identify_decide.py _the_minor: diversa perche' guarda il nome a decisione presa; quella prende la decisione
 backend/astrolog/spine/identify_link.py _of_another_body -> backend/astrolog/spine/identify_decide.py Decision: diversa perche' e' una funzione; quella la forma di una decisione
 backend/astrolog/spine/identify_store.py free_name -> backend/astrolog/spine/identify_link.py _of_another_body: diversa perche' libera un nome nel database; quella guarda di chi e' il nome
+backend/astrolog/catalog/family.py second_family_sql -> backend/astrolog/catalog/family.py family_sql: diversa perche' da' la seconda famiglia, o niente; quella la prima, di ogni codice
+backend/astrolog/catalog/family.py second_family_sql -> backend/astrolog/catalog/family.py Family: diversa perche' e' una funzione; quella l'elenco delle famiglie
+backend/astrolog/catalog/family.py second_family_sql -> backend/astrolog/spine/planner_list.py type_groups: diversa perche' parla al database con le famiglie dell'Archivio; quella coi sei tipi del Planner
+backend/astrolog/catalog/family.py second_family_sql -> backend/astrolog/api/access.py _refused: diversa perche' e' un pezzo di SQL; quella una risposta di rifiuto
+backend/astrolog/catalog/family.py second_family_sql -> frontend/src/MeteoMisure.tsx fattori: diversa perche' riguarda i tipi di oggetto; quella i fattori del meteo
+backend/astrolog/catalog/load.py _type_code -> backend/astrolog/spine/planner_list.py type_groups: diversa perche' scrive il codice di una voce; quella lo porta nei tipi del Planner
+backend/astrolog/catalog/family.py second_family_sql -> backend/astrolog/catalog/load.py _type_code: diversa perche' dal codice da' la famiglia; quella scrive il codice
+backend/astrolog/catalog/load.py _type_code -> backend/astrolog/catalog/family.py second_family_sql: diversa perche' scrive il codice; quella dal codice da' la famiglia
+backend/astrolog/spine/planner_list.py type_groups -> backend/astrolog/catalog/family.py family_sql: diversa perche' usa i sei tipi del Planner; quella le famiglie dell'Archivio, in SQL
+backend/astrolog/catalog/load.py _type_code -> backend/astrolog/catalog/family.py Family: diversa perche' scrive il codice fine; quella l'elenco delle famiglie
+backend/astrolog/catalog/load.py _type_code -> backend/astrolog/catalog/sky_labels.py label_of: diversa perche' legge il tipo di una voce; quella la sua etichetta sulla carta
+backend/astrolog/catalog/load.py _type_code -> backend/astrolog/spine/previews.py PreviewError.__init__: diversa perche' legge il tipo di una voce; quella porta il codice di un errore
+backend/astrolog/catalog/load.py _type_code -> backend/astrolog/spine/identify.py _seen_reading: diversa perche' legge il tipo di una voce; quella cerca una voce dal nome
+backend/astrolog/catalog/load.py _entry_row -> backend/astrolog/spine/object_candidates.py _proposals: diversa perche' e' una riga del catalogo; quella una riga di proposta
+backend/astrolog/spine/archive.py _row_or_panel -> backend/astrolog/spine/counts.py Scope.sql: diversa perche' stringe per tipo, catalogo o costellazione; quella per periodo, sito e attrezzatura
+backend/astrolog/spine/archive.py _row_or_panel -> backend/astrolog/spine/mosaic_weight.py of_panels: diversa perche' stringe le righe; quella pesa i pannelli
+backend/astrolog/spine/archive.py _row_or_panel -> backend/astrolog/spine/project_frames.py _panel_at: diversa perche' stringe le righe; quella trova il pannello di un frame
+backend/astrolog/spine/archive.py _row_or_panel -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' stringe le righe; quella legge gli obiettivi
+backend/astrolog/spine/archive.py _row_or_panel -> backend/astrolog/spine/project_frames.py _panel: diversa perche' stringe le righe; quella trova il pannello di un frame
+backend/astrolog/spine/archive_criteria.py _row_values -> backend/astrolog/spine/archive_criteria.py _frame_branch: diversa perche' legge i valori della riga; quella i valori dei frame
+backend/astrolog/spine/archive_criteria.py _row_values -> backend/astrolog/spine/archive_criteria.py _row_counts: diversa perche' elenca i valori; quella li conta, e la usa
+backend/astrolog/spine/archive_criteria.py _row_values -> backend/astrolog/spine/archive.py _forms: diversa perche' elenca i valori; quella stringe per forma
+backend/astrolog/spine/archive_criteria.py _row_values -> backend/astrolog/api/archive.py items_of: diversa perche' elenca i valori di un criterio; quella le righe dell'Archivio
+backend/astrolog/spine/archive_criteria.py _row_values -> backend/astrolog/db/config.py read: diversa perche' elenca i valori di un criterio; quella legge le preferenze
+backend/astrolog/spine/planner_list.py type_groups -> backend/astrolog/catalog/family.py Family: diversa perche' e' una funzione; quella l'elenco delle famiglie
+backend/astrolog/spine/planner_list.py type_groups -> backend/astrolog/catalog/load.py _type_code: diversa perche' porta il codice nei tipi del Planner; quella scrive il codice di una voce
+backend/astrolog/spine/planner_list.py type_groups -> backend/astrolog/catalog/family.py second_family_sql: diversa perche' usa i sei tipi del Planner; quella le famiglie dell'Archivio, in SQL
+backend/astrolog/spine/planner_list.py type_groups -> frontend/src/CieloCriteri.tsx TypeGroup: diversa perche' e' una funzione; quella il tipo dell'elenco nel frontend
+backend/astrolog/spine/planner_list.py type_groups -> backend/astrolog/catalog/sky_labels.py label_of: diversa perche' da' i tipi di un codice; quella l'etichetta sulla carta
+backend/astrolog/spine/planner_list.py _catalogue_ok -> backend/astrolog/spine/planner_list.py ArchiveChoice: diversa perche' applica i criteri; quella l'elenco delle scelte sull'archivio
+backend/astrolog/spine/planner_list.py _catalogue_ok -> backend/astrolog/spine/planner_list.py Criteria: diversa perche' applica i criteri; quella ne e' la forma
+backend/astrolog/spine/planner_list.py _catalogue_ok -> backend/astrolog/spine/planner_list.py Entry: diversa perche' giudica una voce; quella ne e' la forma
+backend/astrolog/spine/planner_list.py _catalogue_ok -> backend/astrolog/spine/planner_list.py _shot_rows: diversa perche' giudica una voce; quella conta cio' che e' gia' ripreso
+backend/astrolog/spine/planner_list.py _catalogue_ok -> backend/astrolog/api/models_archive.py ArchiveList: diversa perche' giudica una voce; quella e' la forma di una risposta

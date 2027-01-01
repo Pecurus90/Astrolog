@@ -1378,7 +1378,7 @@ CREATE TABLE catalog_entries (
   y                  REAL NOT NULL,
   z                  REAL NOT NULL,
   constellation      TEXT NOT NULL,             -- codice IAU a tre lettere
-  type_code          TEXT NOT NULL,             -- i 21 codici nostri (GALAXY, DARK_NEBULA...)
+  type_code          TEXT NOT NULL,             -- i 22 codici nostri (GALAXY, CLUSTER_NEBULA...)
   kinds_json         TEXT,                      -- le famiglie d'uso, per i filtri
   size_major_arcmin  REAL,
   size_minor_arcmin  REAL,

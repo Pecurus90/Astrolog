@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17789 (funzioni 5304, componenti 941, costanti 3577, classi 1306, metodi 301, tipi 737, regole 5623).
+Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 301, tipi 737, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -1883,6 +1883,7 @@ Voci: 17789 (funzioni 5304, componenti 941, costanti 3577, classi 1306, metodi 3
 - `Family` classe: What kind of thing, by family (archivio.md): the catalog's code is too fine to choose by.
 - `TYPE_FAMILY` costante: The catalog's codes (schema.sql, catalog_entries.type_code); one missing here reads "other".
 - `family_sql` funzione: The family of a `type_code` column, in SQL; constants only, so no placeholder.
+- `second_family_sql` funzione: The other family of a `type_code` column, in SQL: a cluster with its nebula is found under both (#187); NULL for every other code.
 
 ## backend/astrolog/catalog/fuzzy.py
 
@@ -1918,6 +1919,7 @@ Voci: 17789 (funzioni 5304, componenti 941, costanti 3577, classi 1306, metodi 3
 - `_entry_row` funzione: One `catalog_entries` row from a file entry: position, unit vector, derived columns.
 - `_kinds` funzione: Two fields in the file: `kind` is the main family and every entry has it, `k` holds only the extra ones, so both are read.
 - `_name_rows` funzione: An unreadable code still loads but is logged, since its designations are unreachable. A designation claimed twice keeps the first; the primary is chosen after the drop, not before.
+- `_type_code` funzione: The file's code, but a star cluster that is also an emission nebula says both: M 42 is `Cl+N` for OpenNGC, and the file keeps the nebula only among the kinds (#187).
 - `beside_the_moon` funzione: `(more|like|less, whole Moons with more)` against the full Moon.
 - `extent_ly` funzione: How big it really is, small angle, two figures: the catalog's numbers are not finer.
 - `load_catalog` funzione: Entries loaded: zero if this version is already in, or if the file is missing or unreadable, and the app starts anyway.
@@ -7610,7 +7612,7 @@ Voci: 17789 (funzioni 5304, componenti 941, costanti 3577, classi 1306, metodi 3
 - `row_of` funzione: A list row: the entry with tonight's minutes and point, its shots and its project.
 - `shots` funzione: What the Archive holds of each catalog object, by slug: frames, seconds, productions.
 - `tonight_sky` funzione: Tonight's written sky for the Criteri: state, altitudes, visible minutes and points.
-- `type_group` funzione: None: stars and the rest, in no kind of the Criteri.
+- `type_groups` funzione: Empty: stars and the rest, in no kind of the Criteri. Two for a cluster with its nebula.
 
 ## backend/astrolog/spine/planner_object.py
 

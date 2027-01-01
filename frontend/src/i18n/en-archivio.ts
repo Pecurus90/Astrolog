@@ -77,6 +77,7 @@ export const enArchivio = {
   "archive.type.openCluster": "open cluster",
   "archive.type.globularCluster": "globular cluster",
   "archive.type.starCluster": "star cluster",
+  "archive.type.clusterNebula": "cluster with nebula",
   "archive.type.star": "star",
   "archive.type.doubleStar": "double star",
   "archive.type.novaWr": "nova or Wolf-Rayet star",

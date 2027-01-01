@@ -27,12 +27,19 @@ TYPE_FAMILY: dict[str, Family] = {
             "PLANETARY_NEBULA",
             "HII_REGION",
             "SUPERNOVA_REMNANT",
+            "CLUSTER_NEBULA",
         ),
         Family.NEBULA,
     ),  # fmt: skip
     **dict.fromkeys(("OPEN_CLUSTER", "GLOBULAR_CLUSTER", "STAR_CLUSTER"), Family.CLUSTER),
     **dict.fromkeys(("STAR", "DOUBLE_STAR", "NOVA_WR"), Family.STAR),
 }
+
+
+def second_family_sql(column: str) -> str:
+    """The other family of a `type_code` column, in SQL: a cluster with its nebula is found under
+    both (#187); NULL for every other code."""
+    return f"(CASE {column} WHEN 'CLUSTER_NEBULA' THEN '{Family.CLUSTER}' END)"
 
 
 def family_sql(column: str) -> str:

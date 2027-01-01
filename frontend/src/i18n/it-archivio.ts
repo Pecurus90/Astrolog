@@ -76,6 +76,7 @@ export const itArchivio = {
   "archive.type.openCluster": "ammasso aperto",
   "archive.type.globularCluster": "ammasso globulare",
   "archive.type.starCluster": "ammasso stellare",
+  "archive.type.clusterNebula": "ammasso con nebulosa",
   "archive.type.star": "stella",
   "archive.type.doubleStar": "stella doppia",
   "archive.type.novaWr": "nova o stella di Wolf-Rayet",

@@ -130,6 +130,33 @@ def test_you_can_narrow_down_to_a_kind_of_object(archivio):
     assert voci(archivio, Key.TYPE) == {"galaxy": 1, "nebula": 1, "unknown": 1}
 
 
+def _m42(conn, n=1):
+    """M 42, che OpenNGC chiama ammasso con nebulosa, con `n` frame."""
+    m42 = oggetto(conn, "M 42", "m-42")
+    conn.execute("UPDATE catalog_entries SET type_code = 'CLUSTER_NEBULA' WHERE slug = 'm-42'")
+    return riprese(conn, m42, n, notte_id=notte(conn, 1, "2023-05-02"), setup_id=None,
+                   filtro=None, secondi=60.0)  # fmt: skip
+
+
+def test_a_cluster_with_its_nebula_is_found_as_both(archivio):
+    """#187, Marco 1/1/2027: chi cerca le nebulose trova M 42, e chi cerca gli ammassi anche."""
+    banco(archivio)
+    _m42(archivio)
+    assert pagina(archivio, types=("nebula",)) == ({"NGC 7000", "M 42"}, 2)
+    assert pagina(archivio, types=("cluster",)) == ({"M 42"}, 1)
+    assert pagina(archivio, types=("nebula", "cluster")) == ({"NGC 7000", "M 42"}, 2)
+    assert voci(archivio, Key.TYPE) == {"galaxy": 1, "nebula": 2, "cluster": 1, "unknown": 1}
+
+
+def test_a_mosaic_with_such_a_panel_is_found_as_both(archivio):
+    banco(archivio)
+    mosaico(archivio, _m42(archivio, 2))
+    assert (
+        pagina(archivio, types=("cluster",))[1] == pagina(archivio, types=("nebula",))[1] - 1 == 1
+    )
+    assert voci(archivio, Key.TYPE)["cluster"] == 1
+
+
 def test_kinds_of_object_are_offered_in_their_fixed_order_not_by_name(archivio):
     """Nightly 48778550796: l'ordine alfabetico coincideva con quello fisso in ogni prova."""
     banco(archivio)

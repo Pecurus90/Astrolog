@@ -307,6 +307,46 @@ def test_the_kinds_of_an_entry_come_from_both_fields(catalogo):
     assert all(v for v in famiglie.values()), famiglie
 
 
+@pytest.mark.parametrize(
+    ("type_code", "k", "atteso"),
+    [
+        ("STAR_CLUSTER", ["emission"], "CLUSTER_NEBULA"),
+        ("STAR_CLUSTER", ["reflection"], "STAR_CLUSTER"),
+        ("STAR_CLUSTER", None, "STAR_CLUSTER"),
+        ("OPEN_CLUSTER", ["emission"], "OPEN_CLUSTER"),
+        ("HII_REGION", ["emission"], "HII_REGION"),
+    ],
+)
+def test_a_cluster_that_is_an_emission_nebula_says_both(conn, tmp_path, type_code, k, atteso):
+    """#187: OpenNGC scrive `Cl+N`, e il file tiene la nebulosa solo fra le famiglie."""
+    voce = {**VOCI[0], "type_code": type_code, "kind": "star_cluster"}
+    voce = {**voce, "k": k} if k else voce
+    load.load_catalog(conn, scrivi(tmp_path / "catalogo-x.json", "x", [voce]))
+    assert conn.execute("SELECT type_code FROM catalog_entries").fetchone()[0] == atteso
+
+
+def test_an_entry_is_written_with_every_field_of_the_file_and_what_comes_from_them(conn, tmp_path):
+    """M 42: 1344 anni luce e 90' fanno 35 anni luce e 410 parsec, due Lune piene."""
+    voce = {
+        **VOCI[0], "slug": "m-42", "name": "M 42", "distance_ly": 1344, "size_major_arcmin": 90,
+        "opacity": 3, "src": {"_": "openngc"},
+    }  # fmt: skip
+    load.load_catalog(conn, scrivi(tmp_path / "catalogo-x.json", "x", [voce]))
+    riga = conn.execute(
+        "SELECT distance_ly, size_major_arcmin, opacity, src_json, extent_ly, distance_pc,"
+        " moon_compare, moon_count, candidate FROM catalog_entries"
+    ).fetchone()
+    assert tuple(riga) == (1344, 90, 3, '{"_": "openngc"}', 35.0, 410.0, "more", 2, 0)
+
+
+def test_the_shipped_catalogue_has_the_great_nebulae_as_both(archivio):
+    """Sul file vero: Orione, Cuore, Anima, Wizard e Cocoon."""
+    slug = ("m-42", "ic-1805", "ic-1848", "ngc-7380", "ic-5146")
+    righe = archivio.execute("SELECT slug FROM catalog_entries WHERE type_code = 'CLUSTER_NEBULA'")
+    trovati = {r[0] for r in righe}
+    assert trovati >= set(slug) and len(trovati) == 36
+
+
 def test_the_unit_vector_agrees_with_the_coordinates(catalogo):
     """Se il versore e le coordinate raccontassero due cieli diversi, la ricerca per cono
     troverebbe oggetti che non sono li'."""

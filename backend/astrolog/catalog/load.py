@@ -46,6 +46,14 @@ def _kinds(entry: dict[str, Any]) -> str | None:
     return json.dumps(kinds) if kinds else None
 
 
+def _type_code(entry: dict[str, Any]) -> str | None:
+    """The file's code, but a star cluster that is also an emission nebula says both: M 42 is
+    `Cl+N` for OpenNGC, and the file keeps the nebula only among the kinds (#187)."""
+    code: str | None = entry.get("type_code")
+    both = code == "STAR_CLUSTER" and "emission" in (entry.get("k") or ())
+    return "CLUSTER_NEBULA" if both else code
+
+
 def _designations(entry: dict[str, Any]) -> list[Any]:
     """Main designation first, each as `[catalogue, number]`."""
     return list(entry.get("n") or ())
@@ -57,7 +65,7 @@ def _entry_row(entry: dict[str, Any]) -> tuple[Any, ...]:
     return (
         entry["slug"], entry["name"], entry.get("common_name"),
         entry["ra"], entry["dec"], x, y, z,
-        entry.get("constellation"), entry.get("type_code"),
+        entry.get("constellation"), _type_code(entry),
         _kinds(entry),
         entry.get("size_major_arcmin"), entry.get("size_minor_arcmin"),
         entry.get("position_angle_deg"), entry.get("magnitude"), entry.get("magnitude_band"),

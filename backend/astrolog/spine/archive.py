@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
-from ..catalog.family import Family, family_sql
+from ..catalog.family import Family, family_sql, second_family_sql
 from ..db import derived_fresh, idlist
 from ..frame_type import FrameType
 from . import counts, filters_used
@@ -139,9 +139,12 @@ _NAME_LINK = "c2.slug = o2.catalog_slug AND c2.is_primary = 1"  # `c2` to panel 
 _ENTRY_LINK = "e2.slug = o2.catalog_slug"  # `e2` to panel object `o2`'s catalog entry
 # (row column, panel table, panel link, panel column): the row's own value, or a panel's.
 _ROW_OR_PANEL = {
-    "catalogs": ("r.catalog", _NAMES, _NAME_LINK, "c2.catalog"),
-    "constellations": ("r.constellation", _ENTRIES, _ENTRY_LINK, "e2.constellation"),
-    "types": (family_sql("r.type_code"), _ENTRIES, _ENTRY_LINK, family_sql("e2.type_code")),
+    "catalogs": (("r.catalog", _NAMES, _NAME_LINK, "c2.catalog"),),
+    "constellations": (("r.constellation", _ENTRIES, _ENTRY_LINK, "e2.constellation"),),
+    "types": tuple(
+        (said("r.type_code"), _ENTRIES, _ENTRY_LINK, said("e2.type_code"))
+        for said in (family_sql, second_family_sql)
+    ),
 }
 # How many optics and camera pairs the row's frames have, as `productions.py` groups them.
 PAIR = "COALESCE(pg.optics_id, 0) || ':' || COALESCE(pg.camera_id, 0)"
@@ -185,10 +188,11 @@ _LAST_NIGHT = (
 
 def _row_or_panel(field_name: str, chosen: tuple[str, ...]) -> tuple[str, list[Any]]:
     """SQL and values: the row's own catalog, constellation or type is chosen, or a panel's."""
-    column, table, link, panel_column = _ROW_OR_PANEL[field_name]
-    marks = counts.marks(chosen)
-    panels = _FROM_PANELS.format(table=table, link=link, column=panel_column, marks=marks)
-    return f"({column} IN ({marks}) OR ({panels}))", [*chosen, *chosen]
+    marks, parts = counts.marks(chosen), []
+    for column, table, link, panel_column in _ROW_OR_PANEL[field_name]:
+        panels = _FROM_PANELS.format(table=table, link=link, column=panel_column, marks=marks)
+        parts.append(f"{column} IN ({marks}) OR ({panels})")
+    return f"({' OR '.join(parts)})", [*chosen, *chosen] * len(parts)
 
 
 def _forms(chosen: tuple[Form, ...], narrowed: str, values: list[Any]) -> tuple[str, list[Any]]:

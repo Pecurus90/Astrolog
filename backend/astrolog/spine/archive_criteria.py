@@ -6,7 +6,7 @@ from dataclasses import replace
 from enum import StrEnum
 from typing import Any
 
-from ..catalog.family import Family, family_sql
+from ..catalog.family import Family, family_sql, second_family_sql
 from ..db import derived_fresh
 from ..db.replace_table import replace_rows
 from . import archive, archive_rows, counts, filters_used
@@ -80,17 +80,18 @@ _PANEL_FRAMES = (
 )
 # (row column, panel column, panel join) of what a row says of itself, per key.
 _ROW_FACTS = {
-    Key.CATALOG: (
+    Key.CATALOG: ((
         "r.catalog", "c2.catalog",
         "JOIN catalog_names c2 ON c2.slug = o2.catalog_slug AND c2.is_primary = 1",
-    ),
-    Key.CONSTELLATION: (
+    ),),
+    Key.CONSTELLATION: ((
         "r.constellation", "e2.constellation",
         "JOIN catalog_entries e2 ON e2.slug = o2.catalog_slug",
-    ),
-    Key.TYPE: (
-        family_sql("r.type_code"), family_sql("e2.type_code"),
-        "JOIN catalog_entries e2 ON e2.slug = o2.catalog_slug",
+    ),),
+    Key.TYPE: tuple(
+        (said("r.type_code"), said("e2.type_code"),
+         "JOIN catalog_entries e2 ON e2.slug = o2.catalog_slug")
+        for said in (family_sql, second_family_sql)
     ),
 }  # fmt: skip
 # The Archive rows counted live from the frames, as `r`.
@@ -226,10 +227,10 @@ def _row_values(key: Key, criteria: Criteria) -> tuple[str, list[Any]]:
         finished, yes, no = archive.PROJECT_STATES[ProjectState.FINISHED], *ProjectState
         state = f"CASE WHEN {finished} THEN '{yes}' ELSE '{no}' END"
         return f"SELECT r.row_key, {state} AS value FROM {_ROWS}", []  # noqa: S608
-    own, panel, join = _ROW_FACTS[key]
-    sql = (
+    sql = " UNION ".join(
         f"SELECT r.row_key, {own} AS value FROM {_ROWS} UNION"  # noqa: S608 - constants
         f" SELECT 'm:' || f.mosaic_key, {panel} " + _PANEL_FRAMES.format(join=join)
+        for own, panel, join in _ROW_FACTS[key]
     )
     return sql, []
 

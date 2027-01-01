@@ -59,7 +59,7 @@ _MONO = (Scheme.SHO, Scheme.HOO, Scheme.LRGB)
 _COLOUR = (Scheme.MULTIBAND, Scheme.NO_FILTER)
 # Catalog types whose mono schemes start with SHO.
 # [D tavola v84 Planner:918: emission SHO first, planetary and remnants HOO first]
-_EMISSION = frozenset({"EMISSION_NEBULA", "HII_REGION"})
+_EMISSION = frozenset({"EMISSION_NEBULA", "HII_REGION", "CLUSTER_NEBULA"})
 # Catalog types whose mono schemes start with HOO.
 _OXYGEN = frozenset({"PLANETARY_NEBULA", "SUPERNOVA_REMNANT"})
 # Step of a goal, in the hours split and in every goal stepper; also the least per filter.

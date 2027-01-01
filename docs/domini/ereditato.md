@@ -249,7 +249,7 @@ non e' ancora nato.
 ## H. Vocabolari e cataloghi
 
 - **Ottiche: nessuna tassonomia curata**; testo libero + tendina auto-popolata -- `prodotto.md:209`.
-- **Tipo dell'oggetto (21 codici) derivato in Python; il frontend traduce**; famiglie d'uso (9)
+- **Tipo dell'oggetto (22 codici) derivato in Python; il frontend traduce**; famiglie d'uso (9)
   separate dal tipo; `Dup` e `NonEx` esclusi -- `catalogs/kinds.py:35-128`.
 - **Costellazione come codice IAU, derivata offline dalle coordinate se manca** -- `architettura.md:1124`.
 - **Fasi lunari come enum**, campionate al centro del buio, dal sito della notte -- `architettura.md:372`.

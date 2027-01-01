@@ -485,7 +485,7 @@ il programma non c'e'. Quei frame si guardano in *Da confermare*.
 
 **Cercare e stringere.** Nel campo cerchi un oggetto con qualunque sigla lo conosci -- `m31`,
 `M 31`, `NGC 224` sono la stessa galassia. **Criteri** apre i nove criteri: Periodo (gli anni),
-Tipo (galassia, nebulosa, ammasso, stella), Costellazione, Filtri, Produzioni (una, piu', mosaico),
+Tipo (galassia, nebulosa, ammasso, stella; un ammasso con la sua nebulosa, come M 42, sta in tutti e due), Costellazione, Filtri, Produzioni (una, piu', mosaico),
 Sito, Ottica, Camera e Catalogo. Puoi accendere piu' voci dello stesso criterio -- 2024 e 2025 --
 e passa chi ne ha una; criteri diversi valgono tutti insieme. Ogni voce dice **quante righe ti
 darebbe** con le altre scelte accese, e una voce che non darebbe niente resta li', spenta. Un

@@ -53,24 +53,27 @@ class TypeGroup(StrEnum):
 
 # Catalog types with a Criteri kind of their own, not their family's.
 _OWN_GROUP = {
-    "PLANETARY_NEBULA": TypeGroup.PLANETARY,
-    "SUPERNOVA_REMNANT": TypeGroup.REMNANTS,
-    "GLOBULAR_CLUSTER": TypeGroup.GLOBULAR,
+    "PLANETARY_NEBULA": frozenset({TypeGroup.PLANETARY}),
+    "SUPERNOVA_REMNANT": frozenset({TypeGroup.REMNANTS}),
+    "GLOBULAR_CLUSTER": frozenset({TypeGroup.GLOBULAR}),
     # OpenNGC `Cl+N` and Sesame `Cl*`: young clusters, the open ones
-    "OPEN_CLUSTER": TypeGroup.OPEN,
-    "STAR_CLUSTER": TypeGroup.OPEN,
+    "OPEN_CLUSTER": frozenset({TypeGroup.OPEN}),
+    "STAR_CLUSTER": frozenset({TypeGroup.OPEN}),
+    "CLUSTER_NEBULA": frozenset({TypeGroup.OPEN, TypeGroup.NEBULAE}),  # M 42 (#187)
 }
 # Criteri kind of every other galaxy or nebula type, by its family.
 _FAMILY_GROUP = {Family.GALAXY: TypeGroup.GALAXIES, Family.NEBULA: TypeGroup.NEBULAE}
 
 
-def type_group(type_code: str | None) -> TypeGroup | None:
-    """None: stars and the rest, in no kind of the Criteri."""
+def type_groups(type_code: str | None) -> frozenset[TypeGroup]:
+    """Empty: stars and the rest, in no kind of the Criteri. Two for a cluster with its nebula."""
     if type_code is None:
-        return None
+        return frozenset()
     if type_code in _OWN_GROUP:
         return _OWN_GROUP[type_code]
-    return _FAMILY_GROUP.get(TYPE_FAMILY.get(type_code, Family.UNKNOWN))
+    family = TYPE_FAMILY.get(type_code)
+    group = _FAMILY_GROUP.get(family) if family else None
+    return frozenset() if group is None else frozenset({group})
 
 
 class CatalogueGroup(StrEnum):
@@ -320,7 +323,7 @@ def _ra_within(ra: float, low: float | None, high: float | None) -> bool:
 
 def _catalogue_ok(e: Entry, c: Criteria, shot: bool) -> bool:
     """Whether an entry passes the Criteri's kind, catalogue, archive, constellation and fields."""
-    if c.types and type_group(e.type_code) not in c.types:
+    if c.types and not type_groups(e.type_code) & c.types:
         return False
     if c.catalogues and not e.catalogues & c.catalogues:
         return False

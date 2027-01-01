@@ -133,8 +133,19 @@ def test_kinds_are_the_tavolas_six(cielo):
     ]
     nebulose = set(_chiavi(_migliori(cielo, duration_min=1, types=frozenset({TypeGroup.NEBULAE}))))
     assert nebulose == {"m-42", "ngc-1499", "sh2-155"}
-    assert planner_list.type_group("STAR_CLUSTER") is TypeGroup.OPEN
-    assert planner_list.type_group("STAR") is None
+    assert planner_list.type_groups("STAR_CLUSTER") == {TypeGroup.OPEN}
+    assert planner_list.type_groups("STAR") == planner_list.type_groups(None) == frozenset()
+    assert planner_list.type_groups("TIPO_INVENTATO") == frozenset()
+
+
+@pytest.mark.parametrize("tipo", [TypeGroup.OPEN, TypeGroup.NEBULAE])
+def test_a_cluster_with_its_nebula_is_in_both_kinds(cielo, tipo):
+    """#187: M 42 e' `Cl+N` per OpenNGC."""
+    cielo.execute("UPDATE catalog_entries SET type_code = 'CLUSTER_NEBULA' WHERE slug = 'm-42'")
+    assert "m-42" in _chiavi(_migliori(cielo, duration_min=1, types=frozenset({tipo})))
+    assert "m-42" not in _chiavi(
+        _migliori(cielo, duration_min=1, types=frozenset({TypeGroup.GLOBULAR}))
+    )
 
 
 def test_a_catalogue_counts_every_designation(cielo):

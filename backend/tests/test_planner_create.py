@@ -54,6 +54,8 @@ def test_split_gives_each_filter_its_minimum_and_the_sum_grows():
     ("tipo", "mono", "atteso"),
     [
         ("HII_REGION", True, Scheme.SHO),
+        ("CLUSTER_NEBULA", True, Scheme.SHO),
+        ("CLUSTER_NEBULA", False, Scheme.MULTIBAND),
         ("EMISSION_NEBULA", True, Scheme.SHO),
         ("PLANETARY_NEBULA", True, Scheme.HOO),
         ("SUPERNOVA_REMNANT", True, Scheme.HOO),
