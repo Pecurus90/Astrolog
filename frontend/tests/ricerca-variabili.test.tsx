@@ -264,6 +264,11 @@ describe("una variabile cercata per nome", () => {
       "R Leo è già ripresa il 15 dicembre: torna utile dal 25 dicembre.", // glifo-ok: testo
     ],
     [
+      { miss: "bright" as const },
+      {},
+      "R Leo è troppo luminosa per questo setup: satura anche con la posa più corta.", // glifo-ok: testo
+    ],
+    [
       {},
       {},
       "R Leo stanotte non si riprende: è troppo bassa, troppo luminosa o troppo debole.", // glifo-ok: testo

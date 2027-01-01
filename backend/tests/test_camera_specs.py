@@ -482,7 +482,7 @@ def test_every_field_i_write_on_the_card_survives_a_new_reading(conn, tmp_path):
     valori = {
         "brand": "ZWO", "model": "ASI2600MM", "weight_kg": 0.7, "notes": "la mia",
         "sensor": "IMX571", "adc_bits": 16, "cooling_c": 35.0,
-        "thickness_mm": 17.5,
+        "thickness_mm": 17.5, "qe_pct": 91.0, "e_per_adu": 0.25, "full_well_e": 50000.0,
     }  # fmt: skip
     campi = [c for c in CARD["camera"] if c not in decl.CAMERA_SPECS]
     assert set(campi) == set(valori), campi

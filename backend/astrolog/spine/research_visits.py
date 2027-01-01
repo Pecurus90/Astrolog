@@ -14,7 +14,7 @@ from ..clock import instant, to_jd
 from ..ephemeris import many
 from ..site_of import Site
 from ..vocab.variables import FAST, PEAKED, RED, cadence_days
-from . import research_exposure
+from . import research_exposure, research_formula
 from .night_compose import Rules
 from .night_sky import STEP_MIN, Candidate, NightSky, Visit, open_sky
 from .planner_create import Filter
@@ -88,7 +88,8 @@ def candidates(
         mine = glasses[r["type"] in RED]
         assert mine is not None  # who has none is not due
         glass, reach = mine
-        visit = _visit(r, last.get(r["name"]), sky, reach, rules)
+        redder = research_formula.redder_mag(glass, r["type"])
+        visit = _visit(r, last.get(r["name"]), sky, reach, rules, redder)
         if visit is not None and r["type"] in PEAKED:
             visit, ok = _around(visit, ok, r, sky, s.alt)
         if visit is None or int(np.count_nonzero(ok)) * CELL <= visit.length:
@@ -103,10 +104,21 @@ def candidates(
     return _ordered(out), None
 
 
-def _glass(conn: sqlite3.Connection, rig: Rig, red: bool) -> tuple[Filter, Reach | None] | None:
+def _glass(conn: sqlite3.Connection, rig: Rig, red: bool) -> tuple[Filter, Reach] | None:
     """The setup's filter for a red star, or for the others, and how far it reaches through it."""
-    glass = series_filter(conn, *rig, order=RED_STAR if red else PHOTOMETRIC)
-    return glass and (glass, research_exposure.reach(conn, rig[0], glass.name))
+    glass = series_filter(conn, *rig[:3], order=RED_STAR if red else PHOTOMETRIC)
+    return glass and (glass, research_formula.reach(conn, rig, glass))
+
+
+def too_bright(conn: sqlite3.Connection, rig: Rig, r: sqlite3.Row, sky: NightSky) -> bool:
+    """Whether the setup cannot shoot it without filling its pixel."""
+    mine = _glass(conn, rig, r["type"] in RED)
+    if mine is None:
+        return False
+    fast = r["type"] in FAST
+    brightest = r["mag_max"] if fast else tonight(r, sky.frame.window_start)[0]
+    redder = research_formula.redder_mag(mine[0], r["type"])
+    return research_exposure.too_bright(mine[1], brightest - redder)
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,14 +183,15 @@ def _late(r: sqlite3.Row, last: str | None, day: str) -> float:
     return passed.days / cadence_days(r["type"], r["period_d"])
 
 
-def _visit(
-    r: sqlite3.Row, last: str | None, sky: NightSky, reach: Reach | None, rules: Rules
+def _visit(  # noqa: PLR0913
+    r: sqlite3.Row, last: str | None, sky: NightSky, reach: Reach, rules: Rules, redder: float
 ) -> Visit | None:
-    """What it asks tonight; None: too bright or too faint for the setup."""
+    """What it asks tonight; None: too bright or too faint for the setup. `redder`: how much
+    brighter than its V the filter sees it."""
     fast = r["type"] in FAST
     download = rules.setup.download_s or 0.0
     now = None if fast else tonight(r, sky.frame.window_start)
-    exposure = _exposure(r, now, reach, download)
+    exposure = _exposure(r, now, reach, download, redder)
     if exposure is None:
         return None
     shot = FRAMES * (exposure + download)
@@ -192,7 +205,7 @@ def _visit(
         r["type"], r["period_d"], (r["mag_max"], r["mag_min"]), now and (now[0], now[2]),
         cadence, last,
         _late(r, last, sky.frame.day), exposure, float(int(most)), length,
-        reach is not None,
+        reach.measured,
     )  # fmt: skip
 
 
@@ -238,13 +251,14 @@ def _around(
 
 
 def _exposure(
-    r: sqlite3.Row, now: tuple[float, float, float] | None, reach: Reach | None, download_s: float
-) -> float | None:
+    r: sqlite3.Row, now: tuple[float, float, float] | None, reach: Reach, download_s: float,
+    redder: float,
+) -> float | None:  # fmt: skip
     """Seconds of a frame, for all the range a fast star runs through; a slow one must not fill the
     pixels at its brightest tonight, and is measured if it is where its cycle puts it."""
     brightest, faintest = r["mag_max"], r["mag_min"]
     if now is not None:
-        exposure = research_exposure.few_exposure(reach, now[0], now[1])
+        exposure = research_exposure.few_exposure(reach, now[0] - redder, now[1])
     else:
         exposure = research_exposure.series_exposure(
             reach, brightest, faintest, _series_s(r), _points(r), download_s

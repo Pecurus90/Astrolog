@@ -31,6 +31,7 @@ INSTRUMENT_FIELDS = (
     "image_circle_mm", "required_backfocus_mm", "backfocus_tolerance_mm", "reducer_factor",
     "thickness_mm", "prism_mm", "filter_size", "step_um", "total_steps", "weight_kg",
     "payload_kg", "payload_no_cw_kg", "slots", "notes",
+    "obstruction_pct", "qe_pct", "e_per_adu", "full_well_e",
 )  # fmt: skip
 # A filter card's physical fields: size, thickness, mounted, made for fast optics.
 FILTER_SPECS = ("filter_size", "thickness_mm", "mounted", "fast_optics")

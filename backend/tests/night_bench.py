@@ -14,6 +14,9 @@ M81 = (148.8882, 69.0653)
 
 # I pixel di una APS-C, perche' il setup abbia il suo campo.
 APS_C = {"pixel_size_um": 3.76, "width_px": 6248, "height_px": 4176}
+# Un pozzo che nessuna camera ha: qui le stelle non saturano, la posa vera si prova in
+# `test_research_formula.py`.
+SENZA_FONDO = {"adc_bits": 16, "qe_pct": 80, "e_per_adu": 20, "full_well_e": 1.3e6}
 
 
 def setup(
@@ -25,11 +28,13 @@ def setup(
     camera="ASI2600MM",
     focale=550.0,
     campo=True,
+    apertura=130.0,
 ):
     """Un setup dichiarato (ottica, camera, focale) col `rig_key`; `ruota` posti, None: senza;
     `campo` falso: camera senza pixel."""
-    o = attrezzo(conn, "optics", ottica)
-    campi = {**(APS_C if campo else {}), "cooled": 1}  # a cooled camera, as most mono ones
+    o = attrezzo(conn, "optics", ottica, optical_design="refractor", aperture_mm=apertura)
+    # a cooled camera, as most mono ones
+    campi = {**(APS_C if campo else {}), **SENZA_FONDO, "cooled": 1}
     c = attrezzo(conn, "camera", camera, camera_type="color" if colore else "mono", **campi)
     rig_id = conn.execute(
         "INSERT INTO rigs(optics_id, camera_id, focal_mm, detected, created_at)"

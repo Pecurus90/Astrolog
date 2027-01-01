@@ -76,6 +76,18 @@ _MOVING_GAPS = {
 }
 
 
+# The setup's numbers an exposure had to guess (`research_formula.read`).
+_NUMBERS = {
+    "focal_mm": "la focale",
+    "aperture_mm": "l'apertura",
+    "obstruction_pct": "l'ostruzione",
+    "pixel_size_um": "il pixel",
+    "adc_bits": "i bit del convertitore",
+    "qe_pct": "l'efficienza della camera",
+    "e_per_adu": "gli elettroni per ADU al guadagno {}",
+    "full_well_e": "il pozzo pieno",
+}
+
 # Every family of kinds: its kinds, the night's word for why it has nobody, that word's own list.
 _FAMILIES = (
     ((MINIMUM,), "gap", Gap),
@@ -135,13 +147,39 @@ def warnings(n: Night, blocks: Sequence[Planned], dropped: Sequence) -> list[str
         out.append(f"Blocchi tolti: {faded}, supernove che non sono piu' da riprendere.")
     if lost and n.moving_gap is None:
         out.append(f"Blocchi tolti: {lost}, NEO o comete che a quell'ora non si riprendono piu'.")
-    computed = [(p.cand.event or p.cand.free, p.block.exposure_s) for p in blocks]
-    if any(x is not None and not x.computed and by_hand is None for x, by_hand in computed):
+    if _from_cards(blocks):
         out.append(
-            f"Posa di partenza di {START_S} s al massimo, non calcolata: AstroLog non ha ancora"
-            " misurato abbastanza frame di questo setup con quel filtro. Prova la stella."
+            f"Posa dai dati del setup, {START_S} s al massimo: AstroLog non ha ancora misurato"
+            " abbastanza frame di questo setup con quel filtro."
+        )
+    if lacks := unwritten(n, blocks):
+        out.append(
+            "Posa corta per sicurezza, e le stelle luminose restano fuori. Da scrivere in"
+            f" Attrezzatura: {_listed(lacks, n.gain)}."
         )
     return out
+
+
+def _from_cards(blocks: Sequence[Planned]) -> bool:
+    """Whether a block's exposure comes from the cards: not measured, nor the user's."""
+    asked = [(p.cand.event or p.cand.free, p.block.exposure_s) for p in blocks]
+    return any(x is not None and not x.computed and by_hand is None for x, by_hand in asked)
+
+
+def unwritten(n: Night, blocks: Sequence[Planned]) -> tuple[str, ...]:
+    """The numbers of the setup somebody has to write: some exposure had to guess them, or of
+    those looked for nobody is left, maybe because of them."""
+    looked = any(getattr(n, field) is None for _, field, _ in _FAMILIES)
+    measured = any(x.computed for c in n.candidates if (x := c.event or c.free))
+    empty = looked and not (blocks or measured)
+    return n.unwritten if _from_cards(blocks) or empty else ()
+
+
+def _listed(lacks: Sequence[str], gain: int | None) -> str:
+    """'la focale, l'apertura e l'efficienza della camera'."""
+    at_gain = "che usi" if gain is None else str(gain)
+    *first, last = [_NUMBERS[k].format(at_gain) for k in lacks]
+    return f"{', '.join(first)} e {last}" if first else last
 
 
 def _no_minimum(n: Night, blocks: Sequence[Planned]) -> list[str]:

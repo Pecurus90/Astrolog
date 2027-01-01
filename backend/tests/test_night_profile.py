@@ -58,6 +58,25 @@ def app(client_vuoto, db_path, monkeypatch):
     conn.close()
 
 
+def test_the_gear_of_the_profile_is_kept_for_the_exposures(app):
+    """Passo 46.13.6: cio' che N.I.N.A. non sa arriva null, zero o -1, e vale non detto."""
+    client, conn = app
+    rig, key = setup(conn)
+    progetto(conn, key, M31)
+    pezzi = {"focale_mm": 560, "rapporto_focale": 5.4, "pixel_um": 3.76, "camera_bit": 16,
+             "camera_gain": 0, "camera_offset": 10, "camera_e_adu": 0.25}  # fmt: skip
+    assert client.post(PIANO, json={"setup_id": rig, "nina": pezzi}).status_code == 200
+    p = night_setup.read_profile(conn, key)
+    letti = (p.focal_mm, p.focal_ratio, p.pixel_um, p.camera_bit, p.camera_gain, p.camera_e_adu)
+    assert letti == (560, 5.4, 3.76, 16, 0, 0.25)
+    niente = {"focale_mm": 0, "rapporto_focale": 0, "pixel_um": -1, "camera_bit": 0,
+              "camera_gain": -1, "camera_offset": -1, "camera_e_adu": None}  # fmt: skip
+    assert client.post(PIANO, json={"setup_id": rig, "nina": niente}).status_code == 200
+    p = night_setup.read_profile(conn, key)
+    letti = (p.focal_mm, p.focal_ratio, p.pixel_um, p.camera_bit, p.camera_gain, p.camera_e_adu)
+    assert letti == (None,) * 6
+
+
 def _raffredda(conn):
     conn.execute("UPDATE instruments SET cooled = 1 WHERE kind = 'camera'")
 

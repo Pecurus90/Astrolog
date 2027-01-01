@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import research_exposure
+from . import research_exposure, research_formula
 from .night_compose import Rules
 from .night_sky import Candidate
 from .planner_create import Filter
@@ -26,7 +26,17 @@ class Glasses:
     """The setup's filter for each band, and how far the setup reaches through it."""
 
     by_band: Mapping[str, Filter]
-    reaches: Mapping[str, Reach | None]  # None: its frames do not say yet
+    reaches: Mapping[str, Reach]
+
+
+@dataclass(frozen=True, slots=True)
+class Star:
+    """How bright a star may be tonight, in V: the first must not fill its pixel, the second must
+    be measured; its type says how red it is."""
+
+    brightest: float
+    faintest: float
+    type: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,22 +53,33 @@ class Rounds:
 
 def glasses(conn: sqlite3.Connection, rig: Rig, bands: Iterable[str] = BANDS) -> Glasses:
     """What the setup has of `bands`; empty: none of them."""
-    mine = {b: g for b in bands if (g := series_filter(conn, *rig, order=BANDS[b]))}
-    reaches = {b: research_exposure.reach(conn, rig[0], g.name) for b, g in mine.items()}
+    mine = {b: g for b in bands if (g := series_filter(conn, *rig[:3], order=BANDS[b]))}
+    reaches = {b: research_formula.reach(conn, rig, g) for b, g in mine.items()}
     return Glasses(mine, reaches)
 
 
-def rounds(
-    g: Glasses, asked: Iterable[str], between: tuple[float, float], rules: Rules
-) -> Rounds | None:
-    """The block of a star between two magnitudes, the bright one first; None: too bright or too
-    faint for the setup in every filter asked."""
+def too_bright(g: Glasses, asked: Iterable[str], star: Star) -> bool:
+    """Whether it fills its pixel in every filter asked that the setup has."""
+    mine = [b for b in g.by_band if b in set(asked)]
+    return bool(mine) and all(
+        research_exposure.too_bright(g.reaches[b], _brightest(g, b, star)) for b in mine
+    )
+
+
+def _brightest(g: Glasses, band: str, star: Star) -> float:
+    """Its brightest as the filter sees it: a red star's V says little of its I."""
+    return star.brightest - research_formula.redder_mag(g.by_band[band], star.type)
+
+
+def rounds(g: Glasses, asked: Iterable[str], star: Star, rules: Rules) -> Rounds | None:
+    """The block of a star; None: too bright or too faint for the setup in every filter asked."""
     wanted = set(asked)
-    exposures = {
-        b: e
+    found = {
+        b: research_exposure.few_exposure(g.reaches[b], _brightest(g, b, star), star.faintest)
         for b in g.by_band
-        if b in wanted and (e := research_exposure.few_exposure(g.reaches[b], *between)) is not None
+        if b in wanted
     }
+    exposures = {b: e for b, e in found.items() if e is not None}
     if not exposures:
         return None
     exposure = float(min(exposures.values()))  # one for all: no filter fills its pixels
@@ -69,13 +90,13 @@ def rounds(
     most = length.total_seconds() / (FRAMES * len(exposures)) - around
     return Rounds(
         tuple(exposures), exposure, float(int(min(most, research_exposure.LONGEST_S))), length,
-        all(g.reaches[b] is not None for b in exposures),
+        all(g.reaches[b].measured for b in exposures),
     )  # fmt: skip
 
 
 def series(  # noqa: PLR0913
-    g: Glasses, asked: Iterable[str], between: tuple[float, float], length_s: float,
-    cycle_s: float | None, rules: Rules,
+    g: Glasses, asked: Iterable[str], star: Star, length_s: float, cycle_s: float | None,
+    rules: Rules,
 ) -> Rounds | None:  # fmt: skip
     """The block of a star followed for hours, in the first filter asked that measures it; None:
     too bright or too faint in every one."""
@@ -85,11 +106,13 @@ def series(  # noqa: PLR0913
         if b not in wanted or b not in g.by_band:
             continue
         reach = g.reaches[b]
-        exposure = research_exposure.series_exposure(reach, *between, length_s, frames, download)
+        exposure = research_exposure.series_exposure(
+            reach, _brightest(g, b, star), star.faintest, length_s, frames, download
+        )
         if exposure is not None:
             length = CELL * math.ceil(length_s / CELL.total_seconds())
             most = min(length.total_seconds() / frames - download, research_exposure.LONGEST_S)
-            return Rounds((b,), float(exposure), float(int(most)), length, reach is not None, True)
+            return Rounds((b,), float(exposure), float(int(most)), length, reach.measured, True)
     return None
 
 

@@ -22,6 +22,7 @@ from . import (
     night_sky,
     research_campaigns,
     research_events,
+    research_formula,
     research_moving,
     research_plan,
     research_supernovae,
@@ -127,6 +128,8 @@ class Night:
     campaign_gap: research_events.Gap | None = None  # Ricerca: why no campaign was
     supernova_gap: research_events.Gap | None = None  # Ricerca: why no supernova was
     moving_gap: research_moving.Gap | None = None  # Ricerca: why no NEO nor comet was
+    unwritten: tuple[str, ...] = ()  # Ricerca: the setup's numbers its exposures had to guess
+    gain: int | None = None  # the camera's, as N.I.N.A. last said
 
     @property
     def setup(self) -> night_setup.NightSetup:
@@ -209,10 +212,15 @@ def _bare(conn: sqlite3.Connection, rig_key: str, site: Site, day: str, sky_flat
     return Night(rig_key, site, night_compose.Rules.of(ns, config.read(conn)), sky, ())
 
 
-def rig_of(conn: sqlite3.Connection, rig_key: str) -> research_events.Rig | None:
+def rig_of(conn: sqlite3.Connection, rig_key: str) -> research_formula.Rig | None:
     """The setup as the minima ask it; None: no longer there."""
     rig_id = {key: r["id"] for key, r in rigs.rigs_with_keys(conn)}.get(rig_key)
-    return None if rig_id is None else (rig_id, rig_key, not rigs.says_no_wheel(conn, rig_key))
+    if rig_id is None:
+        return None
+    wheel = not rigs.says_no_wheel(conn, rig_key)
+    return research_formula.Rig(
+        rig_id, rig_key, wheel, *research_formula.read(conn, rig_id, rig_key)
+    )
 
 
 def research(  # noqa: PLR0913
@@ -222,14 +230,15 @@ def research(  # noqa: PLR0913
     day: str,
     sky_flats: bool = True,
     stars: Sequence[sqlite3.Row] | None = None,
+    rig: research_formula.Rig | None = None,
 ) -> Night:
-    """A Ricerca night: the same sky, no dither nor autofocus inside a series, the events, the
-    NEOs and the comets as candidates (`stars`: only these, of one kind)."""
+    """A Ricerca night: the same sky, no dither nor autofocus inside a series, the events, the NEOs
+    and the comets as candidates (`stars`: only these, of one kind). `rig`: already read."""
     n = _bare(conn, rig_key, site, day, sky_flats)
     quiet = replace(n.setup, dither_s=None, focus_every_h=None)
     missing = tuple(m for m in n.timing.missing if m not in ("dither_s", "focus_every_h"))
     rules = replace(n.rules, setup=quiet, timing=replace(n.timing, missing=missing))
-    rig = rig_of(conn, rig_key)
+    rig = rig or rig_of(conn, rig_key)
     found = dict.fromkeys(research_events.KINDS, research_events.Eclipses())
     moving, moving_gap = (), None
     visits, visit_gap = (), None
@@ -252,7 +261,8 @@ def research(  # noqa: PLR0913
         kind=NightKind.RESEARCH,
         gap=found[research_events.MINIMUM].gap, transit_gap=found[research_events.TRANSIT].gap,
         moving_gap=moving_gap, visit_gap=visit_gap, campaign_gap=campaign_gap,
-        supernova_gap=supernova_gap,
+        supernova_gap=supernova_gap, unwritten=() if rig is None else rig.unwritten,
+        gain=night_setup.read_profile(conn, rig_key).camera_gain,
     )  # fmt: skip
 
 

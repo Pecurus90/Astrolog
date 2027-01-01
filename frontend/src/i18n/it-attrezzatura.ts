@@ -199,6 +199,10 @@ export const itAttrezzatura = {
   "gear.spec.backfocusTol": "backfocus {mm} mm ± {tol}", // glifo-ok: board glyph
   "gear.spec.pixels": "{larghezza} × {altezza} px", // glifo-ok: board glyph
   "gear.spec.adc": "{n} bit",
+  "gear.spec.obstruction": "ostruzione {n}%",
+  "gear.spec.qe": "efficienza {n}%",
+  "gear.spec.electrons": "{n} elettroni per ADU",
+  "gear.spec.fullWell": "pozzo pieno {n} elettroni",
   "gear.spec.cooled": "raffreddata",
   "gear.spec.cooledBy": "raffreddata, {c} °C sotto l'ambiente", // glifo-ok: board glyph
   "gear.spec.payloadCw": "carico {kg} kg con contrappeso",
@@ -249,6 +253,10 @@ export const itAttrezzatura = {
   "gear.f.camera_type": "Tipo di sensore",
   "gear.f.pixel_size_um": "Pixel (µm)", // glifo-ok: board text
   "gear.f.adc_bits": "Bit del convertitore",
+  "gear.f.obstruction_pct": "Ostruzione (% del diametro)",
+  "gear.f.qe_pct": "Efficienza di picco (%)",
+  "gear.f.e_per_adu": "Elettroni per ADU, al guadagno che usi",
+  "gear.f.full_well_e": "Pozzo pieno (elettroni)",
   "gear.f.bias": "Bias (ADU)",
   "gear.f.biasAt": "Bias (ADU), offset {n}",
   "gear.f.biasNoOffset": "Bias (ADU), senza offset",

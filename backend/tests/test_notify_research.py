@@ -451,7 +451,7 @@ def test_the_evening_s_transits_and_minima_are_one_alert(conn, banco):
     _stella(conn, "U Cep", MEZZANOTTE, dove=CIRCOMPOLARE)
     _pianeta(conn, priority="alert")
     assert banco.lento() == [
-        ("1 transito e 2 minimi stanotte", "Il primo dell'elenco: RZ Cas, alle 00:00.")
+        ("1 transito e 2 minimi stanotte", "Il primo dell'elenco: X-1b, alle 00:00.")
     ]
     assert (banco.ultima.path, banco.ultima.lasts_s) == ("/ricerca", 4 * 3600)
     _nuovi(conn, "neo", "ZZ00009")

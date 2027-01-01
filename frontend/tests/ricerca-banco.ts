@@ -59,6 +59,8 @@ export const COPERTO: Minimo = {
 export const RICERCA: PianoRicerca = {
   ...PIANO,
   gap: null,
+  unwritten: [],
+  gain: null,
   to_confirm: [],
   blocks: [SERIE],
   proposals: [MINIMO, COPERTO, LIBERO],

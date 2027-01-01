@@ -533,8 +533,8 @@ def test_the_plugin_is_told_of_an_exposure_not_computed_in_full(db):
     n = replace(_notte(db, _tre(db)), **SENZA_ALTRI)
     blocchi, tolti = planned(n, night_plan.Saved((minima.block_of(n.candidates[0]),), None, "", ""))
     assert research_words.warnings(n, blocchi, tolti) == [
-        "Posa di partenza di 60 s al massimo, non calcolata: AstroLog non ha ancora misurato"
-        " abbastanza frame di questo setup con quel filtro. Prova la stella."
+        "Posa dai dati del setup, 60 s al massimo: AstroLog non ha ancora misurato"
+        " abbastanza frame di questo setup con quel filtro."
     ]
 
 
@@ -635,7 +635,7 @@ def test_the_plugin_reads_a_research_night(app):
     durata = _istante(b["fine"]) - _istante(b["inizio"])
     assert dt.timedelta(hours=5, minutes=6) <= durata <= dt.timedelta(hours=5, minutes=16)
     (avviso,) = piano["avvisi"]
-    assert avviso.startswith("Posa di partenza di 60 s al massimo, non calcolata")
+    assert avviso.startswith("Posa dai dati del setup, 60 s al massimo")
     assert client.post(PIANO, json={"setup_id": rig}).status_code == 422  # niente progetti
     _oggetti(conn, 1, ottica="Altra", camera="Altra")
     foto = client.post(PIANO, json={}).json()["blocchi"]
@@ -696,7 +696,7 @@ def test_the_research_plan_holds_the_kinds_asked(app, tipi, blocchi, avvisi):
     chiesta = {"setup_id": rig, "notte": "ricerca", "tipi": tipi, "nina": casa}
     piano = client.post(PIANO, json=chiesta).json()
     assert len(piano["blocchi"]) == blocchi
-    assert [a for a in piano["avvisi"] if not a.startswith("Posa di partenza")] == avvisi
+    assert [a for a in piano["avvisi"] if not a.startswith("Posa dai dati")] == avvisi
 
 
 @pytest.mark.parametrize("tipi, dice", [(["neo"], False), (["neo", "minimo"], True), (None, True)])

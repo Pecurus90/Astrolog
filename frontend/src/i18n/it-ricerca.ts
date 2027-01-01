@@ -56,7 +56,21 @@ export const itRicerca = {
     "Il {evento} di {nome} alle {ora} è troppo basso, o dietro gli ostacoli del sito.", // glifo-ok: testo
   "research.miss.base": "Il {evento} di {nome} alle {ora} non ha mezz’ora di base prima e dopo.", // glifo-ok: testo
   "research.miss.flip": "Il flip al meridiano cade nel {evento} di {nome} delle {ora}.",
-  "research.miss.exposure": "{nome} è troppo luminosa o troppo debole per questo setup.", // glifo-ok: testo
+  "research.miss.bright":
+    "{nome} è troppo luminosa per questo setup: satura anche con la posa più corta.", // glifo-ok: testo
+  "research.miss.faint": "{nome} è troppo debole per questo setup.", // glifo-ok: testo
+  "research.miss.short": "Il {evento} di {nome} è troppo breve: non ci stanno 50 frame.", // glifo-ok: testo
+  "research.unwritten":
+    "Posa corta per sicurezza, e le stelle luminose restano fuori. Da scrivere in Attrezzatura: {cosa}.",
+  "research.unwritten.focal_mm": "la focale",
+  "research.unwritten.aperture_mm": "l’apertura", // glifo-ok: testo
+  "research.unwritten.obstruction_pct": "l’ostruzione", // glifo-ok: testo
+  "research.unwritten.pixel_size_um": "il pixel",
+  "research.unwritten.adc_bits": "i bit del convertitore",
+  "research.unwritten.qe_pct": "l’efficienza della camera", // glifo-ok: testo
+  "research.unwritten.full_well_e": "il pozzo pieno",
+  "research.unwritten.e_per_adu": "gli elettroni per ADU al guadagno che usi",
+  "research.unwritten.e_per_adu.gain": "gli elettroni per ADU al guadagno {gain}",
   "research.next": "Il prossimo che si riprende intero è il {giorno} alle {ora}.", // glifo-ok: testo
   "research.next.none": "Nei prossimi dodici mesi nessun suo {evento} si riprende intero da qui.",
   "research.timeline.how": "Minimi e transiti alla loro ora: i blocchi non si spostano.",
@@ -75,7 +89,7 @@ export const itRicerca = {
   "research.exposure.frames":
     "Posa dai tuoi frame in {filtro}: punto zero, FWHM e rumore. Se la cambi, vale per questa notte.",
   "research.exposure.start":
-    "Posa di partenza: non ci sono ancora abbastanza frame misurati con questo filtro. Se la cambi, vale per questa notte.",
+    "Posa dai dati del setup: non ci sono ancora abbastanza frame misurati con questo filtro. Se la cambi, vale per questa notte.",
   "research.exposure.hand":
     "Posa scritta da te, vale per questa notte. Vuota torna quella dell’app.", // glifo-ok: testo
   "research.exposure.refused": "La posa va da 1 secondo a 30 minuti.",

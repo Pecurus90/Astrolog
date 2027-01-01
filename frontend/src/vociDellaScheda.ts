@@ -21,6 +21,7 @@ export function vociDellaScheda(p: Pezzo): Voce[] {
     sp(t(p.optical_design === "other" ? "ui.word.other" : `gear.design.${p.optical_design}`))
   if (p.sensor) sp(t("gear.spec.sensor", { nome: p.sensor }))
   if (p.aperture_mm !== null) sp(t("gear.aperture", { mm: n(p.aperture_mm) }))
+  if (p.obstruction_pct !== null) sp(t("gear.spec.obstruction", { n: n(p.obstruction_pct) }))
   if (p.focal_mm !== null) sp(t("gear.focalNative", { mm: numero(p.focal_mm) }))
   const dawes = p.numbers.dawes?.value
   if (dawes != null) sp(t("gear.spec.resolving", { n: alPiu(dawes, 2) }), true)
@@ -46,6 +47,9 @@ export function vociDellaScheda(p: Pezzo): Voce[] {
     sp(t("gear.n.sensor.value", lati), true)
   }
   if (p.adc_bits !== null) sp(t("gear.spec.adc", { n: numero(p.adc_bits) }))
+  if (p.qe_pct !== null) sp(t("gear.spec.qe", { n: n(p.qe_pct) }))
+  if (p.e_per_adu !== null) sp(t("gear.spec.electrons", { n: n(p.e_per_adu) }))
+  if (p.full_well_e !== null) sp(t("gear.spec.fullWell", { n: n(p.full_well_e) }))
   for (const b of p.biases) {
     if (b.bias_adu === null) continue
     const adu = numero(b.bias_adu)

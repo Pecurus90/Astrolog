@@ -117,6 +117,16 @@ describe("la scheda di uno strumento", () => {
     expect(testi({ cooled: false, cooling_c: 35 })).toEqual([])
   })
 
+  it("cio' che serve alla posa della Ricerca: ostruzione, efficienza, elettroni, pozzo", () => {
+    const luce = { obstruction_pct: 0, qe_pct: 91, e_per_adu: 0.25, full_well_e: 900 }
+    expect(testi(luce)).toEqual([
+      "ostruzione 0%",
+      "efficienza 91%",
+      "0,25 elettroni per ADU",
+      "pozzo pieno 900 elettroni",
+    ])
+  })
+
   it("la misura dei filtri, sola o della ruota", () => {
     expect(testi({ filter_size: "2in" })).toEqual(["2″"])
     expect(testi({ kind: "filter_wheel", filter_size: "36mm" })).toEqual(["filtri da 36 mm"])

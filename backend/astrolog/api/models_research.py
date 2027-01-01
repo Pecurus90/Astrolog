@@ -317,6 +317,17 @@ class ResearchPlan(SharedPlan):
         description="Why nothing was looked for: the list was never downloaded, no filter for "
         "photometry, or one may wait in `to_confirm`."
     )
+    unwritten: list[
+        Literal[
+            "focal_mm", "aperture_mm", "obstruction_pct", "pixel_size_um", "adc_bits", "qe_pct",
+            "e_per_adu",
+            "full_well_e",
+        ]
+    ] = Field(
+        description="The setup's numbers nobody wrote in Gear: until then exposures stay short "
+        "and bright stars out. Empty too when the setup's own frames say the exposure."
+    )  # fmt: skip
+    gain: int | None = Field(description="The camera's, as N.I.N.A. last said; null: never.")
     to_confirm: list[WheelQuestion]
     blocks: list[Series]
     proposals: list[Minimum] = Field(
@@ -372,13 +383,16 @@ class StarFound(BaseModel):
     name: str | None = Field(description="As the list writes it; null: not in the list.")
     done: str | None = Field(description="The last night its series, or visit, was shot whole.")
     tonight: Minimum | None = Field(description="Its minimum of tonight, whole.")
-    miss: Literal["no_minimum", "day", "low", "base", "flip", "exposure", "aperture"] | None = (
-        Field(
-            description="Why it is not there tonight: none that night, not all in the dark, too "
-            "low, under half an hour of base, the flip in it, too bright or too faint, a "
-            "larger telescope needed."
-        )
-    )
+    miss: (
+        Literal[
+            "no_minimum", "day", "low", "base", "flip", "bright", "short", "faint", "aperture"
+        ]
+        | None
+    ) = Field(
+        description="Why it is not there tonight: none that night, not all in the dark, too "
+        "low, under half an hour of base, the flip in it, too bright, too short for its frames, "
+        "too faint, a larger telescope needed. A star without an event says `bright` alone."
+    )  # fmt: skip
     minimum: str | None = Field(description="With `miss`, the minimum it speaks of.")
     next: str | None = Field(
         description="Its next minimum this setup can shoot whole from here, when tonight's "

@@ -234,7 +234,8 @@ def test_the_rounds_count_a_change_only_between_filters(
 ):
     _, key = _setup(db, *RUOTA, download_s=scarico, filter_s=cambio)
     vetri = research_rounds.glasses(db, night_plan.rig_of(db, key))
-    giri = research_rounds.rounds(vetri, filtri, (12.0, 12.0), _notte(db, key).rules)
+    stella = research_rounds.Star(12.0, 12.0)
+    giri = research_rounds.rounds(vetri, filtri, stella, _notte(db, key).rules)
     assert giri == research_rounds.Rounds(tuple(filtri), 60.0, massima, durata * MIN, False)
 
 

@@ -155,6 +155,10 @@ CREATE TABLE instruments (
   cooling_c       REAL,                            -- gradi sotto l'ambiente
   aperture_mm     REAL,                            -- ottica e ottica di guida
   focal_mm        REAL,                            -- ottica: la focale nativa, senza riduttore
+  obstruction_pct REAL CHECK (obstruction_pct >= 0 AND obstruction_pct < 100), -- ottica: il secondario, % del diametro
+  qe_pct          REAL CHECK (qe_pct > 0 AND qe_pct <= 100), -- camera: efficienza di picco
+  full_well_e     REAL CHECK (full_well_e > 0),    -- camera: pozzo pieno, elettroni
+  e_per_adu       REAL CHECK (e_per_adu > 0),      -- camera: un passo del convertitore, al guadagno usato
   image_circle_mm REAL,                            -- ottica e riduttore: copre il sensore?
   required_backfocus_mm  REAL,                     -- ottica e riduttore
   backfocus_tolerance_mm REAL,                     -- del produttore: senza, il backfocus non si giudica
@@ -2427,7 +2431,14 @@ CREATE TABLE rig_profile (
   camera_warm_min  REAL CHECK (camera_warm_min >= 0),
   wheel_positions  INTEGER CHECK (wheel_positions >= 0), -- posti della ruota; 0: senza ruota
   -- RILEVATO, non dal profilo: dalle pause fra i frame annunciati (`spine/download_times.py`)
-  frame_gap_s      REAL CHECK (frame_gap_s >= 0)
+  frame_gap_s      REAL CHECK (frame_gap_s >= 0),
+  -- telescopio e camera per la posa della Ricerca (`research_formula`): vince la scheda del pezzo
+  focal_mm         REAL CHECK (focal_mm > 0),
+  focal_ratio      REAL CHECK (focal_ratio > 0),
+  pixel_um         REAL CHECK (pixel_um > 0),
+  camera_bit       INTEGER CHECK (camera_bit > 0),    -- del file, non del convertitore
+  camera_gain      INTEGER CHECK (camera_gain >= 0),  -- quello di adesso
+  camera_e_adu     REAL CHECK (camera_e_adu > 0)      -- elettroni per ADU del file a quel guadagno
 ) STRICT;
 
 -- DICHIARATO. I passi finiti della notte con la loro durata, dal plugin (notte-col-plugin.md par. 8):

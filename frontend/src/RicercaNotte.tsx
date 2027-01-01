@@ -12,6 +12,7 @@ import { TempiMancanti, TestaDellaLinea } from "./PianoDellaNotteLinea"
 import { RiquadroDelBlocco } from "./PianoDellaNotteRiquadro"
 import { TracciaDellaNotte } from "./PianoDellaNotteTraccia"
 import {
+  datiDaScrivere,
   etichettaDellaSerie,
   type Famiglia,
   FAMIGLIE,
@@ -140,11 +141,13 @@ const MANCA = {
   supernovae_dropped: "supernova_gap",
 } as const satisfies Partial<Record<keyof typeof TOLTI, keyof PianoRicerca>>
 
-// What left the plan by itself, and why the last action was refused.
+// What the setup lacks, what left the plan by itself, and why the last action was refused.
 function AvvisiDelPiano({ piano, rifiuto }: { piano: PianoRicerca; rifiuto: string | null }) {
   const righe = (Object.keys(TOLTI) as (keyof typeof TOLTI)[])
     .filter((k) => piano[k] > 0 && (k === "dropped" || piano[MANCA[k]] === null))
     .map((k) => t(TOLTI[k][piano[k] === 1 ? 0 : 1], { n: numero(piano[k]) }))
+  const manca = datiDaScrivere(piano)
+  if (manca !== null) righe.unshift(manca)
   if (rifiuto !== null) righe.push(rifiuto)
   return righe.map((r) => <Avviso key={r} tipo="riga" segno="!" titolo={r} />)
 }

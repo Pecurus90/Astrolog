@@ -2601,5 +2601,8 @@ passo 44.3.2.5 (un foglio solo); fino ad allora vale l'elenco qui sotto, voce pe
   coi pezzi della consegna): sezione dopo Notifiche, carta da 480 per nome e password (44.8.2, ADR 0058).
 - **Ricerca, elenchi.** Tavola: righe tutte in fila. App: venti per pagina, con «Indietro», «Avanti» e
   «21–40 di 505» in fondo (Marco 26/12/2026).
+- **Ricerca, posa dai dati del setup** (46.13.6). Tavola: niente. App: un avviso sopra l'editor dice quali numeri del setup scrivere; in
+  Attrezzatura l'ottica ha «Ostruzione», la camera «Efficienza di picco», «Elettroni per ADU» e «Pozzo pieno». Perche': senza, la posa satura
+  (ADR-006 del plugin, Marco 1/1/2027).
 - **Ricerca, Misure.** Tavola: una colonna «Residuo», carta dei residui larga 5. App: «Dagli altri» e «Dall’orbita», carta larga 4 e
   tabella 8 (44.6.12).

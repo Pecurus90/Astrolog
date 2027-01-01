@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 961; senza fonte: 0.
-Fonti: C norma: 397; U usanza: 17; D metodo: 107; M misura: 31; P decisione: 75; T tecnico: 342.
+Valori: 985; senza fonte: 0.
+Fonti: C norma: 404; U usanza: 17; D metodo: 117; M misura: 31; P decisione: 75; T tecnico: 349.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -79,6 +79,13 @@ Fonti: C norma: 397; U usanza: 17; D metodo: 107; M misura: 31; P decisione: 75;
 | (_QUEUE, _FROM_ONE) | `32, 8` | T |
 | type Password = Annotated[str, StringCon | `type Password = Annotated[str, StringConstraints(max_length=4 * acc...` | T |
 | log_out@router.post | `router.post("/logout", status_code=204)` | C RFC 9110 15.3.5: done, nothing to say |
+
+### api/models_gear.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| InstrumentCard.qe_pct | `le=100,` | D a share of the light: not over the whole |
+| InstrumentCard.obstruction_pct | `lt=100,` | D a share of the diameter: under the whole |
 
 ### api/models_live.py
 
@@ -2052,7 +2059,33 @@ Fonti: C norma: 397; U usanza: 17; D metodo: 107; M misura: 31; P decisione: 75;
 | WIDE_PX | `6.0` | C AAVSO Guide to CCD/CMOS Photometry: 2-3 pixels a FWHM; over six, too fine |
 | BINNED | `2` | C the same: over 2x2 is not recommended |
 | _APERTURE | `1.5` | D aperture radius in FWHM: the star's light whole |
-| TYPICAL | `Reach(full_s=0.0096, snr_1s=5.8e6, fwhm_px=3.0)` | D 3.4e7 electrons/s at mag 0, a tenth on one pixel, `PEAK_SHARE` of 50 000, sky 19 mag |
+
+### spine/research_formula.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _PHOTONS | `{"U": 4.68e5, "B": 1.297e6, "V": 8.88e5, "R": 1.114e6, "I": 6.76e5}` | C SVO Filter Profile Service, Generic/Bessell: Vega zero point times W_eff over h c / lambda |
+| _ORDINARY | `{"R": 0.44, "I": 0.85}` | C Mamajek, EEM_dwarf_UBVIJHK_colors_Teff: K0V |
+| _COLD | `{"R": 1.45, "I": 3.28}` | C Mamajek, same table: 3060 K, V-Rc 1.446 and V-Ic 3.278 |
+| _RED_PIXEL | `1.2` | D R's 700 photons an angstrom over 1000, V-Rc 1.45, against V's |
+| _CLEAR | `2.98e6` | D V's 994 photons an angstrom times 3000 |
+| _BARE | `4.3e6` | D B + V + R + I of a K0 star |
+| _COLD_BARE | `1.6` | D the same sum with the M5 colours: 19.2 against 4.3 |
+| _THROUGH | `0.9 * 0.9` | D a triplet and a photometric filter, 90 % each |
+| _AIR | `10 ** (-0.4 * 0.2 * 1.2)` | D a common extinction in V, at 56 degrees |
+| _SKY_MAG | `19.0` | D a suburban site |
+| FASTEST | `1.9` | C Starizona HyperStar 11 v4: f/1.9, 540 mm |
+| _LONGEST_MM | `540.0` | C the same telescope |
+| _BEST_QE | `0.95` | T |
+| _SHARPEST_ARCSEC | `2.0` | C astronomy.tools/calculators/ccd_suitability: common seeing 2-4" |
+| _LEAST_BITS | `12` | C ZWO ASI1600, ASI294 in bin 1: 12 bit |
+| _SMALL_WELL_E | `2**_LEAST_BITS / 8` | T |
+| _WELL_SHARE | `0.7` | T |
+| _LARGEST_UM | `9.0` | T |
+| _SHORTEST_MM | `135.0` | T |
+| _BIAS_SHARE | `1 / 64` | T |
+| _SNR_10CM | `5.8e6` | D 3.4e7 electrons/s over the sky of 19 mag in 1.5 FWHM |
+| _TEN_CM_MM | `100.0` | D the same telescope |
 
 ### spine/research_moving.py
 
@@ -2064,6 +2097,7 @@ Fonti: C norma: 397; U usanza: 17; D metodo: 107; M misura: 31; P decisione: 75;
 | ARC_MIN | `60` | C MPC, Reporting Observations: over a period of an hour or so |
 | SNR_LEAST | `5` | T |
 | START_MAG | `18.0` | T |
+| HEAD_FAINTER_MAG | `3.0` | T |
 | _GAP | `dt.timedelta(minutes=61)` | D research/moving.py: hourly rows at the widest |
 | NIGHTS | `2` | C MPC, Reporting Observations: two nights close to each other |
 

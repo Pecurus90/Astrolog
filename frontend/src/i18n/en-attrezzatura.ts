@@ -183,6 +183,10 @@ export const enAttrezzatura = {
   "gear.spec.backfocusTol": "backfocus {mm} mm ± {tol}", // glifo-ok: board glyph
   "gear.spec.pixels": "{larghezza} × {altezza} px", // glifo-ok: board glyph
   "gear.spec.adc": "{n} bit",
+  "gear.spec.obstruction": "obstruction {n}%",
+  "gear.spec.qe": "efficiency {n}%",
+  "gear.spec.electrons": "{n} electrons per ADU",
+  "gear.spec.fullWell": "full well {n} electrons",
   "gear.spec.cooled": "cooled",
   "gear.spec.cooledBy": "cooled, {c} °C below ambient", // glifo-ok: board glyph
   "gear.spec.payloadCw": "payload {kg} kg with counterweight",
@@ -232,6 +236,10 @@ export const enAttrezzatura = {
   "gear.f.camera_type": "Sensor type",
   "gear.f.pixel_size_um": "Pixel (µm)", // glifo-ok: board glyph
   "gear.f.adc_bits": "Converter bits",
+  "gear.f.obstruction_pct": "Obstruction (% of the diameter)",
+  "gear.f.qe_pct": "Peak efficiency (%)",
+  "gear.f.e_per_adu": "Electrons per ADU, at the gain you use",
+  "gear.f.full_well_e": "Full well (electrons)",
   "gear.f.bias": "Bias (ADU)",
   "gear.f.biasAt": "Bias (ADU), offset {n}",
   "gear.f.biasNoOffset": "Bias (ADU), no offset",

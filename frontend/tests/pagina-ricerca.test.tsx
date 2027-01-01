@@ -11,6 +11,7 @@ import type { Serie, StellaTrovata } from "../src/api/ricerca"
 import {
   motivoDellEscluso,
   rigaDellaSerie,
+  datiDaScrivere,
   rispostaDellaStella,
   siAggiunge,
 } from "../src/RicercaDati"
@@ -380,10 +381,40 @@ describe("le frasi della Ricerca", () => {
     ["low", "Il minimo di TV Cas alle 19:05 è troppo basso, o dietro gli ostacoli del sito."],
     ["base", "Il minimo di TV Cas alle 19:05 non ha mezz’ora di base prima e dopo."],
     ["flip", "Il flip al meridiano cade nel minimo di TV Cas delle 19:05."],
-    ["exposure", "TV Cas è troppo luminosa o troppo debole per questo setup."],
   ] as const)("perche' non c'e' stanotte: %s", (miss, frase) => {
     const senza = " Nei prossimi dodici mesi nessun suo minimo si riprende intero da qui."
     expect(con({ miss, minimum: "2026-12-21T19:05:00+01:00" })).toBe(frase + senza)
+  })
+
+  it.each([
+    [
+      "bright",
+      "TV Cas è troppo luminosa per questo setup: satura anche con la posa più corta.", // glifo-ok: testo
+    ],
+    ["faint", "TV Cas è troppo debole per questo setup."], // glifo-ok: testo
+    ["short", "Il minimo di TV Cas è troppo breve: non ci stanno 50 frame."], // glifo-ok: testo
+  ] as const)("perche' non c'e' mai, senza una notte dopo: %s", (miss, frase) => {
+    expect(con({ miss, minimum: "2026-12-21T19:05:00+01:00" })).toBe(frase)
+  })
+
+  it.each([
+    [[], null, null],
+    [["aperture_mm"], null, "l’apertura."], // glifo-ok: testo
+    [
+      ["focal_mm", "obstruction_pct", "pixel_size_um", "adc_bits", "qe_pct", "e_per_adu"],
+      null,
+      "la focale, l’ostruzione, il pixel, i bit del convertitore, l’efficienza della camera e gli elettroni per ADU al guadagno che usi.", // glifo-ok: testo
+    ],
+    [["e_per_adu"], 100, "gli elettroni per ADU al guadagno 100."],
+  ] as const)("quali dati del setup scrivere: %o", (unwritten, gain, fine) => {
+    const inizio =
+      "Posa corta per sicurezza, e le stelle luminose restano fuori. Da scrivere in Attrezzatura: "
+    expect(datiDaScrivere({ unwritten: [...unwritten], gain })).toBe(fine && inizio + fine)
+  })
+
+  it("la pagina li dice sopra il piano, e niente se ci sono tutti", async () => {
+    await apri({ unwritten: ["qe_pct"] })
+    expect(await screen.findByText(/Da scrivere in Attrezzatura: l’efficienza/)).toBeDefined() // glifo-ok: testo
   })
 
   it("un nome che non e' nell'elenco, e un minimo coperto", () => {

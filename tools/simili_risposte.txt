@@ -26071,3 +26071,213 @@ frontend/src/SezioneSenzaFile.tsx RigaSenzaFile -> frontend/src/MisureDati.ts no
 frontend/src/SezioneSenzaFile.tsx RigaSenzaFile -> frontend/src/SezioneSenzaFile.tsx SezioneSenzaFile: diversa perche' e' la riga; l'altra la sezione che la monta
 frontend/src/SezioneSenzaFile.tsx RigaSenzaFile -> frontend/src/AttrezzaturaIndice.tsx Scelta: diversa perche' e' una domanda; l'altra il tipo di cio' che l'indice mostra
 frontend/src/SezioneSenzaFile.tsx RigaSenzaFile -> frontend/src/SezioneSenzaFile.tsx Gruppo: diversa perche' e' il componente; l'altra il tipo che disegna
+backend/astrolog/api/models_gear.py InstrumentCard -> backend/astrolog/spine/research_formula.py Gear: diversa perche' la scheda intera scritta; quella i soli numeri della formula, gia' scelti fra le fonti
+backend/astrolog/api/models_gear.py InstrumentCard -> backend/astrolog/api/models_planner_body_frame.py PlannerBodyFrame: diversa perche' e' la scheda di un pezzo come la si scrive
+backend/astrolog/api/models_gear.py InstrumentCard -> backend/astrolog/api/models_night_plan.py NightSetupIn: diversa perche' e' la scheda di un pezzo come la si scrive
+backend/astrolog/api/models_gear.py InstrumentCard -> backend/astrolog/api/models_planner_frame.py SensorOut: diversa perche' e' la scheda di un pezzo come la si scrive
+backend/astrolog/api/models_gear.py InstrumentCard -> backend/astrolog/api/models_gear.py InstrumentOnPage: diversa perche' i campi scritti; quella li eredita e aggiunge l'uso
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' e' cio' che N.I.N.A. manda del suo profilo
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' e' cio' che N.I.N.A. manda del suo profilo
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_plan.py TrialBlock: diversa perche' e' cio' che N.I.N.A. manda del suo profilo
+backend/astrolog/api/models_research.py ResearchPlan -> backend/astrolog/api/models_research.py CampaignStar: diversa perche' e' l'intera notte della Ricerca per la pagina
+backend/astrolog/spine/night_plan.py Night -> frontend/src/api/ricerca.ts chiave: diversa perche' e' tutto cio' da cui si compone un piano
+backend/astrolog/spine/night_plan.py rig_of -> backend/astrolog/spine/rigs.py says_no_wheel: diversa perche' compone il setup della notte e la chiama
+backend/astrolog/spine/night_plan.py research -> backend/astrolog/spine/research_search.py _bright: diversa perche' compone la notte della Ricerca con tutti i tipi
+backend/astrolog/spine/night_setup.py write_profile -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' scrive il profilo mandato dal plugin
+backend/astrolog/spine/research_campaigns.py candidates -> backend/astrolog/spine/research_supernovae.py too_bright: diversa perche' sceglie chi si riprende stanotte di questo tipo
+backend/astrolog/spine/research_campaigns.py _star -> backend/astrolog/spine/research_exposure.py _error_mag: diversa perche' dice quanto luminosa puo' essere stanotte una campagna
+backend/astrolog/spine/research_campaigns.py _star -> frontend/src/RicercaOggettiDati.ts magnitudini: diversa perche' dice quanto luminosa puo' essere stanotte una campagna
+backend/astrolog/spine/research_campaigns.py _star -> backend/astrolog/spine/research_rounds.py _brightest: diversa perche' dice quanto luminosa puo' essere stanotte una campagna
+backend/astrolog/spine/research_campaigns.py _star -> backend/astrolog/spine/research_moving.py _too_faint: diversa perche' dice quanto luminosa puo' essere stanotte una campagna
+backend/astrolog/spine/research_campaigns.py _star -> frontend/src/RicercaDati.ts rigaDellaCampagna: diversa perche' dice quanto luminosa puo' essere stanotte una campagna
+backend/astrolog/spine/research_campaigns.py too_bright -> backend/astrolog/spine/research_supernovae.py too_bright: diversa perche' filtri e luce di una campagna; il conto comune sta gia' in research_rounds
+backend/astrolog/spine/research_campaigns.py too_bright -> backend/astrolog/spine/research_search.py _bright: diversa perche' risponde se una campagna satura in ogni filtro
+backend/astrolog/spine/research_campaigns.py too_bright -> backend/astrolog/spine/research_visits.py too_bright: diversa perche' risponde se una campagna satura in ogni filtro
+backend/astrolog/spine/research_campaigns.py too_bright -> backend/astrolog/spine/research_rounds.py too_bright: diversa perche' legge i filtri della campagna e la chiama
+backend/astrolog/spine/research_campaigns.py too_bright -> backend/astrolog/spine/research_campaigns.py candidates: diversa perche' risponde se una campagna satura in ogni filtro
+backend/astrolog/spine/research_events.py Miss -> backend/astrolog/spine/research_view.py _planet: diversa perche' e' l'elenco chiuso dei perche' di un evento assente
+backend/astrolog/spine/research_events.py candidates -> backend/astrolog/spine/research_formula.py reach: diversa perche' sceglie chi si riprende stanotte di questo tipo
+backend/astrolog/spine/research_events.py why_not -> backend/astrolog/spine/research_search.py next_whole: diversa perche' il perche' di stanotte; quella cerca la notte dopo
+backend/astrolog/spine/research_events.py _candidate -> backend/astrolog/spine/research_rounds.py candidate: diversa perche' prova un evento contro la notte e dice perche' no
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/spine/research_exposure.py Reach.fills_s: diversa perche' e' quanto il setup vede con un filtro
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/spine/research_formula.py reach: diversa perche' la forma del dato; quella la riempie
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/spine/research_rounds.py _brightest: diversa perche' e' quanto il setup vede con un filtro
+backend/astrolog/spine/research_exposure.py Reach -> backend/astrolog/spine/research_formula.py estimate: diversa perche' la forma del dato; quella la riempie dalle schede
+backend/astrolog/spine/research_exposure.py Reach.longest_s -> backend/astrolog/spine/research_exposure.py few_exposure: diversa perche' da' il tetto di partenza, secondo che i frame ci siano o no
+backend/astrolog/spine/research_exposure.py Reach.longest_s -> backend/astrolog/spine/night_compose.py _longest: diversa perche' da' il tetto di partenza, secondo che i frame ci siano o no
+backend/astrolog/spine/research_exposure.py Reach.longest_s -> backend/astrolog/spine/nights.py _with_bars: diversa perche' da' il tetto di partenza, secondo che i frame ci siano o no
+backend/astrolog/spine/research_exposure.py Reach.longest_s -> backend/astrolog/spine/research_exposure.py longest_exposure: diversa perche' da' il tetto di partenza, secondo che i frame ci siano o no
+backend/astrolog/spine/research_exposure.py Reach.longest_s -> backend/astrolog/spine/research_exposure.py series_exposure: diversa perche' da' il tetto di partenza, secondo che i frame ci siano o no
+backend/astrolog/spine/research_exposure.py Reach.fills_s -> backend/astrolog/spine/research_exposure.py too_bright: diversa perche' i secondi; quella il si' o no
+backend/astrolog/spine/research_exposure.py Reach.fills_s -> backend/astrolog/spine/research_moving.py _spares: diversa perche' da' i secondi prima che il pixel si riempia, cielo compreso
+backend/astrolog/spine/research_exposure.py Reach.fills_s -> backend/astrolog/spine/research_rounds.py too_bright: diversa perche' da' i secondi prima che il pixel si riempia, cielo compreso
+backend/astrolog/spine/research_exposure.py Reach.fills_s -> backend/astrolog/spine/research_exposure.py Reach: diversa perche' da' i secondi prima che il pixel si riempia, cielo compreso
+backend/astrolog/spine/research_exposure.py Reach.fills_s -> backend/astrolog/spine/research_exposure.py _error_mag: diversa perche' da' i secondi prima che il pixel si riempia, cielo compreso
+backend/astrolog/spine/research_exposure.py reach -> frontend/src/MisureDati.ts medianeInTesta: diversa perche' legge la portata dai frame misurati di un filtro
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/spine/research_formula.py estimate: diversa perche' dai frame misurati; quella dalle schede, senza frame
+backend/astrolog/spine/research_exposure.py reach -> backend/astrolog/spine/stats_year.py StatsRigUse: diversa perche' legge la portata dai frame misurati di un filtro
+backend/astrolog/spine/research_exposure.py binning -> backend/astrolog/selection/rewrite.py _arcsec: diversa perche' decide quanti pixel unire
+backend/astrolog/spine/research_exposure.py too_bright -> backend/astrolog/spine/research_rounds.py too_bright: diversa perche' una portata sola; quella tutti i filtri e la chiama
+backend/astrolog/spine/research_exposure.py too_bright -> backend/astrolog/spine/research_exposure.py Reach.fills_s: diversa perche' il si' o no sul gradino piu' corto; quella i secondi, che qui si chiamano
+backend/astrolog/spine/research_exposure.py too_bright -> backend/astrolog/spine/research_moving.py _spares: diversa perche' risponde se la portata non regge nemmeno la posa piu' corta
+backend/astrolog/spine/research_exposure.py too_bright -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' risponde se la portata non regge nemmeno la posa piu' corta
+backend/astrolog/spine/research_exposure.py too_bright -> backend/astrolog/spine/research_rounds.py _brightest: diversa perche' risponde se la portata non regge nemmeno la posa piu' corta
+backend/astrolog/spine/research_exposure.py too_short -> backend/astrolog/spine/research_exposure.py longest_exposure: diversa perche' il si' o no sul gradino piu' corto; quella i secondi, che qui si chiamano
+backend/astrolog/spine/research_exposure.py too_short -> backend/astrolog/api/research_measures.py read_series: diversa perche' risponde se la serie non tiene i suoi frame
+backend/astrolog/spine/research_exposure.py too_short -> backend/astrolog/spine/research_exposure.py series_exposure: diversa perche' risponde se la serie non tiene i suoi frame
+backend/astrolog/spine/research_exposure.py too_short -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' risponde se la serie non tiene i suoi frame
+backend/astrolog/spine/research_exposure.py too_short -> backend/astrolog/api/research_measures.py MeasuredSeries: diversa perche' risponde se la serie non tiene i suoi frame
+backend/astrolog/spine/research_exposure.py few_exposure -> backend/astrolog/spine/research_exposure.py Reach.longest_s: diversa perche' da' la posa di una visita di pochi frame
+backend/astrolog/spine/research_exposure.py few_exposure -> backend/astrolog/spine/research_exposure.py series_exposure: diversa perche' da' la posa di una visita di pochi frame
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_exposure.py series_exposure: diversa perche' da' la posa di una serie fra due magnitudini
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_rounds.py series: diversa perche' da' la posa di una serie fra due magnitudini
+backend/astrolog/spine/research_formula.py Gear -> backend/astrolog/spine/body_frame.py Optics: diversa perche' raccoglie i numeri del setup che entrano nella formula
+backend/astrolog/spine/research_formula.py Gear -> backend/astrolog/spine/night_setup.py Profile: diversa perche' i numeri gia' scelti fra le fonti; quella cio' che dice N.I.N.A.
+backend/astrolog/spine/research_formula.py Gear -> backend/astrolog/spine/research_formula.py read: diversa perche' la forma; quella la lettura
+backend/astrolog/spine/research_formula.py Gear -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' raccoglie i numeri del setup che entrano nella formula
+backend/astrolog/spine/research_formula.py Gear -> backend/astrolog/api/models_gear.py InstrumentCard: diversa perche' i numeri della formula gia' scelti fra le fonti; quella la scheda come la si scrive
+backend/astrolog/spine/research_formula.py Rig -> frontend/src/api/tipi.ts GearList: diversa perche' e' il setup di una notte di Ricerca coi numeri gia' letti
+backend/astrolog/spine/research_formula.py Rig -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' e' il setup di una notte di Ricerca coi numeri gia' letti
+backend/astrolog/spine/research_formula.py Rig -> backend/astrolog/spine/project_read.py filter_names: diversa perche' e' il setup di una notte di Ricerca coi numeri gia' letti
+backend/astrolog/spine/research_formula.py Rig -> backend/astrolog/spine/gear_numbers.py write: diversa perche' e' il setup di una notte di Ricerca coi numeri gia' letti
+backend/astrolog/spine/research_formula.py Rig -> backend/astrolog/spine/planner_create.py _keyed: diversa perche' e' il setup di una notte di Ricerca coi numeri gia' letti
+backend/astrolog/spine/research_formula.py band_of -> backend/astrolog/spine/frame_filter.py _served: diversa perche' da' la banda fotometrica di un filtro, dal nome o dalla banda passante
+backend/astrolog/spine/research_formula.py band_of -> frontend/src/api/tipi.ts Band: diversa perche' da' la banda fotometrica di un filtro, dal nome o dalla banda passante
+backend/astrolog/spine/research_formula.py band_of -> backend/astrolog/spine/research_formula.py redder_mag: diversa perche' da' la banda fotometrica di un filtro, dal nome o dalla banda passante
+backend/astrolog/spine/research_formula.py band_of -> backend/astrolog/spine/gear.py declare_filter: diversa perche' da' la banda fotometrica di un filtro, dal nome o dalla banda passante
+backend/astrolog/spine/research_formula.py band_of -> backend/astrolog/spine/research_events.py one_row: diversa perche' da' la banda fotometrica di un filtro, dal nome o dalla banda passante
+backend/astrolog/spine/research_formula.py redder_mag -> backend/astrolog/spine/research_formula.py _photons: diversa perche' la correzione di una stella rossa; quella la luce di una stella comune
+backend/astrolog/spine/research_formula.py redder_mag -> backend/astrolog/spine/research_formula.py band_of: diversa perche' la differenza di magnitudine; quella la banda, che qui si chiama
+backend/astrolog/spine/research_formula.py redder_mag -> backend/astrolog/spine/frame_filter.py _served: diversa perche' da' quanto una stella rossa supera la sua V in un filtro
+backend/astrolog/spine/research_formula.py redder_mag -> backend/astrolog/spine/research_events.py one_row: diversa perche' da' quanto una stella rossa supera la sua V in un filtro
+backend/astrolog/spine/research_formula.py redder_mag -> backend/astrolog/vocab/variables.py is_cold: diversa perche' le magnitudini in un filtro; quella un si' o no sul tipo, e qui si chiama
+backend/astrolog/spine/research_formula.py _photons -> backend/astrolog/spine/research_formula.py redder_mag: diversa perche' la luce di una stella comune; quella la correzione di una rossa
+backend/astrolog/spine/research_formula.py _photons -> backend/astrolog/spine/research_formula.py band_of: diversa perche' i fotoni; quella la banda, che qui si chiama
+backend/astrolog/spine/research_formula.py _photons -> frontend/src/api/tipi.ts Band: diversa perche' da' i fotoni di una stella comune in una banda
+backend/astrolog/spine/research_formula.py _photons -> backend/astrolog/spine/research_events.py one_row: diversa perche' da' i fotoni di una stella comune in una banda
+backend/astrolog/spine/research_formula.py _photons -> backend/astrolog/spine/frame_filter.py _served: diversa perche' da' i fotoni di una stella comune in una banda
+backend/astrolog/spine/research_formula.py _peak -> backend/astrolog/spine/research_exposure.py Reach.fills_s: diversa perche' da' la parte di luce nel pixel centrale
+backend/astrolog/spine/research_formula.py _peak -> backend/astrolog/pipeline/psf_fit.py _one: diversa perche' da' la parte di luce nel pixel centrale
+backend/astrolog/spine/research_formula.py _peak -> backend/astrolog/units.py scale_from_cd: diversa perche' da' la parte di luce nel pixel centrale
+backend/astrolog/spine/research_formula.py _peak -> frontend/src/TorreDati.ts pixel: diversa perche' da' la parte di luce nel pixel centrale
+backend/astrolog/spine/research_formula.py _peak -> backend/astrolog/api/instrument_answer.py _pixel: diversa perche' da' la parte di luce nel pixel centrale
+backend/astrolog/spine/research_formula.py estimate -> backend/astrolog/spine/research_formula.py read: diversa perche' il conto; quella legge i numeri che lo alimentano
+backend/astrolog/spine/research_formula.py estimate -> backend/astrolog/spine/research_exposure.py reach: diversa perche' dalle schede; quella dai frame misurati
+backend/astrolog/spine/research_formula.py estimate -> backend/astrolog/spine/research_exposure.py Reach: diversa perche' calcola la portata con la formula standard
+backend/astrolog/spine/research_formula.py estimate -> backend/astrolog/selection/rewrite.py _floor: diversa perche' calcola la portata con la formula standard
+backend/astrolog/spine/research_formula.py estimate -> backend/astrolog/spine/research_formula.py Gear: diversa perche' calcola la portata con la formula standard
+backend/astrolog/spine/research_formula.py _range_e -> backend/astrolog/spine/night_setup.py Profile: diversa perche' da' gli elettroni in cima al convertitore
+backend/astrolog/spine/research_formula.py _range_e -> backend/astrolog/api/models_gear.py InstrumentCard: diversa perche' da' gli elettroni in cima al convertitore
+backend/astrolog/spine/research_formula.py _range_e -> frontend/src/TorreDati.ts adu: diversa perche' da' gli elettroni in cima al convertitore
+backend/astrolog/spine/research_formula.py _range_e -> backend/astrolog/spine/research_formula.py read: diversa perche' un numero solo; quella li legge tutti e la chiama
+backend/astrolog/spine/research_formula.py _range_e -> backend/astrolog/spine/research_formula.py Gear: diversa perche' da' gli elettroni in cima al convertitore
+backend/astrolog/spine/research_formula.py _obstruction -> backend/astrolog/spine/research_formula.py read: diversa perche' un numero solo; quella li legge tutti e la chiama
+backend/astrolog/spine/research_formula.py _obstruction -> backend/astrolog/api/models_gear.py InstrumentCard: diversa perche' da' la parte di diametro coperta dal secondario
+backend/astrolog/spine/research_formula.py _obstruction -> backend/astrolog/spine/rig_numbers.py RigCard: diversa perche' da' la parte di diametro coperta dal secondario
+backend/astrolog/spine/research_formula.py _obstruction -> backend/astrolog/spine/research_formula.py Gear: diversa perche' da' la parte di diametro coperta dal secondario
+backend/astrolog/spine/research_formula.py _obstruction -> frontend/src/api/tipi.ts ObjectCard: diversa perche' da' la parte di diametro coperta dal secondario
+backend/astrolog/spine/research_formula.py read -> backend/astrolog/spine/rig_numbers.py _focal_ratio: diversa perche' legge i numeri del setup dalle tre fonti e dice quali mancano
+backend/astrolog/spine/research_formula.py read -> backend/astrolog/spine/rig_numbers.py _focal: diversa perche' legge i numeri del setup dalle tre fonti e dice quali mancano
+backend/astrolog/spine/research_formula.py read -> backend/astrolog/spine/research_formula.py Gear: diversa perche' la lettura che riempie quella forma
+backend/astrolog/spine/research_formula.py read -> backend/astrolog/spine/planner_setups.py trial_setup: diversa perche' legge i numeri del setup dalle tre fonti e dice quali mancano
+backend/astrolog/spine/research_formula.py read -> backend/astrolog/spine/normalize_store.py off_their_focal: diversa perche' legge i numeri del setup dalle tre fonti e dice quali mancano
+backend/astrolog/spine/research_formula.py reach -> backend/astrolog/spine/research_visits.py _glass: diversa perche' la portata di un filtro; quella sceglie il filtro e la chiama
+backend/astrolog/spine/research_formula.py reach -> backend/astrolog/spine/research_moving.py automatic: diversa perche' sceglie fra frame misurati e formula
+backend/astrolog/spine/research_formula.py reach -> backend/astrolog/spine/research_events.py one_row: diversa perche' sceglie fra frame misurati e formula
+backend/astrolog/spine/research_formula.py reach -> backend/astrolog/spine/research_exposure.py Reach: diversa perche' la funzione che la riempie, dai frame o dalle schede
+backend/astrolog/spine/research_formula.py reach -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' sceglie fra frame misurati e formula
+backend/astrolog/spine/research_moving.py _spares -> backend/astrolog/spine/research_exposure.py Reach.fills_s: diversa perche' da' i secondi prima che un NEO o una cometa saturi
+backend/astrolog/spine/research_moving.py _spares -> backend/astrolog/spine/research_exposure.py too_bright: diversa perche' da' i secondi prima che un NEO o una cometa saturi
+backend/astrolog/spine/research_moving.py _spares -> backend/astrolog/spine/research_exposure.py _error_mag: diversa perche' da' i secondi prima che un NEO o una cometa saturi
+backend/astrolog/spine/research_moving.py _spares -> backend/astrolog/spine/research_moving.py _too_faint: diversa perche' da' i secondi prima che un NEO o una cometa saturi
+backend/astrolog/spine/research_moving.py _spares -> backend/astrolog/spine/research_moving.py _moving: diversa perche' da' i secondi prima che un NEO o una cometa saturi
+backend/astrolog/spine/research_moving.py _streak_px -> backend/astrolog/spine/stats_facts.py Facts.scale_of: diversa perche' da' i pixel di scia ammessi
+backend/astrolog/spine/research_moving.py _streak_px -> backend/astrolog/pipeline/trails.py _Hough.examined: diversa perche' da' i pixel di scia ammessi
+backend/astrolog/spine/research_moving.py _too_faint -> backend/astrolog/spine/research_exposure.py _error_mag: diversa perche' risponde se un oggetto in moto non si vede
+backend/astrolog/spine/research_moving.py _too_faint -> backend/astrolog/spine/research_moving.py _spares: diversa perche' risponde se un oggetto in moto non si vede
+backend/astrolog/spine/research_moving.py _too_faint -> backend/astrolog/spine/research_campaigns.py _star: diversa perche' risponde se un oggetto in moto non si vede
+backend/astrolog/spine/research_moving.py _too_faint -> frontend/src/RicercaDati.ts rigaDellaCampagna: diversa perche' risponde se un oggetto in moto non si vede
+backend/astrolog/spine/research_rounds.py Glasses -> backend/astrolog/spine/research_visits.py _glass: diversa perche' tiene filtro e portata di ogni banda
+backend/astrolog/spine/research_rounds.py Glasses -> backend/astrolog/spine/research_formula.py reach: diversa perche' tiene filtro e portata di ogni banda
+backend/astrolog/spine/research_rounds.py Star -> backend/astrolog/spine/research_rounds.py _brightest: diversa perche' dice fra quali magnitudini sta una stella stanotte
+backend/astrolog/spine/research_rounds.py Star -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' dice fra quali magnitudini sta una stella stanotte
+backend/astrolog/spine/research_rounds.py Star -> backend/astrolog/spine/research_rounds.py too_bright: diversa perche' dice fra quali magnitudini sta una stella stanotte
+backend/astrolog/spine/research_rounds.py Star -> backend/astrolog/spine/research_exposure.py Reach: diversa perche' dice fra quali magnitudini sta una stella stanotte
+backend/astrolog/spine/research_rounds.py Star -> backend/astrolog/spine/research_exposure.py too_bright: diversa perche' dice fra quali magnitudini sta una stella stanotte
+backend/astrolog/spine/research_rounds.py glasses -> backend/astrolog/spine/research_supernovae.py too_bright: diversa perche' trova il filtro e la portata di ogni banda
+backend/astrolog/spine/research_rounds.py too_bright -> backend/astrolog/spine/research_exposure.py too_bright: diversa perche' su tutti i filtri chiesti; quella su una portata, e qui si chiama
+backend/astrolog/spine/research_rounds.py too_bright -> backend/astrolog/spine/research_campaigns.py too_bright: diversa perche' risponde se una stella satura in tutti i filtri chiesti
+backend/astrolog/spine/research_rounds.py too_bright -> backend/astrolog/spine/research_exposure.py Reach.fills_s: diversa perche' risponde se una stella satura in tutti i filtri chiesti
+backend/astrolog/spine/research_rounds.py too_bright -> backend/astrolog/spine/research_visits.py too_bright: diversa perche' risponde se una stella satura in tutti i filtri chiesti
+backend/astrolog/spine/research_rounds.py too_bright -> backend/astrolog/spine/research_supernovae.py too_bright: diversa perche' risponde se una stella satura in tutti i filtri chiesti
+backend/astrolog/spine/research_rounds.py _brightest -> backend/astrolog/research/variables.py _star: diversa perche' da' il massimo di una stella visto da un filtro
+backend/astrolog/spine/research_rounds.py _brightest -> backend/astrolog/spine/research_campaigns.py _star: diversa perche' da' il massimo di una stella visto da un filtro
+backend/astrolog/spine/research_rounds.py _brightest -> backend/astrolog/spine/research_rounds.py Star: diversa perche' da' il massimo di una stella visto da un filtro
+backend/astrolog/spine/research_rounds.py _brightest -> backend/astrolog/spine/research_exposure.py Reach: diversa perche' da' il massimo di una stella visto da un filtro
+backend/astrolog/spine/research_rounds.py _brightest -> backend/astrolog/research/objects.py _magnitudes: diversa perche' da' il massimo di una stella visto da un filtro
+backend/astrolog/spine/research_rounds.py rounds -> backend/astrolog/spine/research_rounds.py series: diversa perche' compone il blocco di giri in piu' filtri
+backend/astrolog/spine/research_rounds.py rounds -> backend/astrolog/spine/research_rounds.py too_bright: diversa perche' compone il blocco di giri in piu' filtri
+backend/astrolog/spine/research_search.py _of_free -> backend/astrolog/spine/research_search.py _bright: diversa perche' compone la risposta e la chiama
+backend/astrolog/spine/research_search.py _bright -> backend/astrolog/spine/research_campaigns.py too_bright: diversa perche' sceglie per tipo e la chiama
+backend/astrolog/spine/research_search.py _bright -> backend/astrolog/spine/research_supernovae.py too_bright: diversa perche' sceglie per tipo e la chiama
+backend/astrolog/spine/research_search.py _bright -> backend/astrolog/spine/research_visits.py too_bright: diversa perche' sceglie per tipo e la chiama
+backend/astrolog/spine/research_search.py _bright -> backend/astrolog/spine/night_plan.py research: diversa perche' risponde se una stella cercata satura, per tipo
+backend/astrolog/spine/research_search.py _bright -> backend/astrolog/spine/research_search.py _of_free: diversa perche' un si' o no; quella compone la risposta e la chiama
+backend/astrolog/spine/research_search.py next_whole -> backend/astrolog/api/night_plan.py asked_night: diversa perche' cerca la prossima notte in cui una stella si riprende intera
+backend/astrolog/spine/research_search.py next_whole -> backend/astrolog/spine/stats_year.py calendar_of: diversa perche' cerca la prossima notte in cui una stella si riprende intera
+backend/astrolog/spine/research_search.py next_whole -> backend/astrolog/api/tonight.py _next: diversa perche' cerca la prossima notte in cui una stella si riprende intera
+backend/astrolog/spine/research_supernovae.py candidates -> backend/astrolog/spine/research_supernovae.py too_bright: diversa perche' sceglie chi si riprende stanotte di questo tipo
+backend/astrolog/spine/research_supernovae.py candidates -> backend/astrolog/spine/research_visits.py candidates: diversa perche' sceglie chi si riprende stanotte di questo tipo
+backend/astrolog/spine/research_supernovae.py too_bright -> backend/astrolog/spine/research_campaigns.py too_bright: diversa perche' filtri e luce di una supernova; il conto comune sta gia' in research_rounds
+backend/astrolog/spine/research_supernovae.py too_bright -> backend/astrolog/spine/research_search.py _bright: diversa perche' risponde se una supernova satura in ogni filtro
+backend/astrolog/spine/research_supernovae.py too_bright -> backend/astrolog/spine/research_visits.py too_bright: diversa perche' risponde se una supernova satura in ogni filtro
+backend/astrolog/spine/research_supernovae.py too_bright -> backend/astrolog/spine/research_rounds.py too_bright: diversa perche' legge la supernova e la chiama
+backend/astrolog/spine/research_supernovae.py too_bright -> backend/astrolog/spine/research_campaigns.py candidates: diversa perche' risponde se una supernova satura in ogni filtro
+backend/astrolog/spine/research_view.py page -> backend/astrolog/notify/nina_alerts.py _guide: diversa perche' compone tutta la risposta della pagina Ricerca
+backend/astrolog/spine/research_view.py page -> backend/astrolog/spine/tower.py Card.star_lost_at: diversa perche' compone tutta la risposta della pagina Ricerca
+backend/astrolog/spine/research_visits.py _glass -> backend/astrolog/spine/research_formula.py reach: diversa perche' sceglie il filtro della variabile, poi la chiama
+backend/astrolog/spine/research_visits.py _glass -> backend/astrolog/spine/research_formula.py band_of: diversa perche' sceglie il filtro di una variabile, rossa o no
+backend/astrolog/spine/research_visits.py too_bright -> backend/astrolog/spine/research_campaigns.py too_bright: diversa perche' risponde se una variabile satura stanotte
+backend/astrolog/spine/research_visits.py too_bright -> backend/astrolog/spine/research_supernovae.py too_bright: diversa perche' risponde se una variabile satura stanotte
+backend/astrolog/spine/research_visits.py too_bright -> backend/astrolog/spine/research_search.py _bright: diversa perche' risponde se una variabile satura stanotte
+backend/astrolog/spine/research_visits.py too_bright -> backend/astrolog/spine/research_rounds.py too_bright: diversa perche' risponde se una variabile satura stanotte
+backend/astrolog/spine/research_visits.py too_bright -> backend/astrolog/spine/research_visits.py _visit: diversa perche' risponde se una variabile satura stanotte
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_visits.py too_bright: diversa perche' compone la visita di stanotte a una variabile
+backend/astrolog/spine/research_visits.py _visit -> backend/astrolog/spine/research_exposure.py series_exposure: diversa perche' compone la visita di stanotte a una variabile
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/tower.py Card.exposure: diversa perche' da' la posa di una visita a una variabile
+backend/astrolog/spine/research_visits.py _exposure -> backend/astrolog/spine/tower_live.py TowerExposure: diversa perche' da' la posa di una visita a una variabile
+backend/astrolog/spine/research_words.py _from_cards -> backend/astrolog/spine/night_plan.py _exposure: diversa perche' risponde se una posa del piano viene dalle schede
+backend/astrolog/spine/research_words.py _from_cards -> backend/astrolog/spine/research_view.py _moving_block: diversa perche' risponde se una posa del piano viene dalle schede
+backend/astrolog/spine/research_words.py _from_cards -> backend/astrolog/spine/research_view.py _exposure_from: diversa perche' risponde se una posa del piano viene dalle schede
+backend/astrolog/spine/research_words.py _from_cards -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' risponde se una posa del piano viene dalle schede
+backend/astrolog/spine/research_words.py _from_cards -> backend/astrolog/pipeline/fingerprint.py _shot: diversa perche' risponde se una posa del piano viene dalle schede
+backend/astrolog/spine/research_words.py unwritten -> backend/astrolog/research/others.py Seen: diversa perche' dice quali numeri del setup mancano alle pose
+backend/astrolog/spine/research_words.py unwritten -> frontend/src/RicercaDati.ts datiDaScrivere: diversa perche' i nomi dei numeri; quella la frase della pagina
+backend/astrolog/spine/research_words.py unwritten -> backend/astrolog/spine/night_plan.py _exposure: diversa perche' dice quali numeri del setup mancano alle pose
+backend/astrolog/spine/research_words.py unwritten -> backend/astrolog/spine/research_words.py _from_cards: diversa perche' quali numeri mancano; quella se una posa viene dalle schede, e qui si chiama
+backend/astrolog/spine/research_words.py unwritten -> backend/astrolog/spine/objects.py SkyVoid: diversa perche' dice quali numeri del setup mancano alle pose
+backend/astrolog/spine/research_words.py _listed -> frontend/src/RicercaDati.ts datiDaScrivere: diversa perche' la frase italiana per N.I.N.A.; quella la pagina, nelle due lingue
+backend/astrolog/spine/research_words.py _listed -> backend/astrolog/pipeline/frame_suggestions.py _Shot.group: diversa perche' scrive in italiano l'elenco dei numeri che mancano
+backend/astrolog/spine/research_words.py _listed -> backend/astrolog/selection/shots.py _group_key: diversa perche' scrive in italiano l'elenco dei numeri che mancano
+backend/astrolog/spine/research_words.py _listed -> backend/astrolog/group_key.py GroupKey: diversa perche' scrive in italiano l'elenco dei numeri che mancano
+backend/astrolog/spine/research_words.py _listed -> backend/astrolog/selection/view.py tab_key: diversa perche' scrive in italiano l'elenco dei numeri che mancano
+backend/astrolog/vocab/variables.py is_cold -> backend/astrolog/spine/research_formula.py redder_mag: diversa perche' un si' o no sul tipo; quella le magnitudini, e la chiama
+backend/astrolog/vocab/variables.py is_cold -> backend/astrolog/weather/judge.py NightValue: diversa perche' risponde se fra i tipi di una stella c'e' una gigante fredda
+backend/astrolog/vocab/variables.py is_cold -> backend/astrolog/api/page.py mount_fallback: diversa perche' risponde se fra i tipi di una stella c'e' una gigante fredda
+backend/astrolog/vocab/variables.py is_cold -> backend/astrolog/spine/research_words.py asked: diversa perche' risponde se fra i tipi di una stella c'e' una gigante fredda
+backend/astrolog/vocab/variables.py is_cold -> backend/astrolog/api/phones.py PairIn: diversa perche' risponde se fra i tipi di una stella c'e' una gigante fredda
+frontend/src/ModuloDelPezzo.tsx valore -> frontend/src/PlannerEventiPosti.ts campoVisto: diversa perche' traduce un campo della scheda in cio' che l'API prende
+frontend/src/ModuloDelPezzo.tsx valore -> frontend/src/SezioneAttrezzatura.tsx campoDa: diversa perche' traduce un campo della scheda in cio' che l'API prende
+frontend/src/ModuloDelPezzo.tsx valore -> frontend/src/PlannerInquadraSetup.tsx sottoDelSetup: diversa perche' traduce un campo della scheda in cio' che l'API prende
+frontend/src/ModuloDelPezzo.tsx valore -> frontend/src/PlannerInquadraSetup.tsx campoEScala: diversa perche' traduce un campo della scheda in cio' che l'API prende
+frontend/src/ModuloDelPezzo.tsx valore -> frontend/src/PlannerEventiScena.tsx useCampoDellEvento: diversa perche' traduce un campo della scheda in cio' che l'API prende
+frontend/src/RicercaDati.ts datiDaScrivere -> backend/astrolog/spine/night_compose.py Timing: diversa perche' scrive la frase dei dati del setup che mancano
+frontend/src/RicercaDati.ts datiDaScrivere -> backend/astrolog/spine/research_words.py _listed: diversa perche' la frase della pagina, nelle due lingue; quella in italiano per N.I.N.A.
+frontend/src/RicercaDati.ts datiDaScrivere -> backend/astrolog/spine/project_read.py _tonight: diversa perche' scrive la frase dei dati del setup che mancano
+frontend/src/RicercaDati.ts datiDaScrivere -> backend/astrolog/spine/research_words.py unwritten: diversa perche' la frase della pagina; quella decide quali numeri
+frontend/src/RicercaDati.ts datiDaScrivere -> backend/astrolog/spine/research_formula.py Rig: diversa perche' scrive la frase dei dati del setup che mancano
+frontend/src/RicercaDati.ts prossimoDi -> backend/astrolog/spine/research_search.py _of_event: diversa perche' scrive quando la stella si riprende di nuovo
+frontend/src/RicercaDati.ts prossimoDi -> backend/astrolog/api/models_tower.py TowerNext: diversa perche' scrive quando la stella si riprende di nuovo
+frontend/src/RicercaDati.ts prossimoDi -> frontend/src/TorreDati.ts righeDopo: diversa perche' scrive quando la stella si riprende di nuovo
+frontend/src/RicercaNotte.tsx AvvisiDelPiano -> frontend/src/PianoDellaNotteLinea.tsx AvvioEChiusura: diversa perche' mostra gli avvisi sopra il piano della Ricerca
+backend/astrolog/spine/research_moving.py _streak_px -> backend/astrolog/spine/stats_facts.py in_pixels: diversa perche' da' i pixel di scia ammessi

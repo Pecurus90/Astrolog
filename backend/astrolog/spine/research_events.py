@@ -16,11 +16,16 @@ from ..site_of import Site
 from ..units import SECONDS_PER_HOUR
 from ..vocab.filters import MoonBand, Passband
 from ..vocab.planets import PRIORITIES
-from . import night_compose, project_seasons, research_exposure, rig_wheel
+from . import night_compose, project_seasons, research_exposure, research_formula, rig_wheel
 from .night_block import flip_zone
 from .night_compose import Block, Rules
 from .night_sky import Candidate, Event, Line, NightSky, Planet, open_sky, shown
 from .planner_create import Filter, rig_filters
+from .research_exposure import Reach
+from .research_formula import I_NAME as _I
+from .research_formula import U_NAME as _U
+from .research_formula import V_NAME as _V
+from .research_formula import Rig
 
 # A day in seconds.
 _DAY_S = 24 * SECONDS_PER_HOUR  # [C ISO 8601: a day is 24 hours]
@@ -66,8 +71,14 @@ class Miss(StrEnum):
     LOW = "low"  # under the minimum altitude, or behind the site's edges
     BASE = "base"  # the minimum fits, half an hour out of eclipse beside it does not
     FLIP = "flip"  # the meridian flip's zone falls in it
-    EXPOSURE = "exposure"  # too bright or too faint for the setup
+    BRIGHT = "bright"  # it fills its pixel before the shortest frame ends
+    SHORT = "short"  # too few frames fit its event
+    FAINT = "faint"  # its faintest drowns in the longest frame
     APERTURE = "aperture"  # the planet takes a larger telescope
+
+
+# Why no night will do: another setup is needed, or the event never holds its frames.
+NEVER = (Miss.APERTURE, Miss.BRIGHT, Miss.FAINT, Miss.SHORT)
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,15 +101,6 @@ _APERTURE = (
 )
 # The last night each star's series was shot whole, on any setup (`research_done`).
 _DONE = "SELECT name, MAX(night_date) FROM research_done WHERE kind = ? GROUP BY name"
-# A setup asked for its minima: id, key, whether it has a wheel.
-Rig = tuple[int, str, bool]
-# A photometric V by its name: the app's passbands have none.
-_V = re.compile(r"\bV\b", re.IGNORECASE)
-# The same for U and I, which no colour set has: 'U', 'Ic', 'Cousins I'.
-_U, _I = (
-    re.compile(rf"^(?:(?:bessell?|johnson|cousins|photometric)\s+)?{x}$", re.IGNORECASE)
-    for x in ("U", "Ic?")
-)
 # A filter's group in an order of preference: passbands, or the name of a photometric one.
 Order = tuple[frozenset[Passband] | re.Pattern[str], ...]
 # Passbands that let all the light through.
@@ -302,13 +304,13 @@ def candidates(  # noqa: PLR0913
     rows = stars(conn, kind) if rows is None else rows
     if not rows:
         return Eclipses(gap=Gap.NO_LIST)
-    glass = series_filter(conn, *rig, order=_ORDERS[kind])
+    glass = series_filter(conn, *rig[:3], order=_ORDERS[kind])
     if glass is None:
         return Eclipses(gap=missing_filter(conn, rig))
     night = night_of(sky, site, rules)
     if night is None:
         return Eclipses()
-    reach = research_exposure.reach(conn, rig[0], glass.name)
+    reach = research_formula.reach(conn, rig, glass)
     shot, inches = done(conn, kind), aperture_in(conn, rig[0])
     out = []
     for x in _seen(night, [r for r in rows if _enough(r, inches)]):
@@ -350,14 +352,14 @@ def why_not(  # noqa: PLR0913
     night = night_of(sky, site, rules)
     if night is None:
         return Miss.DAY, nearest
-    glass = series_filter(conn, *rig, order=_ORDERS[row["kind"]])
+    glass = series_filter(conn, *rig[:3], order=_ORDERS[row["kind"]])
     seen = _seen(night, [row])
     if glass is None or not seen:
         first, last = (sky.at(i) for i in night.edges)
         whole = first <= nearest - half and nearest + half <= last
         return Miss.LOW if whole else Miss.DAY, nearest
     x = seen[0]
-    miss = _candidate(night, x, glass, research_exposure.reach(conn, rig[0], glass.name))
+    miss = _candidate(night, x, glass, research_formula.reach(conn, rig, glass))
     assert isinstance(miss, Miss)  # `candidates` would have it
     return miss, x.at
 
@@ -422,19 +424,19 @@ def _seen(night: Night, rows: Sequence[sqlite3.Row]) -> list[_Seen]:
     return out
 
 
-def _candidate(
-    night: Night, x: _Seen, glass: Filter, reach: research_exposure.Reach | None
-) -> Candidate | Miss:
+def _candidate(night: Night, x: _Seen, glass: Filter, reach: Reach) -> Candidate | Miss:
     """The minimum with its block and its row, or why it does not fit whole or the setup cannot
     measure the star."""
     up, walled, roofed = open_sky(x.alt, x.az, night.site, night.rules.prefs)
-    event = _event(night, x, up, reach is not None)
+    event = _event(night, x, up, reach.measured)
     if isinstance(event, Miss):
         return event
     series_s = (event.last - event.first).total_seconds()
     exposure = research_exposure.start_exposure(reach, x.row["mag_max"], x.row["mag_min"], series_s)
     if exposure is None:
-        return Miss.EXPOSURE
+        if research_exposure.too_bright(reach, x.row["mag_max"]):
+            return Miss.BRIGHT
+        return Miss.SHORT if research_exposure.too_short(series_s) else Miss.FAINT
     bins = research_exposure.binning(reach)
     line = one_row(glass, float(exposure), event.end - event.start, bins)
     row = x.row

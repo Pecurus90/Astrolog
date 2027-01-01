@@ -4,6 +4,7 @@ import type {
   DaVisitare,
   InMoto,
   Minimo,
+  PianoRicerca,
   Proposto,
   Serie,
   StellaTrovata,
@@ -11,7 +12,16 @@ import type {
   SupernovaDaFare,
   Visita,
 } from "./api/ricerca"
-import { type Chiave, decimali, giornoDelMese, giornoMeseAnno, numero, oraDelSito, t } from "./i18n"
+import {
+  type Chiave,
+  decimali,
+  giornoDelMese,
+  giornoMeseAnno,
+  numero,
+  oraDelSito,
+  t,
+  unite,
+} from "./i18n"
 import { type Asse, daA, larghezza, quota } from "./PianoDellaNotteDati"
 
 // [T] minutes a planet must be early or late for its row to say so
@@ -407,7 +417,21 @@ export function rispostaDellaVariabile(
       giorno: giornoDelMese(r.done),
       torna: giornoDelMese(r.back),
     })
+  if (r.miss === "bright") return t("research.miss.bright", { nome })
   return t(r.kind === "supernova" ? "research.supernova.out" : "research.visit.out", { nome })
+}
+
+/** The setup's numbers to write in Gear before exposures may be longer; null: none is missing. */
+export function datiDaScrivere(piano: Pick<PianoRicerca, "unwritten" | "gain">): string | null {
+  if (piano.unwritten.length === 0) return null
+  const cosa = unite(
+    piano.unwritten.map((c) =>
+      c === "e_per_adu" && piano.gain !== null
+        ? t("research.unwritten.e_per_adu.gain", { gain: numero(piano.gain) })
+        : t(`research.unwritten.${c}`),
+    ),
+  )
+  return t("research.unwritten", { cosa })
 }
 
 /** "256 frame in V, senza dither"; a setup without a filter to name says the frames alone, and
@@ -439,7 +463,9 @@ const MANCA: Record<NonNullable<StellaTrovata["miss"]>, Chiave> = {
   low: "research.miss.low",
   base: "research.miss.base",
   flip: "research.miss.flip",
-  exposure: "research.miss.exposure",
+  bright: "research.miss.bright",
+  faint: "research.miss.faint",
+  short: "research.miss.short",
   aperture: "research.miss.aperture",
 }
 
@@ -461,15 +487,18 @@ function stanotteDi(nome: string, m: Minimo, fatta: boolean): string {
   })
 }
 
-// The next event the setup shoots whole, or that there is none; empty when tonight's can be shot. A
-// larger telescope is missing every night: there is no next one to look for.
+// Why no night will do: another setup is needed, or the event never holds its frames.
+const MAI: StellaTrovata["miss"][] = ["aperture", "bright", "faint", "short"]
+
+// The next event the setup shoots whole, or that there is none; empty when tonight's can be shot,
+// or when no night will do.
 function prossimoDi(r: StellaTrovata, evento: string): string {
   if (r.next)
     return t("research.next", {
       giorno: giornoDelMese(r.next.slice(0, 10)),
       ora: oraDelSito(r.next),
     })
-  if (r.miss === "aperture" || (!r.miss && !r.tonight?.clash)) return ""
+  if (MAI.includes(r.miss) || (!r.miss && !r.tonight?.clash)) return ""
   return t("research.next.none", { evento })
 }
 

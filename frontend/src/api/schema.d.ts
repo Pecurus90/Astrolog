@@ -8130,7 +8130,7 @@ export interface components {
              * @description Which fields the card of each kind asks for, in reading order. It comes **per kind and not per piece** because it also serves to write one of a kind you do not own yet: there, there is no piece to copy them from. The backend decides them, and the page keeps no second list.
              */
             cards: {
-                [key: string]: ("brand" | "model" | "optical_design" | "camera_type" | "sensor" | "pixel_size_um" | "width_px" | "height_px" | "adc_bits" | "cooled" | "cooling_c" | "aperture_mm" | "focal_mm" | "image_circle_mm" | "required_backfocus_mm" | "backfocus_tolerance_mm" | "reducer_factor" | "thickness_mm" | "prism_mm" | "filter_size" | "step_um" | "total_steps" | "weight_kg" | "payload_kg" | "payload_no_cw_kg" | "slots" | "notes")[];
+                [key: string]: ("brand" | "model" | "optical_design" | "camera_type" | "sensor" | "pixel_size_um" | "width_px" | "height_px" | "adc_bits" | "qe_pct" | "e_per_adu" | "full_well_e" | "cooled" | "cooling_c" | "aperture_mm" | "focal_mm" | "obstruction_pct" | "image_circle_mm" | "required_backfocus_mm" | "backfocus_tolerance_mm" | "reducer_factor" | "thickness_mm" | "prism_mm" | "filter_size" | "step_um" | "total_steps" | "weight_kg" | "payload_kg" | "payload_no_cw_kg" | "slots" | "notes")[];
             };
             /**
              * Moon Deg
@@ -8573,6 +8573,21 @@ export interface components {
             height_px?: number | null;
             /** Adc Bits */
             adc_bits?: number | null;
+            /**
+             * Qe Pct
+             * @description Peak quantum efficiency, per cent.
+             */
+            qe_pct?: number | null;
+            /**
+             * E Per Adu
+             * @description Electrons a step of the converter at the gain in use, as the maker's chart gives them: not scaled to the 16 bits of the files.
+             */
+            e_per_adu?: number | null;
+            /**
+             * Full Well E
+             * @description Electrons a pixel holds, as the maker says; the gain may cut it short.
+             */
+            full_well_e?: number | null;
             /** Cooled */
             cooled?: boolean | null;
             /**
@@ -8584,6 +8599,11 @@ export interface components {
             aperture_mm?: number | null;
             /** Focal Mm */
             focal_mm?: number | null;
+            /**
+             * Obstruction Pct
+             * @description What the secondary hides, per cent of the diameter; zero: nothing.
+             */
+            obstruction_pct?: number | null;
             /** Image Circle Mm */
             image_circle_mm?: number | null;
             /** Required Backfocus Mm */
@@ -8648,6 +8668,21 @@ export interface components {
             height_px?: number | null;
             /** Adc Bits */
             adc_bits?: number | null;
+            /**
+             * Qe Pct
+             * @description Peak quantum efficiency, per cent.
+             */
+            qe_pct?: number | null;
+            /**
+             * E Per Adu
+             * @description Electrons a step of the converter at the gain in use, as the maker's chart gives them: not scaled to the 16 bits of the files.
+             */
+            e_per_adu?: number | null;
+            /**
+             * Full Well E
+             * @description Electrons a pixel holds, as the maker says; the gain may cut it short.
+             */
+            full_well_e?: number | null;
             /** Cooled */
             cooled?: boolean | null;
             /**
@@ -8659,6 +8694,11 @@ export interface components {
             aperture_mm?: number | null;
             /** Focal Mm */
             focal_mm?: number | null;
+            /**
+             * Obstruction Pct
+             * @description What the secondary hides, per cent of the diameter; zero: nothing.
+             */
+            obstruction_pct?: number | null;
             /** Image Circle Mm */
             image_circle_mm?: number | null;
             /** Required Backfocus Mm */
@@ -8728,6 +8768,21 @@ export interface components {
             height_px: number | null;
             /** Adc Bits */
             adc_bits: number | null;
+            /**
+             * Qe Pct
+             * @description Peak quantum efficiency, per cent.
+             */
+            qe_pct: number | null;
+            /**
+             * E Per Adu
+             * @description Electrons a step of the converter at the gain in use, as the maker's chart gives them: not scaled to the 16 bits of the files.
+             */
+            e_per_adu: number | null;
+            /**
+             * Full Well E
+             * @description Electrons a pixel holds, as the maker says; the gain may cut it short.
+             */
+            full_well_e: number | null;
             /** Cooled */
             cooled: boolean | null;
             /**
@@ -8739,6 +8794,11 @@ export interface components {
             aperture_mm: number | null;
             /** Focal Mm */
             focal_mm: number | null;
+            /**
+             * Obstruction Pct
+             * @description What the secondary hides, per cent of the diameter; zero: nothing.
+             */
+            obstruction_pct: number | null;
             /** Image Circle Mm */
             image_circle_mm: number | null;
             /** Required Backfocus Mm */
@@ -11598,6 +11658,32 @@ export interface components {
             camera_raffreddamento_min?: number | null;
             /** Camera Riscaldamento Min */
             camera_riscaldamento_min?: number | null;
+            /** Focale Mm */
+            focale_mm?: number | null;
+            /** Rapporto Focale */
+            rapporto_focale?: number | null;
+            /** Pixel Um */
+            pixel_um?: number | null;
+            /**
+             * Camera Bit
+             * @description Bits of the files it saves.
+             */
+            camera_bit?: number | null;
+            /**
+             * Camera Gain
+             * @description The camera's now.
+             */
+            camera_gain?: number | null;
+            /**
+             * Camera Offset
+             * @description Not used.
+             */
+            camera_offset?: number | null;
+            /**
+             * Camera E Adu
+             * @description Electrons a step of the saved file, at the gain of now.
+             */
+            camera_e_adu?: number | null;
         };
         /**
          * NoFilter
@@ -15137,6 +15223,16 @@ export interface components {
              * @description Why nothing was looked for: the list was never downloaded, no filter for photometry, or one may wait in `to_confirm`.
              */
             gap: ("no_list" | "no_filter" | "waiting") | null;
+            /**
+             * Unwritten
+             * @description The setup's numbers nobody wrote in Gear: until then exposures stay short and bright stars out. Empty too when the setup's own frames say the exposure.
+             */
+            unwritten: ("focal_mm" | "aperture_mm" | "obstruction_pct" | "pixel_size_um" | "adc_bits" | "qe_pct" | "e_per_adu" | "full_well_e")[];
+            /**
+             * Gain
+             * @description The camera's, as N.I.N.A. last said; null: never.
+             */
+            gain: number | null;
             /** To Confirm */
             to_confirm: components["schemas"]["WheelQuestion"][];
             /** Blocks */
@@ -18058,9 +18154,9 @@ export interface components {
             tonight: components["schemas"]["Minimum"] | null;
             /**
              * Miss
-             * @description Why it is not there tonight: none that night, not all in the dark, too low, under half an hour of base, the flip in it, too bright or too faint, a larger telescope needed.
+             * @description Why it is not there tonight: none that night, not all in the dark, too low, under half an hour of base, the flip in it, too bright, too short for its frames, too faint, a larger telescope needed. A star without an event says `bright` alone.
              */
-            miss: ("no_minimum" | "day" | "low" | "base" | "flip" | "exposure" | "aperture") | null;
+            miss: ("no_minimum" | "day" | "low" | "base" | "flip" | "bright" | "short" | "faint" | "aperture") | null;
             /**
              * Minimum
              * @description With `miss`, the minimum it speaks of.
@@ -21648,7 +21744,7 @@ export interface components {
              * Field
              * @description Null: the piece itself is missing from the rig.
              */
-            field: ("brand" | "model" | "optical_design" | "camera_type" | "sensor" | "pixel_size_um" | "width_px" | "height_px" | "adc_bits" | "cooled" | "cooling_c" | "aperture_mm" | "focal_mm" | "image_circle_mm" | "required_backfocus_mm" | "backfocus_tolerance_mm" | "reducer_factor" | "thickness_mm" | "prism_mm" | "filter_size" | "step_um" | "total_steps" | "weight_kg" | "payload_kg" | "payload_no_cw_kg" | "slots" | "notes") | null;
+            field: ("brand" | "model" | "optical_design" | "camera_type" | "sensor" | "pixel_size_um" | "width_px" | "height_px" | "adc_bits" | "qe_pct" | "e_per_adu" | "full_well_e" | "cooled" | "cooling_c" | "aperture_mm" | "focal_mm" | "obstruction_pct" | "image_circle_mm" | "required_backfocus_mm" | "backfocus_tolerance_mm" | "reducer_factor" | "thickness_mm" | "prism_mm" | "filter_size" | "step_um" | "total_steps" | "weight_kg" | "payload_kg" | "payload_no_cw_kg" | "slots" | "notes") | null;
         };
         /**
          * Band

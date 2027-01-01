@@ -121,6 +121,12 @@ class Profile:
     camera_warm_min: float | None = None
     wheel_positions: int | None = None  # 0: the profile has no wheel
     frame_gap_s: float | None = None  # a download, from the announced frames: `download_times`
+    focal_mm: float | None = None  # telescope and camera, for `research_formula`
+    focal_ratio: float | None = None
+    pixel_um: float | None = None
+    camera_bit: int | None = None  # of the files, not of the converter
+    camera_gain: int | None = None  # the camera's now: the electrons asked of the user are at it
+    camera_e_adu: float | None = None  # electrons a step of the files, at that gain
 
 
 PROFILE_FIELDS = tuple(f.name for f in fields(Profile))  # the table's columns after `rig_key`
@@ -131,6 +137,8 @@ _WRITE_PROFILE = (
     f"INSERT OR REPLACE INTO rig_profile (rig_key, {', '.join(PROFILE_FIELDS)})"  # noqa: S608
     f" VALUES (?{', ?' * len(PROFILE_FIELDS)})"
 )
+# The gear's numbers a zero does not write: N.I.N.A. has them empty.
+_NEVER_ZERO = ("focal_mm", "focal_ratio", "pixel_um", "camera_bit", "camera_e_adu")
 # The flip's numbers: the user's in `rig_night` until an ask says the profile's, written over them.
 FLIP_FIELDS = ("flip_pause_min", "flip_after_min", "flip_max_min")
 # A flip number or the panel of the profile, over the written one.
@@ -162,7 +170,7 @@ def write_profile(conn: sqlite3.Connection, rig_key: str, said: dict[str, Any]) 
     flip's or panel's None says nothing). A negative number that is no temperature: a None."""
     clean = {
         k: None if v is not None and v < 0 and k != "camera_temp_c" else v for k, v in said.items()
-    }
+    } | {k: None for k in _NEVER_ZERO if k in said and not (said[k] and said[k] > 0)}
     flip = {f: v for f in FLIP_FIELDS if (v := clean.pop(f, None)) is not None}
     whole = len(flip) == len(FLIP_FIELDS)  # part of it would pass a written number off as its own
     for f, v in flip.items() if whole else ():

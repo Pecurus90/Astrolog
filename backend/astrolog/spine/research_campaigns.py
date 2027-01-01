@@ -15,7 +15,7 @@ from . import research_rounds, research_visits
 from .night_compose import Rules
 from .night_sky import Campaign, Candidate, NightSky
 from .research_events import Gap, Rig, missing_filter, night_of
-from .research_rounds import Rounds
+from .research_rounds import Rounds, Star
 
 KIND = "campagna"  # the blocks' kind, the plugin's word for it
 # A campaign nobody has observed for so long, in any filter, is over whatever its page says.
@@ -31,6 +31,8 @@ _ALL = (
     "SELECT c.*, f.band, f.last_at FROM campaigns c JOIN campaign_filters f"
     " ON f.campaign_id = c.id ORDER BY c.id, f.band"
 )
+# The filters one is wanted in.
+_FILTERS = "SELECT band FROM campaign_filters WHERE campaign_id = ?"
 # Whether the list was ever downloaded.
 _ASKED = "SELECT 1 FROM research_lists WHERE key = 'campaigns' AND succeeded_at IS NOT NULL"
 
@@ -68,13 +70,10 @@ def candidates(
     for s in research_visits.over(night, [a.row for a in due]):
         a = due[s.index]
         r = a.row
-        faint = r["mag_max"] if r["mag_min"] is None else r["mag_min"]
-        middle = (r["mag_max"] + faint) / 2  # nobody says where it is tonight
-        between = (middle, middle)
         if r["series"]:
-            found = research_rounds.series(glasses, a.last, between, *_hours(r), rules)
+            found = research_rounds.series(glasses, a.last, _star(r), *_hours(r), rules)
         else:
-            found = research_rounds.rounds(glasses, a.last, between, rules)
+            found = research_rounds.rounds(glasses, a.last, _star(r), rules)
         if found is None or not research_rounds.fits(s, found):
             continue
         one = research_rounds.candidate(r, s, glasses, found, KIND)
@@ -82,6 +81,18 @@ def candidates(
             replace(one, campaign=_campaign(a, found, mine.get(r["name"]), sky.frame.window_start))
         )
     return tuple(sorted(out, key=_order)), None
+
+
+def _star(r: sqlite3.Row) -> Star:
+    """Nobody says where it is tonight: spared at its brightest, measured halfway."""
+    faint = r["mag_max"] if r["mag_min"] is None else r["mag_min"]
+    return Star(r["mag_max"], (r["mag_max"] + faint) / 2, r["type"])
+
+
+def too_bright(conn: sqlite3.Connection, rig: Rig, r: sqlite3.Row) -> bool:
+    """Whether the setup cannot shoot it without filling its pixel, in any filter asked."""
+    asked = [b for (b,) in conn.execute(_FILTERS, (r["id"],))]
+    return research_rounds.too_bright(research_rounds.glasses(conn, rig), asked, _star(r))
 
 
 def _hours(r: sqlite3.Row) -> tuple[float, float | None]:

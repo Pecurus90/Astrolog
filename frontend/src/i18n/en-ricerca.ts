@@ -53,7 +53,21 @@ export const enRicerca = {
   "research.miss.base":
     "The {evento} of {nome} at {ora} lacks half an hour of baseline before and after it.",
   "research.miss.flip": "The meridian flip falls in the {evento} of {nome} at {ora}.",
-  "research.miss.exposure": "{nome} is too bright or too faint for this rig.",
+  "research.miss.bright":
+    "{nome} is too bright for this rig: it saturates even at the shortest exposure.",
+  "research.miss.faint": "{nome} is too faint for this rig.",
+  "research.miss.short": "The {evento} of {nome} is too short: 50 frames do not fit.",
+  "research.unwritten":
+    "Exposures kept short to be safe, and bright stars left out. To write in Gear: {cosa}.",
+  "research.unwritten.focal_mm": "the focal length",
+  "research.unwritten.aperture_mm": "the aperture",
+  "research.unwritten.obstruction_pct": "the obstruction",
+  "research.unwritten.pixel_size_um": "the pixel size",
+  "research.unwritten.adc_bits": "the converter bits",
+  "research.unwritten.qe_pct": "the camera efficiency",
+  "research.unwritten.full_well_e": "the full well",
+  "research.unwritten.e_per_adu": "the electrons per ADU at the gain you use",
+  "research.unwritten.e_per_adu.gain": "the electrons per ADU at gain {gain}",
   "research.next": "The next one that can be shot whole is on {giorno} at {ora}.",
   "research.next.none": "In the next twelve months none of its events can be shot whole from here.",
   "research.timeline.how": "Minima and transits at their own hour: blocks do not move.",
@@ -71,7 +85,7 @@ export const enRicerca = {
   "research.exposure.frames":
     "Exposure from your frames in {filtro}: zero point, FWHM and noise. If you change it, it holds for this night.",
   "research.exposure.start":
-    "Starting exposure: there are not enough measured frames with this filter yet. If you change it, it holds for this night.",
+    "Exposure from the rig's data: there are not enough measured frames with this filter yet. If you change it, it holds for this night.",
   "research.exposure.hand":
     "Exposure written by you, it holds for this night. Empty goes back to the computed one.",
   "research.exposure.refused": "The exposure goes from 1 second to 30 minutes.",

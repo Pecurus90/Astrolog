@@ -74,14 +74,18 @@ def test_the_card_asks_the_makers_sheet_kind_by_kind(client):
     schede = gear(client)["cards"]
     comuni = {"brand", "model", "weight_kg", "notes"}
     retro = {"image_circle_mm", "required_backfocus_mm", "backfocus_tolerance_mm"}
-    assert set(schede["optics"]) == comuni | {"optical_design", "aperture_mm", "focal_mm"} | retro
+    luce = {"optical_design", "aperture_mm", "obstruction_pct", "focal_mm"}
+    assert set(schede["optics"]) == comuni | luce | retro
     assert set(schede["reducer"]) == comuni | {"reducer_factor"} | retro
     assert set(schede["mount"]) == comuni | {"payload_kg", "payload_no_cw_kg"}
     assert set(schede["oag"]) == comuni | {"thickness_mm", "prism_mm"}
     assert set(schede["spacer"]) == comuni | {"thickness_mm"}
     assert {"cooled", "cooling_c"} <= set(schede["camera"])
     assert not {"cooled", "cooling_c"} & set(schede["guide_camera"])
-    assert set(schede["camera"]) - set(schede["guide_camera"]) == {"cooled", "cooling_c"}
+    elettroni = {"qe_pct", "e_per_adu", "full_well_e"}
+    assert (
+        set(schede["camera"]) - set(schede["guide_camera"]) == {"cooled", "cooling_c"} | elettroni
+    )
 
 
 def test_every_field_of_the_card_is_one_the_answer_accepts():
@@ -283,7 +287,19 @@ def test_the_card_shows_what_i_wrote_over_what_the_files_say(client):
 MISURE = ("pixel_size_um", "aperture_mm", "focal_mm", "reducer_factor", "weight_kg",
           "payload_kg", "payload_no_cw_kg", "cooling_c", "image_circle_mm",
           "required_backfocus_mm", "backfocus_tolerance_mm", "thickness_mm", "prism_mm",
-          "step_um")  # fmt: skip
+          "step_um", "qe_pct", "e_per_adu", "full_well_e")  # fmt: skip
+
+
+def test_an_obstruction_may_be_zero_and_no_share_is_over_the_whole(client):
+    """Uno schema senza secondario lo dice con uno zero; cento, il diametro intero, mai."""
+    ottica = by_name(gear(client)["instruments"], "Askar 103Apo")["id"]
+    assert correct(client, ottica, obstruction_pct=0.0).status_code == 200
+    assert by_name(gear(client)["instruments"], "Askar 103Apo")["obstruction_pct"] == 0
+    assert correct(client, ottica, obstruction_pct=100.0).status_code == 422
+    assert correct(client, ottica, obstruction_pct=-1.0).status_code == 422
+    camera = by_name(gear(client)["instruments"], "ATR2600M(USB2.0)")["id"]
+    assert correct(client, camera, qe_pct=100.5).status_code == 422
+    assert correct(client, camera, qe_pct=91.0, e_per_adu=0.25).status_code == 200
 
 
 def test_every_measure_of_the_card_is_in_the_guard():
@@ -297,7 +313,9 @@ def test_every_measure_of_the_card_is_in_the_guard():
         for nome, campo in InstrumentCorrection.model_fields.items()
         if float in getattr(campo.annotation, "__args__", ())
     }
-    assert reali == set(MISURE), "una misura nuova nella scheda: vale anche per lei il gt=0?"
+    assert reali == {*MISURE, "obstruction_pct"}, (
+        "una misura nuova nella scheda: vale anche per lei il gt=0?"
+    )
 
 
 @pytest.mark.parametrize("misura", MISURE)

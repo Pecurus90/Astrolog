@@ -36,7 +36,8 @@ CameraType = Literal["mono", "color"]
 # list glued to it and to the fields the answer accepts.
 CardField = Literal[
     "brand", "model", "optical_design", "camera_type", "sensor", "pixel_size_um", "width_px",
-    "height_px", "adc_bits", "cooled", "cooling_c", "aperture_mm", "focal_mm",
+    "height_px", "adc_bits", "qe_pct", "e_per_adu", "full_well_e", "cooled", "cooling_c",
+    "aperture_mm", "focal_mm", "obstruction_pct",
     "image_circle_mm", "required_backfocus_mm", "backfocus_tolerance_mm", "reducer_factor",
     "thickness_mm", "prism_mm", "filter_size", "step_um", "total_steps", "weight_kg",
     "payload_kg", "payload_no_cw_kg", "slots", "notes",

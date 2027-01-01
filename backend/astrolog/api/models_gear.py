@@ -28,12 +28,31 @@ class InstrumentCard(BaseModel):
     )
     height_px: int | None = None
     adc_bits: int | None = None
+    qe_pct: float | None = Field(
+        None,
+        le=100,  # [D a share of the light: not over the whole]
+        description="Peak quantum efficiency, per cent.",
+    )
+    e_per_adu: float | None = Field(
+        None,
+        description="Electrons a step of the converter at the gain in use, as the maker's chart "
+        "gives them: not scaled to the 16 bits of the files.",
+    )
+    full_well_e: float | None = Field(
+        None, description="Electrons a pixel holds, as the maker says; the gain may cut it short."
+    )
     cooled: bool | None = None
     cooling_c: float | None = Field(
         None, description="Degrees below the ambient: a cooling of zero is no cooling."
     )
     aperture_mm: float | None = None
     focal_mm: float | None = None
+    obstruction_pct: float | None = Field(
+        None,
+        ge=0,
+        lt=100,  # [D a share of the diameter: under the whole]
+        description="What the secondary hides, per cent of the diameter; zero: nothing.",
+    )
     image_circle_mm: float | None = None
     required_backfocus_mm: float | None = None
     backfocus_tolerance_mm: float | None = None
@@ -52,11 +71,11 @@ class InstrumentCard(BaseModel):
     notes: str | None = None
 
 
-# The card's measurements: valid only positive when written.
+# The card's measurements: valid only positive when written, but for what may hide nothing.
 _MEASUREMENTS = tuple(
     name
     for name, field in InstrumentCard.model_fields.items()
-    if field.annotation in (float | None, int | None)
+    if field.annotation in (float | None, int | None) and name != "obstruction_pct"
 )
 
 

@@ -1185,6 +1185,15 @@ previsione, quanti frame ci stanno e la **posa**, che puoi cambiare per quella n
 torna quella dell'app. *Rifai il piano*, *Completa il piano* e *Togli dal piano* fanno come nel
 Piano della notte.
 
+**Da dove viene la posa.** L'app non vuole che la stella saturi: una stella saturata non si misura piu'. Se hai
+gia' una decina di frame con quel filtro, la posa viene da quelli. Se no la calcola dai dati del setup, e non supera il
+minuto. Per farlo servono alcuni numeri, che scrivi in *Attrezzatura*: l'**apertura** e l'**ostruzione** del telescopio,
+l'**efficienza** della camera, il suo **pozzo pieno** (*full well*) e i suoi **elettroni per ADU** al guadagno che usi, coi **bit del convertitore**. Li trovi
+nella pagina della camera sul sito di chi la fa; gli elettroni per ADU copiali come stanno nel grafico del guadagno (spesso *e-/ADU* o
+*Gain*), senza conti. Il plugin di N.I.N.A. ne manda alcuni da solo, e quelli che scrivi tu vincono. Finche' ne manca uno la
+pagina ti dice quale: intanto tiene la posa corta e lascia fuori le stelle luminose. Cercata per nome, una stella
+troppo luminosa per il tuo setup lo dice.
+
 **Aggiungi oggetto.** Scrivi un nome, come *Algol* o *U Cep*. Se stanotte il suo minimo ci sta entra
 nel piano; se no la pagina ti dice perche' e quando capita il prossimo che riesci a riprendere
 intero.
@@ -1540,6 +1549,10 @@ scritto. Accanto a ogni campo leggi da dove viene: *dai file* se l'ha scritto il
 *altra…* ne scrivi una nuova. Alcuni valori non li scrivi: il rapporto focale e il potere
 risolutore di un telescopio, la dimensione del sensore di una camera li calcola l'app dai tuoi
 dati e li aggiorna quando salvi; se manca un dato te lo dice (*servono apertura e focale*).
+
+**Ostruzione**, **efficienza**, **elettroni per ADU** e **pozzo pieno** servono alla posa della [Ricerca](#ricerca). Se
+cambi guadagno, cambia gli elettroni per ADU; il pozzo pieno e' del sensore e resta quello. Un telescopio senza specchio secondario ha ostruzione zero; a un rifrattore
+non serve scriverla.
 
 Il **bias** di una camera serve all'app per misurare quanto e' luminoso il cielo dalle foto a
 colori. Il bias cambia con l'offset, quindi ne scrivi uno per ogni offset che i tuoi file usano:

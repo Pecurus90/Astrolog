@@ -57,11 +57,17 @@ class Reach:
     full_s: float  # seconds until its brightest pixel reaches `PEAK_SHARE`
     snr_1s: float  # signal over the sky's noise in one second
     fwhm_px: float  # how wide a star is
+    measured: bool = True  # False: from the cards, `research_formula`
+    sky_s: float = math.inf  # seconds until the sky alone does; measured, it is out of the ceiling
 
+    @property
+    def longest_s(self) -> int:
+        """The longest frame to start from: short until the setup's own frames say more."""
+        return LONGEST_S if self.measured else START_S
 
-# Without measured frames the setup is taken for 10 cm at a suburban site, in V.
-# [D 3.4e7 electrons/s at mag 0, a tenth on one pixel, `PEAK_SHARE` of 50 000, sky 19 mag]
-TYPICAL = Reach(full_s=0.0096, snr_1s=5.8e6, fwhm_px=3.0)
+    def fills_s(self, mag: float) -> float:
+        """Seconds until the brightest pixel of a star that bright reaches `PEAK_SHARE`."""
+        return 1 / (10 ** (-0.4 * mag) / self.full_s + 1 / self.sky_s)
 
 
 def reach(conn: sqlite3.Connection, rig_id: int, filter_name: str) -> Reach | None:
@@ -74,17 +80,28 @@ def reach(conn: sqlite3.Connection, rig_id: int, filter_name: str) -> Reach | No
     full = PEAK_SHARE * (ceiling - sky) / (rate * _PEAK / fwhm**2)
     pixels = math.pi * (_APERTURE * fwhm) ** 2
     snr = rate / (noise / np.sqrt(exposure) * np.sqrt(pixels))
-    return Reach(*(float(np.median(v)) for v in (full, snr, fwhm)))
+    full_s, snr_1s, fwhm_px = (float(np.median(v)) for v in (full, snr, fwhm))
+    return Reach(full_s, snr_1s, fwhm_px)
 
 
-def binning(r: Reach | None) -> int:
+def binning(r: Reach) -> int:
     """Pixels to put together on a side, by how wide the setup's stars are; one: not measured."""
-    return BINNED if r is not None and r.fwhm_px >= WIDE_PX else 1
+    return BINNED if r.measured and r.fwhm_px >= WIDE_PX else 1
+
+
+def too_bright(r: Reach, brightest: float) -> bool:
+    """Whether a star fills its pixel before the shortest frame ends."""
+    return r.fills_s(brightest) < STEPS_S[0]
 
 
 def longest_exposure(series_s: float) -> float:
     """Seconds a frame may reach in a series: a point of the curve too wide says no hour."""
     return min(LONGEST_S, series_s / FRAMES_LEAST)
+
+
+def too_short(series_s: float) -> bool:
+    """Whether a series has no room for its frames, even the shortest."""
+    return longest_exposure(series_s) < STEPS_S[0]
 
 
 def points(length_s: float, cycle_s: float | None) -> int:
@@ -96,13 +113,11 @@ def points(length_s: float, cycle_s: float | None) -> int:
 
 
 def series_exposure(  # noqa: PLR0913
-    r: Reach | None, brightest: float, faintest: float, length_s: float, frames: int,
-    download_s: float,
+    r: Reach, brightest: float, faintest: float, length_s: float, frames: int, download_s: float,
 ) -> int | None:  # fmt: skip
-    """Seconds of a frame of a series with at least `frames`; None: out of the setup's reach, or a
-    typical one's when not measured."""
-    longest = min(START_S if r is None else LONGEST_S, length_s / frames - download_s)
-    return start_exposure(r or TYPICAL, brightest, faintest, longest * FRAMES_LEAST)
+    """Seconds of a frame of a series with at least `frames`; None: out of the setup's reach."""
+    longest = length_s / frames - download_s
+    return start_exposure(r, brightest, faintest, longest * FRAMES_LEAST)
 
 
 def _error_mag(r: Reach, mag: float, exposure_s: float) -> float:
@@ -110,28 +125,22 @@ def _error_mag(r: Reach, mag: float, exposure_s: float) -> float:
     return _MAG / (r.snr_1s * 10 ** (-0.4 * mag) * math.sqrt(exposure_s))
 
 
-def few_exposure(r: Reach | None, brightest: float, faintest: float) -> int | None:
+def few_exposure(r: Reach, brightest: float, faintest: float) -> int | None:
     """Seconds of each of a few frames: the shortest whose error is small enough, or the longest
-    that spares the pixels; None: out of the setup's reach, or a typical one's when not measured."""
-    series_s = (START_S if r is None else LONGEST_S) * FRAMES_LEAST  # there is no curve to sample
-    longest = start_exposure(r or TYPICAL, brightest, faintest, series_s)
-    if longest is None or r is None:
+    that spares the pixels, always so when not measured; None: out of the setup's reach."""
+    # there is no curve to sample
+    longest = start_exposure(r, brightest, faintest, LONGEST_S * FRAMES_LEAST)
+    if longest is None or not r.measured:
         return longest
     good = (s for s in STEPS_S if _error_mag(r, faintest, s) <= ENOUGH_MAG)
     return min(longest, next(good, longest))
 
 
-def start_exposure(
-    r: Reach | None, brightest: float, faintest: float, series_s: float
-) -> int | None:
+def start_exposure(r: Reach, brightest: float, faintest: float, series_s: float) -> int | None:
     """Seconds of a frame for a star between two magnitudes over a series; None: too bright or
     too faint for the setup."""
-    most = min(
-        longest_exposure(series_s), START_S if r is None else r.full_s * 10 ** (0.4 * brightest)
-    )
+    most = min(longest_exposure(series_s), r.longest_s, r.fills_s(brightest))
     fit = [s for s in STEPS_S if s <= most]
-    if not fit:
-        return None
-    if r is not None and _error_mag(r, faintest, fit[-1]) > ERROR_MOST_MAG:
+    if not fit or _error_mag(r, faintest, fit[-1]) > ERROR_MOST_MAG:
         return None
     return fit[-1]

@@ -16,13 +16,13 @@ from ..db import config
 from ..ephemeris import many
 from ..site_of import Site
 from ..units import ARCSEC_PER_DEG, angular_separations_deg
-from . import research_exposure, rigs
+from . import research_exposure, research_formula, rigs
 from .night_block import flip_zone
 from .night_compose import Block, Rules
 from .night_sky import STEP_MIN, Candidate, Moving, NightSky, open_sky
 from .planner_setups import NoFieldError, Setup, rig_setup
 from .research_events import CLEAR_FIRST, SIGMAS, Rig, done, night_of, one_row, series_filter
-from .research_exposure import LONGEST_S, START_S, Reach
+from .research_exposure import Reach
 
 KINDS = ("neo", "cometa")  # the blocks' kinds, the plugin's words for them
 # How long an object may trail on a frame, unless the star's own width is smaller.
@@ -37,6 +37,8 @@ ARC_MIN = 60  # [C MPC, Reporting Observations: over a period of an hour or so]
 SNR_LEAST = 5  # [T] a detection at five sigma
 # The faintest object proposed to a setup without measured frames.
 START_MAG = 18.0  # [T] a small telescope with a minute's frame
+# A comet's magnitude is the whole coma's: how much fainter its middle is, as a star.
+HEAD_FAINTER_MAG = 3.0  # [T] a sixteenth of its light; the MPC gives no other number
 _CELL = dt.timedelta(minutes=STEP_MIN)  # of the grid blocks stand on
 # Two rows of a path this far apart hold no position between them: the MPC left the hours out.
 _GAP = dt.timedelta(minutes=61)  # [D research/moving.py: hourly rows at the widest]
@@ -87,7 +89,7 @@ def candidates(
     rows = conn.execute(_TARGETS, (site.id,)).fetchall()
     if not rows and conn.execute(_ASKED, (site.id,)).fetchone() is None:
         return (), Gap.NO_LIST
-    glass = series_filter(conn, *rig, order=CLEAR_FIRST)
+    glass = series_filter(conn, *rig[:3], order=CLEAR_FIRST)
     if glass is None:
         return (), Gap.NO_FILTER
     try:
@@ -101,7 +103,7 @@ def candidates(
         return (), None
     dark = night.dark.copy()
     dark[: night.edges[0]] = dark[night.edges[1] :] = False
-    reach = research_exposure.reach(conn, rig[0], glass.name)
+    reach = research_formula.reach(conn, rig, glass)
     moon_floor = config.moon_rule(rules.prefs).floor_deg
     shot = {kind: done(conn, kind) for kind in KINDS}
     out = []
@@ -199,20 +201,19 @@ def _moving(  # noqa: PLR0913
     track: _Track,
     ok: np.ndarray,
     setup: Setup,
-    reach: Reach | None,
+    reach: Reach,
     rules: Rules,
 ) -> Moving | None:
     """Its frame and its block at its fastest over the usable hours; None: too fast, too little
-    known or too faint for the setup."""
+    known, too bright or too faint for the setup."""
     scale, rate = setup.scale_arcsec_px, float(track.rate[ok].max())
     streak_px = rules.setup.streak_px or _streak_px(setup, reach)
-    most = START_S if reach is None else LONGEST_S
     trailing = math.inf if rate == 0 else streak_px * scale / rate * 60
-    exposure = min(most, trailing)
+    mag, spread = _known(track.mag[ok]), _known(-track.sigma[ok])
+    exposure = min(reach.longest_s, trailing, _spares(r["kind"], mag, reach))
     if exposure < 1:
         return None
     exposure = float(int(exposure))
-    mag, spread = _known(track.mag[ok]), _known(-track.sigma[ok])
     said = [s for s in (r["sigma_arcsec"], spread and -spread) if s is not None]
     sigma = max(said, default=None)
     share = (rules.setup.field_pct or FIELD_PCT) / 100
@@ -229,15 +230,27 @@ def _moving(  # noqa: PLR0913
     wanted = None if r["wanted"] is None else bool(r["wanted"])
     return Moving(
         r["source"], r["title"], rate, sigma, streak_px, exposure, by_hand, length, mag,
-        wanted, reach is not None, shot, track.ra, track.dec,
+        wanted, reach.measured, shot, track.ra, track.dec,
     )  # fmt: skip
+
+
+def _spares(kind: str, mag: float | None, reach: Reach) -> float:
+    """Seconds before the object fills its pixel; a bright comet is never left out: its light is
+    spread, and a second is as short as a frame gets."""
+    if mag is None:
+        return math.inf
+    if kind == "neo":
+        return reach.fills_s(mag)
+    return max(1.0, reach.fills_s(mag + HEAD_FAINTER_MAG))
 
 
 def _streak_px(setup: Setup, reach: Reach | None) -> int:
     """Pixels an object may trail when the setup says nothing: six arcseconds, or a star's own
     width when the measured frames show it smaller."""
     scale = setup.scale_arcsec_px
-    streak = min(STREAK_ARCSEC, STREAK_ARCSEC if reach is None else reach.fwhm_px * scale)
+    streak = STREAK_ARCSEC
+    if reach is not None and reach.measured:
+        streak = min(streak, reach.fwhm_px * scale)
     return max(1, int(streak / scale))
 
 
@@ -261,11 +274,11 @@ def _known(values: np.ndarray) -> float | None:
     return float(given.min()) if len(given) else None
 
 
-def _too_faint(mag: float | None, reach: Reach | None, shot_s: float) -> bool:
+def _too_faint(mag: float | None, reach: Reach, shot_s: float) -> bool:
     """Whether the setup cannot see it in a third of the block's frames together."""
     if mag is None:
         return True
-    if reach is None:
+    if not reach.measured:
         return mag > START_MAG
     return reach.snr_1s * 10 ** (-0.4 * mag) * math.sqrt(shot_s / POSITIONS) < SNR_LEAST
 

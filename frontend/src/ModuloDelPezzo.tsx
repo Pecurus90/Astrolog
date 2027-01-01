@@ -16,7 +16,7 @@ import { api, datiOppureRifiuto } from "./api/client"
 import type { components } from "./api/schema"
 import type { GearList as Pagina, InstrumentOnPage as Pezzo } from "./api/tipi"
 import { type Chiave, alPiu, numero, numeroNelCampo, t, maiuscola } from "./i18n"
-import { misuraConVirgola, testo } from "./scritto"
+import { misuraConVirgola, numeroScritto, testo } from "./scritto"
 
 // Body of `PATCH /gear/instruments/{id}`: only the changed card fields, or a merge.
 type Scritta = components["schemas"]["InstrumentCorrection"]
@@ -90,6 +90,8 @@ function valore(campo: CampoScheda, s: string): unknown {
   if (TESTI.includes(campo)) return testo(s)
   if (campo === "cooled") return s === "si" ? true : s === "no" ? false : undefined
   if (PILLOLE[campo]) return s || undefined
+  // the one measure a zero answers: nothing in front of the mirror
+  if (campo === "obstruction_pct" && numeroScritto(s) === 0) return 0
   return misuraConVirgola(s, INTERI.includes(campo))
 }
 

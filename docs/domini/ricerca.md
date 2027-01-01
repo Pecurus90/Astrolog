@@ -102,6 +102,29 @@ nel Piano della notte), un sito eliminato a quello di casa. Ogni setup, anche se
 - **Il blocco salvato** si ritrova per stella e ora, non per numero di ciclo: un elenco nuovo conta
   i cicli da un altro minimo.
 
+## La posa senza frame (passo 46.13.6)
+
+Vale per ogni tipo finche' il setup non ha dieci frame misurati con quel filtro; un setup a colori non ne ha mai (si misurano solo i
+mono). `spine/research_formula.py`; prove `backend/tests/test_research_formula.py`.
+
+- **Formula standard** (AAVSO 2022, 3.3): fotoni di una stella di mag 0 nella banda (SVO, filtri Bessell, sistema Vega) × area meno
+  l'ostruzione × ottica e filtro (0,9 l'uno) × efficienza × aria; la parte che cade nel pixel centrale (gaussiana); il cielo di periferia.
+  Il pixel resta sotto il 65% del tetto, che e' il minore fra convertitore e pozzo pieno, meno il bias. Riscontro: 103 mm f/5,4, ASI2600MM a
+  0,25 e-/ADU, V = 9, FWHM 3" danno 6,2 s, come lo script del plugin.
+- **Da dove i numeri**: la scheda in Attrezzatura, poi i file, poi il profilo di N.I.N.A. (`rig_profile`). La FWHM dai frame del setup in
+  qualunque filtro, il bias da quelli che lo dicono.
+- **Elettroni per ADU**: come li da' il produttore, un passo del convertitore. Il tetto in elettroni e' passo × 2^bit del convertitore:
+  la scala a 16 bit dei file non lo cambia, quindi non serve saperla ne' controllarla. Quelli di N.I.N.A. sono del file: × 2^`camera_bit`.
+- **Un numero che manca** vale il caso che satura prima: f/1,9, nessuna ostruzione, efficienza 95%, 512 elettroni (12 bit a guadagno alto), 12
+  bit, pozzo pieno al 70% del convertitore, pixel da 9 µm, focale 135 mm, stelle da 2". Il piano e la pagina dicono quali scrivere, solo
+  finche' una posa ne dipende.
+- **Stelle rosse**: una gigante fredda in R e in I e' piu' luminosa di quanto dice la sua V: 1,0 e 2,4 magnitudini piu' di una
+  stella comune (Mamajek, K0V contro 3060 K), 1,2 nei pixel rossi di una camera a colori, 1,6 senza filtro. Conta qualunque tipo fra quelli che l'AAVSO
+  scrive («ZAND+SR», «LB», «SR:»). Vale anche coi frame misurati.
+- **Troppo luminosa**: satura sotto i 10 s. Cercata per nome la pagina lo dice, di ogni tipo; troppo debole e troppo breve hanno la loro frase.
+- **Limiti noti**: il confronto si fa sulla stella misurata, non su una stella piu' luminosa nello stesso campo; i numeri presi per difetto
+  non coprono un convertitore sotto 512 elettroni, un pozzo sotto il 70% del convertitore, ne' un telescopio oltre 284 mm senza focale.
+
 ## NEO e comete, i blocchi (passo 44.6.8)
 
 `spine/research_moving.py`, `spine/research_plan.py`; prove: `backend/tests/test_research_blocks.py`. A
@@ -109,7 +132,8 @@ schermo: `RicercaInMoto.tsx`, prove `frontend/tests/ricerca-in-moto.test.tsx`.
 
 - **Posa**: finche' l'oggetto non lascia la scia ammessa (setup, `streak_px`). Vuota: 6" o la larghezza di
   una stella dei frame misurati, la
-  minore; mai oltre 5 minuti, o 1 minuto senza frame misurati. Il numero di pixel e' intero, almeno uno.
+  minore; mai oltre 5 minuti, o 1 minuto senza frame misurati, ne' oltre la saturazione (di una cometa si conta il centro, 3 magnitudini
+  sotto la chioma [T], mai sotto un secondo). Il numero di pixel e' intero, almeno uno.
   Una posa a mano oltre la scia di oggi (setup cambiato, moto riscaricato) scende al massimo di oggi.
 - **Durata**: un'ora (MPC: circa un'ora), meno se l'oggetto attraversa prima mezzo campo utile: la parte
   scritta nel setup (`field_pct`), vuota 80% del
@@ -218,8 +242,8 @@ Le regole di questo paragrafo le ha scelte Claude il 25/12/2026: Marco le guarda
   serie lunga un ciclo intero**, da una a cinque ore: dentro c'e' un massimo a qualunque ora cominci. Almeno 100 punti
   sul ciclo. Tornano dopo 2 anni.
 - **Posa**: la serie come i minimi; la visita di pochi frame prende la posa piu' corta con un errore di 0,01 magnitudini
-  (manuale CCD dell'AAVSO, 2011: errore circa 1/(S/N)), senza saturare. Senza frame misurati il setup vale un telescopio da 10 cm sotto un cielo di periferia: chi li'
-  satura in 10 s, o ha segnale sotto 20 volte il rumore in un minuto, non si propone.
+  (manuale CCD dell'AAVSO, 2011: errore circa 1/(S/N)), senza saturare. Chi satura in 10 s, o ha segnale sotto 20 volte il rumore
+  nella posa piu' lunga, non si propone. Senza frame misurati: *La posa senza frame*.
 - **Ordine**: prima chi l'utente segue gia', il piu' in ritardo sulla sua cadenza; poi chi cambia di piu': una rossa, una Cefeide o RV
   Tauri, una veloce, una RR Lyrae a turno. Un piano prende da solo tutte le seguite e 5 nuove; le altre si aggiungono.
 - **Posto**: come NEO e comete: ora libera in cui e' piu' alta, dopo minimi e transiti, fuori dal flip; si trascina.
@@ -274,7 +298,8 @@ Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
 - **Il ritmo nell'avviso**: alcune note dicono solo «see Alert Notice for cadence». aavso.org non si legge da programma: la riga
   riporta la nota e porta all'avviso.
 - **Blocco** delle altre: tre giri, un frame per ogni filtro chiesto che la ruota ha, a un'ora qualunque, dopo minimi e transiti. Posa
-  una per tutti, la piu' corta fra i filtri, come le visite alle variabili, per una stella a meta' fra massimo e minimo: nessuno dice quant'e' stanotte.
+  una per tutti, la piu' corta fra i filtri, come le visite alle variabili. Nessuno dice quant'e' stanotte: non satura al suo massimo, e si
+  propone se si misura a meta' fra massimo e minimo.
 - **Ordine**: prima le prioritarie, poi chi aspetta da piu' cadenze nel filtro piu' indietro (fino a dieci), poi la piu'
   luminosa. Un piano prende da solo quelle gia' seguite e 5 nuove.
 - **Gia' ripresa**, le altre: 3 frame annunciati nello stesso filtro, cioe' tre giri; torna passata la sua cadenza.
@@ -328,5 +353,5 @@ Passo 44.6.2, `spine/research_events.py`, `spine/research_exposure.py`, `researc
 - **Posa**: dal punto zero, FWHM e rumore dei frame misurati del setup con quel filtro (almeno
   10, mono, bin 1): sotto il 65% del tetto (AAVSO 3.3.7), fra 10 e 300 s, almeno 50 frame
   sull'evento; una stella troppo luminosa o con segnale sotto 20 volte il rumore resta fuori.
-  Senza frame misurati 60 s al massimo, con un avviso. **Binning** 2 quando la FWHM misurata e' di 6
+  Senza frame misurati 60 s al massimo, con un avviso: *La posa senza frame*. **Binning** 2 quando la FWHM misurata e' di 6
   pixel o piu', mai oltre (AAVSO: 2-3 pixel per FWHM); vale per ogni tipo della Ricerca (44.6.10). Niente dither ne' autofocus nella serie.

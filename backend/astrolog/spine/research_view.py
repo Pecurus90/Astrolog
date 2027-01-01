@@ -12,6 +12,7 @@ from . import (
     research_moving,
     research_supernovae,
     research_visits,
+    research_words,
 )
 from .night_answer import shared_view
 from .night_plan import Night, Saved
@@ -34,6 +35,8 @@ def page(n: Night, saved: Saved) -> dict:
     return {
         **shared_view(n, saved, blocks, bool(n.offered)),
         "gap": n.gap,
+        "unwritten": list(research_words.unwritten(n, blocks)),
+        "gain": n.gain,
         "blocks": [_series(n, p) for p in blocks if p.cand.event is not None],
         "proposals": [proposal(n, c, blocks) for c in n.offered if c.event is not None],
         "dropped": len(lost) - others_lost,

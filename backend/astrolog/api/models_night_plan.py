@@ -262,6 +262,15 @@ class NinaProfile(BaseModel):
     camera_temp_c: float | None = Field(default=None, alias="camera_temperatura_c")
     camera_cool_min: float | None = Field(default=None, alias="camera_raffreddamento_min")
     camera_warm_min: float | None = Field(default=None, alias="camera_riscaldamento_min")
+    focal_mm: float | None = Field(default=None, alias="focale_mm")
+    focal_ratio: float | None = Field(default=None, alias="rapporto_focale")
+    pixel_um: float | None = None
+    camera_bit: int | None = Field(default=None, description="Bits of the files it saves.")
+    camera_gain: int | None = Field(default=None, description="The camera's now.")
+    camera_offset: int | None = Field(default=None, description="Not used.")
+    camera_e_adu: float | None = Field(
+        default=None, description="Electrons a step of the saved file, at the gain of now."
+    )
 
     def wheel(self) -> list[str] | None:
         """The wheel's names in the order of their positions; None: not said."""

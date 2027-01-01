@@ -592,7 +592,7 @@ def test_a_name_not_in_the_list_is_said_and_tonight_s_minimum_is_a_proposal(db):
         # bassa, ma prima ancora l'eclisse finisce di giorno
         (dt.timedelta(hours=6), {"dove": (RA, -25.0), "eclisse_h": 8}, "day"),
         (dt.timedelta(0), {"dove": (RA, DEC)}, "flip"),
-        (dt.timedelta(0), {"dove": CIRCOMPOLARE, "eclisse_h": 0.1}, "exposure"),  # 50 pose in 6 min
+        (dt.timedelta(0), {"dove": CIRCOMPOLARE, "eclisse_h": 0.1}, "short"),  # 50 pose in 6 min
         (dt.timedelta(0), {"dove": CIRCOMPOLARE}, None),
     ],
 )
@@ -683,7 +683,7 @@ def test_the_exposure_comes_from_the_frames_of_the_series_own_filter(db, monkeyp
     chiesti.clear()
     (riga,) = minima.stars(db, tipo)
     chi = night_plan.rig_of(db, key)
-    assert minima.why_not(db, n.sky, n.site, chi, n.rules, riga)[0] == minima.Miss.EXPOSURE
+    assert minima.why_not(db, n.sky, n.site, chi, n.rules, riga)[0] == minima.Miss.BRIGHT
     assert chiesti == [(rig, vetro)]
 
 
@@ -701,12 +701,13 @@ def test_a_minimum_without_room_for_its_base_says_the_base(db):
     assert _cerca(db, key, "B")["miss"] == "day"
 
 
-def test_a_star_too_bright_for_the_setup_says_the_exposure(db, monkeypatch):
+@pytest.mark.parametrize("portata, perche", [((1e-6, 1e9), "bright"), ((1.0, 1.0), "faint")])
+def test_a_star_out_of_the_setup_s_reach_says_on_which_side(db, monkeypatch, portata, perche):
     _, key = _setup(db)
     _stella(db, "A", MEZZANOTTE, dove=CIRCOMPOLARE)
-    pieno = minima.research_exposure.Reach(1e-6, 1e9, 3.0)
-    monkeypatch.setattr(minima.research_exposure, "reach", lambda *_: pieno)
-    assert _cerca(db, key, "A")["miss"] == "exposure"
+    sua = minima.research_exposure.Reach(*portata, 3.0)
+    monkeypatch.setattr(minima.research_exposure, "reach", lambda *_: sua)
+    assert _cerca(db, key, "A")["miss"] == perche
 
 
 def test_the_next_minimum_is_one_the_night_really_offers(db):

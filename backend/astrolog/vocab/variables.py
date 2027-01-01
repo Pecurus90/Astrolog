@@ -1,11 +1,18 @@
 """The pulsating variables the Ricerca follows, and how often each asks to be shot again."""
 
+import re
+
 # Mira stars, as the VSX writes them.
 MIRAS = "M"
 # Semiregular giants and supergiants. [C GCVS, VSX: SR and its subtypes; SRD are not in the table]
 SEMIREGULAR = ("SR", "SRA", "SRB", "SRC")
 # Those that change by magnitudes in months, and keep no strict pace.
 RED = (MIRAS, *SEMIREGULAR)
+# Every type with a cold giant in it, the followed ones and those a campaign may name.
+# [C VSX types: SRD, SRS; L, LB, LC irregular, of late type; ZAND, NR: a giant with a companion]
+COLD = frozenset({*RED, "SRD", "SRS", "L", "LB", "LC", "ZAND", "NR"})
+# What joins or qualifies the types of one star: 'ZAND+SR', 'M:', 'SRB|LB'. [C VSX types]
+_JOINTS = re.compile(r"[+|/:\s]+")
 # Cepheids, classical and of population II. [C GCVS, VSX types]
 CEPHEIDS = ("DCEP", "DCEPS", "CEP", "CWA", "CWB", "CW")
 # RV Tauri supergiants, between Cepheids and semiregulars. [C GCVS, VSX types]
@@ -34,6 +41,11 @@ VISITS_A_CYCLE = 30  # [D a Mira of 300 days every 10: the table's own pace]
 RVT_DAYS = (2, 5)  # [C the same table: 2-5]
 # The same for a Cepheid: a night apart at least.
 CEPHEID_DAYS = (1, 5)  # [T] no table says it
+
+
+def is_cold(type_: str) -> bool:
+    """Whether any of the types a star is written with is a cold giant's."""
+    return not COLD.isdisjoint(_JOINTS.split(type_.upper()))
 
 
 def cadence_days(type_: str, period_d: float) -> int:

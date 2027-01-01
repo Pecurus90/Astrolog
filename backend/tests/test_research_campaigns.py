@@ -394,10 +394,12 @@ def test_a_campaign_shot_comes_back_after_its_cadence(db):
 
 @pytest.mark.parametrize(
     "chiara, debole, posa",
-    [(9.0, 11.0, 60), (7.0, 10.0, 20), (5.0, 9.0, None), (15.0, 19.0, None), (10.5, None, 60)],
+    [(10.5, 12.0, 15), (9.0, 14.0, None), (13.0, 14.0, 60), (14.0, 19.0, None), (10.5, None, 15)],
 )
-def test_the_exposure_is_for_halfway_between_its_extremes(db, chiara, debole, posa):
+def test_the_exposure_spares_its_brightest_and_measures_halfway(db, chiara, debole, posa):
+    """Nessuno dice quant'e' stanotte: la posa regge il massimo, il segnale si conta a meta'."""
     _, key = _setup(db, *RUOTA)
+    db.execute("UPDATE instruments SET e_per_adu = 0.5 WHERE kind = 'camera'")
     _elenco(db, _riga(max_mag=chiara, min_mag=debole))
     assert [c.campaign.exposure_s for c in _notte(db, key).candidates] == ([posa] if posa else [])
 
@@ -405,7 +407,7 @@ def test_the_exposure_is_for_halfway_between_its_extremes(db, chiara, debole, po
 def test_the_shortest_exposure_of_the_filters_is_for_all(db, monkeypatch):
     _, key = _setup(db, *RUOTA)
     _elenco(db, _riga(), _riga(filtro="B"))
-    piena = {"V": 0.0002, "B": 1.0}
+    piena = {"V": 0.0012, "B": 1.0}
     monkeypatch.setattr(
         events.research_exposure,
         "reach",

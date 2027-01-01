@@ -11,6 +11,7 @@ from . import research_rounds, research_visits
 from .night_compose import Rules
 from .night_sky import Candidate, NightSky, Supernova
 from .research_events import Gap, Rig, missing_filter, night_of
+from .research_rounds import Star
 
 KIND = "supernova"  # the blocks' kind, the plugin's word for it
 # The filters of a supernova's light curve. [C Stahl et al. 2019, the Lick follow-up: BVRI]
@@ -54,7 +55,7 @@ def candidates(
     out = []
     for s in research_visits.over(night, due):
         r = due[s.index]
-        found = research_rounds.rounds(glasses, FILTERS, (r["mag"], _faded(r, day)), rules)
+        found = research_rounds.rounds(glasses, FILTERS, Star(r["mag"], _faded(r, day)), rules)
         if found is None or not research_rounds.fits(s, found):
             continue
         asked = Supernova(
@@ -65,6 +66,12 @@ def candidates(
         one = research_rounds.candidate(r, s, glasses, found, KIND)
         out.append(replace(one, supernova=asked))
     return tuple(sorted(out, key=_order)), None
+
+
+def too_bright(conn: sqlite3.Connection, rig: Rig, r: sqlite3.Row) -> bool:
+    """Whether the setup cannot shoot it without filling its pixel, in any filter."""
+    glasses = research_rounds.glasses(conn, rig, FILTERS)
+    return research_rounds.too_bright(glasses, FILTERS, Star(r["mag"], r["mag"]))
 
 
 def every_d(r: sqlite3.Row, day: str) -> int:

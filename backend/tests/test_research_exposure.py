@@ -2,6 +2,7 @@
 arrivare al 65 % del tetto, e quanto segnale resta al minimo, dai frame misurati del setup."""
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -107,14 +108,17 @@ def test_the_newest_fifty_frames_count(db):
 
 # Magnitudine 0: satura in un centesimo di secondo; magnitudine 10: in 100 s.
 R = exposure.Reach(full_s=0.01, snr_1s=1e6, fwhm_px=3.0)
+# La stessa, ma dalle schede.
+STIMA = replace(R, measured=False)
 
 
 @pytest.mark.parametrize(
     "r, massimo, minimo, serie_h, attesa",
     [
-        (None, 10, 11, 4, 60),  # nessun frame misurato
-        (None, 2, 25, 4, 60),  # e nessun giudizio sulla stella
-        (None, 10, 11, 0.5, 30),  # 50 frame in mezz'ora
+        (STIMA, 10, 11, 20, 60),  # senza frame misurati un minuto al massimo
+        (STIMA, 9, 10, 20, 30),  # satura a 39,8 s
+        (STIMA, 14, 17, 20, None),  # e si giudica lo stesso chi e' troppo debole
+        (R, 10, 11, 0.5, 30),  # 50 frame in mezz'ora
         (R, 10, 11, 20, 90),  # satura a 100 s
         (R, 7.51, 8, 20, 10),  # 10,09 s
         (R, 7.49, 8, 20, None),  # 9,91 s: scintillazione
@@ -137,17 +141,28 @@ def test_the_exposure_neither_saturates_nor_drowns(r, massimo, minimo, serie_h, 
         (R, 14, 14, 300),  # non ci arriva: la piu' lunga
         (R, 14, 14.85, None),
         (R, 7.49, 8, None),
-        (None, 10, 10, 60),  # senza frame misurati, un 10 cm e la posa di partenza
-        (None, 9, 9, 30),
-        (None, 10, 17, None),
+        (STIMA, 10, 10, 60),  # non misurata: la piu' lunga che non satura, mai oltre il minuto
+        (STIMA, 9, 9, 30),
+        (STIMA, 10, 17, None),
     ],
 )
 def test_a_few_frames_are_no_longer_than_they_need(r, massimo, minimo, attesa):
     assert exposure.few_exposure(r, massimo, minimo) == attesa
 
 
-@pytest.mark.parametrize("larga, bin_", [(None, 1), (3.0, 1), (5.99, 1), (6.0, 2), (14.0, 2)])
+@pytest.mark.parametrize("larga, bin_", [(3.0, 1), (5.99, 1), (6.0, 2), (14.0, 2)])
 def test_pixels_go_two_by_two_when_a_star_covers_six(larga, bin_):
     """AAVSO: due o tre pixel per stella; sopra sei e' troppo fine, e oltre 2x2 non si va."""
-    portata = None if larga is None else exposure.Reach(1.0, 1e6, larga)
+    portata = exposure.Reach(1.0, 1e6, larga)
     assert exposure.binning(portata) == bin_
+    assert exposure.binning(replace(portata, measured=False)) == 1
+
+
+@pytest.mark.parametrize("pieno, troppa", [(9.99, True), (10.0, False)])
+def test_a_star_that_just_holds_the_shortest_frame_is_not_too_bright(pieno, troppa):
+    assert exposure.too_bright(exposure.Reach(pieno, 1e6, 3.0), 0) is troppa
+
+
+@pytest.mark.parametrize("secondi, corta", [(499, True), (500, False)])
+def test_a_series_without_room_for_fifty_short_frames_is_too_short(secondi, corta):
+    assert exposure.too_short(secondi) is corta

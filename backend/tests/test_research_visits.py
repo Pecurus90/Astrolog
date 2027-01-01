@@ -132,11 +132,12 @@ def test_long_frames_take_more_steps_and_the_guide(db, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "mag, posa", [(7.5, None), (7.6, 10), (9.0, 30), (10.0, 60), (15.5, 60), (17.0, None)]
+    "mag, posa", [(9.5, None), (10.5, 15), (11.0, 20), (12.0, 60), (15.5, 60), (17.0, None)]
 )
-def test_without_measured_frames_the_setup_is_a_common_small_telescope(db, mag, posa):
-    """Un minuto a mag 10 riempie il pixel di un 10 cm: piu' chiara vuole meno, oltre non si fa."""
+def test_without_measured_frames_the_cards_give_the_exposure(db, mag, posa):
+    """Piu' chiara vuole meno, oltre il minuto non si va."""
     _, key = _setup(db)
+    db.execute("UPDATE instruments SET e_per_adu = 0.5 WHERE kind = 'camera'")
     _mira(db, mag_max=mag, mag_min=mag)
     assert [c.visit.exposure_s for c in _notte(db, key).candidates] == (
         [] if posa is None else [posa]
@@ -239,12 +240,13 @@ def test_a_fast_one_is_exposed_for_all_its_range_and_its_curve(db, monkeypatch):
     luce = events.research_exposure.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=3.0)
     monkeypatch.setattr(events.research_exposure, "reach", lambda *_: luce)
     assert _visite(db, key) == []
-    assert chiesti == [(10.0, 10.5, 3000), (10.0, 10.5, pytest.approx(4320))]
+    assert chiesti == [(10.0, 10.5, pytest.approx(4320))] * 2
 
 
-def test_a_fast_one_too_bright_for_a_common_telescope_stays_out(db):
-    """Senza frame misurati vale il telescopio da 10 cm anche per una serie."""
+def test_a_fast_one_too_bright_for_the_setup_stays_out(db):
+    """Senza frame misurati valgono le schede anche per una serie."""
     _, key = _setup(db)
+    db.execute("UPDATE instruments SET e_per_adu = 1 WHERE kind = 'camera'")
     _mira(db, "chiara", type="HADS", periodo=0.1, mag_max=7.0, mag_min=7.4)
     _mira(db, "giusta", type="HADS", periodo=0.1, mag_max=10.0, mag_min=10.5)
     assert [c.name for c in _notte(db, key).candidates] == ["giusta"]

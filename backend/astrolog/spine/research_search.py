@@ -24,6 +24,7 @@ from . import (
 from .night_plan import Night, Saved
 from .night_sky import STEP_MIN, Candidate, open_sky
 from .night_view import at, planned
+from .research_events import NEVER, Miss
 from .research_view import proposal
 
 # How far ahead the next minimum is looked for, days, a stretch at a time.
@@ -123,7 +124,7 @@ def _head(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
 
 def _of_event(conn: sqlite3.Connection, n: Night, saved: Saved, row: sqlite3.Row) -> dict:
     """A binary or a planet: tonight's event, or why there is none and the next one."""
-    out: dict = {"tonight": None}
+    out: dict = {}
     blocks, _ = planned(n, saved)
     mine = [
         proposal(n, c, blocks)
@@ -137,7 +138,9 @@ def _of_event(conn: sqlite3.Connection, n: Night, saved: Saved, row: sqlite3.Row
             return out
     elif (rig := night_plan.rig_of(conn, n.rig_key)) is not None:
         miss, minimum = research_events.why_not(conn, n.sky, n.site, rig, n.rules, row)
-        out |= {"miss": miss, "minimum": at(n, minimum)}
+        out = {"miss": miss, "minimum": at(n, minimum)}
+        if miss in NEVER:
+            return out
     if (ahead := next_whole(conn, n, row)) is not None and ahead.event is not None:
         out["next"] = at(n, ahead.event.at)
     return out
@@ -179,7 +182,8 @@ def _of_campaign(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> dict:
 def _of_free(
     conn: sqlite3.Connection, n: Night, kind: str, row: sqlite3.Row, back: str | None
 ) -> dict:
-    """One that may be shot at any hour: whether it is due tonight, when it was done, `back`."""
+    """One that may be shot at any hour: whether it is due tonight, when it was done, `back`, or
+    that it is too bright for the setup."""
     due = any((c.kind, c.project_id) == (kind, row["id"]) for c in n.candidates)
     return {
         "kind": kind,
@@ -187,20 +191,31 @@ def _of_free(
         "done": research_events.done(conn, kind).get(row["name"]),
         "due": row["id"] if due else None,
         "back": back,
+        "miss": Miss.BRIGHT if not due and back is None and _bright(conn, n, kind, row) else None,
     }
+
+
+def _bright(conn: sqlite3.Connection, n: Night, kind: str, row: sqlite3.Row) -> bool:
+    """Whether the setup cannot shoot it, at any hour, without filling its pixel."""
+    rig = night_plan.rig_of(conn, n.rig_key)
+    if rig is None:
+        return False
+    if kind == research_visits.KIND:
+        return research_visits.too_bright(conn, rig, row, n.sky)
+    home = research_campaigns if kind == research_campaigns.KIND else research_supernovae
+    return home.too_bright(conn, rig, row)
 
 
 def _of_visit(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> dict:
     """A pulsating variable: whether it is due tonight, or the night it asks for a visit again."""
-    due = any((c.kind, c.project_id) == (row["kind"], row["id"]) for c in n.candidates)
-    back = research_visits.back(conn, row, n.sky.frame.day)
-    return _head(conn, row) | {"due": row["id"] if due else None, "back": back}
+    return _of_free(conn, n, row["kind"], row, research_visits.back(conn, row, n.sky.frame.day))
 
 
 def next_whole(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> Candidate | None:
     """The star's first minimum after this night that the setup can shoot whole; None: none found
     in a year."""
     start, tried = n.sky.instants[-1], set()
+    rig = night_plan.rig_of(conn, n.rig_key)  # once: its numbers hold for every night
     for k in range(0, _AHEAD_DAYS, _STRETCH_DAYS):
         lo = start + dt.timedelta(days=k)
         found = research_events.eclipses_between(row, lo, lo + dt.timedelta(days=_STRETCH_DAYS))
@@ -210,7 +225,8 @@ def next_whole(conn: sqlite3.Connection, n: Night, row: sqlite3.Row) -> Candidat
             if day is None or day in tried:
                 continue
             tried.add(day)
-            shot = night_plan.research(conn, n.rig_key, n.site, day, stars=[row]).candidates
+            night = night_plan.research(conn, n.rig_key, n.site, day, stars=[row], rig=rig)
+            shot = night.candidates
             whole = [c for c in shot if c.event is not None]
             if whole:
                 return min(whole, key=lambda c: c.event.at if c.event else start)

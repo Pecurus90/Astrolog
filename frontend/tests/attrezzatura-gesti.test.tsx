@@ -15,7 +15,7 @@ import {
   carta,
   vedi,
 } from "./attrezzatura-banco"
-import { pulisci, scritture } from "./banco"
+import { SCHEDE, pulisci, scritture } from "./banco"
 
 afterEach(pulisci)
 
@@ -58,6 +58,25 @@ describe("i gesti sull attrezzatura", () => {
     // rimandare cio' che l'app ha letto dai file lo farebbe diventare una tua dichiarazione. Con
     // `toMatchObject` una scheda rimandata tutta intera resterebbe verde.
     expect(mandato?.corpo).toEqual({ aperture_mm: 132 })
+  })
+
+  it("un'ostruzione di zero e' una risposta, un'apertura di zero no", async () => {
+    attrezzatura(
+      { cards: { ...SCHEDE, optics: ["aperture_mm", "obstruction_pct"] } },
+      {
+        "PATCH /api/v1/gear/instruments/1": {
+          stato: 200,
+          corpo: { id: 1, requeued: 0, run_started: false },
+        },
+      },
+    )
+    await apriAttrezzatura()
+    await apriLaScheda(/telescopi/i, /TS 130 APO/)
+    fireEvent.change(screen.getByLabelText(/ostruzione/i), { target: { value: "0" } })
+    fireEvent.change(screen.getByLabelText(/apertura/i), { target: { value: "0" } })
+    fireEvent.click(screen.getByRole("button", { name: /salva/i }))
+    await waitFor(() => expect(scritture()).toHaveLength(1))
+    expect(scritture()[0]?.corpo).toEqual({ obstruction_pct: 0 })
   })
 
   it("la scheda chiede i campi del genere che sta guardando, e li decide il backend", async () => {

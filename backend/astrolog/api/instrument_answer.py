@@ -20,14 +20,22 @@ _COMMON = ("brand", "model")
 _ON_EVERY_PIECE = ("weight_kg", "notes")  # Card fields closing every kind's sheet.
 # [T] board v82 `TEC` camera: sensor, resolution, pixel, mono or colour, ADC
 _SENSOR = ("sensor", "width_px", "height_px", "pixel_size_um", "camera_type", "adc_bits")
+# What the imaging camera makes of the light (`research_formula`).
+_ELECTRONS = ("qe_pct", "e_per_adu", "full_well_e")
 # Back-end fields of optics and reducers: image circle and back focus, mm.
 _BACK_END = ("image_circle_mm", "required_backfocus_mm", "backfocus_tolerance_mm")
 # Card fields of each instrument kind, in reading order: common, own, then weight and notes.
 CARD: Final[dict[InstrumentKind, tuple[str, ...]]] = {
     kind: (*_COMMON, *own, *_ON_EVERY_PIECE)
     for kind, own in {
-        InstrumentKind.OPTICS: ("optical_design", "aperture_mm", "focal_mm", *_BACK_END),
-        InstrumentKind.CAMERA: (*_SENSOR, "cooled", "cooling_c", "thickness_mm"),
+        InstrumentKind.OPTICS: (
+            "optical_design",
+            "aperture_mm",
+            "obstruction_pct",
+            "focal_mm",
+            *_BACK_END,
+        ),
+        InstrumentKind.CAMERA: (*_SENSOR, *_ELECTRONS, "cooled", "cooling_c", "thickness_mm"),
         InstrumentKind.MOUNT: ("payload_kg", "payload_no_cw_kg"),
         InstrumentKind.REDUCER: ("reducer_factor", *_BACK_END),
         InstrumentKind.FILTER_WHEEL: ("slots", "filter_size", "thickness_mm"),
