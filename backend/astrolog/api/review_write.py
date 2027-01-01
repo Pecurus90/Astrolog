@@ -62,7 +62,7 @@ def apply_answers(conn: sqlite3.Connection, body: ReviewApply, now: str) -> Appl
     """Group answers first, then merges (which delete rows), then filters and objects: a merge in
     the same Apply carries the answer along instead of leaving it looking for a vanished name."""
     out = Applied()
-    changed = _answer_gone(conn, body, now)  # its keys name objects an answer below may rename
+    changed = 0
     requeued = out.requeued
     # the rigs and filters to choose from do not change inside Apply: read once
     choices = (
@@ -113,8 +113,9 @@ def apply_answers(conn: sqlite3.Connection, body: ReviewApply, now: str) -> Appl
     return out
 
 
-def _answer_gone(conn: sqlite3.Connection, body: ReviewApply, now: str) -> int:
-    """The hours of frames left without files; how many answers were written."""
+def answer_gone(conn: sqlite3.Connection, body: ReviewApply, now: str) -> int:
+    """The hours of frames left without files; how many answers were written. Before the others:
+    its keys name objects, which an answer may rename."""
     for edit in body.gone:
         gone.answer(conn, edit.key, decl.HoursAnswer(edit.answer), now)
     return len(body.gone)

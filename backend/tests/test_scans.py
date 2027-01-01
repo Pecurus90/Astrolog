@@ -101,7 +101,9 @@ def test_the_card_says_the_files_no_longer_there_moves_aside(client_vuoto, db_pa
     state = SimpleNamespace(board=Tabellone(WorkerState.IDLE))
     gesture = scan_history.one(conn, scan, None)
     conn.close()
-    assert gesture is not None and route._out(state, gesture, None, newest=True).gone == 2
+    assert gesture is not None
+    card = route._out(state, gesture, None, newest=True)
+    assert (card.gone, card.can_retry) == (2, False)  # completed: nothing to try again
 
 
 def test_the_newest_scan_comes_first(client_vuoto, db_path):

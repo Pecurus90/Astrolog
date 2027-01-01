@@ -302,7 +302,7 @@ def test_an_answer_keeps_its_instant_and_only_a_change_recounts(world):
     world.lose(0)
     world.scan()
     body = ReviewApply.model_validate({"gone": [{"key": "open:m31", "answer": "drop"}]})
-    assert review_write._answer_gone(world.conn, body, "ora") == 1
+    assert review_write.answer_gone(world.conn, body, "ora") == 1
     sql = "SELECT created_at FROM declarations WHERE field = 'hours'"
     assert one(world.conn, sql) == "ora"
     assert [aside.mark(world.conn), aside.mark(world.conn)] == [True, False]

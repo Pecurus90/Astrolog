@@ -184,6 +184,7 @@ def apply(
     work.busy(state)
     now = now_iso()
     with write.writing(conn):
+        gone = write.answer_gone(conn, body, now)
         done = write.apply_answers(conn, body, now)
     if done.detached:
         # detached frames: no stage takes them again, their nights' measures go now (#114);
@@ -200,7 +201,7 @@ def apply(
     # without frames to redo the worker is not taken for nothing
     started = bool(done.requeued) and work.after(state, _stages_touched(body))
     return ReviewApplied(
-        changed=done.changed,
+        changed=gone + done.changed,
         requeued=len(done.requeued),
         run_started=started,
         none_filter_existed=done.none_filter_existed,

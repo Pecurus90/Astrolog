@@ -25934,7 +25934,7 @@ backend/astrolog/api/models_review.py ReviewOut -> backend/astrolog/api/models_a
 backend/astrolog/api/models_review.py ReviewOut -> backend/astrolog/api/models_gear.py RigOnPage: diversa perche' e' la pagina delle domande; l'altra la scheda di un setup
 backend/astrolog/api/models_review.py ReviewOut -> backend/astrolog/api/models_review_apply.py ReviewApply: diversa perche' porta le domande lette; l'altra le risposte mandate
 backend/astrolog/api/models_review.py ReviewOut -> frontend/src/Confermare.tsx Accumulo: diversa perche' e' la risposta dell'API; l'altra le risposte in mano alla pagina
-backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/api/review_write.py _answer_gone: diversa perche' e' il corpo della risposta; l'altra la funzione che lo scrive
+backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/api/review_write.py answer_gone: diversa perche' e' il corpo della risposta; l'altra la funzione che lo scrive
 backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/api/models_review_groups.py GoneFrames: diversa perche' e' cio' che si manda; l'altra la domanda letta, con frame e notti
 backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/spine/unnamed.py answer: diversa perche' e' un modello sulle ore; l'altra legge la risposta sull'oggetto
 backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/spine/declarations.py HoursAnswer: diversa perche' e' il corpo con la chiave; l'altra le due parole ammesse
@@ -25968,12 +25968,15 @@ backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/revie
 backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/review_write_folders.py answer_typeless: diversa perche' ordina tutte le risposte e chiama quella sul tipo
 backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/review_write.py _answer_object: diversa perche' ordina tutte le risposte e chiama quella sull'oggetto
 backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/models_review_apply.py ReviewApply: diversa perche' e' la funzione; l'altra il corpo che riceve
-backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/review_write.py _answer_gone: diversa perche' ordina tutte le risposte e chiama quella sulle ore
-backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' e' la scrittura; l'altra il corpo che legge
-backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/api/models_review_apply.py ReviewApply: diversa perche' scrive una sezione; l'altra e' il corpo intero che la porta
-backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/api/review_write.py apply_answers: diversa perche' e' una sezione sola, chiamata dall'altra
-backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/selection/gone.py GoneGroup: diversa perche' scrive le risposte; l'altra e' il gruppo letto
-backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/spine/unnamed.py answer: diversa perche' scrive sulle ore; l'altra legge la risposta sull'oggetto
+backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/review_write.py answer_gone: diversa perche' ordina tutte le risposte e chiama quella sulle ore
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' e' la scrittura; l'altra il corpo che legge
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/api/models_review_apply.py ReviewApply: diversa perche' scrive una sezione; l'altra e' il corpo intero che la porta
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/api/review_write.py apply_answers: diversa perche' e' una sezione sola, chiamata dall'altra
+backend/astrolog/api/review.py apply -> backend/astrolog/api/selection.py selection_apply: diversa perche' applica le risposte di Da confermare; l'altra la bozza delle soglie di un gruppo
+backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/lookalike.py answer_all: diversa perche' ordina tutte le risposte e chiama quella sugli strumenti duplicati
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/spine/declarations.py HoursAnswer: diversa perche' e' la scrittura; l'altra le due parole ammesse
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/selection/gone.py GoneGroup: diversa perche' scrive le risposte; l'altra e' il gruppo letto
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/spine/unnamed.py answer: diversa perche' scrive sulle ore; l'altra legge la risposta sull'oggetto
 backend/astrolog/api/scan_history.py _out -> backend/astrolog/pipeline/scan_history.py Gesture: diversa perche' traduce per l'API la riga interna
 backend/astrolog/api/scan_history.py _out -> backend/astrolog/api/models.py ScanOut: diversa perche' riempie quel modello
 backend/astrolog/api/scan_history.py _out -> backend/astrolog/pipeline/scan_history.py _gesture: diversa perche' traduce per l'API; l'altra somma le ricevute
@@ -25996,7 +25999,7 @@ backend/astrolog/pipeline/scan_history.py _gesture -> backend/astrolog/pipeline/
 backend/astrolog/pipeline/scan_history.py _gesture -> backend/astrolog/pipeline/scan_history.py _outcome: diversa perche' e' il riassunto intero; l'altra il solo esito
 backend/astrolog/selection/gone.py GoneGroup -> frontend/src/SezioneSenzaFile.tsx Gruppo: diversa perche' e' la dataclass del dominio; l'altra il tipo del frontend preso dall'OpenAPI
 backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/selection/gone.py by_object: diversa perche' e' la riga; l'altra la funzione che le legge
-backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/api/review_write.py _answer_gone: diversa perche' e' il gruppo letto; l'altra scrive le risposte
+backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/api/review_write.py answer_gone: diversa perche' e' il gruppo letto; l'altra scrive le risposte
 backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/api/models_review_groups.py GoneFrames: diversa perche' e' la riga del dominio, che non importa l'API; l'altra il contratto
 backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' e' il gruppo letto; l'altra la risposta mandata
 backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/spine/mosaic_proposals.py Proposal: diversa perche' sono frame senza file; l'altra un mosaico proposto, con pannelli e setup
@@ -26027,7 +26030,7 @@ backend/astrolog/selection/rewrite.py rewrite -> backend/astrolog/selection/shot
 backend/astrolog/selection/rewrite.py rewrite -> backend/astrolog/selection/read.py GroupRow.keys: diversa perche' scrive i gruppi; l'altra da' le chiavi di uno
 backend/astrolog/selection/rewrite.py rewrite -> backend/astrolog/api/selection.py selection_group: diversa perche' scrive i gruppi; l'altra e' la rotta che ne legge uno
 backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' sono le due parole; l'altra il corpo che le porta
-backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/api/review_write.py _answer_gone: diversa perche' sono le due parole; l'altra la funzione che le scrive
+backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/api/review_write.py answer_gone: diversa perche' sono le due parole; l'altra la funzione che le scrive
 backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/selection/gone.py GoneGroup: diversa perche' sono le due parole; l'altra il gruppo letto
 backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/spine/nights.py SiteFrom: diversa perche' dice ore tolte o tenute; l'altra da dove viene il sito di una notte
 backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/api/models_review_groups.py GoneFrames: diversa perche' sono le due parole; l'altra la domanda che le porta

@@ -1,7 +1,10 @@
 # Survivors of a changed function judged equivalent (ADR 0054 point 2): one per line,
 # <mutant name> <hash of its function, as tools/mutanti_diff.py prints it> <why no test can kill it>.
 # A changed function changes its hash: its line no longer counts and is judged again.
-astrolog.api.session_cookie.x_is_https__mutmut_4 bdb3527eb6 XXXX does not start with https:// either
+astrolog.selection.rewrite.x_rewrite__mutmut_18 928b2b23ee a group's row id only ties its rows together: any start agrees
+astrolog.selection.rewrite.x_rewrite__mutmut_26 928b2b23ee a group's row id only ties its rows together: any start agrees
+astrolog.selection.rewrite.x_rewrite__mutmut_29 928b2b23ee _Group keeps its key and nobody reads it there
+astrolog.api.session_cookie.x_is_https__mutmut_4bdb3527eb6 XXXX does not start with https:// either
 astrolog.api.session_cookie.x_is_foreign__mutmut_13 52152ca1f9 XXXX has no ://, so the part after it is empty either way
 astrolog.api.access.x__is_short__mutmut_4 57b43c9ec9 XXXX is not decimal, as the empty string is not
 astrolog.api.app.x__with_cookie__mutmut_13 ac34f4372c XXXX does not hold the word public either

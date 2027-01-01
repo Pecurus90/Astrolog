@@ -1389,7 +1389,6 @@ Voci: 17821 (funzioni 5312, componenti 943, costanti 3591, classi 1310, metodi 3
 - `_CONSTRAINT_CODES` costante: a violated database constraint, by its text, as the refusal's code
 - `_REFUSALS` costante: The refusals of the rules, as (status, code): words a page can show.
 - `_added` funzione: Use these coordinates: Sesame's last answer for the card's name becomes an added object.
-- `_answer_gone` funzione: The hours of frames left without files; how many answers were written.
 - `_answer_mosaic` funzione: No frame is requeued: the answer itself writes the mosaic on the frames. A name the catalog knows as a designation goes to its entry: whoever writes `IC 405` means IC 405.
 - `_answer_object` funzione: The card's key says who writes: the found object's, or the group's of frames with no name and no sky. A key with neither head is a card that is not there.
 - `_answer_projects` funzione: The first reading's question; a pair no longer asked is an old page.
@@ -1397,6 +1396,7 @@ Voci: 17821 (funzioni 5312, componenti 943, costanti 3591, classi 1310, metodi 3
 - `_other_none_filter` funzione: Id of the "no filter" row other than this filter, or None when there is none.
 - `_refusal` funzione: `None` if the error is a failure of ours.
 - `answer_filter` funzione: From both doors, the merge or the card with the bands. The flag says whether anything was written: an empty card is not.
+- `answer_gone` funzione: The hours of frames left without files; how many answers were written. Before the others: its keys name objects, which an answer may rename.
 - `apply_answers` funzione: Group answers first, then merges (which delete rows), then filters and objects: a merge in the same Apply carries the answer along instead of leaving it looking for a vanished name.
 - `constraint_code` funzione: The refusal code of an integrity error: name taken, "no filter" already there, or generic.
 - `writing` funzione: All or nothing, and the refusals of the database or the rules become words a page can show, not failures. One home for Apply and for the Gear gestures.
