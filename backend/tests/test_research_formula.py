@@ -475,6 +475,27 @@ def test_a_night_is_tried_once_and_the_one_after_follows(db, monkeypatch):
     assert provate == [(oggi + dt.timedelta(days=k)).isoformat() for k in (1, 2, 3)]
 
 
+def test_a_setup_gone_says_nothing_of_the_star(db):
+    _, key = _vero(db)
+    _elenco(db, _riga("CH Cyg", max_mag=6.0, min_mag=8.0))
+    n = replace(_notte(db, key), rig_key="nessuno")
+    vuoto = night_plan.Saved((), None, "x", None)
+    assert research_search.search(db, n, vuoto, "CH Cyg")["miss"] is None
+
+
+@pytest.mark.parametrize(
+    "mancano, guadagno, frase",
+    [
+        (["focal_mm"], None, "la focale"),
+        (["e_per_adu"], None, "gli elettroni per ADU al guadagno che usi"),
+        (["focal_mm", "qe_pct", "e_per_adu"], 0,
+         "la focale, l'efficienza della camera e gli elettroni per ADU al guadagno 0"),
+    ],
+)  # fmt: skip
+def test_the_numbers_to_write_are_listed_as_one_speaks(mancano, guadagno, frase):
+    assert research_words._listed(mancano, guadagno) == frase
+
+
 def _avvisi(db, key):
     altri = ("transit_gap", "visit_gap", "campaign_gap", "supernova_gap", "moving_gap")
     n = replace(_notte(db, key), **dict.fromkeys(altri, "not_asked"))

@@ -498,3 +498,5 @@ astrolog.spine.trial_plan.x__off_the_moon__mutmut_18 7d5831d6da a computed separ
 astrolog.spine.trial_plan.x__between__mutmut_12 3a5bf036f3 a computed separation is never exactly 15 degrees: >= and > agree
 astrolog.spine.trial_plan.x__between__mutmut_13 3a5bf036f3 a computed separation is never exactly 15 degrees: >= and > agree
 astrolog.spine.trial_plan.x__pointings__mutmut_46 a8a6489bd0 a computed separation is never exactly 15 degrees: >= and > agree
+astrolog.spine.research_supernovae.x_too_bright__mutmut_7 44ce681f6f the default bands add U alone, which a supernova is never asked in
+astrolog.spine.research_supernovae.x_too_bright__mutmut_15 44ce681f6f whether it fills its pixel does not read the faintest
