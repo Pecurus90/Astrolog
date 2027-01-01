@@ -222,6 +222,7 @@ class CameraType(StrEnum):
 SIGNATURE_GEAR = "gear"
 FRAME_OBJECT = "object"  # Field of a frame's answer on what object it shows.
 FRAME_HOURS = "hours"  # Field of the answer on the hours of a frame left without files.
+FRAME_FIELDS = frozenset({FRAME_OBJECT, FRAME_HOURS})  # Every answer a frame can carry.
 MOSAIC_FIELD = "answer"  # Field of the user's answer on a proposed mosaic.
 # Whether frames that do not say what file they are are a light or a calibration.
 FOLDER_TYPE = "image_type"
@@ -305,8 +306,6 @@ def rig_key_parts(key: str) -> tuple[str | None, str | None, float | None] | Non
 _BOTH = ("rig_key", "filter_key")  # Both name keys: the setup's and the filter's.
 # Answer tables keyed by name, each with the key columns it carries.
 NAME_KEYED: dict[str, tuple[str, ...]] = {
-    "selection_rules": _BOTH,
-    "selection_formulas": _BOTH,
     "projects": ("rig_key",),
     "solar_projects": ("rig_key",),
     "project_goals": ("filter_key",),
@@ -321,7 +320,6 @@ NAME_KEYED: dict[str, tuple[str, ...]] = {
 # No key to collide: a rename requeues nothing, so every row follows at once.
 # `project_offers` is not here: a merge would collide on its key, and `project_frames` rewrites it.
 NAME_KEYED_DERIVED: dict[str, tuple[str, ...]] = {
-    "selection_groups": _BOTH,
     "announced_frames": ("filter_key",),
     "night_steps": ("rig_key",),
 }

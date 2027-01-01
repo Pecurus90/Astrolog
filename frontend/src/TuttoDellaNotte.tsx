@@ -97,14 +97,7 @@ export function TuttoDellaNotte({
             <Setups setups={d.rigs} formato={formato} />
             <Oggetti d={d} formato={formato} onChiudi={gesti.onChiudi} />
             <MisureNelRiepilogo formato={formato} misure={mis}>
-              {(m) => (
-                <MisureDeiFrame
-                  key={id}
-                  misure={m}
-                  formato={formato}
-                  selezione={`/selezione-dei-frame?notte=${d.night.night_date}`}
-                />
-              )}
+              {(m) => <MisureDeiFrame key={id} misure={m} formato={formato} />}
             </MisureNelRiepilogo>
             <Diario notte={id} formato={formato} />
           </>

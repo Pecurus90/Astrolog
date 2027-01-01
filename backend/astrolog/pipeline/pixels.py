@@ -29,11 +29,10 @@ class Why(StrEnum):
 
 @dataclass(frozen=True)
 class Pixels:
-    """A frame's image read for measuring: float32 data, saturation level and the type's top."""
+    """A frame's image read for measuring: float32 data and saturation level."""
 
     data: np.ndarray  # float32, rows = NAXIS2, columns = NAXIS1
     saturation: float  # DATAMAX if written, else the type's top after BZERO and BSCALE
-    top: float  # the type's top after BZERO and BSCALE: the preview's scale (ADR 0051)
 
 
 @dataclass(frozen=True)
@@ -44,8 +43,8 @@ class Unmeasurable:
 
 
 def read_pixels(path: Path) -> Pixels | Unmeasurable:
-    """A 2D integer FITS image as float32 ADU (BSCALE, BZERO applied) with its saturation and
-    full scale; why not, for .fz, other shapes or types, unreadable or short files."""
+    """A 2D integer FITS image as float32 ADU (BSCALE, BZERO applied) with its saturation;
+    why not, for .fz, other shapes or types, unreadable or short files."""
     if path.name.lower().endswith(".fz"):
         return Unmeasurable(Why.FZ_UNSUPPORTED)
     try:
@@ -68,7 +67,7 @@ def read_pixels(path: Path) -> Pixels | Unmeasurable:
     scale, offset = _number(cards.get("BSCALE"), 1.0), _number(cards.get("BZERO"), 0.0)
     data = np.frombuffer(raw, dtype=kind).reshape(shape).astype(np.float64) * scale + offset
     top = float(np.iinfo(np.dtype(kind)).max) * scale + offset
-    return Pixels(data.astype(np.float32), _number(cards.get("DATAMAX"), top), top)
+    return Pixels(data.astype(np.float32), _number(cards.get("DATAMAX"), top))
 
 
 def _shape(cards: Mapping[str, object]) -> tuple[int, int] | None:

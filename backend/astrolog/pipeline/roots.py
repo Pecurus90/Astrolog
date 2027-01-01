@@ -111,7 +111,7 @@ def _register(conn: sqlite3.Connection, place: _Place, now: str, name: str | Non
 
 
 def absorb(conn: sqlite3.Connection, outer_id: int, now: str) -> None:
-    """Roots inside, retired too, give files, receipts, moves (prefixed) and retire; a retired one
+    """Roots inside, retired too, give files, receipts (prefixed) and retire; a retired one
     around gives back files under it. New root or one coming back: same rule (step 38)."""
     outer = conn.execute(
         "SELECT path, written_key FROM pipeline_roots WHERE id = ?", (outer_id,)
@@ -126,11 +126,6 @@ def absorb(conn: sqlite3.Connection, outer_id: int, now: str) -> None:
 def _take_over(conn: sqlite3.Connection, outer: int, inner: int, prefix: str, now: str) -> None:
     """Same rows, paths prefixed. IGNORE: a file both held present is the outer's already, the
     inner's copy stays with it as history."""
-    conn.execute(  # before the files: the rows still name the inner root
-        "UPDATE selection_moves SET was_rel_path = ? || was_rel_path"
-        " WHERE file_id IN (SELECT id FROM pipeline_files WHERE root_id = ?)",
-        (prefix, inner),
-    )
     conn.execute(
         "UPDATE OR IGNORE pipeline_files SET root_id = ?, rel_path = ? || rel_path"
         " WHERE root_id = ?",
@@ -150,12 +145,6 @@ def _take_over(conn: sqlite3.Connection, outer: int, inner: int, prefix: str, no
 
 def _give_back(conn: sqlite3.Connection, around: int, root: int, prefix: str) -> None:
     """Files of retired `around` under `root` pass to it, prefix cut. IGNORE: one it holds stays."""
-    conn.execute(  # a file in "scartate" of the root keeps its way back
-        "UPDATE selection_moves SET was_rel_path = substr(was_rel_path, :cut)"
-        " WHERE substr(was_rel_path, 1, :n) = :prefix AND file_id IN (SELECT id FROM"
-        " pipeline_files WHERE root_id = :around AND substr(rel_path, 1, :n) = :prefix)",
-        {"cut": len(prefix) + 1, "around": around, "n": len(prefix), "prefix": prefix},
-    )
     conn.execute(
         "UPDATE OR IGNORE pipeline_files SET root_id = :root, rel_path = substr(rel_path, :cut)"
         " WHERE root_id = :around AND substr(rel_path, 1, :n) = :prefix",

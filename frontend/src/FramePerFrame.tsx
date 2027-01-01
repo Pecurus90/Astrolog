@@ -12,7 +12,6 @@ import {
   type TouchEvent,
   useState,
 } from "react"
-import { Link } from "react-router"
 
 import { Carta } from "./componenti/Carta"
 import { BaseDelGrafico } from "./componenti/GraficoMisura"
@@ -78,7 +77,6 @@ export function FramePerFrame({
   met,
   sel,
   onSel,
-  selezione,
   formato,
 }: {
   misure: Misure
@@ -86,8 +84,6 @@ export function FramePerFrame({
   met: string[]
   sel: number | null
   onSel: (id: number) => void
-  /** The night's Selezione dei frame, for the round beside the title (tavola 36). */
-  selezione?: string | undefined
   formato: Formato
 }) {
   const tel = formato === "telefono"
@@ -134,16 +130,6 @@ export function FramePerFrame({
     <Carta etichetta={t("chart.section")} padding={tel ? 0 : "s-6 s-7"} gap="s-4" formato={formato}>
       <div className="al-comune__riga-9">
         <h2 className="al-testo al-testo--titolo al-testo--forte">{t("chart.title")}</h2>
-        {selezione && (
-          <Link
-            to={selezione}
-            className="al-bottone al-bottone--tenue al-bottone--icona"
-            aria-label={t("chart.selection")}
-            title={t("nav.selection")}
-          >
-            {"\u2197"}
-          </Link>
-        )}
         <Comandi
           vista={vista}
           cambia={cambia}

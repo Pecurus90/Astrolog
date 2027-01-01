@@ -1461,86 +1461,6 @@ della tendenza senza «Dalla quarta notte… meno affidabile». Restano diversi:
   «incerta», ADR 0034, come la tavola in `soglie.js` 194); il numero, intero come a schermo, resta
   dal suo lato: «69», non «70» (`score.shown_clarity`).
 
-## Selezione dei frame -- La pagina senza anteprima (passo 40.1 C4, tavola v82, 1/12)
-
-- **Anteprima del frame**: portata nel C5b, differenze nella sezione sotto.
-- **Il calendario** va di mese in mese fra i mesi con frame (la tavola mostra un mese solo,
-  frecce spente) e parte dall'ultima notte con frame.
-- **Dispersione.** Tavola: 1,4826 MAD. App: Qn (ADR 0039), sempre «rispetto al gruppo» a schermo.
-  Una riga dalla mediana tace anche coi valori tutti uguali, «tace: i frame del gruppo hanno tutti
-  lo stesso valore» (Marco 1/12).
-- **Il gruppo** porta anche offset e binning (ADR 0050): linguette «L · offset 30», «L · bin 2»
-  quando un filtro ne ha due (chiesto a Design).
-- **Le soglie della pagina** sono del gruppo del frame nel riquadro quando il suo setup e' quello
-  scelto (tavola: il primo gruppo del setup): con due oggetti nella stessa linguetta, ognuno si
-  cambia guardando un suo frame.
-- **«scarta N» del titolo delle soglie** conta tutto il gruppo, ogni notte (la tavola le sole notti
-  scelte): le soglie valgono per il gruppo intero.
-- **Annulla** riprende le scelte a mano (Scarta, Tieni, Torna alle soglie) degli ultimi 30 gesti
-  di questa visita; non disfa Applica ne' gli spostamenti, che hanno Riporta indietro.
-- **Spostamento lento.** La barra c'e' quando i frame sono piu' di 10: avanza a lotti di 10; il
-  testo non nomina la cartella lenta («Condivisa/Astro risponde piano» della tavola: l'app non sa
-  quale disco e' lento).
-- **Errori dei file.** Oltre ai tre della tavola (sola lettura, disco staccato, file aperto):
-  «c'e' gia' un file», «altro disco», «file non piu' al suo posto», «cestino cambiato» (Marco 1/12).
-  «Il disco … non risponde» nomina la cartella, non il nome del disco.
-- **La formula** la legge il backend (`selection/formula.py`): le differenze di grammatica sono in
-  `selezione.md` («La formula»).
-- **«Dati simulati»** via dal sottotitolo.
-- **SNR coi decimali.** Tavola: intero (393). App: l'SNR della PSF misurato sta sotto 1 (0,136):
-  tre decimali sotto 10, uno fino a 100, intero oltre.
-- **Cartelle col percorso intero** della radice (la tavola mostra nomi corti come «Esterno/Astro»):
-  l'app non sa dare un nome corto a una cartella.
-- **Formula che non si legge**: la bozza non la prende (contratto), quindi niente «! modifiche da
-  applicare» finche' non si legge; l'errore a schermo e' quello della tavola.
-
-## Selezione dei frame -- L'anteprima del frame (passo 40.1 C5b, tavola v82, 1/12)
-
-Tavola `Selezione dei frame.dc.html` 108-115 (riquadro), 125-126 (stretch), 560-586 (schermo
-intero e logica `PV`); ADR 0051.
-- **L'immagine** e' il frame vero (WebP scritto da chi misura), non il cielo simulato: via
-  l'etichetta «frame simulato» e il fondo calcolato dalla luminosita'. L'etichetta per chi ascolta
-  e' «Anteprima di <file>» (la tavola contava stelle e fondo simulati).
-- **La forma del riquadro** e' 3:2 come la tavola dal 20/12 (sezione «sul foglio nuovo»).
-- **Centro e angoli** vengono da un foglio solo di nove ritagli al 100 % (ADR 0051): il centro e'
-  la cella di mezzo. Esistono solo con lo stretch per frame (Marco 1/12): sceglierli passa a «Per
-  frame», e «Stretch uguale per tutti» torna a «Intero».
-- **Lo stretch** e' quello di Siril (`autostretch`, canali slegati, come lo STF; Marco 1/12). <!-- software-ok -->
-- **Stati che la tavola non ha** (Marco 1/12): «Questo frame non ha anteprima: <motivo>. Si scarta
-  e si tiene lo stesso.» (file compresso (.fz), colori non R G B, file illeggibile, file non
-  trovato); lo stretch uguale non ancora scritto mette al posto del riquadro «L'anteprima con lo
-  stretch uguale per tutti arriva a fine giro.», senza i tondi (centro e angoli vogliono «Per
-  frame», che resta li' sotto). «L'anteprima del frame arriva dopo…» della tavola
-  resta per il frame non ancora misurato, e per la foto che la riga dice scritta ma la rotta non
-  da' (cartella delle anteprime svuotata, errore): il giro dopo la riscrive. Lo schermo intero,
-  che nella tavola ha sempre la foto, dice gli stessi testi al posto della foto, senza i tondi.
-
-## Impostazioni -- Selezione dei frame e ingresso dalle Notti (passo 40.1 C4c, tavola v82, 1/12)
-
-Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725), `soglie.js`
-128-147; `componenti/MisureFrame.dc.html` 36 e `Riepilogo.dc.html` 188 per il tondo.
-- **Altezza.** Tavola: fonte «massa d'aria 2 (AAVSO), come il Planner». App: «come il Planner (di
-  fabbrica 30°, massa d'aria 2, AAVSO)»: la soglia segue l'Impostazione, e a 20° la massa d'aria
-  e' 2,9 (Issue #141, 10/12/2026).
-- **Confronti.** Tavola: le quattro voci in ogni riga. App: le quattro ci sono (stessa larghezza,
-  stessa colonna), ma Eccentricita' ha spente `<` e `≤` (solo verso l'alto, DECISIONI v63 2.2).
-- **Unita' nella fonte** senza spazio («< 30°», «> 65%»), come in italiano; la tavola «30 °».
-- **Rimetti** riporta anche cio' che e' scritto e non salvato (una formula che non si legge).
-- **Formula.** Tavola: parte con «FWHM / SNR > 0,012» spenta. App: vuota, la stessa frase come
-  segnaposto: nessuna formula finche' l'utente non la scrive. Una formula che non si legge non si
-  salva e dice perche', coi testi della Selezione (la tavola salvava tutto).
-- **Il gruppo** porta offset e binning (ADR 0050): «(oggetto, tempo di posa, guadagno, offset e
-  binning)» nel sotto-titolo e in «Come funzionano».
-- **Fondo cielo.** Tavola: «…, spenta · spenta: cambia con la Luna». App: il secondo «spenta» via
-  (errore evidente della tavola: la partenza lo dice gia').
-- **Setup.** Tavola: nome corto nella tendina («FRA400 + 2600MM»), intero sotto. App: il nome
-  del setup in tutti e due (l'app ne ha uno solo). I setup sono quelli con un gruppo della
-  Selezione, cioe' con light originali (anche non ancora misurati); senza: «Nessun setup con
-  frame misurati…» (Marco 1/12; la tavola non ha lo stato vuoto).
-- **Valore lasciando il campo**: si salva quando si esce dal campo (la tavola a ogni tasto).
-- **Il tondo ↗ accanto a «Frame per frame»** c'e' solo nella finestra della notte (come la tavola,
-  `T.notte`) e porta la Selezione su quella notte.
-
 ## Da confermare -- La proposta dal nome del file (passo 41.1, 2/12)
 
 - **Frame senza nome.** La tavola non ha voci da cliccare su questa scheda. Nell'app, se tutti i file
@@ -2319,42 +2239,10 @@ Tavola: `handoff/design/pagine/Piano della notte.dc.html` (T); il desktop soltan
   dentro («M 31» resta intero: spazi non separabili). Perche': il collaudo 21/12 a 1280 lo
   spezzava in «M | 31».
 
-## Selezione dei frame -- sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
+## Selezione dei frame -- non c'e' piu' (46.14.1, 1/1/2027)
 
-Desktop dalla tavola `Selezione dei frame.dc.html`: testa, Le notti col calendario comune
-(MeseDelCalendario), il resoconto, Da scartare, Frame per frame con riquadro, grafico, soglie e
-formula, «scartate», le finestre di Sposta ed Elimina; il nuovo componente VistaFrame (le nove
-celle, i tondi del centro e degli angoli, lo schermo intero), SceltaIcone (barre o linee, Scarta
-o Tieni, anche nel Frame per frame delle Misure) e PallinoDelFiltro. Restano valide le voci delle due sezioni «Selezione dei frame» del passo 40.1. In piu':
-- **Nessun progetto in corso: la carta «La scelta» sola.** Tavola: sotto restano Da scartare a
-  zero e Frame per frame vuoto («Nessun frame in questa scelta.»). App: solo «La scelta» con
-  «Nessun progetto in corso» e «Parti dalle notti». Perche': senza progetto la pagina non ha frame,
-  e tre carte vuote ripetono la stessa cosa; il bottone e' la sola strada.
-- **Si parte dal progetto anche dal menu**, come la tavola (`parti` vale «progetto» se non si
-  sceglie); il rimando di Tutto della notte (`?notte=`) parte dalle notti, quello dei Progetti
-  (`?progetto=`) dal suo progetto. La tendina elenca i progetti del gruppo «In corso» dei
-  Progetti, non quelli in attesa o fermi, come la tavola.
-- **Nella tendina dei progetti anche il setup**, accanto al nome e piu' chiaro (`nome` di
-  RigaElenco). Tavola: solo il nome (`vociDD`). Difetto della tavola: un progetto e' oggetto e
-  setup, e due progetti dello stesso oggetto su due setup avevano due righe uguali.
-- **Telefono: l'anello sopra le barre** (regola in `vecchio/telefono.css` fino al passo 48): accanto, le ore
-  della barra uscivano dallo schermo di 390.
-- **Il riquadro della foto e' 3:2** come la tavola, con la foto intera dentro (prima seguiva il
-  lato della foto). Centro e angoli sono le celle del foglio di nove ritagli, ognuna nel suo 3:2.
-- **Tre campioni della legenda erano invisibili** nella tavola («tenuto a mano», «quello nel
-  riquadro», «non misurato»: `data-serie="legenda"` senza stato, senza riempimento ne' tratto).
-  App: ognuno e' disegnato come il pezzo che nomina (il segno tondo, la barra accesa, il
-  quadratino tenue). Difetto della tavola, corretto.
-- **Il confronto di una soglia e' una tendina** (`al-tendina`, «> maggiore di», «≥ da», «< minore
-  di», «≤ fino a»), come la tavola; l'eccentricita' offre solo «>» e «≥», come prima.
-- **Scarta e Tieni sono una scelta a due** («Esito del frame», `role="radio"`), con le icone
-  croce e spunta, come la tavola; lo stato vero del frame resta nella riga sotto la foto.
-- **Grafico e soglie solo sul desktop**: il telefono mostra i frame da rivedere uno alla volta e
-  le soglie applicate, come la v76, fino al passo 48; le righe del resoconto sul telefono vanno
-  su due righe come la v76 (`vecchio/telefono.css`), perche' le tre colonne della v139 spezzano «3 di 3 frame
-  tenuti» una parola per riga.
-- **Testi della tavola**: «★ notte con frame» nella legenda del calendario, «← → · S scarta · T
-  tiene · Esc» nello schermo intero, il titolo senza sottotitolo sul desktop (il telefono tiene la sua riga della v76).
+Tavole `Selezione dei frame*.dc.html`, la scheda in Impostazioni, i tondi verso di lei in Notti e Progetti e la voce del
+menu Altro: nell'app non ci sono, per scelta di Marco (ADR 0059).
 
 ## Planner -- il cielo sul foglio nuovo (44.3.2.5, tavola v139 a 18cc36c8, 20/12)
 

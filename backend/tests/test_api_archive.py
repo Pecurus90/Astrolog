@@ -119,7 +119,7 @@ def test_a_frame_set_aside_is_not_an_hour_of_sky(client, db_path):
         tolto = un_oggetto_con_pose(conn)
         nome = nome_di(conn, tolto["object_id"])
         prima = per_nome(archivio(client))[nome]
-        conn.execute("UPDATE frames SET set_aside = 'deleted' WHERE id = ?", (tolto["id"],))
+        conn.execute("UPDATE frames SET set_aside = 'gone' WHERE id = ?", (tolto["id"],))
         conn.commit()
     finally:
         conn.close()

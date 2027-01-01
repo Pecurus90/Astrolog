@@ -24,8 +24,6 @@ const PianoDellaNotte = pigra(() => import("./PianoDellaNotte"), "PianoDellaNott
 const PaginaRicerca = pigra(() => import("./PaginaRicerca"), "PaginaRicerca")
 // Projects page, loaded on first open
 const Progetti = pigra(() => import("./Progetti"), "Progetti")
-// frame selection page, loaded on first open
-const Selezione = pigra(() => import("./Selezione"), "Selezione")
 // statistics page, loaded on first open
 const Statistiche = pigra(() => import("./Statistiche"), "Statistiche")
 // control tower page, loaded on first open
@@ -91,7 +89,6 @@ export const PAGINE: readonly Pagina[] = [
   { a: "/meteo", chiave: "nav.weather", posto: "pillole", elemento: <Meteo /> },
   { a: "/archivio", chiave: "nav.archive", posto: "altro", sotto: "nav.archive.sub", elemento: <Archivio /> },
   { a: "/statistiche", chiave: "nav.stats", posto: "altro", sotto: "nav.stats.sub", elemento: <Statistiche /> },
-  { a: "/selezione-dei-frame", chiave: "nav.selection", posto: "altro", sotto: "nav.selection.sub", elemento: <Selezione /> },
   {
     a: "/attrezzatura",
     chiave: "nav.gear",
@@ -117,7 +114,6 @@ export const ALTRO_TELEFONO: readonly string[] = [
   "/statistiche",
   "/planner",
   "/piano-della-notte",
-  "/selezione-dei-frame",
   "/attrezzatura",
   "/impostazioni",
 ]

@@ -251,10 +251,10 @@ def test_the_night_counts_its_frames_as_the_nights_page(conn, world) -> None:
 
 
 def test_a_frame_set_aside_leaves_the_night_measures(conn, world) -> None:
-    """Selezione, "Le ore": un frame in «scartate» esce anche dalle misure della notte."""
+    """Un frame le cui ore escono lascia anche le misure della notte."""
     world.shot(2.0)
     gone = world.shot(6.0)
-    conn.execute("UPDATE frames SET set_aside = 'moved' WHERE id = ?", (gone,))
+    conn.execute("UPDATE frames SET set_aside = 'gone' WHERE id = ?", (gone,))
     night_measures.rebuild(conn)
     row = _row(conn, world.night)
     assert (row["frames"], row["measured"], row["median"]) == (1, 1, 2.0)

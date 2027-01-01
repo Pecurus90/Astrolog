@@ -186,7 +186,7 @@ def declare_filter(  # noqa: PLR0913
         # every camera in place of its answer.
         rename(conn, "filter", row["name"], new_name, now)
         signature.follow_filter(conn, row["name"], new_name)  # the answer keeps the NAME
-        follow_filter_key(conn, row["name"], new_name)  # the selection's thresholds too (#125)
+        follow_filter_key(conn, row["name"], new_name)  # the answers under its name too (#125)
     _set_fields(conn, "filters", filter_id, fields, FILTER_FIELDS)
     if is_none is not None:
         # "no filter" IS a band of the closed domain: the switch alone would leave the old band,

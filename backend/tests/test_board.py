@@ -2,7 +2,6 @@
 chiusa; niente avvio da solo; un lavoro alla volta; i timbri; il rilascio comunque vada."""
 
 import threading
-import time
 
 import pytest
 
@@ -399,14 +398,6 @@ def test_a_board_alone_runs_its_job_on_a_daemon_thread_of_its_own():
     assert seen == [("astrolog-board", True)]
 
 
-def test_a_reset_keeps_the_thread_the_jobs_go_to():
-    launched = []
-    w = Board(lambda job: launched.append(job) or True)
-    w.reset()
-    w.start([Stage("a", events)])
-    assert len(launched) == 1
-
-
 def _round_on(monkeypatch, round_):
     """The round's stages after the folders replaced: the board's tests look at Behind alone."""
     from astrolog.pipeline import behind as behind_mod
@@ -415,12 +406,11 @@ def _round_on(monkeypatch, round_):
     monkeypatch.setattr(run, "run_roots", round_)
     monkeypatch.setattr(run, "without_brightness", lambda conn: [])
     monkeypatch.setattr(behind_mod, "_end_of_round", lambda conn, now: None)
-    monkeypatch.setattr(behind_mod, "_same_for_all", lambda conn, stop: None)
     monkeypatch.setattr(behind_mod, "connect", lambda *a, **k: _NoConn())
 
 
 def test_the_round_hands_its_connection_instant_and_stop_on(tmp_path, monkeypatch):
-    """Passo 40.11: gli stadi dopo il cielo, la fine del giro e le anteprime uguali lavorano sulla
+    """Passo 40.11: gli stadi dopo il cielo e la fine del giro lavorano sulla
     connessione del giro, col suo istante e il suo stop; mentre gira, l'istante e' il suo."""
     from astrolog.pipeline import behind as behind_mod
     from astrolog.pipeline import run
@@ -437,7 +427,6 @@ def test_the_round_hands_its_connection_instant_and_stop_on(tmp_path, monkeypatc
     monkeypatch.setattr(run, "without_brightness", lambda conn: [])
     monkeypatch.setattr(behind_mod, "connect", lambda *a, **k: conn)
     monkeypatch.setattr(behind_mod, "_end_of_round", lambda c, now: seen.update(end=(c, now)))
-    monkeypatch.setattr(behind_mod, "_same_for_all", lambda c, stop: seen.update(same=(c, stop)))
     after = lambda c, stop: seen.update(after=(c, stop))  # noqa: E731
     behind = Behind(tmp_path / "mai.db", tmp_path, lambda c: f"astap {id(c)}", after=after)
     behind.kick([7])
@@ -445,7 +434,7 @@ def test_the_round_hands_its_connection_instant_and_stop_on(tmp_path, monkeypatc
     stop, now = seen["stop"], seen["now"]
     assert seen["run"] == (conn, [7], f"astap {id(conn)}", tmp_path, True)
     assert isinstance(stop, threading.Event) and isinstance(now, str)
-    assert seen["after"] == (conn, stop) and seen["same"] == (conn, stop)
+    assert seen["after"] == (conn, stop)
     assert seen["end"] == (conn, now)
     assert behind.solving_since() is None
 
@@ -567,53 +556,10 @@ def test_a_job_that_breaks_is_logged_and_the_next_runs(tmp_path, caplog):
     assert done == [1]
 
 
-def test_the_same_pictures_are_written_again_as_a_job(tmp_path, monkeypatch):
-    """Passo 40.11 (ADR 0051): un gesto che sposta il riferimento rifa' le anteprime "uguali per
-    tutti" e toglie quelle dei frame eliminati, sul thread di Behind."""
-    from astrolog.pipeline import behind as behind_mod
-
-    conn, calls = _NoConn(), []
-    monkeypatch.setattr(behind_mod, "connect", lambda *a, **k: conn)
-    monkeypatch.setattr(behind_mod, "_same_for_all", lambda c, stop: calls.append(("same", c)))
-    monkeypatch.setattr(behind_mod, "_swept", lambda c: calls.append(("swept", c)))
-    behind = _behind(tmp_path)
-    assert behind.refresh_previews()
-    behind.join(5.0)
-    assert calls == [("same", conn), ("swept", conn)]
-
-
-def test_the_same_pictures_after_a_stop_are_written_all_the_same(tmp_path, monkeypatch):
-    """Passo 42: uno Stop di prima non ferma il gesto dopo; lo Stop durante si'."""
-    from astrolog.pipeline import behind as behind_mod
-
-    seen = []
-    monkeypatch.setattr(behind_mod, "connect", lambda *a, **k: _NoConn())
-    monkeypatch.setattr(behind_mod, "_same_for_all", lambda c, stop: seen.append(stop.is_set()))
-    monkeypatch.setattr(behind_mod, "_swept", lambda c: None)
-    behind = _behind(tmp_path)
-    behind.stop()
-    assert behind.refresh_previews()
-    behind.join(5.0)
-    assert seen == [False]
-
-
-def test_the_end_of_the_round_rewrites_the_selection(conn, monkeypatch):
-    from astrolog.pipeline import behind as behind_mod
-    from astrolog.selection import rewrite
-
-    seen = []
-    monkeypatch.setattr(rewrite, "rewrite", seen.append)
-    behind_mod._end_of_round(conn, "2026-12-02T20:00:00Z")
-    assert seen == [conn]
-
-
-def test_worker_stamps_and_reset():
+def test_worker_stamps():
     w = Board()
     assert w.snapshot().started_at is None and w.snapshot().ended_at is None
     w.start([Stage("noop", lambda: iter([{"done": True}]))])
     w.join(3.0)
     snap = w.snapshot()
     assert snap.started_at <= snap.ended_at and snap.ended_at.endswith("Z")
-    time.sleep(0.01)
-    snap = w.reset()
-    assert snap.state == State.IDLE and snap.started_at is None

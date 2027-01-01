@@ -168,7 +168,7 @@ def test_a_frame_set_aside_is_not_counted_in_the_question(conn):
     radice = add_folder(conn, "D:/Astro")
     _frame(conn, radice, "M51/a.fits")
     tolto = _frame(conn, radice, "M51/b.fits")
-    conn.execute("UPDATE frames SET set_aside = 'deleted' WHERE id = ?", (tolto,))
+    conn.execute("UPDATE frames SET set_aside = 'gone' WHERE id = ?", (tolto,))
     assert [g["frames"] for g in _cartelle(conn)] == [1]
 
 

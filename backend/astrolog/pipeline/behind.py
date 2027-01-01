@@ -7,7 +7,6 @@ import threading
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
-from .. import frame_previews
 from ..clock import now_iso
 from ..db.connect import connect
 from ..db.transaction import transaction
@@ -113,25 +112,6 @@ class Behind:
             self._sky = True
             self._start()
 
-    def refresh_previews(self) -> bool:
-        """A gesture moved a group's reference (Elimina, an answer): the "same for all" pictures
-        written again as a job (ADR 0051). False once closed. A Stop before does not hold it."""
-        with self._lock:
-            if self._stop.is_set() and not self._closed:  # as `kick`: a new gesture, a new event
-                self._stop = threading.Event()
-        return self.submit(self._same_job)
-
-    def _same_job(self) -> None:
-        """Draws the "same for all" previews again and deletes the files of frames gone."""
-        with self._lock:
-            stop = self._stop  # the app's close stops it
-        conn = connect(self._db_path, check_same_thread=False)
-        try:
-            _same_for_all(conn, stop)
-            _swept(conn)
-        finally:
-            conn.close()
-
     def _start(self) -> None:
         """Under the lock."""
         if self._thread is not None:
@@ -206,7 +186,6 @@ class Behind:
             self._after_the_sky(conn, stop)
             self._queue_brightness(run.without_brightness(conn), known)
             _end_of_round(conn, now)
-            _same_for_all(conn, stop)
         finally:
             with self._lock:
                 self._round = None
@@ -269,55 +248,23 @@ class Behind:
 # module level: mutmut changes the case of text in functions, and a log line is read by nobody
 
 _BIASES_FALLEN = "bias delle grafie nuove non dati"  # Log: SQM biases not inherited.
-_SUGGESTIONS_FALLEN = "regole fra frame non riscritte"  # Log: frame suggestions not rebuilt.
-_JUDGMENTS_FALLEN = "giudizi di gruppo non riscritti"  # Log: group judgments not rebuilt.
 _GUSTS_FALLEN = "raffiche dei setup non riscritte"  # Log: setup wind gusts not rebuilt.
 _GUIDE_FALLEN = "guida dei setup non riscritta"  # Log: setup guiding limits not rebuilt.
-_SELECTION_FALLEN = "selezione dei frame non riscritta"  # Log: frame selection not rewritten.
-
-
-# Log text when the group-wide preview curves fail to refresh.
-_SAME_FALLEN = "anteprime uguali per tutti non riscritte"
-
-
-def _same_for_all(conn: sqlite3.Connection, stop: threading.Event) -> None:
-    """After rewrite chose each group's reference (ADR 0051): the pictures on its curve."""
-    from .preview_stage import refresh_same  # not at app start
-
-    try:
-        refresh_same(conn, stop=stop)
-    except Exception:  # behind the scenes, as the sites' sky
-        log.warning("pipeline nuova: %s", _SAME_FALLEN, exc_info=True)
-
-
-def _swept(conn: sqlite3.Connection) -> None:
-    """After a gesture that deletes (Elimina): the files of the frames gone (ADR 0051)."""
-    folder = frame_previews.folder_here(conn)
-    if folder is None:
-        return
-    try:
-        frame_previews.sweep(conn, folder)
-    except OSError:  # behind the scenes, as the "same" pictures
-        log.warning("pipeline nuova: anteprime dei frame eliminati non tolte", exc_info=True)
+_GONE_FALLEN = "frame senza file non riscritti"  # Log: frames without files not rewritten.
 
 
 def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
     """On the setups and cameras the stages after the sky just wrote; each apart, one fallen does
     not stop the others."""
-    from ..selection import rewrite as selection_rewrite
-    from ..spine import guide_limit
+    from ..spine import gone_frames, guide_limit
     from . import (  # not at app start
-        frame_judgments,
-        frame_suggestions,
         setup_gusts,
         sqm_measure,
     )
 
     works: tuple[tuple[Callable[[], object], str], ...] = (
         (lambda: sqm_measure.inherit_biases(conn, now), _BIASES_FALLEN),
-        (lambda: frame_suggestions.rebuild(conn), _SUGGESTIONS_FALLEN),
-        (lambda: frame_judgments.rebuild(conn), _JUDGMENTS_FALLEN),
-        (lambda: selection_rewrite.rewrite(conn), _SELECTION_FALLEN),
+        (lambda: gone_frames.rewrite(conn), _GONE_FALLEN),
         (lambda: setup_gusts.rebuild(conn), _GUSTS_FALLEN),
         (lambda: guide_limit.rebuild(conn), _GUIDE_FALLEN),
     )

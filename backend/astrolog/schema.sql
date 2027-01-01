@@ -266,10 +266,9 @@ CREATE TABLE header_aliases (
 -- Per i frame che non dicono l'OGGETTO e di cui il cielo non dice niente (`frame`) la chiave e'
 -- l'impronta del frame, non il gruppo, che porta la notte (ADR 0014, S2): la risposta del gruppo
 -- si scrive su ognuno, e il campo `object` vale "catalog:<slug>", "name:<nome>" oppure "none",
--- cioe' non e' un oggetto (Marco, 15/9/2026). Sul frame anche `choice` della Selezione dei frame
--- (`selezione.md`): "discard" (Scarta) o "keep" (Tieni), che vince sulle soglie; e
--- `hours`, le ore di un frame rimasto senza file (`selection/gone.py`): "drop" (fuori dai conti) o
--- "keep" (restano).
+-- cioe' non e' un oggetto (Marco, 15/9/2026). Sul frame anche
+-- `hours`, le ore di un frame rimasto senza file (`spine/gone_frames.py`): "drop" (fuori dai
+-- conti) o "keep" (restano).
 -- Per un mosaico (`mosaic`) la chiave e' quella del mosaico -- l'impronta di uno dei suoi frame,
 -- scelta quando nasce e poi ferma, che non dipende dalla camera -- e il campo e' `answer`: il valore e'
 -- "no", oppure DI COSA e' il mosaico, "catalog:<slug>" o "name:<nome>", che e' il si' (Marco,
@@ -280,10 +279,9 @@ CREATE TABLE declarations (
   field       TEXT NOT NULL,
   value       ANY,
   created_at  TEXT NOT NULL,
-  -- the single frame: the answer on its object (ADR 0014, S2), the selection's hand choice, the
-  -- hours once its files are gone
-  CHECK (entity_type <> 'frame' OR field IN ('object', 'choice', 'hours')),
-  CHECK (entity_type <> 'frame' OR field <> 'choice' OR value IN ('discard', 'keep')),
+  -- the single frame: the answer on its object (ADR 0014, S2), the hours once its
+  -- files are gone
+  CHECK (entity_type <> 'frame' OR field IN ('object', 'hours')),
   CHECK (entity_type <> 'frame' OR field <> 'hours' OR value IN ('drop', 'keep')),
   PRIMARY KEY (entity_type, entity_key, field)
 ) STRICT;
@@ -405,11 +403,11 @@ CREATE TABLE frames (
   -- acquisizione): resta in archivio con le sue posizioni, ma non e' un'altra ora di cielo.
   -- Lo decide `normalize`; il grezzo vince. Chi giudica il grezzo filtra `copy_of IS NULL`.
   copy_of        INTEGER REFERENCES frames (id),   -- normalize
-  -- La Selezione dei frame l'ha tolto: in «scartate» o eliminato (`selezione.md`, `selection/
-  -- files.py`); NULL resta dov'e'. Lo riscrive chi sposta, riporta, elimina, e ogni `rewrite`.
-  set_aside      TEXT CHECK (set_aside IN ('moved', 'deleted')),            -- selection
-  -- Un'ora di cielo tenuta: chi conta ore e frame filtra `copy_of IS NULL AND set_aside IS NULL`;
-  -- forma, nome e peso dei pannelli del mosaico restano su ogni grezzo (uno scartato non lo disfa).
+  -- 'gone': rimasto senza file, e l'utente ha detto che le sue ore escono (spina-scan.md, "Un
+  -- file che sparisce"). NULL: conta. Lo riscrive `spine/gone_frames.py`.
+  set_aside      TEXT CHECK (set_aside = 'gone'),                           -- gone_frames
+  -- Un'ora di cielo che conta: chi conta ore e frame filtra `copy_of IS NULL AND set_aside IS NULL`;
+  -- forma, nome e peso dei pannelli del mosaico restano su ogni grezzo (uno tolto non lo disfa).
   -- Il frame sopravvive alla sua notte e alla sua sessione: quelle sono derivate e si
   -- rifanno, lei no. `SET NULL` e non `CASCADE`, o cancellare una sessione porterebbe via
   -- dei frame.
@@ -441,7 +439,7 @@ CREATE INDEX frames_object ON frames (object_id, copy_of, set_aside, exposure_s)
 -- apertura e a ogni Applica con una risposta sulla camera, e l'uso dell'Attrezzatura a fine giro.
 -- Sulla sola colonna, chi conta le ore leggerebbe comunque la riga di ogni frame.
 CREATE INDEX frames_rig ON frames (rig_id, copy_of, set_aside, exposure_s, night_id);
-CREATE INDEX frames_set_aside ON frames (set_aside) WHERE set_aside IS NOT NULL;  -- `aside.mark`
+CREATE INDEX frames_set_aside ON frames (set_aside) WHERE set_aside IS NOT NULL;  -- `gone_frames.mark`
 CREATE INDEX frames_session ON frames (session_id);
 CREATE INDEX frames_night ON frames (night_id);
 -- Cio' che i frame di una notte locale dicono del setup (`spine/night_rig.py`): lo chiedono la
@@ -1992,198 +1990,15 @@ CREATE TABLE pipeline_measures (
     ladder_801_dex, ladder_1601_dex, ladder_3201_dex, ladder_6401_dex) IS NULL OR stars >= 50)
 ) STRICT;
 
--- RILEVATO. Anteprima di un frame light (ADR 0051): la scrive chi misura o `preview_stage.py`;
--- nessuna riga o versione vecchia: da fare. File accanto al DB; la lettura guarda la riga, mai il disco.
-CREATE TABLE pipeline_previews (
-  frame_id   INTEGER PRIMARY KEY REFERENCES pipeline_frames (id) ON DELETE CASCADE,
-  file_id    INTEGER REFERENCES pipeline_files (id) ON DELETE SET NULL,  -- file letto
-  version    INTEGER NOT NULL,  -- frame_previews.VERSION
-  -- written: own e tiles scritti; gli altri: mai un'anteprima, col perche' (R3 del passo 40.1)
-  outcome    TEXT NOT NULL CHECK (outcome IN ('written', 'fz_unsupported', 'not_supported',
-               'colours', 'unreadable')),
-  curve      TEXT,              -- JSON [[ombre, mezzitono], ...] per canale, sul massimo del tipo
-  same_curve TEXT,              -- la curva con cui e' scritto il file same; NULL: non ancora
-  written_at TEXT NOT NULL,
-  CHECK ((outcome = 'written') = (curve IS NOT NULL)),
-  CHECK (same_curve IS NULL OR outcome = 'written')
-) STRICT;
-
--- RILEVATO. Le regole fra frame (misure.md, ADR 0039, manuale di DSPX), un suggerimento per
--- frame: riscritte a fine giro di Behind (`pipeline/frame_suggestions.py`).
-CREATE TABLE pipeline_frame_suggestions (
-  frame_id INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
-  rule     TEXT NOT NULL CHECK (rule IN ('eccentricity', 'low_signal'))
-) STRICT;
--- RILEVATO. Cio' che una regola dice del gruppo: stelle allungate nel setup, o una regola che
--- segnerebbe oltre un terzo e tace (e' il gruppo, non incidenti). Eccentricita': solo il setup.
-CREATE TABLE pipeline_group_notes (
-  id          INTEGER PRIMARY KEY,
-  rule        TEXT NOT NULL CHECK (rule IN ('elongated_stars', 'eccentricity_is_the_group',
-                'low_signal_is_the_group')),
-  rig_id      INTEGER NOT NULL REFERENCES rigs (id) ON DELETE CASCADE,
-  filter_id   INTEGER REFERENCES filters (id) ON DELETE CASCADE,
-  exposure_ms INTEGER,  -- esposizione al ms: due uguali restano uguali
-  gain        REAL,
-  "offset"    REAL,
-  binning     INTEGER
-) STRICT;
-CREATE UNIQUE INDEX pipeline_group_notes_key ON pipeline_group_notes (rule, rig_id,
-  ifnull(filter_id, 'none'), ifnull(exposure_ms, 'none'), ifnull(gain, 'none'),
-  ifnull("offset", 'none'), ifnull(binning, 'none'));  -- un testo: nessun numero lo imita
-
--- RILEVATO. Giudizi di gruppo per frame (ADR 0022, 0039, `pipeline/frame_judgments.py`, fine giro
--- di Behind e di group): piu' d'uno per frame; nessuna riga: niente da dire o meno di 10 frame.
-CREATE TABLE pipeline_frame_judgments (
-  frame_id INTEGER NOT NULL REFERENCES frames (id) ON DELETE CASCADE,
-  judgment TEXT NOT NULL CHECK (judgment IN ('focus_worse', 'snr_low_night', 'snr_low_object',
-                                             'hfd_high_object', 'at_setup_limit')),
-  PRIMARY KEY (frame_id, judgment)
-) STRICT, WITHOUT ROWID;
-
--- DICHIARATO. Soglie della Selezione (`selezione.md`): riga per misura cambiata, se no la partenza
--- di `selection/rules.py`; chiavi che restano quando setup e gruppo si ricostruiscono.
-CREATE TABLE selection_rules (
-  rig_key    TEXT NOT NULL,     -- `declarations.rig_key`: ottica|camera|focale
-  filter_key TEXT NOT NULL,     -- `filter_words.filter_key` del nome del filtro; '' senza filtro
-  -- '' la partenza del setup e filtro (Impostazioni); se no il gruppo della pagina:
-  -- oggetto (`catalog:<slug>`/`name:<nome>`)|posa in ms|guadagno|offset|binning
-  group_key  TEXT NOT NULL,
-  draft      INTEGER NOT NULL CHECK (draft IN (0, 1)),  -- 1: la bozza, prima di Applica
-  measure    TEXT NOT NULL,     -- `selection.formula.Measure`, una delle righe
-  enabled    INTEGER NOT NULL CHECK (enabled IN (0, 1)),
-  kind       TEXT NOT NULL CHECK (kind IN ('relative', 'value')),  -- dalla mediana o a valore
-  comparison TEXT NOT NULL CHECK (comparison IN ('>', '>=', '<', '<=')),
-  -- k (in Qn) dalla mediana, o il valore; NULL: quello della partenza, che segue le Impostazioni
-  -- (Altezza: `planner_alt_deg`, Luna illuminata: `moon_limit_pct`)
-  amount     REAL,
-  -- l'eccentricita' scarta solo verso l'alto: le stelle piu' rotonde non sono un difetto (v63 2.2)
-  CHECK (measure <> 'eccentricity' OR comparison IN ('>', '>=')),
-  CHECK (draft = 0 OR group_key <> ''),  -- la bozza e' della pagina, che cambia un gruppo solo
-  PRIMARY KEY (rig_key, filter_key, group_key, draft, measure)
-) STRICT, WITHOUT ROWID;
-
--- DICHIARATO. La formula della Selezione (`selection/formula.py`): per setup (filtro e gruppo
--- vuoti, Impostazioni) o per il gruppo della pagina; le chiavi come `selection_rules`.
-CREATE TABLE selection_formulas (
-  rig_key    TEXT NOT NULL,
-  filter_key TEXT NOT NULL,
-  group_key  TEXT NOT NULL,
-  draft      INTEGER NOT NULL CHECK (draft IN (0, 1)),
-  text       TEXT NOT NULL,     -- come l'ha scritta; una formula che non si legge non si salva
-  enabled    INTEGER NOT NULL CHECK (enabled IN (0, 1)),
-  CHECK (draft = 0 OR group_key <> ''),
-  CHECK (group_key <> '' OR filter_key = ''),  -- la formula del setup vale per ogni filtro
-  PRIMARY KEY (rig_key, filter_key, group_key, draft)
-) STRICT, WITHOUT ROWID;
-
--- RILEVATO. I gruppi della Selezione (`selection/rewrite.py`, ADR 0050): oggetto, setup, filtro,
--- posa, guadagno, offset, binning, notti unite; solo light originali con un oggetto e un setup.
-CREATE TABLE selection_groups (
-  id          INTEGER PRIMARY KEY,
-  object_id   INTEGER NOT NULL REFERENCES objects (id) ON DELETE CASCADE,
-  rig_id      INTEGER NOT NULL REFERENCES rigs (id) ON DELETE CASCADE,
-  filter_id   INTEGER REFERENCES filters (id) ON DELETE CASCADE,
-  exposure_ms INTEGER,
-  gain        ANY,
-  "offset"    ANY,
-  binning     ANY,
-  rig_key     TEXT NOT NULL,    -- le chiavi delle regole, scritte qui: la pagina non le rifa'
-  filter_key  TEXT NOT NULL,
-  group_key   TEXT NOT NULL,
-  frames      INTEGER NOT NULL CHECK (frames > 0),
-  measured    INTEGER NOT NULL CHECK (measured BETWEEN 0 AND frames),
-  discard     INTEGER NOT NULL CHECK (discard BETWEEN 0 AND frames),  -- da scartare, mano compresa
-  -- quanti la bozza darebbe da scartare; NULL senza bozza
-  draft_discard INTEGER CHECK (draft_discard BETWEEN 0 AND frames),
-  -- FWHM e HFD in secondi d'arco se ogni frame misurato ha la scala del cielo, se no in px
-  arcsec      INTEGER NOT NULL CHECK (arcsec IN (0, 1)),
-  -- F del setup (ADR 0050) sulla scala mediana del gruppo: una FWHM a valore sotto scarta tutto;
-  -- NULL senza scala o senza apertura
-  floor_arcsec REAL CHECK (floor_arcsec > 0),
-  draft       INTEGER NOT NULL CHECK (draft IN (0, 1))  -- il gruppo ha una bozza da applicare
-) STRICT;
-
--- RILEVATO. Stretch «uguale per tutti» (ADR 0051): curva del riferimento, fondo piu' vicino alla
--- mediana; resta finche' sta entro un Qn dalla mediana (`selection/reference.py`).
-CREATE TABLE selection_references (
-  frame_id     INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
-  reference_id INTEGER NOT NULL,  -- senza FK: un riferimento eliminato non ferma la cancellazione
-  curve        TEXT NOT NULL      -- come pipeline_previews.curve del riferimento
-) STRICT;
-
--- RILEVATO. Le statistiche del gruppo per misura, sui frame misurati, «in scartate» compresi.
-CREATE TABLE selection_group_stats (
-  group_id   INTEGER NOT NULL REFERENCES selection_groups (id) ON DELETE CASCADE,
-  measure    TEXT NOT NULL,
-  median     REAL NOT NULL,
-  dispersion REAL,              -- Qn (ADR 0039); NULL: sotto 10 valori o Qn zero, la soglia tace
-  minimum    REAL NOT NULL,
-  maximum    REAL NOT NULL,
-  n          INTEGER NOT NULL CHECK (n > 0),
-  PRIMARY KEY (group_id, measure)
-) STRICT, WITHOUT ROWID;
-
--- RILEVATO. La soglia di ogni riga per gruppo, applicata e in bozza, anche spenta (il campo la mostra).
-CREATE TABLE selection_bounds (
-  group_id INTEGER NOT NULL REFERENCES selection_groups (id) ON DELETE CASCADE,
-  draft    INTEGER NOT NULL CHECK (draft IN (0, 1)),
-  measure  TEXT NOT NULL,
-  bound    REAL,                -- NULL: la riga tace, col perche'; o l'altezza dell'oggetto
-  silent   TEXT CHECK (silent IN ('few_frames', 'no_dispersion', 'no_values')),
-  -- 1: FWHM a valore verso l'alto sotto F del setup (ADR 0050): «scarterebbe tutto» (tavola)
-  takes_all INTEGER NOT NULL DEFAULT 0 CHECK (takes_all IN (0, 1)),
-  CHECK (bound IS NULL OR silent IS NULL),
-  PRIMARY KEY (group_id, draft, measure)
-) STRICT, WITHOUT ROWID;
-
--- RILEVATO. Lo stato di ogni frame dei gruppi, applicato (draft 0) e, per i gruppi con una
--- bozza, quello che la bozza darebbe (draft 1): i conteggi della bozza sono righe, non conti.
-CREATE TABLE selection_frames (
-  frame_id INTEGER NOT NULL REFERENCES frames (id) ON DELETE CASCADE,
-  draft    INTEGER NOT NULL CHECK (draft IN (0, 1)),
-  group_id INTEGER NOT NULL REFERENCES selection_groups (id) ON DELETE CASCADE,
-  state    TEXT NOT NULL CHECK (state IN ('kept', 'discard', 'kept_by_hand', 'discard_by_hand',
-                                          'not_measured')),
-  PRIMARY KEY (frame_id, draft)
-) STRICT, WITHOUT ROWID;
-
--- RILEVATO. Perche' un frame e' da scartare o al limite: una riga per regola che lo prende.
-CREATE TABLE selection_verdicts (
-  frame_id INTEGER NOT NULL REFERENCES frames (id) ON DELETE CASCADE,
-  draft    INTEGER NOT NULL CHECK (draft IN (0, 1)),
-  rule     TEXT NOT NULL,       -- la misura della riga, o 'formula'
-  at_limit INTEGER NOT NULL CHECK (at_limit IN (0, 1)),  -- 1: al limite, non scarta (entro 1 Qn)
-  value    REAL,                -- la misura del frame; NULL per la formula
-  bound    REAL,                -- la soglia calcolata; NULL per la formula
-  PRIMARY KEY (frame_id, draft, rule)
-) STRICT, WITHOUT ROWID;
-
--- RILEVATO. File spostati dall'app in «scartate» (`selection/files.py`): stessa riga, percorso
--- riscritto; una `scartate` dell'utente non c'e'. Le radici annidate prefissano anche qui.
-CREATE TABLE selection_moves (
-  file_id      INTEGER PRIMARY KEY REFERENCES pipeline_files (id) ON DELETE CASCADE,
-  was_rel_path TEXT NOT NULL,   -- dove torna con Riporta indietro
-  moved_at     TEXT NOT NULL
-) STRICT;
-
--- RILEVATO. I frame che l'app ha eliminato dal disco: escono da ore e conteggi finche' un loro
--- file non torna dopo (`scan_id`: l'ultima scansione allora; un file arrivato dopo li rimette).
-CREATE TABLE selection_deletions (
-  frame_id   INTEGER PRIMARY KEY REFERENCES pipeline_frames (id) ON DELETE CASCADE,
-  scan_id    INTEGER NOT NULL REFERENCES pipeline_scans (id),
-  trash      INTEGER NOT NULL CHECK (trash IN (0, 1)),  -- 0: per sempre
-  deleted_at TEXT NOT NULL
-) STRICT;
-
 -- RILEVATO. I frame rimasti senza file, di cui Da confermare chiede le ore, risposti compresi: li
--- riscrive `selection/gone.py` con la Selezione, la pagina li legge.
+-- riscrive `spine/gone_frames.py`, la pagina li legge.
 CREATE TABLE gone_frames (
   frame_id INTEGER PRIMARY KEY REFERENCES pipeline_frames (id) ON DELETE CASCADE,
   answer   TEXT CHECK (answer IN ('drop', 'keep'))  -- NULL: aspetta la risposta
 ) STRICT;
 
 -- DICHIARATO. Progetti (planner.md, "Progetti"; ADR 0023): uno per oggetto e setup, chiavi come
--- `selection_rules` (risposte.json, rinomina, unione). Senza inquadratura i frame contano per nome.
+-- `rig_filters` (risposte.json, rinomina, unione). Senza inquadratura i frame contano per nome.
 CREATE TABLE projects (
   id           INTEGER PRIMARY KEY,
   catalog_slug TEXT NOT NULL CHECK (catalog_slug <> ''),  -- `objects.catalog_slug`
@@ -2522,7 +2337,7 @@ CREATE TABLE project_frames (
 CREATE INDEX project_frames_project ON project_frames (project_id);
 
 -- RILEVATO. Ore di un progetto per pannello e filtro, scritte con `project_frames`: solo i frame
--- che contano (non copie, non scartati: selezione.md, "Le ore"). Le leggono Dashboard e Progetti.
+-- che contano (non copie, non `set_aside`). Le leggono Dashboard e Progetti.
 CREATE TABLE project_hours (
   project_id    INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
   panel         INTEGER NOT NULL CHECK (panel >= 0),
@@ -2736,7 +2551,7 @@ CREATE TABLE project_offer_answers (
 ) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. Le misure di un progetto, tutti i filtri insieme: mediane sui frame che contano
--- (selezione.md, "Le ore"), scritte con quelle delle notti (`pipeline/night_measures.py`).
+-- (non `set_aside`), scritte con quelle delle notti (`pipeline/night_measures.py`).
 CREATE TABLE project_measures (
   project_id   INTEGER PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
   frames       INTEGER NOT NULL CHECK (frames > 0),  -- i frame con almeno una delle quattro

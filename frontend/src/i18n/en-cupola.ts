@@ -17,6 +17,7 @@ export const enCupola = {
   "planner.dome.show.names": "Names",
   "planner.dome.show.minimum": "Minimum altitude",
   "planner.dome.show.numbers": "List numbers",
+  "planner.dome.zoom": "Zoom",
   "planner.dome.away": "Zoom out",
   "planner.dome.closer": "Zoom in",
   "planner.dome.loading": "Preparing the sky\u2026",

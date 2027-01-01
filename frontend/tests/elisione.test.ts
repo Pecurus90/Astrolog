@@ -56,10 +56,9 @@ describe("l'articolo davanti a una data", () => {
     expect(t("object.project.finished", { data })).toBe(atteso)
   })
 
-  it("vale per ogni articolo: dal, al, del", () => {
+  it("vale per ogni articolo: dal, al", () => {
     expect(t("object.period", { da: "8 marzo", a: "11 aprile 2026", n: 3 })).toBe(
       "dall'8 marzo all'11 aprile 2026 · 3 notti",
     )
-    expect(t("selection.summary.night", { data: "1 ottobre" })).toBe("Notte dell'1 ottobre")
   })
 })

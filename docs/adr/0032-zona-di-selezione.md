@@ -1,6 +1,6 @@
 # 0032 -- La zona di selezione dei frame
 
-**Stato:** in vigore in parte; accettata, 23/10/2026 (Marco); soglie e file rivisti lo stesso
+**Stato:** superato da ADR 0059 (1/1/2027: la Selezione dei frame non c'e' piu'); accettata, 23/10/2026 (Marco); soglie e file rivisti lo stesso
 giorno sulla tavola di Claude Design, con le fonti sotto. Costruita (`selection/rules.py`,
 `api/selection.py`). **Superata da ADR 0039**: le soglie
 relative sono mediana ± 2,5 **Qn**, non MAD (anche "al limite": 1 Qn); eccentricita' scarto

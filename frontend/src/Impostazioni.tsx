@@ -34,8 +34,6 @@ const Accesso = pigra(() => import("./ImpostazioniAccesso"), "Accesso")
 const Meteo = pigra(() => import("./ImpostazioniMeteo"), "Meteo")
 // Plate solver settings section, loaded when opened.
 const Riconoscitore = pigra(() => import("./ImpostazioniRiconoscitore"), "Riconoscitore")
-// Frame selection settings section, loaded when opened.
-const SelezioneDeiFrame = pigra(() => import("./ImpostazioniSelezione"), "SelezioneDeiFrame")
 // Credits section, loaded when opened.
 const Crediti = pigra(() => import("./ImpostazioniCrediti"), "Crediti")
 // Sites settings section, loaded when opened.
@@ -98,12 +96,6 @@ export const SEZIONI: readonly Sezione[] = [
     chiave: "nav.planner",
     sotto: "settings.planner.index",
     elemento: <Planner />,
-  },
-  {
-    a: "/impostazioni/selezione",
-    chiave: "nav.selection",
-    sotto: "settings.selection.sub",
-    elemento: <SelezioneDeiFrame />,
   },
   {
     a: "/impostazioni/nina",

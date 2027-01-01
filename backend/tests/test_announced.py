@@ -333,7 +333,7 @@ def test_a_frame_still_waiting_in_da_confermare_stays_provisional(banco):
     _letta(conn, cartella, "2026-12-13T08:00:00.000Z")
     _riscrivi(conn)
     assert _ore(conn) == {("ha", "provisional"): (1, 300.0)}
-    conn.execute("UPDATE frames SET set_aside = 'moved' WHERE id = ?", (f,))
+    conn.execute("UPDATE frames SET set_aside = 'gone' WHERE id = ?", (f,))
     _riscrivi(conn)
     assert _ore(conn) == {}
 

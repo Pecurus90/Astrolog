@@ -782,44 +782,4 @@ export const enImpostazioni = {
   "backup.found.title": "Backup found",
   "backup.found.question": "Restore the saved data? The folders will be read again.",
   "backup.found.decline": "Start from scratch",
-  "settings.selection.sub": "the threshold defaults, per setup and filter",
-  "settings.selection.failed": "Defaults not available",
-  "settings.selection.empty":
-    "No setup with measured frames: the defaults are chosen per setup and filter. Scan the folders, then come back here.",
-  "settings.selection.under":
-    "{setup} \u00b7 {filtro} \u00b7 they apply to every group of this setup and filter (object, exposure, gain, offset and binning), until you change them for a group in Selection.",
-  "settings.selection.cmp": "Comparison for {misura}",
-  "settings.selection.value": "Value for {misura}",
-  "settings.selection.kind": "How {misura} is counted",
-  "settings.selection.kind.group": "relative to the group",
-  "settings.selection.kind.setup": "relative to the setup",
-  "settings.selection.kind.valueIn": "value, in {u}",
-  "settings.selection.start": "default {soglia}{spenta} \u00b7 {fonte}",
-  "settings.selection.start.off": ", off",
-  "settings.selection.src.qn": "Rousseeuw & Croux 1993",
-  "settings.selection.src.eccentricity":
-    "only the most elongated: the setup elongates them \u00b7 Rousseeuw & Croux 1993",
-  "settings.selection.src.background": "changes with the Moon \u00b7 Rousseeuw & Croux 1993",
-  "settings.selection.src.altitude": "as in the Planner (factory 30°, airmass 2, AAVSO)", // glifo-ok: degrees
-  "settings.selection.src.signal_weight":
-    "the weight used when integrating \u00b7 Rousseeuw & Croux 1993",
-  "settings.selection.src.trails": "every trail the app finds (from 0 to 16 per frame)",
-  "settings.selection.src.sky_rate":
-    "compared across frames with a different exposure \u00b7 Rousseeuw & Croux 1993",
-  "settings.selection.src.moon_altitude":
-    "from the horizon, when it rises: like the Moon rule",
-  "settings.selection.src.moon_illumination": "the Moon limit in Settings (ING rule)",
-  "settings.selection.formula.source":
-    "for all the setup's filters \u00b7 checked in Selection, on the frames",
-  "settings.selection.note":
-    "Frame selection starts from these values. There you change them only for the group you are looking at; here they are saved for everyone.",
-  "settings.selection.how": "How they work",
-  "settings.selection.how.mark": "threshold: frame to discard",
-  "settings.selection.how.hand": "by hand: always wins",
-  "settings.selection.how.group": "group: object, setup, filter, exposure, gain, offset, binning",
-  "settings.selection.how.relative": "relative to the group: dispersions from the median, default {k}",
-  "settings.selection.how.limit": "marginal: within one dispersion",
-  "settings.selection.how.here": "here: defaults for all groups",
-  "settings.selection.how.formula": "formula: all the measures",
-  "settings.selection.how.unmeasured": "not measured: out",
 }

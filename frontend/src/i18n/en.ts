@@ -24,7 +24,6 @@ import { enPlanner } from "./en-planner"
 import { enProgetti } from "./en-progetti"
 import { enRegistro } from "./en-registro"
 import { enRicerca } from "./en-ricerca"
-import { enSelezione } from "./en-selezione"
 import { enSito } from "./en-sito"
 import { enSolare } from "./en-solare"
 import { enSolver } from "./en-solver"
@@ -56,7 +55,6 @@ export const en = {
   ...enGiorni,
   ...enComponenti,
   ...enTelaio,
-  ...enSelezione,
   ...enProgetti,
   ...enCupola,
   ...enPlanner,
@@ -331,6 +329,7 @@ export const en = {
   "sky.9.what":
     "The constellations get lost and, to the naked eye, apart from the Pleiades no Messier object shows: only the Moon, the planets and the brightest clusters.",
   "kind.filter": "filter",
+  "action.undo": "\u21b6 Undo",
   "action.cancel": "Cancel",
   "action.close": "Close",
   "action.save": "Save",

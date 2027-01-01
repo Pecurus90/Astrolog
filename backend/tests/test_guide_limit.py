@@ -104,7 +104,7 @@ def test_each_night_has_one_vote_and_only_the_last_ten_count(banco):
         {"rms": None},  # il plugin non dice la guida
         {"perfetta": None},  # non misurato
         {"posa": 59.0},  # posa breve: la guida non si vede
-        {"set_aside": "moved"},  # scartato in Selezione
+        {"set_aside": "gone"},  # le sue ore sono uscite
     ],
 )
 def test_two_good_nights_are_not_enough(banco, terza):

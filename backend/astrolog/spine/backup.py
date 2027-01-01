@@ -18,11 +18,11 @@ from ..db.troubles import What
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
 from ..research import report_issue, report_template
-from ..selection import rewrite as selection_rewrite
 from . import (
     declarations,
     gear,
     gear_usage,
+    gone_frames,
     night_setup,
     previews,
     project_write,
@@ -126,7 +126,7 @@ def collect(
         ),
         **{
             table: rows(f"SELECT {', '.join(columns)} FROM {table} ORDER BY {', '.join(columns)}")  # noqa: S608
-            for table, columns in _SELECTION
+            for table, columns in _BY_KEY
             if this_machine or table not in _KEYED  # keys, as the services': they stay here
         },
         "projects": _projects(conn),
@@ -231,7 +231,7 @@ def has_answers(data: dict[str, Any]) -> bool:
 # Sections of the file that hold answers: any one filled makes a backup worth offering.
 _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
-    "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
+    "camera_biases", "previews", "projects",
     "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night", "rig_filters",
     "register_notes", "report_template", "report_issues", "push_devices", "phones",
     "solar_projects",
@@ -240,9 +240,9 @@ _ANSWERS: Final = (
 
 # Sections the offer counts together as answers; the others have a number of their own, or none.
 _COUNTED: Final = (
-    "declarations", "header_aliases", "camera_biases", "selection_rules", "selection_formulas",
-    "projects", "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night",
-    "rig_filters", "register_notes", "report_template", "report_issues", "push_devices",
+    "declarations", "header_aliases", "camera_biases", "projects",
+    "project_offer_answers", "nina_camera_start", "nina_computers", "rig_night", "rig_filters",
+    "register_notes", "report_template", "report_issues", "push_devices",
     "phones", "solar_projects",
 )  # fmt: skip
 
@@ -285,7 +285,7 @@ def restore(
         gear_usage.restore_rigs(conn)
         gear_usage.write_parts(conn)  # chosen parts and filters show without waiting a scan
         project_write.follow(conn)  # the projects that came back hold their frames at once
-    selection_rewrite.rewrite(conn)  # the rows and choices that came back judge at once
+    gone_frames.rewrite(conn)  # the answers that came back take their hours out at once
     if db_path is not None:  # after the commit: a rolled-back import keeps its photos
         previews.drop_unused(conn, db_path, replaced)
 
@@ -302,6 +302,14 @@ def _restore_config(conn: sqlite3.Connection, data: dict[str, Any], *, this_mach
         raise config.OutOfRangeError("moon_limit_pct")
 
 
+def _still_asked(declaration: dict[str, Any]) -> bool:
+    """False for an answer on a frame the app no longer asks: skipped, the others come back."""
+    return (
+        declaration["entity_type"] != declarations.EntityType.FRAME
+        or declaration["field"] in declarations.FRAME_FIELDS
+    )
+
+
 def _restore_answers(
     conn: sqlite3.Connection, data: dict[str, Any], now: str, *, this_machine: bool
 ) -> None:
@@ -313,7 +321,7 @@ def _restore_answers(
             " DO UPDATE SET target_key = excluded.target_key, standard = excluded.standard",
             (a["kind"], a["header_value"], a["target_key"], a.get("standard"), now),
         )
-    for d in data.get("declarations", []):
+    for d in filter(_still_asked, data.get("declarations", [])):
         conn.execute(
             "INSERT OR REPLACE INTO declarations(entity_type, entity_key, field, value,"
             " created_at) VALUES(?, ?, ?, ?, ?)",
@@ -326,7 +334,7 @@ def _restore_answers(
             (b["camera"], b["offset"], b["bias_adu"]),
         )
     stays_out = _stays_out(conn, this_machine=this_machine)
-    for table, columns in _SELECTION:  # the selection's rows, keyed by setup, filter and group
+    for table, columns in _BY_KEY:
         if table in stays_out:
             continue
         if table in ("report_template", "report_issues"):
@@ -405,11 +413,8 @@ def _restore_projects(conn: sqlite3.Connection, projects: list[dict[str, Any]]) 
         )
 
 
-# (table, columns) of the keyed answers: selection rules and formulas, offer answers, N.I.N.A.
-_SELECTION: Final = (
-    ("selection_rules", ("rig_key", "filter_key", "group_key", "draft", "measure", "enabled",
-                         "kind", "comparison", "amount")),
-    ("selection_formulas", ("rig_key", "filter_key", "group_key", "draft", "text", "enabled")),
+# (table, columns) of the keyed answers: offer answers, N.I.N.A., the setups' nights.
+_BY_KEY: Final = (
     # "Finito" in the first reading's question (ADR 0052)
     ("project_offer_answers", ("catalog_slug", "rig_key", "answered_at")),
     # the Moon, the Sun and the planets saved from the Planner (sistema-solare.md)

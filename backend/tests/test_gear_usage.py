@@ -60,7 +60,7 @@ def test_a_frame_set_aside_is_not_used_gear(client):
     prima = _pose(client)
     with db(client) as conn:
         conn.execute(
-            "UPDATE frames SET set_aside = 'deleted' WHERE id = ("
+            "UPDATE frames SET set_aside = 'gone' WHERE id = ("
             " SELECT f.id FROM frames f JOIN rigs g ON g.id = f.rig_id"
             " JOIN instruments c ON c.id = g.camera_id WHERE c.name = ? AND f.copy_of IS NULL"
             " ORDER BY f.id DESC LIMIT 1)",

@@ -11,10 +11,8 @@ from fastapi import APIRouter, Depends, Query, Request
 from ..clock import now_iso
 from ..db import config
 from ..pipeline import night_measures
-from ..selection import gone as gone_reader
-from ..selection import rewrite as selection_rewrite
 from ..site_of import home_tonight
-from ..spine import frame_proofs, project_ahead, project_read
+from ..spine import frame_proofs, gone_frames, project_ahead, project_read
 from ..spine import mosaic_proposals as mosaic_reader
 from ..spine import signature_page as gear_reader
 from ..spine import typeless as typeless_reader
@@ -93,7 +91,7 @@ def review(conn: sqlite3.Connection = Depends(get_db)) -> ReviewOut:
     gear_rows = gear_reader.by_signature(conn)
     typeless_rows = typeless_reader.by_folder(conn)
     undated_rows = page.undated_folders(conn)
-    gone = [GoneFrames(**asdict(g)) for g in gone_reader.by_object(conn)]
+    gone = [GoneFrames(**asdict(g)) for g in gone_frames.by_object(conn)]
     mosaic_rows = mosaic_reader.candidates(conn)
     mosaics = [MosaicCandidate(**asdict(m)) for m in mosaic_rows]
     pairs = lookalike.lookalikes(conn)
@@ -191,8 +189,7 @@ def apply(
         # after the write block, the rebuild opens its own transaction
         night_measures.rebuild(conn)
     if done.detached or body.gone:
-        selection_rewrite.rewrite(conn)  # out of their selection group too, and of the hours
-        state.behind.refresh_previews()  # and a group's reference with them (ADR 0051)
+        gone_frames.rewrite(conn)  # out of the hours, or back in them
     if body.unclear:  # "these coordinates are that site": its sky from the frames follows
         sky_follows(request)
     if body.projects:  # a project born from In corso: its group and next night, after the write

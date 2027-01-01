@@ -91,6 +91,14 @@ export const itMisure = {
   "measure.group.signal": "Segnale",
   "measure.group.background": "Fondo e pixel",
   "measure.group.moon_sun": "Luna e Sole",
+  "measure.name.fwhm": "FWHM",
+  "measure.name.eccentricity": "Eccentricit\u00e0",
+  "measure.name.stars": "Stelle",
+  "measure.name.sky_brightness": "Luminosit\u00e0 del cielo",
+  "measure.name.altitude": "Altezza",
+  "measure.name.moon_altitude": "Altezza della Luna",
+  "measure.name.sun_altitude": "Altezza del Sole",
+  "measure.unit.sqm": "SQM {v}",
   "measure.unit.noise": "\u00D7 rumore",
 
   // Il frame scelto.
@@ -116,7 +124,6 @@ export const itMisure = {
   // Frame per frame.
   "chart.section": "I grafici",
   "chart.title": "Frame per frame",
-  "chart.selection": "Apri Selezione dei frame",
   "chart.per.filter": "Un grafico per filtro",
   "chart.per.filter.label": "Grafici per filtro",
   "chart.low": "dal valore pi\u00F9 basso",

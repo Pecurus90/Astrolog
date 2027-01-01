@@ -1,9 +1,6 @@
 # Survivors of a changed function judged equivalent (ADR 0054 point 2): one per line,
 # <mutant name> <hash of its function, as tools/mutanti_diff.py prints it> <why no test can kill it>.
 # A changed function changes its hash: its line no longer counts and is judged again.
-astrolog.selection.rewrite.x_rewrite__mutmut_18 928b2b23ee a group's row id only ties its rows together: any start agrees
-astrolog.selection.rewrite.x_rewrite__mutmut_26 928b2b23ee a group's row id only ties its rows together: any start agrees
-astrolog.selection.rewrite.x_rewrite__mutmut_29 928b2b23ee _Group keeps its key and nobody reads it there
 astrolog.api.session_cookie.x_is_https__mutmut_4bdb3527eb6 XXXX does not start with https:// either
 astrolog.api.session_cookie.x_is_foreign__mutmut_13 52152ca1f9 XXXX has no ://, so the part after it is empty either way
 astrolog.api.access.x__is_short__mutmut_4 57b43c9ec9 XXXX is not decimal, as the empty string is not
@@ -30,7 +27,6 @@ astrolog.api.projects.x__picture__mutmut_2 9aba1e17fa a rig id NULL queries r.id
 astrolog.api.projects.x__picture__mutmut_20 9aba1e17fa only whether the page has a row is read: at offset 0 a limit of 2 has one exactly when a limit of 1 has
 astrolog.api.projects.x__picture__mutmut_22 9aba1e17fa the page's count of the rows of that key is above 0 exactly when its first page at offset 0 has a row
 astrolog.api.planner_stars.x_proposed_stars__mutmut_36 7ff8299766 panels enter only frames_left and the totals; a star row's filter, goal, exposure and N.I.N.A. numbers do not read them
-astrolog.selection.view.x_view__mutmut_113 645888a1fd _folders reads aside only by truth: None is falsy like False, same folder and same "to" key
 astrolog.spine.night_plan.x__asked__mutmut_12 0eb87ebf8d a candidate with panel_count <= 1 has panel 0 (night_sky._of_project), so with panel 0 asked c.panel == panel holds already
 astrolog.spine.night_plan.x__why_not__mutmut_19 bd42ceea48 None written into a numpy bool array is stored as False
 astrolog.spine.night_block.x__with_rounds__mutmut_23 eca2fd7207 a row is in mine or in rounds: mine.get answers the first, rounds.get finds the second, its default is never read

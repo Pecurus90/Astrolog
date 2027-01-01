@@ -88,7 +88,7 @@ export function ComandiDellaCupola({
           </div>
         )}
       </div>
-      <div className="al-riga al-spazio-2" role="group" aria-label={t("selection.frame.zoom")}>
+      <div className="al-riga al-spazio-2" role="group" aria-label={t("planner.dome.zoom")}>
         <button
           type="button"
           className="al-bottone al-bottone--tenue al-bottone--icona"

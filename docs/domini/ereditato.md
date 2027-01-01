@@ -134,8 +134,8 @@ non e' ancora nato.
 
 ## C. L'anteprima
 
-- La miniatura a punteggio composito del vecchio (`db/preview_select.py:12-42`) non si porta:
-  ogni frame ha la sua, e «uguale per tutti» segue il riferimento del gruppo (ADR 0050, 0051).
+- La miniatura a punteggio composito del vecchio (`db/preview_select.py:12-42`) non si porta; nessuna
+  anteprima del frame (ADR 0059).
 - **Resa**: mono -> autostretch deterministico; colore -> debayer col `BAYERPAT` **letto**, mai
   assunto -- `prodotto.md:193`.
 - **"Ultima notte" di un progetto mai ripreso e' `null`**, non una data antica --

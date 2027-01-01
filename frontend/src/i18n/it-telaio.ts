@@ -5,10 +5,8 @@
  */
 export const itTelaio = {
   "nav.plan": "Piano della notte",
-  "nav.selection": "Selezione dei frame",
   "nav.plan.sub": "in che ordine, stanotte",
   "nav.planner.sub": "cosa c\u2019\u00e8 da riprendere",
-  "nav.selection.sub": "togli i frame inutili",
   "nav.gear.sub": "telescopi, camere, filtri",
   "nav.archive.sub": "gli oggetti che hai ripreso",
   "nav.stats.sub": "ore, notti e qualit\u00e0",
@@ -18,7 +16,6 @@ export const itTelaio = {
   "frame.tabs.label": "Pagine dell'app",
   "frame.tabs.show": "{pagina}: mostra le pagine dell'app",
   "frame.more.menu": "Altre pagine",
-  "frame.title.selection": "Selezione",
   "frame.with": "{nome} \u{00b7} {stato}",
   // Stanotte (v70): la pastiglia e il pannello
   "frame.tonight.aria": "Stanotte a {sito}: sito, Luna e meteo",

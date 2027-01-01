@@ -79,77 +79,43 @@ def test_a_rename_moves_only_the_keys_that_carry_that_name(conn):
     }
 
 
-def _soglia(conn, rig_key, amount):
+def _risposta(conn, rig_key, quando):
     conn.execute(
-        "INSERT INTO selection_rules (rig_key, filter_key, group_key, draft, measure, enabled,"
-        " kind, comparison, amount) VALUES (?, '', '', 0, 'fwhm', 1, 'relative', '>', ?)",
-        (rig_key, amount),
+        "INSERT INTO project_offer_answers (catalog_slug, rig_key, answered_at)"
+        " VALUES ('m31', ?, ?)",
+        (rig_key, quando),
     )
 
 
-def _formula(conn, rig_key, text):
-    conn.execute(
-        "INSERT INTO selection_formulas (rig_key, filter_key, group_key, draft, text, enabled)"
-        " VALUES (?, '', '', 0, ?, 1)",
-        (rig_key, text),
-    )
-
-
-def _soglie(conn):
-    return [
-        *conn.execute("SELECT 'rule', rig_key, amount FROM selection_rules"),
-        *conn.execute("SELECT 'formula', rig_key, text FROM selection_formulas"),
-    ]
-
-
-def test_a_rename_carries_the_setups_selection_thresholds_with_it(conn):
-    """Issue #125: soglie e formula della Selezione stanno sotto la chiave del setup, come il nome.
-    Rinominata l'ottica, restano sue; senza seguirle tornerebbero le partenze in silenzio."""
-    banco(conn)
-    _soglia(conn, "Askar 103Apo|ASI120MM Mini|560.0", 2.5)
-    _formula(conn, "Askar 103Apo|ASI120MM Mini|560.0", "fwhm < 4")
-    _soglia(conn, "RC8|QHY268M|1624.0", 3.0)
-
-    setups.follow_rename(conn, "Askar 103Apo", "Askar 103 APO")
-
-    assert {tuple(r) for r in _soglie(conn)} == {
-        ("rule", "Askar 103 APO|ASI120MM Mini|560.0", 2.5),
-        ("formula", "Askar 103 APO|ASI120MM Mini|560.0", "fwhm < 4"),
-        ("rule", "RC8|QHY268M|1624.0", 3.0),
+def _risposte(conn):
+    return {
+        tuple(r) for r in conn.execute("SELECT rig_key, answered_at FROM project_offer_answers")
     }
 
 
-def test_after_a_rename_the_selection_groups_carry_the_new_key_at_once(conn):
-    """Una rinomina non rimette in coda frame: senza seguire anche i gruppi, Impostazioni e pagina
-    leggerebbero la chiave vecchia fino alla scansione dopo, e una soglia scritta li' tornerebbe
-    orfana (revisione di #125)."""
-    rig = banco(conn)
-    oggetto = conn.execute(
-        "INSERT INTO objects(catalog_slug, identity_confidence, created_at)"
-        " VALUES('prova-125', 'high', ?)",
-        (now_iso(),),
-    ).lastrowid
-    conn.execute(
-        "INSERT INTO selection_groups (object_id, rig_id, rig_key, filter_key, group_key, frames,"
-        " measured, discard, arcsec, draft) VALUES (?, ?, ?, '', 'g', 1, 0, 0, 0, 0)",
-        (oggetto, rig, "Askar 103Apo|ASI120MM Mini|560.0"),
-    )
-
-    setups.follow_rename(conn, "Askar 103Apo", "Askar 103 APO")
-
-    assert one(conn, "SELECT rig_key FROM selection_groups") == "Askar 103 APO|ASI120MM Mini|560.0"
-
-
-def test_a_merge_into_a_setup_with_its_own_thresholds_keeps_the_kept_ones(conn):
-    """Unione: il setup che resta ha gia' le sue soglie, e vincono le sue, come il nome; quelle
-    del setup che sparisce non restano orfane."""
+def test_a_rename_carries_the_answers_under_the_setups_key_with_it(conn):
+    """Issue #125: le risposte sotto la chiave del setup lo seguono, come il nome."""
     banco(conn)
-    _soglia(conn, "Askar 103Apo|ASI120MM Mini|560.0", 2.5)
-    _soglia(conn, "Askar 103 APO|ASI120MM Mini|560.0", 3.5)
+    _risposta(conn, "Askar 103Apo|ASI120MM Mini|560.0", "prima")
+    _risposta(conn, "RC8|QHY268M|1624.0", "altra")
 
     setups.follow_rename(conn, "Askar 103Apo", "Askar 103 APO")
 
-    assert {tuple(r) for r in _soglie(conn)} == {("rule", "Askar 103 APO|ASI120MM Mini|560.0", 3.5)}
+    assert _risposte(conn) == {
+        ("Askar 103 APO|ASI120MM Mini|560.0", "prima"),
+        ("RC8|QHY268M|1624.0", "altra"),
+    }
+
+
+def test_a_merge_into_a_setup_with_its_own_answers_keeps_the_kept_ones(conn):
+    """Unione: vincono le risposte del setup che resta, e quelle dell'altro non restano orfane."""
+    banco(conn)
+    _risposta(conn, "Askar 103Apo|ASI120MM Mini|560.0", "sparita")
+    _risposta(conn, "Askar 103 APO|ASI120MM Mini|560.0", "sua")
+
+    setups.follow_rename(conn, "Askar 103Apo", "Askar 103 APO")
+
+    assert _risposte(conn) == {("Askar 103 APO|ASI120MM Mini|560.0", "sua")}
 
 
 def test_a_key_that_is_not_three_pieces_is_left_alone(conn):

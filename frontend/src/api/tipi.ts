@@ -35,8 +35,6 @@ export type Range = Schemi["Range"]
 export type RigNumbers = Schemi["RigNumbers"]
 // A rig on the Gear page: its parts, how much it served, how much sky it frames.
 export type RigOnPage = Schemi["RigOnPage"]
-// A discard row as sent: measure, kind, comparison; for a group's draft or a setup's start.
-export type RuleIn = Schemi["RuleIn"]
 // An observing site in Impostazioni: coordinates, elevation, time zone, sky, horizon.
 export type SiteOut = Schemi["SiteOut"]
 // Answer of `GET /tonight`: the night date, site, Moon and sky bands; Dashboard and Planner.

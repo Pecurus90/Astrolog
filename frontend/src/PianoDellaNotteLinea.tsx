@@ -137,7 +137,7 @@ export function TestaDellaLinea({
               onClick={gesto(() => gesti("revert"))}
               className="al-bottone al-bottone--testo al-bottone--piccolo al-bottone--blocco al-bottone--a-sinistra al-piano__blocco-13"
             >
-              {t("selection.undo")}
+              {t("action.undo")}
             </a>
           )}
           <a

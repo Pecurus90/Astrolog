@@ -45,7 +45,6 @@ export const ICONE: Record<string, string> = {
   "/progetti": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
   "/statistiche": "M5 20V11M12 20V5M19 20v-6",
   "/piano-della-notte": "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5zM14 3h5M16.5 3v4",
-  "/selezione-dei-frame": "M4 5h16l-6 8v6l-4-2v-4z",
   "/planner": "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",
   "/attrezzatura": "M4 15l11-6 2 4-11 6zM9 17l-2 4M11 16l2 5",
   "/da-confermare": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6",
@@ -224,7 +223,7 @@ export function TestaTelefono({ comandi }: { comandi: Comandi }) {
   const quante = useRevisione().data?.to_confirm ?? 0
   const pastiglia = usePastiglia()
   const { aperto, tocca, segna } = comandi
-  const titolo = titoloDi(dove.pathname, true)
+  const titolo = titoloDi(dove.pathname)
   const dice = (
     <>
       <b
@@ -420,7 +419,6 @@ export function SegnoDellaScheda({ stato }: { stato: StatoScansione }) {
 const ICONE_MENU: Record<string, string> = {
   "/piano-della-notte": "M4 7h7M14 7h6M4 12h11M18 12h2M4 17h3M10 17h10",
   "/planner": "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z",
-  "/selezione-dei-frame": "M4 5h16v14H4zM4 15l4-4 3 3 4-5 5 6M8 9h.01",
   "/attrezzatura": "M3 14l12-6 2 4-12 6zM15 8l3-1.5 2 4-3 1.5M9 16l-2 5M11 15l2 6",
   "/progetti": "M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
   "/statistiche": "M5 20v-9M12 20V5M19 20v-7M3 20h18",

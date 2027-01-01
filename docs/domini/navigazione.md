@@ -52,7 +52,7 @@ Le prove del frontend si chiamano col loro titolo; stanno in `frontend/tests/sch
 di un menu col suo sottotitolo: Dashboard, **Pianifica** (Piano della notte e Planner, che da soli
 si confondevano), **Ricerca** se accesa in Impostazioni, Generale (`research_on`, accesa di
 fabbrica; spenta, l'indirizzo si apre lo stesso; [`ricerca.md`](ricerca.md)), Progetti, Notti,
-Meteo; in **Altro** Archivio, Statistiche, Selezione dei frame, Attrezzatura. Un menu e' acceso
+Meteo; in **Altro** Archivio, Statistiche, Attrezzatura. Un menu e' acceso
 quando la pagina aperta e' sua. Da confermare ha la sua pillola, Impostazioni l'ingranaggio. La
 **Carta del cielo non e' una pagina**: vive nel Planner (Marco, 10/11/2026). La prima pagina si
 chiama **Dashboard** (glossario del disegno). La **Torre di controllo** e' un tondo sempre in
@@ -147,7 +147,7 @@ Stanotte e' uscita (v70 vince).
 sotto la testa), Da confermare col conto e Cerca. In basso la **bolla di vetro**: chiusa e' la
 pagina; toccata si allarga su Dashboard, Notti, Archivio, Meteo e Altro, e una pagina fuori dalle
 cinque e' la sesta; mentre si scorre si richiude. Altro apre Progetti, Statistiche, Planner,
-Piano della notte, Selezione dei frame, Attrezzatura e Impostazioni, con la scansione in testa
+Piano della notte, Attrezzatura e Impostazioni, con la scansione in testa
 quando c'e'; il segno della scansione sta anche sulla scheda Altro. Telefono o desktop lo decide
 `useFormato()`: `?formato=` prima, poi la finestra sotto i 700 px. I bersagli sono da 44 px.
 

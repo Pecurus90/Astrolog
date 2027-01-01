@@ -115,7 +115,7 @@ def test_a_set_aside_frame_stays_the_projects_but_its_hours_leave(banco):
     conn, rig = banco
     p = _progetto(conn)
     tenuto = _frame(conn, rig)
-    scartato = _frame(conn, rig, set_aside="deleted")
+    scartato = _frame(conn, rig, set_aside="gone")
     copia = _frame(conn, rig, copy_of=tenuto)
 
     gear_usage.write(conn)

@@ -47,7 +47,7 @@ export const incerta = (testo: string): Giudizio => ({ esito: "incerta", segno: 
 
 /** "Altezza della Luna", with the body's article. */
 export function altezzaDi(e: Evento): string {
-  if (e.body === "sun") return t("selection.add.SoleAltezza")
+  if (e.body === "sun") return t("measure.name.sun_altitude")
   if (e.body === "moon") return t("measure.name.moon_altitude")
   return t("events.altitude.planet", { corpo: nomeDelCorpo(e.body) })
 }

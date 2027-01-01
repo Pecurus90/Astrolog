@@ -123,7 +123,7 @@ def test_a_pair_read_in_the_first_reading_is_asked_with_its_hours_and_framing(ba
     _frame(conn, rig, filtro_id=ha, local_night="2026-09-20")
     _frame(conn, rig, filtro_id=ha, local_night="2026-09-27")
     _frame(conn, rig, filtro_id=oiii, posa=600.0, local_night="2026-09-21")
-    _frame(conn, rig, filtro_id=oiii, set_aside="deleted", local_night="2026-09-30")
+    _frame(conn, rig, filtro_id=oiii, set_aside="gone", local_night="2026-09-30")
 
     gear_usage.write(conn)
 
@@ -141,7 +141,7 @@ def test_these_pairs_have_no_row(banco, caso):
     """Ha gia' un progetto (le ore sono sue); nessun frame che conta."""
     conn, rig = banco
     _lettura(conn)
-    _frame(conn, rig, set_aside="deleted" if caso == "tutti scartati" else None)
+    _frame(conn, rig, set_aside="gone" if caso == "tutti scartati" else None)
     if caso == "con progetto":
         conn.execute(
             "INSERT INTO projects (catalog_slug, rig_key, created_at) VALUES ('m-31', ?, 'ora')",
@@ -179,7 +179,7 @@ def test_nights_are_the_distinct_nights_of_the_frames_that_count(banco):
     _frame(conn, rig, local_night="2026-09-20")
     _frame(conn, rig, local_night="2026-09-20")
     _frame(conn, rig, local_night="2026-09-21")
-    _frame(conn, rig, local_night="2026-09-22", set_aside="deleted")
+    _frame(conn, rig, local_night="2026-09-22", set_aside="gone")
     _frame(conn, rig, oggetto=2)
 
     gear_usage.write(conn)
@@ -194,7 +194,7 @@ def test_a_frame_set_aside_does_not_move_the_framing(banco):
     conn, rig = banco
     _lettura(conn)
     _frame(conn, rig)
-    _frame(conn, rig, cielo=(M31[0] + 3.0, M31[1]), set_aside="deleted")
+    _frame(conn, rig, cielo=(M31[0] + 3.0, M31[1]), set_aside="gone")
 
     gear_usage.write(conn)
 

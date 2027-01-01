@@ -104,7 +104,7 @@ function CartaLuna({
   const tel = formato === "telefono"
   const cache = useQueryClient()
   const scrivi = useScriviImpostazioni(() => {
-    for (const k of ["moon-calendar", "weather", "tonight", "nights", "year", "selection", PIANI]) {
+    for (const k of ["moon-calendar", "weather", "tonight", "nights", "year", PIANI]) {
       void cache.invalidateQueries({ queryKey: [k] })
     }
   })

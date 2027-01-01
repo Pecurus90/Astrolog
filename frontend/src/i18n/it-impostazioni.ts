@@ -798,46 +798,4 @@ export const itImpostazioni = {
   "backup.found.title": "Backup trovato",
   "backup.found.question": "Ripristinare i dati salvati? Le cartelle si rileggono.",
   "backup.found.decline": "Inizia da zero",
-  // Impostazioni.dc.html, Selezione dei frame (v82, 151-172); gruppo con offset e binning (ADR 0050)
-  "settings.selection.sub": "le partenze delle soglie, per setup e filtro",
-  "settings.selection.failed": "Partenze non disponibili",
-  "settings.selection.empty":
-    "Nessun setup con frame misurati: le partenze si scelgono per setup e filtro. Scansiona le cartelle, poi torna qui.",
-  "settings.selection.under":
-    "{setup} \u00b7 {filtro} \u00b7 valgono per ogni gruppo di questo setup e filtro (oggetto, posa, guadagno, offset e binning), finch\u00e9 nella Selezione non le cambi per un gruppo.",
-  "settings.selection.cmp": "Confronto per {misura}",
-  "settings.selection.value": "Valore per {misura}",
-  "settings.selection.kind": "Come si conta {misura}",
-  "settings.selection.kind.group": "rispetto al gruppo",
-  "settings.selection.kind.setup": "rispetto al setup",
-  "settings.selection.kind.valueIn": "valore, in {u}",
-  "settings.selection.start": "partenza {soglia}{spenta} \u00b7 {fonte}",
-  "settings.selection.start.off": ", spenta",
-  "settings.selection.src.qn": "Rousseeuw & Croux 1993",
-  "settings.selection.src.eccentricity":
-    "solo le pi\u00f9 allungate: le allunga il setup \u00b7 Rousseeuw & Croux 1993",
-  // la tavola ripete "spenta": la riga lo dice gia' dalla partenza
-  "settings.selection.src.background": "cambia con la Luna \u00b7 Rousseeuw & Croux 1993",
-  "settings.selection.src.altitude": "come il Planner (di fabbrica 30°, massa d'aria 2, AAVSO)", // glifo-ok: gradi
-  "settings.selection.src.signal_weight":
-    "il peso con cui si integra \u00b7 Rousseeuw & Croux 1993",
-  "settings.selection.src.trails": "ogni scia trovata dall'app (da 0 a 16 per frame)",
-  "settings.selection.src.sky_rate":
-    "si confronta fra frame con posa diversa \u00b7 Rousseeuw & Croux 1993",
-  "settings.selection.src.moon_altitude":
-    "dall'orizzonte, quando sorge: come la regola della Luna",
-  "settings.selection.src.moon_illumination": "il limite della Luna delle Impostazioni (regola di ING)",
-  "settings.selection.formula.source":
-    "per tutti i filtri del setup \u00b7 si controlla nella Selezione, sui frame",
-  "settings.selection.note":
-    "La Selezione dei frame parte da questi valori. L\u00ec li cambi solo per il gruppo che guardi; qui si salvano per tutti.",
-  "settings.selection.how": "Come funzionano",
-  "settings.selection.how.mark": "soglia: frame da scartare",
-  "settings.selection.how.hand": "a mano: vince sempre",
-  "settings.selection.how.group": "gruppo: oggetto, setup, filtro, posa, gain, offset, binning",
-  "settings.selection.how.relative": "rispetto al gruppo: dispersioni dalla mediana, partenza {k}",
-  "settings.selection.how.limit": "al limite: entro una dispersione",
-  "settings.selection.how.here": "qui: partenze per tutti i gruppi",
-  "settings.selection.how.formula": "formula: tutte le misure",
-  "settings.selection.how.unmeasured": "non misurati: fuori",
 }

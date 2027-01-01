@@ -83,6 +83,14 @@ export const enMisure = {
   "measure.group.signal": "Signal",
   "measure.group.background": "Background and pixels",
   "measure.group.moon_sun": "Moon and Sun",
+  "measure.name.fwhm": "FWHM",
+  "measure.name.eccentricity": "Eccentricity",
+  "measure.name.stars": "Stars",
+  "measure.name.sky_brightness": "Sky brightness",
+  "measure.name.altitude": "Altitude",
+  "measure.name.moon_altitude": "Moon altitude",
+  "measure.name.sun_altitude": "Sun altitude",
+  "measure.unit.sqm": "SQM {v}",
   "measure.unit.noise": "\u00D7 noise",
 
   "shot.title": "Frame {i} of {n} \u00B7 {f}",
@@ -106,7 +114,6 @@ export const enMisure = {
 
   "chart.section": "The charts",
   "chart.title": "Frame by frame",
-  "chart.selection": "Open Frame selection",
   "chart.per.filter": "One chart per filter",
   "chart.per.filter.label": "Charts per filter",
   "chart.low": "from the lowest value",

@@ -164,7 +164,7 @@ def test_a_frame_set_aside_is_out_of_the_archive_and_of_the_answer(banco):
     conn, rig = banco
     _progetto(conn, finito="2026-02-12T21:30:00Z")
     _frame(conn, rig)
-    _frame(conn, 2, set_aside="deleted")  # un altro setup, scartato: nessuna riga
+    _frame(conn, 2, set_aside="gone")  # un altro setup, scartato: nessuna riga
 
     gear_usage.write(conn)
 

@@ -157,9 +157,8 @@ scansione.
 
 ## Cosa NON fa
 
-Non modifica, rinomina o cancella un FITS da sola: escludere un frame, spostarlo in `scartate/`
-ed eliminarlo e' un gesto dell'utente nella zona di selezione, con conferma, che sopravvive alle
-scansioni (ADR 0032, 0033). Non cataloga i file di calibrazione.
-Non sorveglia le cartelle in continuo. Non riparte da solo all'apertura. Non vota (ADR 0032).
+Non modifica, sposta, rinomina o cancella un FITS, nemmeno su richiesta: scegliere i frame e' dei
+programmi di elaborazione (ADR 0059). Non cataloga i file di calibrazione.
+Non sorveglia le cartelle in continuo. Non riparte da solo all'apertura. Non vota i frame (ADR 0059).
 Da confermare non risponde a un file solo, non annulla un'unione, non tiene la cronologia delle
 risposte e non chiede quale dei due file e' l'originale.

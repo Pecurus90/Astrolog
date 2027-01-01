@@ -19,7 +19,6 @@ ON_FINISH_FALLEN = "lavoro: on_finish dello stadio %s fallito"  # Log: a stage's
 RUN_FALLEN = "lavoro: errore di sistema, corsa interrotta"  # Log: a run stopped on an error.
 _BUSY = "un lavoro di sottofondo e' gia' in corso"  # Refusal: another job is running.
 _CLOSING = "l'app si sta chiudendo"  # Refusal: the job thread is closed, app shutting down.
-_RESET_BUSY = "reset con un lavoro in corso"  # Error: board reset while a job runs.
 
 # hands a job to the thread that runs it; False: that thread is closed
 type Launch = Callable[[Callable[[], None]], bool]
@@ -179,14 +178,6 @@ class Board:
         """Picked up at the next boundary between items."""
         with self._lock:
             self._stop_flag = True
-            return self._snapshot_locked()
-
-    def reset(self) -> Snapshot:
-        """Clears the board back to idle and returns the clean snapshot; raises while a job runs."""
-        with self._lock:
-            if not self._idle.is_set():
-                raise RuntimeError(_RESET_BUSY)
-            self.__init__(self._launch)
             return self._snapshot_locked()
 
     def snapshot(self) -> Snapshot:

@@ -270,6 +270,20 @@ def test_the_answers_keep_their_keys_and_the_folder_its_sample(conn, tmp_path):
     assert json.loads(campione) == [["dark/a.fits", "impronta-1"]]
 
 
+def test_an_answer_no_longer_asked_does_not_stop_the_others(conn):
+    """Lo Scarta a mano di prima (ADR 0059) si salta; le altre risposte tornano."""
+    di_prima = {"entity_type": "frame", "entity_key": "impronta-1", "created_at": "ora"}
+    data = {
+        "declarations": [
+            di_prima | {"field": "choice", "value": "discard"},
+            di_prima | {"field": "hours", "value": "keep"},
+        ]
+    }
+    backup.restore(conn, data)
+    righe = conn.execute("SELECT field, value FROM declarations").fetchall()
+    assert [tuple(r) for r in righe] == [("hours", "keep")]
+
+
 def test_a_restored_folder_keeps_its_name_and_its_retirement(conn, tmp_path, caplog, monkeypatch):
     """Una cartella torna col nome che le hai dato e, se l'avevi tolta, tolta; una che qui non si
     puo' scrivere (un nome non testo, da un sistema vecchio) resta fuori, e il log lo dice."""

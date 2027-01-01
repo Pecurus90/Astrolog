@@ -20,7 +20,7 @@ import pytest
 import porta
 from astrolog.spine import gear
 from astrolog.vocab.filters import Passband
-from conftest import by_name, db, insert_frame, write_light
+from conftest import by_name, db, insert_frame, one, write_light
 
 
 def _gear(client):
@@ -293,39 +293,33 @@ def test_a_merge_that_cannot_be_done_says_why_in_its_error(conn):
         gear.merge_filter(conn, nessuno, ha)
 
 
-def _soglia_del_filtro(conn, filter_key, amount):
+def _posto_in_ruota(conn, filter_key):
     conn.execute(
-        "INSERT INTO selection_rules (rig_key, filter_key, group_key, draft, measure, enabled,"
-        " kind, comparison, amount) VALUES ('A|B|500.0', ?, '', 0, 'fwhm', 1, 'relative', '>', ?)",
-        (filter_key, amount),
+        "INSERT INTO rig_filters (rig_key, position, filter_key, confirmed)"
+        " VALUES ('A|B|500.0', 0, ?, 1)",
+        (filter_key,),
     )
 
 
-def _soglie_dei_filtri(conn):
-    return {tuple(r) for r in conn.execute("SELECT filter_key, amount FROM selection_rules")}
-
-
-def test_a_renamed_filter_keeps_its_selection_thresholds(conn):
-    """Issue #125: la soglia della Selezione per setup e filtro sta sotto il nome del filtro;
-    rinominato, la soglia lo segue."""
+def test_a_renamed_filter_keeps_its_place_in_the_wheel(conn):
+    """Issue #125: cio' che e' scritto sotto il nome di un filtro lo segue quando cambia nome."""
     mio = _filtro_scritto(conn, "Filtro3", Passband.HA)
-    _soglia_del_filtro(conn, "filtro3", 2.5)
+    _posto_in_ruota(conn, "filtro3")
 
     gear.declare_filter(conn, mio, {"name": "Halpha 7nm"})
 
-    assert _soglie_dei_filtri(conn) == {("halpha 7nm", 2.5)}
+    assert one(conn, "SELECT filter_key FROM rig_filters") == "halpha 7nm"
 
 
-def test_a_merged_filter_leaves_the_kept_ones_thresholds(conn):
-    """Unito in un filtro che ha le sue soglie, vincono quelle del filtro che resta."""
+def test_a_merged_filter_leaves_its_place_to_the_kept_one(conn):
+    """Unito in un altro, anche: il posto in ruota passa al filtro che resta."""
     mio = _filtro_scritto(conn, "Filtro3", Passband.HA)
     ha = _filtro_scritto(conn, "Ha", Passband.HA)
-    _soglia_del_filtro(conn, "filtro3", 2.5)
-    _soglia_del_filtro(conn, "ha", 3.5)
+    _posto_in_ruota(conn, "filtro3")
 
     gear.merge_filter(conn, mio, ha)
 
-    assert _soglie_dei_filtri(conn) == {("ha", 3.5)}
+    assert one(conn, "SELECT filter_key FROM rig_filters") == "ha"
 
 
 def test_a_merge_writes_its_time_on_the_rule_and_on_the_frames_it_requeues(conn):

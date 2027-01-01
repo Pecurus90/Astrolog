@@ -1,7 +1,7 @@
 # 0009 -- Tutto automatico, manuale per eccezione; v1 e' un'app completa
 
 **Stato:** in vigore in parte; accettata. Superato da ADR 0033: lo scarto dei frame lo sceglie
-l'utente (ADR 0032), quindi "nessun accetta/scarta dei frame" non vale; un'impostazione nasce dove
+l'utente (ADR 0032, superato da ADR 0059: di nuovo "nessun accetta/scarta dei frame"); un'impostazione nasce dove
 una soglia non ha una convenzione unica (ADR 0013, 0020, 0023, 0032), quindi "impostazioni
 minime" non vale.
 

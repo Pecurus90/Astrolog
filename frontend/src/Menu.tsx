@@ -25,7 +25,6 @@ const ICONE: Record<string, string> = {
   "/statistiche": "statistiche",
   "/piano-della-notte": "piano",
   "/planner": "oggetto",
-  "/selezione-dei-frame": "selezione",
   "/attrezzatura": "attrezzatura",
 }
 

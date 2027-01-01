@@ -4,7 +4,6 @@ colonne	backend/astrolog/schema.sql	added_objects = mosaics: dec_deg, ra_deg
 colonne	backend/astrolog/schema.sql	added_objects = online_lookups: dec_deg, oname, ra_deg, resolver, type_code
 colonne	backend/astrolog/schema.sql	moon_nights = night_moons: dark_s, illumination_pct, moonless_dark_s, phase_key
 colonne	backend/astrolog/schema.sql	mosaics = online_lookups: dec_deg, ra_deg
-colonne	backend/astrolog/schema.sql	pipeline_previews = selection_references: curve
 colonne	backend/astrolog/schema.sql	pipeline_solutions = pipeline_sqm: catalogue
 colonne	backend/astrolog/schema.sql	project_measures = project_offers: frames
 colonne	backend/astrolog/schema.sql	project_offers = projects: cols, dec_deg, overlap_pct, ra_deg, rotation_deg, rows
@@ -69,30 +68,6 @@ conti	frontend/src/PlannerScheda.tsx	Math.min(90, h)
 conti	frontend/src/Ricerca.tsx	Math.max(0, voci.length - 1)
 conti	frontend/src/Ricerca.tsx	Math.min(i, 10)
 conti	frontend/src/Ricerca.tsx	Math.min(scelta, Math.max(0, voci.length - 1))
-conti	frontend/src/Selezione.tsx	[...con] .sort((a, b) => (a.values[misura] ?? 0) - (b.values[misura] ?? 0))
-conti	frontend/src/SelezioneAnteprima.tsx	Math.max(0, memoria.size - TENUTE)
-conti	frontend/src/SelezioneGrafico.tsx	Math.max( 0, frames.findIndex((f) => f.id === cur), )
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(...valori)
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(0, Math.min(frames.length - 1, iCur + d))
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(0, Math.min(frames.length - maxN, da))
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(0, Math.min(n - 1, Math.floor((xv - g.x0) / slot)))
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(1, n)
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(1.5, Math.min(14, slot * 0.62))
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(bw, g.bot - y)
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(d.i0, i)
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(d.i0, i)
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(g.top, Math.min(g.bot, Y(vc as number)))
-conti	frontend/src/SelezioneGrafico.tsx	Math.max(hi, soglia)
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(...valori)
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(14, slot * 0.62)
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(bw / 2, 4)
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(d.i0, i)
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(d.i0, i)
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(frames.length - 1, iCur + d)
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(frames.length - maxN, da)
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(g.bot, Y(vc as number))
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(lo, soglia)
-conti	frontend/src/SelezioneGrafico.tsx	Math.min(n - 1, Math.floor((xv - g.x0) / slot))
 conti	frontend/src/SezioneOggetti.tsx	Math.min(ALTRI, restano)
 conti	frontend/src/SezioneProgettiFiniti.tsx	Math.min(ALTRE, resto)
 conti	frontend/src/SezioneProgettiFiniti.tsx	[...offerte].sort(ORDINI[ordine])
@@ -122,14 +97,10 @@ costanti	backend/astrolog/api/review_page.py	SQL a mano: catalog_slug IS NOT NUL
 costanti	backend/astrolog/api/review_page.py	SQL a mano: object_id IS NOT NULL
 costanti	backend/astrolog/api/review_write.py	SQL a mano: is_none = 1
 costanti	backend/astrolog/api/scan.py	SQL a mano: retired_at IS NULL
-costanti	backend/astrolog/api/selection.py	SQL a mano: draft = 0
-costanti	backend/astrolog/api/selection_preview.py	SQL a mano: outcome = 'written'
 costanti	backend/astrolog/api/settings.py	SQL a mano: is_default = 1
 costanti	backend/astrolog/api/settings_nina.py	SQL a mano: kind = 'camera'
 costanti	backend/astrolog/api/sites.py	SQL a mano: is_default = 1
 costanti	backend/astrolog/catalog/load.py	SQL a mano: id = 1
-costanti	backend/astrolog/frame_previews.py	SQL a mano: outcome = 'written'
-costanti	backend/astrolog/frame_previews.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/levels.py | backend/astrolog/pipeline/noise.py | backend/astrolog/pipeline/pixels.py | backend/astrolog/pipeline/timeouts.py | backend/astrolog/robust.py | backend/astrolog/spine/project_offers.py | backend/astrolog/spine/project_panels.py | backend/astrolog/spine/research_events.py | backend/astrolog/weather/dew.py | frontend/src/dati.ts	20: BIWEIGHT_ITERATIONS = CUTOFF_POWER = MAX_ROUNDS = MIN_IMAGE_SIDE_PX = MIN_SOLVED = OVERLAP_PCT = OVERLAP_START_PCT = PER_VOLTA = TILT_PROBLEM_PCT = TRANSIT_ALT_DEG
 costanti	backend/astrolog/levels.py | backend/astrolog/pipeline/trails.py | backend/astrolog/weather/verdict.py	25: CLOUD_GO_MAX_PCT = MOON_GREY_PCT = RUN_WINDOW
 costanti	backend/astrolog/orbits/fetch.py	SQL a mano: id = 1
@@ -140,18 +111,11 @@ costanti	backend/astrolog/pipeline/cores.py | backend/astrolog/pipeline/psf_fit.
 costanti	backend/astrolog/pipeline/filters.py	SQL a mano: is_none = 0
 costanti	backend/astrolog/pipeline/filters.py	SQL a mano: kind = 'filter'
 costanti	backend/astrolog/pipeline/frame_card.py	SQL a mano: state = 'present'
-costanti	backend/astrolog/pipeline/frame_judgments.py	SQL a mano: outcome = 'solved'
 costanti	backend/astrolog/pipeline/frame_row.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/pipeline/inspection.py | backend/astrolog/pipeline/transparency.py	0.75: OUTER_SHARE = SATURATED_SHARE
-costanti	backend/astrolog/pipeline/measure.py	SQL a mano: outcome <> 'unreadable'
 costanti	backend/astrolog/pipeline/measure.py	SQL a mano: skip_reason IS NULL
 costanti	backend/astrolog/pipeline/measure.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/pipeline/night_measures.py	SQL a mano: state = 'present'
-costanti	backend/astrolog/pipeline/preview.py | backend/astrolog/spine/previews.py	1200: LONG_SIDE = LONG_SIDE_PX
-costanti	backend/astrolog/pipeline/preview_stage.py	SQL a mano: outcome <> 'unreadable'
-costanti	backend/astrolog/pipeline/preview_stage.py	SQL a mano: outcome = 'written'
-costanti	backend/astrolog/pipeline/preview_stage.py	SQL a mano: retired_at IS NULL
-costanti	backend/astrolog/pipeline/preview_stage.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/pipeline/reading.py	SQL a mano: frame_id IS NOT NULL
 costanti	backend/astrolog/pipeline/reading.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/pipeline/receipts.py	SQL a mano: gesture IS NOT NULL
@@ -161,30 +125,15 @@ costanti	backend/astrolog/pipeline/recognise.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/pipeline/scan.py	SQL a mano: frame_id IS NOT NULL
 costanti	backend/astrolog/pipeline/scan.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/pipeline/scan_history.py	SQL a mano: gesture IS NOT NULL
-costanti	backend/astrolog/pipeline/setup_rules.py | backend/astrolog/pipeline/shape.py | backend/astrolog/pipeline/solve.py | backend/astrolog/pipeline/trails.py | backend/astrolog/pipeline/transparency.py | backend/astrolog/spine/identify_score.py | backend/astrolog/units.py	0.05: DIRECTION_ALPHA = FINE_ANGLE_DEG = FOCAL_TOLERANCE = FOCUS_WORSE_SHARE = MIN_SPAN = SCALE_TOLERANCE = SEP_FLOOR_DEG
-costanti	backend/astrolog/pipeline/site_sky.py	SQL a mano: outcome = 'measured'
+costanti	backend/astrolog/pipeline/shape.py | backend/astrolog/pipeline/solve.py | backend/astrolog/pipeline/trails.py | backend/astrolog/pipeline/transparency.py | backend/astrolog/spine/identify_score.py | backend/astrolog/units.py	0.05: DIRECTION_ALPHA = FINE_ANGLE_DEG = FOCAL_TOLERANCE = MIN_SPAN = SCALE_TOLERANCE = SEP_FLOOR_DEG
 costanti	backend/astrolog/pipeline/sky_measure.py	SQL a mano: outcome = 'solved'
 costanti	backend/astrolog/pipeline/solve.py	SQL a mano: outcome = 'solved'
 costanti	backend/astrolog/pipeline/solve.py	SQL a mano: skip_reason IS NULL
 costanti	backend/astrolog/pipeline/solve.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/pipeline/sqm.py | backend/astrolog/pipeline/trails.py	0.35: DISK_SHARE = FLAGGED_SHARE
-costanti	backend/astrolog/pipeline/sqm_measure.py	SQL a mano: outcome = 'measured'
 costanti	backend/astrolog/pipeline/sqm_measure.py	SQL a mano: outcome = 'solved'
 costanti	backend/astrolog/pipeline/timeouts.py	SQL a mano: outcome = 'solved'
 costanti	backend/astrolog/pipeline/trails.py | backend/astrolog/spine/identify_bodies.py | backend/astrolog/spine/mosaic_geometry.py | backend/astrolog/spine/mosaic_weight.py	0.25: MIN_SHARE = POINTED_SIDE_FRACTION = RUN_SIDE_SHARE = SAME_POINTING_FRACTION
-costanti	backend/astrolog/robust.py | backend/astrolog/selection/rules.py	2.5: RELATIVE_QN = RELATIVE_START
-costanti	backend/astrolog/selection/aside.py	SQL a mano: state = 'present'
-costanti	backend/astrolog/selection/files.py	SQL a mano: draft = 0
-costanti	backend/astrolog/selection/files.py	SQL a mano: state = 'present'
-costanti	backend/astrolog/selection/gestures.py	SQL a mano: draft = 0
-costanti	backend/astrolog/selection/read.py	SQL a mano: draft = 0
-costanti	backend/astrolog/selection/read.py	SQL a mano: set_aside IS NULL
-costanti	backend/astrolog/selection/reference.py	SQL a mano: outcome = 'written'
-costanti	backend/astrolog/selection/shots.py	SQL a mano: draft = 0
-costanti	backend/astrolog/selection/shots.py	SQL a mano: outcome = 'solved'
-costanti	backend/astrolog/selection/starts.py	SQL a mano: draft = 0
-costanti	backend/astrolog/selection/view.py	SQL a mano: draft = 0
-costanti	backend/astrolog/selection/view.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/site_of.py	SQL a mano: is_default = 1
 costanti	backend/astrolog/spine/archive.py	SQL a mano: finished_at IS NULL
 costanti	backend/astrolog/spine/archive.py	SQL a mano: object_id IS NOT NULL
@@ -308,15 +257,12 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 -10px 40px rgba(0,0,0,.45)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 -12px 32px rgba(0,0,0,.35)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 -12px 40px rgba(0,0,0,.3)" for property "box-shadow" (declaration-property-value-disallowed-list)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 0 0 1px var(--linea),0 12px 30px rgba(0,0,0,.35)" for property "box-shadow" (declaration-property-value-disallowed-list)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 0 0 1px var(--linea),0 16px 40px rgba(0,0,0,.35)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 0 0 3px rgba(0,0,0,.45)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 0 0 3px rgba(0,0,0,.45)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 12px 30px rgba(0,0,0,.45)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 12px 32px rgba(0,0,0,.22)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 12px 32px rgba(0,0,0,.28),inset 0 0 0 1px var(--linea)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 12px 40px rgba(0,0,0,.3)" for property "box-shadow" (declaration-property-value-disallowed-list)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 14px 36px rgba(0,0,0,.35)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 14px 36px rgba(0,0,0,.35),inset 0 0 0 1px var(--linea)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 16px 40px rgba(0,0,0,.25)" for property "box-shadow" (declaration-property-value-disallowed-list)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	declaration-property-value-disallowed-list Disallowed value "0 16px 40px rgba(0,0,0,.3)" for property "box-shadow" (declaration-property-value-disallowed-list)
@@ -377,7 +323,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity E
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-arch__tondo-2" to come before selector "[data-formato="telefono"] .al-arch__tondo-2" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-attr__pillola-1" to come before selector "[data-formato="telefono"] .al-attr__pillola-1" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-attr__tondo-9" to come before selector "[data-formato="telefono"] .al-attr__tondo-9" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-bottone" to come before selector ".al-bottone:focus-visible" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-c-misure-frame__scelta .al-scelta__conto" to come before selector ".al-scelta__voce[aria-pressed="true"] .al-scelta__conto" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-c-misure-frame__scelta .al-scelta__voce" to come before selector ".al-scelta--segmentato.al-scelta--piccola .al-scelta__voce" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-c-misure-frame__segmentato .al-scelta__voce" to come before selector ".al-scelta--segmentato.al-scelta--piccola .al-scelta__voce" (no-descending-specificity)
@@ -405,7 +350,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity E
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-imp__pillola-1" to come before selector "[data-formato="telefono"] .al-imp__pillola-1" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-imp__pillola-2" to come before selector "[data-formato="telefono"] .al-imp__pillola-2" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-imp__pillola-3" to come before selector "[data-formato="telefono"] .al-imp__pillola-3" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-imp__sel-campi" to come before selector ".al-imp__sel-riga--spenta .al-imp__sel-campi" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-imp__tondo-1" to come before selector "[data-formato="telefono"] .al-imp__tondo-1" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-imp__tondo-2" to come before selector "[data-formato="telefono"] .al-imp__tondo-2" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-imp__tondo-3" to come before selector "[data-formato="telefono"] .al-imp__tondo-3" (no-descending-specificity)
@@ -460,19 +404,11 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity E
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"]" to come before selector "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"]" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"]" to come before selector "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"]" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-scelta.al-scelta--sottili.al-scelta--su-protagonista" to come before selector "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce" to come before selector "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce[aria-checked="true"]" to come before selector "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"]" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-sel__filtri .al-scelta__conto" to come before selector ".al-scelta__voce[aria-pressed="true"] .al-scelta__conto" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-sel__riga-41" to come before selector ".al-sel__colonna-21 > .al-sel__riga-41 ~ .al-sel__riga-41" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-sel__testo-2" to come before selector "[data-formato="telefono"] .al-sel__testo-2" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-sel__tondo-3" to come before selector "[data-formato="telefono"] .al-sel__tondo-3" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-sel__tondo-4" to come before selector "[data-formato="telefono"] .al-sel__tondo-4" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector ".al-stat__pillola-1" to come before selector "[data-formato="telefono"] .al-stat__pillola-1" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector "[data-formato="telefono"] .al-c-misure-frame__pannello .al-scelta__voce" to come before selector "[data-formato="telefono"] .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector "[data-formato="telefono"] .al-c-misure-frame__scelta .al-scelta__conto" to come before selector ".al-scelta--pillole .al-scelta__voce[aria-checked="true"] .al-scelta__conto" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector "[data-formato="telefono"] .al-c-misure-frame__scelta .al-scelta__voce" to come before selector "[data-formato="telefono"] .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector "[data-formato="telefono"] .al-c-misure-frame__segmentato .al-scelta__voce" to come before selector "[data-formato="telefono"] .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce" (no-descending-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector "[data-formato="telefono"] .al-imp__sel-filtri .al-scelta__voce" to come before selector "[data-formato="telefono"] .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector "[data-formato="telefono"] .al-misure__scelta .al-scelta__voce" to come before selector "[data-formato="telefono"] .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector "[data-formato="telefono"] .al-scelta--linguette .al-scelta__voce" to come before selector "[data-formato="telefono"] .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce" (no-descending-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-descending-specificity Expected selector "[data-formato="telefono"] .al-scelta--riempie .al-scelta__voce" to come before selector "[data-formato="telefono"] .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce" (no-descending-specificity)
@@ -489,7 +425,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Dupl
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-arch__testo-6" (no-duplicate-selectors)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-arch__tondo-2" (no-duplicate-selectors)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-attr__tondo-3" (no-duplicate-selectors)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-bottone" (no-duplicate-selectors)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-bottone.al-c-card-meteo__blocco-4" (no-duplicate-selectors)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-c-card-meteo__colonna-5" (no-duplicate-selectors)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-c-cerca__riga-5" (no-duplicate-selectors)
@@ -543,10 +478,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Dupl
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-notti__sito-fonte" (no-duplicate-selectors)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-prog__riga-18" (no-duplicate-selectors)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-scelta--risposta .al-scelta__voce[aria-checked="true"]" (no-duplicate-selectors)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-sel__barra" (no-duplicate-selectors)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-sel__barra--scartare" (no-duplicate-selectors)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-sel__legenda--scartare" (no-duplicate-selectors)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-sel__legenda--tenuto" (no-duplicate-selectors)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	no-duplicate-selectors Duplicate selector ".al-stat__riga-4" (no-duplicate-selectors)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "#fff" of "color" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "#fff" of "color" (scale-unlimited/declaration-strict-value)
@@ -569,10 +500,7 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.01em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.01em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.01em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.01em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.01em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.025em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.02em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.02em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.02em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-.02em" of "letter-spacing" (scale-unlimited/declaration-strict-value)
@@ -644,8 +572,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-6px" of "margin-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-6px" of "margin-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-6px" of "margin-top" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-6px" of "margin-top" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-6px" of "margin-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-8px" of "margin" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-8px" of "margin" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "-8px" of "margin" (scale-unlimited/declaration-strict-value)
@@ -691,20 +617,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "gap" (scale-unlimited/declaration-strict-value)
@@ -931,21 +843,11 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "margin" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "margin-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "margin-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "margin-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "margin-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "padding" (scale-unlimited/declaration-strict-value)
@@ -1026,7 +928,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "10px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11.5px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1100px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "110px" of "height" (scale-unlimited/declaration-strict-value)
@@ -1040,12 +941,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1180px" of "max-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "11px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -1168,8 +1063,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12.5px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "120px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "120px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "120px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "120px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "120px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "border-radius" (scale-unlimited/declaration-strict-value)
@@ -1192,8 +1085,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -1445,27 +1336,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "gap" (scale-unlimited/declaration-strict-value)
@@ -1757,7 +1627,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "padding-left" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "padding-right" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "12px" of "padding-top" (scale-unlimited/declaration-strict-value)
@@ -1798,21 +1667,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1360px" of "max-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1360px" of "max-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "13px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -2339,25 +2193,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "gap" (scale-unlimited/declaration-strict-value)
@@ -2401,9 +2236,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "height" (scale-unlimited/declaration-strict-value)
@@ -2427,8 +2259,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "margin-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "margin-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "margin-top" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "margin-top" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "padding" (scale-unlimited/declaration-strict-value)
@@ -2528,7 +2358,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "padding-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "padding-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "padding-top" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "padding-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "14px" of "width" (scale-unlimited/declaration-strict-value)
@@ -2552,18 +2381,10 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "150px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "150px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "150px" of "max-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "150px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "150px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "150px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "150px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "150px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -2659,7 +2480,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "15px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "162px" of "padding-left" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "border-radius" (scale-unlimited/declaration-strict-value)
@@ -2710,8 +2530,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -2762,9 +2580,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "gap" (scale-unlimited/declaration-strict-value)
@@ -2848,9 +2663,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "height" (scale-unlimited/declaration-strict-value)
@@ -2866,7 +2678,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "margin" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "margin" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "margin-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "padding" (scale-unlimited/declaration-strict-value)
@@ -2939,12 +2750,8 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "16px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "170px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "170px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "17px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "17px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "17px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "17px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "17px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -3029,8 +2836,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -3088,8 +2893,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "padding" (scale-unlimited/declaration-strict-value)
@@ -3121,9 +2924,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "18px" of "width" (scale-unlimited/declaration-strict-value)
@@ -3179,8 +2979,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1px" of "padding-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1px" of "padding-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1px" of "padding-top" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1px" of "padding-top" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1px" of "padding-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "1px" of "width" (scale-unlimited/declaration-strict-value)
@@ -3254,14 +3052,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "gap" (scale-unlimited/declaration-strict-value)
@@ -3308,7 +3098,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "20px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "210px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "220px" of "min-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "220px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "border-radius" (scale-unlimited/declaration-strict-value)
@@ -3343,9 +3132,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -3377,7 +3163,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "22px" of "height" (scale-unlimited/declaration-strict-value)
@@ -3440,7 +3225,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -3454,7 +3238,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "24px" of "gap" (scale-unlimited/declaration-strict-value)
@@ -3554,8 +3337,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "28px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -3743,15 +3524,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "height" (scale-unlimited/declaration-strict-value)
@@ -3780,17 +3552,12 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "padding-left" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "2px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3.5px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "300px" of "max-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "300px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "300px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "30px" of "font-size" (scale-unlimited/declaration-strict-value)
@@ -3841,9 +3608,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "min-height" (scale-unlimited/declaration-strict-value)
@@ -3858,8 +3622,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "32px" of "width" (scale-unlimited/declaration-strict-value)
@@ -3897,10 +3659,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "height" (scale-unlimited/declaration-strict-value)
@@ -3932,14 +3690,11 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "min-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "padding-left" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "padding-left" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "padding-left" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "padding-left" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "padding-left" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "36px" of "width" (scale-unlimited/declaration-strict-value)
@@ -4027,7 +3782,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "margin-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "margin-top" (scale-unlimited/declaration-strict-value)
@@ -4036,7 +3790,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "margin-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "min-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "3px" of "padding" (scale-unlimited/declaration-strict-value)
@@ -4087,7 +3840,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "40px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "40px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "40px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "40px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "40px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "40px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "40px" of "padding" (scale-unlimited/declaration-strict-value)
@@ -4128,7 +3880,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "font-size" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "font-size" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "height" (scale-unlimited/declaration-strict-value)
@@ -4176,17 +3927,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-height" (scale-unlimited/declaration-strict-value)
@@ -4295,10 +4035,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "min-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "44px" of "width" (scale-unlimited/declaration-strict-value)
@@ -4344,9 +4080,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "min-height" (scale-unlimited/declaration-strict-value)
@@ -4360,8 +4093,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "48px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "border-radius" (scale-unlimited/declaration-strict-value)
@@ -4374,12 +4105,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "gap" (scale-unlimited/declaration-strict-value)
@@ -4599,10 +4324,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "4px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
@@ -4648,13 +4369,11 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "min-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "56px" of "width" (scale-unlimited/declaration-strict-value)
@@ -4738,7 +4457,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "64px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "64px" of "min-height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "64px" of "min-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "64px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "64px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "64px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "64px" of "width" (scale-unlimited/declaration-strict-value)
@@ -4962,22 +4680,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "height" (scale-unlimited/declaration-strict-value)
@@ -4989,7 +4691,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "margin-bottom" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "margin-right" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "margin-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "margin-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "margin-top" (scale-unlimited/declaration-strict-value)
@@ -5059,9 +4760,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
@@ -5073,7 +4771,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding-right" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "padding-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "row-gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "6px" of "width" (scale-unlimited/declaration-strict-value)
@@ -5082,8 +4779,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "720px" of "max-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "720px" of "max-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "720px" of "max-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "72px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "72px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "72px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "74px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "760px" of "max-width" (scale-unlimited/declaration-strict-value)
@@ -5098,8 +4793,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "780px" of "max-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "78px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "78px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "7px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "7px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "7px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "7px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "7px" of "gap" (scale-unlimited/declaration-strict-value)
@@ -5129,7 +4822,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "80px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "820px" of "max-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "844px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "84px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "86px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "86px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "88px" of "min-height" (scale-unlimited/declaration-strict-value)
@@ -5137,8 +4829,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
@@ -5395,30 +5085,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "gap" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "height" (scale-unlimited/declaration-strict-value)
@@ -5498,12 +5164,9 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding-bottom" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding-right" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding-right" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "padding-top" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "width" (scale-unlimited/declaration-strict-value)
@@ -5515,16 +5178,11 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "8px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "90px" of "max-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "90px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "92px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "92px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "940px" of "min-width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "96px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "96px" of "min-width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "999px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "999px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "999px" of "border-radius" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "999px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "999px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "999px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "999px" of "border-radius" (scale-unlimited/declaration-strict-value)
@@ -5745,8 +5403,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "height" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "height" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "padding" (scale-unlimited/declaration-strict-value)
@@ -5758,8 +5414,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "padding" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "padding" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "width" (scale-unlimited/declaration-strict-value)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "width" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "9px" of "width" (scale-unlimited/declaration-strict-value)
@@ -5818,9 +5472,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity To
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in ".al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in ".al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"]", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in ".al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"]", maximum "0,3,0" (selector-max-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in ".al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce", maximum "0,3,0" (selector-max-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in ".al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce[aria-checked="true"]", maximum "0,3,0" (selector-max-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in ".al-sel__filtri .al-scelta__voce[aria-checked="true"] .al-scelta__conto", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce[aria-checked="true"] .al-scelta__conto", maximum "0,3,0" (selector-max-specificity)
@@ -5838,8 +5489,6 @@ fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity To
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"]", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"]", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista", maximum "0,3,0" (selector-max-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce", maximum "0,3,0" (selector-max-specificity)
-fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in "[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce[aria-checked="true"]", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/vecchio/consegna.css	selector-max-specificity Too high specificity in "[role="radiogroup"] button[role="radio"][aria-checked="true"]:not(.al-scelta__voce):not(.al-bottone--pieno)", maximum "0,3,0" (selector-max-specificity)
 fogli-severi	frontend/src/stili/vecchio/telefono.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "25px" of "border-radius" (scale-unlimited/declaration-strict-value)
 fogli-severi	frontend/src/stili/vecchio/telefono.css	scale-unlimited/declaration-strict-value Expected variable, function or keyword for "currentColor" of "color" (scale-unlimited/declaration-strict-value)
@@ -5854,11 +5503,6 @@ gemelle	backend/astrolog/api/models_projects.py | backend/astrolog/spine/planner
 gemelle	backend/astrolog/api/models_review.py | backend/astrolog/api/models_review_apply.py	BandOut = BandIn
 gemelle	backend/astrolog/api/models_review.py | backend/astrolog/spine/object_answer.py	ObjectAnswer = Answer
 gemelle	backend/astrolog/api/models_review_groups.py | backend/astrolog/spine/signature.py	GearAnswer = AnswerOnPage
-gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/api/selection_starts.py	DraftIn = StartRowsOut
-gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/api/selection_starts.py	ExpressionIn = StartExpressionOut
-gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/selection/gestures.py	DraftIn = Draft
-gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/selection/rules.py	RuleIn = Rule
-gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/selection/starts.py	DraftIn = Starts
 gemelle	backend/astrolog/api/models_site.py | backend/astrolog/api/models_weather.py	SkyKeyOut = MeteoblueKeyOut
 gemelle	backend/astrolog/api/models_site.py | backend/astrolog/spine/theme.py	ThemeNowOut = ThemeNow
 gemelle	backend/astrolog/api/models_tonight.py | backend/astrolog/api/models_weather.py	SkyPointOut = WeatherMoonPointOut
@@ -5871,10 +5515,7 @@ gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/weather/judge.
 gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/weather/judge.py	WeatherScaleOut = ScaleOut
 gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/weather/judge.py	WeatherSpanOut = Span
 gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/weather/judge.py	WeatherStepOut = Step
-gemelle	backend/astrolog/api/selection_starts.py | backend/astrolog/selection/gestures.py	StartRowsOut = Draft
-gemelle	backend/astrolog/api/selection_starts.py | backend/astrolog/selection/starts.py	StartRowsOut = Starts
 gemelle	backend/astrolog/ephemeris/moon.py | backend/astrolog/ephemeris/target.py	TrackPoint = Highest
-gemelle	backend/astrolog/selection/gestures.py | backend/astrolog/selection/starts.py	Draft = Starts
 grandezze	backend/astrolog/api/planner.py | backend/astrolog/levels.py	sampling in _setup_frame
 grandezze	backend/astrolog/api/review_page.py | backend/astrolog/spine/counts.py	integration_s in _found_cards
 grandezze	backend/astrolog/api/review_page.py | backend/astrolog/spine/counts.py	untimed in _found_cards
@@ -5952,7 +5593,6 @@ limiti	frontend/src/ImpostazioniCartelle.tsx	complexity Function 'esitoDellaSond
 limiti	frontend/src/ImpostazioniRiconoscitore.tsx	complexity Function 'CartaASTAP' has a complexity of N
 limiti	frontend/src/ImpostazioniRiconoscitore.tsx	complexity Function 'esitoDelPercorso' has a complexity of N
 limiti	frontend/src/ImpostazioniScansione.tsx	complexity Function 'CartaScansione' has a complexity of N
-limiti	frontend/src/ImpostazioniSelezione.tsx	complexity Function 'Scheda' has a complexity of N
 limiti	frontend/src/ImpostazioniServizi.tsx	complexity Function 'CartaServizio' has a complexity of N
 limiti	frontend/src/ImpostazioniSitiCielo.tsx	complexity Function 'CampoSqm' has a complexity of N
 limiti	frontend/src/ImpostazioniSitiCielo.tsx	complexity Function 'Via' has a complexity of N
@@ -6017,18 +5657,6 @@ limiti	frontend/src/ProgettiTelefono.tsx	complexity Function 'RigaProgettoTelefo
 limiti	frontend/src/Ricerca.tsx	complexity Function 'Ricerca' has a complexity of N
 limiti	frontend/src/RiepilogoComune.tsx	complexity Function 'righe' has a complexity of N
 limiti	frontend/src/Scansiona.tsx	complexity Function 'detto' has a complexity of N
-limiti	frontend/src/Selezione.tsx	complexity Arrow function has a complexity of N
-limiti	frontend/src/Selezione.tsx	complexity Async arrow function has a complexity of N
-limiti	frontend/src/Selezione.tsx	complexity Function 'Piena' has a complexity of N
-limiti	frontend/src/Selezione.tsx	max-statements Function 'Piena' has too many statements (N)
-limiti	frontend/src/SelezioneFile.tsx	complexity Function 'ChiediElimina' has a complexity of N
-limiti	frontend/src/SelezioneGrafico.tsx	complexity Arrow function has a complexity of N
-limiti	frontend/src/SelezioneGrafico.tsx	complexity Function 'Grafico' has a complexity of N
-limiti	frontend/src/SelezioneGrafico.tsx	max-statements Function 'Grafico' has too many statements (N)
-limiti	frontend/src/SelezioneRiquadro.tsx	complexity Function 'IlFrame' has a complexity of N
-limiti	frontend/src/SelezioneRiquadro.tsx	complexity Function 'sottoDi' has a complexity of N
-limiti	frontend/src/SelezioneSoglie.tsx	complexity Function 'Formula' has a complexity of N
-limiti	frontend/src/SelezioneSoglie.tsx	complexity Function 'RigaSoglia' has a complexity of N
 limiti	frontend/src/Sezione.tsx	complexity Function 'Sezione' has a complexity of N
 limiti	frontend/src/SezioneAttrezzatura.tsx	complexity Arrow function has a complexity of N
 limiti	frontend/src/SezioneAttrezzatura.tsx	complexity Arrow function has a complexity of N
@@ -6332,17 +5960,6 @@ tavole-codice	handoff/desktop/pagine/Progetti.dc.html	complexity Arrow function 
 tavole-codice	handoff/desktop/pagine/Progetti.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Progetti.dc.html	complexity Method 'renderValsN' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Progetti.dc.html	max-statements Method 'renderValsN' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Method 'formula' has a complexity of N
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Method 'renderValsN' has a complexity of N
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	max-statements Method 'formula' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	max-statements Method 'renderValsN' has too many statements (N)
 tavole-codice	handoff/desktop/pagine/Sistema.dc.html	max-statements Method 'renderVals' has too many statements (N)
 tavole-codice	handoff/desktop/pagine/Statistiche.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Statistiche.dc.html	complexity Arrow function has a complexity of N

@@ -26,7 +26,7 @@ FRAMING_COLUMNS = ("ra_deg", "dec_deg", "rotation_deg", "cols", "rows", "overlap
 _NIGHT = "COALESCE(n.night_date, f.local_night)"
 # the session's night row that `_NIGHT` reads
 _NIGHT_JOIN = "LEFT JOIN nights n ON n.id = f.night_id"
-# each project's last night of a frame that counts (selezione.md, "Le ore"; D4)
+# each project's last night of a frame that counts (D4)
 LAST_NIGHTS = f"""
 SELECT pf.project_id, MAX({_NIGHT}) FROM project_frames pf JOIN frames f ON f.id = pf.frame_id
 {_NIGHT_JOIN}
@@ -190,7 +190,7 @@ def write(conn: sqlite3.Connection) -> None:
             continue
         owned.append((frame["id"], project.id, panel))
         if frame["set_aside"] is not None or frame["id"] in stars:
-            continue  # it stays the project's, the hours leave it (selezione.md, "Le ore"; D4)
+            continue  # it stays the project's, the hours leave it (D4)
         project_offers.tally(hours[(project.id, panel, filter_key)], frame)
         if frame["night_id"] is not None:
             project_offers.tally(nights[(project.id, frame["night_id"])], frame)

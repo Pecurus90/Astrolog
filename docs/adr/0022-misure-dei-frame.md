@@ -61,7 +61,7 @@ che resta nasce coi test.
 9. Il Bortle del sito dalle misure: l'app propone, l'utente sceglie (`domini/sito.md`).
 
 **I giudizi** (Marco, 18/10/2026): misura per misura, per frame, notte e produzione (mediana);
-nessun voto d'insieme e nessuno scarto (lo sceglie l'utente, ADR 0032); dove manca il dato, tace.
+nessun voto d'insieme e nessuno scarto (ADR 0059); dove manca il dato, tace.
 
 - **FWHM in secondi d'arco**, fasce dal consenso dei forum (32 casi, 18/10/2026): sotto 2"
   eccellente ("Below 2 is advanced imager in great skies", cloudynights.com/forums/topic/644278),
@@ -86,7 +86,7 @@ nessun voto d'insieme e nessuno scarto (lo sceglie l'utente, ADR 0032); dove man
 - **Backfocus dai frame: no** (Marco): da un frame il verso non e' affidabile.
 
 **Unita'**: FWHM e HFD sempre in secondi d'arco e pixel; il giudizio usa i secondi, il
-campionamento i pixel. **Dove**: Notti, Archivio, Statistiche, Selezione dei frame; la scheda
+campionamento i pixel. **Dove**: Notti, Archivio, Statistiche; la scheda
 dell'oggetto no (Marco).
 
 ## Conseguenze

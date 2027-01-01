@@ -54,7 +54,7 @@ def test_a_set_aside_frame_leaves_the_medians(conn, world):
     p = _progetto(conn)
     _misurato(conn, world, p, 2.0, 0.3)
     scartato = _misurato(conn, world, p, 9.0, 0.9)
-    conn.execute("UPDATE frames SET set_aside = 'moved' WHERE id = ?", (scartato,))
+    conn.execute("UPDATE frames SET set_aside = 'gone' WHERE id = ?", (scartato,))
     night_measures.rebuild(conn)
     assert _misure(conn)[p]["fwhm_px"] == 2.0
 

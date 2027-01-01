@@ -17,6 +17,7 @@ export const itCupola = {
   "planner.dome.show.names": "Nomi",
   "planner.dome.show.minimum": "Altezza minima",
   "planner.dome.show.numbers": "Numeri della lista",
+  "planner.dome.zoom": "Ingrandimento",
   "planner.dome.away": "Allontana",
   "planner.dome.closer": "Avvicina",
   "planner.dome.loading": "Preparo il cielo\u2026",

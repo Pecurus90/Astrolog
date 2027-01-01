@@ -13,7 +13,6 @@ from ..clock import now_iso
 from ..db import config
 from ..db.transaction import transaction
 from ..orbits import fetch
-from ..selection import rewrite as selection_rewrite
 from ..site_of import Site, home_site, home_tonight
 from ..solver import (
     NO_SOLVER,
@@ -184,14 +183,12 @@ def write_settings(
             _what_follows(conn, body.values.keys())
     except ValueError as err:
         raise HTTPException(status_code=422, detail={"code": "wrong_type"}) from err
-    _after_commit(conn, request, body.values)
+    _after_commit(request, body.values)
     return _out(conn)
 
 
-def _after_commit(conn: sqlite3.Connection, request: Request, values: dict[str, Any]) -> None:
-    """What follows the written keys outside their transaction: selection, sky, orbits."""
-    if config.SELECTION_KEYS & values.keys():
-        selection_rewrite.rewrite(conn)  # its own transaction: Moon and altitude rows' starts
+def _after_commit(request: Request, values: dict[str, Any]) -> None:
+    """What follows the written keys outside their transaction: sky, orbits."""
     if config.MOON_KEYS & values.keys():
         sky_follows(request)  # the floor moves every night's dark without the Moon: behind
     if values.get(fetch.SETTING) == 1:

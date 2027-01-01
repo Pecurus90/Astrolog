@@ -44,7 +44,7 @@ from .scan import sky_follows
 
 router = APIRouter(prefix="/api/v1", tags=["sites"])
 
-# The nights shown: one all set aside is not (selezione.md, "Le ore").
+# The nights shown: one all out of the hours is not (spina-scan.md, "Un file che sparisce").
 _SELECT = f"""
 SELECT s.id, s.name, s.latitude, s.longitude, s.coords_source, s.elevation_m, s.timezone,
        s.sky_sqm, s.elevation_source, s.sky_source, s.sky_nights, s.is_default, s.mpc_code,

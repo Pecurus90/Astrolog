@@ -328,7 +328,7 @@ Lo scrive la scansione (anche quella automatica sul NAS), non la lettura. Un fra
 stesso oggetto, stesso setup e centro risolto dentro il campo del progetto o del pannello; senza
 soluzione, o col campo del setup non ancora misurato, conta per nome, senza pannello; un centro
 nella striscia comune a due pannelli va al centro piu' vicino. Conta ogni grezzo; le ore escludono
-gli scartati (selezione.md, "Le ore"). Lo scrittore e' `spine/project_frames.py`, con l'uso
+quelli usciti dai conti (spina-scan.md, «Un file che sparisce»). Lo scrittore e' `spine/project_frames.py`, con l'uso
 dell'attrezzatura: tabelle `project_frames` e `project_hours`. Dashboard e Progetti leggono lo
 stesso numero. Un'ottica, una camera o un filtro rinominati o uniti portano con se' progetti e
 obiettivi; nell'unione vincono quelli del pezzo che resta (#125). Il nome

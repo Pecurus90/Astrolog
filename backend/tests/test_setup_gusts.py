@@ -9,7 +9,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from astrolog.pipeline import behind, frame_suggestions, setup_gusts
+from astrolog.pipeline import behind, setup_gusts
+from astrolog.spine import gone_frames
 from conftest import insert_frame, one
 
 CALM, C = 2.0, 4e-5
@@ -238,13 +239,13 @@ def test_the_limits_past_the_strongest_gust_stay_unsaid(conn):
     assert (calm, uncertain, unusable, hours) == (pytest.approx(CALM), _expected()[1], None, 10)
 
 
-def test_behinds_round_rebuilds_the_gusts_even_when_the_suggestions_fall(conn, monkeypatch):
-    """A fine giro di Behind, dopo le regole fra frame; una caduta di quelle non le ferma."""
+def test_behinds_round_rebuilds_the_gusts_even_when_the_work_before_falls(conn, monkeypatch):
+    """A fine giro di Behind, dopo i frame senza file; una caduta di quelli non le ferma."""
 
     def falls(_conn):
         raise RuntimeError
 
-    monkeypatch.setattr(frame_suggestions, "rebuild", falls)
+    monkeypatch.setattr(gone_frames, "rewrite", falls)
     site = _site(conn)
     _weather(conn, site, GUSTS)
     rig = _rig(conn)

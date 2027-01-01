@@ -366,29 +366,14 @@ con "il valore cambia anche con la direzione del cielo" accanto, e "nessun frame
 questa notte" quando manca; una camera a colori senza bias non ha SQM e dice "serve il bias
 della camera", col rimando a "Bias (ADU)" in Attrezzatura. Parole del campionamento ancora da
 approvare sulla tavola: "sottocampionata", "ideale",
-"sovracampionata". Dove si vedono: Notti, Archivio, Statistiche, Selezione dei frame; la scheda
+"sovracampionata". Dove si vedono: Notti, Archivio, Statistiche; la scheda
 dell'oggetto no. Un frame non misurabile (altro programma, riscritto, rotto, `.fz`) conta in "su
 112 di 120", senza parole ne' segno (Marco, 8/11/2026: i programmi letti li dice il README).
 
-## Le regole fra frame (ADR 0039)
+## Le raffiche per setup (ADR 0039)
 
-Dal passo 40.7 le scrive la pipeline a fine giro di Behind (`pipeline/frame_suggestions.py`):
-un suggerimento di scarto per frame al massimo (prima eccentricita', poi nuvole), una nota per
-gruppo; solo originali light con un setup; nessuna pagina le legge ancora. Nessuna misura cambia.
-
-- **Soglia relativa**: mediana ± 2,5 Qn (`robust.relative_bounds`), tace sotto 10 valori e a Qn
-  zero; fonti accanto ai numeri in `robust.py` (Rousseeuw e Croux 1993, robustbase 0.99-7).
-- **Eccentricita'** sul setup, tutte le notti: fuori sopra mediana + 2,5 Qn, una coda; avviso
-  "stelle allungate" se la mediana supera 0,6 (b/a 0,8).
-- **Segnale basso** (le "nuvole" del manuale di DSPX, `pre-processing.html` 9.2.4, metodo e mai
-  codice): peso del segnale PSF sotto meta' della mediana del gruppo, o stelle sotto la soglia
-  relativa bassa. Gruppo DSPX: setup, filtro, posa, guadagno, offset, binning, **notti unite** (su
-  LBN 576 di Marco prende tutti e 79 i frame che DSPX lascia fuori; per notte nessuno). Sul banco
-  13 dei 14 sono cielo basso, non nuvole (Bouguer): a schermo "segnale basso" (Marco, 29/11/2026).
-  Oltre un terzo del gruppo (stesso manuale) la regola tace e lo dice nella nota.
-- **Raffiche per setup**: FWHM² = calma² + c v⁴ per ora dello storico, Theil-Sen (ADR 0039).
-- **Oggetto basso**: riga Altezza della Selezione da `planner_alt_deg` (Issue #141; via 30/45).
-- **Giudizi di gruppo** (ADR 0050, `pipeline/frame_judgments.py`); letti al 40.1 e col porting.
+FWHM² = calma² + c v⁴ per ora dello storico, Theil-Sen (`pipeline/setup_rules.py`, scritte a fine
+giro). Nessuna regola fra frame: scegliere quali tenere e' dei programmi di elaborazione (ADR 0059).
 
 ## Cosa non fa ancora, e con cosa arrivera'
 

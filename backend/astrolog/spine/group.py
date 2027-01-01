@@ -12,10 +12,17 @@ from functools import partial
 from ..clock import night_date, now_iso
 from ..db.transaction import transaction
 from ..events import Event, receipt
-from ..pipeline import frame_judgments, night_measures, sky_measure
-from ..selection import rewrite as selection_rewrite
+from ..pipeline import night_measures, sky_measure
 from ..site_of import Site, Sites, known_sites, site_at
-from . import announced_hours, archive_criteria, gear_usage, mosaic, night_moons, undated
+from . import (
+    announced_hours,
+    archive_criteria,
+    gear_usage,
+    gone_frames,
+    mosaic,
+    night_moons,
+    undated,
+)
 from . import group_store as store
 from .stage_run import FrameError, frame_safely, watched
 from .stages import StageName, StageStatus, ready, set_status
@@ -65,8 +72,7 @@ def group_frames(conn: sqlite3.Connection) -> Iterator[Event]:
                 archive_criteria.write(conn)
             sky_measure.follow_sites(conn, now_iso())  # the nights just made may say where
             night_measures.rebuild(conn)
-            frame_judgments.rebuild(conn)  # a frame changed night: its night's judgments
-            selection_rewrite.rewrite(conn)  # and its group in the selection
+            gone_frames.rewrite(conn)
             try:  # the Moon of the nights just made: if it falls, only the Moon waits
                 night_moons.refresh(conn)
             except Exception:

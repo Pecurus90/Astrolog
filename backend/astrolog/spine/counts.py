@@ -189,7 +189,7 @@ class Scope:
         return "".join(f" AND {p}" for p in parts), values
 
 
-# A night on `n` whose frames the Selection all set aside leaves the lists; one with no frame yet
+# A night on `n` whose frames are all out of the hours leaves the lists; one with no frame yet
 # (declared, waiting for a stage) stays as before.
 SHOWN_NIGHT = (
     "(NOT EXISTS (SELECT 1 FROM frames a WHERE a.night_id = n.id AND a.set_aside IS NOT NULL)"

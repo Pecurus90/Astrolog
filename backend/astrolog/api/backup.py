@@ -37,8 +37,7 @@ _USER_WRITES = re.compile(
     r"|research/campaigns-key|research/register/objects/\d+/words"
     r"|research/report/(template|issue)"
     r"|sites(/\d+(/default|/sky/use|/sky/dismiss|/horizon(/points|/point|/margin)?|/mpc-code)?)?|folders|folders/\d+(/move)?|projects(/\d+|/offers/(finished|later))?|solar-projects(/\d+)?"
-    r"|backup/(restore|import)|archive/preview"
-    r"|selection/frames/\d+/choice|selection/group/(draft|apply|rules))$"
+    r"|backup/(restore|import)|archive/preview)$"
 )
 
 

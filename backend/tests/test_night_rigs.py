@@ -83,7 +83,7 @@ def test_copies_and_frames_set_aside_do_not_count(world):
     """Gli stessi frame della pagina Notti."""
     first = shot(world)
     world.shot(3.0, copy_of=first)
-    world.conn.execute("UPDATE frames SET set_aside = 'moved' WHERE id = ?", (shot(world),))
+    world.conn.execute("UPDATE frames SET set_aside = 'gone' WHERE id = ?", (shot(world),))
     assert rows(world, "night_rig_shots", "frames") == [(1,)]
 
 

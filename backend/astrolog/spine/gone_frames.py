@@ -1,17 +1,42 @@
 """Frames whose files are in no registered folder any more (spina-scan.md, "Un file che sparisce"):
-one question per object on their hours; the answer goes on each frame's fingerprint."""
+one question per object on their hours; the yes takes them out of every count."""
 
 import json
 import sqlite3
 from dataclasses import dataclass
 
 from ..db.replace_table import replace_rows
-from ..pipeline import roots
+from ..db.transaction import transaction
+from ..pipeline import night_measures, roots
 from ..pipeline.changes import PASSING
-from ..spine import counts
-from ..spine import declarations as decl
-from ..spine import objects as obj
-from . import aside
+from . import archive_criteria, counts, gear_usage, typeless_folders
+from . import declarations as decl
+from . import objects as obj
+
+# Originals with a copy's file on the disk: not without files.
+_COPY_PRESENT = """
+SELECT c.copy_of FROM frames AS c JOIN pipeline_files AS cp ON cp.frame_id = c.id
+WHERE cp.gone_scan_id IS NULL AND c.copy_of IS NOT NULL
+"""
+
+# Out of the hours: the user said so, and no file of the frame or of a copy came back.
+_MARK = f"""
+UPDATE frames SET set_aside = CASE
+  WHEN EXISTS (SELECT 1 FROM pipeline_frames AS fr JOIN declarations AS dc
+      ON dc.entity_type = '{decl.EntityType.FRAME}' AND dc.entity_key = fr.fingerprint
+      AND dc.field = '{decl.FRAME_HOURS}'
+      WHERE fr.id = frames.id AND dc.value = '{decl.HoursAnswer.DROP}')
+    AND NOT EXISTS (SELECT 1 FROM pipeline_files AS p WHERE p.frame_id = frames.id
+      AND p.gone_scan_id IS NULL)
+    AND frames.id NOT IN ({_COPY_PRESENT}) THEN 'gone'
+END
+WHERE id IN (SELECT fr.id FROM declarations AS dc JOIN pipeline_frames AS fr
+    ON fr.fingerprint = dc.entity_key WHERE dc.entity_type = '{decl.EntityType.FRAME}'
+    AND dc.field = '{decl.FRAME_HOURS}'
+  UNION SELECT id FROM frames WHERE set_aside IS NOT NULL)
+"""  # noqa: S608 - constants of declarations
+
+_OUT = "SELECT id FROM frames WHERE set_aside IS NOT NULL"  # The frames out of the hours.
 
 _PASSING = ", ".join(f"'{why}'" for why in sorted(PASSING))  # Skips read again, as SQL text.
 
@@ -73,12 +98,12 @@ JOIN pipeline_frames AS fr ON fr.id = f.id
 LEFT JOIN declarations AS dc ON dc.entity_type = '{decl.EntityType.FRAME}'
   AND dc.entity_key = fr.fingerprint AND dc.field = '{decl.FRAME_HOURS}'
 WHERE f.asks_type = 0 AND ({counts.COUNTED} OR dc.value = '{decl.HoursAnswer.DROP}')
-  AND f.id NOT IN ({aside.COPY_PRESENT})
+  AND f.id NOT IN ({_COPY_PRESENT})
   AND (dc.value IS NOT NULL OR (lost.scan_id IN (SELECT id FROM sure)
     AND NOT EXISTS (SELECT 1 FROM unnamed)
     AND NOT EXISTS (SELECT 1 FROM pipeline_files AS p WHERE p.frame_id = f.id
       AND {_OWN} IN (SELECT name FROM unread))))
-"""  # noqa: S608 - constants of roots, counts, aside and declarations
+"""  # noqa: S608 - constants of roots, counts and declarations
 
 _COLUMNS = ("frame_id", "answer")  # Columns of the table of frames without files.
 
@@ -112,9 +137,31 @@ class GoneGroup:
     nights: list[str]
 
 
-def write(conn: sqlite3.Connection) -> None:
-    """Caller's transaction, after `aside.mark`: the question's frames written again."""
-    replace_rows(conn, "gone_frames", _COLUMNS, conn.execute(_GONE).fetchall())
+def mark(conn: sqlite3.Connection) -> bool:
+    """Caller's transaction. True: a frame left the hours or came back."""
+    before = set(conn.execute(_OUT).fetchall())
+    conn.execute(_MARK)
+    return set(conn.execute(_OUT).fetchall()) != before
+
+
+def rewrite(conn: sqlite3.Connection) -> None:
+    """Which frames are out and which to ask, after a scan, a stage or an answer; the hours the
+    pages read are written again only when a frame left them or came back."""
+    with transaction(conn):
+        recount = mark(conn)
+        replace_rows(conn, "gone_frames", _COLUMNS, conn.execute(_GONE).fetchall())
+    if recount:
+        _recount(conn)
+
+
+def _recount(conn: sqlite3.Connection) -> None:
+    """The same writers as the end of a stage round, without waiting for one."""
+    with transaction(conn):
+        gear_usage.write(conn)
+        typeless_folders.write(conn)
+    with transaction(conn):  # a writer between its reads would leave stale counts fresh
+        archive_criteria.write(conn)
+    night_measures.rebuild(conn)
 
 
 def _key(row: sqlite3.Row) -> str:

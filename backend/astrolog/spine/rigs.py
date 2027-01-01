@@ -474,7 +474,7 @@ def follow_rename(
     ).fetchall()
     with_spacers = {r["entity_key"] for r in rows if r["field"].startswith(SPACER_FIELD)}
     with_wheel = {r["entity_key"] for r in rows if r["field"] in _WHEEL_FIELDS}
-    for key in name_keyed_rigs(conn):  # the selection's thresholds too (#125)
+    for key in name_keyed_rigs(conn):  # the answers under its key too (#125)
         if (moved := renamed_rig_key(key, old_name, new_name)) is not None:
             if moved != key and rig_filters.read(conn, moved):
                 rig_filters.write(conn, key, [])  # the kept rig's places win whole

@@ -1,10 +1,8 @@
 /** The **v76 frame**'s texts, translated from `it-telaio.ts`. */
 export const enTelaio = {
   "nav.plan": "Night plan",
-  "nav.selection": "Frame selection",
   "nav.plan.sub": "in what order, tonight",
   "nav.planner.sub": "what there is to shoot",
-  "nav.selection.sub": "take out the useless frames",
   "nav.gear.sub": "telescopes, cameras, filters",
   "nav.archive.sub": "the objects you have shot",
   "nav.stats.sub": "hours, nights and quality",
@@ -14,7 +12,6 @@ export const enTelaio = {
   "frame.tabs.label": "App pages",
   "frame.tabs.show": "{pagina}: show the app pages",
   "frame.more.menu": "More pages",
-  "frame.title.selection": "Selection",
   "frame.with": "{nome} \u{00b7} {stato}",
   "frame.tonight.aria": "Tonight at {sito}: site, Moon and weather",
   "frame.tonight.nosite": "No site: add one in Settings",

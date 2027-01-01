@@ -16,7 +16,6 @@ from ..clock import now_iso
 from ..db.transaction import transaction
 from ..ephemeris import in_field, minor
 from ..events import Event, receipt
-from ..selection import rewrite as selection_rewrite
 from ..site_of import home_site
 from ..units import angular_separation_deg
 from ..vocab.bodies import added_of_slug, minor_named, minor_slug
@@ -28,6 +27,7 @@ from . import (
     archive_criteria,
     body_names,
     gear_usage,
+    gone_frames,
     identify_bodies,
     object_answer,
     object_candidates,
@@ -177,7 +177,7 @@ def _at_round_end(conn: sqlite3.Connection) -> None:
     with transaction(conn):
         previews.follow_names(conn, object_answer.CORRECTION, object_answer.NAME)
     object_candidates.write(conn)
-    selection_rewrite.rewrite(conn)  # and its selection group
+    gone_frames.rewrite(conn)  # asked object by object
 
 
 def _sweep(conn: sqlite3.Connection) -> int:

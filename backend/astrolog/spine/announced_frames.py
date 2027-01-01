@@ -48,7 +48,7 @@ class Shot:
     arrived_at: str
 
 
-# Every announced frame with its frame of the archive, and whether the Selection put it out.
+# Every announced frame with its frame of the archive, and whether its hours are out.
 _MATCHES = f"SELECT a.id, f.id, f.set_aside {SAME_SHOT}"
 _STAR_FRAMES = f"SELECT f.id {SAME_SHOT} WHERE a.block = '{STARS}'"  # The star blocks' alone.
 # SQL: frame `f` was not announced from a star block.
@@ -66,7 +66,7 @@ WHERE {COUNTED} AND f.local_night IS NOT NULL
 
 
 class Match(NamedTuple):
-    """A frame of the archive, and whether the Selection put it out of it."""
+    """A frame of the archive, and whether it is out of the hours."""
 
     frame_id: int
     aside: bool

@@ -1,6 +1,6 @@
 # 0051 -- L'anteprima del frame, scritta da chi misura
 
-**Stato:** in vigore; accettata, 1/12/2026 (passo 40.1); backend costruito nel C5a, pagina nel C5b. Lato,
+**Stato:** superato da ADR 0059 (1/1/2027: via con la Selezione dei frame); accettata, 1/12/2026 (passo 40.1); backend costruito nel C5a, pagina nel C5b. Lato,
 formato e spazio misurati e scritti qui sotto.
 
 ## Contesto

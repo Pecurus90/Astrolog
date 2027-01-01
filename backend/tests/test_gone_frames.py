@@ -7,7 +7,6 @@ import shutil
 
 import pytest
 
-from astrolog import frame_previews
 from astrolog.api import review_write
 from astrolog.api.models_review_apply import ReviewApply
 from astrolog.clock import now_iso
@@ -16,11 +15,25 @@ from astrolog.pipeline import changes, scan, scan_history, walk
 from astrolog.pipeline.changes import open_receipt
 from astrolog.pipeline.reading import scan_once
 from astrolog.pipeline.scanner import Skip, Skipped
-from astrolog.selection import aside, gone, rewrite
-from astrolog.spine import gear_usage
+from astrolog.spine import gear_usage, gone_frames
 from astrolog.spine.declarations import HoursAnswer
 from conftest import add_folder, one, online_only, review, unreadable_dir, write_light
-from test_selection_rewrite import _object, _rig
+
+
+def _rig(conn):
+    conn.execute(
+        "INSERT INTO instruments (kind, name, created_at) VALUES ('optics', 'Ottica', 'ora')"
+    )
+    conn.execute(
+        "INSERT INTO rigs (focal_mm, optics_id, detected, created_at)"
+        " SELECT 560, id, 1, 'ora' FROM instruments WHERE name = 'Ottica'"
+    )
+    return one(conn, "SELECT MAX(id) FROM rigs")
+
+
+def _object(conn, slug):
+    conn.execute("INSERT INTO objects (catalog_slug, created_at) VALUES (?, 'ora')", (slug,))
+    return one(conn, "SELECT MAX(id) FROM objects")
 
 
 class _World:
@@ -53,18 +66,18 @@ class _World:
             gesture = receipts[0][1]
         for root_id, receipt in receipts:
             scan_once(self.conn, root_id, receipt, min_age_s)
-        rewrite.rewrite(self.conn)
+        gone_frames.rewrite(self.conn)
 
     def lose(self, *which):
         for i in which:
             os.remove(self.path(i))
 
     def asked(self):
-        return [(g.key, g.frames) for g in gone.by_object(self.conn)]
+        return [(g.key, g.frames) for g in gone_frames.by_object(self.conn)]
 
     def say(self, key, answer):
-        gone.answer(self.conn, key, answer, now_iso())
-        rewrite.rewrite(self.conn)
+        gone_frames.answer(self.conn, key, answer, now_iso())
+        gone_frames.rewrite(self.conn)
 
     def counted(self):
         return one(
@@ -80,7 +93,7 @@ def world(conn, tmp_path):
 def test_files_gone_ask_once_per_object_and_the_hours_stay_until_answered(world):
     world.lose(0, 1)
     world.scan()
-    (group,) = gone.by_object(world.conn)
+    (group,) = gone_frames.by_object(world.conn)
     assert (group.key, group.object, group.answer) == ("open:m31", "m31", None)
     assert (group.frames, group.integration_s, group.untimed) == (2, 600.0, 0)
     assert group.nights == ["2024-05-17"]
@@ -280,13 +293,13 @@ def test_frames_without_an_object_are_one_question_without_a_name(world):
     world.conn.execute("UPDATE frames SET object_id = NULL")
     world.lose(0, 1)
     world.scan()
-    (group,) = gone.by_object(world.conn)
+    (group,) = gone_frames.by_object(world.conn)
     assert (group.key, group.object, group.frames) == ("open:", None, 2)
 
 
 def test_an_answer_no_longer_asked_is_refused(world):
     with pytest.raises(LookupError, match="open:m31"):
-        gone.answer(world.conn, "open:m31", HoursAnswer.DROP, "ora")
+        gone_frames.answer(world.conn, "open:m31", HoursAnswer.DROP, "ora")
 
 
 def test_the_object_with_more_frames_lost_comes_first(world):
@@ -305,38 +318,7 @@ def test_an_answer_keeps_its_instant_and_only_a_change_recounts(world):
     assert review_write.answer_gone(world.conn, body, "ora") == 1
     sql = "SELECT created_at FROM declarations WHERE field = 'hours'"
     assert one(world.conn, sql) == "ora"
-    assert [aside.mark(world.conn), aside.mark(world.conn)] == [True, False]
-
-
-def test_a_file_gone_from_scartate_stays_out_without_a_question(world):
-    world.conn.execute(
-        "INSERT INTO selection_moves SELECT id, rel_path, 'ora' FROM pipeline_files"
-        " WHERE rel_path = 'M31/L_0.fits'"
-    )
-    rewrite.rewrite(world.conn)
-    world.lose(0)
-    world.scan()
-    assert (world.counted(), world.asked()) == (4, [])
-
-
-def test_the_pictures_stay_while_the_hours_count(world, tmp_path):
-    frame_id = world.frame(0)
-    fingerprint = one(
-        world.conn, "SELECT fingerprint FROM pipeline_frames WHERE id = ?", (frame_id,)
-    )
-    world.conn.execute(
-        "INSERT INTO pipeline_previews (frame_id, outcome, curve, version, written_at)"
-        " VALUES (?, 'written', '[]', ?, 'ora')",
-        (frame_id, frame_previews.VERSION),
-    )
-    picture = frame_previews.path_of(tmp_path / "foto", fingerprint, frame_previews.View.OWN)
-    picture.parent.mkdir(parents=True)
-    picture.write_bytes(b"x")
-    world.lose(0)
-    world.scan()
-    assert frame_previews.sweep(world.conn, tmp_path / "foto") == 0
-    world.say("open:m31", HoursAnswer.DROP)
-    assert frame_previews.sweep(world.conn, tmp_path / "foto") == 1
+    assert [gone_frames.mark(world.conn), gone_frames.mark(world.conn)] == [True, False]
 
 
 def test_the_scan_says_how_many_files_are_no_longer_there_moves_aside(world):
@@ -359,7 +341,7 @@ def test_the_page_asks_and_apply_takes_the_hours_out(client):
         os.remove(os.path.join(path, rel))
         for (root_id,) in conn.execute("SELECT id FROM pipeline_roots").fetchall():
             scan_once(conn, root_id)
-        rewrite.rewrite(conn)
+        gone_frames.rewrite(conn)
     page = review(client)
     (group,) = page["gone"]
     assert {"key": "gone", "count": 1} in page["sections"]
@@ -371,7 +353,7 @@ def test_the_page_asks_and_apply_takes_the_hours_out(client):
     assert [g["answer"] for g in after["gone"]] == ["drop"]
     assert after["to_confirm"] == page["to_confirm"] - 1
     with connect(client.app.state.db_path) as conn:
-        assert one(conn, "SELECT COUNT(*) FROM frames WHERE set_aside = 'deleted'") == 1
+        assert one(conn, "SELECT COUNT(*) FROM frames WHERE set_aside = 'gone'") == 1
     again = client.post(
         "/api/v1/review/apply", json={"gone": [{"key": group["key"], "answer": "keep"}]}
     )

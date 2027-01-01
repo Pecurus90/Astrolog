@@ -21,7 +21,6 @@ import { itPlanner } from "./it-planner"
 import { itProgetti } from "./it-progetti"
 import { itRegistro } from "./it-registro"
 import { itRicerca } from "./it-ricerca"
-import { itSelezione } from "./it-selezione"
 import { itSito } from "./it-sito"
 import { itSolare } from "./it-solare"
 import { itSolver } from "./it-solver"
@@ -53,7 +52,6 @@ export const it = {
   ...itSolver,
   ...itComponenti,
   ...itTelaio,
-  ...itSelezione,
   ...itProgetti,
   ...itCupola,
   ...itPlanner,
@@ -338,6 +336,7 @@ export const it = {
   "sky.9.what": "Le costellazioni si perdono e, a occhio nudo, a parte Pleiades non si vede nessun oggetto Messier: restano Luna, pianeti e gli ammassi pi\u00f9 luminosi.",
   "kind.filter": "filtro",
   // Common words of every page (#141 group 11): one key each, the pages read them from here.
+  "action.undo": "\u21b6 Annulla",
   "action.cancel": "Annulla",
   "action.close": "Chiudi",
   "action.save": "Salva",

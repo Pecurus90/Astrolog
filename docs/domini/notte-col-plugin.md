@@ -35,7 +35,7 @@ Nella Ricerca un oggetto nasce e finisce nella sua notte: niente obiettivo, ore,
 |---|---|---|
 | Progetto: obiettivo in ore **per filtro**, filtri, setup, posa, binning per riga; «stelle si'/no»; dalla prima scansione o creato nel Planner | [M 9/12], ADR 0052, [`planner.md`](planner.md) | AL, UT |
 | **Provvisorie** = frame annunciati dal plugin a ogni light salvata (§8), tenuti in `announced_frames`; le ore per progetto, pannello, filtro e notte in `project_announced`, riscritte a ogni annuncio e con le ore fatte (`spine/announced_hours.py`). Contano solo i frame di un piano (`progetto_id`) e di un progetto aperto. Il filtro e' la riga del progetto che il piano chiama con quel nome della ruota; senza nome, l'unica riga | [M 9/12]; Acquired di [TS] | AL |
-| **Confermate** = solo dalla scansione: frame rimasti e non scartati | [M 9/12]; Accepted di [TS] | AL |
+| **Confermate** = solo dalla scansione: frame rimasti nei conti | [M 9/12]; Accepted di [TS] | AL |
 | Due cifre separate, mai sommate a schermo | [M 9/12] | AL |
 | **Margine per gli scarti**: Impostazione in percentuale, una per l'app, su ogni filtro; partenza **25 %** | [M 9/12]; Exposure Throttle 125 % di [TS] | AL, UT |
 | **Ore da riprendere** = (obiettivo − confermate) × (1 + margine) − provvisorie delle notti non ancora scansionate, mai sotto zero. Le provvisorie di una notte spariscono quando la scansione la legge: un frame non conta due volte; uno letto che aspetta una risposta in Da confermare resta provvisorio finche' le sue ore non sono di qualcuno. Lo stesso conto nel piano e in Crea (`project_read.to_shoot_s`). Il margine copre proprio le provvisorie, ancora a rischio di scarto | [M 9/12]; throttle di [TS] (Desired × 1,25 − Acquired) | AL |

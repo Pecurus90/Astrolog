@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 307, tipi 740, regole 5623).
+Voci: 17043 (funzioni 5116, componenti 902, costanti 3515, classi 1220, metodi 273, tipi 700, regole 5317).
 
 ## backend/astrolog/__main__.py
 
@@ -746,56 +746,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `SearchExamples` classe: The empty field's hints, from your own archive; null when there is none to show.
 - `SearchResult` classe: Answer of `GET /search`: objects, nights, gear, sites and projects matching the text, and hints.
 
-## backend/astrolog/api/models_selection.py
-
-- `ChoiceIn` classe: Request to discard or keep one frame by hand, or to give it back to the rows.
-- `ChoiceOut` classe: Answer of a hand choice on a frame: the frame and its state now.
-- `DeleteIn` classe: Request to delete frames in 'scartate', with each folder's trash as the plan showed it.
-- `DeletionFolderOut` classe: One 'scartate' folder in a deletion plan: its frames, their size, whether it has a trash.
-- `DeletionPlanOut` classe: What Elimina would delete, for the confirmation: frames, size, folders, trash per root.
-- `DraftIn` classe: Request replacing a group's draft: its rows and, if sent, its formula.
-- `EXPRESSION_LENGTH` costante: a formula of a hundred rows still fits; the parser stays bounded
-- `ExpressionCheckOut` classe: Answer of checking a formula while typed: the problem and its word, or no problem.
-- `ExpressionIn` classe: A discard formula as sent: its text and whether it is on.
-- `ExpressionOut` classe: The discard formula that holds for a group: text, on or off, the layer it comes from.
-- `ExpressionRefusal` classe: 422 detail for a formula that does not read: the board's problem and its word.
-- `FilesOutcomeOut` classe: Answer of moving, returning or deleting frames' files: done, failed, size, folders.
-- `FrameFailureOut` classe: A frame whose files did not all move or go, with the reason.
-- `FramesIn` classe: Request naming the frames whose files to move, return or plan the deletion of.
-- `MAX_FRAMES` costante: a whole archive in one gesture; the body stays a few MB
-- `PreviewOut` classe: Whether a frame's preview pictures are ready, coming later or never, and why.
-- `RootTrashIn` classe: For one registered folder: whether its deleted files go to the trash or are gone for good.
-- `RuleIn` classe: A discard row as sent, for a group's draft or a setup's start: measure, kind, comparison.
-- `RuleOut` classe: A group's discard row on one measure: its setting, written bound, frames it takes, origin.
-- `RuleStartOut` classe: A discard row's starting setting, the app's or a setup's: on, kind, comparison, amount.
-- `SelectionFrameOut` classe: A frame of a selection group: state, verdicts now and under the draft, measures, preview.
-- `SelectionGroupDetailOut` classe: Answer of `GET /selection/group`: one group, its rows, formula, statistics, all frames.
-- `SelectionGroupOut` classe: A selection group (object, setup, filter, exposure, camera settings), discard counts.
-- `StatOut` classe: A group's statistics of one measure: median, Qn dispersion, minimum, maximum, count.
-- `VerdictOut` classe: A row or the formula that takes a frame, to discard or only at the limit; value and bound.
-
-## backend/astrolog/api/models_selection_view.py
-
-- `AsideFolderOut` classe: A 'scartate' folder with frames already moved, and where they came from.
-- `AsideOut` classe: The frames already moved to 'scartate': count, size, ids and their folders.
-- `BlockOut` classe: The Selection's summary for one object and setup: a row per filter tab.
-- `ChartFrameOut` classe: A frame on a tab's chart, with the key of the group it belongs to.
-- `ChartGroupOut` classe: A group on a tab's chart, with its discard rows.
-- `DiscardFolderOut` classe: A folder with frames to discard, and where Sposta would move them.
-- `DiscardOut` classe: The frames to discard and not moved yet: count, time, size, by hand, per filter, folders.
-- `FilterCountOut` classe: How many frames to discard in one filter.
-- `NightOut` classe: A night of the Selection's calendar with how many frames it has.
-- `ProjectChoiceOut` classe: A project in progress for the board's dropdown: names, goals per filter, frames held.
-- `ProjectFilterOut` classe: A filter's bar under the ring: kept seconds against its goal.
-- `ProjectGoalOut` classe: A filter's goal of a project, every panel together.
-- `ProjectProgressOut` classe: The ring of the project chosen (board `PC`): kept hours against the goal, per filter.
-- `RemainOut` classe: What stays after the discard: frames kept and their time, against every frame chosen.
-- `SelectionChartOut` classe: Answer of `GET /selection/frames`: a filter tab's groups and frames in the chosen nights.
-- `SelectionFolderOut` classe: A folder holding frames of the Selection: its path, frames, size and the frames' ids.
-- `SelectionViewOut` classe: Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, tabs.
-- `SummaryRowOut` classe: A filter tab's row in a summary block: frames and seconds kept against the total.
-- `TabOut` classe: A filter tab: filter, exposure, gain, offset, binning; the flags say what tells it apart.
-
 ## backend/astrolog/api/models_site.py
 
 - `BackupCounts` classe: How many of each thing the file carries, as the offer says them.
@@ -1451,46 +1401,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 
 - `search_archive` funzione: Objects, nights, gear, sites and projects of the archive matching `q`, at most `limit` per kind, each kind with its `total`.
 
-## backend/astrolog/api/selection.py
-
-- `_found` funzione: The selection group of a page key; 404 `group_not_found`.
-- `_no_project` funzione: 404 `project_not_found` when a project is asked and is not there.
-- `_outcome` funzione: A file gesture's outcome for the API (move, return or delete): frames done, failures, bytes, folders, trash or gone.
-- `_plan` funzione: What Elimina would delete, for the confirmation: frames, bytes, full folder paths, trash.
-- `_summary` funzione: A group's summary read again after a write; the one before if the group is gone.
-- `selection_apply` funzione: Applica: the draft becomes the group's rows. 404 `group_not_found`; 409 `worker_busy`.
-- `selection_chart` funzione: The chart of one filter tab (`tab` from `GET /view`) in the chosen nights or of a `project`: its groups and every frame with its group, by start time. Not paged, like the group (ADR 0011). 404 `project_not_found`, `tab_not_found`.
-- `selection_choice` funzione: Scarta, Tieni, or null to take the hand back; it wins over the rows and holds across scans. 409 `worker_busy`; 404 `frame_not_found`: not a frame of the selection.
-- `selection_delete` funzione: Elimina dal disco the frames in "scartate": to the trash where the confirmation said so, else for good. 409 `worker_busy`; 409 `{code: "trash_changed", plan}` when a root's trash is not the confirmed one: nothing is deleted, ask again with the new plan.
-- `selection_deletion_plan` funzione: What Elimina would delete, for the confirmation: only frames in "scartate", their size, folders, and whether each root has the computer's trash (asked to its disk now; in doubt, none). Writes nothing.
-- `selection_draft` funzione: Replaces the group's draft; the frames change only at Applica. 404 `group_not_found`; 409 `worker_busy`; 422 `ExpressionRefusal` for a formula that does not read; 422 `{code: "rule_not_allowed", measure}` for a row the board does not have (eccentricity downward, a relative row without its k); 422 `{code: "rule_repeated", measure}` for a row given twice. A null `expression` keeps the draft's formula.
-- `selection_expression` funzione: Reads a formula while it is typed, writing nothing: the board's problem and its word, or null when it reads. The draft takes it only once it reads.
-- `selection_group` funzione: One group: its rows (the draft's when there is one) with their written bound or why they are silent, the formula, the stats, every frame with its state, the draft's beside and why. Not paged: the chart draws the whole group (ADR 0011). 404 `group_not_found`.
-- `selection_move` funzione: Sposta in "scartate": every file of each frame to `<root>/scartate/<same path>`, never over another file. Out of hours and counts everywhere until Riporta. 409 `worker_busy`; a frame that fails is in `failed` with why (`exists`, `other_disk`, `read_only`, `in_use`, `detached`, `missing`, `not_in_selection`).
-- `selection_return` funzione: Riporta indietro: each file back where it was; a vanished folder is made again, a taken place is `exists`. 409 `worker_busy`; `not_moved` for a frame not in "scartate".
-- `selection_view` funzione: The page for the `night` evenings chosen (none: the last with frames), or for a `project`'s frames in every night it was shot in (board v139, "Un progetto in corso"; `night` is then not read): the calendar, the summary per object and setup (from a project only "per filtro e posa", the first block telling two exposures apart), Da scartare, what remains, In "scartate" per folder, the filter tabs. Sums of the written states, sizes and exposures of the chosen frames; no bound redone. 404 `project_not_found`.
-
-## backend/astrolog/api/selection_preview.py
-
-- `_ROW` costante: A frame's written preview at a version: its file fingerprint, own curve and group curve.
-- `frame_preview` funzione: The frame's picture as WebP: `own` stretched on its own curve, `same` on its group's reference curve, `tiles` the 3 x 3 sheet of corners, edges and centre at 100 %, three tiles a side, top row first. The page reads it with its token; 304 when it has it already.
-
-## backend/astrolog/api/selection_starts.py
-
-- `StartExpressionOut` classe: A setup's saved discard formula: its text and whether it is on.
-- `StartFilterOut` classe: A filter of a setup in the selection's starts: its key, name, passband, FWHM unit.
-- `StartRowsOut` classe: A setup and filter's start rows and the setup's formula, as read or just saved.
-- `StartRuleOut` classe: A setup and filter's start row on one measure, beside the app's own start.
-- `StartSetupOut` classe: A setup in the selection's starts: its key, name, filters, and whether a start was saved.
-- `StartSetupsOut` classe: Answer of `GET /selection/starts`: the setups with groups in the selection, with filters.
-- `_known` funzione: Refuses a setup (and filter) the selection does not hold: 404 `setup_not_found`.
-- `_rows` funzione: A setup and filter's start rules and its formula.
-- `selection_start_expression` funzione: Saves the setup's formula, for every filter (`filter` only picks the rows answered); a blank text leaves none. 404 `setup_not_found`; 409 `worker_busy`; 422 `ExpressionRefusal`.
-- `selection_start_rows` funzione: The rows of a setup and filter with the app's start beside, and the setup's formula. 404 `setup_not_found`.
-- `selection_start_rule` funzione: Saves one row for the setup and filter; every group that follows it is judged again at once. 404 `setup_not_found`; 409 `worker_busy`; 422 `{code: "rule_not_allowed", measure}`.
-- `selection_starts` funzione: The setups of the selection's groups with their filters. Not paged: one per setup and filter (ADR 0011).
-- `selection_starts_reset` funzione: Rimetti i valori di partenza: every filter of the setup and its formula back to the app's starts; the rows a group changed on the page stay. 404 `setup_not_found`; 409 `worker_busy`.
-
 ## backend/astrolog/api/services.py
 
 - `put_sky_key` funzione: Tries the key on the sky service (lightpollutionmap.info) and saves it, or removes it when sent empty. Spaces and line breaks of a paste are trimmed.
@@ -1512,7 +1422,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 
 ## backend/astrolog/api/settings.py
 
-- `_after_commit` funzione: What follows the written keys outside their transaction: selection, sky, orbits.
+- `_after_commit` funzione: What follows the written keys outside their transaction: sky, orbits.
 - `_missing` funzione: Codes, not sentences. A home site is never elected silently: nights need one, and a site nobody declared is invented data.
 - `_moon_rule_changed` funzione: A rule that holds (`config.moon_rule_holds`) rewrites at once what it judged: the Moon calendar and the forecast of the home site.
 - `_out` funzione: The settings for the API: values with secrets hinted, missing ones, factory values, ranges, choices and the theme shown now.
@@ -1560,7 +1470,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 
 ## backend/astrolog/api/sites.py
 
-- `_SELECT` costante: The nights shown: one all set aside is not (selezione.md, "Le ore").
+- `_SELECT` costante: The nights shown: one all out of the hours is not (spina-scan.md, "Un file che sparisce").
 - `_dew_follows` funzione: The dew threshold reads the home site's elevation: a new one rewrites its forecast.
 - `_enough_or_raise` funzione: Refuses a site whose sky the frames have not measured yet: 409 `site_sky_not_measured`.
 - `_horizon` funzione: A site's horizon, its columns taken out of the row: the file, the table of points and the profiles of the window they make; None without either.
@@ -1784,10 +1694,9 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 
 ## backend/astrolog/api/work.py
 
-- `_same_pictures` funzione: End-of-job hook: the pipeline behind redraws the "same for all" previews, unless stopped.
 - `after` funzione: True if the run started.
 - `busy` funzione: Called before opening the transaction: the user's job, not the folders' round.
-- `start` funzione: Raises `WorkerBusyError` while a job runs. Its end redoes the "same for all" pictures: a group stage moves references, and no round may come (ADR 0051).
+- `start` funzione: Raises `WorkerBusyError` while a job runs.
 
 ## backend/astrolog/api/year.py
 
@@ -2032,7 +1941,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `RANGES` costante: A number outside its range would make every night good, or none; the planner's are the bounds of the board (Impostazioni.dc.html, Planner).
 - `SEASON_KEYS` costante: What a project's good months are computed from (`spine/project_seasons.py`).
 - `SECRETS` costante: Service keys leave the app only as a `hint`, never whole.
-- `SELECTION_KEYS` costante: What the selection's starts read (`selection.rules.starts_of`): a change rewrites its bounds.
 - `STEPS` costante: Crea splits the hours in half hours: a start off the step never sums.
 - `THEME_ACCENTS` costante: Accent colours the theme offers.
 - `THEME_MODES` costante: Automatico: dark from sunset to sunrise at the home site (`spine/theme.py`).
@@ -2639,22 +2547,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `wcs_rotation_deg` funzione: CROTA2 convention in [0, 360). A matrix without `CD1_2` reads 0 (WCS Paper I); with `CD1_2` and `CD2_2` both zero it is degenerate and the angle stays unknown.
 - `wcs_scale` funzione: Arcseconds per pixel, binning included: from the CD matrix (a missing cell reads 0, WCS Paper I), falling back to `CDELT1`.
 
-## backend/astrolog/frame_previews.py
-
-- `COLOURS` costante: preview outcome: a matrix not R G B (CYGM), no superpixel for it
-- `FREE_BYTES` costante: under 1 GiB free on the volume nothing is written: the DB comes first
-- `VERSION` costante: Raised when the pictures change (curve, side, format): every frame gets them again, its measure untouched.
-- `View` classe: Which preview of a frame to draw: its own stretch, the group's shared one, or the tiles.
-- `_KEPT` costante: A frame deleted keeps its rows, its files only 'gone': its pictures go with them. One whose files went by themselves keeps them while its hours count: no other picture is left.
-- `folder_here` funzione: The connection's own folder; an in-memory database has none.
-- `folder_of` funzione: One folder per database: two databases side by side never share it.
-- `is_fingerprint` funzione: Only a sha256 in hex names a file: no '../' reaches the folder's path.
-- `path_of` funzione: File of one preview view of a frame; ValueError for a value that is no fingerprint.
-- `read` funzione: Bytes of one preview view of a frame; None when not written.
-- `room` funzione: Enough free space on the folder's volume to write a preview.
-- `sweep` funzione: Files no row keeps (a frame deleted, an older VERSION, a .tmp left) gone; only after a deletion or a new version, never each round. Returns how many.
-- `write` funzione: Written whole or not at all; False when the volume is short or the file is held (a reader on Windows): the next round writes it.
-
 ## backend/astrolog/frame_type.py
 
 - `FrameType` classe: What a frame is: light, dark, flat, bias, test snapshot, or unknown and asked later.
@@ -2670,11 +2562,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `ZOOMS` costante: How near one may look: a country, a house. no wider: a strip is a few hundred km
 - `_NAMED` costante: How the log calls it: a tile's address says where the user lives, and the log is sent around.
 - `_TILE` costante: Where a tile is; the app names itself when it asks.
-
-## backend/astrolog/group_key.py
-
-- `GroupKey` classe: Object, setup, filter, exposure, gain, offset, binning (DSPX's group, ADR 0050).
-- `GroupKey.of` metodo: The key of a frame row read with `units.EXPOSURE_MS` and the frame's own columns.
 
 ## backend/astrolog/home_net.py
 
@@ -3162,13 +3049,11 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `Behind._queue_brightness` metodo: Folders whose frames got another place: their brightness waits a round. A stop holds; those `known` from before would only come back.
 - `Behind._rebuild_sky` metodo: Measures the sites' sky again on its own connection, then what follows the sites.
 - `Behind._run` metodo: One round over the kicked roots: measures them, then the stages after the sky. Roots a user's job interrupted go back to the queue.
-- `Behind._same_job` metodo: Draws the "same for all" previews again and deletes the files of frames gone.
 - `Behind._serve` metodo: A job ends its own run (`Board._run`): one fallen does not hold the next.
 - `Behind._start` metodo: Under the lock.
 - `Behind.close` metodo: The app closes: no job is taken any more, the round stops. A job taken still runs, and a board stopped first ends it at once with its `on_finish`.
 - `Behind.join` metodo: Waits for the working thread to end, if one runs, up to the timeout.
 - `Behind.kick` metodo: Queues root folders for a round and starts the thread; a stopped round makes way for them.
-- `Behind.refresh_previews` metodo: A gesture moved a group's reference (Elimina, an answer): the "same for all" pictures written again as a job (ADR 0051). False once closed. A Stop before does not hold it.
 - `Behind.refresh_sky` metodo: Sites, an answer on coordinates or a backup changed where frames go: the sites' sky is written again here, the door the app already has (ADR 0030). Not a scan: a stop holds.
 - `Behind.scan_now` metodo: The user's scan in the caller's thread, the reading door's while a job of this thread waits on it: no round runs meanwhile.
 - `Behind.scanning` metodo: A user's scan holds the root: a second one is refused. Solving does not count.
@@ -3177,15 +3062,10 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `Behind.submit` metodo: A user's job, on this thread before the queue: the round in course yields (its ASTAP killed, its roots back in the queue). False once closed: the job never runs.
 - `JOB_FALLEN` costante: Log line: a queued job raised.
 - `_BIASES_FALLEN` costante: Log: SQM biases not inherited.
+- `_GONE_FALLEN` costante: Log: frames without files not rewritten.
 - `_GUIDE_FALLEN` costante: Log: setup guiding limits not rebuilt.
 - `_GUSTS_FALLEN` costante: Log: setup wind gusts not rebuilt.
-- `_JUDGMENTS_FALLEN` costante: Log: group judgments not rebuilt.
-- `_SAME_FALLEN` costante: Log text when the group-wide preview curves fail to refresh.
-- `_SELECTION_FALLEN` costante: Log: frame selection not rewritten.
-- `_SUGGESTIONS_FALLEN` costante: Log: frame suggestions not rebuilt.
 - `_end_of_round` funzione: On the setups and cameras the stages after the sky just wrote; each apart, one fallen does not stop the others.
-- `_same_for_all` funzione: After rewrite chose each group's reference (ADR 0051): the pictures on its curve.
-- `_swept` funzione: After a gesture that deletes (Elimina): the files of the frames gone (ADR 0051).
 
 ## backend/astrolog/pipeline/board.py
 
@@ -3204,7 +3084,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `Board._update` metodo: Under the lock, held by the caller.
 - `Board.is_running` metodo: Taken and not ended: also while it waits for its thread.
 - `Board.join` metodo: Waits for the job taken, not for the thread that runs it.
-- `Board.reset` metodo: Clears the board back to idle and returns the clean snapshot; raises while a job runs.
 - `Board.snapshot` metodo: The board's state now: job state, running stage, times, stage records and error.
 - `Board.stage_record` metodo: The record of this stage in the current job (NOT_RUN if not started yet); None when the board has no stage of that name.
 - `Board.start` metodo: Raises `WorkerBusyError` while a job is taken, or when its thread is closed.
@@ -3223,7 +3102,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `WorkerBusyError` classe: A job is already running: the caller is told, rather than queued invisibly.
 - `_BUSY` costante: Refusal: another job is running.
 - `_CLOSING` costante: Refusal: the job thread is closed, app shutting down.
-- `_RESET_BUSY` costante: Error: board reset while a job runs.
 - `_own_thread` funzione: A board alone (tools, its own tests): the job on a thread of its own.
 - `tally_of` funzione: The counters of a progress event: every key but the position ones.
 
@@ -3475,23 +3353,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `settle` funzione: Caller's transaction; returns shots whose card changed. Held card stays; new one: shot measured again (measure, sky, SQM used old card's facts: pipeline_sky, pipeline_sqm cascade).
 - `settle_stale` funzione: Picks the card file again for every shot whose card no longer stands; shots changed.
 
-## backend/astrolog/pipeline/frame_judgments.py
-
-- `Judgment` classe: `pipeline_frame_judgments.judgment`.
-- `_COLUMNS` costante: Columns of pipeline_frame_judgments written by rebuild.
-- `_FOR_THE_OBJECT` costante: Judgments over the object's group across all nights: SNR under, HFD over the bounds.
-- `_FRAMES` costante: measured originals of an object, not deleted (as the Selezione, #141); few stars: no HFD or SNR
-- `_Group` classe: An object's group (ADR 0050) in one night; `night` None for the object's judgments over every night. Two setups in one night never mix.
-- `_IN_THE_NIGHT` costante: Judgments within one night's group: focus worse by HFD, SNR under the low bound.
-- `_Shot` classe: A row of `_FRAMES`, by name once (mutmut upper-cases keys written in functions).
-- `_Shot.group` metodo: The frame's group: object, rig, filter, exposure, gain, offset and binning, in the night given; None groups it across all nights.
-- `_Shot.of` metodo: Reads one frame row of the judgments query into a shot, field by field.
-- `_TABLE` costante: Table the frame judgments are rewritten into.
-- `_by` funzione: Shots grouped by the key's group, in their order.
-- `_floor` funzione: FWHM and F on the frame's solved scale: the same ruler on both sides.
-- `_judged` funzione: (frame id, judgment) for each shot a rule flags among its group's measured values.
-- `rebuild` funzione: Every judgment again, in one transaction: a group is judged on all its frames.
-
 ## backend/astrolog/pipeline/frame_row.py
 
 - `ARCHIVED` costante: frame types the archive holds: calibration frames stay in the pipeline (SQM bias, darks)
@@ -3514,24 +3375,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `values_of` funzione: The old scan's raw columns, from the card and, where it kept the raw text, the header.
 - `write` funzione: Caller's transaction. Frame without a standing card (every file gone): row kept, its hours too. Returns the frames born now.
 
-## backend/astrolog/pipeline/frame_suggestions.py
-
-- `GroupNote` classe: `pipeline_group_notes.rule`.
-- `Rule` classe: `pipeline_frame_suggestions.rule`.
-- `_CLEAR` costante: Empties the frame suggestions and the group notes before a rebuild.
-- `_FRAMES` costante: originals of a setup with their measures, not deleted (as the Selezione, #141); a copy votes twice
-- `_Group` classe: DSPX groups: same camera settings, filter and exposure (pre-processing.html 9.2.4), every night together: a whole bad night stands out against the good ones.
-- `_NOTE` costante: Writes a note on a whole setup group: rule, rig, filter, exposure, gain, offset, binning.
-- `_NO_SETTINGS` costante: a setup's note: no filter, exposure, gain, offset, binning
-- `_SUGGEST` costante: One rule suggested on one frame.
-- `_Shot` classe: A row of `_FRAMES`, by name once: mutmut upper-cases a key written in a function, and `sqlite3.Row` ignores case.
-- `_Shot.group` metodo: The frame's group across nights: rig, filter, exposure, gain, offset and binning.
-- `_Shot.of` metodo: Reads one frame row of the suggestions query into a shot, field by field.
-- `_eccentricity` funzione: By setup over every night (ADR 0039: the shape of the stars is the setup's).
-- `_low_signal` funzione: By DSPX group; a frame already suggested keeps its first suggestion.
-- `_suggest` funzione: Writes the rule's suggestion on frames not already taken; the frame ids written.
-- `rebuild` funzione: Every suggestion and note again, in one transaction: a group is decided on all its frames.
-
 ## backend/astrolog/pipeline/inspection.py
 
 - `Inspection` classe: ASTAP-style sensor tilt and off-axis aberration of a frame, with the tilt's level and medians.
@@ -3553,12 +3396,11 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `_INSPECTION` costante: Measured
 - `_LADDER` costante: brightness ladder column per start
 - `_NUMBERS` costante: TooFewStars: no hfd_px
-- `_PREVIEW` costante: not a column: the preview's own row, written beside (ADR 0051)
 - `_SHAPE` costante: Star shape columns: FWHM, eccentricity, angle, their spreads and the PSF fit residual.
 - `_WRITTEN` costante: Every pipeline_measures column a measure writes, in UPSERT's order
-- `_measured` funzione: The row to write for `row`'s file, from its pixels, and its preview pictures written in `folder`; no database here (another thread).
+- `_measured` funzione: The row to write for `row`'s file, from its pixels; no database here (another thread).
 - `_shape_values` funzione: The star-shape columns of a measure: PSF kind, FWHM, eccentricity, angle, their spreads.
-- `_write` funzione: Writes one frame's measure and preview, first dropping a copy's or older version's row (not when unreadable: the earlier measure stays); returns the outcome.
+- `_write` funzione: Writes one frame's measure, first dropping a copy's or older version's row (not when unreadable: the earlier measure stays); returns the outcome.
 - `frames_at_once` funzione: Two frames, within half the physical cores and a quarter of the RAM (D7, ADR 0033), for frames of `pixels`; one when their size is unknown.
 - `measure_root` funzione: Frames measured side by side, written in order on this thread (one writer), a write each; a stop starts none more.
 
@@ -3681,56 +3523,13 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 ## backend/astrolog/pipeline/pixels.py
 
 - `MIN_IMAGE_SIDE_PX` costante: Below this side an image has no surface for a pixel statistic: not measured.
-- `Pixels` classe: A frame's image read for measuring: float32 data, saturation level and the type's top.
+- `Pixels` classe: A frame's image read for measuring: float32 data and saturation level.
 - `Unmeasurable` classe: A frame whose pixels cannot be read for measuring, with the reason.
 - `Why` classe: The words are the measures' own (`Silent`): one vocabulary from outcome to page.
 - `_TYPES` costante: BITPIX -> big-endian type; floats never reach here (scanner skips them as rewritten).
 - `_number` funzione: A header number as float; `otherwise` when missing, boolean or not a number.
 - `_shape` funzione: (rows, columns) of a 2D image at least MIN_IMAGE_SIDE_PX a side; else None.
-- `read_pixels` funzione: A 2D integer FITS image as float32 ADU (BSCALE, BZERO applied) with its saturation and full scale; why not, for .fz, other shapes or types, unreadable or short files.
-
-## backend/astrolog/pipeline/preview.py
-
-- `Curve` classe: Shadows and midtone on x = ADU / the type's top: the same curve fits any frame of the group (same camera), as the "same for all" stretch needs.
-- `IDENTITY` costante: MTF at 0.5 leaves x as it is: a flat frame gets no curve
-- `LONG_SIDE_PX` costante: the board's side, 26 KB in WebP
-- `QUALITY` costante: WebP, a quarter of JPEG 85 measured
-- `SAMPLE_STEP` costante: median and MAD on one pixel in 16 a side: the curve, not a measure
-- `SHADOWS_CLIP` costante: Shadows at the median minus 2.8 sigma, background to 0.25, a curve per channel unless -linked. the autostretch it cites, its two defaults
-- `TARGET_BACKGROUND` costante: Level the stretch brings the sky background to, on [0, 1].
-- `TILE_PX` costante: 3:2 as the board, at 100 %
-- `_oriented` funzione: First stored row on top only when ROWORDER says TOP-DOWN (as N.I.N.A. writes it); else bottom-up, as FITS viewers draw it.
-- `_shrunk` funzione: Block means down to no less than LONG_SIDE_PX a side: the picture then fits it exactly.
-- `_stretched` funzione: The planes through their curves, stacked as 8-bit channels (rows, cols, planes).
-- `_webp` funzione: An 8-bit grey or RGB picture as WebP bytes, shrunk to fit a `fit` pixel square if given.
-- `curve_of` funzione: A plane's autostretch: shadows below the sampled median, midtone that lifts it to the target background; identity when flat.
-- `curves_of` funzione: The autostretch curve of each plane, unlinked.
-- `mtf` funzione: Midtones transfer function: 0 -> 0, midtone -> 0.5, 1 -> 1 (ADR 0051).
-- `planes_of` funzione: R, G, B at half size from the Bayer matrix (superpixel, as measure), or the mono plane.
-- `thumbnail` funzione: The whole frame, long side LONG_SIDE_PX at most, stretched with `curves`.
-- `tile_sheet` funzione: Corners, edges and centre at 100 % in one 3 x 3 sheet, rows top to bottom as shown (the 3 x 3 mosaic of ADR 0051).
-- `tile_size` funzione: (width, height) of one tile: TILE_PX, or a third of the side when the frame is small.
-
-## backend/astrolog/pipeline/preview_stage.py
-
-- `Made` classe: What the preview stage did for one frame: its outcome and the stretch curve as JSON.
-- `WRITTEN` costante: preview outcome: the frame's pictures are on disk
-- `_CARDS` costante: Card and header columns a preview needs: fingerprint, Bayer matrix and offsets, row order
-- `_PENDING` costante: Measured frames of a root without a preview of this version (an unreadable one is tried again): the file measure read, where it is now (Sposta rewrites rel_path in place).
-- `_SAME` costante: Frames whose "same" picture is not on the curve rewrite wants, files present, roots in use.
-- `_UPSERT` costante: Writes a frame's preview row, replacing the earlier one and clearing its "same" curve
-- `_WRITTEN` costante: The root's written rows: a picture gone from the folder (emptied, deleted) is made again.
-- `_forget_lost` funzione: Rows whose files are no longer in the folder: own or tiles lost, the row goes and `_PENDING` takes the frame; same lost, `refresh_same` writes it again.
-- `_same_written` funzione: Writes the frame's "same for all" picture on its group's wanted curve; whether it did. The reference copies its own picture; others are read and stretched again.
-- `decoded` funzione: Stretch curves back from their JSON [[shadows, midtone], ...].
-- `encoded` funzione: Stretch curves as JSON [[shadows, midtone], ...], one pair per plane.
-- `made_from` funzione: `make` for a measure row: a colour matrix not R G B has no picture.
-- `made_safely` funzione: `made_from` on pixels already read, or read here; a failure leaves no row: tried again.
-- `make` funzione: The frame's own picture and sheet from its pixels; None when not written now (no room, a file held): the stage tries again.
-- `preview_root` funzione: Previews of the root's measured frames still without one; returns how many written.
-- `refresh_same` funzione: The "same for all" pictures not on the curve rewrite chose; returns how many written.
-- `top_down` funzione: Whether the header's ROWORDER says TOP-DOWN: first stored row drawn on top.
-- `write_row` funzione: Records a frame's preview outcome and curve for this preview version.
+- `read_pixels` funzione: A 2D integer FITS image as float32 ADU (BSCALE, BZERO applied) with its saturation; why not, for .fz, other shapes or types, unreadable or short files.
 
 ## backend/astrolog/pipeline/psf_fit.py
 
@@ -3876,7 +3675,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `_take_over` funzione: Same rows, paths prefixed. IGNORE: a file both held present is the outer's already, the inner's copy stays with it as history.
 - `_unquoted` funzione: Windows 'Copy as path' wraps it in quotes: one pair off, only when path as written is not there (Linux name may hold quotes).
 - `above` funzione: Letter mapped below a share (or link): what holds it shows only on the real path.
-- `absorb` funzione: Roots inside, retired too, give files, receipts, moves (prefixed) and retire; a retired one around gives back files under it. New root or one coming back: same rule (step 38).
+- `absorb` funzione: Roots inside, retired too, give files, receipts (prefixed) and retire; a retired one around gives back files under it. New root or one coming back: same rule (step 38).
 - `active` funzione: Roots not retired, by id: id, path, written key.
 - `add_root` funzione: `register` in its own transaction.
 - `held` funzione: Active roots `path` would hold, as written: adding it takes them.
@@ -4018,25 +3817,11 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 
 ## backend/astrolog/pipeline/setup_rules.py
 
-- `ELONGATED_ECCENTRICITY` costante: Median star eccentricity above which a setup's stars count as elongated
-- `FOCUS_BEST_PERCENTILE` costante: Percentile of the night's HFD taken as its best focus.
-- `FOCUS_WORSE_SHARE` costante: Focus worse: HFD past 5% over the night's best, the best its 10th percentile (misure.md).
-- `GROUP_SHARE` costante: Share of a group flagged past which a rule describes the group and says nothing.
 - `GustLimits` classe: A setup's wind limits from its frames: FWHM in calm air and the gusts at which seeing turns uncertain or unusable.
-- `JUDGEABLE_FLOOR_ARCSEC` costante: Largest setup FWHM floor the setup-limit rule still judges, arcsec.
-- `LOW_SIGNAL_SHARE` costante: Low signal (DSPX's clouds, low sky too): PSF signal weight under half the group median, or stars under the relative low bound; a rule over a third of the group says the group, not accidents.
 - `UNCERTAIN_SHARE` costante: Time doubles where wind adds the calm FWHM^2 once (FWHM x sqrt 2), the frame is lost where it adds it three times (FWHM x 2): the seeing rule against the setup floor
 - `UNUSABLE_SHARE` costante: Wind-added FWHM^2, in calm FWHM^2, that loses a frame.
 - `_theil_sen` funzione: Median of the pairwise slopes, then the median intercept: a cloudy frame does not tilt it.
-- `at_setup_limit` funzione: Stars under F, the setup's own floor; a floor over 3" judges nothing (ADR 0022).
-- `eccentricity_outliers` funzione: Indexes over median + 2.5 Qn of the setup; rounder stars are never out. Empty under 10.
-- `elongated_stars` funzione: The setup's median eccentricity over 0.6; None under 10 frames.
-- `focus_worse` funzione: Indexes past 5% over the night's best tenth (N.I.N.A.'s refocus trigger). Empty under 10.
 - `gust_limits` funzione: FWHM^2 = calm^2 + c v^4 fitted on (gust km/h, FWHM) points, one per weather hour (the gust is hourly). None, and 25 km/h stays: under 10 points, no growth, or past the strongest gust.
-- `low_signal_outliers` funzione: Indexes of a group's frames with a PSF signal weight under half its median, or with stars under its relative low bound; a frame without weight counts by its stars. Empty under 10.
-- `over_high_bound` funzione: Indexes over median + 2.5 Qn (ADR 0039). Empty under 10 or with Qn zero.
-- `too_many_to_say` funzione: Over a third of the group flagged: the rule says nothing, the group is like that.
-- `under_low_bound` funzione: Indexes under median - 2.5 Qn (ADR 0039). Empty under 10 or with Qn zero.
 
 ## backend/astrolog/pipeline/shape.py
 
@@ -5256,7 +5041,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `BIWEIGHT_FIT_ITERATIONS` costante: a fit still moving stops there
 - `BIWEIGHT_ITERATIONS` costante: Most steps of the biweight location.
 - `BIWEIGHT_TOLERANCE` costante: Biweight stops when its estimate moves less than this, relative (MADs for the location).
-- `Bounds` classe: A relative bound: the median, its Qn and the low and high limits around it.
 - `CHAUVENET_EXPECTED` costante: Robust Chauvenet, two-sided: median and 68.3-percentile deviation, then mean and standard deviation; a value goes when N P(>|z|) < 0.5.
 - `CHAUVENET_MIN` costante: Under this many values nothing is rejected: the factors run away (N = 2: 6.5).
 - `DEVIATION_PERCENTILE` costante: Share of absolute deviations whose largest is the median stage's sigma.
@@ -5264,10 +5048,9 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `EXACT_FIT` costante: a thousand times double precision's 2.2e-16
 - `MEAN_CORRECTION` costante: Correction factors (a, b) of the mean-standard deviation stage.
 - `MEDIAN_CORRECTION` costante: Correction factors (1 - a N^-b)^-1: Median-Technique 1, then Mean-Standard Deviation.
-- `MIN_VALUES` costante: Fewest values for a relative bound.
+- `MIN_VALUES` costante: Fewest values a statistic over frames is said from.
 - `ODD_TERMS` costante: Over 12, 1/(1 + p(1/n)/n)
 - `QN_CONSTANT` costante: 1/(sqrt 2 Phi^-1(5/8)), 6 digits; 2.2219 of the first papers is a typo (robustbase Qn.Rd)
-- `RELATIVE_QN` costante: Half-width of the relative bounds around the median, in Qn.
 - `SMALL_SAMPLE` costante: Small-sample factors for n = 2..12, the ones that go with 2.21914; n = 2 is sqrt(pi)/2/2.21914
 - `SN_HALVINGS` costante: bisection steps for each inner median, past double precision
 - `SN_OUTER` costante: Sn's outer median over this many evenly spaced order statistics: 1e-5 of his on 13 M values.
@@ -5282,351 +5065,10 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `biweight_fit` funzione: Tukey's biweight from least squares, sigma median |residual| (Holland & Welsch 1977; IA eq. 13, 26). `upper`: only residuals over it weigh less, MAD scale (par. 2.1.7).
 - `biweight_location` funzione: Tukey's biweight from the median, weights (1 - u^2)^2 with u the distance over BIWEIGHT_C MADs, until it moves less than BIWEIGHT_TOLERANCE MAD or BIWEIGHT_ITERATIONS; None if empty.
 - `qn` funzione: Qn = d c_n {|x_i - x_j|; i < j}_(k), k = C(h, 2), h = n // 2 + 1; None under two values.
-- `relative_bounds` funzione: Median +- 2.5 Qn (ADR 0039); None, the bound silent, under 10 values or at Qn zero (half the pairs tied: the bound would be the median itself).
 - `robust_chauvenet` funzione: Which values stay: one rejected per pass, the farthest, each stage until none goes; the factors' table for N <= 100 is not in the text, the N > 100 law serves there too.
 - `small_sample_factor` funzione: c_n of robustbase, so that Qn of a normal sample is sigma on average at every n.
 - `sn` funzione: Sn = lomed_i himed_j |x_i - x_j|, no consistency factor (Rousseeuw & Croux 1993, eq. 2.1); the inner median exact over all n, the outer over SN_OUTER order statistics. None if empty.
 - `winsorized` funzione: Rejected values replaced with the nearest kept one (ImageWeighting par. 2.2.1).
-
-## backend/astrolog/selection/aside.py
-
-- `COPY_PRESENT` costante: Originals with a copy's file on the disk: not without files, here and in `gone.py`.
-- `SetAside` classe: How a frame is set aside by the app: moved to the discard folder, or deleted.
-- `_ASIDE` costante: frames out, and how
-- `_MARK` costante: Deleted until a file of the frame comes back after (restored from the trash: its move row says where it is). Moved while a file went there and no present one is anywhere else.
-- `mark` funzione: Caller's transaction. True: a frame left the hours, came back, or turned moved <-> deleted (a deleted one leaves the Misure's medians too, #141).
-
-## backend/astrolog/selection/disk.py
-
-- `DiskError` classe: Raised when a file move on the disk fails; carries the failure's reason.
-- `DiskError.__init__` metodo: Keeps the failure, its code as the message.
-- `Failure` classe: Why a file move on the disk failed: a file in the way, other disk, read only, in use, gone.
-- `_NO_LINKS` costante: a disk without hard links (FAT, exFAT, some shares): the move falls back to a rename
-- `_POSIX` costante: POSIX errno of a failed move, as the failure the page says.
-- `_WINDOWS` costante: access denied 5, not same device 17, write protect 19, sharing violation 32, lock violation 33
-- `_move_no_replace` funzione: Moves a file without ever replacing an existing target: rename on Windows, else hard link then unlink, or rename where the disk has no links.
-- `failure_of` funzione: The reason a disk operation failed, from its Windows error or errno; `failed` if unknown.
-- `move` funzione: Raises DiskError. The target's folders are made; nothing is ever overwritten.
-- `prune` funzione: Empty folders from `folder` up, `stop` included; a full one or `stop`'s parent halts.
-
-## backend/astrolog/selection/files.py
-
-- `FOLDER` costante: <radice>/scartate/<same path>: WBPP's "+ Directory" goes down into it
-- `Outcome` classe: `done`: frames all of whose files went; `failed`: the first reason of each other one.
-- `Plan` classe: What Elimina would delete: the confirmation's frames, bytes, folders, trash per root.
-- `Refusal` classe: Why a file gesture refuses a frame: not a light of the selection, or not in the discard folder.
-- `TrashChangedError` classe: The trash of a root is not the one the user confirmed: nothing was deleted.
-- `TrashChangedError.__init__` metodo: Keeps the deletion plan just recomputed, each root's trash as it is now, to ask again.
-- `_DELETED` costante: Records a frame deleted from disk, at the latest scan, to the trash or for good.
-- `_FILES` costante: A frame's present files: root, path, size, and where Riporta takes each back if moved.
-- `_File` classe: A frame's file on the disk: its root, relative path, size and where it was before a move.
-- `_File.path` metodo: The file's full path: root and relative path joined.
-- `_GONE` costante: A deleted file's row marked gone, as of the last scan.
-- `_IN_SELECTION` costante: Whether a frame is in the applied selection, not only in a draft.
-- `_MOVED` costante: A file's new path in its root.
-- `_MOVE_DROPPED` costante: Forgets a move undone.
-- `_MOVE_KEPT` costante: Records a move to "scartate".
-- `_SET_ASIDE` costante: A frame's set-aside state.
-- `_bring_one_back` funzione: Moves one file back where it was; its move row goes, empty "scartate" folders are pruned.
-- `_delete_one` funzione: The row is gone at once: Riprova skips it, and one put back from the bin is new to a scan.
-- `_detached` funzione: Whether the file's root folder is missing: its disk is unplugged or unreachable.
-- `_files` funzione: A frame's files present on the disk, with their root and where they were before a move.
-- `_frame` funzione: Each file in turn; the first failure stops the frame, the files gone stay gone.
-- `_in_selection` funzione: Whether the frame is in the applied selection (not only in a draft).
-- `_move_one_out` funzione: Moves one file into "scartate" on its root; its row takes the new path, the move is kept.
-- `_rewrite` funzione: After a gesture on the files: set-aside marks and selection groups written again.
-- `_set_aside` funzione: Whether a frame is set aside (`moved`, `deleted`); None if not, or no such frame.
-- `bring_back` funzione: Riporta indietro: the path backwards; a vanished folder is made again.
-- `delete` funzione: Raises TrashChangedError when a root's trash is not the confirmed one: ask again.
-- `deletion_plan` funzione: Only frames in "scartate"; the others are not in it. Asks each root's disk.
-- `move_out` funzione: Every present file of each frame to `<root>/scartate/<same path>`, on its own root.
-
-## backend/astrolog/selection/formula.py
-
-- `Expression` classe: A formula that reads: `evaluate` says True (goes), False (stays) or None (no say).
-- `Expression.evaluate` metodo: Runs the formula on one frame's values: True goes, False stays, None no say.
-- `ExpressionError` classe: A formula that does not read: the problem and the word or sign it is about.
-- `ExpressionError.__init__` metodo: Keeps the problem and the word it was found at.
-- `GroupStat` classe: Group statistic after `_`: dispersion is Qn (ADR 0039), `_mad` its old name.
-- `MAX_DEPTH` costante: parentheses or minus signs one inside the other; Python's stack holds ~90
-- `Measure` classe: Frame measures the formula reads; columns live in selection.measures.
-- `NAMES` costante: Italian names and SubframeSelector names, lower case, as the board reads them (v63 2.1).
-- `Problem` classe: Why a formula does not read; the page says it with the board's words.
-- `SUFFIXES` costante: Suffixes after `_` naming a group statistic, as the user types them.
-- `_COMPARE` costante: glifo-ok: the board's signs
-- `_DIGRAPHS` costante: glifo-ok: the board's signs
-- `_NUMBER` costante: a number, decimal point or comma
-- `_Node` classe: A number (`num`) or a comparison (`test`), never both.
-- `_ONE_CHAR` costante: glifo-ok: the board's signs
-- `_PRODUCT` costante: Operators of the two precedence levels: product binds tighter.
-- `_Parser` classe: Recursive descent, the board's order: o < e < compare < + - < * / < unary minus.
-- `_Parser.__init__` metodo: Starts at the first token, with no measure used yet.
-- `_Parser._atom` metodo: Parses a number, a measure or a bracketed formula; raises when the text ends or a token is wrong.
-- `_Parser._binary` metodo: Parses a left-to-right chain of operands joined by the given arithmetic operators.
-- `_Parser._both` metodo: Parses comparisons joined by "e" (and).
-- `_Parser._comparison` metodo: Parses a sum, compared with a second one when a comparison operator follows.
-- `_Parser._is` metodo: Whether the current token is this operator.
-- `_Parser._joined` metodo: Parses operands joined by a logic word; raises when one side is not a comparison.
-- `_Parser._op` metodo: The operator under the cursor, None at the end or on a number or measure.
-- `_Parser._product` metodo: Parses factors joined by multiplication or division.
-- `_Parser._sum` metodo: Parses terms joined by addition or subtraction.
-- `_Parser._unary` metodo: Parses a minus sign before an atom, any number of times.
-- `_Parser.either` metodo: Parses the whole formula: alternatives joined by "o" (or), the lowest precedence.
-- `_SIGNS` costante: glifo-ok: the board's signs
-- `_SUM` costante: Operators of the two precedence levels: product binds tighter.
-- `_Token` classe: One token of a formula: an operator, a number, or a measure with its group statistic.
-- `_WORD` costante: glifo-ok: accented letters of Italian words
-- `_arith` funzione: Sum, difference, product or quotient of two terms; None if a term is missing or on x/0.
-- `_check_depth` funzione: The parser's nesting counted on the tokens before any recursion: the verdict never spends the stack, whatever wraps each call (mutmut, a debugger).
-- `_compare` funzione: Comparison of two terms (less, greater, or equal-to variants); None on a missing term.
-- `_logic` funzione: `e` (and) or `o` (or) of two comparisons; None when either has no say.
-- `_measure` funzione: A measure term: the frame's value, or its group's statistic, as the lookup gives it.
-- `_negate` funzione: Unary minus of a term; None stays None.
-- `_number` funzione: A comparison where a number goes: one comparison at a time (the board's message).
-- `_tokens` funzione: The formula split into signs, numbers and words; an unknown sign is an ExpressionError.
-- `_word_token` funzione: A formula word as a token: `e`/`o` (and/or), or a measure with its group statistic.
-- `parse` funzione: Read a formula or raise ExpressionError with the board's problem.
-
-## backend/astrolog/selection/gestures.py
-
-- `CHOICE_FIELD` costante: declaration field of a frame's Scarta/Tieni by hand
-- `Choice` classe: A frame's choice by hand in the selection: discard or keep.
-- `Draft` classe: A group's draft of the selection: its rules and the formula text with its switch.
-- `_APPLIED_EXPRESSION_GOES` costante: On Applica: the applied formula is deleted when the draft has one.
-- `_APPLIED_RULES_GO` costante: On Applica: the applied rules of the measures the draft names are deleted.
-- `_DRAFT_EXPRESSION` costante: Inserts a group's draft formula: group keys, text, on/off.
-- `_DRAFT_RULE` costante: Inserts a group's draft rule: group keys, measure, on/off, kind, comparison, amount.
-- `_FINGERPRINT` costante: Fingerprint (header identity) of a frame in the applied selection: the key its Scarta/Tieni is declared on.
-- `_WHERE` costante: SQL condition: one group's rows
-- `_drop` funzione: Deletes a group's draft rows, or its applied rows, from the tables given.
-- `apply` funzione: The draft becomes the group's rows; the rows it does not name stay.
-- `key_text` funzione: A group's keys as the page's key: a JSON array, accents kept; `keys_of` reads it back.
-- `keys_of` funzione: The page's key: a JSON array of the three; None when it does not read.
-- `save_draft` funzione: Replaces the group's draft; raises ExpressionError for a formula that does not read.
-- `set_choice` funzione: False when the frame is not in the selection; None takes the hand back.
-
-## backend/astrolog/selection/gone.py
-
-- `GoneGroup` classe: The frames of one object left without files, by the answer they carry.
-- `_CLOSED` costante: A subfolder that does not open now and did before scan `s`: the file may be there. One closed already then (a NAS's service folders) does not hold the question for good.
-- `_COLUMNS` costante: Columns of the table of frames without files.
-- `_GONE` costante: Without a present file of its own or of a copy. Asked once every folder was read in the gesture that saw it go, or after; not for another disk under the folder (nothing of before found there).
-- `_GROUPS` costante: The questions and answers: a later loss on the same object is a question of its own.
-- `_LISTED` costante: The file name of a path with `/`, case ignored: of a receipt's list, and of a file's row.
-- `_OWN` costante: The file name of a path with `/`, case ignored: of a receipt's list, and of a file's row.
-- `_PASSING` costante: Skips read again, as SQL text.
-- `_PRINTS` costante: The fingerprints of one group's frames.
-- `_UNREAD` costante: Files a folder's last scan saw and did not read, by name: a lost frame may be one of them. `unnamed`: some are not named there (list cut, or just written: new with no row yet).
-- `_key` funzione: What one answers with: the answer it carries and the object's stable key, never a row id.
-- `answer` funzione: Caller's transaction; the hours follow with `rewrite`. LookupError: no longer asked.
-- `by_object` funzione: Open questions first, then the most frames.
-- `write` funzione: Caller's transaction, after `aside.mark`: the question's frames written again.
-
-## backend/astrolog/selection/hours.py
-
-- `rewrite` funzione: After the caller's transaction: each writer takes its own, as `group` does at its end.
-
-## backend/astrolog/selection/preview_read.py
-
-- `COLUMNS` costante: Columns `of` reads, for a query that joins pipeline_previews AS pv, selection_references AS sr and the frame's card file AS pf.
-- `JOINS` costante: Joins of a frame (`f`) to its preview row and its group's reference curve, for `COLUMNS`.
-- `PreviewReason` classe: Why a frame has no preview: compressed, colour matrix not RGB, unsupported, unreadable, gone.
-- `PreviewState` classe: Whether a frame's preview is ready, will be written next round, or never.
-- `_REASONS` costante: a preview outcome that will never be written, as the reason the page says
-- `_never` funzione: A preview that will never come: state and "same for all" none, with the reason.
-- `of` funzione: {state, reason, same}: `same` is ready only when the "same for all" picture is on the curve rewrite chose for the frame's group. A dict, not a sqlite3.Row: exact key names.
-
-## backend/astrolog/selection/project.py
-
-- `_EXISTS` costante: Whether the project is there.
-- `_FRAMES` costante: A project's frames.
-- `_NIGHTS` costante: The evenings of the given frames, in date order.
-- `_goals` funzione: A Progetti row's filters with a goal, as its bar sums them over the panels.
-- `blocks` funzione: The board's "Per filtro e posa" (`RS.blocchi`): the first block whose rows tell two exposures apart, alone; none when the project has one exposure per filter.
-- `frame_ids` funzione: The project's frames; None when the project is not there.
-- `nights` funzione: Every evening the frames were shot in: the project's whole span.
-- `progress` funzione: The board's ring (`PC`): the kept hours against the goal, per filter with a goal; as Progetti counts it, one filter's extra does not cover another's missing hours.
-- `running` funzione: The projects in progress (Progetti's "In corso"), for the board's dropdown: names, the goal per filter, the frames the project holds.
-
-## backend/astrolog/selection/read.py
-
-- `AIRMASS` costante: chart only, beside the rows' measures
-- `CHART` costante: the chart's measures: the board's rows and the two sizes
-- `GroupRow` classe: A selection group's row with its setup's title, for the group list.
-- `GroupRow.keys` metodo: The group's rig, filter and group keys.
-- `GroupRow.summary` metodo: The group as the page shows it: object, setup, filter, exposure, camera settings and counts.
-- `SKY_BRIGHTNESS` costante: chart only, beside the rows' measures
-- `_BOUNDS` costante: A group's written bounds per measure, applied or draft.
-- `_BY_ID` costante: Selection groups in creation order.
-- `_DISCARDS` costante: Per rule, how many frames of a group its verdicts take, those at the limit left out.
-- `_FRAMES` costante: A group's frames, applied and draft rows, in shooting order: state, night, file, preview.
-- `_GROUPS` costante: Selection groups with object names, filter name and frames discarded by the rules.
-- `_IN_NIGHTS` costante: Condition on `_GROUPS`: groups with a selection frame in the given night dates.
-- `_ONE_GROUP` costante: One selection group by its setup, filter and group keys.
-- `_STATS` costante: A group's statistics per measure, as `rewrite` wrote them.
-- `_VERDICTS` costante: Every verdict on a group's frames, applied and draft: rule, at limit, value and bound.
-- `_rule` funzione: A rule row for the page: measure, on/off, kind, comparison, amount, where it comes from.
-- `_values` funzione: A frame's chart values: the known measures, airmass and sky brightness.
-- `discards` funzione: Per row and for the formula, the frames it takes: the verdict rows already written (the draft's when there is one), counted, not judged.
-- `expression` funzione: The formula holding for the group: its draft's if it has one, else its own applied one, else the setup's; None if none.
-- `frames` funzione: Each frame with its state, the draft's beside, why, and the written measures.
-- `group` funzione: One selection group by its three keys, with its setup's title; None if not there.
-- `groups` funzione: Every group, or the ones with a frame in the given nights (evening dates).
-- `rules` funzione: The rows in the board's order, the draft's when there is one, with their written bound: rewrite writes one for every row, off ones too.
-- `stats` funzione: The group's written statistics per measure: median, dispersion, min, max, count.
-
-## backend/astrolog/selection/reference.py
-
-- `_COLUMNS` costante: columns of `selection_references`
-- `_chosen` funzione: `held` while within one Qn of the median (none under MIN_VALUES: the nearest), else the nearest, the lower id on a tie.
-- `_held` funzione: The reference most of the group's frames had before; None if none had one.
-- `rows_for` funzione: (frame_id, reference_id, curve) for each frame with a preview of a group that has a reference; read before the table is written again.
-- `write` funzione: Replaces every frame's "same for all" reference and curve with the rows given.
-
-## backend/astrolog/selection/rewrite.py
-
-- `DISCARD_STATES` costante: to discard: rows, formula or hand
-- `EXPRESSION_RULE` costante: the `rule` of a verdict the user's formula gives
-- `Stats` classe: One measure's statistics in a group: median, Qn dispersion, minimum, maximum and count.
-- `_BOUNDS` costante: Columns of `selection_bounds`: each row's bound in a group, or why it is silent.
-- `_Bound` classe: A row's bound in a group; None with why it is silent.
-- `_FRAMES` costante: Columns of `selection_frames`: each frame's state in its group, applied and draft.
-- `_GROUPS` costante: Columns of `selection_groups`: a group's keys, settings, frame counts and FWHM floor.
-- `_Group` classe: A selection group being rewritten: key, shots, arcsec flag, statistics per measure.
-- `_Judging` classe: One pass on a group: rows switched on with their bounds, its formula, applied or draft.
-- `_Out` classe: The rows a selection rewrite writes at its end: groups, statistics, frames, verdicts, bounds.
-- `_STATS` costante: Columns of `selection_group_stats`: a group's statistics per measure.
-- `_VERDICTS` costante: Columns of `selection_verdicts`: why a frame goes or is at the limit, row by row.
-- `_arcsec` funzione: Whether the group's FWHM reads in arcsec: every measured frame has it so.
-- `_bound` funzione: A row's bound in the group: its value, or median +/- k Qn (eccentricity on the setup).
-- `_choices` funzione: Scarta/Tieni by hand, by frame fingerprint.
-- `_expression_says` funzione: Whether the formula discards the frame, on its values and its group's statistics.
-- `_floor` funzione: The setup's seeing floor for FWHM, arcsec, from aperture and median scale; None in px.
-- `_group` funzione: A group with its statistics per measure over the measured frames.
-- `_has_draft` funzione: Whether the group has a draft rule or a draft formula.
-- `_judge_group` funzione: The group's frames judged once; returns how many are to discard, hand included.
-- `_judge_shot` funzione: Verdict rows of one measured frame; True if any row or the formula discards it.
-- `_parsed` funzione: A written formula read; None if there is none or it no longer reads.
-- `_rule_verdict` funzione: One row's verdict on a frame (discard or at limit, value, bound); None if it says nothing.
-- `_setup_eccentricity` funzione: Eccentricity statistics per rig over all its measured frames, every group together.
-- `_state` funzione: A frame's state: the hand's choice first, then not measured, then discard or kept.
-- `_takes_all` funzione: FWHM upward by value under the setup's F: every frame is over it (board, ADR 0050).
-- `_write` funzione: Groups go first: stats and frames point at them; the old children go with them.
-- `rewrite` funzione: Every group again, in one transaction: a group is judged on all its frames. A frame out of the hours or back (gesture, or scan finding a file moved by hand): the hours written again.
-- `stats_of` funzione: Median, Qn dispersion (from 10 values on), min, max and count; None without values.
-
-## backend/astrolog/selection/rules.py
-
-- `AT_LIMIT_QN` costante: Width of the "at limit" band on the good side of a relative bound, in Qn.
-- `Comparison` classe: The comparison operator of a selection rule: over, under, or either with equal.
-- `Comparison.upward` metodo: Whether the comparison is over (> or >=): a relative bound then sits above the median.
-- `Kind` classe: How a selection rule's threshold is set: relative to the median in Qn, or a fixed value.
-- `MOON_SEPARATION_START` costante: Start bound of the Moon separation rule, degrees: discard closer than this.
-- `Origin` classe: Which layer a row comes from: the page says "cambiata per questo gruppo" for `group`.
-- `Outcome` classe: What a selection rule says of a frame: discard it, or keep it at the limit of the bound.
-- `RELATIVE_START` costante: Start k of a relative rule: discard beyond median +/- k Qn.
-- `Rule` classe: One row; amount is k for a relative rule, the value else.
-- `STARTS` costante: The board's rows in its order; starts equal for every setup (ADR 0032, 0039, v63 2.1).
-- `TABLES` costante: Where a setup's starts and a group's rows and drafts are written: rules, then formula.
-- `Written` classe: The formula that holds for a group, as written, with its layer.
-- `_ALTITUDE_START` costante: Factory altitude row; `starts_of` reads the saved `planner_alt_deg`.
-- `_EXPRESSION` costante: The setup's formula, then the group's, then the draft's if asked: the last one holds.
-- `_ROWS` costante: A setup and filter's rule rows, then its group's, then the draft's if asked: last one wins.
-- `_SETUP_ONLY` costante: `layered`'s arguments for the setup's own rows: no group key, not the draft.
-- `_beyond` funzione: Whether the value is past the bound in the rule's direction (over, under, or equal-to).
-- `_origin` funzione: The layer a written row comes from: draft, group, or setup.
-- `allowed` funzione: The rows the schema and the board allow: a known row, eccentricity only upward, a relative row with its k.
-- `expression_for` funzione: The formula text that judges, None when there is none or it is off.
-- `expression_layer` funzione: The group's formula (its draft if asked), else the setup's; None when there is none.
-- `judge` funzione: Discard past the bound; at limit on the good side within 1 Qn, relative rules only.
-- `layered` funzione: Starts, then the setup and filter's rows, then the group's, then its draft if asked.
-- `relative_bound` funzione: median + k Qn upward, median - k Qn downward.
-- `rules_for` funzione: The rules that hold for a group, every layer applied (its draft if asked), by measure.
-- `setup_layered` funzione: The setup and filter's rows over the starts: what Impostazioni shows, Ripristina's.
-- `starts_of` funzione: The starts; Moon illumination from `moon_limit_pct`, altitude from `planner_alt_deg`: one Moon rule, one minimum altitude for the app (Issue #141).
-- `stored_amount` funzione: What a written row keeps: None when it has its start's amount, so it follows the setting.
-
-## backend/astrolog/selection/shots.py
-
-- `PERCENT` costante: moon illumination is stored 0..1, the rows read percent (v63 2.1)
-- `Shot` classe: A frame as the selection judges it: group, measured values, FWHM and HFD in px and arcsec, rule keys, and air mass and sky brightness for the chart.
-- `Shot.value` metodo: The frame's value of a measure; FWHM and HFD in arcsec or pixels as asked.
-- `_COLUMNS` costante: Measure -> SQL; FWHM and HFD come in both units, the group picks one (`Shot.value`).
-- `_FRAMES` costante: Light originals with object and setup, not deleted: group keys, units, sky and every measure.
-- `_MEASURE_SQL` costante: The select list of every measure, each named by its formula word.
-- `_OF_GROUP` costante: Condition on `_FRAMES`: only the applied frames of one written group.
-- `_group_key` funzione: The group key of selection rows: object, exposure ms, gain, offset, binning joined by `|`.
-- `_object_key` funzione: A frame's object as a rule key: its catalog slug, else its primary name, prefixed.
-- `_shot` funzione: A frame row as a Shot: group, rule keys, measures if measured, airmass and sky always.
-- `load` funzione: Every frame of the selection, or the ones a written group holds.
-
-## backend/astrolog/selection/starts.py
-
-- `Starts` classe: A setup's selection starting rules in the board's order, and its formula with its switch.
-- `_CHANGED` costante: Setups with a start saved in Impostazioni: a setup rule row or a setup formula.
-- `_EXPRESSION_GOES` costante: Deletes the setup's formula.
-- `_EXPRESSION_IN` costante: Writes the setup's formula, applied: text and on/off.
-- `_KNOWN_FILTER` costante: Whether a setup and filter have a selection group.
-- `_KNOWN_RIG` costante: Whether a setup has any selection group.
-- `_RULE_GOES` costante: Deletes a setup and filter's row for one measure.
-- `_RULE_IN` costante: Writes a setup and filter's row, applied: measure, on/off, kind, comparison, amount.
-- `_SETUPS` costante: Each setup and filter of the selection's groups: rig id, filter name, passband, whether arcsec.
-- `_SETUP_EXPRESSION` costante: A setup's applied formula for all its filters and groups.
-- `known` funzione: Whether the setup (and filter, when given) has a group in the selection.
-- `reset` funzione: Rimetti i valori di partenza: every filter of the setup and its formula, the groups' own rows apart.
-- `save_expression` funzione: The setup's formula, for every filter; blank leaves none. ExpressionError: not saved.
-- `save_rule` funzione: The row replaces the setup and filter's; one equal to the code's start leaves no row.
-- `setups` funzione: Every setup of the selection's groups with its filters; changed: a start saved here.
-- `starts` funzione: The rows for the setup and filter in the board's order, the setup's formula.
-
-## backend/astrolog/selection/trash.py
-
-- `DRIVE_FIXED` costante: removable, remote, RAM have none
-- `MNT_LOCAL` costante: a local volume, not a share
-- `_BIT_BUCKET` costante: Registry key of the Recycle Bin's settings, one subkey per volume GUID.
-- `_POLICY` costante: NoRecycleFiles
-- `_StatFs` classe: The macOS statfs record, read for the flag saying a folder is on a local volume.
-- `_existing` funzione: The path itself or its nearest parent that exists; None if none does.
-- `_mac_local` funzione: Whether the folder is on a local macOS volume, not a share: then it has the Trash.
-- `_top` funzione: The mount point: the highest folder on the same device.
-- `_value` funzione: A whole-number registry value; None if the key or value is missing or not a number.
-- `_windows` funzione: Whether the folder's volume has a Recycle Bin, on and big enough for `total` bytes.
-- `_xdg` funzione: freedesktop.org Trash spec 1.0: the home trash on the home's disk, else the volume's `.Trash/$uid` (sticky, not a link) or `.Trash-$uid`.
-- `has_trash` funzione: `total`: bytes to delete there; past the bin's size Windows empties the oldest for good.
-- `send` funzione: Raises OSError when the system refuses.
-- `windows_verdict` funzione: The bin of a fixed volume, switched on, big enough: Explorer's own settings per volume.
-
-## backend/astrolog/selection/view.py
-
-- `HAND_STATES` costante: frame states the user's hand sent to discard
-- `_BANDS` costante: each filter's passband, by id
-- `_NIGHTS` costante: Every evening with an applied selection frame, and how many frames it has.
-- `_RANK` costante: a passband's place in the tab order
-- `_ROWS` costante: Applied selection frames of the given nights: state, group, seconds, bytes, folder, past folder.
-- `_Row` classe: One frame of a selection tab: state, group, exposure, size, set-aside flag and folders.
-- `_Row.came_from` metodo: The folder the frame was moved from, or None if the app did not move it.
-- `_Row.discard` metodo: Whether the frame is to discard and not yet set aside.
-- `_Row.folder` metodo: The frame's folder on the disk now, or None without a root.
-- `_Row.kept` metodo: Whether the frame is kept and not set aside.
-- `_Tab` classe: Frames of one tab, over one or more groups.
-- `_Tab.first` metodo: The tab's first group.
-- `_VARIES` costante: A tab's flag and the group column it shows when tabs of one filter differ in it.
-- `_blocks` funzione: Per object and setup (their ids: two names can be alike), a row per filter tab; the flags of the block's own tabs.
-- `_count` funzione: Beside `_tab_out`, which says the frames.
-- `_flags` funzione: Per tab: which of exposure, gain, offset, binning tell it from a tab of the same filter.
-- `_folders` funzione: Discard: the folder and where it goes; aside: the folder in "scartate" and where it was.
-- `_order` funzione: Sort key of a tab: passband order, then filter name, then longest exposure first.
-- `_progress` funzione: A project's ring: its kept seconds per filter key, against every frame of it.
-- `_rows` funzione: The applied selection frames of the given nights, in shooting order.
-- `_scope` funzione: The nights and, from a project, its frames (every night it was shot in); None: no such project. From the nights the frames are all of theirs (None).
-- `_tab_out` funzione: A tab for the page: filter, passband, exposure s, gain, offset, binning, frames, groups.
-- `_tabs` funzione: Groups with frames in the nights, gathered into filter tabs, in tab order.
-- `_target` funzione: Where Sposta takes a frame's folder: the same path under "scartate" on its root.
-- `chart` funzione: The frames of one tab in the chosen nights or of a project, each with its group; None: no such tab or project.
-- `chosen` funzione: The nights asked, in order; none asked: the last one with frames (the board's start).
-- `nights` funzione: Every evening with a frame of the selection, for the calendar.
-- `tab_key` funzione: One tab: filter, exposure, gain, offset, binning (ADR 0050 without the object and setup).
-- `view` funzione: Selection page for the chosen nights or a project's frames in all its nights: blocks, what goes and remains, what is set aside, filter tabs; None: no such project.
 
 ## backend/astrolog/site_of.py
 
@@ -5746,12 +5188,12 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 
 ## backend/astrolog/spine/announced_frames.py
 
-- `Match` classe: A frame of the archive, and whether the Selection put it out of it.
+- `Match` classe: A frame of the archive, and whether it is out of the hours.
 - `NOT_STARS` costante: SQL: frame `f` was not announced from a star block.
 - `STARS` costante: The plan's block of star frames (D4): the project's, outside its hours.
 - `Shot` classe: One announced frame, in the table's column order; None: N.I.N.A. did not say it.
 - `_GUIDED` costante: Setup, night, star width and guide RMS of the frames that have both; copies and rejected out.
-- `_MATCHES` costante: Every announced frame with its frame of the archive, and whether the Selection put it out.
+- `_MATCHES` costante: Every announced frame with its frame of the archive, and whether its hours are out.
 - `_STAR_FRAMES` costante: The star blocks' alone.
 - `guided` funzione: Setup, night, star FWHM and guide RMS, arcsec, of every frame with both, from an exposure.
 - `matches` funzione: Announced id -> the archive's frames of the same shot (more than one: copies).
@@ -5918,6 +5360,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `_ANSWERS` costante: Sections of the file that hold answers: any one filled makes a backup worth offering.
 - `_BANDS_IN` costante: Inserts one band, with its width in nm, on a filter.
 - `_BANDS_OUT` costante: Drops a filter's bands.
+- `_BY_KEY` costante: (table, columns) of the keyed answers: offer answers, N.I.N.A., the setups' nights.
 - `_COUNTED` costante: Sections the offer counts together as answers; the others have a number of their own, or none.
 - `_FILTER` costante: A filter's columns in the file: name, maker, standard, band, colour and specs.
 - `_FILTERS` costante: Filters table, restored by name.
@@ -5936,7 +5379,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `_REPLACE` costante: How a row of the file meets the one here.
 - `_ROOTS` costante: Every scanned folder, retired ones included, with its saved sample.
 - `_SAMPLE` costante: one shot per path: the one on disk, else the last gone (a shot back reuses its older row)
-- `_SELECTION` costante: (table, columns) of the keyed answers: selection rules and formulas, offer answers, N.I.N.A.
 - `_SITE` costante: A site's columns in the file: place, sky, horizon, default.
 - `_SITES` costante: "Keep Bortle b0" travels with its site: the class not wanted, or nothing
 - `_SITE_WHERE` costante: A site's coordinates and time zone, by name.
@@ -5955,6 +5397,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `_restore_site` funzione: The zone is computed again, offline: it follows the coordinates, which are in the file.
 - `_restore_sites` funzione: Home read before the file and after it: the old home may come first in the file (#122).
 - `_stays_out` funzione: The sections not taken back. Another machine's keys do not open this one; and browsers that said yes to this machine's key would fall silent with the file's.
+- `_still_asked` funzione: False for an answer on a frame the app no longer asks: skipped, the others come back.
 - `_upsert` funzione: Row id after inserting, or updating on its key, the columns the row carries.
 - `checked` funzione: The data itself if it is a backup of this version; otherwise raises `BackupError`.
 - `collect` funzione: Declared tables by stable keys; `this_machine=False`: no service keys, no solver path (ADR 0017). `photos`: the previews' folder, for an export carrying the photos themselves.
@@ -6165,7 +5608,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `ORDER_BY_TIME` costante: SQL: most integration first.
 - `OUT_OF_PROJECTS` costante: Frames no open project holds (archivio.md: the Archive shows finished work).
 - `PIECE_FRAMES` costante: SQL: every (piece, frame) pair, through the rig or the frame's own columns.
-- `SHOWN_NIGHT` costante: A night on `n` whose frames the Selection all set aside leaves the lists; one with no frame yet (declared, waiting for a stage) stays as before.
+- `SHOWN_NIGHT` costante: A night on `n` whose frames are all out of the hours leaves the lists; one with no frame yet (declared, waiting for a stage) stays as before.
 - `Scope` classe: Which frames count when the user narrows by years (night dates), site or gear: a row tells what was asked. Values of one field are either; fields hold together.
 - `Scope.sql` metodo: `(" AND ...", values)` on frames `f`, or `("", [])` when nothing narrows.
 - `Subject` classe: What a count is grouped by: object, night, archive, rig, filter, mosaic, proposal, row, instrument.
@@ -6189,6 +5632,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `CameraType` classe: The words of the `instruments.camera_type` CHECK: the sensor. What sat in front when the file is silent is the signature's answer (`spine/signature.py`).
 - `EntityType` classe: The words of the `declarations.entity_type` CHECK.
 - `FOLDER_TYPE` costante: Whether frames that do not say what file they are are a light or a calibration.
+- `FRAME_FIELDS` costante: Every answer a frame can carry.
 - `FRAME_HOURS` costante: Field of the answer on the hours of a frame left without files.
 - `FRAME_OBJECT` costante: Field of a frame's answer on what object it shows.
 - `HoursAnswer` classe: The user's answer on the hours of frames left without files: out of the counts, or kept.
@@ -6428,6 +5872,28 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `write_fields` funzione: The rigs' fields on the comparison frame: one rig measured anew moves every box.
 - `write_parts` funzione: Alone after a choice on a rig, so the page reads it before the frames are reworked. The rig's numbers come after: they read the parts.
 - `write_spacer_usage` funzione: After a rig's spacers change: theirs are the rig's hours, so only they are recounted, not the archive inside the request.
+
+## backend/astrolog/spine/gone_frames.py
+
+- `GoneGroup` classe: The frames of one object left without files, by the answer they carry.
+- `_CLOSED` costante: A subfolder that does not open now and did before scan `s`: the file may be there. One closed already then (a NAS's service folders) does not hold the question for good.
+- `_COLUMNS` costante: Columns of the table of frames without files.
+- `_COPY_PRESENT` costante: Originals with a copy's file on the disk: not without files.
+- `_GONE` costante: Without a present file of its own or of a copy. Asked once every folder was read in the gesture that saw it go, or after; not for another disk under the folder (nothing of before found there).
+- `_GROUPS` costante: The questions and answers: a later loss on the same object is a question of its own.
+- `_LISTED` costante: The file name of a path with `/`, case ignored: of a receipt's list, and of a file's row.
+- `_MARK` costante: Out of the hours: the user said so, and no file of the frame or of a copy came back.
+- `_OUT` costante: The frames out of the hours.
+- `_OWN` costante: The file name of a path with `/`, case ignored: of a receipt's list, and of a file's row.
+- `_PASSING` costante: Skips read again, as SQL text.
+- `_PRINTS` costante: The fingerprints of one group's frames.
+- `_UNREAD` costante: Files a folder's last scan saw and did not read, by name: a lost frame may be one of them. `unnamed`: some are not named there (list cut, or just written: new with no row yet).
+- `_key` funzione: What one answers with: the answer it carries and the object's stable key, never a row id.
+- `_recount` funzione: The same writers as the end of a stage round, without waiting for one.
+- `answer` funzione: Caller's transaction; the hours follow with `rewrite`. LookupError: no longer asked.
+- `by_object` funzione: Open questions first, then the most frames.
+- `mark` funzione: Caller's transaction. True: a frame left the hours or came back.
+- `rewrite` funzione: Which frames are out and which to ask, after a scan, a stage or an answer; the hours the pages read are written again only when a frame left them or came back.
 
 ## backend/astrolog/spine/group.py
 
@@ -7816,7 +7282,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 ## backend/astrolog/spine/project_frames.py
 
 - `FRAMING_COLUMNS` costante: a project's framing, as `projects` stores it
-- `LAST_NIGHTS` costante: each project's last night of a frame that counts (selezione.md, "Le ore"; D4)
+- `LAST_NIGHTS` costante: each project's last night of a frame that counts (D4)
 - `NO_PANEL` costante: Panel of a frame in a one-panel project, or whose panel cannot be told.
 - `Panels` classe: The projects' framings on their rigs' fields, read once: the panel of an announced frame.
 - `Panels.__init__` metodo: Every project's framing and every rig's field.
@@ -10452,7 +9918,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `Planner` funzione: Planner settings section, loaded when opened.
 - `Riconoscitore` funzione: Plate solver settings section, loaded when opened.
 - `SEZIONI` costante: **Impostazioni** (tavola v82): one section at a time, under tabs on the desktop and from an index on the phone. - **Every section has its own address** (`/impostazioni/<key>`, the board's keys): back works and the link can be sent. A section without `elemento` does not exist. - **The page's address** opens Generale on the desktop, the index on the phone.
-- `SelezioneDeiFrame` funzione: Frame selection settings section, loaded when opened.
 - `Siti` funzione: Sites settings section, loaded when opened.
 - `useRiassunti` funzione: One-line summary per settings section for the phone index: name and theme, sites and home.
 
@@ -10682,24 +10147,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `Testa` componente: A card's head in the services' cards (SezioneServizi v139): big title, its line under, extras right.
 - `esitoDetto` funzione: Outcome of a scan in words, with its percentage while it runs.
 - `quando` funzione: When a scan started, as day and time, or "now" while it runs.
-
-## frontend/src/ImpostazioniSelezione.tsx
-
-- `COME` costante: "How they work" notes of the frame selection rules, each with its sign.
-- `FONTI` costante: La fonte accanto a ogni partenza (tavola `SELM`, v75); la dispersione e' Qn (ADR 0039).
-- `Formula` componente: Selection formula field with its switch: checked while typing, saved only when it reads.
-- `PARTENZE` costante: Query key of the frame selection's starting rules, per setup and filter.
-- `Partenze` componente: Starting rules card, opened on the chosen setup and filter (the first ones by default).
-- `Riga` tipo: One start row on one measure, beside the app's own start.
-- `RigaPartenza` componente: Row of a starting rule: on/off, comparison, threshold, value or relative, default and source.
-- `Righe` tipo: A setup and filter's start rows and formula (`GET /selection/starts/rows`).
-- `Scheda` componente: Frame selection card of one setup and filter: setup and filter choice, a row per rule, formula.
-- `SelezioneDeiFrame` componente: **Selezione dei frame** (tavola Impostazioni v82, 151-172 and 360-381): the starts of the thresholds per setup and filter, and the formula per setup. Each change is saved at once and every group that follows the start is judged again by the backend; the page changes one group.
-- `Setup` tipo: A setup in `GET /selection/starts`: key, name, filters, whether a start was saved.
-- `fonte` funzione: "partenza > 2,5 rispetto al gruppo, Rousseeuw & Croux 1993" (tavola `fonte`).
-- `perGruppo` funzione: Words of a relative rule: relative to the setup for eccentricity, to the group otherwise.
-- `usePartenze` funzione: Query of the setups and filters that have frame selection starting rules.
-- `useRighe` funzione: Query of the starting rules of one setup and filter; the old ones stay while the new load.
 
 ## frontend/src/ImpostazioniServizi.tsx
 
@@ -12275,7 +11722,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `primaAzione` funzione: The full action's words and the Planner's address: the phone opens it for both (v76).
 - `sceltoDi` funzione: The project in the address; else the first on the desktop, none on the phone (the list).
 - `scrittiDelModulo` funzione: Modifica's words: the duplicate rig, the hours a rig change drops, the save button.
-- `senzaObiettivo` funzione: Progetti.dc.html 229-236: without a goal the full action opens Modifica, Reinquadra becomes the round arrow beside it, and the desktop menu leaves Modifica out. A project in progress has Seleziona i frame as a round arrow too (230).
+- `senzaObiettivo` funzione: Progetti.dc.html 229-236: without a goal the full action opens Modifica, Reinquadra becomes the round arrow beside it, and the desktop menu leaves Modifica out.
 - `useAzioniDellaScheda` funzione: The card's state and words, one home for the desktop and the phone: the detail and its gestures, the menu, the delete question, Modifica, the proposal to finish, the ring's words.
 - `useModificaDelProgetto` funzione: Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks first with the hours the backend counted on the real frames; one project per object and rig.
 - `useNottiDelProgetto` funzione: The calendar of "Le notti": the month shown, its shot nights, the night chosen.
@@ -12877,177 +12324,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `CampoScheda` tipo: One field a piece's card asks for, as `GET /gear` lists them per kind in reading order.
 - `GENERE` costante: Come si chiama **uno** strumento di ogni genere -- al singolare: e' il nome di una cosa sola, non del gruppo che la pagina Attrezzatura intitola. Un `Record` sul tipo generato: un genere nuovo nello schema fa fallire la compilazione invece di sparire in silenzio.
 
-## frontend/src/Selezione.tsx
-
-- `DAL_SITO` costante: measures that need to know where the frame was taken
-- `Passo` tipo: One undoable gesture for Annulla: each frame it touched with the choice it had before.
-- `Piena` componente: frame selection with data: night calendar, measure chart, thresholds, frame preview and files
-- `REGOLE` costante: measures a selection threshold can be set on from the chart
-- `STORIA` costante: how many manual keep/discard steps Undo remembers
-- `Scelta` tipo: A frame chosen by hand: discard, keep, or null to give it back to the rows.
-- `Selezione` componente: frame selection page: the chosen nights' or project's frames, loading, failure or empty notice
-- `Testa` componente: frame selection page head (board v139): title and settings link; the phone keeps its v76 line
-- `Vuoto` componente: page notice when there are no nights to select frames from, linking to folder settings
-- `perTenere` funzione: Tieni (tavola, `tieni`): a mano se le soglie lo scarterebbero, se no torna alle soglie.
-- `scrivi` funzione: Scelte a mano, una richiesta per frame; ritorna lo stato di prima per Annulla.
-- `useFonte` funzione: where the frames come from and their view: board v139 starts from a project in progress; a night or a project asked by link starts there. The nights' view lists the projects too.
-
-## frontend/src/SelezioneAnteprima.tsx
-
-- `EsitoDelFrame` componente: Scarta e Tieni (tavola v139, "Esito del frame"): le due voci con la croce e la spunta.
-- `Gesto` tipo: A frame's outcome as given: pressed, its words, what a press does.
-- `Nota` componente: Il perche' al posto della foto (tavola, `.provvisorio`).
-- `PATH` costante: API route of a frame's preview image in one view
-- `PreviewOut` tipo: Whether a frame's previews are ready, coming later or never, and why.
-- `Quadro` componente: Il riquadro della foto, nella pagina: tocca e scorri di lato per il frame dopo.
-- `SWIPE_PX` costante: px of horizontal swipe that moves to the next or previous frame
-- `SchermoIntero` componente: Il frame a schermo intero (tavola, `PVF`): frecce, S, T, Esc per tornare.
-- `TENUTE` costante: foto in memoria: il blink a 0,1 s e il frame dopo, senza rileggere
-- `View` tipo: Which preview picture to fetch: the frame's own stretch, the group's shared one, or the tiles.
-- `fatte` costante: previews already decoded, by the same key, for showing them at once
-- `firmaDi` funzione: Ogni lettura dei frame (`giro`) richiede la foto: ready resta ready anche se la curva cambia, e l'ETag del backend risponde 304 quando e' la stessa.
-- `leggi` funzione: downloads a frame preview, decodes it once and returns its object URL and size
-- `memoria` costante: preview loads by frame, view and signature, oldest first, for the in-memory cache
-- `prendi` funzione: Una foto per chiave, letta una volta; le piu' vecchie oltre TENUTE si lasciano.
-- `useFoto` funzione: La foto chiesta, e `manca` quando la rotta non l'ha data (cartella svuotata, errore).
-- `usePrecarica` funzione: Il frame dopo si legge prima, nella vista di adesso: il blink non aspetta la rete.
-- `vistaDi` funzione: La vista che serve: `tiles` per centro e angoli, se no la foto dello stretch scelto.
-
-## frontend/src/SelezioneDati.ts
-
-- `ALTRE_MISURE` costante: Le altre, in tendina (tavola, `MKN`).
-- `CHIAVE` costante: query key prefix of every frame selection read, to reread them together
-- `CLASSE_STATO` costante: La tinta del segno, dopo `al-segno` (tavola v139, `SG`).
-- `CONFRONTI` costante: I confronti di una riga, con la parola della tavola.
-- `Dettaglio` tipo: Answer of `GET /selection/group`: one group's rows, formula, statistics and all its frames.
-- `Esito` tipo: How moving, returning or deleting frames' files went: done, failed, size, folders.
-- `Fonte` tipo: Where the frames come from (tavola v139 "Parti da"): the nights, or a project in all of its.
-- `Forma` tipo: Come si scrive un valore: intero, a due decimali, in gradi, in percento (tavola, `fmtS`).
-- `FrameG` tipo: A frame on a tab's chart: values, state, verdicts, and the key of its group.
-- `Giudizio` tipo: What one row says of a frame: out, at the limit, in, or the row is switched off.
-- `Gruppo` tipo: A selection group (object, setup, filter, exposure, camera settings) with discard counts.
-- `Linguetta` tipo: A filter tab: filter, exposure, gain, offset, binning; flags say which tell it apart.
-- `MISURE` costante: Le misure in linguette (tavola, `MK0`).
-- `Misura` tipo: A selection measure as the page writes it: API key, name, number format, unit.
-- `Motivo` tipo: A row or the formula that takes a frame, to discard or at the limit, with value and bound.
-- `PILLOLA_GIUDIZIO` costante: pill outcome, sign and word of a rule's verdict on a frame: in, at limit, out, off
-- `Piano` tipo: What Elimina would delete, for its confirmation: frames, size, folders, trash per root.
-- `ProgettoAssente` classe: The project asked is not there (404 `project_not_found`): the page falls back, as the board.
-- `ProgettoInCorso` tipo: A project in progress of the dropdown: names, goals per filter, frames.
-- `ProgettoScelto` tipo: The project in progress the chosen frames come from (board `PC`, its ring and bars).
-- `Regola` tipo: A group's discard row on one measure: setting, written bound, frames it takes, origin.
-- `SEGNO` costante: Il segno del confronto a schermo (tavola: `> \u2265 < \u2264`).
-- `SEGNO_STATO` costante: sign of each frame state: arrow for set aside, cross for discard, check for kept
-- `Stato` tipo: Lo stato del frame a schermo: segno, parola, la classe del segno (tavola, `ST`).
-- `StatoFrame` tipo: A frame's selection state: kept or discarded by the rows or by hand, or not measured.
-- `TUTTE` costante: every selection measure, tabs and dropdown, by key
-- `Vista` tipo: Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, filter tabs.
-- `ancora` funzione: whether the client's own rule asks again (react-query: 3 times when none is set)
-- `assente` funzione: whether an answer of the API says the project asked is not there
-- `cifre` funzione: I decimali di una misura a schermo (tavola, `fmtS`). L'SNR della tavola era intero (393); quello della PSF che l'app misura sta sotto 1: tre decimali sotto 10, uno fino a 100.
-- `confrontiDi` funzione: Quelli che la riga ammette (`rules.allowed`): eccentricita' solo verso l'alto.
-- `daScartare` funzione: whether a frame state means it goes to discard, by thresholds or by hand
-- `domanda` funzione: the query of a source: a project's id, else the nights
-- `giudizioDi` funzione: Il giudizio di una riga sul frame, dai motivi scritti: null quando la riga non lo dice (frame non misurato, misura che manca, soglia che tace).
-- `letta` funzione: a selection read's data, or the page's failure when the API says no
-- `m` funzione: a selection measure from its key, number format and unit; the name key follows the key
-- `misuraDi` funzione: a selection measure by key; an unknown one gets two decimals and no unit
-- `motiviCheScartano` funzione: I motivi che scartano, senza quelli al limite.
-- `motivo` funzione: Un motivo: "FWHM > 4,29"" (tavola v56.31, solo il valore); la formula col suo nome.
-- `nomeGruppo` funzione: Il gruppo per esteso, nel piede delle soglie: "M 31 - setup - L - 300 s - guadagno 100".
-- `nomeLinguetta` funzione: Il nome di una linguetta: "L - 300 s - guadagno 0", solo cio' che la distingue (tavola `cfO`).
-- `nomeMisura` funzione: a selection measure's translated name, or its key when unknown
-- `sceltaDi` funzione: La scelta a mano che il frame porta: da riprendere con Annulla.
-- `statoDi` funzione: a frame's on-screen state: set aside, kept or discarded by hand or by thresholds, unmeasured
-- `unitaDi` funzione: L'unita' accanto al campo di una soglia a valore; `""` per nessuna.
-- `useDettaglio` funzione: reads one selection group's detail: its threshold rules, expression and what they discard
-- `useGrafico` funzione: reads the frames of one selection tab, with their measures, for the chart
-- `useVista` funzione: reads the frame selection view: nights to pick from, chosen ones, discard and remain totals; `attiva` false: not read
-- `valore` funzione: Un valore con la sua unita', come la tavola: `4,29"`, `2,1 px`, `780 ADU`, `65%`, `SQM 19,62`.
-
-## frontend/src/SelezioneFile.tsx
-
-- `Avanzamento` tipo: The progress bar of a file operation run in lots: frames done out of the total.
-- `Avvisi` componente: the frame selection's last file message as a notice block, or nothing
-- `Azione` tipo: What is done to the files: moved to "scartate", returned from it, or deleted.
-- `Barra` componente: progress bar of frames being moved, done of total
-- `BarraSelezione` componente: toolbar of selected frames: how many, their actions, and clear selection
-- `ChiediElimina` componente: dialog confirming deletion from disk of the set-aside frames, per the backend's plan
-- `ChiediSposta` componente: dialog confirming the move of the frames to discard into "scartate"
-- `DaScartare` componente: card of frames to discard by filter and by hand, what remains, Undo and move to "scartate"
-- `InScartate` componente: card of frames already in "scartate" by folder: bring back, or delete from disk
-- `LOTTO` costante: frames per request: the bar moves on a slow NAS, the rewrite runs per lot
-- `cartelle` funzione: "1 folder" or "n folders"
-- `perche` funzione: Perche' un frame non e' andato, con la cartella o il file (tavola, `perche`).
-- `useGestiFile` funzione: I tre gesti, coi loro esiti. `dove` e `nome` dicono la cartella e il file di un frame, per il perche' di un errore.
-
-## frontend/src/SelezioneGrafico.tsx
-
-- `Geometria` tipo: The selection chart's size in its own units: width, chart height, plot edges, top and axis.
-- `Giudizio` tipo: The pill under the hovered frame: the row's verdict as outcome, sign, text with the bound.
-- `Grafico` componente: frame selection chart: one bar or point per frame, threshold line, marks and "Use" pill
-- `Pezzo` tipo: A drawn piece of the chart (board v139): its series and state for the sheet, its stroke.
-- `TRATTO` costante: the board's stroke classes, by the name a piece carries
-- `Usa` tipo: The "Usa ..." pill: the hovered value as the group's bound, where it goes, and the click.
-- `campo` funzione: Il campo dei valori con un margine del 15 %, la soglia dentro (tavola, `lo`/`hi`).
-- `circ` funzione: SVG path of a circle centred on x, y
-- `geometria` funzione: chart box size and plot margins, for phone or desktop and one or two measures
-- `segnetto` funzione: the small mark under a chart frame: dot if kept by hand, cross to discard, dash if set aside
-- `statoBarra` funzione: state of a frame's bar (board `b.st`): current, selected, to discard, and set aside
-- `statoPunto` funzione: state of a frame's point in the line chart (board `p.st`)
-
-## frontend/src/SelezioneProgetto.tsx
-
-- `AnelloDelProgetto` componente: The ring of the kept hours over the goal, a bar per filter with a goal (board `PC`).
-- `TendinaProgetti` componente: The dropdown of the projects in progress, with its search (board `DD`).
-- `nomeDelProgetto` funzione: A project's name as the board writes it (`P0.n`): the user's, else object and common name.
-- `nota` funzione: the line under the bars: the frames to discard left out, and the hours with every frame
-- `piano` funzione: the board's search: no case, no blanks
-- `sotto` funzione: the line under a project of the dropdown: goal per filter, then its frames (board `vociDD`)
-
-## frontend/src/SelezioneRiquadro.tsx
-
-- `Gioca` componente: play/stop blink through the frames, with a button cycling the speed
-- `IlFrame` componente: one frame of the selection: preview with stretch and blink, state, rule verdicts, keep/discard
-- `Riga` componente: a frame's measure row: name, value and the rule's verdict pill
-- `SoglieApplicate` componente: Sul telefono, al posto dei gesti: le righe accese e quanti scartano (tavola, `TS`).
-- `VELOCITA` costante: blink speeds in seconds per frame, cycled by the speed button
-- `sottoDi` funzione: Il sottotitolo dello stato (tavola, `ST`): perche' e' cosi'.
-
-## frontend/src/SelezioneScelta.tsx
-
-- `Calendario` componente: month calendar of the nights with frames; tapping a night adds or removes it from the choice
-- `LaScelta` componente: "La scelta": where to start from, the nights' calendar or the projects' dropdown, and the summary of what they hold; `vista` null: no project in progress, the board's empty state.
-- `Mese` tipo: The month the selection's night calendar shows.
-- `NessunProgetto` componente: no project in progress (board `RS` with `nessuno`): say so, and start from the nights
-- `Partenza` tipo: "Parti da" and its project: the choice, the projects in progress, the one chosen.
-- `Parti` tipo: Where the frames come from (board `parti`).
-- `PartiDa` componente: "Parti da": a project in progress or the nights, and the line that says what it takes
-- `Resoconto` componente: summary of the choice: the project's ring, then per object and setup (or per filter and exposure, from a project) each filter's frames kept and hours
-- `Righe` componente: a summary block's rows: per filter tab, frames kept and hours (board `rigaF`)
-- `SEGNO` costante: glifo-ok: segno della tavola
-- `STELLA` costante: glifo-ok: segno della tavola
-- `chiaveMese` funzione: a month as one sortable number, for comparing months
-- `meseDi` funzione: year and zero-based month of a YYYY-MM-DD date
-- `testa` funzione: the summary's title and line: the project, the night, the nights (board `RS.tit`, `RS.sub`)
-
-## frontend/src/SelezioneSoglie.tsx
-
-- `AGGIUNGI` costante: words the selection formula can insert, grouped: measures, stars, signal, pixels, sky, signs
-- `Accensione` componente: L'interruttore di una riga: il nome della misura, "Accendi ..." / "Spegni ..." per chi ascolta.
-- `AccensioneDellaRegola` componente: L'interruttore di una riga di soglia: manda la riga accesa o spenta.
-- `Bozza` tipo: A group's draft as sent when a threshold changes: its rows and, if sent, its formula.
-- `CampoDellaFormula` componente: Il campo della formula: il testo in attesa, segnato quando l'API non la sa leggere.
-- `Confronto` componente: a threshold rule's comparison: the sign and its word, among the comparisons the row allows
-- `ErroreFormula` tipo: a formula that does not read: the check's answer with its problem
-- `Formula` componente: the selection formula row: switch, text field, insert menu, frames it discards and its error
-- `Lettura` tipo: The check of a formula while typed: why it does not read and the word at fault, or none.
-- `NOME_DELLA_MISURA` costante: a formula word that is a measure's own name says it with the measure's key
-- `RigaSoglia` componente: one threshold row: on/off switch, comparison, value, errors or silence, and frames it discards
-- `Soglie` componente: thresholds card of a selection group: setup choice, rule rows, formula, apply
-- `nelCampo` funzione: Il valore nel campo: la soglia calcolata per una riga dalla mediana (tavola v56.31), il valore scritto per una a valore.
-- `rigaIn` funzione: a threshold rule as the API takes it back, with the given changes applied
-
 ## frontend/src/Sezione.tsx
 
 - `PerGruppo` tipo: Cio' che una sezione per gruppo riceve: le voci, le risposte in mano, chi le scrive.
@@ -13385,7 +12661,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 
 - `Aperto` tipo: Cio' che il telaio apre, uno alla volta.
 - `Comandi` tipo: Il telaio condiviso fra desktop e telefono: cosa e' aperto, come si apre, a chi torna il fuoco.
-- `titoloDi` funzione: Il titolo della pagina aperta; sul telefono i nomi lunghi si accorciano come nella tavola.
+- `titoloDi` funzione: Il titolo della pagina aperta.
 
 ## frontend/src/TelaioTelefono.tsx
 
@@ -13953,7 +13229,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `Range` tipo: The allowed values of a setting's number, both ends included; the settings forms check it.
 - `RigNumbers` tipo: A rig's derived numbers: focal ratio, sampling, field, coverage, guiding, backfocus, load.
 - `RigOnPage` tipo: A rig on the Gear page: its parts, how much it served, how much sky it frames.
-- `RuleIn` tipo: A discard row as sent: measure, kind, comparison; for a group's draft or a setup's start.
 - `Schemi` tipo: The schema shapes read by more than one file, under their schema names: one alias each.
 - `SiteOut` tipo: An observing site in Impostazioni: coordinates, elevation, time zone, sky, horizon.
 - `TonightOut` tipo: Answer of `GET /tonight`: the night date, site, Moon and sky bands; Dashboard and Planner.
@@ -14378,15 +13653,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `TesseraMisura` componente: The tile of one measure (board v139 `TesseraMisura`): name, value, line under, pill, tag and the night's small curve. Pressed it is chosen: `prima` ringed, `seconda` dashed.
 - `ruolo` funzione: What the tile is for who listens: a group, a button chosen or not, or one that opens a chart.
 
-## frontend/src/componenti/VistaFrame.tsx
-
-- `FOGLIO` funzione: the 3 x 3 sheet's cells, top row first (ADR 0051), as column and row
-- `FotoDelFrame` tipo: A frame's picture as decoded: where it is and its size in pixels.
-- `Ingrandimento` tipo: The preview's zoom: the whole frame, its centre, or its four corners and edges.
-- `VistaFrame` componente: The frame's picture with its zoom (board v139 `VistaFrame`): one 3:2 cell for Intero and Centro, nine for the corners; the photo whole inside each cell; over it the zoom and full screen.
-- `ZOOM` costante: zoom choices with the sprite's icon and their words
-- `scatole` funzione: The viewBoxes of the cells: the whole picture, or cells of the 3 x 3 sheet the backend draws.
-
 ## frontend/src/componenti/disegno.ts
 
 - `TRATTEGGIO` costante: The hatch of a bar that is off (board `hatch(t.sparkOff)`).
@@ -14433,10 +13699,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 ## frontend/src/componenti/scarica.ts
 
 - `scarica` funzione: Gives the user a file made here, with its name.
-
-## frontend/src/componenti/testoInAttesa.ts
-
-- `useTestoInAttesa` funzione: A typed text read after a pause: the saved one comes back, unless newer keys still wait.
 
 ## frontend/src/contiDelSetup.ts
 
@@ -14777,10 +14039,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 
 - `enRicerca` costante: The **Research** section's texts, translated from `it-ricerca.ts`.
 
-## frontend/src/i18n/en-selezione.ts
-
-- `enSelezione` costante: I testi inglesi della **Selezione dei frame**: una traduzione di `it-selezione.ts`, stesse chiavi. \u00abscartate\u00bb e' il nome di una cartella su disco: resta cosi' anche in inglese.
-
 ## frontend/src/i18n/en-sito.ts
 
 - `enSito` costante: I testi di **un sito**: i campi, la ricerca del posto, le coordinate. File suo perche' li usano in due -- il primo avvio, dove il sito nasce, e le Impostazioni, dove si corregge. Erano sotto `wizard.site.*`, che sulla pagina delle Impostazioni sarebbe stato un nome che mente.
@@ -14881,7 +14139,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `orario` funzione: L'ora di un **istante**, nel fuso di chi guarda: `00:30`. Non e' `oraDelSito()`, e la differenza si vede a schermo: quella **taglia** la stringa perche' l'ISO delle effemeridi porta gia' l'ora del posto col suo scarto, mentre un istante scritto dal backend (`clock.now_iso`) e' in UTC -- tagliato, mostrerebbe l'ora di Greenwich a chiunque non ci abiti. Va **in coppia con `giorno()`**, che legge nello stesso fuso: uno locale e l'altro in UTC fanno una riga che nomina due momenti diversi.
 - `oreEMinuti` funzione: Le ore di una notte come le scrive la tavola v76 (`tema.js`, `ore`): `2 h 18`, `45 min`, `< 6 min` sotto il decimo d'ora; "0 h" solo lo zero vero (#135).
 - `oreOSenzaDurata` funzione: Frames' hours where one word fits, as the Archive: `oreEMinuti`, or "senza durata" (#141).
-- `peso` funzione: Quanto pesano dei file, come la tavola della Selezione (`MB`): `52 MB`, `1,04 GB` da mille MB; multipli decimali (SI), come li scrivono i dischi. Un file vero non e' mai "0 MB".
 - `quantoManca` funzione: How far an instant is, as the language says it: hours and minutes within a day, then days on the site's calendar, months, years: *tra 3 h 20*, *domani*, *tra 8 mesi*.
 - `singolare` funzione: La forma singolare, se il conto `n` e' 1 e la chiave ne ha una (`<chiave>.one`): la sceglie qui, una volta, invece che ogni pagina a mano. Il numero puo' arrivare gia' scritto per lo schermo, e 1 si scrive "1" in ogni lingua che l'app ha. Il suffisso `.one` vuol dire solo questo.
 - `t` funzione: translated text of a key in the current language, placeholders filled, plural and elision applied
@@ -14970,10 +14227,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 ## frontend/src/i18n/it-ricerca.ts
 
 - `itRicerca` costante: I testi della **Ricerca** (tavola `Ricerca` del 24/12, contratto `ricerca.md`): la scheda Stanotte coi minimi delle binarie a eclisse.
-
-## frontend/src/i18n/it-selezione.ts
-
-- `itSelezione` costante: I testi della **Selezione dei frame**, dalla tavola v82 (`Selezione dei frame.dc.html`) e dai sei casi che la tavola non dice, scelti da Marco l'1/12/2026 (errori dei file, cestino cambiato, soglia che tace coi valori uguali, archivio vuoto).
 
 ## frontend/src/i18n/it-sito.ts
 
@@ -15069,7 +14322,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `Posto` tipo: Dove sta la voce sul desktop: fra le pillole, nel menu Pianifica o Altro, o in un posto suo (la pillola Da confermare, l'ingranaggio).
 - `Progetti` funzione: Projects page, loaded on first open
 - `SCHEDE_TELEFONO` costante: The phone bubble's tabs, in its order (Telaio v76); the rest is in its Altro menu.
-- `Selezione` funzione: frame selection page, loaded on first open
 - `Sezione` tipo: Una sezione dentro una pagina: ha il suo indirizzo, come una pagina. Senza elemento non esiste: non e' una rotta e la navigazione a sezioni non la mostra.
 - `Statistiche` funzione: statistics page, loaded on first open
 - `Torre` funzione: control tower page, loaded on first open
@@ -15173,7 +14425,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-anello, .al-calendario__freccia, .al-calendario__griglia, .al-calendario__segno, .al-eventi__riga, .al-eventi__segno, .al-imp-riga, .al-mesi__barre, .al-mesi__nomi, .al-riga-elenco, .al-riga-elenco__numero, .al-riga-progetto, .al-riquadro, .al-segno, .al-tessere @layer pezzi` regola: Planner events component · icon button · default
 - `.al-anello, .al-calendario__freccia, .al-calendario__segno, .al-eventi__segno, .al-riga-elenco__numero, .al-segno @layer pezzi` regola: Planner · icon button · default
 - `.al-anello, .al-finestra__pannello, .al-mesi__barra, .al-treno__tratto @layer pezzi @media (prefers-reduced-motion: reduce)` regola: (di Design, senza commento)
-- `.al-anello--carta-2 .al-anello__dentro, .al-segno--carta-2, .al-bottone--riga[aria-pressed="true"], .al-eventi__riga[data-su="true"], .al-riga-elenco:hover, .al-riga-elenco[aria-current="true"], .al-riga-elenco[aria-selected="true"] @layer pezzi` regola: (di Design, senza commento)
+- `.al-anello--carta-2 .al-anello__dentro, .al-bottone--riga[aria-pressed="true"], .al-eventi__riga[data-su="true"], .al-riga-elenco:hover, .al-riga-elenco[aria-current="true"], .al-riga-elenco[aria-selected="true"] @layer pezzi` regola: (di Design, senza commento)
 - `.al-anello--fermo, .al-finestra__pannello--schermo, .al-pannello--in-colonna @layer pezzi` regola: shared · ring · still: Anello component
 - `.al-anello--grande @layer pezzi` regola: (di Design, senza commento)
 - `.al-anello--piccolo @layer pezzi` regola: (di Design, senza commento)
@@ -15187,59 +14439,59 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-anello__dentro, .al-eventi__segno, .al-interruttore__pomello, .al-pannello, .al-segno--mancante, .al-segno--neutra @layer pezzi` regola: (di Design, senza commento)
 - `.al-angolo-0, .al-c-riepilogo__colonna-2, .al-misure__strato-1, .al-c-cerca[data-formato^="telefono"] > .al-c-cerca__pannello, .al-c-telaio__blocco-2[data-pieno="si"] .al-c-telaio__colonna-1, .al-sis__blocco-7[data-r="zero"] @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__blocco-1 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-arch__blocco-11, .al-arch__blocco-8, .al-arch__progetto, .al-arch__progetto-nome, .al-arch__riga-7, .al-attr__blocco-4, .al-attr__blocco-5, .al-attr__legenda-nome, .al-attr__riquadro-2, .al-attr__strato-1, .al-c-cerca__pannello, .al-c-planner-eventi__strato-3, .al-c-planner-eventi__strato-4, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-14, .al-c-riepilogo__periodo-s, .al-c-striscia__testo-4, .al-c-telaio__stanotte-sito, .al-comune__blocco-10, .al-comune__blocco-3, .al-comune__riga-41, .al-comune__riga-44, .al-cupola__etichette, .al-dash__blocco-2, .al-dash__ripresa-tratto, .al-notti__foglio-dentro, .al-notti__sito-nome, .al-piano__blocco-10, .al-piano__blocco-19, .al-piano__blocco-21, .al-piano__blocco-8, .al-piano__colonna-15, .al-piano__riga-36, .al-piano__riga-37, .al-piano__riga-38, .al-piano__strato-13, .al-plan__blocco-2, .al-plan__fondo-inquadratura, .al-plan__riga-26, .al-plan__testo-63, .al-prog__blocco-7, .al-prog__riquadro-1, .al-prog__taglia, .al-sel__blocco-2, .al-sel__blocco-9, .al-sel__sposta-barra, .al-sis__blocco-6, .al-sis__blocco-9, .al-stat__riga-26, .al-torre__blocco-15, .al-torre__blocco-2, .al-c-telaio__blocco-2[data-pieno="si"] @layer pagine` regola: Sky dome · canvas, label layer and labels drawn by componenti/cupola.js; single declarations sit in the shared lines, variants at the end of the layer
-- `.al-arch__blocco-11, .al-arch__progetto, .al-attr__blocco-5, .al-attr__legenda-nome, .al-c-barra-filtri__riga, .al-c-misure-frame__strato-4, .al-c-planner-solare__ora-segno, .al-c-planner-solare__strato-15, .al-c-riepilogo__periodo, .al-c-telaio__stanotte-sito, .al-comune__blocco-10, .al-comune__riga-65, .al-comune__testo-36, .al-cupola__etichetta, .al-dash__blocco-2, .al-dash__ripresa-tratto, .al-dash__scala-voce, .al-dash__testo-5, .al-grafico-ore__luce, .al-mappa__nome, .al-meteo__asse-misura, .al-meteo__parola, .al-meteo__testo-9, .al-piano__blocco-10, .al-piano__riga-17, .al-piano__riga-21, .al-piano__riga-36, .al-piano__riga-50, .al-piano__testo-15, .al-plan__strato-17, .al-plan__strato-30, .al-plan__strato-31, .al-prog__riga-25, .al-ric__imp-quando, .al-sel__blocco-2, .al-sel__cambiata, .al-sel__riga-4, .al-sel__usa, .al-sis__colonna-25, .al-stat__centro-10, .al-stat__riga-29, .al-stat__strato-2, .al-testo--di-fila, .al-testo--una-riga, .al-treno__nome @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__blocco-12, .al-arch__carta-corpo, .al-arch__colonna-4, .al-attr__colonna-1, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-12, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-16, .al-attr__colonna-17, .al-attr__colonna-18, .al-attr__colonna-19, .al-attr__colonna-22, .al-attr__colonna-23, .al-attr__colonna-24, .al-attr__colonna-26, .al-attr__colonna-5, .al-attr__colonna-6, .al-attr__colonna-7, .al-attr__colonna-8, .al-attr__legenda, .al-attr__tondo-12, .al-avvio__colonna-1, .al-avvio__colonna-14, .al-avvio__colonna-15, .al-avvio__colonna-17, .al-avvio__colonna-18, .al-avvio__colonna-2, .al-avvio__colonna-20, .al-avvio__colonna-22, .al-avvio__colonna-23, .al-avvio__colonna-8, .al-avvio__colonna-9, .al-avvio__sovra, .al-avvio__sovra-lista, .al-c-barra-filtri__righe, .al-c-carta__blocco-1, .al-c-misure-frame__colonna-1, .al-c-misure-frame__colonna-11, .al-c-misure-frame__colonna-14, .al-c-misure-frame__colonna-15, .al-c-misure-frame__colonna-16, .al-c-misure-frame__colonna-19, .al-c-misure-frame__colonna-6, .al-c-misure-frame__colonna-7, .al-c-modulo__colonna-1, .al-c-modulo__colonna-3, .al-c-modulo__colonna-4, .al-c-modulo__conferma-testo, .al-c-modulo__elimina, .al-c-planner-eventi__colonna-10, .al-c-planner-eventi__colonna-11, .al-c-planner-eventi__colonna-12, .al-c-planner-eventi__colonna-14, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__colonna-7, .al-c-planner-eventi__colonna-9, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-13, .al-c-planner-solare__colonna-18, .al-c-planner-solare__colonna-21, .al-c-planner-solare__colonna-22, .al-c-planner-solare__colonna-24, .al-c-planner-solare__colonna-25, .al-c-planner-solare__colonna-27, .al-c-planner-solare__colonna-29, .al-c-planner-solare__colonna-31, .al-c-planner-solare__colonna-33, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-planner-solare__strato-27, .al-c-riepilogo__colonna-10, .al-c-riepilogo__colonna-12, .al-c-riepilogo__colonna-2, .al-c-riepilogo__colonna-5, .al-c-riepilogo__colonna-8, .al-c-riepilogo__progetto--colonna, .al-c-riepilogo__strum-testo, .al-c-scelta-tema__colonna-1, .al-c-scheletro__blocco-2, .al-c-telaio__colonna-1, .al-c-telaio__notte, .al-c-telaio__notte-v, .al-comune__colonna-1, .al-comune__colonna-10, .al-comune__colonna-15, .al-comune__colonna-21, .al-comune__colonna-27, .al-comune__colonna-6, .al-conf__colonna-1, .al-conf__colonna-10, .al-conf__colonna-11, .al-conf__colonna-12, .al-conf__colonna-13, .al-conf__colonna-16, .al-conf__colonna-18, .al-conf__colonna-2, .al-conf__colonna-23, .al-conf__colonna-3, .al-conf__colonna-7, .al-conf__colonna-8, .al-conf__corr, .al-conf__fin, .al-conf__fin-lista, .al-conf__online, .al-crediti, .al-cupola__tu, .al-dash__colonna-13, .al-dash__colonna-14, .al-dash__colonna-4, .al-dash__colonna-7, .al-dash__colonna-8, .al-dash__colonna-9, .al-imp__cielo-riga, .al-imp__colonna-12, .al-imp__colonna-14, .al-imp__colonna-7, .al-imp__mese, .al-imp__nas, .al-imp__oz-lista, .al-imp__oz-margine, .al-imp__oz-punti, .al-imp__oz-voce-t, .al-imp__pannello, .al-imp__pila, .al-imp__sito-fondo, .al-imp__sito-rin, .al-imp__sovra, .al-imp__sovra-elenco, .al-meteo__colonna-10, .al-meteo__colonna-11, .al-meteo__colonna-12, .al-meteo__colonna-13, .al-meteo__colonna-4, .al-meteo__colonna-7, .al-meteo__colonna-8, .al-meteo__eventi, .al-meteo__strato-3, .al-misure__colonna-1, .al-misure__colonna-13, .al-misure__colonna-2, .al-misure__colonna-6, .al-misure__colonna-8, .al-misure__strato-2, .al-notti__colonna-11, .al-notti__colonna-2, .al-notti__colonna-4, .al-notti__colonna-7, .al-notti__colonna-9, .al-piano__colonna-11, .al-piano__colonna-14, .al-piano__colonna-15, .al-piano__colonna-16, .al-piano__colonna-17, .al-piano__colonna-18, .al-piano__colonna-19, .al-piano__colonna-21, .al-piano__colonna-22, .al-piano__colonna-9, .al-piano__giro, .al-piano__strato-2, .al-plan__colonna-14, .al-plan__colonna-17, .al-plan__colonna-19, .al-plan__colonna-25, .al-plan__colonna-28, .al-plan__colonna-31, .al-plan__colonna-75, .al-plan__colonna-8, .al-plan__strato-32, .al-plan__strato-41, .al-plan__strato-46, .al-plan__strato-5, .al-prog__colonna-16, .al-prog__colonna-17, .al-prog__colonna-19, .al-prog__colonna-5, .al-prog__colonna-6, .al-prog__colonna-7, .al-prog__colonna-9, .al-prog__fine, .al-prog__stelle-testo, .al-ric__blocco, .al-ric__dettaglio, .al-sel__colonna-1, .al-sel__colonna-10, .al-sel__colonna-14, .al-sel__colonna-16, .al-sel__colonna-17, .al-sel__colonna-18, .al-sel__colonna-21, .al-sel__colonna-5, .al-sel__colonna-6, .al-sel__sposta, .al-sel__strato-2, .al-sis__colonna-1, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-25, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-5, .al-sis__colonna-6, .al-sis__colonna-8, .al-sis__colonna-9, .al-sis__interno, .al-stat__colonna-10, .al-stat__colonna-13, .al-stat__colonna-14, .al-stat__colonna-15, .al-stat__colonna-4, .al-stat__colonna-5, .al-stat__colonna-8, .al-torre__colonna-3, .al-torre__colonna-5, .al-bottone.al-bottone--riga.al-c-planner-solare__colonna-20, .al-c-scheletro__gruppo[data-forma="colonna"] @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__blocco-12, .al-arch__progetto, .al-attr__colonna-15, .al-attr__colonna-16, .al-attr__colonna-18, .al-attr__colonna-22, .al-attr__colonna-7, .al-attr__legenda, .al-attr__riga-11, .al-attr__riga-18, .al-attr__riga-21, .al-attr__riga-23, .al-attr__riga-32, .al-attr__tondo-12, .al-avvio__colonna-17, .al-avvio__colonna-22, .al-avvio__riga-7, .al-avvio__sovra-lista, .al-c-barra-filtri__righe, .al-c-planner-eventi__colonna-14, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__riga-20, .al-c-planner-solare__riga-43, .al-c-riepilogo__blocco-5, .al-c-riepilogo__colonna-8, .al-c-riepilogo__progetto--colonna, .al-c-riepilogo__progetto-t, .al-c-riepilogo__riga-6, .al-c-riepilogo__riga-9, .al-c-riepilogo__testa-destra, .al-comune__centro-5, .al-comune__colonna-6, .al-comune__riga-65, .al-conf__colonna-13, .al-conf__colonna-3, .al-crediti__gruppo, .al-dash__colonna-7, .al-dash__colonna-9, .al-dash__griglia-11, .al-dash__mini-voce, .al-imp__colonna-12, .al-imp__colonna-14, .al-imp__mese, .al-imp__mesi, .al-imp__oz-errore, .al-imp__oz-margine, .al-imp__oz-punti, .al-imp__sito-rin, .al-imp__sovra-elenco, .al-meteo__colonna-11, .al-meteo__colonna-12, .al-meteo__colonna-7, .al-meteo__colonna-8, .al-misure__colonna-8, .al-misure__strato-2, .al-notti__colonna-11, .al-notti__colonna-7, .al-notti__colonna-9, .al-notti__riga-5, .al-piano__cambiato, .al-piano__colonna-18, .al-piano__colonna-21, .al-piano__colonna-22, .al-piano__giro, .al-piano__giro-filtro, .al-piano__riga-11, .al-piano__riga-21, .al-piano__riga-36, .al-piano__riga-37, .al-piano__riga-52, .al-piano__strato-21, .al-plan__colonna-19, .al-plan__colonna-31, .al-plan__griglia-5, .al-plan__griglia-6, .al-plan__strato-31, .al-prog__colonna-19, .al-sel__cambiata, .al-sel__colonna-10, .al-sel__colonna-5, .al-sel__riga-34, .al-sel__riga-4, .al-sel__strato-2, .al-sel__usa, .al-sis__colonna-25, .al-stat__colonna-14, .al-stat__colonna-15, .al-stat__colonna-4, .al-stat__colonna-8, .al-stat__griglia-2, .al-stat__riga-7, .al-torre__riga-12, .al-c-carta__blocco-1[data-gap="s-2"], .al-tendina.al-sel2__riga-1 @layer pagine` regola: Credits · source group · default
+- `.al-arch__blocco-11, .al-arch__blocco-8, .al-arch__progetto, .al-arch__progetto-nome, .al-arch__riga-7, .al-attr__blocco-4, .al-attr__blocco-5, .al-attr__legenda-nome, .al-attr__riquadro-2, .al-attr__strato-1, .al-c-cerca__pannello, .al-c-planner-eventi__strato-3, .al-c-planner-eventi__strato-4, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-14, .al-c-riepilogo__periodo-s, .al-c-striscia__testo-4, .al-c-telaio__stanotte-sito, .al-comune__blocco-10, .al-comune__blocco-3, .al-comune__riga-41, .al-comune__riga-44, .al-cupola__etichette, .al-dash__blocco-2, .al-dash__ripresa-tratto, .al-notti__foglio-dentro, .al-notti__sito-nome, .al-piano__blocco-10, .al-piano__blocco-19, .al-piano__blocco-21, .al-piano__blocco-8, .al-piano__colonna-15, .al-piano__riga-36, .al-piano__riga-37, .al-piano__riga-38, .al-piano__strato-13, .al-plan__blocco-2, .al-plan__fondo-inquadratura, .al-plan__riga-26, .al-plan__testo-63, .al-prog__blocco-7, .al-prog__riquadro-1, .al-prog__taglia, .al-sis__blocco-6, .al-sis__blocco-9, .al-stat__riga-26, .al-torre__blocco-15, .al-torre__blocco-2, .al-c-telaio__blocco-2[data-pieno="si"] @layer pagine` regola: Sky dome · canvas, label layer and labels drawn by componenti/cupola.js; single declarations sit in the shared lines, variants at the end of the layer
+- `.al-arch__blocco-11, .al-arch__progetto, .al-attr__blocco-5, .al-attr__legenda-nome, .al-c-barra-filtri__riga, .al-c-misure-frame__strato-4, .al-c-planner-solare__ora-segno, .al-c-planner-solare__strato-15, .al-c-riepilogo__periodo, .al-c-telaio__stanotte-sito, .al-comune__blocco-10, .al-comune__riga-65, .al-comune__testo-36, .al-cupola__etichetta, .al-dash__blocco-2, .al-dash__ripresa-tratto, .al-dash__scala-voce, .al-dash__testo-5, .al-grafico-ore__luce, .al-mappa__nome, .al-meteo__asse-misura, .al-meteo__parola, .al-meteo__testo-9, .al-piano__blocco-10, .al-piano__riga-17, .al-piano__riga-21, .al-piano__riga-36, .al-piano__riga-50, .al-piano__testo-15, .al-plan__strato-17, .al-plan__strato-30, .al-plan__strato-31, .al-prog__riga-25, .al-ric__imp-quando, .al-sis__colonna-25, .al-stat__centro-10, .al-stat__riga-29, .al-stat__strato-2, .al-testo--di-fila, .al-testo--una-riga, .al-treno__nome @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__blocco-12, .al-arch__carta-corpo, .al-arch__colonna-4, .al-attr__colonna-1, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-12, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-16, .al-attr__colonna-17, .al-attr__colonna-18, .al-attr__colonna-19, .al-attr__colonna-22, .al-attr__colonna-23, .al-attr__colonna-24, .al-attr__colonna-26, .al-attr__colonna-5, .al-attr__colonna-6, .al-attr__colonna-7, .al-attr__colonna-8, .al-attr__legenda, .al-attr__tondo-12, .al-avvio__colonna-1, .al-avvio__colonna-14, .al-avvio__colonna-15, .al-avvio__colonna-17, .al-avvio__colonna-18, .al-avvio__colonna-2, .al-avvio__colonna-20, .al-avvio__colonna-22, .al-avvio__colonna-23, .al-avvio__colonna-8, .al-avvio__colonna-9, .al-avvio__sovra, .al-avvio__sovra-lista, .al-c-barra-filtri__righe, .al-c-carta__blocco-1, .al-c-misure-frame__colonna-1, .al-c-misure-frame__colonna-11, .al-c-misure-frame__colonna-14, .al-c-misure-frame__colonna-15, .al-c-misure-frame__colonna-16, .al-c-misure-frame__colonna-19, .al-c-misure-frame__colonna-6, .al-c-misure-frame__colonna-7, .al-c-modulo__colonna-1, .al-c-modulo__colonna-3, .al-c-modulo__colonna-4, .al-c-modulo__conferma-testo, .al-c-modulo__elimina, .al-c-planner-eventi__colonna-10, .al-c-planner-eventi__colonna-11, .al-c-planner-eventi__colonna-12, .al-c-planner-eventi__colonna-14, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__colonna-7, .al-c-planner-eventi__colonna-9, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-13, .al-c-planner-solare__colonna-18, .al-c-planner-solare__colonna-21, .al-c-planner-solare__colonna-22, .al-c-planner-solare__colonna-24, .al-c-planner-solare__colonna-25, .al-c-planner-solare__colonna-27, .al-c-planner-solare__colonna-29, .al-c-planner-solare__colonna-31, .al-c-planner-solare__colonna-33, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-planner-solare__strato-27, .al-c-riepilogo__colonna-10, .al-c-riepilogo__colonna-12, .al-c-riepilogo__colonna-2, .al-c-riepilogo__colonna-5, .al-c-riepilogo__colonna-8, .al-c-riepilogo__progetto--colonna, .al-c-riepilogo__strum-testo, .al-c-scelta-tema__colonna-1, .al-c-scheletro__blocco-2, .al-c-telaio__colonna-1, .al-c-telaio__notte, .al-c-telaio__notte-v, .al-comune__colonna-1, .al-comune__colonna-10, .al-comune__colonna-15, .al-comune__colonna-21, .al-comune__colonna-27, .al-comune__colonna-6, .al-conf__colonna-1, .al-conf__colonna-10, .al-conf__colonna-11, .al-conf__colonna-12, .al-conf__colonna-13, .al-conf__colonna-16, .al-conf__colonna-18, .al-conf__colonna-2, .al-conf__colonna-23, .al-conf__colonna-3, .al-conf__colonna-7, .al-conf__colonna-8, .al-conf__corr, .al-conf__fin, .al-conf__fin-lista, .al-conf__online, .al-crediti, .al-cupola__tu, .al-dash__colonna-13, .al-dash__colonna-14, .al-dash__colonna-4, .al-dash__colonna-7, .al-dash__colonna-8, .al-dash__colonna-9, .al-imp__cielo-riga, .al-imp__colonna-12, .al-imp__colonna-14, .al-imp__colonna-7, .al-imp__mese, .al-imp__nas, .al-imp__oz-lista, .al-imp__oz-margine, .al-imp__oz-punti, .al-imp__oz-voce-t, .al-imp__pannello, .al-imp__pila, .al-imp__sito-fondo, .al-imp__sito-rin, .al-imp__sovra, .al-imp__sovra-elenco, .al-meteo__colonna-10, .al-meteo__colonna-11, .al-meteo__colonna-12, .al-meteo__colonna-13, .al-meteo__colonna-4, .al-meteo__colonna-7, .al-meteo__colonna-8, .al-meteo__eventi, .al-meteo__strato-3, .al-misure__colonna-1, .al-misure__colonna-13, .al-misure__colonna-2, .al-misure__colonna-6, .al-misure__colonna-8, .al-misure__strato-2, .al-notti__colonna-11, .al-notti__colonna-2, .al-notti__colonna-4, .al-notti__colonna-7, .al-notti__colonna-9, .al-piano__colonna-11, .al-piano__colonna-14, .al-piano__colonna-15, .al-piano__colonna-16, .al-piano__colonna-17, .al-piano__colonna-18, .al-piano__colonna-19, .al-piano__colonna-21, .al-piano__colonna-22, .al-piano__colonna-9, .al-piano__giro, .al-piano__strato-2, .al-plan__colonna-14, .al-plan__colonna-17, .al-plan__colonna-19, .al-plan__colonna-25, .al-plan__colonna-28, .al-plan__colonna-31, .al-plan__colonna-75, .al-plan__colonna-8, .al-plan__strato-32, .al-plan__strato-41, .al-plan__strato-46, .al-plan__strato-5, .al-prog__colonna-16, .al-prog__colonna-17, .al-prog__colonna-19, .al-prog__colonna-5, .al-prog__colonna-6, .al-prog__colonna-7, .al-prog__colonna-9, .al-prog__fine, .al-prog__stelle-testo, .al-ric__blocco, .al-ric__dettaglio, .al-sis__colonna-1, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-25, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-5, .al-sis__colonna-6, .al-sis__colonna-8, .al-sis__colonna-9, .al-sis__interno, .al-stat__colonna-10, .al-stat__colonna-13, .al-stat__colonna-14, .al-stat__colonna-15, .al-stat__colonna-4, .al-stat__colonna-5, .al-stat__colonna-8, .al-torre__colonna-3, .al-torre__colonna-5, .al-bottone.al-bottone--riga.al-c-planner-solare__colonna-20, .al-c-scheletro__gruppo[data-forma="colonna"] @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__blocco-12, .al-arch__progetto, .al-attr__colonna-15, .al-attr__colonna-16, .al-attr__colonna-18, .al-attr__colonna-22, .al-attr__colonna-7, .al-attr__legenda, .al-attr__riga-11, .al-attr__riga-18, .al-attr__riga-21, .al-attr__riga-23, .al-attr__riga-32, .al-attr__tondo-12, .al-avvio__colonna-17, .al-avvio__colonna-22, .al-avvio__riga-7, .al-avvio__sovra-lista, .al-c-barra-filtri__righe, .al-c-planner-eventi__colonna-14, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__riga-20, .al-c-planner-solare__riga-43, .al-c-riepilogo__blocco-5, .al-c-riepilogo__colonna-8, .al-c-riepilogo__progetto--colonna, .al-c-riepilogo__progetto-t, .al-c-riepilogo__riga-6, .al-c-riepilogo__riga-9, .al-c-riepilogo__testa-destra, .al-comune__centro-5, .al-comune__colonna-6, .al-comune__riga-65, .al-conf__colonna-13, .al-conf__colonna-3, .al-crediti__gruppo, .al-dash__colonna-7, .al-dash__colonna-9, .al-dash__griglia-11, .al-dash__mini-voce, .al-imp__colonna-12, .al-imp__colonna-14, .al-imp__mese, .al-imp__mesi, .al-imp__oz-errore, .al-imp__oz-margine, .al-imp__oz-punti, .al-imp__sito-rin, .al-imp__sovra-elenco, .al-meteo__colonna-11, .al-meteo__colonna-12, .al-meteo__colonna-7, .al-meteo__colonna-8, .al-misure__colonna-8, .al-misure__strato-2, .al-notti__colonna-11, .al-notti__colonna-7, .al-notti__colonna-9, .al-notti__riga-5, .al-piano__cambiato, .al-piano__colonna-18, .al-piano__colonna-21, .al-piano__colonna-22, .al-piano__giro, .al-piano__giro-filtro, .al-piano__riga-11, .al-piano__riga-21, .al-piano__riga-36, .al-piano__riga-37, .al-piano__riga-52, .al-piano__strato-21, .al-plan__colonna-19, .al-plan__colonna-31, .al-plan__griglia-5, .al-plan__griglia-6, .al-plan__strato-31, .al-prog__colonna-19, .al-sis__colonna-25, .al-stat__colonna-14, .al-stat__colonna-15, .al-stat__colonna-4, .al-stat__colonna-8, .al-stat__griglia-2, .al-stat__riga-7, .al-torre__riga-12, .al-c-carta__blocco-1[data-gap="s-2"] @layer pagine` regola: Credits · source group · default
 - `.al-arch__blocco-13, .al-c-riepilogo__blocco-6, .al-bottone.al-conf__blocco-11 @layer pagine` regola: To confirm · button · default
 - `.al-arch__blocco-2 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-arch__blocco-7, .al-avvio__blocco-2, .al-avvio__riga-17, .al-notti__griglia-5, .al-treno__nome @layer pagine` regola: Planner solar component · muted button · default
-- `.al-arch__blocco-7, .al-c-modulo__colonna-3, .al-c-planner-eventi__strato-6, .al-c-planner-solare__strato-16, .al-c-planner-solare__testo-65, .al-dash__griglia-10, .al-sis__colonna-5, .al-campo.al-c-planner-solare__blocco-27, .al-campo.al-imp__mpc, .al-testo--centro @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__blocco-7, .al-c-modulo__colonna-3, .al-c-planner-eventi__strato-6, .al-c-planner-solare__strato-16, .al-c-planner-solare__testo-65, .al-dash__griglia-10, .al-sis__colonna-5, .al-testo--centro, .al-campo.al-c-planner-solare__blocco-27, .al-campo.al-imp__mpc @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__blocco-8, .al-c-striscia__testo-4, .al-comune__blocco-3, .al-piano__blocco-10, .al-piano__blocco-19, .al-piano__blocco-8, .al-sis__blocco-6, .al-puntini @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__carta-corpo, .al-arch__colonna-4, .al-arch__riga-6, .al-arch__riga-7, .al-arch__riga-9, .al-arch__solo-desk, .al-attr__colonna-1, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-12, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-16, .al-attr__colonna-17, .al-attr__colonna-18, .al-attr__colonna-19, .al-attr__colonna-22, .al-attr__colonna-23, .al-attr__colonna-24, .al-attr__colonna-26, .al-attr__colonna-5, .al-attr__colonna-6, .al-attr__colonna-7, .al-attr__colonna-8, .al-attr__legenda, .al-attr__legenda-riga, .al-attr__riga-14, .al-attr__riga-25, .al-attr__riga-26, .al-attr__riga-3, .al-attr__riga-33, .al-attr__riga-4, .al-attr__riga-6, .al-attr__riga-7, .al-attr__riga-8, .al-attr__riga-9, .al-attr__tondo-12, .al-avvio__colonna-1, .al-avvio__colonna-14, .al-avvio__colonna-15, .al-avvio__colonna-17, .al-avvio__colonna-18, .al-avvio__colonna-2, .al-avvio__colonna-20, .al-avvio__colonna-22, .al-avvio__colonna-23, .al-avvio__colonna-8, .al-avvio__colonna-9, .al-avvio__riga-13, .al-avvio__riga-14, .al-avvio__riga-16, .al-avvio__riga-18, .al-avvio__riga-2, .al-avvio__riga-4, .al-avvio__riga-7, .al-avvio__riga-8, .al-avvio__sovra, .al-avvio__sovra-azioni, .al-avvio__sovra-lista, .al-avvio__sovra-riga, .al-c-card-meteo__ora, .al-c-cerca, .al-c-misure-frame__colonna-1, .al-c-misure-frame__colonna-11, .al-c-misure-frame__colonna-14, .al-c-misure-frame__colonna-16, .al-c-misure-frame__colonna-19, .al-c-misure-frame__colonna-6, .al-c-misure-frame__colonna-7, .al-c-misure-frame__riga-1, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-20, .al-c-misure-frame__riga-28, .al-c-misure-frame__riga-30, .al-c-misure-frame__riga-31, .al-c-modulo__colonna-1, .al-c-modulo__colonna-3, .al-c-modulo__colonna-4, .al-c-modulo__conferma, .al-c-modulo__conferma-testo, .al-c-modulo__elimina, .al-c-modulo__elimina-nota, .al-c-modulo__riga-3, .al-c-modulo__riga-4, .al-c-modulo__riga-5, .al-c-modulo__riga-6, .al-c-modulo__riga-9, .al-c-planner-eventi__colonna-10, .al-c-planner-eventi__colonna-11, .al-c-planner-eventi__colonna-12, .al-c-planner-eventi__colonna-14, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__colonna-7, .al-c-planner-eventi__colonna-9, .al-c-planner-eventi__riga-12, .al-c-planner-eventi__riga-13, .al-c-planner-eventi__riga-20, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-7, .al-c-planner-eventi__strato-8, .al-c-planner-solare__colonna-18, .al-c-planner-solare__colonna-21, .al-c-planner-solare__colonna-22, .al-c-planner-solare__colonna-24, .al-c-planner-solare__colonna-25, .al-c-planner-solare__colonna-27, .al-c-planner-solare__colonna-29, .al-c-planner-solare__colonna-31, .al-c-planner-solare__colonna-33, .al-c-planner-solare__macchia, .al-c-planner-solare__ore, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-40, .al-c-planner-solare__riga-41, .al-c-planner-solare__riga-42, .al-c-planner-solare__riga-43, .al-c-planner-solare__riga-52, .al-c-planner-solare__riga-55, .al-c-planner-solare__strato-17, .al-c-planner-solare__strato-18, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-planner-solare__strato-27, .al-c-riepilogo__colonna-10, .al-c-riepilogo__colonna-12, .al-c-riepilogo__colonna-2, .al-c-riepilogo__colonna-5, .al-c-riepilogo__colonna-8, .al-c-riepilogo__periodo, .al-c-riepilogo__progetto, .al-c-riepilogo__riga-1, .al-c-riepilogo__riga-12, .al-c-riepilogo__riga-3, .al-c-riepilogo__riga-6, .al-c-riepilogo__riga-9, .al-c-riepilogo__solo-desk, .al-c-riepilogo__strum-testo, .al-c-riepilogo__testa-destra, .al-c-riepilogo__testa-stato, .al-c-scelta-tema__colonna-1, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__riga-5, .al-c-scheletro__blocco-2, .al-c-scheletro__carta, .al-c-scheletro__colonna-2, .al-c-scheletro__gruppo, .al-c-telaio__colonna-1, .al-c-telaio__notte, .al-c-telaio__notte-gesti, .al-c-telaio__notte-testa, .al-c-telaio__notte-v, .al-c-telaio__riga-1, .al-c-telaio__riga-10, .al-c-telaio__riga-6, .al-c-telaio__testa, .al-comune__colonna-1, .al-comune__colonna-10, .al-comune__colonna-15, .al-comune__colonna-21, .al-comune__colonna-27, .al-comune__colonna-6, .al-comune__riga-11, .al-comune__riga-12, .al-comune__riga-27, .al-comune__riga-34, .al-comune__riga-36, .al-comune__riga-37, .al-comune__riga-41, .al-comune__riga-44, .al-comune__riga-61, .al-comune__riga-62, .al-comune__riga-64, .al-comune__riga-65, .al-comune__riga-66, .al-comune__riga-69, .al-comune__riga-9, .al-conf__colonna-1, .al-conf__colonna-10, .al-conf__colonna-11, .al-conf__colonna-12, .al-conf__colonna-13, .al-conf__colonna-16, .al-conf__colonna-18, .al-conf__colonna-2, .al-conf__colonna-23, .al-conf__colonna-3, .al-conf__colonna-7, .al-conf__colonna-8, .al-conf__corr, .al-conf__fin, .al-conf__fin-barra, .al-conf__fin-lista, .al-conf__fin-piede, .al-conf__online, .al-conf__online-riga, .al-conf__riga-13, .al-conf__riga-16, .al-conf__riga-17, .al-conf__riga-18, .al-conf__riga-19, .al-conf__riga-4, .al-conf__riga-9, .al-crediti, .al-cupola__segno, .al-cupola__tu, .al-dash__colonna-13, .al-dash__colonna-14, .al-dash__colonna-4, .al-dash__colonna-7, .al-dash__colonna-8, .al-dash__colonna-9, .al-dash__mini-legenda, .al-dash__mini-testa, .al-dash__mini-voce, .al-dash__riga-10, .al-dash__riga-18, .al-dash__riga-3, .al-dash__riga-5, .al-dash__ripresa-tratto, .al-imp__cielo-riga, .al-imp__colonna-12, .al-imp__colonna-14, .al-imp__colonna-7, .al-imp__mese, .al-imp__nas, .al-imp__nas-voce, .al-imp__oz-errore, .al-imp__oz-lista, .al-imp__oz-margine, .al-imp__oz-punti, .al-imp__oz-voce, .al-imp__oz-voce-t, .al-imp__pannello, .al-imp__pila, .al-imp__riga-1, .al-imp__riga-10, .al-imp__riga-15, .al-imp__riga-20, .al-imp__riga-21, .al-imp__riga-22, .al-imp__riga-23, .al-imp__riga-24, .al-imp__riga-25, .al-imp__riga-7, .al-imp__riga-8, .al-imp__riga-9, .al-imp__sel-campi, .al-imp__sel-testa, .al-imp__sito-fondo, .al-imp__sito-rin, .al-imp__sito-testa, .al-imp__sovra, .al-imp__sovra-az, .al-imp__sovra-elenco, .al-imp__sovra-riga, .al-meteo__colonna-10, .al-meteo__colonna-11, .al-meteo__colonna-12, .al-meteo__colonna-13, .al-meteo__colonna-4, .al-meteo__colonna-7, .al-meteo__colonna-8, .al-meteo__eventi, .al-meteo__riga-18, .al-meteo__riga-3, .al-meteo__riga-5, .al-meteo__strato-3, .al-misure__colonna-1, .al-misure__colonna-13, .al-misure__colonna-2, .al-misure__colonna-6, .al-misure__colonna-8, .al-misure__strato-2, .al-notti__colonna-11, .al-notti__colonna-2, .al-notti__colonna-4, .al-notti__colonna-7, .al-notti__colonna-9, .al-notti__foglio, .al-notti__riga-10, .al-notti__riga-15, .al-notti__riga-16, .al-notti__riga-18, .al-notti__riga-20, .al-notti__riga-5, .al-notti__riga-7, .al-notti__riga-8, .al-notti__sito, .al-nuvoletta-grafico-riga, .al-piano__colonna-11, .al-piano__colonna-14, .al-piano__colonna-15, .al-piano__colonna-16, .al-piano__colonna-17, .al-piano__colonna-18, .al-piano__colonna-19, .al-piano__colonna-21, .al-piano__colonna-22, .al-piano__colonna-9, .al-piano__giro, .al-piano__giro-filtri, .al-piano__riga-11, .al-piano__riga-13, .al-piano__riga-18, .al-piano__riga-21, .al-piano__riga-22, .al-piano__riga-25, .al-piano__riga-26, .al-piano__riga-31, .al-piano__riga-33, .al-piano__riga-34, .al-piano__riga-35, .al-piano__riga-36, .al-piano__riga-37, .al-piano__riga-38, .al-piano__riga-39, .al-piano__riga-41, .al-piano__riga-46, .al-piano__riga-47, .al-piano__riga-49, .al-piano__riga-52, .al-piano__riga-7, .al-piano__riga-8, .al-piano__strato-10, .al-piano__strato-2, .al-piano__strato-20, .al-piano__strato-21, .al-plan__colonna-14, .al-plan__colonna-17, .al-plan__colonna-19, .al-plan__colonna-25, .al-plan__colonna-28, .al-plan__colonna-31, .al-plan__colonna-75, .al-plan__colonna-8, .al-plan__criteri-testa, .al-plan__mostra, .al-plan__riga-12, .al-plan__riga-20, .al-plan__riga-26, .al-plan__riga-28, .al-plan__riga-43, .al-plan__riga-47, .al-plan__riga-51, .al-plan__riga-52, .al-plan__riga-88, .al-plan__riga-91, .al-plan__riga-92, .al-plan__riga-93, .al-plan__riga-94, .al-plan__salva-riga, .al-plan__strato-10, .al-plan__strato-3, .al-plan__strato-31, .al-plan__strato-32, .al-plan__strato-33, .al-plan__strato-36, .al-plan__strato-39, .al-plan__strato-41, .al-plan__strato-46, .al-plan__strato-47, .al-plan__strato-5, .al-prog__azioni, .al-prog__colonna-16, .al-prog__colonna-17, .al-prog__colonna-19, .al-prog__colonna-5, .al-prog__colonna-6, .al-prog__colonna-7, .al-prog__colonna-9, .al-prog__fine, .al-prog__riga-13, .al-prog__riga-17, .al-prog__riga-25, .al-prog__riga-27, .al-prog__riga-4, .al-prog__stelle-testo, .al-ric__blocco, .al-ric__dettaglio, .al-ric__legenda, .al-sel__cambiata, .al-sel__colonna-1, .al-sel__colonna-10, .al-sel__colonna-14, .al-sel__colonna-16, .al-sel__colonna-17, .al-sel__colonna-18, .al-sel__colonna-21, .al-sel__colonna-5, .al-sel__colonna-6, .al-sel__riga-1, .al-sel__riga-11, .al-sel__riga-12, .al-sel__riga-20, .al-sel__riga-22, .al-sel__riga-29, .al-sel__riga-30, .al-sel__riga-33, .al-sel__riga-34, .al-sel__riga-4, .al-sel__riga-40, .al-sel__riga-41, .al-sel__riga-5, .al-sel__sposta, .al-sel__strato-2, .al-c-vista-frame__strato, .al-sel__usa, .al-sis__colonna-1, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-25, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-5, .al-sis__colonna-6, .al-sis__colonna-8, .al-sis__colonna-9, .al-sis__interno, .al-sis__riga-10, .al-sis__riga-18, .al-sis__riga-3, .al-stat__colonna-10, .al-stat__colonna-13, .al-stat__colonna-14, .al-stat__colonna-15, .al-stat__colonna-4, .al-stat__colonna-5, .al-stat__colonna-8, .al-stat__comandi, .al-stat__riga-10, .al-stat__riga-11, .al-stat__riga-15, .al-stat__riga-18, .al-stat__riga-21, .al-stat__riga-22, .al-stat__riga-24, .al-stat__riga-25, .al-stat__riga-26, .al-stat__riga-28, .al-stat__riga-29, .al-stat__riga-3, .al-stat__riga-30, .al-stat__riga-32, .al-stat__riga-4, .al-stat__riga-6, .al-stat__riga-7, .al-torre__colonna-3, .al-torre__colonna-5, .al-torre__riga-22, .al-treno__voce, .al-treno__voce-tasto, .al-bottone.al-bottone--riga.al-c-planner-solare__colonna-20, .al-bottone.al-bottone--riga.al-c-planner-solare__riga-57, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-10, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-11, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-39, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-40, .al-c-carta__blocco-1[data-disp="flex"], .al-tendina.al-c-planner-solare__riga-56, .al-tendina.al-sel2__riga-1, .al-tendina.al-sel__riga-2 @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__carta-corpo, .al-arch__foto-cella, .al-arch__progetto, .al-arch__riga, .al-arch__riga-7, .al-attr__riquadro-2, .al-c-misure-frame__blocco-11, .al-c-misure-frame__blocco-6, .al-c-misure-frame__riquadro-1, .al-c-planner-eventi__blocco-10, .al-c-planner-solare__blocco-17, .al-c-planner-solare__blocco-20, .al-c-planner-solare__curva, .al-c-telaio__notte-ancora, .al-c-telaio__riga-10, .al-c-telaio__tondo-4, .al-comune__blocco-12, .al-comune__blocco-13, .al-comune__blocco-4, .al-comune__blocco-8, .al-comune__riga-34, .al-cupola__mirino, .al-dash__kp-ora, .al-dash__mini-disegno, .al-dash__ripresa, .al-dash__scala, .al-grafico-ore, .al-grafico-ore__cielo, .al-notti__foglio-dentro, .al-piano__blocco-14, .al-piano__blocco-17, .al-piano__blocco-18, .al-piano__blocco-23, .al-piano__blocco-6, .al-piano__colonna-15, .al-piano__colonna-16, .al-piano__tondo-7, .al-plan__blocco-10, .al-plan__blocco-14, .al-plan__blocco-15, .al-plan__blocco-2, .al-plan__blocco-9, .al-plan__colonna-34, .al-plan__mostra, .al-prog__azioni, .al-prog__riquadro-1, .al-sel__blocco-11, .al-sel__blocco-23, .al-sel__blocco-9, .al-sel__colonna-5, .al-sel__riga-40, .al-sel__riquadro-1, .al-sis__centro-3, .al-stat__colonna-10, .al-stat__colonna-13, .al-stat__riga-22, .al-torre__blocco-15, .al-torre__blocco-2, .al-treno__nomi, .al-c-cerca[data-formato="desktop statico"], .al-c-da-confermare[data-statico="true"], .al-c-menu__colonna-1[data-posto="statico"], .al-eventi__asse > .al-segno @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__carta-corpo, .al-arch__colonna-4, .al-arch__riga-6, .al-arch__riga-7, .al-arch__riga-9, .al-arch__solo-desk, .al-attr__colonna-1, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-12, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-16, .al-attr__colonna-17, .al-attr__colonna-18, .al-attr__colonna-19, .al-attr__colonna-22, .al-attr__colonna-23, .al-attr__colonna-24, .al-attr__colonna-26, .al-attr__colonna-5, .al-attr__colonna-6, .al-attr__colonna-7, .al-attr__colonna-8, .al-attr__legenda, .al-attr__legenda-riga, .al-attr__riga-14, .al-attr__riga-25, .al-attr__riga-26, .al-attr__riga-3, .al-attr__riga-33, .al-attr__riga-4, .al-attr__riga-6, .al-attr__riga-7, .al-attr__riga-8, .al-attr__riga-9, .al-attr__tondo-12, .al-avvio__colonna-1, .al-avvio__colonna-14, .al-avvio__colonna-15, .al-avvio__colonna-17, .al-avvio__colonna-18, .al-avvio__colonna-2, .al-avvio__colonna-20, .al-avvio__colonna-22, .al-avvio__colonna-23, .al-avvio__colonna-8, .al-avvio__colonna-9, .al-avvio__riga-13, .al-avvio__riga-14, .al-avvio__riga-16, .al-avvio__riga-18, .al-avvio__riga-2, .al-avvio__riga-4, .al-avvio__riga-7, .al-avvio__riga-8, .al-avvio__sovra, .al-avvio__sovra-azioni, .al-avvio__sovra-lista, .al-avvio__sovra-riga, .al-c-card-meteo__ora, .al-c-cerca, .al-c-misure-frame__colonna-1, .al-c-misure-frame__colonna-11, .al-c-misure-frame__colonna-14, .al-c-misure-frame__colonna-16, .al-c-misure-frame__colonna-19, .al-c-misure-frame__colonna-6, .al-c-misure-frame__colonna-7, .al-c-misure-frame__riga-1, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-20, .al-c-misure-frame__riga-28, .al-c-misure-frame__riga-30, .al-c-misure-frame__riga-31, .al-c-modulo__colonna-1, .al-c-modulo__colonna-3, .al-c-modulo__colonna-4, .al-c-modulo__conferma, .al-c-modulo__conferma-testo, .al-c-modulo__elimina, .al-c-modulo__elimina-nota, .al-c-modulo__riga-3, .al-c-modulo__riga-4, .al-c-modulo__riga-5, .al-c-modulo__riga-6, .al-c-modulo__riga-9, .al-c-planner-eventi__colonna-10, .al-c-planner-eventi__colonna-11, .al-c-planner-eventi__colonna-12, .al-c-planner-eventi__colonna-14, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__colonna-7, .al-c-planner-eventi__colonna-9, .al-c-planner-eventi__riga-12, .al-c-planner-eventi__riga-13, .al-c-planner-eventi__riga-20, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-7, .al-c-planner-eventi__strato-8, .al-c-planner-solare__colonna-18, .al-c-planner-solare__colonna-21, .al-c-planner-solare__colonna-22, .al-c-planner-solare__colonna-24, .al-c-planner-solare__colonna-25, .al-c-planner-solare__colonna-27, .al-c-planner-solare__colonna-29, .al-c-planner-solare__colonna-31, .al-c-planner-solare__colonna-33, .al-c-planner-solare__macchia, .al-c-planner-solare__ore, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-40, .al-c-planner-solare__riga-41, .al-c-planner-solare__riga-42, .al-c-planner-solare__riga-43, .al-c-planner-solare__riga-52, .al-c-planner-solare__riga-55, .al-c-planner-solare__strato-17, .al-c-planner-solare__strato-18, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-planner-solare__strato-27, .al-c-riepilogo__colonna-10, .al-c-riepilogo__colonna-12, .al-c-riepilogo__colonna-2, .al-c-riepilogo__colonna-5, .al-c-riepilogo__colonna-8, .al-c-riepilogo__periodo, .al-c-riepilogo__progetto, .al-c-riepilogo__riga-1, .al-c-riepilogo__riga-12, .al-c-riepilogo__riga-3, .al-c-riepilogo__riga-6, .al-c-riepilogo__riga-9, .al-c-riepilogo__solo-desk, .al-c-riepilogo__strum-testo, .al-c-riepilogo__testa-destra, .al-c-riepilogo__testa-stato, .al-c-scelta-tema__colonna-1, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__riga-5, .al-c-scheletro__blocco-2, .al-c-scheletro__carta, .al-c-scheletro__colonna-2, .al-c-scheletro__gruppo, .al-c-telaio__colonna-1, .al-c-telaio__notte, .al-c-telaio__notte-gesti, .al-c-telaio__notte-testa, .al-c-telaio__notte-v, .al-c-telaio__riga-1, .al-c-telaio__riga-10, .al-c-telaio__riga-6, .al-c-telaio__testa, .al-comune__colonna-1, .al-comune__colonna-10, .al-comune__colonna-15, .al-comune__colonna-21, .al-comune__colonna-27, .al-comune__colonna-6, .al-comune__riga-11, .al-comune__riga-12, .al-comune__riga-27, .al-comune__riga-34, .al-comune__riga-36, .al-comune__riga-37, .al-comune__riga-41, .al-comune__riga-44, .al-comune__riga-61, .al-comune__riga-62, .al-comune__riga-64, .al-comune__riga-65, .al-comune__riga-66, .al-comune__riga-69, .al-comune__riga-9, .al-conf__colonna-1, .al-conf__colonna-10, .al-conf__colonna-11, .al-conf__colonna-12, .al-conf__colonna-13, .al-conf__colonna-16, .al-conf__colonna-18, .al-conf__colonna-2, .al-conf__colonna-23, .al-conf__colonna-3, .al-conf__colonna-7, .al-conf__colonna-8, .al-conf__corr, .al-conf__fin, .al-conf__fin-barra, .al-conf__fin-lista, .al-conf__fin-piede, .al-conf__online, .al-conf__online-riga, .al-conf__riga-13, .al-conf__riga-16, .al-conf__riga-17, .al-conf__riga-18, .al-conf__riga-19, .al-conf__riga-4, .al-conf__riga-9, .al-crediti, .al-cupola__segno, .al-cupola__tu, .al-dash__colonna-13, .al-dash__colonna-14, .al-dash__colonna-4, .al-dash__colonna-7, .al-dash__colonna-8, .al-dash__colonna-9, .al-dash__mini-legenda, .al-dash__mini-testa, .al-dash__mini-voce, .al-dash__riga-10, .al-dash__riga-18, .al-dash__riga-3, .al-dash__riga-5, .al-dash__ripresa-tratto, .al-imp__cielo-riga, .al-imp__colonna-12, .al-imp__colonna-14, .al-imp__colonna-7, .al-imp__mese, .al-imp__nas, .al-imp__nas-voce, .al-imp__oz-errore, .al-imp__oz-lista, .al-imp__oz-margine, .al-imp__oz-punti, .al-imp__oz-voce, .al-imp__oz-voce-t, .al-imp__pannello, .al-imp__pila, .al-imp__riga-1, .al-imp__riga-10, .al-imp__riga-15, .al-imp__riga-20, .al-imp__riga-21, .al-imp__riga-22, .al-imp__riga-23, .al-imp__riga-24, .al-imp__riga-25, .al-imp__riga-7, .al-imp__riga-8, .al-imp__riga-9, .al-imp__sel-campi, .al-imp__sel-testa, .al-imp__sito-fondo, .al-imp__sito-rin, .al-imp__sito-testa, .al-imp__sovra, .al-imp__sovra-az, .al-imp__sovra-elenco, .al-imp__sovra-riga, .al-meteo__colonna-10, .al-meteo__colonna-11, .al-meteo__colonna-12, .al-meteo__colonna-13, .al-meteo__colonna-4, .al-meteo__colonna-7, .al-meteo__colonna-8, .al-meteo__eventi, .al-meteo__riga-18, .al-meteo__riga-3, .al-meteo__riga-5, .al-meteo__strato-3, .al-misure__colonna-1, .al-misure__colonna-13, .al-misure__colonna-2, .al-misure__colonna-6, .al-misure__colonna-8, .al-misure__strato-2, .al-notti__colonna-11, .al-notti__colonna-2, .al-notti__colonna-4, .al-notti__colonna-7, .al-notti__colonna-9, .al-notti__foglio, .al-notti__riga-10, .al-notti__riga-15, .al-notti__riga-16, .al-notti__riga-18, .al-notti__riga-20, .al-notti__riga-5, .al-notti__riga-7, .al-notti__riga-8, .al-notti__sito, .al-nuvoletta-grafico-riga, .al-piano__colonna-11, .al-piano__colonna-14, .al-piano__colonna-15, .al-piano__colonna-16, .al-piano__colonna-17, .al-piano__colonna-18, .al-piano__colonna-19, .al-piano__colonna-21, .al-piano__colonna-22, .al-piano__colonna-9, .al-piano__giro, .al-piano__giro-filtri, .al-piano__riga-11, .al-piano__riga-13, .al-piano__riga-18, .al-piano__riga-21, .al-piano__riga-22, .al-piano__riga-25, .al-piano__riga-26, .al-piano__riga-31, .al-piano__riga-33, .al-piano__riga-34, .al-piano__riga-35, .al-piano__riga-36, .al-piano__riga-37, .al-piano__riga-38, .al-piano__riga-39, .al-piano__riga-41, .al-piano__riga-46, .al-piano__riga-47, .al-piano__riga-49, .al-piano__riga-52, .al-piano__riga-7, .al-piano__riga-8, .al-piano__strato-10, .al-piano__strato-2, .al-piano__strato-20, .al-piano__strato-21, .al-plan__colonna-14, .al-plan__colonna-17, .al-plan__colonna-19, .al-plan__colonna-25, .al-plan__colonna-28, .al-plan__colonna-31, .al-plan__colonna-75, .al-plan__colonna-8, .al-plan__criteri-testa, .al-plan__mostra, .al-plan__riga-12, .al-plan__riga-20, .al-plan__riga-26, .al-plan__riga-28, .al-plan__riga-43, .al-plan__riga-47, .al-plan__riga-51, .al-plan__riga-52, .al-plan__riga-88, .al-plan__riga-91, .al-plan__riga-92, .al-plan__riga-93, .al-plan__riga-94, .al-plan__salva-riga, .al-plan__strato-10, .al-plan__strato-3, .al-plan__strato-31, .al-plan__strato-32, .al-plan__strato-33, .al-plan__strato-36, .al-plan__strato-39, .al-plan__strato-41, .al-plan__strato-46, .al-plan__strato-47, .al-plan__strato-5, .al-prog__azioni, .al-prog__colonna-16, .al-prog__colonna-17, .al-prog__colonna-19, .al-prog__colonna-5, .al-prog__colonna-6, .al-prog__colonna-7, .al-prog__colonna-9, .al-prog__fine, .al-prog__riga-13, .al-prog__riga-17, .al-prog__riga-25, .al-prog__riga-27, .al-prog__riga-4, .al-prog__stelle-testo, .al-ric__blocco, .al-ric__dettaglio, .al-ric__legenda, .al-sis__colonna-1, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-25, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-5, .al-sis__colonna-6, .al-sis__colonna-8, .al-sis__colonna-9, .al-sis__interno, .al-sis__riga-10, .al-sis__riga-18, .al-sis__riga-3, .al-stat__colonna-10, .al-stat__colonna-13, .al-stat__colonna-14, .al-stat__colonna-15, .al-stat__colonna-4, .al-stat__colonna-5, .al-stat__colonna-8, .al-stat__comandi, .al-stat__riga-10, .al-stat__riga-11, .al-stat__riga-15, .al-stat__riga-18, .al-stat__riga-21, .al-stat__riga-22, .al-stat__riga-24, .al-stat__riga-25, .al-stat__riga-26, .al-stat__riga-28, .al-stat__riga-29, .al-stat__riga-3, .al-stat__riga-30, .al-stat__riga-32, .al-stat__riga-4, .al-stat__riga-6, .al-stat__riga-7, .al-torre__colonna-3, .al-torre__colonna-5, .al-torre__riga-22, .al-treno__voce, .al-treno__voce-tasto, .al-bottone.al-bottone--riga.al-c-planner-solare__colonna-20, .al-bottone.al-bottone--riga.al-c-planner-solare__riga-57, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-10, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-11, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-39, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-40, .al-c-carta__blocco-1[data-disp="flex"], .al-tendina.al-c-planner-solare__riga-56 @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__carta-corpo, .al-arch__foto-cella, .al-arch__progetto, .al-arch__riga, .al-arch__riga-7, .al-attr__riquadro-2, .al-c-misure-frame__blocco-11, .al-c-misure-frame__blocco-6, .al-c-misure-frame__riquadro-1, .al-c-planner-eventi__blocco-10, .al-c-planner-solare__blocco-17, .al-c-planner-solare__blocco-20, .al-c-planner-solare__curva, .al-c-telaio__notte-ancora, .al-c-telaio__riga-10, .al-c-telaio__tondo-4, .al-comune__blocco-12, .al-comune__blocco-13, .al-comune__blocco-4, .al-comune__blocco-8, .al-comune__riga-34, .al-cupola__mirino, .al-dash__kp-ora, .al-dash__mini-disegno, .al-dash__ripresa, .al-dash__scala, .al-grafico-ore, .al-grafico-ore__cielo, .al-notti__foglio-dentro, .al-piano__blocco-14, .al-piano__blocco-17, .al-piano__blocco-18, .al-piano__blocco-23, .al-piano__blocco-6, .al-piano__colonna-15, .al-piano__colonna-16, .al-piano__tondo-7, .al-plan__blocco-10, .al-plan__blocco-14, .al-plan__blocco-15, .al-plan__blocco-2, .al-plan__blocco-9, .al-plan__colonna-34, .al-plan__mostra, .al-prog__azioni, .al-prog__riquadro-1, .al-sis__centro-3, .al-stat__colonna-10, .al-stat__colonna-13, .al-stat__riga-22, .al-torre__blocco-15, .al-torre__blocco-2, .al-treno__nomi, .al-c-cerca[data-formato="desktop statico"], .al-c-da-confermare[data-statico="true"], .al-c-menu__colonna-1[data-posto="statico"], .al-eventi__asse > .al-segno @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__carta-testo, .al-plan__strato-7 @layer pagine` regola: Archive · text card · default
-- `.al-arch__centro-1, .al-arch__centro-2, .al-arch__centro-3, .al-arch__foto-griglia, .al-arch__foto-tasti, .al-attr__centro-1, .al-attr__centro-2, .al-attr__centro-3, .al-attr__centro-4, .al-attr__griglia-1, .al-attr__griglia-2, .al-attr__legenda-n, .al-attr__tondo-1, .al-attr__tondo-11, .al-attr__tondo-14, .al-attr__tondo-5, .al-attr__tondo-6, .al-attr__tondo-9, .al-avvio__centro-1, .al-avvio__centro-3, .al-avvio__centro-5, .al-avvio__centro-7, .al-c-menu__griglia-1, .al-c-misure-frame__centro-2, .al-c-misure-frame__centro-3, .al-c-misure-frame__centro-4, .al-c-modulo__centro-1, .al-c-modulo__centro-3, .al-c-modulo__griglia-1, .al-c-modulo__tondo-2, .al-c-planner-eventi__griglia-4, .al-c-planner-eventi__griglia-7, .al-c-planner-eventi__griglia-8, .al-c-planner-solare__griglia-7, .al-c-planner-solare__griglia-8, .al-c-planner-solare__griglia-9, .al-c-riepilogo__centro-1, .al-c-riepilogo__centro-2, .al-c-riepilogo__griglia-1, .al-c-riepilogo__griglia-2, .al-c-riepilogo__griglia-3, .al-c-riepilogo__griglia-4, .al-c-scelta-tema__tondo-2, .al-c-telaio__notte-riga, .al-c-telaio__segno-avviso, .al-c-telaio__tondo-1, .al-cerca__centro-1, .al-comune__centro-2, .al-comune__centro-3, .al-comune__centro-4, .al-comune__centro-5, .al-comune__griglia-1, .al-comune__griglia-3, .al-comune__griglia-4, .al-comune__griglia-5, .al-comune__griglia-6, .al-comune__tondo-12, .al-comune__tondo-2, .al-conf__centro-1, .al-conf__centro-2, .al-conf__centro-3, .al-conf__centro-4, .al-conf__vai, .al-crediti__voce, .al-cupola__numero, .al-dash__centro-1, .al-dash__griglia-10, .al-dash__griglia-11, .al-dash__griglia-12, .al-dash__griglia-14, .al-dash__griglia-15, .al-dash__griglia-2, .al-dash__griglia-3, .al-dash__griglia-6, .al-dash__griglia-8, .al-dash__griglia-9, .al-dash__kp, .al-dash__kp-giorni, .al-imp__griglia-2, .al-imp__griglia-3, .al-imp__griglia-4, .al-imp__griglia-5, .al-imp__griglia-6, .al-imp__griglia-7, .al-imp__griglia-8, .al-imp__griglia-9, .al-imp__mesi, .al-imp__sel-come, .al-imp__sel-riga, .al-mappa__posto, .al-meteo__griglia-3, .al-meteo__griglia-4, .al-misure__centro-2, .al-misure__tondo-3, .al-misure__tondo-5, .al-notti__griglia-2, .al-notti__griglia-3, .al-notti__griglia-4, .al-notti__griglia-5, .al-piano__centro-1, .al-piano__centro-2, .al-piano__griglia-2, .al-piano__griglia-3, .al-piano__tondo-4, .al-piano__tondo-7, .al-plan__griglia-22, .al-plan__griglia-4, .al-plan__griglia-5, .al-plan__griglia-6, .al-plan__griglia-7, .al-plan__strato-13, .al-plan__strato-2, .al-plan__tondo-11, .al-plan__tondo-3, .al-prog__centro-1, .al-prog__centro-2, .al-prog__centro-4, .al-prog__centro-5, .al-prog__griglia-2, .al-prog__strato-1, .al-prog__tondo-3, .al-prog__tondo-4, .al-prog__tondo-6, .al-ric__cit, .al-sel__centro-1, .al-sel__centro-2, .al-sel__centro-3, .al-sel__centro-4, .al-sel__centro-5, .al-sel__centro-6, .al-sel__griglia-1, .al-sel__griglia-2, .al-sel__provvisorio, .al-c-vista-frame__tondo-1, .al-c-vista-frame__tondo-2, .al-sel__tondo-6, .al-sel__tondo-7, .al-sel__tondo-8, .al-sis__centro-1, .al-sis__centro-3, .al-sis__griglia-1, .al-sis__griglia-10, .al-sis__griglia-11, .al-sis__griglia-12, .al-sis__griglia-18, .al-sis__griglia-19, .al-sis__griglia-2, .al-sis__griglia-22, .al-sis__griglia-3, .al-sis__griglia-4, .al-sis__griglia-5, .al-sis__griglia-7, .al-sis__griglia-8, .al-sis__griglia-9, .al-sis__tondo-10, .al-sis__tondo-11, .al-stat__centro-1, .al-stat__centro-10, .al-stat__centro-12, .al-stat__centro-14, .al-stat__centro-2, .al-stat__centro-4, .al-stat__centro-5, .al-stat__centro-6, .al-stat__centro-7, .al-stat__griglia-1, .al-stat__griglia-2, .al-stat__griglia-3, .al-stat__griglia-4, .al-torre__griglia-1, .al-torre__misure, .al-torre__piano, .al-treno__legenda, .al-treno__numero, .al-bottone.al-bottone--riga.al-c-planner-eventi__griglia-5, .al-c-carta__blocco-1[data-disp="grid"], .al-tocco.al-plan__strato-29, .al-c-avanzamento__filtro, .al-c-barra-filtri__riga, .al-c-cerca__riga, .al-c-filtri__campi, .al-c-filtri__gruppi, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-griglia] @layer pagine` regola: Planner solar component · grid "Le prossime notti" · default
-- `.al-arch__centro-1, .al-arch__centro-2, .al-arch__elenco-righe, .al-arch__pagina, .al-attr__centro-1, .al-attr__centro-2, .al-attr__colonna-1, .al-attr__colonna-11, .al-attr__colonna-19, .al-attr__colonna-23, .al-attr__colonna-6, .al-c-misure-frame__centro-4, .al-c-misure-frame__colonna-1, .al-c-modulo__colonna-1, .al-c-riepilogo__centro-1, .al-c-riepilogo__colonna-12, .al-c-telaio__colonna-1, .al-cerca__centro-1, .al-comune__griglia-3, .al-conf__centro-1, .al-conf__colonna-1, .al-conf__colonna-11, .al-conf__colonna-16, .al-conf__gruppo, .al-crediti, .al-dash__colonna-13, .al-dash__colonna-4, .al-dash__griglia-14, .al-dash__griglia-8, .al-imp__griglia-2, .al-imp__griglia-3, .al-imp__griglia-4, .al-imp__griglia-6, .al-imp__griglia-7, .al-imp__griglia-8, .al-imp__griglia-9, .al-imp__pila, .al-imp__riga-1, .al-imp__riga-20, .al-imp__riga-21, .al-misure__centro-2, .al-notti__colonna-4, .al-notti__griglia-2, .al-notti__griglia-5, .al-notti__griglia-6, .al-notti__riga-15, .al-piano__griglia-2, .al-prog__centro-1, .al-prog__centro-2, .al-prog__colonna-6, .al-sel__colonna-1, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-4, .al-sis__griglia-10, .al-sis__griglia-2, .al-sis__griglia-22, .al-sis__griglia-7, .al-sis__griglia-8, .al-sis__griglia-9, .al-stat__centro-1, .al-torre__griglia-1, .al-torre__piano, .al-scelta.al-scelta--linguette.al-misure__scelta, .al-scelta.al-scelta--linguette.al-sel__filtri, .al-scelta.al-scelta--sottili.al-misure__scelta, .al-scelta.al-scelta--sottili.al-sel__filtri, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-gap="s-5"] @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__centro-1, .al-arch__centro-2, .al-arch__centro-3, .al-arch__foto-griglia, .al-arch__foto-tasti, .al-attr__centro-1, .al-attr__centro-2, .al-attr__centro-3, .al-attr__centro-4, .al-attr__griglia-1, .al-attr__griglia-2, .al-attr__legenda-n, .al-attr__tondo-1, .al-attr__tondo-11, .al-attr__tondo-14, .al-attr__tondo-5, .al-attr__tondo-6, .al-attr__tondo-9, .al-avvio__centro-1, .al-avvio__centro-3, .al-avvio__centro-5, .al-avvio__centro-7, .al-c-menu__griglia-1, .al-c-misure-frame__centro-2, .al-c-misure-frame__centro-3, .al-c-misure-frame__centro-4, .al-c-modulo__centro-1, .al-c-modulo__centro-3, .al-c-modulo__griglia-1, .al-c-modulo__tondo-2, .al-c-planner-eventi__griglia-4, .al-c-planner-eventi__griglia-7, .al-c-planner-eventi__griglia-8, .al-c-planner-solare__griglia-7, .al-c-planner-solare__griglia-8, .al-c-planner-solare__griglia-9, .al-c-riepilogo__centro-1, .al-c-riepilogo__centro-2, .al-c-riepilogo__griglia-1, .al-c-riepilogo__griglia-2, .al-c-riepilogo__griglia-3, .al-c-riepilogo__griglia-4, .al-c-scelta-tema__tondo-2, .al-c-telaio__notte-riga, .al-c-telaio__segno-avviso, .al-c-telaio__tondo-1, .al-cerca__centro-1, .al-comune__centro-2, .al-comune__centro-3, .al-comune__centro-4, .al-comune__centro-5, .al-comune__griglia-1, .al-comune__griglia-3, .al-comune__griglia-4, .al-comune__griglia-5, .al-comune__griglia-6, .al-comune__tondo-12, .al-comune__tondo-2, .al-conf__centro-1, .al-conf__centro-2, .al-conf__centro-3, .al-conf__centro-4, .al-conf__vai, .al-crediti__voce, .al-cupola__numero, .al-dash__centro-1, .al-dash__griglia-10, .al-dash__griglia-11, .al-dash__griglia-12, .al-dash__griglia-14, .al-dash__griglia-15, .al-dash__griglia-2, .al-dash__griglia-3, .al-dash__griglia-6, .al-dash__griglia-8, .al-dash__griglia-9, .al-dash__kp, .al-dash__kp-giorni, .al-imp__griglia-2, .al-imp__griglia-3, .al-imp__griglia-4, .al-imp__griglia-5, .al-imp__griglia-6, .al-imp__griglia-7, .al-imp__griglia-8, .al-imp__griglia-9, .al-imp__mesi, .al-imp__sel-come, .al-imp__sel-riga, .al-mappa__posto, .al-meteo__griglia-3, .al-meteo__griglia-4, .al-misure__centro-2, .al-misure__tondo-3, .al-misure__tondo-5, .al-notti__griglia-2, .al-notti__griglia-3, .al-notti__griglia-4, .al-notti__griglia-5, .al-piano__centro-1, .al-piano__centro-2, .al-piano__griglia-2, .al-piano__griglia-3, .al-piano__tondo-4, .al-piano__tondo-7, .al-plan__griglia-22, .al-plan__griglia-4, .al-plan__griglia-5, .al-plan__griglia-6, .al-plan__griglia-7, .al-plan__strato-13, .al-plan__strato-2, .al-plan__tondo-11, .al-plan__tondo-3, .al-prog__centro-1, .al-prog__centro-2, .al-prog__centro-4, .al-prog__centro-5, .al-prog__griglia-2, .al-prog__strato-1, .al-prog__tondo-3, .al-prog__tondo-4, .al-prog__tondo-6, .al-ric__cit, .al-sis__centro-1, .al-sis__centro-3, .al-sis__griglia-1, .al-sis__griglia-10, .al-sis__griglia-11, .al-sis__griglia-12, .al-sis__griglia-18, .al-sis__griglia-19, .al-sis__griglia-2, .al-sis__griglia-22, .al-sis__griglia-3, .al-sis__griglia-4, .al-sis__griglia-5, .al-sis__griglia-7, .al-sis__griglia-8, .al-sis__griglia-9, .al-sis__tondo-10, .al-sis__tondo-11, .al-stat__centro-1, .al-stat__centro-10, .al-stat__centro-12, .al-stat__centro-14, .al-stat__centro-2, .al-stat__centro-4, .al-stat__centro-5, .al-stat__centro-6, .al-stat__centro-7, .al-stat__griglia-1, .al-stat__griglia-2, .al-stat__griglia-3, .al-stat__griglia-4, .al-torre__griglia-1, .al-torre__misure, .al-torre__piano, .al-treno__legenda, .al-treno__numero, .al-c-avanzamento__filtro, .al-c-barra-filtri__riga, .al-c-cerca__riga, .al-c-filtri__campi, .al-c-filtri__gruppi, .al-bottone.al-bottone--riga.al-c-planner-eventi__griglia-5, .al-c-carta__blocco-1[data-disp="grid"], .al-tocco.al-plan__strato-29, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-griglia] @layer pagine` regola: Planner solar component · grid "Le prossime notti" · default
+- `.al-arch__centro-1, .al-arch__centro-2, .al-arch__elenco-righe, .al-arch__pagina, .al-attr__centro-1, .al-attr__centro-2, .al-attr__colonna-1, .al-attr__colonna-11, .al-attr__colonna-19, .al-attr__colonna-23, .al-attr__colonna-6, .al-c-misure-frame__centro-4, .al-c-misure-frame__colonna-1, .al-c-modulo__colonna-1, .al-c-riepilogo__centro-1, .al-c-riepilogo__colonna-12, .al-c-telaio__colonna-1, .al-cerca__centro-1, .al-comune__griglia-3, .al-conf__centro-1, .al-conf__colonna-1, .al-conf__colonna-11, .al-conf__colonna-16, .al-conf__gruppo, .al-crediti, .al-dash__colonna-13, .al-dash__colonna-4, .al-dash__griglia-14, .al-dash__griglia-8, .al-imp__griglia-2, .al-imp__griglia-3, .al-imp__griglia-4, .al-imp__griglia-6, .al-imp__griglia-7, .al-imp__griglia-8, .al-imp__griglia-9, .al-imp__pila, .al-imp__riga-1, .al-imp__riga-20, .al-imp__riga-21, .al-misure__centro-2, .al-notti__colonna-4, .al-notti__griglia-2, .al-notti__griglia-5, .al-notti__griglia-6, .al-notti__riga-15, .al-piano__griglia-2, .al-prog__centro-1, .al-prog__centro-2, .al-prog__colonna-6, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-4, .al-sis__griglia-10, .al-sis__griglia-2, .al-sis__griglia-22, .al-sis__griglia-7, .al-sis__griglia-8, .al-sis__griglia-9, .al-stat__centro-1, .al-torre__griglia-1, .al-torre__piano, .al-scelta.al-scelta--linguette.al-misure__scelta, .al-scelta.al-scelta--sottili.al-misure__scelta, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-gap="s-5"] @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__centro-1, .al-c-barra-filtri__righe, .al-notti__griglia-2, .al-riga--estesa, .al-stat__centro-1, .al-stat__colonna-14, .al-c-scheletro__gruppo[data-forma="colonna"], :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-griglia] @layer pagine` regola: Choice · column layout · default
 - `.al-arch__centro-1, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-griglia="colonne-5"] @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__centro-2, .al-c-cerca__gruppo, .al-c-misure-frame__blocco-10 @layer pagine` regola: Frame measures component · block in row · default
-- `.al-arch__centro-3, .al-arch__riga-6, .al-arch__riga-7, .al-arch__riga-9, .al-attr__griglia-1, .al-attr__griglia-2, .al-attr__legenda-riga, .al-attr__riga-11, .al-attr__riga-21, .al-attr__riga-23, .al-attr__riga-25, .al-attr__riga-3, .al-attr__riga-32, .al-attr__riga-9, .al-attr__tondo-12, .al-avvio__centro-7, .al-avvio__riga-13, .al-avvio__riga-14, .al-avvio__riga-16, .al-avvio__riga-17, .al-avvio__riga-18, .al-avvio__riga-2, .al-avvio__riga-4, .al-avvio__riga-8, .al-avvio__riga-9, .al-c-avanzamento__filtro, .al-c-misure-frame__centro-2, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-20, .al-c-misure-frame__riga-27, .al-c-misure-frame__riga-28, .al-c-misure-frame__riga-30, .al-c-misure-frame__riga-31, .al-c-misure-frame__riga-33, .al-c-misure-frame__riga-36, .al-c-misure-frame__riga-5, .al-c-misure-frame__riga-6, .al-c-misure-frame__testa, .al-c-modulo__colonna-3, .al-c-modulo__conferma, .al-c-modulo__elimina-l, .al-c-modulo__elimina-nota, .al-c-modulo__riga-3, .al-c-modulo__riga-5, .al-c-modulo__riga-6, .al-c-modulo__riga-9, .al-c-planner-eventi__colonna-9, .al-c-planner-eventi__riga-13, .al-c-planner-eventi__strato-7, .al-c-planner-eventi__strato-8, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-40, .al-c-planner-solare__riga-41, .al-c-planner-solare__riga-52, .al-c-planner-solare__riga-55, .al-c-planner-solare__strato-18, .al-c-riepilogo__blocco-5, .al-c-riepilogo__centro-2, .al-c-riepilogo__progetto, .al-c-riepilogo__progetto-t, .al-c-riepilogo__riga-1, .al-c-riepilogo__riga-6, .al-c-riepilogo__testa-destra, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__riga-5, .al-c-scheletro__gruppo, .al-c-telaio__riga-1, .al-c-telaio__riga-6, .al-c-telaio__testa, .al-comune__griglia-5, .al-comune__riga-11, .al-comune__riga-12, .al-comune__riga-57, .al-comune__riga-62, .al-comune__riga-65, .al-comune__riga-66, .al-comune__riga-9, .al-conf__centro-2, .al-conf__fin-barra, .al-conf__fin-piede, .al-conf__online-riga, .al-conf__riga-13, .al-conf__riga-16, .al-conf__riga-17, .al-conf__riga-19, .al-conf__riga-4, .al-conf__riga-9, .al-cupola__segno, .al-cupola__tu, .al-dash__griglia-11, .al-dash__griglia-14, .al-dash__griglia-15, .al-dash__griglia-2, .al-dash__griglia-8, .al-dash__mini-voce, .al-dash__riga-10, .al-dash__riga-18, .al-dash__ripresa-tratto, .al-imp__allinea, .al-imp__griglia-5, .al-imp__griglia-7, .al-imp__griglia-8, .al-imp__griglia-9, .al-imp__mese, .al-imp__nas-voce, .al-imp__oz-voce, .al-imp__riga-1, .al-imp__riga-10, .al-imp__riga-15, .al-imp__riga-21, .al-imp__riga-23, .al-imp__riga-24, .al-imp__sel-campi, .al-imp__sel-riga, .al-imp__sel-testa, .al-imp__sito-testa, .al-meteo__riga-18, .al-meteo__riga-3, .al-misure__strato-2, .al-notti__griglia-4, .al-notti__riga-18, .al-notti__riga-5, .al-notti__riga-7, .al-notti__sito, .al-nuvoletta-grafico-riga, .al-piano__giro-filtro, .al-piano__riga-11, .al-piano__riga-13, .al-piano__riga-18, .al-piano__riga-21, .al-piano__riga-22, .al-piano__riga-25, .al-piano__riga-26, .al-piano__riga-31, .al-piano__riga-33, .al-piano__riga-34, .al-piano__riga-35, .al-piano__riga-36, .al-piano__riga-41, .al-piano__riga-46, .al-piano__riga-47, .al-piano__riga-49, .al-piano__riga-52, .al-piano__riga-7, .al-piano__riga-8, .al-piano__strato-10, .al-piano__strato-20, .al-piano__strato-21, .al-plan__colonna-28, .al-plan__griglia-7, .al-plan__riga-20, .al-plan__riga-26, .al-plan__riga-28, .al-plan__riga-43, .al-plan__riga-47, .al-plan__riga-52, .al-plan__riga-92, .al-plan__riga-94, .al-plan__salva-riga, .al-plan__strato-13, .al-plan__strato-3, .al-plan__strato-31, .al-plan__strato-32, .al-plan__strato-36, .al-plan__strato-39, .al-plan__strato-47, .al-prog__centro-2, .al-prog__griglia-2, .al-prog__riga-13, .al-prog__riga-17, .al-prog__riga-25, .al-prog__riga-27, .al-sel__cambiata, .al-sel__centro-2, .al-sel__centro-5, .al-sel__centro-6, .al-sel__griglia-2, .al-sel__riga-11, .al-sel__riga-12, .al-sel__riga-20, .al-sel__riga-22, .al-sel__riga-29, .al-sel__riga-33, .al-sel__riga-34, .al-sel__riga-40, .al-sel__riga-41, .al-sel__usa, .al-sis__griglia-1, .al-sis__griglia-18, .al-sis__griglia-19, .al-sis__griglia-22, .al-sis__griglia-3, .al-sis__griglia-5, .al-sis__riga-18, .al-sis__riga-28, .al-stat__comandi, .al-stat__griglia-3, .al-stat__griglia-4, .al-stat__riga-10, .al-stat__riga-11, .al-stat__riga-22, .al-stat__riga-24, .al-stat__riga-28, .al-stat__riga-29, .al-stat__riga-30, .al-stat__riga-4, .al-stat__riga-7, .al-torre__piano, .al-torre__riga-12, .al-treno__nome, .al-treno__voce-tasto, .al-c-carta__blocco-1[data-allinea="center"], .al-comune__griglia-5.al-dash__blocco-15, .al-tendina.al-c-planner-solare__riga-56, .al-tendina.al-sel2__riga-1, .al-tendina.al-sel__riga-2 @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__centro-3, .al-avvio__riga-1, .al-c-planner-eventi__riga-13, .al-imp__riga-7, .al-plan__testo-49, .al-sel__blocco-4 @layer pagine` regola: Menu · colonna-4 · default
+- `.al-arch__centro-3, .al-arch__riga-6, .al-arch__riga-7, .al-arch__riga-9, .al-attr__griglia-1, .al-attr__griglia-2, .al-attr__legenda-riga, .al-attr__riga-11, .al-attr__riga-21, .al-attr__riga-23, .al-attr__riga-25, .al-attr__riga-3, .al-attr__riga-32, .al-attr__riga-9, .al-attr__tondo-12, .al-avvio__centro-7, .al-avvio__riga-13, .al-avvio__riga-14, .al-avvio__riga-16, .al-avvio__riga-17, .al-avvio__riga-18, .al-avvio__riga-2, .al-avvio__riga-4, .al-avvio__riga-8, .al-avvio__riga-9, .al-c-avanzamento__filtro, .al-c-misure-frame__centro-2, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-20, .al-c-misure-frame__riga-27, .al-c-misure-frame__riga-28, .al-c-misure-frame__riga-30, .al-c-misure-frame__riga-31, .al-c-misure-frame__riga-33, .al-c-misure-frame__riga-36, .al-c-misure-frame__riga-5, .al-c-misure-frame__riga-6, .al-c-misure-frame__testa, .al-c-modulo__colonna-3, .al-c-modulo__conferma, .al-c-modulo__elimina-l, .al-c-modulo__elimina-nota, .al-c-modulo__riga-3, .al-c-modulo__riga-5, .al-c-modulo__riga-6, .al-c-modulo__riga-9, .al-c-planner-eventi__colonna-9, .al-c-planner-eventi__riga-13, .al-c-planner-eventi__strato-7, .al-c-planner-eventi__strato-8, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-40, .al-c-planner-solare__riga-41, .al-c-planner-solare__riga-52, .al-c-planner-solare__riga-55, .al-c-planner-solare__strato-18, .al-c-riepilogo__blocco-5, .al-c-riepilogo__centro-2, .al-c-riepilogo__progetto, .al-c-riepilogo__progetto-t, .al-c-riepilogo__riga-1, .al-c-riepilogo__riga-6, .al-c-riepilogo__testa-destra, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__riga-5, .al-c-scheletro__gruppo, .al-c-telaio__riga-1, .al-c-telaio__riga-6, .al-c-telaio__testa, .al-comune__griglia-5, .al-comune__riga-11, .al-comune__riga-12, .al-comune__riga-57, .al-comune__riga-62, .al-comune__riga-65, .al-comune__riga-66, .al-comune__riga-9, .al-conf__centro-2, .al-conf__fin-barra, .al-conf__fin-piede, .al-conf__online-riga, .al-conf__riga-13, .al-conf__riga-16, .al-conf__riga-17, .al-conf__riga-19, .al-conf__riga-4, .al-conf__riga-9, .al-cupola__segno, .al-cupola__tu, .al-dash__griglia-11, .al-dash__griglia-14, .al-dash__griglia-15, .al-dash__griglia-2, .al-dash__griglia-8, .al-dash__mini-voce, .al-dash__riga-10, .al-dash__riga-18, .al-dash__ripresa-tratto, .al-imp__allinea, .al-imp__griglia-5, .al-imp__griglia-7, .al-imp__griglia-8, .al-imp__griglia-9, .al-imp__mese, .al-imp__nas-voce, .al-imp__oz-voce, .al-imp__riga-1, .al-imp__riga-10, .al-imp__riga-15, .al-imp__riga-21, .al-imp__riga-23, .al-imp__riga-24, .al-imp__sel-campi, .al-imp__sel-riga, .al-imp__sel-testa, .al-imp__sito-testa, .al-meteo__riga-18, .al-meteo__riga-3, .al-misure__strato-2, .al-notti__griglia-4, .al-notti__riga-18, .al-notti__riga-5, .al-notti__riga-7, .al-notti__sito, .al-nuvoletta-grafico-riga, .al-piano__giro-filtro, .al-piano__riga-11, .al-piano__riga-13, .al-piano__riga-18, .al-piano__riga-21, .al-piano__riga-22, .al-piano__riga-25, .al-piano__riga-26, .al-piano__riga-31, .al-piano__riga-33, .al-piano__riga-34, .al-piano__riga-35, .al-piano__riga-36, .al-piano__riga-41, .al-piano__riga-46, .al-piano__riga-47, .al-piano__riga-49, .al-piano__riga-52, .al-piano__riga-7, .al-piano__riga-8, .al-piano__strato-10, .al-piano__strato-20, .al-piano__strato-21, .al-plan__colonna-28, .al-plan__griglia-7, .al-plan__riga-20, .al-plan__riga-26, .al-plan__riga-28, .al-plan__riga-43, .al-plan__riga-47, .al-plan__riga-52, .al-plan__riga-92, .al-plan__riga-94, .al-plan__salva-riga, .al-plan__strato-13, .al-plan__strato-3, .al-plan__strato-31, .al-plan__strato-32, .al-plan__strato-36, .al-plan__strato-39, .al-plan__strato-47, .al-prog__centro-2, .al-prog__griglia-2, .al-prog__riga-13, .al-prog__riga-17, .al-prog__riga-25, .al-prog__riga-27, .al-sis__griglia-1, .al-sis__griglia-18, .al-sis__griglia-19, .al-sis__griglia-22, .al-sis__griglia-3, .al-sis__griglia-5, .al-sis__riga-18, .al-sis__riga-28, .al-stat__comandi, .al-stat__griglia-3, .al-stat__griglia-4, .al-stat__riga-10, .al-stat__riga-11, .al-stat__riga-22, .al-stat__riga-24, .al-stat__riga-28, .al-stat__riga-29, .al-stat__riga-30, .al-stat__riga-4, .al-stat__riga-7, .al-torre__piano, .al-torre__riga-12, .al-treno__nome, .al-treno__voce-tasto, .al-c-carta__blocco-1[data-allinea="center"], .al-comune__griglia-5.al-dash__blocco-15, .al-tendina.al-c-planner-solare__riga-56 @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__centro-3, .al-avvio__riga-1, .al-c-planner-eventi__riga-13, .al-imp__riga-7, .al-plan__testo-49 @layer pagine` regola: Menu · colonna-4 · default
 - `.al-arch__centro-3, .al-avvio__riga-13, .al-c-riepilogo__centro-2 @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__colonna-4, .al-arch__foto-griglia, .al-arch__foto-tasti, .al-attr__colonna-5, .al-avvio__colonna-14, .al-avvio__colonna-20, .al-avvio__colonna-9, .al-c-menu__colonna-1, .al-c-misure-frame__colonna-11, .al-c-misure-frame__colonna-14, .al-c-misure-frame__colonna-15, .al-c-misure-frame__colonna-7, .al-c-modulo__conferma-testo, .al-c-planner-eventi__colonna-7, .al-c-planner-eventi__strato-12, .al-c-planner-solare__colonna-21, .al-c-planner-solare__colonna-31, .al-c-planner-solare__colonna-33, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-riepilogo__colonna-5, .al-c-riepilogo__strum-testo, .al-c-telaio__notte-v, .al-comune__colonna-1, .al-comune__colonna-15, .al-comune__colonna-21, .al-comune__riga-41, .al-conf__colonna-18, .al-conf__colonna-7, .al-dash__kp, .al-imp__nas, .al-imp__oz-voce-t, .al-meteo__colonna-10, .al-meteo__riga-18, .al-meteo__strato-3, .al-notti__colonna-2, .al-piano__colonna-14, .al-piano__colonna-16, .al-piano__colonna-17, .al-piano__riga-38, .al-piano__strato-2, .al-piano__tondo-7, .al-plan__colonna-2, .al-plan__strato-43, .al-prog__colonna-17, .al-prog__colonna-9, .al-prog__stelle-testo, .al-sel__centro-4, .al-sel__colonna-14, .al-sel__colonna-18, .al-sel__colonna-6, .al-c-vista-frame__strato, .al-sis__colonna-5, .al-sis__colonna-6, .al-stat__centro-6, .al-stat__colonna-5, .al-stat__riga-26, .al-bottone.al-bottone--riga.al-c-planner-solare__colonna-20, .al-c-carta__blocco-1[data-gap="s-1"] @layer pagine` regola: App frame component · row "Da confermare" · under 999px wide
-- `.al-arch__colonna-4, .al-conf__colonna-13, .al-sel__blocco-6, .al-stat__blocco-6 @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__elenco-ore, .al-attr__riga-14, .al-c-cerca, .al-c-modulo__elimina, .al-c-planner-solare__strato-17, .al-c-riepilogo__progetto--colonna, .al-imp__cielo-riga, .al-imp__riga-7, .al-imp__riga-8, .al-imp__sito-fondo, .al-notti__foglio, .al-piano__colonna-11, .al-piano__riga-37, .al-plan__colonna-14, .al-plan__criteri-testa, .al-plan__riga-91, .al-plan__riga-93, .al-plan__strato-33, .al-prog__blocco-13, .al-prog__stelle-testo, .al-sel__riga-30, .al-bottone.al-bottone--riga.al-c-planner-solare__colonna-20, .al-c-carta__blocco-1[data-allinea="flex-start"] @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__colonna-4, .al-arch__foto-griglia, .al-arch__foto-tasti, .al-attr__colonna-5, .al-avvio__colonna-14, .al-avvio__colonna-20, .al-avvio__colonna-9, .al-c-menu__colonna-1, .al-c-misure-frame__colonna-11, .al-c-misure-frame__colonna-14, .al-c-misure-frame__colonna-15, .al-c-misure-frame__colonna-7, .al-c-modulo__conferma-testo, .al-c-planner-eventi__colonna-7, .al-c-planner-eventi__strato-12, .al-c-planner-solare__colonna-21, .al-c-planner-solare__colonna-31, .al-c-planner-solare__colonna-33, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-riepilogo__colonna-5, .al-c-riepilogo__strum-testo, .al-c-telaio__notte-v, .al-comune__colonna-1, .al-comune__colonna-15, .al-comune__colonna-21, .al-comune__riga-41, .al-conf__colonna-18, .al-conf__colonna-7, .al-dash__kp, .al-imp__nas, .al-imp__oz-voce-t, .al-meteo__colonna-10, .al-meteo__riga-18, .al-meteo__strato-3, .al-notti__colonna-2, .al-piano__colonna-14, .al-piano__colonna-16, .al-piano__colonna-17, .al-piano__riga-38, .al-piano__strato-2, .al-piano__tondo-7, .al-plan__colonna-2, .al-plan__strato-43, .al-prog__colonna-17, .al-prog__colonna-9, .al-prog__stelle-testo, .al-sis__colonna-5, .al-sis__colonna-6, .al-stat__centro-6, .al-stat__colonna-5, .al-stat__riga-26, .al-bottone.al-bottone--riga.al-c-planner-solare__colonna-20, .al-c-carta__blocco-1[data-gap="s-1"] @layer pagine` regola: App frame component · row "Da confermare" · under 999px wide
+- `.al-arch__colonna-4, .al-conf__colonna-13, .al-stat__blocco-6 @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__elenco-ore, .al-attr__riga-14, .al-c-cerca, .al-c-modulo__elimina, .al-c-planner-solare__strato-17, .al-c-riepilogo__progetto--colonna, .al-imp__cielo-riga, .al-imp__riga-7, .al-imp__riga-8, .al-imp__sito-fondo, .al-notti__foglio, .al-piano__colonna-11, .al-piano__riga-37, .al-plan__colonna-14, .al-plan__criteri-testa, .al-plan__riga-91, .al-plan__riga-93, .al-plan__strato-33, .al-prog__blocco-13, .al-prog__stelle-testo, .al-bottone.al-bottone--riga.al-c-planner-solare__colonna-20, .al-c-carta__blocco-1[data-allinea="flex-start"] @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__elenco-righe @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__foto-griglia, .al-arch__foto-tasti @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__foto-griglia, .al-arch__foto-tasti, .al-arch__foto-tasto, .al-arch__strato-2, .al-attr__strato-1, .al-attr__strato-2, .al-attr__strato-3, .al-attr__strato-4, .al-c-da-confermare, .al-c-menu__colonna-1, .al-c-misure-frame__strato-3, .al-c-misure-frame__strato-4, .al-c-planner-eventi__scena, .al-c-planner-eventi__strato-10, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-3, .al-c-planner-eventi__strato-4, .al-c-planner-eventi__strato-5, .al-c-planner-eventi__strato-6, .al-c-planner-eventi__strato-7, .al-c-planner-eventi__strato-8, .al-c-planner-solare__curva-area, .al-c-planner-solare__disco, .al-c-planner-solare__foto, .al-c-planner-solare__macchia, .al-c-planner-solare__ora-segno, .al-c-planner-solare__scena, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-14, .al-c-planner-solare__strato-15, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-17, .al-c-planner-solare__strato-18, .al-c-planner-solare__strato-19, .al-c-planner-solare__strato-20, .al-c-planner-solare__strato-23, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-planner-solare__strato-27, .al-c-telaio__notte, .al-c-telaio__segno-avviso, .al-c-telaio__segno-giro, .al-comune__strato-3, .al-cupola__disegno, .al-cupola__etichetta, .al-cupola__etichette, .al-cupola__foto, .al-cupola__tela, .al-dash__kp-segno, .al-dash__ripresa-tratto, .al-dash__scala-voce, .al-dash__soglia-nota, .al-grafico-ore__area, .al-grafico-ore__asse, .al-grafico-ore__luce, .al-grafico-ore__luci, .al-mappa, .al-mappa__nome, .al-meteo__asse-misura, .al-meteo__mancanti, .al-meteo__parola, .al-meteo__strato-3, .al-meteo__tendenza-nota, .al-misure__strato-1, .al-misure__strato-2, .al-nuvoletta-grafico, .al-piano__grafico-1, .al-piano__grafico-2, .al-piano__strato-10, .al-piano__strato-11, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-15, .al-piano__strato-16, .al-piano__strato-17, .al-piano__strato-18, .al-piano__strato-19, .al-piano__strato-2, .al-piano__strato-20, .al-piano__strato-21, .al-piano__strato-4, .al-piano__strato-5, .al-piano__strato-6, .al-piano__strato-7, .al-piano__strato-8, .al-piano__strato-9, .al-plan__fondo-inquadratura, .al-plan__foto-aladin, .al-plan__grafico-3, .al-plan__mostra-pannello, .al-plan__strato-1, .al-plan__strato-10, .al-plan__strato-13, .al-plan__strato-14, .al-plan__strato-15, .al-plan__strato-16, .al-plan__strato-17, .al-plan__strato-18, .al-plan__strato-2, .al-plan__strato-20, .al-plan__strato-21, .al-plan__strato-22, .al-plan__strato-23, .al-plan__strato-24, .al-plan__strato-25, .al-plan__strato-26, .al-plan__strato-27, .al-plan__strato-28, .al-plan__strato-3, .al-plan__strato-30, .al-plan__strato-31, .al-plan__strato-32, .al-plan__strato-33, .al-plan__strato-36, .al-plan__strato-37, .al-plan__strato-38, .al-plan__strato-39, .al-plan__strato-41, .al-plan__strato-42, .al-plan__strato-43, .al-plan__strato-44, .al-plan__strato-45, .al-plan__strato-46, .al-plan__strato-47, .al-plan__strato-5, .al-plan__strato-6, .al-plan__strato-7, .al-plan__tondo-10, .al-plan__tondo-8, .al-plan__tondo-9, .al-prog__menu, .al-prog__mini-foto, .al-prog__strato-1, .al-prog__strato-2, .al-sel__strato-2, .al-c-vista-frame__strato, .al-sel__strato-6, .al-sel__strato-7, .al-sel__strato-9, .al-sel__sugg, .al-sis__strato-2, .al-stat__strato-1, .al-stat__strato-2, .al-torre__blocco-3, .al-torre__blocco-8, .al-torre__testo-17, .al-treno__nome, .al-c-cerca[data-formato^="telefono"], .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="giu"], .al-cupola__tacca[data-lato="sinistra"], .al-cupola__tacca[data-lato="su"], .al-tocco.al-plan__strato-29 @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__foto-griglia, .al-c-cerca, .al-c-planner-eventi__scena, .al-c-planner-eventi__strato-10, .al-c-planner-eventi__strato-4, .al-c-planner-eventi__strato-5, .al-c-planner-solare__scena, .al-c-planner-solare__strato-14, .al-c-planner-solare__strato-23, .al-cupola__etichette, .al-cupola__foto, .al-cupola__tela, .al-mappa, .al-notti__foglio, .al-piano__grafico-2, .al-piano__strato-1, .al-piano__strato-20, .al-plan__strato-1, .al-plan__strato-18, .al-plan__strato-2, .al-plan__strato-20, .al-plan__strato-42, .al-prog__mini-foto, .al-sel__strato-1, .al-sis__strato-2, .al-torre__blocco-3, .al-torre__blocco-8 @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__foto-griglia, .al-arch__foto-tasti, .al-arch__foto-tasto, .al-arch__strato-2, .al-attr__strato-1, .al-attr__strato-2, .al-attr__strato-3, .al-attr__strato-4, .al-c-da-confermare, .al-c-menu__colonna-1, .al-c-misure-frame__strato-3, .al-c-misure-frame__strato-4, .al-c-planner-eventi__scena, .al-c-planner-eventi__strato-10, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-3, .al-c-planner-eventi__strato-4, .al-c-planner-eventi__strato-5, .al-c-planner-eventi__strato-6, .al-c-planner-eventi__strato-7, .al-c-planner-eventi__strato-8, .al-c-planner-solare__curva-area, .al-c-planner-solare__disco, .al-c-planner-solare__foto, .al-c-planner-solare__macchia, .al-c-planner-solare__ora-segno, .al-c-planner-solare__scena, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-14, .al-c-planner-solare__strato-15, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-17, .al-c-planner-solare__strato-18, .al-c-planner-solare__strato-19, .al-c-planner-solare__strato-20, .al-c-planner-solare__strato-23, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-planner-solare__strato-27, .al-c-telaio__notte, .al-c-telaio__segno-avviso, .al-c-telaio__segno-giro, .al-comune__strato-3, .al-cupola__disegno, .al-cupola__etichetta, .al-cupola__etichette, .al-cupola__foto, .al-cupola__tela, .al-dash__kp-segno, .al-dash__ripresa-tratto, .al-dash__scala-voce, .al-dash__soglia-nota, .al-grafico-ore__area, .al-grafico-ore__asse, .al-grafico-ore__luce, .al-grafico-ore__luci, .al-mappa, .al-mappa__nome, .al-meteo__asse-misura, .al-meteo__mancanti, .al-meteo__parola, .al-meteo__strato-3, .al-meteo__tendenza-nota, .al-misure__strato-1, .al-misure__strato-2, .al-nuvoletta-grafico, .al-piano__grafico-1, .al-piano__grafico-2, .al-piano__strato-10, .al-piano__strato-11, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-15, .al-piano__strato-16, .al-piano__strato-17, .al-piano__strato-18, .al-piano__strato-19, .al-piano__strato-2, .al-piano__strato-20, .al-piano__strato-21, .al-piano__strato-4, .al-piano__strato-5, .al-piano__strato-6, .al-piano__strato-7, .al-piano__strato-8, .al-piano__strato-9, .al-plan__fondo-inquadratura, .al-plan__foto-aladin, .al-plan__grafico-3, .al-plan__mostra-pannello, .al-plan__strato-1, .al-plan__strato-10, .al-plan__strato-13, .al-plan__strato-14, .al-plan__strato-15, .al-plan__strato-16, .al-plan__strato-17, .al-plan__strato-18, .al-plan__strato-2, .al-plan__strato-20, .al-plan__strato-21, .al-plan__strato-22, .al-plan__strato-23, .al-plan__strato-24, .al-plan__strato-25, .al-plan__strato-26, .al-plan__strato-27, .al-plan__strato-28, .al-plan__strato-3, .al-plan__strato-30, .al-plan__strato-31, .al-plan__strato-32, .al-plan__strato-33, .al-plan__strato-36, .al-plan__strato-37, .al-plan__strato-38, .al-plan__strato-39, .al-plan__strato-41, .al-plan__strato-42, .al-plan__strato-43, .al-plan__strato-44, .al-plan__strato-45, .al-plan__strato-46, .al-plan__strato-47, .al-plan__strato-5, .al-plan__strato-6, .al-plan__strato-7, .al-plan__tondo-10, .al-plan__tondo-8, .al-plan__tondo-9, .al-prog__menu, .al-prog__mini-foto, .al-prog__strato-1, .al-prog__strato-2, .al-sis__strato-2, .al-stat__strato-1, .al-stat__strato-2, .al-torre__blocco-3, .al-torre__blocco-8, .al-torre__testo-17, .al-treno__nome, .al-c-cerca[data-formato^="telefono"], .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="giu"], .al-cupola__tacca[data-lato="sinistra"], .al-cupola__tacca[data-lato="su"], .al-tocco.al-plan__strato-29 @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__foto-griglia, .al-c-cerca, .al-c-planner-eventi__scena, .al-c-planner-eventi__strato-10, .al-c-planner-eventi__strato-4, .al-c-planner-eventi__strato-5, .al-c-planner-solare__scena, .al-c-planner-solare__strato-14, .al-c-planner-solare__strato-23, .al-cupola__etichette, .al-cupola__foto, .al-cupola__tela, .al-mappa, .al-notti__foglio, .al-piano__grafico-2, .al-piano__strato-1, .al-piano__strato-20, .al-plan__strato-1, .al-plan__strato-18, .al-plan__strato-2, .al-plan__strato-20, .al-plan__strato-42, .al-prog__mini-foto, .al-sis__strato-2, .al-torre__blocco-3, .al-torre__blocco-8 @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__foto-parte @layer pagine` regola: Archive · part photo · default
-- `.al-arch__foto-tasti, .al-arch__riga-7, .al-c-vista-frame__grafico @layer pagine` regola: Archive · row in body card, keys photo · default
+- `.al-arch__foto-tasti, .al-arch__riga-7 @layer pagine` regola: Archive · row in body card, keys photo · default
 - `.al-arch__foto-tasti, .al-avvio__riga-18, .al-c-modulo__riga-9, .al-piano__strato-13, .al-plan__strato-10 @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__foto-tasti, .al-c-da-confermare, .al-c-planner-eventi__strato-13, .al-c-planner-solare__curva-area, .al-c-planner-solare__strato-19, .al-c-planner-solare__strato-27, .al-c-telaio__notte, .al-meteo__asse-misura, .al-meteo__strato-3, .al-misure__strato-1, .al-piano__grafico-1, .al-piano__strato-18, .al-plan__strato-37, .al-plan__strato-46, .al-plan__strato-47, .al-prog__menu, .al-sel__strato-2, .al-sel__strato-6, .al-c-menu__colonna-1[data-posto="impostazioni"], .al-grafico-ore__area.al-grafico-ore__area--pieno, .al-grafico-ore__luci.al-grafico-ore__luci--pieno @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__foto-tasti, .al-c-misure-frame__strato-3, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-3, .al-c-planner-solare__curva-area, .al-c-planner-solare__macchia, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-27, .al-cupola__disegno, .al-cupola__etichetta, .al-dash__ripresa-tratto, .al-grafico-ore__area, .al-grafico-ore__luce, .al-grafico-ore__luci, .al-mesi__cartellino, .al-misure__strato-2, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-15, .al-piano__strato-17, .al-piano__strato-18, .al-piano__strato-19, .al-piano__strato-4, .al-piano__strato-5, .al-plan__fondo-inquadratura, .al-plan__strato-15, .al-plan__strato-22, .al-plan__strato-25, .al-plan__strato-32, .al-plan__strato-46, .al-plan__tondo-9, .al-sel__strato-9, .al-treno__nome--giu @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__foto-tasti, .al-c-misure-frame__strato-3, .al-c-planner-solare__disco, .al-c-planner-solare__foto, .al-c-planner-solare__ora-segno, .al-c-planner-solare__scena--disegno, .al-c-planner-solare__strato-15, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-17, .al-cupola__etichetta, .al-cupola__etichette, .al-cupola__foto, .al-grafico-ore__luci, .al-meteo__asse-misura, .al-meteo__parola, .al-notti__foglio, .al-piano__colonna-16, .al-piano__grafico-2, .al-piano__strato-12, .al-piano__strato-14, .al-piano__strato-19, .al-piano__strato-20, .al-piano__strato-4, .al-piano__strato-5, .al-plan__foto-aladin, .al-plan__strato-10, .al-plan__strato-14, .al-plan__strato-15, .al-plan__strato-16, .al-plan__strato-2, .al-plan__strato-21, .al-plan__strato-33, .al-plan__strato-39, .al-plan__strato-5, .al-plan__tondo-8, .al-sel__strato-6, .al-sel__strato-7, .al-stat__strato-1, .al-stat__strato-2, .al-treno__asse, .al-treno__filo, .al-conf__colonna-11[aria-disabled="true"], .al-conf__colonna-3[aria-disabled="true"] @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__foto-tasti, .al-c-planner-eventi__strato-3, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-19, .al-cupola__disegno, .al-cupola__etichetta, .al-grafico-ore__asse, .al-misure__strato-1, .al-piano__grafico-1, .al-piano__strato-17, .al-piano__strato-2, .al-plan__fondo-inquadratura, .al-plan__mostra-pannello, .al-plan__strato-22, .al-plan__strato-25, .al-plan__strato-30, .al-plan__strato-31, .al-plan__strato-32, .al-plan__strato-37, .al-plan__strato-47, .al-plan__tondo-9, .al-sel__strato-2, .al-nuvoletta-grafico[data-lato="sopra"] @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__foto-tasti, .al-c-da-confermare, .al-c-planner-eventi__strato-13, .al-c-planner-solare__curva-area, .al-c-planner-solare__strato-19, .al-c-planner-solare__strato-27, .al-c-telaio__notte, .al-meteo__asse-misura, .al-meteo__strato-3, .al-misure__strato-1, .al-piano__grafico-1, .al-piano__strato-18, .al-plan__strato-37, .al-plan__strato-46, .al-plan__strato-47, .al-prog__menu, .al-c-menu__colonna-1[data-posto="impostazioni"], .al-grafico-ore__area.al-grafico-ore__area--pieno, .al-grafico-ore__luci.al-grafico-ore__luci--pieno @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__foto-tasti, .al-c-misure-frame__strato-3, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-3, .al-c-planner-solare__curva-area, .al-c-planner-solare__macchia, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-27, .al-cupola__disegno, .al-cupola__etichetta, .al-dash__ripresa-tratto, .al-grafico-ore__area, .al-grafico-ore__luce, .al-grafico-ore__luci, .al-mesi__cartellino, .al-misure__strato-2, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-15, .al-piano__strato-17, .al-piano__strato-18, .al-piano__strato-19, .al-piano__strato-4, .al-piano__strato-5, .al-plan__fondo-inquadratura, .al-plan__strato-15, .al-plan__strato-22, .al-plan__strato-25, .al-plan__strato-32, .al-plan__strato-46, .al-plan__tondo-9, .al-treno__nome--giu @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__foto-tasti, .al-c-misure-frame__strato-3, .al-c-planner-solare__disco, .al-c-planner-solare__foto, .al-c-planner-solare__ora-segno, .al-c-planner-solare__scena--disegno, .al-c-planner-solare__strato-15, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-17, .al-cupola__etichetta, .al-cupola__etichette, .al-cupola__foto, .al-grafico-ore__luci, .al-meteo__asse-misura, .al-meteo__parola, .al-notti__foglio, .al-piano__colonna-16, .al-piano__grafico-2, .al-piano__strato-12, .al-piano__strato-14, .al-piano__strato-19, .al-piano__strato-20, .al-piano__strato-4, .al-piano__strato-5, .al-plan__foto-aladin, .al-plan__strato-10, .al-plan__strato-14, .al-plan__strato-15, .al-plan__strato-16, .al-plan__strato-2, .al-plan__strato-21, .al-plan__strato-33, .al-plan__strato-39, .al-plan__strato-5, .al-plan__tondo-8, .al-stat__strato-1, .al-stat__strato-2, .al-treno__asse, .al-treno__filo, .al-conf__colonna-11[aria-disabled="true"], .al-conf__colonna-3[aria-disabled="true"] @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__foto-tasti, .al-c-planner-eventi__strato-3, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-19, .al-cupola__disegno, .al-cupola__etichetta, .al-grafico-ore__asse, .al-misure__strato-1, .al-piano__grafico-1, .al-piano__strato-17, .al-piano__strato-2, .al-plan__fondo-inquadratura, .al-plan__mostra-pannello, .al-plan__strato-22, .al-plan__strato-25, .al-plan__strato-30, .al-plan__strato-31, .al-plan__strato-32, .al-plan__strato-37, .al-plan__strato-47, .al-plan__tondo-9, .al-nuvoletta-grafico[data-lato="sopra"] @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__foto-tasto @layer pagine` regola: Nights calendar component · block in "Mese prima" · default
-- `.al-arch__foto-tasto, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-41, .al-notti__foglio-dentro, .al-piano__blocco-21, .al-plan__colonna-14, .al-plan__riga-20, .al-plan__riga-28, .al-plan__strato-31, .al-plan__strato-5 > *, .al-sel__sugg, .al-cupola__etichetta[data-clic="si"] @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__foto-tasto, .al-bottone.al-bottone--riga.al-c-planner-solare__riga-57, .al-cupola__etichetta[data-clic="si"], .al-piano__strato-13[data-presa="clic"], .al-stat__blocco-8[data-rov="1"], .al-treno__pezzo[role="button"] @layer pagine` regola: List row · row · default
+- `.al-arch__foto-tasto, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-41, .al-notti__foglio-dentro, .al-piano__blocco-21, .al-plan__colonna-14, .al-plan__riga-20, .al-plan__riga-28, .al-plan__strato-31, .al-plan__strato-5 > *, .al-cupola__etichetta[data-clic="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__foto-tasto, .al-c-planner-solare__strato-20, .al-plan__strato-14, .al-plan__strato-38 @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__foto-tasto, .al-sel__blocco-11, .al-sel__riquadro-1, .al-bottone.al-bottone--riga.al-c-planner-solare__riga-57, .al-cupola__etichetta[data-clic="si"], .al-piano__strato-13[data-presa="clic"], .al-stat__blocco-8[data-rov="1"], .al-treno__pezzo[role="button"] @layer pagine` regola: List row · row · default
 - `.al-arch__progetto @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__progetto, .al-attr__riga-23, .al-attr__riga-24, .al-c-misure-frame__riga-33, .al-c-riepilogo__strumenti, .al-c-scelta-tema__modi, .al-comune__riga-57, .al-conf__a-sinistra, .al-imp__blocco-14, .al-misure__pillola-1, .al-piano__riga-13, .al-piano__riga-25, .al-plan--inizio, .al-prog__riga-27, .al-prog__setup, .al-sel__tendina, .al-sis__riga-28, .al-torre__progetto, .al-bottone.al-attr__blocco-9, .al-bottone.al-c-modulo__blocco-5, .al-bottone.al-dash__blocco-11, .al-bottone.al-imp__blocco-10, .al-bottone.al-meteo__blocco-7, .al-bottone.al-misure__blocco-8, .al-bottone.al-prog__blocco-16, .al-bottone.al-prog__blocco-8, .al-bottone.al-sel__blocco-5, .al-campo.al-imp__mpc, .al-scelta.al-imp__tempi-setup, .al-bottone.al-bottone--pieno.al-plan__blocco-4, .al-bottone.al-bottone--pieno.al-plan__testo-149, .al-bottone.al-bottone--tenue.al-c-planner-eventi__testo-37, .al-bottone.al-bottone--tenue.al-plan__blocco-4, .al-bottone.al-bottone--tenue.al-plan__blocco-41, .al-bottone.al-bottone--testo.al-imp__nina-testo-3 @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__progetto, .al-attr__riga-23, .al-attr__riga-24, .al-c-misure-frame__riga-33, .al-c-riepilogo__strumenti, .al-c-scelta-tema__modi, .al-comune__riga-57, .al-conf__a-sinistra, .al-imp__blocco-14, .al-misure__pillola-1, .al-piano__riga-13, .al-piano__riga-25, .al-plan--inizio, .al-prog__riga-27, .al-prog__setup, .al-sis__riga-28, .al-torre__progetto, .al-bottone.al-attr__blocco-9, .al-bottone.al-c-modulo__blocco-5, .al-bottone.al-dash__blocco-11, .al-bottone.al-imp__blocco-10, .al-bottone.al-meteo__blocco-7, .al-bottone.al-misure__blocco-8, .al-bottone.al-prog__blocco-16, .al-bottone.al-prog__blocco-8, .al-campo.al-imp__mpc, .al-scelta.al-imp__tempi-setup, .al-bottone.al-bottone--pieno.al-plan__blocco-4, .al-bottone.al-bottone--pieno.al-plan__testo-149, .al-bottone.al-bottone--tenue.al-c-planner-eventi__testo-37, .al-bottone.al-bottone--tenue.al-plan__blocco-4, .al-bottone.al-bottone--tenue.al-plan__blocco-41, .al-bottone.al-bottone--testo.al-imp__nina-testo-3 @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__progetto, .al-attr__strato-3, .al-conf__riga-17, .al-nuvoletta-grafico, .al-plan__strato-13, .al-plan__strato-18 @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__progetto--elenco, .al-attr__colonna-5 @layer pagine` regola: Archive · project link button · in the list
-- `.al-arch__progetto--elenco, .al-c-misure-frame__colonna-15, .al-c-riepilogo__periodo, .al-c-striscia__testo-4, .al-imp__sel-tendina, .al-notti__riga-5, .al-notti__sito, .al-piano__blocco-6, .al-piano__colonna-21, .al-prog__setup, .al-sel__riga-34, .al-sel__tendina, .al-stat__tendina-larga, .al-bottone.al-piano__blocco-7, .al-scelta.al-imp__tempi-setup, .al-tendina.al-stat__blocco-12 @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__progetto--elenco, .al-c-misure-frame__colonna-15, .al-c-riepilogo__periodo, .al-c-striscia__testo-4, .al-imp__sel-tendina, .al-notti__riga-5, .al-notti__sito, .al-piano__blocco-6, .al-piano__colonna-21, .al-prog__setup, .al-stat__tendina-larga, .al-bottone.al-piano__blocco-7, .al-scelta.al-imp__tempi-setup, .al-tendina.al-stat__blocco-12 @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__progetto--foto @layer pagine` regola: Archive · project button over the photo
 - `.al-arch__progetto--foto.al-arch__progetto--tel @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__riga-6, .al-arch__riga-9, .al-attr__riga-14, .al-attr__riga-26, .al-attr__riga-3, .al-attr__riga-7, .al-attr__riga-9, .al-avvio__riga-16, .al-avvio__riga-4, .al-avvio__riga-8, .al-avvio__sovra-azioni, .al-avvio__sovra-riga, .al-c-cerca__piede, .al-c-misure-frame__riga-1, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-20, .al-c-misure-frame__riga-28, .al-c-modulo__conferma, .al-c-modulo__elimina-nota, .al-c-modulo__riga-4, .al-c-modulo__riga-5, .al-c-modulo__riga-9, .al-c-planner-eventi__riga-20, .al-c-planner-eventi__strato-7, .al-c-planner-solare__riga-52, .al-c-planner-solare__strato-17, .al-c-riepilogo__progetto, .al-c-riepilogo__riga-6, .al-c-riepilogo__riga-9, .al-c-sezione-servizi__a-capo, .al-c-telaio__notte-gesti, .al-comune__riga-11, .al-comune__riga-37, .al-comune__riga-61, .al-comune__riga-62, .al-comune__riga-64, .al-comune__riga-66, .al-comune__riga-69, .al-comune__riga-9, .al-conf__fin-barra, .al-conf__fin-piede, .al-conf__online-riga, .al-conf__riga-13, .al-conf__riga-17, .al-conf__riga-4, .al-conf__riga-9, .al-imp__riga-1, .al-imp__riga-15, .al-imp__riga-20, .al-imp__riga-21, .al-imp__riga-22, .al-imp__riga-23, .al-imp__sel-campi, .al-imp__sel-testa, .al-imp__sito-testa, .al-imp__sovra-az, .al-imp__sovra-riga, .al-meteo__fila--a-capo, .al-meteo__riga-3, .al-notti__riga-7, .al-notti__sito, .al-piano__giro-filtri, .al-piano__riga-13, .al-piano__riga-22, .al-piano__riga-39, .al-piano__riga-41, .al-piano__riga-47, .al-piano__riga-49, .al-piano__riga-7, .al-piano__riga-8, .al-plan__riga-12, .al-plan__riga-20, .al-plan__riga-43, .al-plan__riga-47, .al-plan__riga-51, .al-plan__riga-88, .al-plan__riga-94, .al-plan__strato-3, .al-plan__strato-33, .al-prog__azioni, .al-prog__riga-11, .al-prog__riga-13, .al-ric__legenda, .al-sel__riga-1, .al-sel__riga-11, .al-sel__riga-20, .al-sel__riga-22, .al-sel__riga-29, .al-sel__riga-33, .al-sel__riga-34, .al-sel__riga-41, .al-sel__riga-5, .al-stat__comandi--a-capo, .al-stat__riga-10, .al-stat__riga-11, .al-stat__riga-15, .al-stat__riga-18, .al-stat__riga-21, .al-stat__riga-3, .al-stat__riga-32, .al-stat__riga-6, .al-torre__riga-22, .al-imp-riga.al-imp__nina-blocco-1, .al-imp-valore.al-imp__nina-blocco-1, .al-scelta.al-imp__tempi-setup @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__riga-6, .al-attr__centro-4, .al-attr__colonna-14, .al-attr__colonna-26, .al-attr__colonna-8, .al-attr__legenda-riga, .al-attr__riga-25, .al-attr__riga-4, .al-attr__riga-6, .al-attr__riga-9, .al-avvio__riga-16, .al-avvio__riga-18, .al-avvio__sovra, .al-avvio__sovra-azioni, .al-c-barra-filtri__riga, .al-c-misure-frame__colonna-19, .al-c-misure-frame__colonna-6, .al-c-misure-frame__riga-27, .al-c-misure-frame__riga-36, .al-c-misure-frame__riga-5, .al-c-misure-frame__riga-6, .al-c-modulo__colonna-3, .al-c-modulo__elimina, .al-c-modulo__riga-3, .al-c-modulo__riga-5, .al-c-planner-eventi__colonna-12, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__griglia-4, .al-c-planner-eventi__griglia-7, .al-c-planner-eventi__riga-13, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-7, .al-c-planner-solare__colonna-22, .al-c-planner-solare__colonna-24, .al-c-planner-solare__colonna-29, .al-c-planner-solare__griglia-7, .al-c-planner-solare__griglia-9, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-40, .al-c-planner-solare__riga-41, .al-c-planner-solare__riga-55, .al-c-planner-solare__strato-17, .al-c-planner-solare__strato-27, .al-c-riepilogo__colonna-10, .al-c-riepilogo__griglia-2, .al-c-riepilogo__griglia-3, .al-c-riepilogo__riga-3, .al-c-scelta-tema__riga-5, .al-c-scelta-tema__voce, .al-c-striscia__blocco-2, .al-c-striscia__casella, .al-c-telaio__notte-gesti, .al-c-telaio__riga-6, .al-comune__centro-2, .al-comune__centro-3, .al-comune__colonna-10, .al-comune__colonna-27, .al-comune__griglia-1, .al-comune__griglia-4, .al-comune__griglia-6, .al-comune__riga-12, .al-conf__colonna-10, .al-conf__colonna-23, .al-conf__colonna-8, .al-conf__corr, .al-conf__fin-lista, .al-conf__online, .al-conf__riga-18, .al-conf__riga-19, .al-dash__colonna-14, .al-dash__griglia-10, .al-dash__griglia-12, .al-dash__griglia-15, .al-dash__griglia-3, .al-dash__griglia-9, .al-imp__cielo-riga, .al-imp__oz-voce, .al-imp__pannello, .al-imp__riga-24, .al-imp__riga-7, .al-imp__riga-8, .al-imp__sel-campi, .al-imp__sel-come, .al-imp__sito-fondo, .al-imp__sovra, .al-imp__sovra-az, .al-meteo__colonna-13, .al-meteo__griglia-3, .al-misure__colonna-13, .al-misure__colonna-2, .al-misure__colonna-6, .al-notti__riga-20, .al-nuvoletta-grafico-riga, .al-piano__colonna-9, .al-piano__riga-13, .al-piano__riga-18, .al-piano__riga-31, .al-piano__riga-41, .al-piano__riga-46, .al-piano__riga-49, .al-piano__riga-50, .al-plan__colonna-14, .al-plan__colonna-25, .al-plan__colonna-4, .al-plan__colonna-5, .al-plan__colonna-8, .al-plan__griglia-4, .al-plan__griglia-7, .al-plan__riga-12, .al-plan__riga-26, .al-plan__riga-28, .al-plan__riga-43, .al-plan__riga-51, .al-plan__riga-52, .al-plan__riga-92, .al-plan__riga-93, .al-plan__riga-94, .al-plan__salva-riga, .al-plan__strato-3, .al-plan__strato-32, .al-plan__strato-33, .al-plan__strato-36, .al-plan__strato-41, .al-plan__strato-45, .al-plan__strato-46, .al-plan__strato-47, .al-plan__strato-5, .al-prog__azioni, .al-prog__centro-5, .al-prog__colonna-16, .al-prog__fine, .al-prog__riga-17, .al-prog__riga-4, .al-ric__blocco, .al-sel__colonna-17, .al-sel__provvisorio, .al-sel__riga-12, .al-sel__riga-30, .al-sel__sposta, .al-sis__colonna-9, .al-sis__riga-18, .al-spazio-3, .al-stat__colonna-13, .al-stat__comandi, .al-stat__griglia-3, .al-stat__riga-22, .al-stat__riga-24, .al-stat__riga-28, .al-stat__riga-4, .al-torre__colonna-5, .al-torre__misure, .al-treno__legenda, .al-treno__voce-tasto @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__riga-6, .al-arch__riga-9, .al-attr__riga-14, .al-attr__riga-26, .al-attr__riga-3, .al-attr__riga-7, .al-attr__riga-9, .al-avvio__riga-16, .al-avvio__riga-4, .al-avvio__riga-8, .al-avvio__sovra-azioni, .al-avvio__sovra-riga, .al-c-cerca__piede, .al-c-misure-frame__riga-1, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-20, .al-c-misure-frame__riga-28, .al-c-modulo__conferma, .al-c-modulo__elimina-nota, .al-c-modulo__riga-4, .al-c-modulo__riga-5, .al-c-modulo__riga-9, .al-c-planner-eventi__riga-20, .al-c-planner-eventi__strato-7, .al-c-planner-solare__riga-52, .al-c-planner-solare__strato-17, .al-c-riepilogo__progetto, .al-c-riepilogo__riga-6, .al-c-riepilogo__riga-9, .al-c-sezione-servizi__a-capo, .al-c-telaio__notte-gesti, .al-comune__riga-11, .al-comune__riga-37, .al-comune__riga-61, .al-comune__riga-62, .al-comune__riga-64, .al-comune__riga-66, .al-comune__riga-69, .al-comune__riga-9, .al-conf__fin-barra, .al-conf__fin-piede, .al-conf__online-riga, .al-conf__riga-13, .al-conf__riga-17, .al-conf__riga-4, .al-conf__riga-9, .al-imp__riga-1, .al-imp__riga-15, .al-imp__riga-20, .al-imp__riga-21, .al-imp__riga-22, .al-imp__riga-23, .al-imp__sel-campi, .al-imp__sel-testa, .al-imp__sito-testa, .al-imp__sovra-az, .al-imp__sovra-riga, .al-meteo__fila--a-capo, .al-meteo__riga-3, .al-notti__riga-7, .al-notti__sito, .al-piano__giro-filtri, .al-piano__riga-13, .al-piano__riga-22, .al-piano__riga-39, .al-piano__riga-41, .al-piano__riga-47, .al-piano__riga-49, .al-piano__riga-7, .al-piano__riga-8, .al-plan__riga-12, .al-plan__riga-20, .al-plan__riga-43, .al-plan__riga-47, .al-plan__riga-51, .al-plan__riga-88, .al-plan__riga-94, .al-plan__strato-3, .al-plan__strato-33, .al-prog__azioni, .al-prog__riga-11, .al-prog__riga-13, .al-ric__legenda, .al-stat__comandi--a-capo, .al-stat__riga-10, .al-stat__riga-11, .al-stat__riga-15, .al-stat__riga-18, .al-stat__riga-21, .al-stat__riga-3, .al-stat__riga-32, .al-stat__riga-6, .al-torre__riga-22, .al-imp-riga.al-imp__nina-blocco-1, .al-imp-valore.al-imp__nina-blocco-1, .al-scelta.al-imp__tempi-setup @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__riga-6, .al-attr__centro-4, .al-attr__colonna-14, .al-attr__colonna-26, .al-attr__colonna-8, .al-attr__legenda-riga, .al-attr__riga-25, .al-attr__riga-4, .al-attr__riga-6, .al-attr__riga-9, .al-avvio__riga-16, .al-avvio__riga-18, .al-avvio__sovra, .al-avvio__sovra-azioni, .al-c-barra-filtri__riga, .al-c-misure-frame__colonna-19, .al-c-misure-frame__colonna-6, .al-c-misure-frame__riga-27, .al-c-misure-frame__riga-36, .al-c-misure-frame__riga-5, .al-c-misure-frame__riga-6, .al-c-modulo__colonna-3, .al-c-modulo__elimina, .al-c-modulo__riga-3, .al-c-modulo__riga-5, .al-c-planner-eventi__colonna-12, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__griglia-4, .al-c-planner-eventi__griglia-7, .al-c-planner-eventi__riga-13, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-7, .al-c-planner-solare__colonna-22, .al-c-planner-solare__colonna-24, .al-c-planner-solare__colonna-29, .al-c-planner-solare__griglia-7, .al-c-planner-solare__griglia-9, .al-c-planner-solare__riga-38, .al-c-planner-solare__riga-40, .al-c-planner-solare__riga-41, .al-c-planner-solare__riga-55, .al-c-planner-solare__strato-17, .al-c-planner-solare__strato-27, .al-c-riepilogo__colonna-10, .al-c-riepilogo__griglia-2, .al-c-riepilogo__griglia-3, .al-c-riepilogo__riga-3, .al-c-scelta-tema__riga-5, .al-c-scelta-tema__voce, .al-c-striscia__blocco-2, .al-c-striscia__casella, .al-c-telaio__notte-gesti, .al-c-telaio__riga-6, .al-comune__centro-2, .al-comune__centro-3, .al-comune__colonna-10, .al-comune__colonna-27, .al-comune__griglia-1, .al-comune__griglia-4, .al-comune__griglia-6, .al-comune__riga-12, .al-conf__colonna-10, .al-conf__colonna-23, .al-conf__colonna-8, .al-conf__corr, .al-conf__fin-lista, .al-conf__online, .al-conf__riga-18, .al-conf__riga-19, .al-dash__colonna-14, .al-dash__griglia-10, .al-dash__griglia-12, .al-dash__griglia-15, .al-dash__griglia-3, .al-dash__griglia-9, .al-imp__cielo-riga, .al-imp__oz-voce, .al-imp__pannello, .al-imp__riga-24, .al-imp__riga-7, .al-imp__riga-8, .al-imp__sel-campi, .al-imp__sel-come, .al-imp__sito-fondo, .al-imp__sovra, .al-imp__sovra-az, .al-meteo__colonna-13, .al-meteo__griglia-3, .al-misure__colonna-13, .al-misure__colonna-2, .al-misure__colonna-6, .al-notti__riga-20, .al-nuvoletta-grafico-riga, .al-piano__colonna-9, .al-piano__riga-13, .al-piano__riga-18, .al-piano__riga-31, .al-piano__riga-41, .al-piano__riga-46, .al-piano__riga-49, .al-piano__riga-50, .al-plan__colonna-14, .al-plan__colonna-25, .al-plan__colonna-4, .al-plan__colonna-5, .al-plan__colonna-8, .al-plan__griglia-4, .al-plan__griglia-7, .al-plan__riga-12, .al-plan__riga-26, .al-plan__riga-28, .al-plan__riga-43, .al-plan__riga-51, .al-plan__riga-52, .al-plan__riga-92, .al-plan__riga-93, .al-plan__riga-94, .al-plan__salva-riga, .al-plan__strato-3, .al-plan__strato-32, .al-plan__strato-33, .al-plan__strato-36, .al-plan__strato-41, .al-plan__strato-45, .al-plan__strato-46, .al-plan__strato-47, .al-plan__strato-5, .al-prog__azioni, .al-prog__centro-5, .al-prog__colonna-16, .al-prog__fine, .al-prog__riga-17, .al-prog__riga-4, .al-ric__blocco, .al-sis__colonna-9, .al-sis__riga-18, .al-spazio-3, .al-stat__colonna-13, .al-stat__comandi, .al-stat__griglia-3, .al-stat__riga-22, .al-stat__riga-24, .al-stat__riga-28, .al-stat__riga-4, .al-torre__colonna-5, .al-torre__misure, .al-treno__legenda, .al-treno__voce-tasto @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__riga-7 @layer pagine` regola: Archive · row in body card · default
-- `.al-arch__riga-7, .al-attr__tondo-12, .al-c-cerca, .al-c-misure-frame__colonna-14, .al-c-modulo__colonna-3, .al-c-planner-solare__macchia, .al-c-riepilogo__colonna-2, .al-c-scelta-tema__riga-4, .al-notti__foglio, .al-piano__colonna-14, .al-piano__strato-10, .al-piano__strato-20, .al-sel__riga-34, .al-sel__riga-40, .al-treno__nome @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__riga-7, .al-attr__tondo-12, .al-c-cerca, .al-c-misure-frame__colonna-14, .al-c-modulo__colonna-3, .al-c-planner-solare__macchia, .al-c-riepilogo__colonna-2, .al-c-scelta-tema__riga-4, .al-notti__foglio, .al-piano__colonna-14, .al-piano__strato-10, .al-piano__strato-20, .al-treno__nome @layer pagine` regola: (di Design, senza commento)
 - `.al-arch__riga-9, .al-attr__colonna-10, .al-attr__colonna-12, .al-attr__colonna-24, .al-attr__griglia-1, .al-attr__setup, .al-avvio__centro-3, .al-avvio__colonna-15, .al-avvio__colonna-18, .al-avvio__riga-13, .al-avvio__riga-14, .al-avvio__riga-8, .al-c-avanzamento__filtro, .al-c-cerca__lista, .al-c-cerca__testa, .al-c-da-confermare, .al-c-misure-frame__colonna-16, .al-c-misure-frame__riga-30, .al-c-misure-frame__riga-31, .al-c-modulo__centro-3, .al-c-modulo__colonna-4, .al-c-modulo__conferma, .al-c-planner-solare__strato-26, .al-c-riepilogo__centro-2, .al-c-riepilogo__griglia-1, .al-c-riepilogo__riga-1, .al-c-riepilogo__riga-12, .al-c-telaio__notte-testa, .al-c-telaio__riga-1, .al-c-telaio__testa, .al-comune__riga-37, .al-comune__riga-64, .al-conf__centro-4, .al-conf__colonna-12, .al-conf__colonna-2, .al-conf__fin, .al-conf__riga-16, .al-conf__riga-4, .al-dash__colonna-8, .al-dash__griglia-2, .al-dash__griglia-6, .al-dash__mini-legenda, .al-dash__riga-3, .al-imp__colonna-7, .al-imp__nas-voce, .al-imp__riga-10, .al-imp__riga-25, .al-imp__riga-9, .al-imp__sito-testa, .al-meteo__colonna-4, .al-meteo__griglia-4, .al-meteo__riga-3, .al-notti__griglia-4, .al-notti__riga-16, .al-notti__riga-18, .al-piano__colonna-11, .al-piano__colonna-19, .al-piano__riga-26, .al-plan__colonna-75, .al-plan__criteri-testa, .al-plan__riga-91, .al-plan__strato-44, .al-plan__strato-6, .al-plan__strato-7, .al-prog__blocco-13, .al-prog__colonna-7, .al-prog__riga-13, .al-ric__dettaglio, .al-sis__colonna-22, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-8, .al-sis__griglia-11, .al-sis__griglia-12, .al-sis__griglia-18, .al-sis__griglia-19, .al-sis__griglia-3, .al-sis__griglia-4, .al-sis__griglia-5, .al-sis__interno, .al-sis__riga-3, .al-stat__colonna-10, .al-torre__colonna-3, .al-bottone.al-bottone--riga.al-c-planner-eventi__griglia-5, .al-interruttore.al-prog__stelle, .al-pannello.al-finestra__pannello, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-gap="s-4"] @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__riga-9, .al-c-modulo__colonna-4, .al-c-riepilogo__blocco-4, .al-cerca__riquadro-1, .al-dash__blocco-14, .al-imp__tutta, .al-notti__colonna-11, .al-plan__riga-47, .al-plan__testo-63, .al-sis__colonna-15, .al-sis__colonna-28, .al-pillola.al-sel__pillola-2, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-col="1/-1"], .al-c-avanzamento__filtri[data-intera="true"] @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__riga-9, .al-piano__blocco-12, .al-prog__blocco-5, .al-c-vista-frame__strato @layer pagine` regola: (di Design, senza commento)
-- `.al-arch__riga:has(.al-esteso:focus-visible), .al-avvio__riga-13, .al-c-misure-frame__riquadro-1, .al-c-misure-frame__strato-3, .al-c-modulo__centro-1, .al-c-planner-solare__colonna-31, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__riga-5, .al-c-scheletro__blocco-3, .al-imp__riga-7, .al-piano__colonna-15, .al-piano__riga-31, .al-piano__strato-12, .al-piano__strato-20, .al-prog__menu-voce, .al-sis__centro-1, .al-sis__colonna-5, .al-sis__blocco-7[data-r="r-3"], .al-angolo-3 @layer pagine` regola: Planner events component · block "Apri in Google Maps" · default
+- `.al-arch__riga-9, .al-c-modulo__colonna-4, .al-c-riepilogo__blocco-4, .al-cerca__riquadro-1, .al-dash__blocco-14, .al-imp__tutta, .al-notti__colonna-11, .al-plan__riga-47, .al-plan__testo-63, .al-sis__colonna-15, .al-sis__colonna-28, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-col="1/-1"], .al-c-avanzamento__filtri[data-intera="true"] @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__riga-9, .al-piano__blocco-12, .al-prog__blocco-5 @layer pagine` regola: (di Design, senza commento)
+- `.al-arch__riga:has(.al-esteso:focus-visible), .al-avvio__riga-13, .al-c-misure-frame__riquadro-1, .al-c-misure-frame__strato-3, .al-c-modulo__centro-1, .al-c-planner-solare__colonna-31, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__riga-5, .al-c-scheletro__blocco-3, .al-imp__riga-7, .al-piano__colonna-15, .al-piano__riga-31, .al-piano__strato-12, .al-piano__strato-20, .al-prog__menu-voce, .al-sis__centro-1, .al-sis__colonna-5, .al-angolo-3, .al-sis__blocco-7[data-r="r-3"] @layer pagine` regola: Planner events component · block "Apri in Google Maps" · default
 - `.al-arch__strato-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__accanto @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__barra @layer pagine` regola: (di Design, senza commento)
@@ -15254,63 +14506,63 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-attr__blocco-4 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__blocco-6, .al-attr__riquadro-3, .al-prog__pillola-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__blocco-7 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-attr__blocco-7, .al-attr__colonna-12, .al-attr__colonna-24, .al-attr__strato-1, .al-attr__tondo-1, .al-attr__tondo-13, .al-attr__tondo-18, .al-attr__tondo-6, .al-attr__tondo-7, .al-attr__tondo-8, .al-attr__tondo-9, .al-avvio__centro-1, .al-avvio__colonna-1, .al-avvio__colonna-8, .al-avvio__contenitore, .al-c-carta__blocco-1, .al-c-cerca, .al-c-cerca__pannello, .al-c-da-confermare, .al-c-menu__colonna-1, .al-c-misure-frame__colonna-14, .al-c-misure-frame__riga-6, .al-c-misure-frame__tondo-10, .al-c-modulo__colonna-3, .al-c-modulo__conferma, .al-c-modulo__tondo-1, .al-c-modulo__tondo-2, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-6, .al-c-planner-solare__macchia, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-riepilogo__colonna-2, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__tondo-2, .al-c-telaio__blocco-2, .al-c-telaio__notte, .al-comune__blocco-7, .al-comune__tondo-7, .al-conf__blocco-2, .al-conf__colonna-10, .al-conf__riga-17, .al-crediti, .al-cupola__numero, .al-imp__sel-tendina, .al-misure__blocco-2, .al-misure__pillola-2, .al-misure__tondo-5, .al-notti__foglio, .al-piano__colonna-16, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-7, .al-plan__riga-26, .al-plan__riga-28, .al-plan__strato-26, .al-plan__strato-28, .al-plan__strato-36, .al-plan__strato-41, .al-plan__strato-43, .al-plan__strato-44, .al-plan__strato-45, .al-plan__strato-47, .al-plan__strato-6, .al-plan__strato-7, .al-plan__testo-40, .al-plan__tondo-12, .al-plan__tondo-9, .al-prog__tondo-6, .al-sel__riga-34, .al-sel__tendina, .al-sel__tondo-6, .al-sel__tondo-7, .al-sel__tondo-8, .al-sis__blocco-1, .al-sis__colonna-1, .al-sis__tondo-1, .al-stat__blocco-20, .al-treno__nome, .al-treno__voce-tasto, .al-campo.al-imp__mpc, .al-tendina.al-arch__ordine, .al-tendina.al-sel2__riga-1, .al-imp__mese::before @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__blocco-7, .al-attr__colonna-12, .al-attr__colonna-24, .al-attr__strato-1, .al-attr__tondo-1, .al-attr__tondo-13, .al-attr__tondo-18, .al-attr__tondo-6, .al-attr__tondo-7, .al-attr__tondo-8, .al-attr__tondo-9, .al-avvio__centro-1, .al-avvio__colonna-1, .al-avvio__colonna-8, .al-avvio__contenitore, .al-c-carta__blocco-1, .al-c-cerca, .al-c-cerca__pannello, .al-c-da-confermare, .al-c-menu__colonna-1, .al-c-misure-frame__colonna-14, .al-c-misure-frame__riga-6, .al-c-misure-frame__tondo-10, .al-c-modulo__colonna-3, .al-c-modulo__conferma, .al-c-modulo__tondo-1, .al-c-modulo__tondo-2, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-6, .al-c-planner-solare__macchia, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-riepilogo__colonna-2, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__tondo-2, .al-c-telaio__blocco-2, .al-c-telaio__notte, .al-comune__blocco-7, .al-comune__tondo-7, .al-conf__blocco-2, .al-conf__colonna-10, .al-conf__riga-17, .al-crediti, .al-cupola__numero, .al-imp__sel-tendina, .al-misure__blocco-2, .al-misure__pillola-2, .al-misure__tondo-5, .al-notti__foglio, .al-piano__colonna-16, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-7, .al-plan__riga-26, .al-plan__riga-28, .al-plan__strato-26, .al-plan__strato-28, .al-plan__strato-36, .al-plan__strato-41, .al-plan__strato-43, .al-plan__strato-44, .al-plan__strato-45, .al-plan__strato-47, .al-plan__strato-6, .al-plan__strato-7, .al-plan__testo-40, .al-plan__tondo-12, .al-plan__tondo-9, .al-prog__tondo-6, .al-sis__blocco-1, .al-sis__colonna-1, .al-sis__tondo-1, .al-stat__blocco-20, .al-treno__nome, .al-treno__voce-tasto, .al-campo.al-imp__mpc, .al-tendina.al-arch__ordine, .al-imp__mese::before @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__blocco-7, .al-attr__tondo-2, .al-piano__pillola-1, .al-piano__riga-38, .al-piano__strato-7, .al-prog__pillola-3 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__blocco-7, .al-cupola__tu-punto, .al-piano__strato-17, .al-piano__strato-18, .al-torre__blocco-4, .al-torre__tondo-1, .al-sel__filtri .al-scelta__tinta @layer pagine` regola: shared · round mark in "Gibbosa calante" · default: Dashboard, Planner
+- `.al-attr__blocco-7, .al-cupola__tu-punto, .al-piano__strato-17, .al-piano__strato-18, .al-torre__blocco-4, .al-torre__tondo-1 @layer pagine` regola: shared · round mark in "Gibbosa calante" · default: Dashboard, Planner
 - `.al-attr__blocco-7[data-vuoto="true"] @layer ritocchi` regola: (di Design, senza commento)
 - `.al-attr__centro-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__centro-1, .al-attr__centro-4, .al-attr__colonna-17, .al-attr__colonna-22, .al-attr__colonna-5, .al-attr__colonna-8, .al-attr__legenda, .al-avvio__colonna-20, .al-avvio__colonna-23, .al-avvio__riga-2, .al-avvio__sovra-lista, .al-comune__colonna-6, .al-conf__corr, .al-conf__fin-lista, .al-imp__sovra-elenco, .al-treno__legenda @layer pagine` regola: Menu · colonna-3 · default
 - `.al-attr__centro-2 > .al-attr__colonna-1 @layer telefono @media (max-width: 999px)` regola: (di Design, senza commento)
-- `.al-attr__centro-2, .al-avvio__centro-1, .al-c-misure-frame__centro-4, .al-c-modulo__centro-3, .al-c-riepilogo__centro-1, .al-c-telaio__notte-riga, .al-comune__centro-4, .al-conf__centro-1, .al-imp__griglia-6, .al-imp__sel-come, .al-piano__griglia-2, .al-prog__centro-1, .al-sel__centro-1, .al-sel__centro-3, .al-sel__provvisorio, .al-sis__griglia-12, .al-sis__griglia-8, .al-sis__griglia-9, .al-stat__centro-14, .al-torre__griglia-1 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__centro-2, .al-avvio__centro-1, .al-c-misure-frame__centro-4, .al-c-modulo__centro-3, .al-c-riepilogo__centro-1, .al-c-telaio__notte-riga, .al-comune__centro-4, .al-conf__centro-1, .al-imp__griglia-6, .al-imp__sel-come, .al-piano__griglia-2, .al-prog__centro-1, .al-sis__griglia-12, .al-sis__griglia-8, .al-sis__griglia-9, .al-stat__centro-14, .al-torre__griglia-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__centro-2, .al-comune__griglia-3, .al-dash__griglia-10, .al-dash__griglia-9, .al-imp__griglia-2, .al-notti__griglia-2, .al-plan__griglia-5, .al-plan__griglia-6, .al-stat__centro-1 @layer pagine` regola: Dashboard · pill · default
 - `.al-attr__centro-3 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__centro-3, .al-c-riepilogo__griglia-1, .al-dash__griglia-9, .al-dash__kp, .al-plan__griglia-4, .al-plan__griglia-5, .al-stat__centro-2 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__centro-3, .al-piano__riga-47, .al-sel__centro-3, .al-stat__centro-14 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__centro-3, .al-piano__riga-47, .al-stat__centro-14 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-19, .al-attr__colonna-23, .al-avvio__colonna-8, .al-c-modulo__colonna-1, .al-conf__colonna-12, .al-conf__colonna-2, .al-sis__colonna-1, .al-sis__colonna-22, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-8, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-pad="s-7"], section.al-attr__colonna-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__colonna-12 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__colonna-12, .al-attr__colonna-24, .al-avvio__colonna-18, .al-avvio__colonna-22, .al-c-planner-eventi__colonna-21, .al-conf__colonna-8, .al-misure__colonna-6, .al-plan__strato-44, .al-sel__provvisorio, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-pad="s-5"] @layer pagine` regola: Planner events component · column "Nessun evento" · default
-- `.al-attr__colonna-12, .al-piano__riga-49, .al-piano__strato-21, .al-sel__tondo-7, .al-sel__tondo-8, .al-sis__blocco-7, .al-sis__campione, .al-sis__riga-18, .al-prog__menu-voce:hover, .al-stat__blocco-8[data-tipo="persa"], .al-stat__blocco-8[data-tipo="vuota"], .al-prog__griglia-1[aria-current="true"] .al-prog__tondo-4, .al-fondo--carta-2 @layer pagine` regola: v121c · Dashboard: «Per cominciare» e mesi vuoti (prima colori e misure in linea)
+- `.al-attr__colonna-12, .al-attr__colonna-24, .al-avvio__colonna-18, .al-avvio__colonna-22, .al-c-planner-eventi__colonna-21, .al-conf__colonna-8, .al-misure__colonna-6, .al-plan__strato-44, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-pad="s-5"] @layer pagine` regola: Planner events component · column "Nessun evento" · default
+- `.al-attr__colonna-12, .al-piano__riga-49, .al-piano__strato-21, .al-sis__blocco-7, .al-sis__campione, .al-sis__riga-18, .al-fondo--carta-2, .al-prog__menu-voce:hover, .al-stat__blocco-8[data-tipo="persa"], .al-stat__blocco-8[data-tipo="vuota"], .al-prog__griglia-1[aria-current="true"] .al-prog__tondo-4 @layer pagine` regola: v121c · Dashboard: «Per cominciare» e mesi vuoti (prima colori e misure in linea)
 - `.al-attr__colonna-12[data-vuoto="true"] .al-attr__tondo-6, .al-bordo--tenue-tratteggio @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__colonna-12[data-vuoto="true"], .al-c-telaio__colonna-1 .al-misure__blocco-2, .al-conf__blocco-2[data-st="dare"], .al-stat__centro-10[data-vuoto="true"], .al-attr__strato-1, .al-c-riepilogo__colonna-2, .al-c-scelta-tema__tondo-2, .al-attr__colonna-12[data-vuoto="true"] .al-attr__tondo-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__colonna-12[data-vuoto="true"], .al-comune__tondo-12, .al-piano__strato-21, .al-plan__blocco-40, .al-sis__riga-28, .al-sis__tondo-11 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__colonna-16, .al-c-riepilogo__riga-12, .al-c-riepilogo__riga-9, .al-comune__blocco-11, .al-comune__colonna-15, .al-imp__riga-25, .al-notti__riga-16, .al-plan__riga-43, .al-sel__riga-22, .al-stat__blocco-19 @layer pagine` regola: shared · block "filtro" · default: Statistics, Weather
-- `.al-attr__colonna-18, .al-c-telaio__notte-riga, .al-crediti__voce, .al-imp__blocco-8, .al-imp__griglia-8, .al-imp__riga-10, .al-imp__riga-15, .al-imp__sel-riga, .al-prog__centro-4, .al-prog__colonna-17, .al-sel__riga-33, .al-sel__riga-41 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__colonna-16, .al-c-riepilogo__riga-12, .al-c-riepilogo__riga-9, .al-comune__blocco-11, .al-comune__colonna-15, .al-imp__riga-25, .al-notti__riga-16, .al-plan__riga-43, .al-stat__blocco-19 @layer pagine` regola: shared · block "filtro" · default: Statistics, Weather
+- `.al-attr__colonna-18, .al-c-telaio__notte-riga, .al-crediti__voce, .al-imp__blocco-8, .al-imp__griglia-8, .al-imp__riga-10, .al-imp__riga-15, .al-imp__sel-riga, .al-prog__centro-4, .al-prog__colonna-17 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__colonna-26, .al-attr__riga-24, .al-attr__riquadro-2, .al-c-card-meteo__barrette, .al-dash__pochi, .al-meteo__colonna-4, .al-meteo__griglia-3, .al-piano__riga-38 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__colonna-7, .al-imp__blocco-16, .al-imp__grafico-1, .al-sel__colonna-18 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__colonna-7, .al-imp__blocco-16, .al-imp__grafico-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__griglia-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__griglia-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__griglia-2, .al-c-menu__griglia-1, .al-prog__griglia-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__largo, .al-c-riepilogo__colonna-12, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-col="span8"] @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__legenda @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__legenda-dim, .al-c-planner-eventi__riga-12, .al-c-planner-solare__riga-41, .al-c-riepilogo__riga-9, .al-c-telaio__riga-6, .al-bottone.al-bottone--tenue.al-c-planner-solare__blocco-22 @layer pagine` regola: Planner events component · text in "Cosa pianifichi" · default
-- `.al-attr__legenda-n, .al-attr__tondo-1, .al-attr__tondo-11, .al-attr__tondo-14, .al-attr__tondo-5, .al-attr__tondo-6, .al-attr__tondo-9, .al-avvio__centro-5, .al-c-modulo__centro-1, .al-c-modulo__tondo-2, .al-c-scelta-tema__tondo-2, .al-c-telaio__segno-avviso, .al-c-telaio__tondo-1, .al-comune__tondo-12, .al-comune__tondo-2, .al-conf__vai, .al-mappa__posto, .al-misure__tondo-3, .al-misure__tondo-5, .al-piano__centro-1, .al-piano__centro-2, .al-piano__tondo-4, .al-plan__strato-2, .al-plan__tondo-11, .al-plan__tondo-3, .al-prog__tondo-3, .al-prog__tondo-4, .al-prog__tondo-6, .al-c-vista-frame__tondo-1, .al-c-vista-frame__tondo-2, .al-sel__tondo-6, .al-sel__tondo-7, .al-sel__tondo-8, .al-sis__centro-1, .al-sis__centro-3, .al-sis__tondo-10, .al-sis__tondo-11, .al-stat__centro-10, .al-stat__centro-12, .al-treno__numero, .al-tocco.al-plan__strato-29 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__legenda-n, .al-attr__tondo-1, .al-attr__tondo-11, .al-attr__tondo-14, .al-attr__tondo-5, .al-attr__tondo-6, .al-attr__tondo-9, .al-avvio__centro-5, .al-c-modulo__centro-1, .al-c-modulo__tondo-2, .al-c-scelta-tema__tondo-2, .al-c-telaio__segno-avviso, .al-c-telaio__tondo-1, .al-comune__tondo-12, .al-comune__tondo-2, .al-conf__vai, .al-mappa__posto, .al-misure__tondo-3, .al-misure__tondo-5, .al-piano__centro-1, .al-piano__centro-2, .al-piano__tondo-4, .al-plan__strato-2, .al-plan__tondo-11, .al-plan__tondo-3, .al-prog__tondo-3, .al-prog__tondo-4, .al-prog__tondo-6, .al-sis__centro-1, .al-sis__centro-3, .al-sis__tondo-10, .al-sis__tondo-11, .al-stat__centro-10, .al-stat__centro-12, .al-treno__numero, .al-tocco.al-plan__strato-29 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__legenda-n, .al-c-scelta-tema__tondo-2, .al-c-striscia__barrette, .al-piano__blocco-14, .al-plan__strato-27 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__legenda-n, .al-c-scelta-tema__tondo-2, .al-imp__blocco-20, .al-misure__pillola-2, .al-piano__pillola-1, .al-plan__tondo-12, .al-segno.al-sel__blocco-21 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__legenda-n, .al-c-scelta-tema__tondo-2, .al-imp__blocco-20, .al-misure__pillola-2, .al-piano__pillola-1, .al-plan__tondo-12 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__legenda-n, .al-treno__numero @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__legenda-riga[data-on="true"], .al-avvio__bortle[data-scelto="true"], .al-c-planner-solare__ora-segno[data-segno="adesso"], .al-cupola__cardinale[data-grande="si"], .al-grafico-ore__luce[data-forte="si"], .al-imp__nas-voce[aria-pressed="true"], .al-cupola__nome-campo, .al-cupola__ore, .al-cupola__sigla, .al-cupola__tu-nome, .al-mappa__nome, .al-meteo__parola, .al-nuvoletta-grafico-ora, .al-nuvoletta-grafico-valore, .al-piano__riga-31, .al-piano__riga-37, .al-piano__riga-52, .al-piano__testo-25, .al-sis__tondo-10, .al-testo--forte, .al-piano__giro-filtro b, .al-bottone--contorno[aria-pressed="true"], .al-avvio__nome[data-stato="ora"], .al-peso-600 @layer pagine` regola: v128 · Da confermare sul design system
+- `.al-attr__legenda-riga[data-on="true"], .al-avvio__bortle[data-scelto="true"], .al-c-planner-solare__ora-segno[data-segno="adesso"], .al-cupola__cardinale[data-grande="si"], .al-grafico-ore__luce[data-forte="si"], .al-imp__nas-voce[aria-pressed="true"], .al-bottone--contorno[aria-pressed="true"], .al-avvio__nome[data-stato="ora"], .al-cupola__nome-campo, .al-cupola__ore, .al-cupola__sigla, .al-cupola__tu-nome, .al-mappa__nome, .al-meteo__parola, .al-nuvoletta-grafico-ora, .al-nuvoletta-grafico-valore, .al-piano__riga-31, .al-piano__riga-37, .al-piano__riga-52, .al-piano__testo-25, .al-sis__tondo-10, .al-testo--forte, .al-peso-600, .al-piano__giro-filtro b @layer pagine` regola: v128 · Da confermare sul design system
 - `.al-attr__parti, .al-avvio__conti, .al-meteo__griglia-4, .al-stat__celle, .al-stat__stagioni @layer pagine` regola: Frame measures · sky center · default
 - `.al-attr__pillola-1, .al-attr__strato-4, .al-imp__blocco-6, .al-plan__grafico-7, .al-prog__colonna-5 .al-ore-provvisorie @layer pagine` regola: Equipment · round mark in "conteggio in corso" · default
 - `.al-attr__riga-11, .al-attr__riga-18, .al-attr__riga-21, .al-attr__riga-23, .al-attr__riga-32, .al-avvio__riga-17, .al-avvio__riga-9, .al-c-misure-frame__colonna-15, .al-c-misure-frame__riga-27, .al-c-misure-frame__riga-33, .al-c-misure-frame__riga-36, .al-c-misure-frame__riga-5, .al-c-misure-frame__riga-6, .al-c-modulo__elimina-l, .al-c-riepilogo__progetto-t, .al-c-telaio__notte-ancora, .al-comune__riga-57, .al-piano__cambiato, .al-piano__giro-filtro, .al-sis__riga-28, .al-torre__riga-12, .al-treno__nome @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__riga-14, .al-c-planner-eventi__griglia-8, .al-c-planner-solare__griglia-8, .al-conf__riga-17, .al-notti__riga-7, .al-piano__riga-7, .al-sel__riga-1 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__riga-18, .al-attr__riga-26, .al-attr__riga-4, .al-attr__riga-6, .al-attr__riga-7, .al-avvio__sovra-riga, .al-c-modulo__riga-4, .al-c-riepilogo__riga-12, .al-c-telaio__notte-testa, .al-comune__riga-27, .al-comune__riga-61, .al-comune__riga-64, .al-comune__riga-69, .al-conf__riga-18, .al-dash__riga-3, .al-imp__oz-errore, .al-imp__riga-22, .al-imp__riga-25, .al-imp__riga-9, .al-imp__sovra-riga, .al-notti__riga-15, .al-piano__cambiato, .al-plan__riga-51, .al-prog__riga-4, .al-sel__griglia-1, .al-sel__riga-4, .al-sel__riga-5, .al-sis__griglia-4, .al-sis__riga-3, .al-stat__riga-32, .al-stat__riga-6, .al-torre__riga-22 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__riga-14, .al-c-planner-eventi__griglia-8, .al-c-planner-solare__griglia-8, .al-conf__riga-17, .al-notti__riga-7, .al-piano__riga-7 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__riga-18, .al-attr__riga-26, .al-attr__riga-4, .al-attr__riga-6, .al-attr__riga-7, .al-avvio__sovra-riga, .al-c-modulo__riga-4, .al-c-riepilogo__riga-12, .al-c-telaio__notte-testa, .al-comune__riga-27, .al-comune__riga-61, .al-comune__riga-64, .al-comune__riga-69, .al-conf__riga-18, .al-dash__riga-3, .al-imp__oz-errore, .al-imp__riga-22, .al-imp__riga-25, .al-imp__riga-9, .al-imp__sovra-riga, .al-notti__riga-15, .al-piano__cambiato, .al-plan__riga-51, .al-prog__riga-4, .al-sis__griglia-4, .al-sis__riga-3, .al-stat__riga-32, .al-stat__riga-6, .al-torre__riga-22 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__riga-18, .al-c-planner-solare__strato-16, .al-plan__riga-20, .al-plan__testo-23 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__riga-25, .al-c-planner-eventi__strato-8, .al-meteo__riga-3, .al-plan__strato-39 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__riga-26, .al-attr__riga-7, .al-attr__riga-9, .al-c-card-meteo__testa, .al-c-misure-frame__riga-1, .al-c-planner-eventi__riga-13, .al-c-planner-solare__ore, .al-c-planner-solare__riga-52, .al-c-planner-solare__riga-55, .al-c-planner-solare__strato-17, .al-c-riepilogo__riga-1, .al-c-riepilogo__riga-12, .al-c-telaio__notte-testa, .al-comune__riga-27, .al-comune__riga-66, .al-conf__fin-barra, .al-dash__colonna-9, .al-dash__mini-testa, .al-dash__riga-18, .al-dash__riga-5, .al-imp__nas-voce, .al-imp__oz-voce, .al-imp__riga-1, .al-imp__riga-20, .al-imp__riga-21, .al-imp__riga-22, .al-imp__riga-25, .al-imp__riga-9, .al-imp__sito-testa, .al-meteo__riga-5, .al-notti__riga-15, .al-notti__riga-16, .al-notti__riga-20, .al-piano__riga-47, .al-piano__riga-7, .al-plan__criteri-testa, .al-plan__riga-43, .al-plan__riga-52, .al-plan__strato-33, .al-prog__riga-4, .al-sel__riga-1, .al-sel__riga-22, .al-sel__riga-29, .al-sel__riga-33, .al-sel__riga-41, .al-sis__riga-10, .al-stat__riga-10, .al-stat__riga-24, .al-bottone.al-bottone--riga.al-c-planner-solare__riga-57, .al-c-carta__blocco-1[data-giustifica="space-between"], .al-interruttore.al-plan__blocco-24, .al-interruttore.al-prog__stelle, .al-tendina.al-sel2__riga-1, .al-tendina.al-sel__riga-2, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-tra="tra"] @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__riga-26, .al-avvio__centro-7, .al-c-riepilogo__griglia-4, .al-c-telaio__notte-riga, .al-comune__griglia-5, .al-comune__riga-61, .al-comune__riga-69, .al-conf__online-riga, .al-imp__riga-22, .al-piano__giro-filtri, .al-piano__riga-22, .al-piano__riga-39, .al-plan__riga-20, .al-prog__griglia-2, .al-sel__centro-5, .al-sel__centro-6, .al-sel__riga-41, .al-sel__riga-5, .al-stat__riga-21, .al-torre__riga-22 @layer pagine` regola: Night plan · filters round · default
+- `.al-attr__riga-26, .al-attr__riga-7, .al-attr__riga-9, .al-c-card-meteo__testa, .al-c-misure-frame__riga-1, .al-c-planner-eventi__riga-13, .al-c-planner-solare__ore, .al-c-planner-solare__riga-52, .al-c-planner-solare__riga-55, .al-c-planner-solare__strato-17, .al-c-riepilogo__riga-1, .al-c-riepilogo__riga-12, .al-c-telaio__notte-testa, .al-comune__riga-27, .al-comune__riga-66, .al-conf__fin-barra, .al-dash__colonna-9, .al-dash__mini-testa, .al-dash__riga-18, .al-dash__riga-5, .al-imp__nas-voce, .al-imp__oz-voce, .al-imp__riga-1, .al-imp__riga-20, .al-imp__riga-21, .al-imp__riga-22, .al-imp__riga-25, .al-imp__riga-9, .al-imp__sito-testa, .al-meteo__riga-5, .al-notti__riga-15, .al-notti__riga-16, .al-notti__riga-20, .al-piano__riga-47, .al-piano__riga-7, .al-plan__criteri-testa, .al-plan__riga-43, .al-plan__riga-52, .al-plan__strato-33, .al-prog__riga-4, .al-sis__riga-10, .al-stat__riga-10, .al-stat__riga-24, .al-bottone.al-bottone--riga.al-c-planner-solare__riga-57, .al-c-carta__blocco-1[data-giustifica="space-between"], .al-interruttore.al-plan__blocco-24, .al-interruttore.al-prog__stelle, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-tra="tra"] @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__riga-26, .al-avvio__centro-7, .al-c-riepilogo__griglia-4, .al-c-telaio__notte-riga, .al-comune__griglia-5, .al-comune__riga-61, .al-comune__riga-69, .al-conf__online-riga, .al-imp__riga-22, .al-piano__giro-filtri, .al-piano__riga-22, .al-piano__riga-39, .al-plan__riga-20, .al-prog__griglia-2, .al-stat__riga-21, .al-torre__riga-22 @layer pagine` regola: Night plan · filters round · default
 - `.al-attr__riga-3 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__riga-3, .al-c-modulo__griglia-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__riga-32, .al-piano__riga-52, .al-plan__strato-30 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__riga-33, .al-attr__riga-8, .al-plan__testo-63 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__riga-4, .al-c-planner-solare__ora-segno, .al-dash__ripresa-tratto, .al-misure__blocco-4, .al-misure__blocco-5, .al-misure__blocco-7, .al-misure__colonna-2, .al-notti__riga-15 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__riga-7, .al-notti__sito, .al-plan__riga-47, .al-sel__griglia-2, .al-stat__riga-32, .al-comune__griglia-5.al-dash__blocco-15 @layer pagine` regola: Dashboard · column "Apri la notte in Notti" · default
+- `.al-attr__riga-7, .al-notti__sito, .al-plan__riga-47, .al-stat__riga-32, .al-comune__griglia-5.al-dash__blocco-15 @layer pagine` regola: Dashboard · column "Apri la notte in Notti" · default
 - `.al-attr__riga-9, .al-c-card-meteo__testa, .al-plan__salva-riga @layer pagine` regola: v121c · Menu: fasi della scansione, bottone e cartelle (prima colori in linea)
 - `.al-attr__riquadro-2, .al-torre__blocco-15, .al-torre__blocco-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__setup @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__setup, .al-avvio__centro-1, .al-avvio__riquadro-1, .al-c-card-meteo__ora, .al-c-misure-frame__riquadro-1, .al-c-modulo__conferma-testo, .al-c-modulo__riga-4, .al-c-planner-eventi__colonna-12, .al-c-planner-solare__blocco-20, .al-c-planner-solare__colonna-22, .al-c-telaio__testa, .al-comune__testo-74, .al-dash__centro-1, .al-dash__colonna-9, .al-dash__griglia-9, .al-meteo__eventi, .al-notti__colonna-2, .al-nuvoletta-grafico-nome, .al-piano__blocco-26, .al-plan__blocco-15, .al-plan__colonna-5, .al-prog__blocco-10, .al-prog__colonna-9, .al-sel__riga-40, .al-sel__riquadro-1, .al-stat__blocco-17, .al-stat__colonna-14, .al-treno__voce-tasto, .al-c-carta__blocco-1[data-flex="1"], .al-campo.al-arch__blocco-5, .al-campo.al-c-planner-solare__blocco-27, .al-campo.al-imp__blocco-13, .al-campo.al-imp__blocco-4, .al-campo.al-imp__blocco-9, .al-campo.al-piano__blocco-9, .al-campo.al-sel__blocco-19, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-flex="1"] @layer pagine` regola: Planner events component · text "Meteo all'ora" · default
+- `.al-attr__setup, .al-avvio__centro-1, .al-avvio__riquadro-1, .al-c-card-meteo__ora, .al-c-misure-frame__riquadro-1, .al-c-modulo__conferma-testo, .al-c-modulo__riga-4, .al-c-planner-eventi__colonna-12, .al-c-planner-solare__blocco-20, .al-c-planner-solare__colonna-22, .al-c-telaio__testa, .al-comune__testo-74, .al-dash__centro-1, .al-dash__colonna-9, .al-dash__griglia-9, .al-meteo__eventi, .al-notti__colonna-2, .al-nuvoletta-grafico-nome, .al-piano__blocco-26, .al-plan__blocco-15, .al-plan__colonna-5, .al-prog__blocco-10, .al-prog__colonna-9, .al-stat__blocco-17, .al-stat__colonna-14, .al-treno__voce-tasto, .al-c-carta__blocco-1[data-flex="1"], .al-campo.al-arch__blocco-5, .al-campo.al-c-planner-solare__blocco-27, .al-campo.al-imp__blocco-13, .al-campo.al-imp__blocco-4, .al-campo.al-imp__blocco-9, .al-campo.al-piano__blocco-9, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-flex="1"] @layer pagine` regola: Planner events component · text "Meteo all'ora" · default
 - `.al-attr__strato-1, .al-attr__strato-3, .al-attr__strato-4, .al-c-planner-eventi__strato-6, .al-c-planner-eventi__strato-8, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-18, .al-c-planner-solare__strato-20, .al-c-planner-solare__strato-26, .al-dash__kp-segno, .al-plan__strato-36, .al-plan__strato-38, .al-plan__strato-45, .al-prog__strato-1, .al-cupola__tacca[data-lato="giu"], .al-cupola__tacca[data-lato="su"] @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__strato-1, .al-attr__strato-3, .al-c-misure-frame__strato-4, .al-c-planner-eventi__strato-6, .al-plan__strato-32, .al-plan__tondo-9 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__strato-1, .al-attr__strato-3, .al-c-planner-eventi__strato-6, .al-prog__strato-1, .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="sinistra"], .al-piano__strato-13[data-fila="2-2"] @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__strato-1, .al-conf__blocco-2[data-st="dare"], .al-imp__mese::before, .al-bordo--tenue @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__strato-1, .al-bordo--tenue, .al-conf__blocco-2[data-st="dare"], .al-imp__mese::before @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__strato-1[data-on="true"], .al-c-telaio__segno-giro @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__strato-1[data-on="true"], [aria-pressed="true"] .al-c-misure-frame__colonna-14, .al-c-misure-frame__strato-3 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__strato-2 @layer pagine` regola: (di Design, senza commento)
@@ -15323,20 +14575,20 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-attr__tondo-1, .al-misure__tondo-3, .al-piano__centro-1, .al-piano__tondo-4, .al-sis__blocco-14, .al-sis__blocco-15, .al-sis__blocco-16 @layer pagine` regola: System · block in "Luna" · default
 - `.al-attr__tondo-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-12 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__tondo-13, .al-attr__tondo-14, .al-attr__tondo-6, .al-c-planner-solare__blocco-20, .al-comune__blocco-13, .al-piano__colonna-14, .al-plan__blocco-15, .al-plan__griglia-5, .al-plan__testo-140, .al-prog__tondo-3, .al-sel__tondo-7, .al-sel__tondo-8, .al-tocco.al-plan__strato-29 @layer pagine` regola: Planner sky without map · text in "Lista in preparazione" · default
-- `.al-attr__tondo-13, .al-attr__tondo-14, .al-attr__tondo-6, .al-prog__tondo-3, .al-sel__tondo-6, .al-sel__tondo-7, .al-sel__tondo-8, .al-sis__blocco-7, .al-tocco.al-plan__strato-29 @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__tondo-18, .al-comune__blocco-12, .al-comune__blocco-9, .al-dash__scala, .al-mappa__sito, .al-piano__blocco-15, .al-plan__blocco-14, .al-sel__riquadro-1, .al-sis__blocco-17, .al-sis__tondo-1, .al-stat__blocco-15 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__tondo-13, .al-attr__tondo-14, .al-attr__tondo-6, .al-c-planner-solare__blocco-20, .al-comune__blocco-13, .al-piano__colonna-14, .al-plan__blocco-15, .al-plan__griglia-5, .al-plan__testo-140, .al-prog__tondo-3, .al-tocco.al-plan__strato-29 @layer pagine` regola: Planner sky without map · text in "Lista in preparazione" · default
+- `.al-attr__tondo-13, .al-attr__tondo-14, .al-attr__tondo-6, .al-prog__tondo-3, .al-sis__blocco-7, .al-tocco.al-plan__strato-29 @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__tondo-18, .al-comune__blocco-12, .al-comune__blocco-9, .al-dash__scala, .al-mappa__sito, .al-piano__blocco-15, .al-plan__blocco-14, .al-sis__blocco-17, .al-sis__tondo-1, .al-stat__blocco-15 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-18, .al-comune__blocco-9, .al-mappa__sito, .al-piano__blocco-15, .al-sis__blocco-17, .al-sis__tondo-1, .al-stat__blocco-15 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-18--non-indicato @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-2 @layer pagine` regola: Equipment · round mark · default
 - `.al-attr__tondo-5, .al-comune__tondo-12, .al-plan__grafico-1, .al-plan__grafico-2, .al-sis__centro-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-5, .al-comune__tondo-12, .al-sis__blocco-12 @layer pagine` regola: Planner solar component · icon button · default
-- `.al-attr__tondo-6, .al-c-carta__blocco-1, .al-piano__riga-46, .al-piano__strato-2, .al-piano__tondo-4, .al-piano__tondo-7, .al-prog__tondo-4, .al-sel__centro-4, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-8, .al-treno__nome, .al-treno__voce-tasto, .al-avvio__riga-1[aria-current="step"], .al-piano__strato-21[data-scelto="true"], .al-dash__ripresa-tratto[data-tipo="stretta"] .al-dash__ripresa-nome, .al-fondo--carta @layer pagine` regola: Planner solar component · field · default
+- `.al-attr__tondo-6, .al-c-carta__blocco-1, .al-piano__riga-46, .al-piano__strato-2, .al-piano__tondo-4, .al-piano__tondo-7, .al-prog__tondo-4, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-8, .al-treno__nome, .al-treno__voce-tasto, .al-fondo--carta, .al-avvio__riga-1[aria-current="step"], .al-piano__strato-21[data-scelto="true"], .al-dash__ripresa-tratto[data-tipo="stretta"] .al-dash__ripresa-nome @layer pagine` regola: Planner solar component · field · default
 - `.al-attr__tondo-7, .al-c-planner-solare__testo-65, .al-c-telaio__segno-avviso, .al-mappa__tu, .al-piano__blocco-24, .al-piano__blocco-25, .al-plan__testo-40, .al-prog__pillola-3, .al-stat__blocco-13, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="s-5"] @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-7, .al-c-telaio__segno-avviso, .al-mappa__tu, .al-plan__blocco-10, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-h="s-5"] @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-8 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-8, .al-avvio__centro-1, .al-avvio__contenitore, .al-c-cerca__pannello, .al-c-misure-frame__blocco-11, .al-c-modulo__conferma, .al-c-modulo__elimina-nota, .al-c-modulo__riga-3, .al-c-planner-eventi__scena, .al-c-planner-eventi__strato-5, .al-c-scelta-tema__riga-4, .al-cupola__foto, .al-cupola__tela, .al-imp__blocco-5, .al-imp__mesi, .al-imp__orizzonte-disegno, .al-imp__sel-formula, .al-notti__foglio-dentro, .al-piano__grafico-1, .al-piano__grafico-2, .al-plan__grafico-1, .al-plan__grafico-2, .al-prog__mini-foto, .al-ric__tabella, .al-sis__blocco-5, .al-stat__comandi, .al-campo.al-c-planner-solare__blocco-26, .al-campo.al-c-planner-solare__blocco-27, .al-campo.al-conf__blocco-13, .al-interruttore.al-plan__blocco-24, .al-interruttore.al-prog__stelle, .al-tendina.al-c-planner-eventi__blocco-12, .al-tendina.al-c-planner-solare__blocco-28, .al-tendina.al-c-planner-solare__riga-56, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="p100"], .al-imp__mese::before @layer pagine` regola: (di Design, senza commento)
-- `.al-attr__tondo-8, .al-c-modulo__sugg, .al-c-planner-eventi__scena, .al-c-planner-eventi__schema, .al-c-planner-eventi__strato-5, .al-c-scheletro__blocco-3, .al-comune__grafico-3, .al-cupola__anello, .al-cupola__cardinale, .al-cupola__costellazione, .al-cupola__disegno, .al-cupola__eclittica, .al-cupola__nome-campo, .al-cupola__oggetto, .al-cupola__ore, .al-cupola__stella, .al-cupola__tela, .al-dash__blocco-10, .al-dash__blocco-4, .al-dash__sole, .al-imp__orizzonte, .al-imp__tempi-nota, .al-piano__blocco-15, .al-plan__grafico-1, .al-plan__grafico-2, .al-plan__testo-56, .al-plan__testo-64, .al-c-vista-frame__grafico, .al-sel__sposta-barra, .al-sel__sposta-pieno, .al-stat__grafico-2, .al-torre__grafico, .al-treno__disegno @layer pagine` regola: (di Design, senza commento)
+- `.al-attr__tondo-8, .al-c-modulo__sugg, .al-c-planner-eventi__scena, .al-c-planner-eventi__schema, .al-c-planner-eventi__strato-5, .al-c-scheletro__blocco-3, .al-comune__grafico-3, .al-cupola__anello, .al-cupola__cardinale, .al-cupola__costellazione, .al-cupola__disegno, .al-cupola__eclittica, .al-cupola__nome-campo, .al-cupola__oggetto, .al-cupola__ore, .al-cupola__stella, .al-cupola__tela, .al-dash__blocco-10, .al-dash__blocco-4, .al-dash__sole, .al-imp__orizzonte, .al-imp__tempi-nota, .al-piano__blocco-15, .al-plan__grafico-1, .al-plan__grafico-2, .al-plan__testo-56, .al-plan__testo-64, .al-stat__grafico-2, .al-torre__grafico, .al-treno__disegno @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-8, .al-imp__blocco-5 @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-9, .al-c-modulo__tondo-1, .al-c-modulo__tondo-2, .al-imp__blocco-6, .al-misure__tondo-5, .al-plan__tondo-11, .al-plan__tondo-3, .al-prog__tondo-6, .al-sis__centro-3, .al-treno__numero, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="s-6"] @layer pagine` regola: (di Design, senza commento)
 - `.al-attr__tondo-9, .al-c-modulo__tondo-1, .al-c-modulo__tondo-2, .al-plan__tondo-11, .al-plan__tondo-3, .al-prog__tondo-6, .al-sis__centro-3, .al-treno__numero, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-h="s-6"] @layer pagine` regola: (di Design, senza commento)
@@ -15361,25 +14613,25 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-avvio__colonna-1, .al-misure__blocco-2, .al-sis__blocco-1, .al-c-telaio__blocco-2[data-alto="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__colonna-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__colonna-2, .al-avvio__colonna-8, .al-c-scelta-tema__colonna-1, .al-imp__griglia-5, .al-plan__strato-13, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-gap="s-6"] @layer pagine` regola: (di Design, senza commento)
-- `.al-avvio__colonna-2, .al-avvio__riga-18, .al-conf__colonna-1, .al-conf__riga-17, .al-sel__riga-34, .al-plan__strato-46 > .al-plan__colonna-34 @layer pagine` regola: (di Design, senza commento)
+- `.al-avvio__colonna-2, .al-avvio__riga-18, .al-conf__colonna-1, .al-conf__riga-17, .al-plan__strato-46 > .al-plan__colonna-34 @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__colonna-20 @layer pagine` regola: (di Design, senza commento)
-- `.al-avvio__colonna-20, .al-avvio__riga-1, .al-c-modulo__colonna-3, .al-c-modulo__riga-9, .al-c-planner-eventi__strato-6, .al-piano__strato-2, .al-plan__blocco-40, .al-plan__riga-94, .al-prog__riquadro-1, .al-sis__colonna-25, .al-torre__blocco-15, .al-torre__blocco-2, .al-sis__blocco-7[data-r="r-4"], .al-angolo-4 @layer pagine` regola: (di Design, senza commento)
+- `.al-avvio__colonna-20, .al-avvio__riga-1, .al-c-modulo__colonna-3, .al-c-modulo__riga-9, .al-c-planner-eventi__strato-6, .al-piano__strato-2, .al-plan__blocco-40, .al-plan__riga-94, .al-prog__riquadro-1, .al-sis__colonna-25, .al-torre__blocco-15, .al-torre__blocco-2, .al-angolo-4, .al-sis__blocco-7[data-r="r-4"] @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__colonna-20, .al-c-cerca__lista, .al-c-menu__colonna-1, .al-c-planner-eventi__strato-12, .al-c-planner-solare__colonna-31, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-meteo__strato-3, .al-piano__strato-2, .al-plan__colonna-2, .al-plan__strato-43, .al-prog__menu, .al-ric__tabella td @layer pagine` regola: Archive Search · td in table · default
 - `.al-avvio__colonna-20, .al-c-cerca__lista, .al-c-planner-eventi__colonna-12, .al-c-planner-solare__colonna-22 @layer pagine` regola: (di Design, senza commento)
-- `.al-avvio__colonna-8, .al-c-carta__blocco-1, .al-c-planner-eventi__colonna-12, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-3, .al-c-planner-solare__colonna-22, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-telaio__colonna-1, .al-c-telaio__notte, .al-cerca__riquadro-1, .al-cerca__riquadro-2, .al-conf__colonna-12, .al-conf__colonna-2, .al-conf__colonna-3, .al-conf__colonna-8, .al-conf__riga-17, .al-conf__riga-4, .al-conf__riga-9, .al-dash__griglia-8, .al-meteo__strato-3, .al-plan__colonna-75, .al-plan__riga-91, .al-sis__colonna-1, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-8, .al-sis__riquadro-1, .al-sis__blocco-7[data-r="r-5"], section.al-attr__colonna-6, .al-angolo-5 @layer pagine` regola: (di Design, senza commento)
+- `.al-avvio__colonna-8, .al-c-carta__blocco-1, .al-c-planner-eventi__colonna-12, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-eventi__strato-3, .al-c-planner-solare__colonna-22, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-c-telaio__colonna-1, .al-c-telaio__notte, .al-cerca__riquadro-1, .al-cerca__riquadro-2, .al-conf__colonna-12, .al-conf__colonna-2, .al-conf__colonna-3, .al-conf__colonna-8, .al-conf__riga-17, .al-conf__riga-4, .al-conf__riga-9, .al-dash__griglia-8, .al-meteo__strato-3, .al-plan__colonna-75, .al-plan__riga-91, .al-sis__colonna-1, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-8, .al-sis__riquadro-1, .al-angolo-5, .al-sis__blocco-7[data-r="r-5"], section.al-attr__colonna-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__colonna-8, .al-conf__blocco-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__nome[data-stato="dopo"], .al-avvio__testo-22[data-vuoto="true"], .al-conf__colonna-18[data-tenue="true"], .al-stat__centro-10[data-vuoto="true"], .al-ric__cit dt, .al-ric__tabella th @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__riga-13, .al-piano__riga-46 @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__riga-17 @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__riga-18 @layer pagine` regola: (di Design, senza commento)
-- `.al-avvio__riga-18, .al-c-misure-frame__strato-3, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-3, .al-c-planner-solare__curva-area, .al-c-planner-solare__macchia, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-27, .al-dash__ripresa-tratto, .al-grafico-ore__area, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-15, .al-piano__strato-17, .al-piano__strato-18, .al-piano__strato-19, .al-piano__strato-4, .al-piano__strato-5, .al-plan__fondo-inquadratura, .al-plan__strato-15, .al-plan__strato-46, .al-sel__strato-9, .al-treno__nome--su, .al-plan__strato-46 > .al-plan__colonna-34 @layer pagine` regola: (di Design, senza commento)
-- `.al-avvio__riga-4, .al-c-filtri__campi, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-28, .al-c-modulo__elimina-nota, .al-c-modulo__riga-9, .al-c-riepilogo__progetto, .al-comune__riga-11, .al-comune__riga-62, .al-conf__fin-piede, .al-conf__riga-9, .al-imp__sel-testa, .al-sel__riga-11, .al-sel__riga-22, .al-sel__riga-29, .al-sel__riga-33 @layer pagine` regola: (di Design, senza commento)
+- `.al-avvio__riga-18, .al-c-misure-frame__strato-3, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-3, .al-c-planner-solare__curva-area, .al-c-planner-solare__macchia, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-27, .al-dash__ripresa-tratto, .al-grafico-ore__area, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-15, .al-piano__strato-17, .al-piano__strato-18, .al-piano__strato-19, .al-piano__strato-4, .al-piano__strato-5, .al-plan__fondo-inquadratura, .al-plan__strato-15, .al-plan__strato-46, .al-treno__nome--su, .al-plan__strato-46 > .al-plan__colonna-34 @layer pagine` regola: (di Design, senza commento)
+- `.al-avvio__riga-4, .al-c-filtri__campi, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-28, .al-c-modulo__elimina-nota, .al-c-modulo__riga-9, .al-c-riepilogo__progetto, .al-comune__riga-11, .al-comune__riga-62, .al-conf__fin-piede, .al-conf__riga-9, .al-imp__sel-testa @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__riga-7, .al-c-misure-frame__strato-4, .al-comune__testo-30, .al-comune__testo-31, .al-imp__oz-errore, .al-imp__sel-sotto, .al-imp__testo-20, .al-meteo__testo-9, .al-nuvoletta-grafico-ora, .al-piano__cambiato, .al-piano__riga-52, .al-plan__riga-94, .al-stat__colonna-5, .al-treno__voce-tasto @layer pagine` regola: shared · subtitle · default: 26 pages and components
 - `.al-avvio__riga-8, .al-conf__fin-riga, .al-conf__voce @layer pagine` regola: To confirm · row end · default
 - `.al-avvio__riga-8[data-scelto="true"], .al-piano__strato-13[aria-pressed="true"], .al-stat__blocco-8[data-tipo="persa"], .al-stat__riquadro-1 @layer pagine` regola: Night plan · field · focus
 - `.al-avvio__riga-9, .al-c-misure-frame__riga-6, .al-c-planner-eventi__colonna-7, .al-conf__blocco-3, .al-plan__riga-26, .al-prog__blocco-13, .al-prog__menu-voce, .al-sis__griglia-19, .al-sis__riga-28 @layer pagine` regola: To confirm · block "Sezioni" · default
 - `.al-avvio__riquadro-1 @layer pagine` regola: (di Design, senza commento)
-- `.al-avvio__riquadro-1, .al-comune__blocco-9, .al-conf__blocco-2, .al-imp__blocco-6, .al-meteo__blocco-3, .al-piano__blocco-24, .al-piano__blocco-25, .al-piano__centro-2, .al-piano__strato-11, .al-piano__strato-19, .al-piano__strato-7, .al-piano__strato-8, .al-sis__blocco-17, .al-torre__blocco-4, .al-dash__ripresa-tratto[data-tipo="stretta"] .al-dash__ripresa-nome, .al-angolo-1 @layer pagine` regola: (di Design, senza commento)
+- `.al-avvio__riquadro-1, .al-comune__blocco-9, .al-conf__blocco-2, .al-imp__blocco-6, .al-meteo__blocco-3, .al-piano__blocco-24, .al-piano__blocco-25, .al-piano__centro-2, .al-piano__strato-11, .al-piano__strato-19, .al-piano__strato-7, .al-piano__strato-8, .al-sis__blocco-17, .al-torre__blocco-4, .al-angolo-1, .al-dash__ripresa-tratto[data-tipo="stretta"] .al-dash__ripresa-nome @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__riquadro-1, .al-misure__strato-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__sovra-azioni, .al-imp__sovra-az @layer pagine` regola: (di Design, senza commento)
 - `.al-avvio__sovra-lista, .al-imp__sovra-elenco @layer pagine` regola: (di Design, senza commento)
@@ -15391,7 +14643,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-barra, .al-divisore, .al-eventi__linea, .al-interruttore__binario @layer pezzi` regola: Planner solar component · text in "Setup con cui riprendere" · default
 - `.al-barra--a-pezzi .al-barra__pieno, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--sottili, .al-finestra__pannello--schermo, .al-quartili__traccia @layer pezzi` regola: (di Design, senza commento)
 - `.al-barra--spessa, .al-in-corso--punto, .al-legenda__pallino, .al-ripresa--in-riga, .al-tessera__punto @layer pezzi` regola: (di Design, senza commento)
-- `.al-barra.al-barra--spessa, .al-barrette__ora--vuota, .al-quartili__traccia, .al-barra.al-riga-elenco__barra @layer pezzi` regola: Night plan · pill · default
+- `.al-barra.al-barra--spessa, .al-barra.al-riga-elenco__barra, .al-barrette__ora--vuota, .al-quartili__traccia @layer pezzi` regola: Night plan · pill · default
 - `.al-barra.al-riga-elenco__barra @layer pezzi` regola: (di Design, senza commento)
 - `.al-barra__pieno @layer pezzi` regola: Projects · pill · default
 - `.al-barra__pieno, .al-finestra__pannello--schermo, .al-grafico-notte, .al-grafico-notte__cursore, .al-mesi__colonna @layer pezzi` regola: (di Design, senza commento)
@@ -15449,14 +14701,11 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-bottone.al-bottone--riga.al-c-planner-solare__riga-57, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-10, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-11, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-39, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-40 @layer pagine` regola: (di Design, senza commento)
 - `.al-bottone.al-bottone--riga.al-c-planner-solare__riga-57, .al-c-modulo__riga-3 @layer pagine` regola: (di Design, senza commento)
 - `.al-bottone.al-bottone--riga.al-c-planner-solare__riga-57, .al-c-modulo__riga-3, .al-c-telaio__notte, .al-interruttore.al-prog__stelle, .al-tendina.al-c-planner-solare__riga-56, .al-ric__tabella th @layer pagine` regola: Planner solar component · dropdown · default
-- `.al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-11, .al-bottone.al-bottone--tenue.al-c-planner-solare__blocco-22, .al-c-striscia__blocco-2[data-scorre="true"] > .al-c-striscia__casella, .al-attr__legenda-dim, .al-attr__legenda-n, .al-attr__tondo-1, .al-attr__tondo-13, .al-attr__tondo-14, .al-attr__tondo-18, .al-attr__tondo-2, .al-attr__tondo-6, .al-attr__tondo-7, .al-attr__tondo-9, .al-c-cerca__piede, .al-c-cerca__testa, .al-c-modulo__centro-1, .al-c-modulo__tondo-2, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__colonna-7, .al-c-planner-eventi__riga-12, .al-c-planner-solare__colonna-18, .al-c-planner-solare__riga-41, .al-c-planner-solare__riga-43, .al-c-planner-solare__testo-65, .al-c-riepilogo__blocco-2, .al-c-riepilogo__colonna-2, .al-c-riepilogo__riga-3, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__tondo-2, .al-c-telaio__riga-10, .al-c-telaio__riga-9, .al-c-telaio__stanotte-giu, .al-c-telaio__stanotte-t, .al-comune__blocco-8, .al-comune__grafico-1, .al-comune__tondo-2, .al-comune__tondo-7, .al-conf__riga-10, .al-conf__vai, .al-dash__blocco-4, .al-imp__blocco-20, .al-imp__blocco-6, .al-imp__sel-tendina, .al-meteo__blocco-3, .al-meteo__riga-18, .al-misure__tondo-3, .al-misure__tondo-5, .al-piano__blocco-15, .al-piano__blocco-25, .al-piano__centro-1, .al-piano__pillola-1, .al-piano__riga-17, .al-piano__tondo-4, .al-plan__colonna-17, .al-plan__grafico-7, .al-plan__testo-40, .al-plan__tondo-12, .al-plan__tondo-13, .al-plan__tondo-3, .al-prog__pillola-3, .al-prog__tondo-6, .al-sel__tendina, .al-sel__tondo-6, .al-sel__tondo-7, .al-sel__tondo-8, .al-sis__tondo-1, .al-stat__blocco-20, .al-stat__grafico-1, .al-stat__tendina-larga, .al-treno__numero, .al-bottone.al-conf__blocco-11, .al-bottone.al-conf__blocco-16, .al-bottone.al-imp__blocco-7, .al-bottone.al-piano__blocco-11, .al-conf__fin-scelte .al-scelta__voce, .al-tendina.al-arch__ordine, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-flex="none"], .al-notti__riga-5 > svg @layer pagine` regola: (di Design, senza commento)
+- `.al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-11, .al-bottone.al-bottone--tenue.al-c-planner-solare__blocco-22, .al-c-striscia__blocco-2[data-scorre="true"] > .al-c-striscia__casella, .al-attr__legenda-dim, .al-attr__legenda-n, .al-attr__tondo-1, .al-attr__tondo-13, .al-attr__tondo-14, .al-attr__tondo-18, .al-attr__tondo-2, .al-attr__tondo-6, .al-attr__tondo-7, .al-attr__tondo-9, .al-c-cerca__piede, .al-c-cerca__testa, .al-c-modulo__centro-1, .al-c-modulo__tondo-2, .al-c-planner-eventi__colonna-21, .al-c-planner-eventi__colonna-7, .al-c-planner-eventi__riga-12, .al-c-planner-solare__colonna-18, .al-c-planner-solare__riga-41, .al-c-planner-solare__riga-43, .al-c-planner-solare__testo-65, .al-c-riepilogo__blocco-2, .al-c-riepilogo__colonna-2, .al-c-riepilogo__riga-3, .al-c-scelta-tema__riga-4, .al-c-scelta-tema__tondo-2, .al-c-telaio__riga-10, .al-c-telaio__riga-9, .al-c-telaio__stanotte-giu, .al-c-telaio__stanotte-t, .al-comune__blocco-8, .al-comune__grafico-1, .al-comune__tondo-2, .al-comune__tondo-7, .al-conf__riga-10, .al-conf__vai, .al-dash__blocco-4, .al-imp__blocco-20, .al-imp__blocco-6, .al-imp__sel-tendina, .al-meteo__blocco-3, .al-meteo__riga-18, .al-misure__tondo-3, .al-misure__tondo-5, .al-piano__blocco-15, .al-piano__blocco-25, .al-piano__centro-1, .al-piano__pillola-1, .al-piano__riga-17, .al-piano__tondo-4, .al-plan__colonna-17, .al-plan__grafico-7, .al-plan__testo-40, .al-plan__tondo-12, .al-plan__tondo-13, .al-plan__tondo-3, .al-prog__pillola-3, .al-prog__tondo-6, .al-sis__tondo-1, .al-stat__blocco-20, .al-stat__grafico-1, .al-stat__tendina-larga, .al-treno__numero, .al-bottone.al-conf__blocco-11, .al-bottone.al-conf__blocco-16, .al-bottone.al-imp__blocco-7, .al-bottone.al-piano__blocco-11, .al-conf__fin-scelte .al-scelta__voce, .al-tendina.al-arch__ordine, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-flex="none"], .al-notti__riga-5 > svg @layer pagine` regola: (di Design, senza commento)
 - `.al-bottone.al-notti__testo-15, .al-c-riepilogo__progetto, .al-notti__testo-16 @layer pagine` regola: (di Design, senza commento)
 - `.al-bottone.al-piano__blocco-13, .al-imp__griglia-2, .al-piano__colonna-19, .al-piano__riga-13, .al-piano__riga-49 @layer pagine` regola: (di Design, senza commento)
 - `.al-bottone.al-prog__blocco-16, .al-c-modulo__sugg, .al-dash__blocco-10, .al-dash__colonna-14, .al-mesi__legenda, .al-piano__blocco-18, .al-piano__blocco-23, .al-piano__riga-34, .al-piano__riga-35 @layer pagine` regola: (di Design, senza commento)
 - `.al-bottone.al-prog__blocco-8 @layer pagine` regola: (di Design, senza commento)
-- `.al-bottone.al-sel__blocco-10, .al-c-misure-frame__blocco-11, .al-sel__riga-34 @layer pagine` regola: (di Design, senza commento)
-- `.al-bottone.al-sel__blocco-10, .al-sel__testo-19 @layer pagine` regola: Frame selection · text in end · default
-- `.al-bottone.al-sel__sb--acceso @layer pagine` regola: States the boards never render: the look of the Design sheet, kept (plan 44.3.2.8.1)
 - `.al-bottone.al-testo--forte, .al-eventi__nome[data-forte="true"], .al-riquadro--lista .al-riquadro__titolo, .al-tessera--piccola .al-tessera__valore, .al-scelta--risposta .al-scelta__voce[aria-checked="true"], .al-scelta--spunta .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--linguette .al-scelta__voce[aria-selected="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-checked="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-pressed="true"], :where(.al-scelta).al-scelta--sottili .al-scelta__voce[aria-selected="true"] @layer pezzi` regola: (di Design, senza commento)
 - `.al-bottone.al-testo--su-cielo, .al-testo--su-cielo @layer pezzi` regola: shared · choice word · icon choices, selected: PillolaScelta component
 - `.al-bottone.al-testo--su-cielo-tenue, .al-testo--su-cielo-tenue @layer pezzi` regola: (di Design, senza commento)
@@ -15467,27 +14716,26 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-bottone[aria-disabled="true"], .al-scelta__voce[aria-disabled="true"] @layer pezzi` regola: (di Design, senza commento)
 - `.al-c-avanzamento, .al-c-riepilogo__blocco-1 @layer pagine` regola: components rebuilt on the catalogue pieces: only their placing lives here (Marco 15/12)
 - `.al-c-avanzamento--riga .al-c-avanzamento__filtro @layer pagine` regola: (di Design, senza commento)
-- `.al-c-avanzamento--riga .al-c-avanzamento__filtro, .al-tendina.al-c-planner-solare__riga-56, .al-tendina.al-sel__riga-2, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-gap="s-3"] @layer pagine` regola: (di Design, senza commento)
+- `.al-c-avanzamento--riga .al-c-avanzamento__filtro, .al-tendina.al-c-planner-solare__riga-56, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-gap="s-3"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-avanzamento--riga .al-c-avanzamento__frame, .al-c-avanzamento--riga .al-c-avanzamento__impostazioni, .al-attr__centro-1, .al-attr__centro-4, .al-attr__colonna-17, .al-attr__colonna-22, .al-attr__colonna-8, .al-avvio__blocco-3, .al-avvio__colonna-20, .al-avvio__colonna-23, .al-avvio__riga-2, .al-avvio__riga-4, .al-c-cerca__voce, .al-c-menu__griglia-1, .al-c-menu__testo-5, .al-c-modulo__blocco-2, .al-c-modulo__testo-4, .al-comune__colonna-6, .al-conf__blocco-12, .al-conf__blocco-18, .al-conf__blocco-7, .al-conf__blocco-8, .al-conf__centro-3, .al-conf__colonna-18, .al-conf__fin-lista, .al-conf__riga-18, .al-misure__blocco-3, .al-misure__blocco-5, .al-misure__blocco-7, .al-plan__griglia-22, .al-plan__testo-147, .al-prog__provvisorie, .al-ric__cit, .al-torre__blocco-2, .al-ric__cit dd, button.al-bottone @layer pagine` regola: (di Design, senza commento)
 - `.al-c-avanzamento--riga .al-c-avanzamento__frame, .al-c-avanzamento--riga .al-c-avanzamento__impostazioni, .al-c-modulo__colonna-4.al-separato @layer pagine` regola: (di Design, senza commento)
 - `.al-c-avanzamento--riga .al-c-avanzamento__frame, .al-c-avanzamento--riga .al-c-avanzamento__impostazioni, .al-c-striscia__casella .al-c-ripresa__blocco-1, .al-conf__fin-scelte .al-scelta__voce @layer pagine` regola: (di Design, senza commento)
 - `.al-c-avanzamento__filtro @layer pagine` regola: (di Design, senza commento)
 - `.al-c-avanzamento__filtro[data-frame="true"] @layer pagine` regola: (di Design, senza commento)
-- `.al-c-avanzamento__frame, .al-c-avanzamento__ore, .al-c-menu__testo-5, .al-comune__testo-34, .al-comune__testo-71, .al-notti__testo-7, .al-plan__strato-39, .al-testo--a-destra, .al-sel__testo-22, .al-sel__testo-32, .al-sis__testo-17, .al-stat__blocco-19, .al-stat__riga-29, .al-stat__riga-30, .al-c-barra-filtri__riga > .al-legenda__valore @layer pagine` regola: Dashboard · text "da riprendere" · default
+- `.al-c-avanzamento__frame, .al-c-avanzamento__ore, .al-c-menu__testo-5, .al-comune__testo-34, .al-comune__testo-71, .al-notti__testo-7, .al-plan__strato-39, .al-testo--a-destra, .al-sis__testo-17, .al-stat__blocco-19, .al-stat__riga-29, .al-stat__riga-30, .al-c-barra-filtri__riga > .al-legenda__valore @layer pagine` regola: Dashboard · text "da riprendere" · default
 - `.al-c-avanzamento__impostazioni @layer pagine` regola: (di Design, senza commento)
 - `.al-c-barra-filtri__riga @layer pagine` regola: (di Design, senza commento)
 - `.al-c-barra-filtri__righe, .al-c-riepilogo__riga-1, .al-conf__fin-scelte @layer pagine` regola: (di Design, senza commento)
-- `.al-c-card-meteo, .al-c-card-meteo__ora, .al-c-planner-eventi__scena, .al-c-planner-eventi__strato-5, .al-cupola__foto, .al-cupola__tela, .al-dash__pillola-8, .al-imp__orizzonte-disegno, .al-mappa-pagina, .al-notti__foglio-dentro, .al-piano__colonna-16, .al-piano__grafico-2, .al-plan__testo-64, .al-prog__mini-foto, .al-sel__sposta-pieno, .al-stat__colonna-14, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-h="p100"] @layer pagine` regola: Dashboard · pill · default
-- `.al-c-card-meteo__barrette @layer pagine` regola: (di Design, senza commento)
+- `.al-c-card-meteo, .al-c-card-meteo__ora, .al-c-planner-eventi__scena, .al-c-planner-eventi__strato-5, .al-cupola__foto, .al-cupola__tela, .al-dash__pillola-8, .al-imp__orizzonte-disegno, .al-mappa-pagina, .al-notti__foglio-dentro, .al-piano__colonna-16, .al-piano__grafico-2, .al-plan__testo-64, .al-prog__mini-foto, .al-stat__colonna-14, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-h="p100"] @layer pagine` regola: Dashboard · pill · default
+- `.al-c-card-meteo__barrette @layer pagine` regola: Menu · colonna-5 · default
 - `.al-c-card-meteo__barrette, .al-c-modulo__centro-1, .al-plan__blocco-9, .al-plan__riga-26, .al-stat__centro-10 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-card-meteo__barrette, .al-sel__riga-20 @layer pagine` regola: Menu · colonna-5 · default
 - `.al-c-card-meteo__barrette[data-scegli="true"], .al-grafico-ore__area[data-attivo="si"], .al-c-misure-frame__blocco-6, .al-c-planner-solare__curva-area, .al-imp__orizzonte @layer pagine` regola: (di Design, senza commento)
-- `.al-c-card-meteo__ora, .al-c-planner-eventi__colonna-11, .al-c-planner-solare__macchia, .al-piano__colonna-21, .al-prog__colonna-5, .al-sel__riga-1, .al-stat__riga-25 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-card-meteo__ora, .al-c-planner-eventi__colonna-11, .al-c-planner-solare__macchia, .al-piano__colonna-21, .al-prog__colonna-5, .al-stat__riga-25 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1 @layer pagine` regola: style= of the boards with data, as --var (piano 44.3.2.8): the narrow window overrides them without !important
-- `.al-c-carta__blocco-1, .al-c-scelta-tema__tondo-2, .al-conf__colonna-18, .al-piano__strato-2, .al-sel__tondo-7, .al-sel__tondo-8, .al-testo--pieno, .al-treno__nome, .al-treno__voce-tasto, .al-attr__legenda-riga[data-on="true"], .al-c-riepilogo__colonna-2[aria-selected="true"], .al-conf__blocco-9[data-fatto="true"], .al-plan__colonna-28[data-stato~="buono"], .al-plan__colonna-28[data-stato~="ora"], .al-prog__testo-11[data-oltre="true"], .al-sel__filtri .al-scelta__conto, .al-tinta--testo @layer pagine` regola: Planner · month label · good month or this month
+- `.al-c-carta__blocco-1, .al-c-scelta-tema__tondo-2, .al-conf__colonna-18, .al-piano__strato-2, .al-testo--pieno, .al-treno__nome, .al-treno__voce-tasto, .al-tinta--testo, .al-attr__legenda-riga[data-on="true"], .al-c-riepilogo__colonna-2[aria-selected="true"], .al-conf__blocco-9[data-fatto="true"], .al-plan__colonna-28[data-stato~="buono"], .al-plan__colonna-28[data-stato~="ora"], .al-prog__testo-11[data-oltre="true"] @layer pagine` regola: Planner · month label · good month or this month
 - `.al-c-carta__blocco-1:has(.al-meteo__colonna-13) > .al-meteo__colonna-11 @layer telefono @media (max-width: 999px)` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1:has(.al-meteo__colonna-13) @layer telefono @media (max-width: 999px)` regola: (di Design, senza commento)
-- `.al-c-carta__blocco-1[data-anello="accento"], .al-arch__riga:has(.al-esteso:focus-visible), .al-attr__colonna-12[data-aperto="true"], .al-attr__colonna-24[data-aperto="true"], .al-bottone[data-acceso="true"], .al-c-misure-frame__centro-2[aria-pressed="true"], .al-c-misure-frame__strato-3, .al-conf__colonna-16, .al-bottone--contorno[aria-pressed="true"] @layer pagine` regola: Button · on state · default
+- `.al-c-carta__blocco-1[data-anello="accento"], .al-attr__colonna-12[data-aperto="true"], .al-attr__colonna-24[data-aperto="true"], .al-bottone[data-acceso="true"], .al-c-misure-frame__centro-2[aria-pressed="true"], .al-bottone--contorno[aria-pressed="true"], .al-arch__riga:has(.al-esteso:focus-visible), .al-c-misure-frame__strato-3, .al-conf__colonna-16 @layer pagine` regola: Button · on state · default
 - `.al-c-carta__blocco-1[data-anello="linea"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1[data-col]:not([data-col="12"]) @layer telefono @media (max-width: 999px)` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1[data-entrata="si"] @layer pagine` regola: (di Design, senza commento)
@@ -15499,9 +14747,9 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-carta__blocco-1[data-gap="s-4 s-7"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1[data-gap="s-7"], .al-misure__colonna-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1[data-gap="var"] @layer pagine` regola: (di Design, senza commento)
-- `.al-c-carta__blocco-1[data-pad="0"], .al-c-cerca[data-formato^="telefono"], .al-c-telaio__colonna-1 .al-misure__blocco-2, .al-treno__nome[data-numero="true"], .al-attr__centro-1, .al-attr__centro-4, .al-attr__colonna-17, .al-attr__colonna-22, .al-attr__colonna-5, .al-attr__colonna-8, .al-attr__legenda, .al-avvio__colonna-23, .al-avvio__riga-2, .al-avvio__sovra-lista, .al-c-cerca__pannello, .al-c-modulo__colonna-4, .al-c-modulo__riga-3, .al-c-planner-solare__riga-43, .al-comune__colonna-6, .al-conf__fin-lista, .al-imp__sovra-elenco, .al-sel__tondo-7, .al-sel__tondo-8, .al-solo-voce, .al-treno__legenda @layer pagine` regola: (di Design, senza commento)
+- `.al-c-carta__blocco-1[data-pad="0"], .al-c-cerca[data-formato^="telefono"], .al-c-telaio__colonna-1 .al-misure__blocco-2, .al-treno__nome[data-numero="true"], .al-attr__centro-1, .al-attr__centro-4, .al-attr__colonna-17, .al-attr__colonna-22, .al-attr__colonna-5, .al-attr__colonna-8, .al-attr__legenda, .al-avvio__colonna-23, .al-avvio__riga-2, .al-avvio__sovra-lista, .al-c-cerca__pannello, .al-c-modulo__colonna-4, .al-c-modulo__riga-3, .al-c-planner-solare__riga-43, .al-comune__colonna-6, .al-conf__fin-lista, .al-imp__sovra-elenco, .al-solo-voce, .al-treno__legenda @layer pagine` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1[data-pad="base"] @layer pagine` regola: (di Design, senza commento)
-- `.al-c-carta__blocco-1[data-pad="s-3 0"], .al-c-planner-eventi__griglia-7, .al-imp__griglia-9, .al-plan__colonna-31, .al-plan__riga-51, .al-sel__griglia-1, .al-sis__griglia-3 @layer pagine` regola: Planner events component · grid in "Dettagli" · default
+- `.al-c-carta__blocco-1[data-pad="s-3 0"], .al-c-planner-eventi__griglia-7, .al-imp__griglia-9, .al-plan__colonna-31, .al-plan__riga-51, .al-sis__griglia-3 @layer pagine` regola: Planner events component · grid in "Dettagli" · default
 - `.al-c-carta__blocco-1[data-pad="s-3 s-2"], .al-c-riepilogo__centro-2, .al-sis__colonna-5 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1[data-pad="s-5 s-5 s-3"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1[data-pad="s-6 s-5"], .al-notti__colonna-9 @layer pagine` regola: (di Design, senza commento)
@@ -15512,12 +14760,12 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-carta__blocco-1[data-pad="var"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-carta__blocco-1[data-tono="protagonista"] @layer pagine` regola: shared · item in accent on choice · default: 10 pages and components
 - `.al-c-cerca @layer pagine` regola: (di Design, senza commento)
-- `.al-c-cerca, .al-notti__foglio, .al-piano__strato-1, .al-sel__strato-1 @layer pagine` regola: Frame measures component · button · default
-- `.al-c-cerca, .al-plan__strato-42, .al-sel__strato-2 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-cerca, .al-torre__testo-17, .al-fondo--immagine-velo @layer pagine` regola: (di Design, senza commento)
+- `.al-c-cerca, .al-notti__foglio, .al-piano__strato-1 @layer pagine` regola: Frame measures component · button · default
+- `.al-c-cerca, .al-plan__strato-42 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-cerca, .al-torre__testo-17 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-cerca[data-formato="desktop statico"] > .al-c-cerca__pannello, .al-c-cerca[data-formato^="telefono"] > .al-c-cerca__pannello @layer pagine` regola: (di Design, senza commento)
 - `.al-c-cerca[data-formato="desktop statico"], .al-c-modulo__riga-3 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-cerca[data-formato="desktop statico"], .al-pannello.al-finestra__pannello, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-pad="s-6"], .al-c-telaio__colonna-1, .al-conf__colonna-16, .al-plan__colonna-75, .al-sis__colonna-12, .al-sis__colonna-15, .al-c-modulo__colonna-1[data-ctx="dentro"] @layer pagine` regola: (di Design, senza commento)
+- `.al-c-cerca[data-formato="desktop statico"], .al-pannello.al-finestra__pannello, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-pad="s-6"], .al-c-modulo__colonna-1[data-ctx="dentro"], .al-c-telaio__colonna-1, .al-conf__colonna-16, .al-plan__colonna-75, .al-sis__colonna-12, .al-sis__colonna-15 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-cerca[data-formato="telefono statico"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-cerca[data-formato^="telefono"] .al-c-cerca__testa, .al-avvio__riga-14, .al-c-modulo__conferma, .al-c-planner-eventi__strato-6, .al-c-planner-solare__colonna-29, .al-dash__colonna-7, .al-dash__colonna-9, .al-dash__griglia-2, .al-imp__nas, .al-meteo__colonna-10, .al-notti__riga-20, .al-piano__colonna-9, .al-piano__riga-26, .al-piano__riga-31, .al-plan__colonna-4, .al-plan__riga-93, .al-plan__riga-94, .al-plan__strato-41, .al-prog__colonna-19, .al-prog__griglia-2, .al-prog__riga-13, .al-sis__colonna-25, .al-sis__griglia-22, .al-sis__riga-10, .al-stat__riga-24 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-cerca[data-formato^="telefono"] > .al-c-cerca__pannello @layer pagine` regola: (di Design, senza commento)
@@ -15527,7 +14775,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-cerca__lista, .al-c-riepilogo__testa-destra @layer pagine` regola: (di Design, senza commento)
 - `.al-c-cerca__pannello @layer pagine` regola: (di Design, senza commento)
 - `.al-c-cerca__piede, .al-c-cerca__testa @layer pagine` regola: (di Design, senza commento)
-- `.al-c-cerca__voce, .al-c-planner-eventi__strato-11, .al-dash__riquadro-1, .al-piano__tondo-7, .al-plan__testo-9, .al-sel__strato-2, .al-sis__riquadro-1, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-pad="s-4"] @layer pagine` regola: Planner · text in "Trova un oggetto" · default
+- `.al-c-cerca__voce, .al-c-planner-eventi__strato-11, .al-dash__riquadro-1, .al-piano__tondo-7, .al-plan__testo-9, .al-sis__riquadro-1, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *, .al-c-carta__blocco-1)[data-pad="s-4"] @layer pagine` regola: Planner · text in "Trova un oggetto" · default
 - `.al-c-da-confermare, .al-c-menu__colonna-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-da-confermare, .al-c-planner-eventi__strato-12, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-plan__strato-32, .al-plan__strato-7, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="z-320"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-da-confermare, .al-c-planner-eventi__strato-7, .al-c-planner-eventi__strato-8, .al-c-planner-solare__strato-17, .al-c-planner-solare__strato-18, .al-piano__strato-12, .al-plan__strato-33, .al-plan__strato-36, .al-plan__strato-6, .al-plan__strato-7 @layer pagine` regola: (di Design, senza commento)
@@ -15538,7 +14786,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-filtri__gruppi @layer pagine` regola: (di Design, senza commento)
 - `.al-c-filtri__gruppi, .al-imp__riga-23 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-menu__colonna-1 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-menu__colonna-1, .al-meteo__strato-3, .al-piano__strato-19, .al-piano__strato-21, .al-plan__mostra-pannello, .al-plan__strato-5, .al-prog__menu, .al-sel__riga-34 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-menu__colonna-1, .al-meteo__strato-3, .al-piano__strato-19, .al-piano__strato-21, .al-plan__mostra-pannello, .al-plan__strato-5, .al-prog__menu @layer pagine` regola: (di Design, senza commento)
 - `.al-c-menu__colonna-1[data-posto="altro"] @layer pagine @container al-testa (max-width: 879px)` regola: (di Design, senza commento)
 - `.al-c-menu__colonna-1[data-posto="impostazioni"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-menu__colonna-1[data-posto="impostazioni"], .al-c-menu__colonna-1[data-posto="statico"] @layer pagine` regola: (di Design, senza commento)
@@ -15546,11 +14794,12 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-menu__colonna-1[data-posto="telefono"] @layer telefono` regola: (di Design, senza commento)
 - `.al-c-menu__colonna-2, .al-plan__criteri-testa, .al-prog__testo-29 @layer pagine` regola: Projects · text "Le notti" · default
 - `.al-c-menu__griglia-1 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-menu__testo-5, .al-c-misure-frame__centro-3, .al-c-misure-frame__strato-4, .al-comune__testo-72, .al-sel__griglia-1, .al-sis__testo-11, .al-stat__centro-10, .al-campo.al-c-planner-solare__blocco-27 @layer pagine` regola: Projects · provisional · default
+- `.al-c-menu__testo-5, .al-c-misure-frame__centro-3, .al-c-misure-frame__strato-4, .al-comune__testo-72, .al-sis__testo-11, .al-stat__centro-10, .al-campo.al-c-planner-solare__blocco-27 @layer pagine` regola: Projects · provisional · default
 - `.al-c-misure-frame__barra @layer pagine` regola: Frame measures component · bar · default
-- `.al-c-misure-frame__barra--accesa, .al-comune__tratto-4, .al-treno__filo[data-stato~="acceso"], .al-treno__pezzo[data-stato~="acceso"], .al-tratto--accento @layer pagine` regola: Frame selection · bar · on
-- `.al-c-misure-frame__barra--accesa, :where([data-serie="barra"])[data-stato~="accesa"], :where([data-serie="punto"])[data-stato~="accesa"], [data-serie="barra"][data-stato~="accesa"], .al-riempi--accento @layer pagine` regola: Frame selection · bar · on
+- `.al-c-misure-frame__barra--accesa, .al-comune__tratto-4, .al-tratto--accento, .al-treno__filo[data-stato~="acceso"], .al-treno__pezzo[data-stato~="acceso"] @layer pagine` regola: Frame selection · bar · on
+- `.al-c-misure-frame__barra--accesa, :where([data-serie="barra"])[data-stato~="accesa"], :where([data-serie="punto"])[data-stato~="accesa"], .al-riempi--accento, [data-serie="barra"][data-stato~="accesa"] @layer pagine` regola: Frame selection · bar · on
 - `.al-c-misure-frame__blocco-10 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-misure-frame__blocco-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__blocco-11, .al-imp__blocco-5, .al-imp__grafico-1, .al-imp__mesi @layer pagine` regola: Settings · chart · default
 - `.al-c-misure-frame__blocco-13 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-c-misure-frame__blocco-13, .al-c-misure-frame__blocco-17 @layer ritocchi` regola: (di Design, senza commento)
@@ -15561,30 +14810,30 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-misure-frame__blocco-17 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-c-misure-frame__blocco-6, .al-grafico-ore__area @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__blocco-9, .al-c-striscia__blocco-2, .al-prog__blocco-13, .al-sis__blocco-21, .al-sis__blocco-3, .al-stat__blocco-6 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-misure-frame__blocco-9, .al-comune__blocco-14, .al-comune__blocco-6, .al-comune__colonna-21, .al-cupola__numero, .al-piano__riga-18, .al-piano__strato-16, .al-sel__strato-7, .al-sis__blocco-21, .al-sis__blocco-23, .al-sis__blocco-8, .al-sis__riga-3, .al-dash__ripresa-tratto[data-tipo="stretta"] .al-dash__ripresa-nome @layer pagine` regola: System · block in "AstroLog · linguaggio bento" · default
+- `.al-c-misure-frame__blocco-9, .al-comune__blocco-14, .al-comune__blocco-6, .al-comune__colonna-21, .al-cupola__numero, .al-piano__riga-18, .al-piano__strato-16, .al-sis__blocco-21, .al-sis__blocco-23, .al-sis__blocco-8, .al-sis__riga-3, .al-dash__ripresa-tratto[data-tipo="stretta"] .al-dash__ripresa-nome @layer pagine` regola: System · block in "AstroLog · linguaggio bento" · default
 - `.al-c-misure-frame__blocco-9, .al-sis__blocco-21, .al-scelta.al-piano__testo-8 @layer pagine` regola: Night plan · choice · default
 - `.al-c-misure-frame__centro-1--filtri @layer pagine` regola: Frame measures component · filters center · default
 - `.al-c-misure-frame__centro-1--tessere, .al-c-modulo__tipi, .al-dash__griglia-6 @layer pagine` regola: Frame measures component · tiles center · default
 - `.al-c-misure-frame__centro-2 @layer pagine` regola: Frame measures component · center · default
-- `.al-c-misure-frame__centro-2, .al-c-misure-frame__riga-1, .al-c-misure-frame__riga-20, .al-comune__riga-66, .al-comune__riga-9, .al-conf__centro-2, .al-conf__fin-barra, .al-imp__sel-riga, .al-plan__griglia-22, .al-ric__cit, .al-sel__riga-20, .al-stat__riga-11 @layer pagine` regola: Archive Search · citation · default
+- `.al-c-misure-frame__centro-2, .al-c-misure-frame__riga-1, .al-c-misure-frame__riga-20, .al-comune__riga-66, .al-comune__riga-9, .al-conf__centro-2, .al-conf__fin-barra, .al-imp__sel-riga, .al-plan__griglia-22, .al-ric__cit, .al-stat__riga-11 @layer pagine` regola: Archive Search · citation · default
 - `.al-c-misure-frame__centro-4 @layer pagine` regola: Frame measures component · center · default
 - `.al-c-misure-frame__cerchio @layer pagine` regola: Frame measures component · circle · default
 - `.al-c-misure-frame__cerchio--max @layer pagine` regola: Frame measures component · max circle · default
 - `.al-c-misure-frame__colonna-14, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__griglia-7, .al-imp__oz-voce, .al-stat__riga-25, .al-ric__tabella td, .al-ric__tabella th @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__colonna-14, .al-c-scelta-tema__riga-5, .al-ric__tabella th @layer pagine` regola: (di Design, senza commento)
-- `.al-c-misure-frame__colonna-7, .al-conf__colonna-7, .al-conf__riga-19, .al-imp__blocco-17, .al-imp__colonna-12, .al-imp__colonna-14, .al-plan__colonna-14, .al-sel__riga-30, .al-campo.al-avvio__blocco-6 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-misure-frame__colonna-7, .al-conf__colonna-7, .al-conf__riga-19, .al-imp__blocco-17, .al-imp__colonna-12, .al-imp__colonna-14, .al-plan__colonna-14, .al-campo.al-avvio__blocco-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__riga-30 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-misure-frame__riga-31, .al-c-telaio__notte, .al-sel__sposta @layer pagine` regola: (di Design, senza commento)
-- `.al-c-misure-frame__riga-6, .al-c-planner-solare__ora-segno, .al-c-planner-solare__strato-15, .al-c-planner-solare__strato-16, .al-c-scheletro__tondo, .al-comune__riga-41, .al-comune__riga-44, .al-cupola__nome-campo, .al-cupola__numero, .al-cupola__ore, .al-dash__kp-ora, .al-dash__pillola-8, .al-mappa__nome, .al-misure__pillola-2, .al-piano__pillola-1, .al-piano__riga-38, .al-piano__riga-46, .al-piano__riga-49, .al-piano__riga-52, .al-piano__strato-21, .al-prog__pillola-2, .al-prog__pillola-3, .al-c-vista-frame__strato, .al-sis__campione--pillola, .al-sis__riga-18, .al-sis__riga-28, .al-imp__mese::before, .al-sis__blocco-7[data-r="r-pillola"], .al-angolo-pillola @layer pagine` regola: (di Design, senza commento)
-- `.al-c-misure-frame__riquadro-1, .al-c-planner-solare__blocco-20, .al-c-planner-solare__strato-14, .al-cupola__tela, .al-imp__orizzonte, .al-piano__strato-13, .al-plan__blocco-15, .al-plan__blocco-9, .al-plan__strato-20, .al-sel__blocco-11, .al-tocco.al-plan__strato-29 @layer pagine` regola: Planner events component · touch · default
+- `.al-c-misure-frame__riga-31, .al-c-telaio__notte @layer pagine` regola: (di Design, senza commento)
+- `.al-c-misure-frame__riga-6, .al-c-planner-solare__ora-segno, .al-c-planner-solare__strato-15, .al-c-planner-solare__strato-16, .al-c-scheletro__tondo, .al-comune__riga-41, .al-comune__riga-44, .al-cupola__nome-campo, .al-cupola__numero, .al-cupola__ore, .al-dash__kp-ora, .al-dash__pillola-8, .al-mappa__nome, .al-misure__pillola-2, .al-piano__pillola-1, .al-piano__riga-38, .al-piano__riga-46, .al-piano__riga-49, .al-piano__riga-52, .al-piano__strato-21, .al-prog__pillola-2, .al-prog__pillola-3, .al-sis__campione--pillola, .al-sis__riga-18, .al-sis__riga-28, .al-angolo-pillola, .al-imp__mese::before, .al-sis__blocco-7[data-r="r-pillola"] @layer pagine` regola: (di Design, senza commento)
+- `.al-c-misure-frame__riquadro-1, .al-c-planner-solare__blocco-20, .al-c-planner-solare__strato-14, .al-cupola__tela, .al-imp__orizzonte, .al-piano__strato-13, .al-plan__blocco-15, .al-plan__blocco-9, .al-plan__strato-20, .al-tocco.al-plan__strato-29 @layer pagine` regola: Planner events component · touch · default
 - `.al-c-misure-frame__riquadro-1, .al-c-planner-solare__blocco-20, .al-piano__strato-17, .al-piano__strato-18, .al-plan__blocco-15, .al-plan__blocco-9 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__spark, .al-comune__tratto-5, .al-treno__filo, .al-tratto--tenue @layer pagine` regola: (di Design, senza commento)
-- `.al-c-misure-frame__strato-4, .al-dash__kp-segno, .al-mappa__freccia, .al-piano__colonna-16[data-stretto="corto"] > *, .al-stat__strato-2 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-misure-frame__strato-4, .al-dash__kp-segno, .al-mappa__freccia, .al-stat__strato-2, .al-piano__colonna-16[data-stretto="corto"] > * @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__strato-4--max[data-brutto="true"], .al-prog__blocco-7[data-fermo="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-misure-frame__testo-11, .al-nuvoletta-grafico-valore, .al-sis__testo-31 @layer pagine` regola: System · text in "alle 23:00" · default
-- `.al-c-misure-frame__testo-12, .al-sel__testo-37, .al-prog__provvisorie .al-ore-provvisorie @layer pagine` regola: Projects · provisional hours in provisional · default
+- `.al-c-misure-frame__testo-12, .al-prog__provvisorie .al-ore-provvisorie @layer pagine` regola: Projects · provisional hours in provisional · default
 - `.al-c-misure-frame__tondo-10, .al-c-modulo__tondo-1, .al-c-modulo__tondo-2, .al-c-planner-solare__disco, .al-c-scelta-tema__tondo-2, .al-c-telaio__segno-avviso, .al-c-telaio__segno-giro, .al-c-telaio__tondo-1, .al-c-telaio__tondo-2, .al-comune__tondo-10, .al-comune__tondo-12, .al-comune__tondo-2, .al-comune__tondo-7, .al-conf__vai, .al-cupola__anello, .al-cupola__mirino, .al-cupola__pianeta, .al-cupola__sole, .al-cupola__tu-punto, .al-mappa__posto, .al-mappa__sito, .al-mappa__tu, .al-misure__tondo-2, .al-nuvoletta-grafico-segno, .al-piano__tondo-4, .al-piano__tondo-7, .al-prog__tondo-3, .al-prog__tondo-4, .al-prog__tondo-6, .al-sis__strato-2, .al-sis__tondo-1, .al-sis__tondo-10, .al-sis__tondo-11, .al-sis__tondo-13, .al-torre__tondo-1, .al-tondo @layer pagine` regola: (di Design, senza commento)
-- `.al-c-misure-frame__tondo-10, .al-comune__riga-41, .al-comune__riga-44, .al-comune__tondo-10, .al-conf__blocco-2, .al-cupola__pianeta, .al-misure__pillola-2, .al-notti__barrette, .al-nuvoletta-grafico-segno, .al-piano__strato-8, .al-plan__tondo-6, .al-sel__sposta-barra, .al-imp__mese::before, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-h="s-3"] @layer pagine` regola: Planner · round mark in "ore di posa · dati simulati" · default
+- `.al-c-misure-frame__tondo-10, .al-comune__riga-41, .al-comune__riga-44, .al-comune__tondo-10, .al-conf__blocco-2, .al-cupola__pianeta, .al-misure__pillola-2, .al-notti__barrette, .al-nuvoletta-grafico-segno, .al-piano__strato-8, .al-plan__tondo-6, .al-imp__mese::before, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-h="s-3"] @layer pagine` regola: Planner · round mark in "ore di posa · dati simulati" · default
 - `.al-c-misure-frame__tondo-10, .al-comune__tondo-10, .al-cupola__pianeta, .al-nuvoletta-grafico-segno, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="s-3"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-modulo__blocco-10, .al-c-modulo__blocco-3 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-c-modulo__blocco-6, .al-c-modulo__blocco-8 @layer ritocchi` regola: (di Design, senza commento)
@@ -15595,14 +14844,14 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-modulo__colonna-1[data-schema="chiaro"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-modulo__colonna-1[data-schema="scuro"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-modulo__colonna-3 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-modulo__colonna-3:hover, .al-riga-elenco[data-evidenza="true"], .al-c-misure-frame__riga-6, .al-sel__sposta @layer pagine` regola: (di Design, senza commento)
+- `.al-c-modulo__colonna-3:hover, .al-riga-elenco[data-evidenza="true"], .al-c-misure-frame__riga-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-modulo__colonna-4.al-separato @layer pagine` regola: (di Design, senza commento)
 - `.al-c-modulo__conferma, .al-entra @layer pagine` regola: Settings · fields frame selection · off
 - `.al-c-modulo__conferma-si[aria-busy="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-modulo__conferma-testo, .al-comune__testo-74, .al-piano__blocco-26, .al-plan__mostra-pannello, .al-prog__blocco-10, .al-prog__blocco-10--elimina, .al-campo.al-arch__blocco-5, .al-campo.al-imp__blocco-9 @layer pagine` regola: Night plan · block in "Togli dal piano" · default
 - `.al-c-modulo__elimina-l, .al-comune__testo-47, .al-dash__testo-5, .al-imp__riga-7, .al-mappa__posto, .al-meteo__testo-3, .al-piano__riga-31, .al-piano__testo-25 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-modulo__elimina-l, .al-imp__nas-voce @layer pagine` regola: (di Design, senza commento)
-- `.al-c-modulo__elimina-l, .al-piano__riga-37, .al-piano__testo-25, .al-prog__menu-voce[data-elimina="true"], .al-tinta--male @layer pagine` regola: Sky list component · block · default
+- `.al-c-modulo__elimina-l, .al-piano__riga-37, .al-piano__testo-25, .al-tinta--male, .al-prog__menu-voce[data-elimina="true"] @layer pagine` regola: Sky list component · block · default
 - `.al-c-modulo__elimina-l--spento, .al-c-riepilogo__colonna-2, .al-comune__grafico-1, .al-grafico-ore__asse, .al-grafico-ore__luce, .al-piano__testo-15, .al-plan__ora--sotto, .al-prog__blocco-7, .al-prog__testo-11, .al-ric__imp-quando, .al-sis__blocco-2, .al-sis__testo-11, .al-treno__filo, .al-tinta--tenue @layer pagine` regola: (di Design, senza commento)
 - `.al-c-modulo__elimina-l--spento, .al-c-scelta-tema__modi .al-scelta__voce[aria-disabled="true"] @layer pagine` regola: Summary component · arrow · disabled
 - `.al-c-modulo__elimina-l--spento:hover, .al-c-modulo__elimina-l @layer pagine` regola: (di Design, senza commento)
@@ -15629,10 +14878,10 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-12, .al-c-planner-solare__strato-24, .al-c-planner-solare__strato-25, .al-c-planner-solare__strato-26, .al-piano__strato-13[data-attuale="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-eventi__strato-11, .al-c-planner-eventi__strato-13, .al-c-planner-solare__strato-27, .al-c-telaio__notte, .al-plan__strato-43, .al-plan__strato-44, .al-plan__strato-45, .al-plan__strato-46, .al-plan__strato-5, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="z-400"] @layer pagine` regola: (di Design, senza commento)
-- `.al-c-planner-eventi__strato-11, .al-c-planner-solare__colonna-31, .al-c-planner-solare__strato-24, .al-imp__oz-lista, .al-plan__blocco-5, .al-plan__colonna-2, .al-plan__colonna-5, .al-plan__strato-46, .al-plan__strato-7, .al-sel__colonna-6 @layer pagine` regola: Settings · list horizon · default
+- `.al-c-planner-eventi__strato-11, .al-c-planner-solare__colonna-31, .al-c-planner-solare__strato-24, .al-imp__oz-lista, .al-plan__blocco-5, .al-plan__colonna-2, .al-plan__colonna-5, .al-plan__strato-46, .al-plan__strato-7 @layer pagine` regola: Settings · list horizon · default
 - `.al-c-planner-eventi__strato-3, .al-c-planner-solare__strato-13, .al-plan__blocco-2, .al-plan__fondo-inquadratura @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-eventi__strato-3, .al-c-planner-solare__strato-13, .al-plan__fondo-inquadratura @layer pagine` regola: (di Design, senza commento)
-- `.al-c-planner-eventi__strato-4, .al-c-planner-solare__strato-14, .al-grafico-ore__area, .al-imp__orizzonte, .al-piano__strato-13, .al-sel__blocco-11, .al-treno__pezzo @layer pagine` regola: Settings · horizon editor · dial takes the pointer, ring when focused
+- `.al-c-planner-eventi__strato-4, .al-c-planner-solare__strato-14, .al-grafico-ore__area, .al-imp__orizzonte, .al-piano__strato-13, .al-treno__pezzo @layer pagine` regola: Settings · horizon editor · dial takes the pointer, ring when focused
 - `.al-c-planner-eventi__strato-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-eventi__strato-7, .al-c-planner-solare__strato-17, .al-conf__colonna-1, .al-plan__strato-33 @layer pagine` regola: Equipment · setup mark · not stated in files
 - `.al-c-planner-eventi__strato-7, .al-c-planner-solare__strato-17, .al-plan__strato-33 @layer pagine` regola: (di Design, senza commento)
@@ -15647,7 +14896,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-planner-solare__blocco-3 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-c-planner-solare__blocco-3, .al-c-planner-solare__blocco-4 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-c-planner-solare__blocco-5 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-c-planner-solare__colonna-18, .al-dash__blocco-6, .al-plan__colonna-17, .al-sel__blocco-24 @layer pagine` regola: Planner solar component · column "Rotazione" · default
+- `.al-c-planner-solare__colonna-18, .al-dash__blocco-6, .al-plan__colonna-17 @layer pagine` regola: Planner solar component · column "Rotazione" · default
 - `.al-c-planner-solare__colonna-25 @layer pagine` regola: Planner solar component · column in "Adesso" · default
 - `.al-c-planner-solare__colonna-31, .al-imp__oz-lista @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__curva @layer pagine` regola: (di Design, senza commento)
@@ -15659,13 +14908,13 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-planner-solare__foto, .al-plan__foto-aladin @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__foto[data-luna="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__macchia @layer pagine` regola: (di Design, senza commento)
-- `.al-c-planner-solare__macchia, .al-c-planner-solare__ora-segno, .al-c-planner-solare__ore, .al-c-planner-solare__strato-15, .al-c-telaio__segno-avviso, .al-comune__riga-37, .al-cupola__cardinale, .al-cupola__corpo-nome, .al-cupola__costellazione, .al-cupola__eclittica, .al-cupola__nome-campo, .al-cupola__numero, .al-cupola__oggetto, .al-cupola__ore, .al-cupola__pianeta-nome, .al-cupola__sigla, .al-cupola__stella, .al-cupola__tu-nome, .al-dash__kp-giorni, .al-dash__kp-segno, .al-dash__mini-legenda, .al-dash__mini-testa, .al-dash__riga-5, .al-dash__ripresa-tratto, .al-dash__scala, .al-dash__soglia-nota, .al-grafico-ore__asse, .al-grafico-ore__luce, .al-imp__mese, .al-mappa__nome, .al-meteo__asse-misura, .al-meteo__mancanti, .al-meteo__riga-5, .al-meteo__tendenza-nota, .al-meteo__testo-6, .al-piano__riga-37, .al-plan__strato-39, .al-prog__strato-2, .al-prog__testo-25, .al-prog__tondo-6, .al-sel__riga-30, .al-sel__testo-31, .al-sis__colonna-25, .al-treno__nome, .al-treno__numero, .al-ric__tabella th @layer pagine` regola: (di Design, senza commento)
-- `.al-c-planner-solare__macchia, .al-dash__ripresa-tratto, .al-grafico-ore__area, .al-meteo__mancanti, .al-piano__strato-10, .al-sis__blocco-5, .al-sis__campione--r2, .al-torre__testo-17, .al-stat__grafico-2:focus-visible, [role="group"][tabindex="0"]:focus-visible, [role="table"][tabindex="0"]:focus-visible, .al-angolo-2 @layer pagine` regola: Statistics · chart, [role="group"][tabindex="0"]:focus-visible, [role="table"][tabindex="0"]:focus-visible · keyboard focus / keyboard focus, in group and 3 more
-- `.al-c-planner-solare__macchia, .al-meteo__blocco-5, .al-sel__colonna-17, .al-stat__blocco-14 @layer pagine` regola: Weather · block in data new · default
+- `.al-c-planner-solare__macchia, .al-c-planner-solare__ora-segno, .al-c-planner-solare__ore, .al-c-planner-solare__strato-15, .al-c-telaio__segno-avviso, .al-comune__riga-37, .al-cupola__cardinale, .al-cupola__corpo-nome, .al-cupola__costellazione, .al-cupola__eclittica, .al-cupola__nome-campo, .al-cupola__numero, .al-cupola__oggetto, .al-cupola__ore, .al-cupola__pianeta-nome, .al-cupola__sigla, .al-cupola__stella, .al-cupola__tu-nome, .al-dash__kp-giorni, .al-dash__kp-segno, .al-dash__mini-legenda, .al-dash__mini-testa, .al-dash__riga-5, .al-dash__ripresa-tratto, .al-dash__scala, .al-dash__soglia-nota, .al-grafico-ore__asse, .al-grafico-ore__luce, .al-imp__mese, .al-mappa__nome, .al-meteo__asse-misura, .al-meteo__mancanti, .al-meteo__riga-5, .al-meteo__tendenza-nota, .al-meteo__testo-6, .al-piano__riga-37, .al-plan__strato-39, .al-prog__strato-2, .al-prog__testo-25, .al-prog__tondo-6, .al-sis__colonna-25, .al-treno__nome, .al-treno__numero, .al-ric__tabella th @layer pagine` regola: (di Design, senza commento)
+- `.al-c-planner-solare__macchia, .al-dash__ripresa-tratto, .al-grafico-ore__area, .al-meteo__mancanti, .al-piano__strato-10, .al-sis__blocco-5, .al-sis__campione--r2, .al-torre__testo-17, .al-angolo-2, .al-stat__grafico-2:focus-visible, [role="group"][tabindex="0"]:focus-visible, [role="table"][tabindex="0"]:focus-visible @layer pagine` regola: Statistics · chart, [role="group"][tabindex="0"]:focus-visible, [role="table"][tabindex="0"]:focus-visible · keyboard focus / keyboard focus, in group and 3 more
+- `.al-c-planner-solare__macchia, .al-meteo__blocco-5, .al-stat__blocco-14 @layer pagine` regola: Weather · block in data new · default
 - `.al-c-planner-solare__macchia, .al-piano__strato-11, .al-plan__strato-2, .al-plan__strato-46 > .al-plan__colonna-34 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__ora-segno @layer pagine` regola: (di Design, senza commento)
-- `.al-c-planner-solare__ora-segno, .al-conf__blocco-2, .al-sis__strato-2, .al-sis__tondo-10, .al-plan__testo-56[data-stato~="buono"], .al-imp__mese--fatto::before, .al-fondo--accento @layer pagine` regola: (di Design, senza commento)
-- `.al-c-planner-solare__ora-segno, .al-cupola__numero, .al-mappa__posto, .al-plan__colonna-28[data-stato~="buono"], .al-peso-700 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-planner-solare__ora-segno, .al-conf__blocco-2, .al-sis__strato-2, .al-sis__tondo-10, .al-fondo--accento, .al-plan__testo-56[data-stato~="buono"], .al-imp__mese--fatto::before @layer pagine` regola: (di Design, senza commento)
+- `.al-c-planner-solare__ora-segno, .al-cupola__numero, .al-mappa__posto, .al-peso-700, .al-plan__colonna-28[data-stato~="buono"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__ora-segno[data-segno="adesso"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__ora-segno[data-segno="adesso"], .al-c-telaio__tondo-2, .al-misure__tondo-2--testo @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__ora-segno[data-segno="adesso"], .al-prog__tondo-6.al-prog__tondo-6--elimina @layer pagine` regola: (di Design, senza commento)
@@ -15674,7 +14923,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-planner-solare__riga-38 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__riga-52, .al-conf__riga-13, .al-piano__riga-8 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__scena--disegno, .al-c-telaio__riga-3, .al-cupola__disegno, .al-dash__sole, .al-imp__grafico-1, .al-imp__orizzonte, .al-piano__grafico-1, .al-prog__riga-17, .al-plan__grafico-1, .al-plan__grafico-2, .al-stat__grafico-1, .al-stat__grafico-2, .al-torre__grafico @layer pagine` regola: Statistics · chart · default
-- `.al-c-planner-solare__strato-13, .al-cupola, .al-piano__strato-13, .al-plan__fondo-inquadratura, .al-sel__blocco-11 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-planner-solare__strato-13, .al-cupola, .al-piano__strato-13, .al-plan__fondo-inquadratura @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__strato-13, .al-plan__fondo-inquadratura @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__strato-15 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-planner-solare__strato-15, .al-c-telaio__riga-1, .al-torre__testo-17 @layer pagine` regola: (di Design, senza commento)
@@ -15692,8 +14941,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-riepilogo__centro-1, .al-imp__mesi, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-griglia="colonne-12"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-riepilogo__centro-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-riepilogo__colonna-2 @layer pagine` regola: Planner events component · text in "Dettagli" · default
-- `.al-c-riepilogo__colonna-2, .al-plan__griglia-7, .al-plan__strato-47, .al-sel__centro-5 @layer pagine` regola: Planner events component · row button · default
-- `.al-c-riepilogo__colonna-2, .al-sel__colonna-21 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-riepilogo__colonna-2, .al-plan__griglia-7, .al-plan__strato-47 @layer pagine` regola: Planner events component · row button · default
 - `.al-c-riepilogo__colonna-2[aria-selected="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-riepilogo__colonna-5 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-riepilogo__colonna-5, .al-c-riepilogo__colonna-8, .al-notti__blocco-8, .al-notti__riga-10 @layer pagine` regola: Nights · block in "tutto l'archivio" · default
@@ -15701,7 +14949,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-riepilogo__griglia-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-riepilogo__griglia-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-riepilogo__griglia-3, .al-notti__griglia-3 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-riepilogo__griglia-4, .al-sel__centro-2, .al-torre__piano @layer pagine` regola: (di Design, senza commento)
+- `.al-c-riepilogo__griglia-4, .al-torre__piano @layer pagine` regola: (di Design, senza commento)
 - `.al-c-riepilogo__progetto @layer pagine` regola: (di Design, senza commento)
 - `.al-c-riepilogo__progetto, .al-imp__blocco-12, .al-ric__dettaglio @layer pagine` regola: (di Design, senza commento)
 - `.al-c-riepilogo__testa-destra, .al-c-riepilogo__testa-stato, .al-dash__riga-10, .al-plan__strato-39, .al-stat__colonna-14, .al-stat__riga-29, .al-stat__riga-30 @layer pagine` regola: (di Design, senza commento)
@@ -15729,13 +14977,13 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-telaio__blocco-2[data-pieno="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-telaio__blocco-2[data-sfondo="pagina"], .al-sis__blocco-1, .al-sis__colonna-12 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-telaio__cerca-t @layer pagine @container al-testa (max-width: 1199px)` regola: (di Design, senza commento)
-- `.al-c-telaio__colonna-1 .al-misure__blocco-2, .al-c-planner-eventi__colonna-12, .al-c-planner-solare__colonna-22, .al-plan__colonna-5, .al-sel__riga-40 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-telaio__colonna-1, .al-misure__blocco-2, .al-sis__colonna-1, .al-sis__riquadro-1, .al-c-cerca[data-formato^="telefono"], .al-c-telaio__blocco-2[data-sfondo="telaio"], .al-fondo--telaio @layer pagine` regola: (di Design, senza commento)
+- `.al-c-telaio__colonna-1 .al-misure__blocco-2, .al-c-planner-eventi__colonna-12, .al-c-planner-solare__colonna-22, .al-plan__colonna-5 @layer pagine` regola: (di Design, senza commento)
+- `.al-c-telaio__colonna-1, .al-misure__blocco-2, .al-sis__colonna-1, .al-sis__riquadro-1, .al-fondo--telaio, .al-c-cerca[data-formato^="telefono"], .al-c-telaio__blocco-2[data-sfondo="telaio"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-telaio__colonna-1, .al-sis__colonna-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-telaio__notte @layer pagine` regola: (di Design, senza commento)
 - `.al-c-telaio__notte, .al-piano__strato-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-c-telaio__notte, .al-plan__strato-36 @layer pagine` regola: (di Design, senza commento)
-- `.al-c-telaio__notte-l, .al-comune__blocco-5, .al-sel__blocco-22, .al-sel__colonna-14 @layer pagine` regola: Statistics · text in "Stagioni" · default
+- `.al-c-telaio__notte-l, .al-comune__blocco-5 @layer pagine` regola: Statistics · text in "Stagioni" · default
 - `.al-c-telaio__notte-riga @layer pagine` regola: (di Design, senza commento)
 - `.al-c-telaio__notte-testa, .al-dash__riga-18, .al-imp__riga-22, .al-imp__riga-9 @layer pagine` regola: Settings · text "Luna" · default
 - `.al-c-telaio__riga-1 @layer pagine` regola: App frame component · row "AstroLog" · default
@@ -15758,9 +15006,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-c-telaio__tondo-1, .al-conf__vai, .al-prog__tondo-4, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="s-7"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-telaio__tondo-2, .al-comune__tondo-7, .al-imp__blocco-6, .al-misure__tondo-2, .al-plan__testo-40, .al-plan__tondo-10, .al-plan__tondo-13, .al-sis__tondo-13, .al-stat__blocco-20, .al-stat__blocco-9, .al-stat__riquadro-1, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-h="s-4"] @layer pagine` regola: (di Design, senza commento)
 - `.al-c-telaio__tondo-2, .al-comune__tondo-7, .al-meteo__blocco-3, .al-misure__tondo-2, .al-plan__tondo-10, .al-plan__tondo-13, .al-sis__tondo-13, .al-stat__blocco-20, .al-stat__blocco-9, .al-stat__riquadro-1, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="s-4"] @layer pagine` regola: Planner · round mark in create · default
-- `.al-c-vista-frame__scia @layer pagine` regola: Frame selection · trail · default
-- `.al-c-vista-frame__strato @layer pagine` regola: (di Design, senza commento)
-- `.al-c-vista-frame__tondo-1, .al-c-vista-frame__tondo-2 @layer pagine` regola: Frame selection · round mark in "Ingrandimento", round mark "Schermo intero" · default
 - `.al-calendario [data-tinta="buona"], .al-pillola--buona, .al-segno--buona, .al-tessera--buona @layer pezzi` regola: (di Design, senza commento)
 - `.al-calendario [data-tinta="buona"], .al-tessera__valore[data-esito="ok"], .al-pillola--buona, .al-segno--buona, .al-tessera--buona @layer pezzi` regola: v138 · Avviso: il segno prende i colori dal foglio
 - `.al-calendario [data-tinta="incerta"], .al-ore-provvisorie.al-ore-provvisorie--non-trovate, .al-tessera__valore[data-esito="inc"], .al-pillola--incerta, .al-segno--avviso, .al-tessera--incerta @layer pezzi` regola: shared · provisional hours · default: Dashboard, Projects
@@ -15781,7 +15026,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-calendario__freccia @layer pezzi` regola: (di Design, senza commento)
 - `.al-calendario__freccia, .al-interruttore__binario @layer pezzi` regola: (di Design, senza commento)
 - `.al-calendario__freccia[aria-disabled="true"], .al-quartili__banda @layer pezzi` regola: (di Design, senza commento)
-- `.al-calendario__giorno, .al-calendario__segno, .al-campo, .al-eventi__riga, .al-finestra__pannello, .al-legenda__valore, .al-pannello, .al-pillola, .al-pillola--contorno, .al-pillola--contorno-accento, .al-scelta__voce, .al-segno--carta-2, .al-segno--mancante, .al-segno--neutra, .al-tendina, .al-tessera, select.al-tendina @layer pezzi` regola: Frame selection · count in filters · default
+- `.al-calendario__giorno, .al-calendario__segno, .al-campo, .al-eventi__riga, .al-finestra__pannello, .al-legenda__valore, .al-pannello, .al-pillola, .al-pillola--contorno, .al-pillola--contorno-accento, .al-scelta__voce, .al-segno--mancante, .al-segno--neutra, .al-tendina, .al-tessera, select.al-tendina @layer pezzi` regola: Frame selection · count in filters · default
 - `.al-calendario__giorno, .al-eventi__asse, .al-eventi__segno, .al-foglio__freccia, .al-grafico-misura__gruppi, .al-grafico-notte__cornice, .al-imp__orizzonte-disegno, .al-interruttore__binario, .al-mesi__colonna, .al-quartili @layer pezzi` regola: Archive · project link button · default
 - `.al-calendario__giorno, .al-eventi__riga, .al-tessera--fissa, .al-scelta__voce[aria-disabled="true"], .al-scelta--risposta .al-scelta__voce[aria-disabled="true"], .al-scelta--spunta .al-scelta__voce[aria-disabled="true"] @layer pezzi` regola: (di Design, senza commento)
 - `.al-calendario__giorno, .al-interruttore__binario, .al-pillola--acapo @layer pezzi` regola: shared · switch · keyboard focus: Pill choice component, Planner, Planner solar component, Projects, Services section component
@@ -15810,13 +15055,12 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-campo--numero, .al-riquadro__valore, .al-testo--a-destra, .al-campo--numero.al-campo @layer pezzi` regola: Menu · testo-5 · default
 - `.al-campo--numero.al-campo, .al-campo--numero, .al-ore-provvisorie @layer pezzi` regola: (di Design, senza commento)
 - `.al-campo--stretto @layer pezzi` regola: (di Design, senza commento)
-- `.al-campo.al-avvio__blocco-6, .al-campo.al-c-planner-solare__blocco-27, .al-campo.al-conf__blocco-13, .al-campo.al-piano__blocco-9, .al-campo.al-sel__blocco-19, .al-tendina.al-stat__blocco-12, .al-treno__voce-tasto > .al-testo--una-riga, .al-arch__blocco-11, .al-arch__blocco-12, .al-arch__carta-corpo, .al-attr__blocco-5, .al-attr__centro-1, .al-attr__centro-2, .al-attr__centro-3, .al-attr__centro-4, .al-attr__colonna-1, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-12, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-17, .al-attr__colonna-18, .al-attr__colonna-19, .al-attr__colonna-23, .al-attr__colonna-24, .al-attr__colonna-26, .al-attr__colonna-5, .al-attr__colonna-6, .al-attr__colonna-7, .al-attr__colonna-8, .al-attr__griglia-1, .al-attr__griglia-2, .al-attr__legenda-nome, .al-attr__legenda-riga, .al-attr__riga-14, .al-attr__riga-26, .al-attr__riga-6, .al-avvio__centro-3, .al-avvio__colonna-14, .al-avvio__colonna-15, .al-avvio__colonna-18, .al-avvio__colonna-2, .al-avvio__colonna-22, .al-avvio__colonna-8, .al-avvio__colonna-9, .al-c-avanzamento__filtri, .al-c-carta__blocco-1, .al-c-misure-frame__blocco-6, .al-c-misure-frame__blocco-9, .al-c-misure-frame__centro-2, .al-c-misure-frame__centro-4, .al-c-misure-frame__colonna-1, .al-c-misure-frame__colonna-11, .al-c-misure-frame__colonna-14, .al-c-misure-frame__colonna-16, .al-c-misure-frame__colonna-19, .al-c-misure-frame__colonna-6, .al-c-misure-frame__colonna-7, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-20, .al-c-misure-frame__riga-28, .al-c-modulo__blocco-2, .al-c-modulo__blocco-7, .al-c-modulo__centro-3, .al-c-modulo__colonna-1, .al-c-modulo__colonna-4, .al-c-modulo__griglia-1, .al-c-modulo__riga-4, .al-c-planner-eventi__colonna-10, .al-c-planner-solare__colonna-27, .al-c-planner-solare__riga-38, .al-c-riepilogo__blocco-4, .al-c-riepilogo__colonna-10, .al-c-riepilogo__colonna-12, .al-c-riepilogo__colonna-5, .al-c-riepilogo__periodo, .al-c-riepilogo__periodo-s, .al-c-riepilogo__strum-testo, .al-c-riepilogo__testa-destra, .al-c-ripresa__blocco-1, .al-c-scelta-tema__colonna-1, .al-c-telaio__blocco-2, .al-c-telaio__notte-ancora, .al-c-telaio__notte-v, .al-c-telaio__riga-6, .al-c-telaio__riga-7, .al-c-telaio__stanotte-sito, .al-c-telaio__testa, .al-comune__blocco-4, .al-comune__centro-2, .al-comune__colonna-1, .al-comune__colonna-10, .al-comune__riga-11, .al-comune__riga-12, .al-conf__blocco-12, .al-conf__blocco-9, .al-conf__centro-1, .al-conf__centro-2, .al-conf__centro-3, .al-conf__centro-4, .al-conf__colonna-1, .al-conf__colonna-11, .al-conf__colonna-12, .al-conf__colonna-16, .al-conf__colonna-18, .al-conf__colonna-2, .al-conf__colonna-7, .al-conf__fin, .al-conf__riga-19, .al-dash__colonna-13, .al-dash__colonna-7, .al-imp__blocco-16, .al-imp__blocco-17, .al-imp__cielo-riga, .al-imp__colonna-12, .al-imp__oz-voce-t, .al-imp__pila, .al-imp__sel-campi, .al-meteo__colonna-10, .al-meteo__colonna-12, .al-meteo__colonna-13, .al-misure__centro-2, .al-misure__colonna-1, .al-misure__colonna-13, .al-misure__colonna-6, .al-misure__colonna-8, .al-notti__colonna-4, .al-notti__colonna-7, .al-notti__riga-5, .al-notti__sito, .al-notti__sito-fonte, .al-notti__sito-nome, .al-piano__blocco-19, .al-piano__riga-8, .al-plan__colonna-14, .al-plan__colonna-75, .al-plan__mostra, .al-plan__riga-26, .al-prog__blocco-14, .al-prog__colonna-19, .al-prog__colonna-6, .al-prog__colonna-9, .al-prog__ordine, .al-prog__stelle-testo, .al-sel__centro-1, .al-sel__centro-3, .al-sel__colonna-1, .al-sel__colonna-10, .al-sel__colonna-18, .al-sel__colonna-5, .al-sel__riga-30, .al-sel__riga-5, .al-sis__blocco-9, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-8, .al-stat__blocco-17, .al-stat__colonna-10, .al-stat__colonna-13, .al-stat__colonna-14, .al-stat__colonna-4, .al-stat__riga-28, .al-stat__tendina-280, .al-stat__tendina-larga, .al-treno__voce, .al-treno__voce-tasto, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-10, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-39 @layer pagine` regola: (di Design, senza commento)
+- `.al-campo.al-avvio__blocco-6, .al-campo.al-c-planner-solare__blocco-27, .al-campo.al-conf__blocco-13, .al-campo.al-piano__blocco-9, .al-tendina.al-stat__blocco-12, .al-treno__voce-tasto > .al-testo--una-riga, .al-arch__blocco-11, .al-arch__blocco-12, .al-arch__carta-corpo, .al-attr__blocco-5, .al-attr__centro-1, .al-attr__centro-2, .al-attr__centro-3, .al-attr__centro-4, .al-attr__colonna-1, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-12, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-17, .al-attr__colonna-18, .al-attr__colonna-19, .al-attr__colonna-23, .al-attr__colonna-24, .al-attr__colonna-26, .al-attr__colonna-5, .al-attr__colonna-6, .al-attr__colonna-7, .al-attr__colonna-8, .al-attr__griglia-1, .al-attr__griglia-2, .al-attr__legenda-nome, .al-attr__legenda-riga, .al-attr__riga-14, .al-attr__riga-26, .al-attr__riga-6, .al-avvio__centro-3, .al-avvio__colonna-14, .al-avvio__colonna-15, .al-avvio__colonna-18, .al-avvio__colonna-2, .al-avvio__colonna-22, .al-avvio__colonna-8, .al-avvio__colonna-9, .al-c-avanzamento__filtri, .al-c-carta__blocco-1, .al-c-misure-frame__blocco-6, .al-c-misure-frame__blocco-9, .al-c-misure-frame__centro-2, .al-c-misure-frame__centro-4, .al-c-misure-frame__colonna-1, .al-c-misure-frame__colonna-11, .al-c-misure-frame__colonna-14, .al-c-misure-frame__colonna-16, .al-c-misure-frame__colonna-19, .al-c-misure-frame__colonna-6, .al-c-misure-frame__colonna-7, .al-c-misure-frame__riga-2, .al-c-misure-frame__riga-20, .al-c-misure-frame__riga-28, .al-c-modulo__blocco-2, .al-c-modulo__blocco-7, .al-c-modulo__centro-3, .al-c-modulo__colonna-1, .al-c-modulo__colonna-4, .al-c-modulo__griglia-1, .al-c-modulo__riga-4, .al-c-planner-eventi__colonna-10, .al-c-planner-solare__colonna-27, .al-c-planner-solare__riga-38, .al-c-riepilogo__blocco-4, .al-c-riepilogo__colonna-10, .al-c-riepilogo__colonna-12, .al-c-riepilogo__colonna-5, .al-c-riepilogo__periodo, .al-c-riepilogo__periodo-s, .al-c-riepilogo__strum-testo, .al-c-riepilogo__testa-destra, .al-c-ripresa__blocco-1, .al-c-scelta-tema__colonna-1, .al-c-telaio__blocco-2, .al-c-telaio__notte-ancora, .al-c-telaio__notte-v, .al-c-telaio__riga-6, .al-c-telaio__riga-7, .al-c-telaio__stanotte-sito, .al-c-telaio__testa, .al-comune__blocco-4, .al-comune__centro-2, .al-comune__colonna-1, .al-comune__colonna-10, .al-comune__riga-11, .al-comune__riga-12, .al-conf__blocco-12, .al-conf__blocco-9, .al-conf__centro-1, .al-conf__centro-2, .al-conf__centro-3, .al-conf__centro-4, .al-conf__colonna-1, .al-conf__colonna-11, .al-conf__colonna-12, .al-conf__colonna-16, .al-conf__colonna-18, .al-conf__colonna-2, .al-conf__colonna-7, .al-conf__fin, .al-conf__riga-19, .al-dash__colonna-13, .al-dash__colonna-7, .al-imp__blocco-16, .al-imp__blocco-17, .al-imp__cielo-riga, .al-imp__colonna-12, .al-imp__oz-voce-t, .al-imp__pila, .al-imp__sel-campi, .al-meteo__colonna-10, .al-meteo__colonna-12, .al-meteo__colonna-13, .al-misure__centro-2, .al-misure__colonna-1, .al-misure__colonna-13, .al-misure__colonna-6, .al-misure__colonna-8, .al-notti__colonna-4, .al-notti__colonna-7, .al-notti__riga-5, .al-notti__sito, .al-notti__sito-fonte, .al-notti__sito-nome, .al-piano__blocco-19, .al-piano__riga-8, .al-plan__colonna-14, .al-plan__colonna-75, .al-plan__mostra, .al-plan__riga-26, .al-prog__blocco-14, .al-prog__colonna-19, .al-prog__colonna-6, .al-prog__colonna-9, .al-prog__ordine, .al-prog__stelle-testo, .al-sis__blocco-9, .al-sis__colonna-12, .al-sis__colonna-15, .al-sis__colonna-22, .al-sis__colonna-27, .al-sis__colonna-28, .al-sis__colonna-4, .al-sis__colonna-8, .al-stat__blocco-17, .al-stat__colonna-10, .al-stat__colonna-13, .al-stat__colonna-14, .al-stat__colonna-4, .al-stat__riga-28, .al-stat__tendina-280, .al-stat__tendina-larga, .al-treno__voce, .al-treno__voce-tasto, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-10, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-39 @layer pagine` regola: (di Design, senza commento)
 - `.al-campo.al-imp__blocco-13, .al-imp__sel-formula, .al-notti__colonna-2, .al-prog__menu @layer pagine` regola: Settings · field · default
-- `.al-campo.al-imp__blocco-19, .al-tendina.al-sel2__riga-1, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="z-80"] @layer pagine` regola: Progress component · round mark "delle ore" in small root · default
+- `.al-campo.al-imp__blocco-19, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="z-80"] @layer pagine` regola: Progress component · round mark "delle ore" in small root · default
 - `.al-campo.al-imp__blocco-4 @layer pagine` regola: Settings · field · default
-- `.al-campo.al-imp__coord, .al-tendina.al-sel__blocco-20, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="z-128"], .al-plan__tondo-6 @layer pagine` regola: Frame selection · dropdown · default
+- `.al-campo.al-imp__coord, :is(.al-c-scheletro__blocco-2, .al-c-scheletro__blocco-2 *)[data-w="z-128"], .al-plan__tondo-6 @layer pagine` regola: Frame selection · dropdown · default
 - `.al-campo.al-imp__mpc @layer pagine` regola: (di Design, senza commento)
-- `.al-campo.al-sel__blocco-17, .al-imp__sel-numero @layer pagine` regola: (di Design, senza commento)
 - `.al-campo:focus-visible, .al-tendina:focus-visible, .al-segno--anello @layer pezzi` regola: Form component · column in "Tipo" · hover
 - `.al-campo[aria-invalid="true"], .al-tendina[aria-invalid="true"] @layer pezzi` regola: shared · field, dropdown · aria-invalid=true: 19 pages and components
 - `.al-carattere` regola: Research report · figures on one line, whatever the letters
@@ -15831,17 +15075,17 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-comune__centro-3[data-vista="carosello"] @layer ritocchi` regola: (di Design, senza commento)
 - `.al-comune__chiudi @layer pagine` regola: (di Design, senza commento)
 - `.al-comune__griglia-1, .al-dash__griglia-12 @layer pagine` regola: (di Design, senza commento)
-- `.al-comune__griglia-4, .al-misure__centro-1--produzione, .al-misure__centro-2--stati, .al-sel__centro-4--angoli @layer pagine` regola: Frame selection · corners center · default
+- `.al-comune__griglia-4, .al-misure__centro-1--produzione, .al-misure__centro-2--stati @layer pagine` regola: Frame selection · corners center · default
 - `.al-comune__griglia-5, .al-dash__griglia-11 @layer pagine` regola: (di Design, senza commento)
-- `.al-comune__griglia-5.al-dash__blocco-15, .al-plan__griglia-7, .al-sel__griglia-2, .al-sis__griglia-3 @layer pagine` regola: (di Design, senza commento)
+- `.al-comune__griglia-5.al-dash__blocco-15, .al-plan__griglia-7, .al-sis__griglia-3 @layer pagine` regola: (di Design, senza commento)
 - `.al-comune__riga-36 @layer pagine` regola: (di Design, senza commento)
 - `.al-comune__riga-37, .al-comune__testo-30, .al-comune__testo-41, .al-comune__testo-47, .al-tinta--prot-tenue @layer pagine` regola: shared · text "Sul grafico" · default: Frame selection, Statistics, Weather
 - `.al-comune__riga-57, .al-sottolinea @layer pagine` regola: Night sky chart component · text button · default
 - `.al-comune__riga-64, .al-imp__riga-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-comune__strato-3, .al-piano__strato-4, .al-piano__strato-5, .al-piano__strato-8, .al-piano__strato-9, .al-piano__strato-11, .al-piano__strato-12, .al-piano__strato-15, .al-piano__strato-16 @layer ritocchi` regola: Piano della notte desktop (44.4.2): the board's layers placed by the page, --piano-l/-w as the blocks; tints by data-k, as strato-7
-- `.al-comune__testo-14, .al-comune__testo-31, .al-imp__oz-errore, .al-imp__sel-sotto, .al-meteo__testo-5, .al-piano__cambiato, .al-piano__riga-37, .al-plan__strato-39, .al-plan__testo-147, .al-prog__stelle-testo, .al-sel__blocco-22, .al-sis__blocco-2, .al-ric__cit dd @layer pagine` regola: v135 · Scala dei testi (design system). Un testo prende al-testo + una dimensione; poi, se serve, il peso, il tono e la riga. Dimensioni: --micro 11 · --nota 12 · --piccolo 13 · --testo 14 · --medio 16 · --grande 18 · --titolo 22 · --titolo-grande 28 · --numero 34 · --numero-grande 44 · --numero-enorme 64. Peso: --leggero 300 (i numeri lo sono gia') · --normale 400 · --forte 600. Tono: --tenue, --pieno (colore del testo). Riga: --compatto (interlinea 1,05: numeri e etichette strette) · --una-riga (con i puntini) · --di-fila (non va a capo).
-- `.al-comune__tondo-2, .al-c-vista-frame__tondo-1, .al-c-vista-frame__tondo-2, .al-sis__tondo-10, .al-sis__tondo-11 @layer pagine` regola: (di Design, senza commento)
+- `.al-comune__testo-14, .al-comune__testo-31, .al-imp__oz-errore, .al-imp__sel-sotto, .al-meteo__testo-5, .al-piano__cambiato, .al-piano__riga-37, .al-plan__strato-39, .al-plan__testo-147, .al-prog__stelle-testo, .al-sis__blocco-2, .al-ric__cit dd @layer pagine` regola: v135 · Scala dei testi (design system). Un testo prende al-testo + una dimensione; poi, se serve, il peso, il tono e la riga. Dimensioni: --micro 11 · --nota 12 · --piccolo 13 · --testo 14 · --medio 16 · --grande 18 · --titolo 22 · --titolo-grande 28 · --numero 34 · --numero-grande 44 · --numero-enorme 64. Peso: --leggero 300 (i numeri lo sono gia') · --normale 400 · --forte 600. Tono: --tenue, --pieno (colore del testo). Riga: --compatto (interlinea 1,05: numeri e etichette strette) · --una-riga (con i puntini) · --di-fila (non va a capo).
 - `.al-comune__tondo-2, .al-piano__blocco-23, .al-piano__centro-1, .al-piano__riga-35, .al-plan__strato-31, .al-sis__tondo-10, .al-sis__tondo-11, .al-stat__centro-12 @layer pagine` regola: (di Design, senza commento)
+- `.al-comune__tondo-2, .al-sis__tondo-10, .al-sis__tondo-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-comune__tratto-1 @layer pagine` regola: shared · stroke in "Meteo storico in arrivo" · default: Frame measures component, Frame selection, Settings, Statistics
 - `.al-comune__tratto-3, .al-treno__pezzo, .al-tratto--testo @layer pagine` regola: Frame selection · threshold legend · default
 - `.al-comune__tratto-4 @layer pagine` regola: shared · stroke in "Meteo storico in arrivo" · default: Frame measures component, Statistics
@@ -15854,9 +15098,9 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-conf__blocco-6, .al-notti__riga-18, .al-sis__colonna-6 @layer pagine` regola: To confirm · block in "Tutti i tipi" · default
 - `.al-conf__blocco-8, .al-conf__centro-4, .al-sis__blocco-2 @layer pagine` regola: To confirm · block in "Cerca online" · default
 - `.al-conf__centro-1 @layer telefono @media (max-width: 999px)` regola: (di Design, senza commento)
-- `.al-conf__centro-1[data-carica="true"], .al-sel__centro-4 @layer pagine` regola: (di Design, senza commento)
+- `.al-conf__centro-1[data-carica="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-conf__centro-1[data-formato="telefono"] @layer telefono` regola: (di Design, senza commento)
-- `.al-conf__centro-3, .al-crediti__voce, .al-imp__riga-15, .al-prog__centro-4, .al-ric__legenda, .al-sel__griglia-1, .al-stat__riga-15, .al-stat__riga-18 @layer pagine` regola: (di Design, senza commento)
+- `.al-conf__centro-3, .al-crediti__voce, .al-imp__riga-15, .al-prog__centro-4, .al-ric__legenda, .al-stat__riga-15, .al-stat__riga-18 @layer pagine` regola: (di Design, senza commento)
 - `.al-conf__centro-3, .al-plan__griglia-22 @layer pagine` regola: (di Design, senza commento)
 - `.al-conf__centro-4 @layer pagine` regola: (di Design, senza commento)
 - `.al-conf__colonna-1 @layer telefono @media (max-width: 999px)` regola: (di Design, senza commento)
@@ -15864,7 +15108,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-conf__colonna-18, .al-imp__cart-pannello @layer pagine` regola: (di Design, senza commento)
 - `.al-conf__colonna-3 @layer pagine` regola: (di Design, senza commento)
 - `.al-conf__fin + .al-conf__fin @layer pagine` regola: (di Design, senza commento)
-- `.al-conf__fin + .al-conf__fin, .al-prog__menu-voce[data-elimina="true"], .al-imp__sel-riga, .al-sel__colonna-21 > .al-sel__riga-41 ~ .al-sel__riga-41 @layer pagine` regola: (di Design, senza commento)
+- `.al-conf__fin + .al-conf__fin, .al-prog__menu-voce[data-elimina="true"], .al-imp__sel-riga @layer pagine` regola: (di Design, senza commento)
 - `.al-conf__fin-piede, .al-imp__blocco-14, .al-notti__riga-8, .al-plan__colonna-25 @layer pagine` regola: (di Design, senza commento)
 - `.al-conf__ok, .al-piano__riga-52 @layer pagine` regola: (di Design, senza commento)
 - `.al-conf__riga-16, .al-piano__riga-13, .al-piano__riga-49 @layer pagine` regola: (di Design, senza commento)
@@ -15881,7 +15125,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-crediti__voce @layer pagine` regola: (di Design, senza commento)
 - `.al-cresce @layer pagine` regola: shared pieces · look taken out of the pages: corners, alignment, motion, strokes
 - `.al-cupola__anello @layer pagine` regola: (di Design, senza commento)
-- `.al-cupola__cardinale, .al-cupola__corpo-nome, .al-cupola__oggetto, .al-c-telaio__notte-v b, .al-ric__tabella th, .al-peso-500 @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__cardinale, .al-cupola__corpo-nome, .al-cupola__oggetto, .al-peso-500, .al-c-telaio__notte-v b, .al-ric__tabella th @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__cardinale, .al-cupola__costellazione @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__cardinale, .al-cupola__costellazione, .al-cupola__sottonome, .al-cupola__stella, .al-testo--su-cielo-tenue @layer pagine` regola: v139 · Design system: testi sul cielo, testo a destra, pannello in colonna, maniglia, divisore
 - `.al-cupola__cardinale[data-grande="si"], .al-mappa__posto[data-scelto="si"], .al-testo--medio @layer pagine` regola: (di Design, senza commento)
@@ -15890,14 +15134,14 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-cupola__eclittica @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__etichetta @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__etichette @layer pagine` regola: (di Design, senza commento)
-- `.al-cupola__etichette, .al-cupola__cardinale[data-grande="si"], .al-tinta--cielo-testo @layer pagine` regola: (di Design, senza commento)
-- `.al-cupola__etichette, .al-mappa-pagina, .al-sel__tendina, .al-sis__colonna-1, .al-tendina.al-arch__ordine, .al-carattere @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__etichette, .al-mappa-pagina, .al-sis__colonna-1, .al-carattere, .al-tendina.al-arch__ordine @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__etichette, .al-tinta--cielo-testo, .al-cupola__cardinale[data-grande="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__minima @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__mirino @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__nome-campo @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__nome-campo, .al-cupola__numero @layer pagine` regola: (di Design, senza commento)
-- `.al-cupola__nome-campo, .al-cupola__numero, .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="giu"], .al-cupola__tacca[data-lato="sinistra"], .al-cupola__tacca[data-lato="su"], .al-mappa__posto[data-scelto="si"], .al-fondo--cielo-accento @layer pagine` regola: v139 · Design system: bottone col colore del cielo, campo stretto, tendina piena, cliccabile sopra uno strato
-- `.al-cupola__nome-campo, .al-cupola__numero, .al-mappa__posto[data-scelto="si"], .al-tinta--cielo-accento-testo @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__nome-campo, .al-cupola__numero, .al-fondo--cielo-accento, .al-cupola__tacca[data-lato="destra"], .al-cupola__tacca[data-lato="giu"], .al-cupola__tacca[data-lato="sinistra"], .al-cupola__tacca[data-lato="su"], .al-mappa__posto[data-scelto="si"] @layer pagine` regola: v139 · Design system: bottone col colore del cielo, campo stretto, tendina piena, cliccabile sopra uno strato
+- `.al-cupola__nome-campo, .al-cupola__numero, .al-tinta--cielo-accento-testo, .al-mappa__posto[data-scelto="si"] @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__nome-campo, .al-cupola__ore, .al-mappa__nome, .al-meteo__mancanti @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__numero @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__oggetto @layer pagine` regola: (di Design, senza commento)
@@ -15929,7 +15173,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-cupola__tu @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__tu-nome @layer pagine` regola: (di Design, senza commento)
 - `.al-cupola__tu-punto @layer pagine` regola: (di Design, senza commento)
-- `.al-cupola__tu-punto, .al-meteo__blocco-3, .al-piano__blocco-24, .al-piano__blocco-25, .al-plan__tondo-12, .al-torre__blocco-4, .al-torre__tondo-1, .al-sel__filtri .al-scelta__tinta @layer pagine` regola: (di Design, senza commento)
+- `.al-cupola__tu-punto, .al-meteo__blocco-3, .al-piano__blocco-24, .al-piano__blocco-25, .al-plan__tondo-12, .al-torre__blocco-4, .al-torre__tondo-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-cursore @layer pagine` regola: Slider · the standard piece · the browser's own, in the accent
 - `.al-curva @layer pezzi` regola: (di Design, senza commento)
 - `.al-curva, .al-icona @layer pezzi` regola: (di Design, senza commento)
@@ -15948,10 +15192,9 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-dash__griglia-2 @layer pagine` regola: (di Design, senza commento)
 - `.al-dash__griglia-6 @layer telefono @media (max-width: 999px)` regola: (di Design, senza commento)
 - `.al-dash__griglia-8 @layer pagine` regola: (di Design, senza commento)
-- `.al-dash__griglia-9, .al-sel__riga-12 @layer pagine` regola: (di Design, senza commento)
-- `.al-dash__kp @layer pagine` regola: (di Design, senza commento)
+- `.al-dash__griglia-9 @layer pagine` regola: (di Design, senza commento)
+- `.al-dash__kp @layer pagine` regola: Planner solar component · not fitted pill · default
 - `.al-dash__kp, .al-mappa__posto @layer pagine` regola: (di Design, senza commento)
-- `.al-dash__kp, .al-sel__colonna-16 @layer pagine` regola: Planner solar component · not fitted pill · default
 - `.al-dash__kp-giorni @layer pagine` regola: (di Design, senza commento)
 - `.al-dash__kp-ora @layer pagine` regola: (di Design, senza commento)
 - `.al-dash__kp-ora[data-livello="attivo"] @layer pagine` regola: (di Design, senza commento)
@@ -16055,8 +15298,8 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-grafico-ore__area--pieno .al-nuvoletta-grafico[data-lato="sopra"] @layer pagine` regola: (di Design, senza commento)
 - `.al-grafico-ore__area--tel @layer pagine` regola: (di Design, senza commento)
 - `.al-grafico-ore__area[data-attivo="si"]:focus, [role="group"][tabindex="0"]:focus-visible, [role="table"][tabindex="0"]:focus-visible, .al-imp__orizzonte:focus, .al-stat__blocco-8[data-su="true"], .al-stat__centro-10[data-su="true"], .al-stat__grafico-2:focus-visible @layer pagine` regola: (di Design, senza commento)
+- `.al-grafico-ore__asse @layer pagine` regola: (di Design, senza commento)
 - `.al-grafico-ore__asse, .al-meteo__asse-misura @layer pagine` regola: (di Design, senza commento)
-- `.al-grafico-ore__asse, .al-sel__strato-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-grafico-ore__cielo @layer pagine` regola: (di Design, senza commento)
 - `.al-grafico-ore__cielo--basso @layer pagine` regola: Dashboard · night chart, transparency, Sun and Kp drawn by the script; single declarations sit in the shared lines
 - `.al-grafico-ore__cielo--tel @layer pagine` regola: (di Design, senza commento)
@@ -16088,16 +15331,18 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-imp__griglia-5 @layer pagine` regola: (di Design, senza commento)
 - `.al-imp__griglia-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-imp__griglia-7, .al-imp__griglia-8, .al-imp__griglia-9 @layer pagine` regola: Nights · column in head card · default
+- `.al-imp__mese--fatto::before, .al-senza-bordo @layer pagine` regola: (di Design, senza commento)
 - `.al-imp__mese::before @layer pagine` regola: (di Design, senza commento)
 - `.al-imp__nina-blocco-1[data-spento="true"], .al-imp__sel-riga--spenta .al-imp__sel-campi, .al-c-modulo__elimina-l--spento @layer pagine` regola: (di Design, senza commento)
-- `.al-imp__nina-luce, .al-prog__pillola-3[data-rip="l"], .al-fondo--tenue @layer pagine` regola: (di Design, senza commento)
+- `.al-imp__nina-luce, .al-fondo--tenue, .al-prog__pillola-3[data-rip="l"] @layer pagine` regola: (di Design, senza commento)
 - `.al-imp__orizzonte, .al-stat__grafico-2:focus-visible, [role="group"][tabindex="0"]:focus-visible, [role="table"][tabindex="0"]:focus-visible @layer pagine` regola: (di Design, senza commento)
-- `.al-imp__orizzonte-mira, .al-c-vista-frame__stella @layer pagine` regola: Frame selection · star · default
+- `.al-imp__orizzonte-mira @layer pagine` regola: Frame selection · star · default
 - `.al-imp__orizzonte-sagoma @layer pagine` regola: Settings · horizon editor · obstacles fade in
 - `.al-imp__oz-errore, .al-interlinea-ampia, .al-piano__cambiato @layer pagine` regola: (di Design, senza commento)
 - `.al-imp__oz-voce[aria-current="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-imp__oz-voce[aria-current="true"], .al-notti__riga-18 @layer pagine` regola: Settings · item horizon · current
-- `.al-imp__sel-come, .al-sel__provvisorio @layer pagine` regola: (di Design, senza commento)
+- `.al-imp__sel-come @layer pagine` regola: (di Design, senza commento)
+- `.al-imp__sel-numero @layer pagine` regola: Frame selection · row · off
 - `.al-imp__sel-riga @layer pagine` regola: (di Design, senza commento)
 - `.al-imp__sel-sotto @layer pagine` regola: (di Design, senza commento)
 - `.al-imp__sel-sotto, .al-scelta.al-imp__tempi-setup @layer pagine` regola: Settings · setup times · default
@@ -16131,9 +15376,8 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-luna__luce @layer pezzi` regola: (di Design, senza commento)
 - `.al-mappa .leaflet-control-attribution` regola: (di Design, senza commento)
 - `.al-mappa-pagina @layer pagine` regola: Transit map · Leaflet page in its own frame: the pins and labels the script writes; single declarations sit in the shared lines
-- `.al-mappa__freccia @layer pagine` regola: (di Design, senza commento)
+- `.al-mappa__freccia @layer pagine` regola: States the boards never render: the look of the Design sheet, kept (plan 44.3.2.8.1)
 - `.al-mappa__freccia, .al-mappa__nome, .al-mappa__posto @layer pagine` regola: (di Design, senza commento)
-- `.al-mappa__freccia, .al-sel__tondo-7, .al-sel__tondo-8 @layer pagine` regola: (di Design, senza commento)
 - `.al-mappa__nome @layer pagine` regola: (di Design, senza commento)
 - `.al-mappa__nome, .al-sis__colonna-25 @layer pagine` regola: (di Design, senza commento)
 - `.al-mappa__nome[data-posto="scelto"] @layer pagine` regola: (di Design, senza commento)
@@ -16166,7 +15410,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-meteo__blocco-6, .al-meteo__colonna-7, .al-meteo__colonna-8 @layer pagine` regola: Weather · block in data new · default
 - `.al-meteo__colonna-7:hover, .al-piano__testo-9, .al-stat__testo-21 @layer pagine` regola: (di Design, senza commento)
 - `.al-meteo__mancanti @layer pagine` regola: (di Design, senza commento)
-- `.al-meteo__mancanti, .al-c-vista-frame__strato @layer pagine` regola: (di Design, senza commento)
 - `.al-meteo__parola @layer pagine` regola: (di Design, senza commento)
 - `.al-meteo__riga-18 @layer pagine` regola: (di Design, senza commento)
 - `.al-meteo__riga-5 @layer pagine` regola: (di Design, senza commento)
@@ -16187,7 +15430,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-notti__foglio @layer pagine @media (min-width: 501px)` regola: (di Design, senza commento)
 - `.al-notti__foglio-dentro @layer pagine` regola: (di Design, senza commento)
 - `.al-notti__foglio-dentro @layer pagine @media (min-width: 501px)` regola: (di Design, senza commento)
-- `.al-notti__griglia-3, .al-sel__centro-2, .al-stat__centro-7 @layer pagine` regola: (di Design, senza commento)
+- `.al-notti__griglia-3, .al-stat__centro-7 @layer pagine` regola: (di Design, senza commento)
 - `.al-notti__griglia-4 @layer pagine` regola: (di Design, senza commento)
 - `.al-notti__griglia-5, .al-notti__griglia-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-notti__riga-16 @layer pagine` regola: (di Design, senza commento)
@@ -16212,7 +15455,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-piano__blocco-2 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-20 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-20, .al-tavola__colonna-12, .al-tavola__colonna-13, .al-tavola__colonna-3, .al-tavola__colonna-5, .al-tavola__colonna-6, .al-tavola__colonna-9, .al-avvio__blocco-1[data-linea="false"] @layer ritocchi` regola: (di Design, senza commento)
-- `.al-piano__blocco-24, .al-sis__blocco-5, .al-sis__blocco-7, .al-stat__blocco-8[data-tipo="futuro"], .al-stat__centro-10[data-vuoto="true"], .al-filo @layer pagine` regola: Form component · pill · default
+- `.al-piano__blocco-24, .al-sis__blocco-5, .al-sis__blocco-7, .al-filo, .al-stat__blocco-8[data-tipo="futuro"], .al-stat__centro-10[data-vuoto="true"] @layer pagine` regola: Form component · pill · default
 - `.al-piano__blocco-24[data-k="larga"] @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-24[data-k="limite"] @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-24[data-k="luna"] @layer ritocchi` regola: (di Design, senza commento)
@@ -16225,7 +15468,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-piano__blocco-45 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-47 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__blocco-48 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-piano__cambiato, .al-piano__riga-31, .al-plan__testo-147[data-incerto="true"], .al-tinta--incerto-testo @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__cambiato, .al-piano__riga-31, .al-tinta--incerto-testo, .al-plan__testo-147[data-incerto="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__centro-2[data-vis="true"] @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-11 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__colonna-16, .al-plan__colonna-19 @layer pagine` regola: (di Design, senza commento)
@@ -16239,7 +15482,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-piano__griglia-3 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__riga-25 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__riga-31, .al-fondo--incerto-fondo @layer pagine` regola: (di Design, senza commento)
-- `.al-piano__strato-1 @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-1 @layer pagine` regola: Frame selection · text in end · default
 - `.al-piano__strato-10 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-10, .al-piano__strato-20, .al-sis__centro-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-11 @layer pagine` regola: (di Design, senza commento)
@@ -16260,7 +15503,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-piano__strato-16, .al-plan__strato-13, .al-plan__strato-36, .al-plan__strato-39 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-19 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-2 @layer pagine` regola: (di Design, senza commento)
-- `.al-piano__strato-2, .al-prog__menu, .al-sel__strato-2 @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-2, .al-prog__menu @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-2, .al-stat__griglia-1, .al-treno__nome @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-21 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-21, .al-treno__voce-tasto @layer pagine` regola: (di Design, senza commento)
@@ -16274,7 +15517,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-piano__strato-4[data-livello="3"] @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__strato-4[data-livello="4"], .al-piano__blocco-24[data-k="buio"] @layer ritocchi` regola: (di Design, senza commento)
 - `.al-piano__strato-5 @layer pagine` regola: (di Design, senza commento)
-- `.al-piano__strato-5, .al-plan__grafico-3, .al-plan__strato-3, .al-plan__strato-39, .al-plan__strato-41, .al-sel__sugg @layer pagine` regola: (di Design, senza commento)
+- `.al-piano__strato-5, .al-plan__grafico-3, .al-plan__strato-3, .al-plan__strato-39, .al-plan__strato-41 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-6 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-7 @layer pagine` regola: (di Design, senza commento)
 - `.al-piano__strato-7[data-k="larga"] @layer pagine` regola: (di Design, senza commento)
@@ -16290,7 +15533,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-pillola--avviso @layer pezzi` regola: (di Design, senza commento)
 - `.al-pillola--contorno, .al-pillola--contorno-accento, .al-pillola--spenta, .al-riga-elenco, .al-segno--spenta, .al-tendina--vuoto, button.al-scelta__voce @layer pezzi` regola: (di Design, senza commento)
 - `.al-pillola--micro, .al-pillola--minima, .al-tessera__etichetta @layer pezzi` regola: Frame selection · pill · default
-- `.al-pillola.al-sel__pillola-1, .al-pillola.al-sel__pillola-2, .al-sis__azione @layer pagine` regola: (di Design, senza commento)
 - `.al-plan__blocco-1, .al-plan__blocco-16, .al-plan__blocco-21, .al-plan__blocco-25, .al-plan__blocco-7 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-plan__blocco-11 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-plan__blocco-13 @layer ritocchi` regola: (di Design, senza commento)
@@ -16392,6 +15634,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-prog__provvisorie .al-ore-provvisorie @layer pagine` regola: (di Design, senza commento)
 - `.al-prog__riga-4 @layer pagine` regola: (di Design, senza commento)
 - `.al-prog__riquadro-1 @layer pagine` regola: (di Design, senza commento)
+- `.al-prog__strato-1, .al-sis__tondo-13 @layer pagine` regola: (di Design, senza commento)
 - `.al-prog__strato-1[data-mos="true"] > span @layer pagine` regola: (di Design, senza commento)
 - `.al-prog__strato-2 @layer pagine` regola: Frame selection · keep round mark in end · pressed
 - `.al-prog__strato-2, .al-torre__testo-17 @layer pagine` regola: (di Design, senza commento)
@@ -16476,33 +15719,9 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-segno--evento @layer pezzi` regola: (di Design, senza commento)
 - `.al-segno-campo @layer pagine` regola: (di Design, senza commento)
 - `.al-segno-oggetto @layer pagine` regola: (di Design, senza commento)
-- `.al-segno.al-sel__segno--scartata @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__blocco-11:focus, .al-prog__strato-1, .al-sis__tondo-13 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__blocco-14 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-sel__blocco-14, .al-sel__blocco-15, .al-sel__blocco-18 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-sel__blocco-14, .al-sel__blocco-27 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-sel__blocco-18 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-sel__blocco-23 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__blocco-27, .al-sel__blocco-28 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-sel__blocco-3 @layer pagine` regola: Frame selection · block "Progetti in corso" · default
-- `.al-sel__centro-1 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__centro-1, .al-sel__centro-3 @layer telefono @media (max-width: 999px)` regola: (di Design, senza commento)
-- `.al-sel__centro-3 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__centro-5, .al-sel__centro-6 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__colonna-6 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__griglia-1 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__riga-26--spenta @layer pagine` regola: Frame selection · row · off
-- `.al-sel__riga-29 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__riga-34 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__riga-34, .al-sis__colonna-25 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__strato-1 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__strato-2 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__strato-7 @layer pagine` regola: (di Design, senza commento)
-- `.al-sel__tondo-6, .al-sel__tondo-7, .al-sel__tondo-8 @layer pagine` regola: Night plan · block in "Togli dal piano" · default
-- `.al-sel__tondo-7, .al-sel__tondo-8 @layer pagine` regola: Frame selection · round mark "Frame prima" · default
-- `.al-sel__tondo-7, .al-sel__tondo-8, .al-imp__mese--fatto::before, .al-senza-bordo @layer pagine` regola: (di Design, senza commento)
 - `.al-separato--riga @layer pezzi` regola: (di Design, senza commento)
 - `.al-sfondo @layer ritocchi` regola: shared pieces · a value from the data passed by variable, style="--sfondo:..."
+- `.al-sis__azione @layer pagine` regola: (di Design, senza commento)
 - `.al-sis__barra-esempio @layer pagine` regola: (di Design, senza commento)
 - `.al-sis__blocco-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-sis__blocco-10 @layer pagine` regola: System · block in page · default
@@ -16513,6 +15732,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-sis__blocco-19 @layer pagine` regola: System · block in "alle 23:00" · default
 - `.al-sis__blocco-22 @layer pagine` regola: System · block in "Striscia delle notti e dei giorni" · default
 - `.al-sis__campione, .al-sis__riga-18 @layer pagine` regola: (di Design, senza commento)
+- `.al-sis__colonna-25 @layer pagine` regola: (di Design, senza commento)
 - `.al-sis__griglia-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-sis__griglia-1, .al-stat__griglia-1 @layer pagine` regola: (di Design, senza commento)
 - `.al-sis__griglia-10, .al-sis__griglia-2, .al-sis__griglia-9 @layer pagine` regola: (di Design, senza commento)
@@ -16571,9 +15791,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-stat__tratto-3 @layer pagine` regola: Statistics · stroke in "Meteo storico in arrivo" · default
 - `.al-tavola @layer tavola` regola: (di Design, senza commento)
 - `.al-tavola__blocco-1 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-tavola__blocco-1, .al-tavola__blocco-2, .al-tavola__testo-3 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-tavola__blocco-2 @layer ritocchi` regola: (di Design, senza commento)
-- `.al-tavola__blocco-2, .al-tavola__testo-3 @layer ritocchi` regola: (di Design, senza commento)
+- `.al-tavola__blocco-1, .al-tavola__testo-3 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-tavola__colonna-1 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-tavola__colonna-1, .al-tavola__colonna-10, .al-tavola__colonna-11, .al-tavola__colonna-12, .al-tavola__colonna-13, .al-tavola__colonna-2, .al-tavola__colonna-3, .al-tavola__colonna-4, .al-tavola__colonna-5, .al-tavola__colonna-6, .al-tavola__colonna-7, .al-tavola__colonna-8, .al-tavola__colonna-9 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-tavola__colonna-1, .al-tavola__colonna-10, .al-tavola__colonna-11, .al-tavola__colonna-12, .al-tavola__colonna-13, .al-tavola__colonna-2, .al-tavola__colonna-3, .al-tavola__colonna-4, .al-tavola__colonna-5, .al-tavola__colonna-6, .al-tavola__colonna-7, .al-tavola__colonna-8, .al-tavola__colonna-9, .al-tavola__riga-1, .al-tavola__riga-2, .al-tavola__riga-3, .al-tavola__riga-4, .al-tavola__riga-5, .al-tavola__riga-6, .al-c-striscia__blocco-1[data-scorre="true"], .al-prog__blocco-18[data-carosello="true"] @layer ritocchi` regola: (di Design, senza commento)
@@ -16600,6 +15818,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-tavola__testo-1 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-tavola__testo-1, .al-tavola__testo-4 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-tavola__testo-2 @layer ritocchi` regola: (di Design, senza commento)
+- `.al-tavola__testo-3 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-tavola__testo-4 @layer ritocchi` regola: (di Design, senza commento)
 - `.al-tendina--freccia @layer pezzi` regola: (di Design, senza commento)
 - `.al-tendina--freccia, select.al-tendina @layer pezzi` regola: (di Design, senza commento)
@@ -16698,8 +15917,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `:where(.al-treno__tratto)[data-stato~="pieno"] @layer pagine` regola: (di Design, senza commento)
 - `:where([data-serie="barra"])[data-stato~="accesa"], :where([data-serie="barra"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="scartata"], :where([data-serie="punto"])[data-stato~="da-scartare"] @layer pagine` regola: (di Design, senza commento)
 - `:where([data-serie="barra"])[data-stato~="accesa"], [data-serie="barra"][data-stato~="accesa"] @layer pagine` regola: (di Design, senza commento)
-- `:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="da-scartare"] @layer pagine` regola: (di Design, senza commento)
-- `:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="da-scartare"], .al-sel__strato-9 @layer pagine` regola: Frame selection · pill · default
+- `:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="da-scartare"] @layer pagine` regola: Frame selection · pill · default
 - `:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="da-scartare"], :where([data-serie="punto"])[data-stato~="da-scartare"] @layer pagine` regola: Frame selection · to discard legend · default
 - `:where([data-serie="barra"])[data-stato~="da-scartare"], :where([data-serie="legenda"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="soglia"], :where([data-serie="segno"])[data-stato~="scartata"] @layer pagine` regola: (di Design, senza commento)
 - `:where([data-serie="barra"])[data-stato~="scelta"], :where([data-serie="legenda"])[data-stato~="scelta"] @layer pagine` regola: Frame selection · legend · selected
@@ -17116,7 +16334,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-avvio__tondo-4` regola: (di Design, senza commento)
 - `.al-avvio__tondo-5` regola: (di Design, senza commento)
 - `.al-bottone` regola: Bottone (v32). Una forma sola: pillola alta 44 (36 piccolo), testo 14 (13 piccolo). Varianti: --pieno (il gesto principale, colore della scelta), --contorno, --tenue (fondo carta-2; --rovescio sopra carta-2), --testo (senza fondo), --pericolo (cancella, toglie), --cielo e --cielo-pieno (sopra il cielo disegnato). Modificatori di posto: --blocco (riempie la riga), --a-sinistra, --a-filo (il testo allineato al bordo), --sottolineato.
-- `.al-bottone` regola: (di Design, senza commento)
 - `.al-bottone--a-filo` regola: (di Design, senza commento)
 - `.al-bottone--a-sinistra` regola: (di Design, senza commento)
 - `.al-bottone--acceso` regola: (di Design, senza commento)
@@ -17208,11 +16425,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-bottone.al-piano__blocco-7` regola: (di Design, senza commento)
 - `.al-bottone.al-prog__blocco-16` regola: (di Design, senza commento)
 - `.al-bottone.al-prog__blocco-8` regola: (di Design, senza commento)
-- `.al-bottone.al-sel__blocco-10` regola: (di Design, senza commento)
-- `.al-bottone.al-sel__blocco-5` regola: (di Design, senza commento)
-- `.al-bottone.al-sel__blocco-8` regola: (di Design, senza commento)
-- `.al-bottone.al-sel__sb` regola: I bottoni della barra della selezione: sul fondo del riquadro; --acceso il gesto principale
-- `.al-bottone.al-sel__sb--acceso` regola: (di Design, senza commento)
 - `.al-bottone:focus-visible` regola: (di Design, senza commento)
 - `.al-bottone[aria-busy="true"]` regola: (di Design, senza commento)
 - `.al-bottone[aria-disabled="true"]` regola: (di Design, senza commento)
@@ -18116,8 +17328,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-campo.al-plan__blocco-36` regola: (di Design, senza commento)
 - `.al-campo.al-prog__blocco-2` regola: (di Design, senza commento)
 - `.al-campo.al-prog__testo-5:focus` regola: (di Design, senza commento)
-- `.al-campo.al-sel__blocco-17` regola: (di Design, senza commento)
-- `.al-campo.al-sel__blocco-19` regola: (di Design, senza commento)
 - `.al-campo:focus-visible, .al-tendina:focus-visible` regola: (di Design, senza commento)
 - `.al-campo[aria-invalid="true"], .al-tendina[aria-invalid="true"]` regola: (di Design, senza commento)
 - `.al-cerca__blocco-1` regola: Cerca (v32: lo style= della pagina; inline restano solo i valori dai dati)
@@ -18423,7 +17633,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-dash__tondo-17` regola: (di Design, senza commento)
 - `.al-dash__tondo-2` regola: (di Design, senza commento)
 - `.al-dash__tondo-3` regola: (di Design, senza commento)
-- `.al-dash__tondo-3, .al-dash__tondo-4, .al-meteo__tondo-3, .al-conf__tondo-3, .al-sel__tondo-6, .al-sel__tondo-7, .al-sel__tondo-8, .al-dash__tondo-5, .al-notti__tondo-1, .al-arch__tondo-1, .al-prog__tondo-2, .al-prog__tondo-9, .al-piano__tondo-2, .al-piano__tondo-8, .al-piano__tondo-11` regola: Tondi che si toccano (⋯, ‹ ›, − +, ×, ↗): 44 px, fondo carta-2, come al-bottone--icona
+- `.al-dash__tondo-3, .al-dash__tondo-4, .al-meteo__tondo-3, .al-conf__tondo-3, .al-dash__tondo-5, .al-notti__tondo-1, .al-arch__tondo-1, .al-prog__tondo-2, .al-prog__tondo-9, .al-piano__tondo-2, .al-piano__tondo-8, .al-piano__tondo-11` regola: Tondi che si toccano (⋯, ‹ ›, − +, ×, ↗): 44 px, fondo carta-2, come al-bottone--icona
 - `.al-dash__tondo-4` regola: (di Design, senza commento)
 - `.al-dash__tondo-5` regola: (di Design, senza commento)
 - `.al-dash__tondo-6` regola: (di Design, senza commento)
@@ -18449,7 +17659,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-finestra__testa:has(.al-finestra__segno)` regola: (di Design, senza commento)
 - `.al-finestra__testa:has(.al-finestra__segno) .al-finestra__chiudi` regola: (di Design, senza commento)
 - `.al-finestra__testo` regola: (di Design, senza commento)
-- `.al-finestra__testo.al-sel__testo-41` regola: (di Design, senza commento)
 - `.al-finestra__titoli` regola: (di Design, senza commento)
 - `.al-finestra__titolo` regola: (di Design, senza commento)
 - `.al-foglio` regola: Tavola Foglio (v32): la pagina che mostra i componenti veri
@@ -18639,17 +17848,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-imp__riga-7` regola: (di Design, senza commento)
 - `.al-imp__riga-8` regola: (di Design, senza commento)
 - `.al-imp__riga-9` regola: (di Design, senza commento)
-- `.al-imp__sel-campi` regola: (di Design, senza commento)
-- `.al-imp__sel-come` regola: (di Design, senza commento)
-- `.al-imp__sel-fonte` regola: (di Design, senza commento)
-- `.al-imp__sel-formula` regola: (di Design, senza commento)
-- `.al-imp__sel-numero` regola: (di Design, senza commento)
-- `.al-imp__sel-op, .al-imp__sel-tipo` regola: (di Design, senza commento)
-- `.al-imp__sel-riga` regola: (di Design, senza commento)
-- `.al-imp__sel-riga--spenta .al-imp__sel-campi` regola: (di Design, senza commento)
-- `.al-imp__sel-sotto` regola: (di Design, senza commento)
-- `.al-imp__sel-tendina` regola: (di Design, senza commento)
-- `.al-imp__sel-testa` regola: v63: Impostazioni › Selezione dei frame, le partenze delle soglie
+- `.al-imp__sel-come` regola: v63: Impostazioni › Selezione dei frame, le partenze delle soglie
 - `.al-imp__siti` regola: (di Design, senza commento)
 - `.al-imp__sito-fondo` regola: (di Design, senza commento)
 - `.al-imp__sito-fondo--riga` regola: (di Design, senza commento)
@@ -19319,9 +18518,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-pillola--piccola` regola: (di Design, senza commento)
 - `.al-pillola--spenta` regola: (di Design, senza commento)
 - `.al-pillola--su-carta.al-pillola--mancante, .al-pillola--su-carta.al-pillola--neutra` regola: (di Design, senza commento)
-- `.al-pillola.al-sel__pillola-1` regola: (di Design, senza commento)
-- `.al-pillola.al-sel__pillola-2` regola: (di Design, senza commento)
-- `.al-pillola.al-sel__pillola-3` regola: (di Design, senza commento)
 - `.al-plan--eventi` regola: Aiuti (una dichiarazione): eventi accesi o spenti; a tutta larghezza in una griglia; allineato all'inizio
 - `.al-plan--inizio` regola: (di Design, senza commento)
 - `.al-plan--senza-eventi` regola: (di Design, senza commento)
@@ -19953,7 +19149,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-riquadro--lista` regola: (di Design, senza commento)
 - `.al-riquadro--lista .al-riquadro__titolo, .al-riquadro--lista > b:first-child` regola: (di Design, senza commento)
 - `.al-riquadro.al-c-misure-frame__blocco-7` regola: (di Design, senza commento)
-- `.al-riquadro.al-sel__blocco-12` regola: (di Design, senza commento)
 - `.al-riquadro__riga` regola: (di Design, senza commento)
 - `.al-riquadro__sotto` regola: (di Design, senza commento)
 - `.al-riquadro__titolo` regola: (di Design, senza commento)
@@ -20004,18 +19199,14 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-scelta.al-scelta--sottili .al-scelta__voce[aria-selected="true"] .al-scelta__conto, .al-scelta.al-scelta--sottili .al-scelta__voce[aria-checked="true"] .al-scelta__conto` regola: (di Design, senza commento)
 - `.al-scelta.al-scelta--sottili .al-scelta__voce[aria-selected="true"], .al-scelta.al-scelta--sottili .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--sottili .al-scelta__voce[aria-pressed="true"]` regola: (di Design, senza commento)
 - `.al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce` regola: (di Design, senza commento)
-- `.al-scelta.al-scelta--sottili.al-misure__scelta` regola: (di Design, senza commento)
+- `.al-scelta.al-scelta--sottili.al-misure__scelta` regola: v56.27: i frame che restano sono accesi, quelli da scartare spenti (filo rosso tratteggiato e ✕ sotto la barra)
 - `.al-scelta.al-scelta--sottili.al-misure__scelta .al-scelta__voce` regola: (di Design, senza commento)
 - `.al-scelta.al-scelta--sottili.al-misure__scelta .al-scelta__voce[aria-checked="true"]` regola: (di Design, senza commento)
 - `.al-scelta.al-scelta--sottili.al-scelta--riempie .al-scelta__voce` regola: (di Design, senza commento)
 - `.al-scelta.al-scelta--sottili.al-scelta--su-protagonista` regola: (di Design, senza commento)
 - `.al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce` regola: (di Design, senza commento)
 - `.al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"], .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"]` regola: (di Design, senza commento)
-- `.al-scelta.al-scelta--sottili.al-sel__filtri` regola: v56.25: i filtri della Selezione in linguette sottili, col pallino del colore
-- `.al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce, [data-formato="telefono"] .al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce` regola: (di Design, senza commento)
-- `.al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce[aria-checked="true"], [data-formato="telefono"] .al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce[aria-checked="true"]` regola: (di Design, senza commento)
 - `.al-scelta.al-sel2__blocco-1` regola: (di Design, senza commento)
-- `.al-scelta.al-sel__blocco-1` regola: (di Design, senza commento)
 - `.al-scelta__conto` regola: (di Design, senza commento)
 - `.al-scelta__linea` regola: (di Design, senza commento)
 - `.al-scelta__pallino` regola: (di Design, senza commento)
@@ -20035,232 +19226,9 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-segno` regola: Segno tondo da solo (accanto a un titolo o a una riga): ? dato che manca, ! da guardare
 - `.al-segno--avviso` regola: (di Design, senza commento)
 - `.al-segno--buona` regola: Segno tondo dalla Pillola (forma="segno"): i colori del giudizio; --carta-2 sopra la carta
-- `.al-segno--carta-2` regola: (di Design, senza commento)
 - `.al-segno--mancante` regola: (di Design, senza commento)
 - `.al-segno--non-adatta` regola: (di Design, senza commento)
-- `.al-segno.al-sel__blocco-21` regola: (di Design, senza commento)
-- `.al-segno.al-sel__blocco-7` regola: (di Design, senza commento)
-- `.al-segno.al-sel__segno--scartare` regola: Lo stato del frame nel riquadro: il segno coi colori del giudizio
-- `.al-segno.al-sel__segno--scartata` regola: (di Design, senza commento)
-- `.al-segno.al-sel__segno--tenuto` regola: (di Design, senza commento)
-- `.al-segno.al-sel__segno--tenuto-mano` regola: (di Design, senza commento)
-- `.al-sel2__testo-1` regola: (di Design, senza commento)
-- `.al-sel__barra` regola: Il grafico: barre, punti e segni sotto le barre, per stato del frame (le posizioni restano dai dati)
-- `.al-sel__barra` regola: v56.27: i frame che restano sono accesi, quelli da scartare spenti (filo rosso tratteggiato e ✕ sotto la barra)
-- `.al-sel__barra--accesa` regola: (di Design, senza commento)
-- `.al-sel__barra--accesa.al-sel__barra, .al-sel__barra--accesa` regola: (di Design, senza commento)
-- `.al-sel__barra--scartare` regola: (di Design, senza commento)
-- `.al-sel__barra--scartare` regola: (di Design, senza commento)
-- `.al-sel__barra--scartata` regola: (di Design, senza commento)
-- `.al-sel__barra--selezionata` regola: (di Design, senza commento)
-- `.al-sel__blocco-11` regola: (di Design, senza commento)
-- `.al-sel__blocco-11:focus` regola: (di Design, senza commento)
-- `.al-sel__blocco-13` regola: (di Design, senza commento)
-- `.al-sel__blocco-14` regola: (di Design, senza commento)
-- `.al-sel__blocco-15` regola: (di Design, senza commento)
-- `.al-sel__blocco-16` regola: (di Design, senza commento)
-- `.al-sel__blocco-18` regola: (di Design, senza commento)
-- `.al-sel__blocco-2` regola: (di Design, senza commento)
-- `.al-sel__blocco-22` regola: (di Design, senza commento)
-- `.al-sel__blocco-23` regola: (di Design, senza commento)
-- `.al-sel__blocco-24` regola: (di Design, senza commento)
-- `.al-sel__blocco-25` regola: (di Design, senza commento)
-- `.al-sel__blocco-3` regola: (di Design, senza commento)
-- `.al-sel__blocco-4` regola: (di Design, senza commento)
-- `.al-sel__blocco-6` regola: (di Design, senza commento)
-- `.al-sel__blocco-9` regola: (di Design, senza commento)
-- `.al-sel__centro-1` regola: (di Design, senza commento)
-- `.al-sel__centro-1, .al-sel__centro-3 @media (max-width: 999px)` regola: Selezione dei frame: le colonne affiancate una sotto l'altra
-- `.al-sel__centro-2` regola: (di Design, senza commento)
-- `.al-sel__centro-3` regola: (di Design, senza commento)
-- `.al-sel__centro-4` regola: (di Design, senza commento)
-- `.al-sel__centro-4--angoli` regola: (di Design, senza commento)
-- `.al-sel__centro-5` regola: (di Design, senza commento)
-- `.al-sel__centro-6` regola: (di Design, senza commento)
-- `.al-sel__centro-7` regola: (di Design, senza commento)
-- `.al-sel__collega` regola: (di Design, senza commento)
-- `.al-sel__colonna-1` regola: (di Design, senza commento)
-- `.al-sel__colonna-10` regola: (di Design, senza commento)
-- `.al-sel__colonna-11` regola: (di Design, senza commento)
-- `.al-sel__colonna-12` regola: (di Design, senza commento)
-- `.al-sel__colonna-13` regola: (di Design, senza commento)
-- `.al-sel__colonna-14` regola: (di Design, senza commento)
-- `.al-sel__colonna-15` regola: (di Design, senza commento)
-- `.al-sel__colonna-16` regola: (di Design, senza commento)
-- `.al-sel__colonna-17` regola: (di Design, senza commento)
-- `.al-sel__colonna-18` regola: (di Design, senza commento)
-- `.al-sel__colonna-19` regola: (di Design, senza commento)
-- `.al-sel__colonna-2` regola: (di Design, senza commento)
-- `.al-sel__colonna-20` regola: (di Design, senza commento)
-- `.al-sel__colonna-21` regola: (di Design, senza commento)
-- `.al-sel__colonna-21 > .al-sel__riga-41 ~ .al-sel__riga-41` regola: (di Design, senza commento)
-- `.al-sel__colonna-3` regola: (di Design, senza commento)
-- `.al-sel__colonna-4` regola: (di Design, senza commento)
-- `.al-sel__colonna-5` regola: (di Design, senza commento)
-- `.al-sel__colonna-6` regola: (di Design, senza commento)
-- `.al-sel__colonna-7` regola: (di Design, senza commento)
-- `.al-sel__colonna-7:hover, .al-sel__colonna-7[aria-selected="true"]` regola: (di Design, senza commento)
-- `.al-sel__colonna-8` regola: (di Design, senza commento)
-- `.al-sel__colonna-9` regola: (di Design, senza commento)
-- `.al-sel__filtri .al-scelta__conto` regola: Le scelte della pagina: i filtri col conto in testo pieno e il pallino da 9
-- `.al-sel__filtri .al-scelta__tinta` regola: (di Design, senza commento)
-- `.al-sel__filtri .al-scelta__voce[aria-checked="true"] .al-scelta__conto` regola: (di Design, senza commento)
-- `.al-sel__grafico-1` regola: (di Design, senza commento)
-- `.al-sel__grafico-2` regola: (di Design, senza commento)
-- `.al-sel__griglia-1` regola: (di Design, senza commento)
-- `.al-sel__griglia-2` regola: (di Design, senza commento)
-- `.al-sel__griglia-3` regola: (di Design, senza commento)
-- `.al-sel__legenda` regola: (di Design, senza commento)
-- `.al-sel__legenda--accesa` regola: (di Design, senza commento)
-- `.al-sel__legenda--non-misurato` regola: (di Design, senza commento)
-- `.al-sel__legenda--scartare` regola: (di Design, senza commento)
-- `.al-sel__legenda--scartare` regola: (di Design, senza commento)
-- `.al-sel__legenda--scartata` regola: (di Design, senza commento)
-- `.al-sel__legenda--seconda` regola: (di Design, senza commento)
-- `.al-sel__legenda--seconda-linee` regola: (di Design, senza commento)
-- `.al-sel__legenda--selezionata` regola: (di Design, senza commento)
-- `.al-sel__legenda--soglia` regola: (di Design, senza commento)
-- `.al-sel__legenda--tenuto` regola: (di Design, senza commento)
-- `.al-sel__legenda--tenuto` regola: (di Design, senza commento)
-- `.al-sel__legenda--tenuto-mano` regola: (di Design, senza commento)
-- `.al-sel__linea` regola: (di Design, senza commento)
-- `.al-sel__linea--seconda` regola: (di Design, senza commento)
-- `.al-sel__provvisorio` regola: (di Design, senza commento)
-- `.al-sel__punto` regola: (di Design, senza commento)
-- `.al-sel__punto--acceso` regola: (di Design, senza commento)
-- `.al-sel__punto--scartare` regola: (di Design, senza commento)
-- `.al-sel__punto--scartata` regola: (di Design, senza commento)
-- `.al-sel__riga-1` regola: (di Design, senza commento)
-- `.al-sel__riga-10` regola: (di Design, senza commento)
-- `.al-sel__riga-11` regola: (di Design, senza commento)
-- `.al-sel__riga-12` regola: (di Design, senza commento)
-- `.al-sel__riga-13` regola: (di Design, senza commento)
-- `.al-sel__riga-14` regola: (di Design, senza commento)
-- `.al-sel__riga-15` regola: (di Design, senza commento)
-- `.al-sel__riga-16` regola: (di Design, senza commento)
-- `.al-sel__riga-17` regola: (di Design, senza commento)
-- `.al-sel__riga-18` regola: (di Design, senza commento)
-- `.al-sel__riga-19` regola: (di Design, senza commento)
-- `.al-sel__riga-20` regola: (di Design, senza commento)
-- `.al-sel__riga-21` regola: (di Design, senza commento)
-- `.al-sel__riga-22` regola: (di Design, senza commento)
-- `.al-sel__riga-23` regola: (di Design, senza commento)
-- `.al-sel__riga-24` regola: (di Design, senza commento)
-- `.al-sel__riga-25` regola: (di Design, senza commento)
-- `.al-sel__riga-26` regola: (di Design, senza commento)
-- `.al-sel__riga-26--spenta` regola: (di Design, senza commento)
-- `.al-sel__riga-28` regola: (di Design, senza commento)
-- `.al-sel__riga-28:hover, .al-sel__riga-28[aria-selected="true"]` regola: (di Design, senza commento)
-- `.al-sel__riga-29` regola: (di Design, senza commento)
-- `.al-sel__riga-3` regola: (di Design, senza commento)
-- `.al-sel__riga-30` regola: (di Design, senza commento)
-- `.al-sel__riga-30--errore` regola: (di Design, senza commento)
-- `.al-sel__riga-31` regola: (di Design, senza commento)
-- `.al-sel__riga-32` regola: (di Design, senza commento)
-- `.al-sel__riga-33` regola: (di Design, senza commento)
-- `.al-sel__riga-34` regola: (di Design, senza commento)
-- `.al-sel__riga-35` regola: (di Design, senza commento)
-- `.al-sel__riga-36` regola: (di Design, senza commento)
-- `.al-sel__riga-37` regola: (di Design, senza commento)
-- `.al-sel__riga-38` regola: (di Design, senza commento)
-- `.al-sel__riga-39` regola: (di Design, senza commento)
-- `.al-sel__riga-4` regola: (di Design, senza commento)
-- `.al-sel__riga-40` regola: (di Design, senza commento)
-- `.al-sel__riga-41` regola: (di Design, senza commento)
-- `.al-sel__riga-5` regola: (di Design, senza commento)
-- `.al-sel__riga-6` regola: (di Design, senza commento)
-- `.al-sel__riga-7` regola: (di Design, senza commento)
-- `.al-sel__riga-8` regola: (di Design, senza commento)
-- `.al-sel__riga-9` regola: (di Design, senza commento)
-- `.al-sel__riquadro-1` regola: (di Design, senza commento)
-- `.al-sel__scia` regola: (di Design, senza commento)
-- `.al-sel__segnetto` regola: (di Design, senza commento)
-- `.al-sel__segnetto--non-misurato` regola: (di Design, senza commento)
-- `.al-sel__segnetto--scartare` regola: (di Design, senza commento)
-- `.al-sel__segnetto--scartata` regola: (di Design, senza commento)
-- `.al-sel__segnetto--tenuto` regola: (di Design, senza commento)
-- `.al-sel__sposta` regola: v63: Selezione dei frame, spostamento in corso, anteprima che arriva dopo, collegamento alle partenze
-- `.al-sel__sposta-barra` regola: (di Design, senza commento)
-- `.al-sel__sposta-pieno` regola: (di Design, senza commento)
-- `.al-sel__sposta-testa` regola: (di Design, senza commento)
-- `.al-sel__stella` regola: Il frame simulato: stelle e scia
-- `.al-sel__strato-1` regola: (di Design, senza commento)
-- `.al-sel__strato-10` regola: (di Design, senza commento)
-- `.al-sel__strato-11` regola: (di Design, senza commento)
-- `.al-sel__strato-2` regola: (di Design, senza commento)
-- `.al-sel__strato-3` regola: (di Design, senza commento)
-- `.al-sel__strato-4` regola: (di Design, senza commento)
-- `.al-sel__strato-5` regola: (di Design, senza commento)
-- `.al-sel__strato-6` regola: (di Design, senza commento)
-- `.al-sel__strato-7` regola: (di Design, senza commento)
-- `.al-sel__strato-8` regola: (di Design, senza commento)
-- `.al-sel__strato-9` regola: (di Design, senza commento)
-- `.al-sel__testo-1` regola: Selezione dei frame (v32: lo style= della pagina; inline restano solo i valori dai dati)
-- `.al-sel__testo-10` regola: (di Design, senza commento)
-- `.al-sel__testo-11` regola: (di Design, senza commento)
-- `.al-sel__testo-12` regola: (di Design, senza commento)
-- `.al-sel__testo-13` regola: (di Design, senza commento)
-- `.al-sel__testo-14` regola: (di Design, senza commento)
-- `.al-sel__testo-15` regola: (di Design, senza commento)
-- `.al-sel__testo-16` regola: (di Design, senza commento)
-- `.al-sel__testo-17` regola: (di Design, senza commento)
-- `.al-sel__testo-18` regola: (di Design, senza commento)
-- `.al-sel__testo-19` regola: (di Design, senza commento)
-- `.al-sel__testo-1[data-formato="telefono"]` regola: Selezione dei frame sul telefono (seconda passata: prima nella tabella L del codice)
-- `.al-sel__testo-2` regola: (di Design, senza commento)
-- `.al-sel__testo-20` regola: (di Design, senza commento)
-- `.al-sel__testo-21` regola: (di Design, senza commento)
-- `.al-sel__testo-22` regola: (di Design, senza commento)
-- `.al-sel__testo-23` regola: (di Design, senza commento)
-- `.al-sel__testo-24` regola: (di Design, senza commento)
-- `.al-sel__testo-25` regola: (di Design, senza commento)
-- `.al-sel__testo-26` regola: (di Design, senza commento)
-- `.al-sel__testo-27` regola: (di Design, senza commento)
-- `.al-sel__testo-28` regola: (di Design, senza commento)
-- `.al-sel__testo-29` regola: (di Design, senza commento)
-- `.al-sel__testo-3` regola: (di Design, senza commento)
-- `.al-sel__testo-30` regola: (di Design, senza commento)
-- `.al-sel__testo-31` regola: (di Design, senza commento)
-- `.al-sel__testo-32` regola: (di Design, senza commento)
-- `.al-sel__testo-33` regola: (di Design, senza commento)
-- `.al-sel__testo-34` regola: (di Design, senza commento)
-- `.al-sel__testo-35` regola: (di Design, senza commento)
-- `.al-sel__testo-36` regola: (di Design, senza commento)
-- `.al-sel__testo-37` regola: (di Design, senza commento)
-- `.al-sel__testo-38` regola: (di Design, senza commento)
-- `.al-sel__testo-39` regola: (di Design, senza commento)
-- `.al-sel__testo-4` regola: (di Design, senza commento)
-- `.al-sel__testo-40` regola: (di Design, senza commento)
-- `.al-sel__testo-42` regola: (di Design, senza commento)
-- `.al-sel__testo-43` regola: (di Design, senza commento)
-- `.al-sel__testo-5` regola: (di Design, senza commento)
-- `.al-sel__testo-6` regola: (di Design, senza commento)
-- `.al-sel__testo-7` regola: (di Design, senza commento)
-- `.al-sel__testo-8` regola: (di Design, senza commento)
-- `.al-sel__testo-9` regola: (di Design, senza commento)
-- `.al-sel__tondo-1` regola: (di Design, senza commento)
-- `.al-sel__tondo-2` regola: (di Design, senza commento)
-- `.al-sel__tondo-3` regola: (di Design, senza commento)
-- `.al-sel__tondo-3, .al-sel__tondo-4` regola: Tondi delle barre strette (Selezione: viste e schermo intero): misura di al-bottone--icona piccolo
-- `.al-sel__tondo-3[aria-checked="true"]` regola: (di Design, senza commento)
-- `.al-sel__tondo-4` regola: (di Design, senza commento)
-- `.al-sel__tondo-5` regola: (di Design, senza commento)
-- `.al-sel__tondo-5--pericolo` regola: «Scarta» (--pericolo) e «Tieni»: contorno da 2; aria-pressed="true" = gia' deciso, col fondo del giudizio. --su-immagine: a schermo intero, sul nero
-- `.al-sel__tondo-5--pericolo[aria-pressed="true"]` regola: (di Design, senza commento)
-- `.al-sel__tondo-5--su-immagine.al-sel__tondo-5--pericolo:not([aria-pressed="true"])` regola: (di Design, senza commento)
-- `.al-sel__tondo-5--su-immagine.al-sel__tondo-5--tieni:not([aria-pressed="true"])` regola: (di Design, senza commento)
-- `.al-sel__tondo-5--tieni` regola: (di Design, senza commento)
-- `.al-sel__tondo-5--tieni[aria-pressed="true"]` regola: (di Design, senza commento)
-- `.al-sel__tondo-5:focus-visible` regola: (di Design, senza commento)
-- `.al-sel__tondo-6` regola: (di Design, senza commento)
-- `.al-sel__tondo-7` regola: (di Design, senza commento)
-- `.al-sel__tondo-8` regola: (di Design, senza commento)
-- `.al-sel__tratto-1` regola: (di Design, senza commento)
-- `.al-sel__tratto-2` regola: (di Design, senza commento)
-- `.al-sel__tratto-3` regola: (di Design, senza commento)
-- `.al-sel__tratto-4` regola: (di Design, senza commento)
-- `.al-sel__tratto-5` regola: (di Design, senza commento)
-- `.al-sel__tratto-6` regola: (di Design, senza commento)
+- `.al-sel2__testo-1` regola: Selezione dei frame, v36.2 (v32: lo style= della pagina; inline restano solo i valori dai dati)
 - `.al-sis__blocco-1` regola: Tavola Sistema (v32: lo style= della pagina; inline restano solo i valori dai dati)
 - `.al-sis__blocco-10` regola: (di Design, senza commento)
 - `.al-sis__blocco-11` regola: (di Design, senza commento)
@@ -20528,7 +19496,7 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-stat__strato-1` regola: (di Design, senza commento)
 - `.al-stat__strato-2` regola: (di Design, senza commento)
 - `.al-stat__testo-1` regola: (di Design, senza commento)
-- `.al-stat__testo-1, .al-sel__testo-2, .al-attr__testo-1, .al-misure__testo-1, .al-solo-voce, .al-piano__testo-1, .al-prog__testo-1` regola: Niente titolo grande nella pagina: la pagina e' gia' accesa nella barra. Il titolo resta per chi legge con la voce.
+- `.al-stat__testo-1, .al-attr__testo-1, .al-misure__testo-1, .al-solo-voce, .al-piano__testo-1, .al-prog__testo-1` regola: Niente titolo grande nella pagina: la pagina e' gia' accesa nella barra. Il titolo resta per chi legge con la voce.
 - `.al-stat__testo-10` regola: (di Design, senza commento)
 - `.al-stat__testo-11` regola: (di Design, senza commento)
 - `.al-stat__testo-12` regola: (di Design, senza commento)
@@ -20579,10 +19547,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `.al-tendina.al-c-planner-solare__blocco-5` regola: (di Design, senza commento)
 - `.al-tendina.al-plan__blocco-19` regola: (di Design, senza commento)
 - `.al-tendina.al-plan__blocco-39` regola: (di Design, senza commento)
-- `.al-tendina.al-sel2__riga-1` regola: Selezione dei frame, v36.2 (v32: lo style= della pagina; inline restano solo i valori dai dati)
-- `.al-tendina.al-sel__blocco-20` regola: (di Design, senza commento)
-- `.al-tendina.al-sel__riga-2` regola: (di Design, senza commento)
-- `.al-tendina.al-sel__riga-27` regola: (di Design, senza commento)
 - `.al-tendina.al-stat__blocco-12` regola: (di Design, senza commento)
 - `.al-tendina.al-stat__blocco-2` regola: (di Design, senza commento)
 - `.al-tendina.al-stat__blocco-4` regola: (di Design, senza commento)
@@ -20610,7 +19574,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `[aria-checked="true"] > .al-c-misure-frame__riga-18` regola: (di Design, senza commento)
 - `[aria-expanded="true"] > .al-c-misure-frame__riga-13` regola: (di Design, senza commento)
 - `[aria-pressed="true"] .al-c-misure-frame__colonna-14` regola: (di Design, senza commento)
-- `[aria-selected="true"] > .al-sel__testo-7` regola: (di Design, senza commento)
 - `[data-accento="corallo"] :scope, [data-accento="corallo"]` regola: (di Design, senza commento)
 - `[data-accento="ghiaccio"] :scope, [data-accento="ghiaccio"]` regola: (di Design, senza commento)
 - `[data-accento="originale"] :scope, [data-accento="originale"]` regola: Modo scuro · accento ambra (predefinito)
@@ -20665,8 +19628,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `[data-formato="telefono"] .al-imp__cart-pannello` regola: (di Design, senza commento)
 - `[data-formato="telefono"] .al-imp__riga-10` regola: (di Design, senza commento)
 - `[data-formato="telefono"] .al-imp__riga-18` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-imp__sel-filtri .al-scelta__voce` regola: v84 · Impostazioni › Selezione dei frame: i filtri a una lettera a 44 px sul telefono
-- `[data-formato="telefono"] .al-imp__sel-riga` regola: (di Design, senza commento)
 - `[data-formato="telefono"] .al-meteo__pillola-2, [data-formato="telefono"] .al-meteo__pillola-4, [data-formato="telefono"] .al-imp__pillola-3, [data-formato="telefono"] .al-stat__pillola-1, [data-formato="telefono"] .al-arch__pillola-1, [data-formato="telefono"] .al-attr__pillola-1, [data-formato="telefono"] .al-misure__pillola-1, [data-formato="telefono"] .al-dash__pillola-3, [data-formato="telefono"] .al-dash__pillola-4, [data-formato="telefono"] .al-dash__pillola-6, [data-formato="telefono"] .al-dash__pillola-13` regola: Pillole piccole (esiti, etichette): come al-pillola
 - `[data-formato="telefono"] .al-misure__blocco-2` regola: (di Design, senza commento)
 - `[data-formato="telefono"] .al-misure__centro-1--cielo` regola: (di Design, senza commento)
@@ -20703,17 +19664,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"], [data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"]` regola: (di Design, senza commento)
 - `[data-formato="telefono"] .al-scelta__conto` regola: (di Design, senza commento)
 - `[data-formato="telefono"] .al-scelta__voce` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__blocco-11` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__centro-1, [data-formato="telefono"] .al-sel__centro-2, [data-formato="telefono"] .al-sel__centro-3, [data-formato="telefono"] .al-sel__centro-5, [data-formato="telefono"] .al-sel__centro-6, [data-formato="telefono"] .al-sel__centro-7` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__centro-7` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__colonna-1` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__griglia-1` regola: v56.25: Selezione, sul telefono «Per filtro e posa»: filtro e ore sulla prima riga, i frame sotto
-- `[data-formato="telefono"] .al-sel__griglia-1 > .al-sel__riga-4` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__griglia-1 > .al-sel__testo-10` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__riga-29` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__riga-34` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__testo-2, [data-formato="telefono"] .al-sel__testo-9, [data-formato="telefono"] .al-sel__testo-38` regola: (di Design, senza commento)
-- `[data-formato="telefono"] .al-sel__tondo-3, [data-formato="telefono"] .al-sel__tondo-4` regola: (di Design, senza commento)
 - `[data-formato="telefono"] .al-tendina.al-stat__blocco-2` regola: v50: le tendine della testa delle Statistiche sul telefono, pillole come «Cerca un progetto»
 - `[data-formato="telefono"] .al-tendina.al-tendina--pillola` regola: v51: tendina a pillola (telefono): fondo carta, filo, freccia disegnata
 - `[data-formato="telefono"] select.al-tendina` regola: v51: tutte le tendine del telefono sono pillole: fondo, filo, freccia disegnata
@@ -20757,7 +19707,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `[data-formato="telefono"] .al-imp-chiave` regola: A whole key has no spaces: it wraps, else it leaves the card.
 - `[data-formato="telefono"] .al-imp-riga.al-imp__nina-blocco-1` regola: Settings › N.I.N.A. on the phone, till step 48: a computer and its address in one column, as v76; the 240 px label sends the address and «Spegni» out of the 390 screen.
 - `[data-formato="telefono"] .al-imp__riga-10 b` regola: Settings › folders on the phone, till step 48: a path without spaces wraps, else it runs under Sposta and out of the card.
-- `[data-formato="telefono"] .al-imp__sel-riga` regola: Settings › frame selection on the phone, till step 48: a criterion row in one column, the v139 three columns (200 px label) leave the 390 screen.
 - `[data-formato="telefono"] .al-meteo__riga-26 .al-dash__scala` regola: The hours under the Weather's chart on the phone, each at its own place as on the desktop; in its row only, or the Dashboard's small chart would lose its own.
 - `[data-formato="telefono"] .al-meteo__riga-26 .al-dash__scala-voce` regola: (di Design, senza commento)
 - `[data-formato="telefono"] .al-plan__blocco-40 .al-scelta--segmentato:where(:has(> :nth-child(4)))` regola: Planner Criteri on the phone (Issue #138): four segments overflow 298 px and «Non conta» is cut; they go in two by two, each centred in its cell.
@@ -20767,9 +19716,6 @@ Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 3
 - `[data-formato="telefono"] .al-prog__blocco-7` regola: A Projects row on the phone (#141): the state line wraps instead of being cut by the right column («di 10 h · 1 senza durata»).
 - `[data-formato="telefono"] .al-scelta--scorre:where(.al-scelta--segmentato) .al-scelta__voce` regola: Planner list tabs on the phone: at 390 the three segments overflow 326 px and «Le mie riprese» is cut; a narrower inner margin keeps all three in view.
 - `[data-formato="telefono"] .al-scelta--sottili .al-scelta__voce` regola: Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only; WCAG 2.5.5 target 44 x 44.
-- `[data-formato="telefono"] .al-sel__centro-2` regola: The project's ring over its bars on the phone, till step 48: side by side the hours of a bar leave the 390 screen (v139 puts them in two columns everywhere).
-- `[data-formato="telefono"] .al-sel__griglia-1` regola: Selezione v139 has no phone rule for the summary rows: filter and hours on one line, the frames kept below, as v76, till step 48 (three columns cut "3 di 3 frame tenuti" a word a line).
-- `[data-formato="telefono"] .al-sel__griglia-1 > :nth-child(2)` regola: The frames kept go under the filter and its hours, the whole width.
 - `[data-formato="telefono"] .app-corpo` regola: The old copy's 44 px phone targets hung from its frame, which is gone.
 - `[data-formato="telefono"] .app-in-corso-tel` regola: The phone's running project bar (v84 394) under the sheet's head.
 - `[data-formato="telefono"] .app-in-corso-tel .al-plan__testo-69` regola: Its filled part, as wide as the share done (--plan-width).

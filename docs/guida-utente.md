@@ -115,7 +115,7 @@ te le richiede.
 In alto c'e' il menu delle pagine: la **Dashboard**; **Pianifica**, che apre *Piano della notte*
 (in che ordine riprendere, stanotte) e *Planner* (cosa c'e' da riprendere); la **Ricerca**, per
 chi misura variabili, esopianeti e asteroidi; poi *Progetti*, *Notti* e *Meteo*. **Altro** tiene le
-pagine che si aprono meno spesso: *Archivio*, *Statistiche*, *Selezione dei frame* e
+pagine che si aprono meno spesso: *Archivio*, *Statistiche* e
 *Attrezzatura*. Se la Ricerca non ti serve la spegni in *Impostazioni*, *Generale*: sparisce dal
 menu e i suoi dati restano. A destra ci sono *Da confermare*, dove leggi quante cose aspettano una
 risposta senza aprirla, e l'ingranaggio delle **Impostazioni**, che in fondo hanno i **Crediti**:
@@ -544,8 +544,8 @@ Le ore sono quelle vere:
 
 - le **copie calibrate o integrate** da un altro programma non entrano nell'archivio: le ore sono
   quelle dei file come li ha scritti la camera, e la ricevuta della scansione le conta a parte;
-- un frame che hai spostato in **«scartate»** o eliminato dalla Selezione esce dalle ore, qui e in
-  ogni altra pagina; se lo riporti indietro, torna a contare;
+- un frame che hai **cancellato dal disco** esce dalle ore, qui e in ogni altra pagina, dopo il tuo
+  *Si'* in *Da confermare*; se il file torna, torna a contare;
 - un frame che **non dice quanto e' durato** non vale zero: non entra nelle ore, e l'app te lo
   dice a parte (*12 senza durata*);
 - se **nessun** frame di un oggetto dice la durata, non leggi "0 h": restano i frame, *senza
@@ -1893,41 +1893,6 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
 
 Quando scrivi a mano un oggetto una **sigla** che il
 catalogo conosce, come *M 81* o *m81*, diventa quella voce del catalogo; un altro nome resta com'e'.
-
-## Selezione dei frame
-
-Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu **Altro**.
-
-- **Si parte dalle notti**: nel calendario tocchi le notti con frame, anche piu' d'una. A destra
-  vedi, per oggetto e setup, quanti frame di ogni filtro sono tenuti e quante ore restano. Dalla
-  finestra di una notte ci arrivi col tondo ↗ accanto a *Frame per frame*.
-- **Le partenze stanno in Impostazioni**, *Selezione dei frame*: per ogni setup e filtro scegli
-  quali soglie sono accese e da dove partono, e una formula per il setup. Valgono subito per ogni
-  gruppo che non hai cambiato nella pagina; **Rimetti i valori di partenza** torna a quelle
-  dell'app. Accanto a ogni riga c'e' la fonte del numero. L'altezza parte dall'altezza
-  minima che hai scelto per il Planner (di fabbrica 30°): cambiala li' e cambia anche qui.
-- **Le soglie segnano, tu decidi.** Il grafico *Frame per frame* mostra un filtro alla volta, con
-  la misura che scegli e la soglia tratteggiata. Una soglia «rispetto al gruppo» parte dalla
-  mediana del gruppo (oggetto, setup, filtro, posa, guadagno, offset e binning) e tace finche' il
-  gruppo non ha almeno 10 frame misurati. Cambi una soglia o scrivi una formula: finche' non premi
-  **Applica** i frame non cambiano, e accanto vedi quanti ne scarterebbe.
-- **Scarta** e **Tieni** (anche coi tasti S e T) valgono su un frame per sempre, anche dopo una
-  nuova scansione; **Annulla** riprende gli ultimi gesti.
-- **Sposta in «scartate»** mette i file nella cartella «scartate» della stessa radice, con lo
-  stesso percorso: lo stacking non li vede piu', e le ore dell'app non li contano. **Riporta
-  indietro** li rimette dove erano. **Elimina dal disco** cancella solo i frame in «scartate»: nel
-  cestino del computer dove c'e', per sempre dove non c'e' (un NAS, una chiavetta) -- e l'app te lo
-  dice prima.
-- Sul telefono la pagina si guarda e basta: scartare, tenere e spostare si fa dal computer.
-- Nel riquadro vedi l'**immagine del frame**: intera, col centro ingrandito o con gli angoli e i
-  bordi in nove riquadri al 100 %, per giudicare stelle allungate e campo storto. Con **Stretch
-  uguale per tutti** i frame hanno la stessa resa, come un blink: un cielo piu' chiaro (Luna,
-  nuvole, alba) si vede piu' chiaro. **Per frame** ognuno ha la sua, per guardare le stelle.
-  **Riproduci** li scorre uno dopo l'altro; **Schermo intero** li mostra grandi, con le frecce per
-  scorrere, S per scartare, T per tenere ed Esc per tornare. Sul telefono scorri col dito.
-- Un frame appena misurato ha subito la sua immagine; quella con lo stretch uguale per tutti
-  arriva a fine giro. Un frame compresso (.fz), a colori diversi da rosso, verde e blu, illeggibile
-  o non piu' sul disco non ha immagine, e la pagina dice perche': si scarta e si tiene lo stesso.
 
 ## Cosa non fa ancora
 

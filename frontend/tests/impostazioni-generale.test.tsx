@@ -70,7 +70,6 @@ describe("Impostazioni, il guscio", () => {
       "ASTAP",
       "Luna",
       "Planner",
-      "Selezione dei frame",
       "N.I.N.A.",
       "Notifiche",
       "Accesso",

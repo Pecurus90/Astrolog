@@ -1,26 +1,17 @@
-"""La fine di un giro della pipeline (`pipeline/behind.py`, `_end_of_round`): sei lavori sui
+"""La fine di un giro della pipeline (`pipeline/behind.py`, `_end_of_round`): quattro lavori sui
 setup e sulle camere, ognuno per conto suo. Uno che cade lo dice nel log, e gli altri girano."""
 
 import logging
 
 import pytest
 
-from astrolog.pipeline import (
-    behind,
-    frame_judgments,
-    frame_suggestions,
-    setup_gusts,
-    sqm_measure,
-)
-from astrolog.selection import rewrite as selection_rewrite
-from astrolog.spine import guide_limit
+from astrolog.pipeline import behind, setup_gusts, sqm_measure
+from astrolog.spine import gone_frames, guide_limit
 
 ADESSO = "2001-02-03T04:05:06.000Z"
 LAVORI = [
     (sqm_measure, "inherit_biases", "bias delle grafie nuove non dati"),
-    (frame_suggestions, "rebuild", "regole fra frame non riscritte"),
-    (frame_judgments, "rebuild", "giudizi di gruppo non riscritti"),
-    (selection_rewrite, "rewrite", "selezione dei frame non riscritta"),
+    (gone_frames, "rewrite", "frame senza file non riscritti"),
     (setup_gusts, "rebuild", "raffiche dei setup non riscritte"),
     (guide_limit, "rebuild", "guida dei setup non riscritta"),
 ]

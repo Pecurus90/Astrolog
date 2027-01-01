@@ -1928,364 +1928,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/selection/group": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Selection Group
-         * @description One group: its rows (the draft's when there is one) with their written bound or why they are
-         *     silent, the formula, the stats, every frame with its state, the draft's beside and why. Not
-         *     paged: the chart draws the whole group (ADR 0011). 404 `group_not_found`.
-         */
-        get: operations["selection_group"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/expression": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Selection Expression
-         * @description Reads a formula while it is typed, writing nothing: the board's problem and its word, or
-         *     null when it reads. The draft takes it only once it reads.
-         */
-        get: operations["selection_expression"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/view": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Selection View
-         * @description The page for the `night` evenings chosen (none: the last with frames), or for a `project`'s
-         *     frames in every night it was shot in (board v139, "Un progetto in corso"; `night` is then not
-         *     read): the calendar, the summary per object and setup (from a project only "per filtro e
-         *     posa", the first block telling two exposures apart), Da scartare, what remains, In "scartate"
-         *     per folder, the filter tabs. Sums of the written states, sizes and exposures of the chosen
-         *     frames; no bound redone. 404 `project_not_found`.
-         */
-        get: operations["selection_view"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/frames": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Selection Chart
-         * @description The chart of one filter tab (`tab` from `GET /view`) in the chosen nights or of a
-         *     `project`: its groups and every frame with its group, by start time. Not paged, like the
-         *     group (ADR 0011). 404 `project_not_found`, `tab_not_found`.
-         */
-        get: operations["selection_chart"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/frames/{frame_id}/choice": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Selection Choice
-         * @description Scarta, Tieni, or null to take the hand back; it wins over the rows and holds across scans.
-         *     409 `worker_busy`; 404 `frame_not_found`: not a frame of the selection.
-         */
-        put: operations["selection_choice"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/group/draft": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Selection Draft
-         * @description Replaces the group's draft; the frames change only at Applica. 404 `group_not_found`;
-         *     409 `worker_busy`; 422 `ExpressionRefusal` for a formula that does not read;
-         *     422 `{code: "rule_not_allowed", measure}` for a row the board does not have (eccentricity
-         *     downward, a relative row without its k); 422
-         *     `{code: "rule_repeated", measure}` for a row given twice. A null `expression` keeps the
-         *     draft's formula.
-         */
-        put: operations["selection_draft"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/group/apply": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Selection Apply
-         * @description Applica: the draft becomes the group's rows. 404 `group_not_found`; 409 `worker_busy`.
-         */
-        post: operations["selection_apply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/frames/move": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Selection Move
-         * @description Sposta in "scartate": every file of each frame to `<root>/scartate/<same path>`, never over
-         *     another file. Out of hours and counts everywhere until Riporta. 409 `worker_busy`; a frame
-         *     that fails is in `failed` with why (`exists`, `other_disk`, `read_only`, `in_use`,
-         *     `detached`, `missing`, `not_in_selection`).
-         */
-        post: operations["selection_move"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/frames/return": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Selection Return
-         * @description Riporta indietro: each file back where it was; a vanished folder is made again, a taken
-         *     place is `exists`. 409 `worker_busy`; `not_moved` for a frame not in "scartate".
-         */
-        post: operations["selection_return"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/frames/deletion-plan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Selection Deletion Plan
-         * @description What Elimina would delete, for the confirmation: only frames in "scartate", their size,
-         *     folders, and whether each root has the computer's trash (asked to its disk now; in doubt,
-         *     none). Writes nothing.
-         */
-        post: operations["selection_deletion_plan"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/frames/delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Selection Delete
-         * @description Elimina dal disco the frames in "scartate": to the trash where the confirmation said so,
-         *     else for good. 409 `worker_busy`; 409 `{code: "trash_changed", plan}` when a root's trash
-         *     is not the confirmed one: nothing is deleted, ask again with the new plan.
-         */
-        post: operations["selection_delete"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/frames/{frame_id}/preview/{view}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Frame Preview
-         * @description The frame's picture as WebP: `own` stretched on its own curve, `same` on its group's
-         *     reference curve, `tiles` the 3 x 3 sheet of corners, edges and centre at 100 %, three
-         *     tiles a side, top row first. The page reads it with its token; 304 when it has it already.
-         *
-         *     404 `no_preview`: the frame has none written (the row's `preview` says why), or none yet on
-         *     the curve asked. 422 for a view not in the list.
-         */
-        get: operations["frame_preview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/starts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Selection Starts
-         * @description The setups of the selection's groups with their filters. Not paged: one per setup and
-         *     filter (ADR 0011).
-         */
-        get: operations["selection_starts"];
-        put?: never;
-        post?: never;
-        /**
-         * Selection Starts Reset
-         * @description Rimetti i valori di partenza: every filter of the setup and its formula back to the app's
-         *     starts; the rows a group changed on the page stay. 404 `setup_not_found`; 409 `worker_busy`.
-         */
-        delete: operations["selection_starts_reset"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/starts/rows": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Selection Start Rows
-         * @description The rows of a setup and filter with the app's start beside, and the setup's formula.
-         *     404 `setup_not_found`.
-         */
-        get: operations["selection_start_rows"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/starts/rule": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Selection Start Rule
-         * @description Saves one row for the setup and filter; every group that follows it is judged again at
-         *     once. 404 `setup_not_found`; 409 `worker_busy`; 422 `{code: "rule_not_allowed", measure}`.
-         */
-        put: operations["selection_start_rule"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/starts/expression": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Selection Start Expression
-         * @description Saves the setup's formula, for every filter (`filter` only picks the rows answered); a
-         *     blank text leaves none. 404 `setup_not_found`; 409 `worker_busy`; 422 `ExpressionRefusal`.
-         */
-        put: operations["selection_start_expression"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/services/sky-key": {
         parameters: {
             query?: never;
@@ -5116,42 +4758,6 @@ export interface components {
             nights: number;
         };
         /**
-         * AsideFolderOut
-         * @description A 'scartate' folder with frames already moved, and where they came from.
-         */
-        AsideFolderOut: {
-            /**
-             * Path
-             * @description The folder as the user finds it; null: no file known.
-             */
-            path: string | null;
-            /** Frames */
-            frames: number;
-            /** Size Bytes */
-            size_bytes: number;
-            /** Frame Ids */
-            frame_ids: number[];
-            /**
-             * Came From
-             * @description Where Riporta indietro takes it back.
-             */
-            came_from: string | null;
-        };
-        /**
-         * AsideOut
-         * @description The frames already moved to 'scartate': count, size, ids and their folders.
-         */
-        AsideOut: {
-            /** Frames */
-            frames: number;
-            /** Size Bytes */
-            size_bytes: number;
-            /** Frame Ids */
-            frame_ids: number[];
-            /** Folders */
-            folders: components["schemas"]["AsideFolderOut"][];
-        };
-        /**
          * Aurora
          * @description The aurora from the site.
          */
@@ -5352,20 +4958,6 @@ export interface components {
              * @description On the night's grid, start to end.
              */
             altitude: components["schemas"]["AltitudePoint"][];
-        };
-        /**
-         * BlockOut
-         * @description The Selection's summary for one object and setup: a row per filter tab.
-         */
-        BlockOut: {
-            /** Object Name */
-            object_name: string;
-            /** Object Key */
-            object_key: string;
-            /** Setup Name */
-            setup_name: string | null;
-            /** Rows */
-            rows: components["schemas"]["SummaryRowOut"][];
         };
         /**
          * BodyAltitude
@@ -5979,119 +5571,6 @@ export interface components {
          */
         CatalogueGroup: "messier" | "ngc" | "ic" | "sh2" | "other";
         /**
-         * ChartFrameOut
-         * @description A frame on a tab's chart, with the key of the group it belongs to.
-         */
-        ChartFrameOut: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string | null;
-            /**
-             * Night
-             * @description The evening's date, in the site's time zone.
-             */
-            night: string | null;
-            /** Start */
-            start: string | null;
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured";
-            /**
-             * In Scartate
-             * @description Moved to 'scartate' by the app; it wins over the state.
-             */
-            in_scartate: boolean;
-            /** Verdicts */
-            verdicts: components["schemas"]["VerdictOut"][];
-            /** Draft State */
-            draft_state: ("kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured") | null;
-            /** Draft Verdicts */
-            draft_verdicts: components["schemas"]["VerdictOut"][];
-            /**
-             * Values
-             * @description The chart's measures the frame has.
-             */
-            values: {
-                [key: string]: number;
-            };
-            /** @description Its pictures at /frames/{id}/preview/{view}. */
-            preview: components["schemas"]["PreviewOut"];
-            /**
-             * Group
-             * @description The key of the frame's group.
-             */
-            group: string;
-        };
-        /**
-         * ChartGroupOut
-         * @description A group on a tab's chart, with its discard rows.
-         */
-        ChartGroupOut: {
-            /**
-             * Key
-             * @description The group's key for the other routes; it stays across rewrites.
-             */
-            key: string;
-            /** Object Key */
-            object_key: string;
-            /** Object Name */
-            object_name: string;
-            /** Setup Name */
-            setup_name: string | null;
-            /**
-             * Filter Name
-             * @description Null: frames without a filter.
-             */
-            filter_name: string | null;
-            /** Exposure S */
-            exposure_s: number | null;
-            /** Gain */
-            gain: unknown;
-            /** Offset */
-            offset: unknown;
-            /** Binning */
-            binning: unknown;
-            /** Frames */
-            frames: number;
-            /** Measured */
-            measured: number;
-            /**
-             * Discard
-             * @description To discard, by the rows, the formula or the hand.
-             */
-            discard: number;
-            /**
-             * Discard By Rules
-             * @description By the rows and the formula, hand and scartate apart.
-             */
-            discard_by_rules: number;
-            /**
-             * Draft Discard
-             * @description What the draft would discard; null: no draft.
-             */
-            draft_discard: number | null;
-            /** Has Draft */
-            has_draft: boolean;
-            /**
-             * Arcsec
-             * @description FWHM and HFD in arcseconds; false: in px, no sky scale.
-             */
-            arcsec: boolean;
-            /**
-             * Floor Arcsec
-             * @description The setup's F; null in px or no aperture.
-             */
-            floor_arcsec: number | null;
-            /**
-             * Rules
-             * @description Its rows, the draft's when there is one.
-             */
-            rules: components["schemas"]["RuleOut"][];
-        };
-        /**
          * ChartOut
          * @description The span the night chart draws and the instants it marks.
          */
@@ -6148,30 +5627,6 @@ export interface components {
             names: components["schemas"]["StarName"][];
         };
         /**
-         * ChoiceIn
-         * @description Request to discard or keep one frame by hand, or to give it back to the rows.
-         */
-        ChoiceIn: {
-            /**
-             * Choice
-             * @description Null takes the hand back.
-             */
-            choice: ("discard" | "keep") | null;
-        };
-        /**
-         * ChoiceOut
-         * @description Answer of a hand choice on a frame: the frame and its state now.
-         */
-        ChoiceOut: {
-            /** Frame Id */
-            frame_id: number;
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured";
-        };
-        /**
          * Clash
          * @description What keeps a proposal out: 'Si sovrappone a U Cep: escluso.'
          */
@@ -6206,12 +5661,6 @@ export interface components {
              */
             server: string;
         };
-        /**
-         * Comparison
-         * @description The comparison operator of a selection rule: over, under, or either with equal.
-         * @enum {string}
-         */
-        Comparison: ">" | ">=" | "<" | "<=";
         /**
          * ComputerIn
          * @description A computer to add.
@@ -6642,19 +6091,6 @@ export interface components {
             verdict: components["schemas"]["Verdict"] | null;
         };
         /**
-         * DeleteIn
-         * @description Request to delete frames in 'scartate', with each folder's trash as the plan showed it.
-         */
-        DeleteIn: {
-            /** Frame Ids */
-            frame_ids: number[];
-            /**
-             * Trash
-             * @description The trash of each root as confirmed.
-             */
-            trash: components["schemas"]["RootTrashIn"][];
-        };
-        /**
          * DeleteRefused
          * @description Why Delete is off before the gesture: the same refusal the DELETE gives.
          */
@@ -6672,50 +6108,6 @@ export interface components {
              * @description `in_use`: the rigs of those frames; `in_rig`: the rigs.
              */
             rigs: number[];
-        };
-        /**
-         * DeletionFolderOut
-         * @description One 'scartate' folder in a deletion plan: its frames, their size, whether it has a trash.
-         */
-        DeletionFolderOut: {
-            /** Root Id */
-            root_id: number;
-            /**
-             * Path
-             * @description The folder in 'scartate', as the user finds it.
-             */
-            path: string;
-            /** Frames */
-            frames: number;
-            /** Size Bytes */
-            size_bytes: number;
-            /** Trash */
-            trash: boolean;
-        };
-        /**
-         * DeletionPlanOut
-         * @description What Elimina would delete, for the confirmation: frames, size, folders, trash per root.
-         */
-        DeletionPlanOut: {
-            /**
-             * Frames
-             * @description Those in 'scartate': only they are deleted.
-             */
-            frames: number[];
-            /** Size Bytes */
-            size_bytes: number;
-            /** Folders */
-            folders: components["schemas"]["DeletionFolderOut"][];
-            /**
-             * Trash
-             * @description Each root: the computer's trash is there.
-             */
-            trash: components["schemas"]["RootTrashIn"][];
-            /**
-             * Forever
-             * @description Frames with a file where there is no trash: gone for good.
-             */
-            forever: number;
         };
         /**
          * Dependence
@@ -6826,48 +6218,6 @@ export interface components {
          */
         Direction: "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
         /**
-         * DiscardFolderOut
-         * @description A folder with frames to discard, and where Sposta would move them.
-         */
-        DiscardFolderOut: {
-            /**
-             * Path
-             * @description The folder as the user finds it; null: no file known.
-             */
-            path: string | null;
-            /** Frames */
-            frames: number;
-            /** Size Bytes */
-            size_bytes: number;
-            /** Frame Ids */
-            frame_ids: number[];
-            /**
-             * To
-             * @description Where Sposta takes it: `<root>/scartate/<same path>`.
-             */
-            to: string | null;
-        };
-        /**
-         * DiscardOut
-         * @description The frames to discard and not moved yet: count, time, size, by hand, per filter, folders.
-         */
-        DiscardOut: {
-            /** Frames */
-            frames: number;
-            /** Seconds */
-            seconds: number;
-            /** Size Bytes */
-            size_bytes: number;
-            /** By Hand */
-            by_hand: number;
-            /** By Filter */
-            by_filter: components["schemas"]["FilterCountOut"][];
-            /** Frame Ids */
-            frame_ids: number[];
-            /** Folders */
-            folders: components["schemas"]["DiscardFolderOut"][];
-        };
-        /**
          * Distance
          * @description An object's distance from the catalog, rounded for reading, in light years or millions.
          */
@@ -6900,16 +6250,6 @@ export interface components {
             ra_deg: number[];
             /** Dec Deg */
             dec_deg: number[];
-        };
-        /**
-         * DraftIn
-         * @description Request replacing a group's draft: its rows and, if sent, its formula.
-         */
-        DraftIn: {
-            /** Rules */
-            rules: components["schemas"]["RuleIn"][];
-            /** @description The formula; null leaves it as it is. */
-            expression: components["schemas"]["ExpressionIn"] | null;
         };
         /**
          * Drawn
@@ -7065,49 +6405,11 @@ export interface components {
          */
         EventType: "satellite" | "eclipse" | "occultation" | "meeting" | "shadow";
         /**
-         * ExpressionCheckOut
-         * @description Answer of checking a formula while typed: the problem and its word, or no problem.
-         */
-        ExpressionCheckOut: {
-            /** @description Why it does not read; null: it reads. */
-            problem: components["schemas"]["Problem"] | null;
-            /** Word */
-            word: string;
-        };
-        /**
-         * ExpressionIn
-         * @description A discard formula as sent: its text and whether it is on.
-         */
-        ExpressionIn: {
-            /** Text */
-            text: string;
-            /** Enabled */
-            enabled: boolean;
-        };
-        /**
-         * ExpressionOut
-         * @description The discard formula that holds for a group: text, on or off, the layer it comes from.
-         */
-        ExpressionOut: {
-            /** Text */
-            text: string;
-            /** Enabled */
-            enabled: boolean;
-            origin: components["schemas"]["Origin"];
-        };
-        /**
          * Factor
          * @description What a residual may depend on.
          * @enum {string}
          */
         Factor: "magnitude" | "altitude" | "speed" | "night";
-        /**
-         * Failure
-         * @description Why a file move on the disk failed: a file in the way, other disk, read only, in use,
-         *     gone.
-         * @enum {string}
-         */
-        Failure: "exists" | "other_disk" | "read_only" | "in_use" | "detached" | "missing" | "failed";
         /**
          * Family
          * @description What kind of thing, by family (archivio.md): the catalog's code is too fine to choose by.
@@ -7145,36 +6447,6 @@ export interface components {
              * @enum {string}
              */
             reason: "file_unreadable" | "header_unreadable" | "name_not_utf8" | "internal_error";
-        };
-        /**
-         * FilesOutcomeOut
-         * @description Answer of moving, returning or deleting frames' files: done, failed, size, folders.
-         */
-        FilesOutcomeOut: {
-            /**
-             * Done
-             * @description Frames all of whose files went.
-             */
-            done: number[];
-            /** Failed */
-            failed: components["schemas"]["FrameFailureOut"][];
-            /** Size Bytes */
-            size_bytes: number;
-            /**
-             * Folders
-             * @description The folders the files left.
-             */
-            folders: number;
-            /**
-             * To Trash
-             * @description Elimina: frames in the trash; the other done ones are gone.
-             */
-            to_trash: number;
-            /**
-             * Forever
-             * @description Elimina: frames gone for good, without the trash.
-             */
-            forever: number;
         };
         /**
          * FilterBar
@@ -7260,16 +6532,6 @@ export interface components {
             bands?: components["schemas"]["BandIn"][] | null;
             /** Merge Into */
             merge_into?: number | null;
-        };
-        /**
-         * FilterCountOut
-         * @description How many frames to discard in one filter.
-         */
-        FilterCountOut: {
-            /** Filter Name */
-            filter_name: string | null;
-            /** Frames */
-            frames: number;
         };
         /**
          * FilterEdit
@@ -7971,16 +7233,6 @@ export interface components {
             total: number;
         };
         /**
-         * FrameFailureOut
-         * @description A frame whose files did not all move or go, with the reason.
-         */
-        FrameFailureOut: {
-            /** Frame Id */
-            frame_id: number;
-            /** @description Why its files did not all go; the ones gone stay gone. */
-            reason: components["schemas"]["Reason"];
-        };
-        /**
          * FrameIn
          * @description Request to frame an object: rigs or a trial setup, angle, mosaic grid, centre, altitude.
          */
@@ -8038,14 +7290,6 @@ export interface components {
             camera: string | null;
             /** Frames */
             frames: number;
-        };
-        /**
-         * FramesIn
-         * @description Request naming the frames whose files to move, return or plan the deletion of.
-         */
-        FramesIn: {
-            /** Frame Ids */
-            frame_ids: number[];
         };
         /**
          * Framing
@@ -8958,16 +8202,16 @@ export interface components {
         Key: "year" | "type" | "constellation" | "filter" | "form" | "site" | "optics" | "camera" | "catalog" | "project";
         /**
          * Kind
-         * @description How a selection rule's threshold is set: relative to the median in Qn, or a fixed value.
+         * @description What an object of the register is, as far as its files say.
          * @enum {string}
          */
-        "Kind-Input": "relative" | "value";
+        Kind: "asteroid" | "comet" | "star";
         /**
          * KindCount
          * @description How many objects of a kind.
          */
         KindCount: {
-            kind: components["schemas"]["astrolog__research__register__Kind"];
+            kind: components["schemas"]["Kind"];
             /** Objects */
             objects: number;
             /** Measures */
@@ -9515,12 +8759,6 @@ export interface components {
          * @enum {string}
          */
         Match: "designation" | "name" | "name_start" | "designation_start" | "word_start" | "inside" | "misspelt";
-        /**
-         * Measure
-         * @description Frame measures the formula reads; columns live in selection.measures.
-         * @enum {string}
-         */
-        Measure: "fwhm" | "hfd" | "stars" | "eccentricity" | "snr" | "background" | "gradient" | "altitude" | "signal_weight" | "trails" | "sky_rate" | "moon_altitude" | "moon_separation" | "moon_illumination" | "psf_residual" | "fwhm_sigma" | "eccentricity_sigma" | "saturated" | "psf_flux" | "psf_mean_flux" | "psf_count" | "median" | "sigma" | "entropy" | "noise_ratio" | "mstar" | "nstar" | "row_banding" | "column_banding" | "gradient_angle" | "azimuth" | "hour_angle" | "pier_side" | "zero_point" | "sun_altitude";
         /**
          * MeasureSet
          * @description All the frames, a group, a filter, or a group in a filter: null is all of them.
@@ -11097,19 +10335,6 @@ export interface components {
             project_id: number | null;
         };
         /**
-         * NightOut
-         * @description A night of the Selection's calendar with how many frames it has.
-         */
-        NightOut: {
-            /**
-             * Date
-             * @description The evening's date, in the site's time zone.
-             */
-            date: string;
-            /** Frames */
-            frames: number;
-        };
-        /**
          * NightRig
          * @description A setup that took the night: as the Gear page names it, with that night's frames.
          */
@@ -12081,7 +11306,7 @@ export interface components {
         ObjectReport: {
             /** Name */
             name: string;
-            kind: components["schemas"]["astrolog__research__register__Kind"];
+            kind: components["schemas"]["Kind"];
             /** Nights */
             nights: number;
             /** Measures */
@@ -12439,12 +11664,6 @@ export interface components {
          * @enum {string}
          */
         Order: "hours" | "altitude" | "catalogue" | "size" | "magnitude" | "surface_brightness" | "highest_at";
-        /**
-         * Origin
-         * @description Which layer a row comes from: the page says "cambiata per questo gruppo" for `group`.
-         * @enum {string}
-         */
-        Origin: "start" | "setup" | "group" | "draft";
         /**
          * Outcome
          * @description How a sending went. `sent` is the service's word: whether the device shows it, nobody
@@ -13835,31 +13054,6 @@ export interface components {
             bands: components["schemas"]["Dependence"][];
         };
         /**
-         * PreviewOut
-         * @description Whether a frame's preview pictures are ready, coming later or never, and why.
-         */
-        PreviewOut: {
-            /** @description ready: `own` and `tiles` served; later: not yet. */
-            state: components["schemas"]["PreviewState"];
-            /** @description Why never, with state none; else null. */
-            reason: components["schemas"]["PreviewReason"] | null;
-            /** @description The 'same for all' picture on the group's curve. */
-            same: components["schemas"]["PreviewState"];
-        };
-        /**
-         * PreviewReason
-         * @description Why a frame has no preview: compressed, colour matrix not RGB, unsupported, unreadable,
-         *     gone.
-         * @enum {string}
-         */
-        PreviewReason: "fz" | "colours" | "not_supported" | "unreadable" | "missing";
-        /**
-         * PreviewState
-         * @description Whether a frame's preview is ready, will be written next round, or never.
-         * @enum {string}
-         */
-        PreviewState: "ready" | "later" | "none";
-        /**
          * ProbeOut
          * @description What a probed path is: reachable, FITS counted, overlapping folders, a moved folder found.
          */
@@ -13888,38 +13082,6 @@ export interface components {
             /** @description The registered folder these same files belonged to; set when moved_check is `found`. */
             moved_from: components["schemas"]["MovedFrom"] | null;
             moved_check: components["schemas"]["MoveCheck"];
-        };
-        /**
-         * Problem
-         * @description Why a formula does not read; the page says it with the board's words.
-         * @enum {string}
-         */
-        Problem: "empty" | "unknown_measure" | "bad_suffix" | "bad_sign" | "ends_early" | "missing_operand" | "missing_parenthesis" | "one_comparison" | "logic_needs_comparisons" | "trailing" | "missing_comparison" | "too_deep";
-        /**
-         * ProjectChoiceOut
-         * @description A project in progress for the board's dropdown: names, goals per filter, frames held.
-         */
-        ProjectChoiceOut: {
-            /** Id */
-            id: number;
-            /**
-             * Name
-             * @description The user's name for it; null: the object's.
-             */
-            name: string | null;
-            /** Object Name */
-            object_name: string;
-            /** Common Name */
-            common_name: string | null;
-            /**
-             * Rig Title
-             * @description Its setup, as Progetti writes it; null: gone.
-             */
-            rig_title: string | null;
-            /** Frames */
-            frames: number;
-            /** Goals */
-            goals: components["schemas"]["ProjectGoalOut"][];
         };
         /**
          * ProjectCreate
@@ -14152,37 +13314,6 @@ export interface components {
             confirm: boolean;
         };
         /**
-         * ProjectFilterOut
-         * @description A filter's bar under the ring: kept seconds against its goal.
-         */
-        ProjectFilterOut: {
-            /** Filter Name */
-            filter_name: string | null;
-            /** Passband */
-            passband: string | null;
-            /** Goal S */
-            goal_s: number;
-            /** Kept S */
-            kept_s: number;
-            /**
-             * Done Pct
-             * @description Rounded, never 100 before the goal.
-             */
-            done_pct: number | null;
-        };
-        /**
-         * ProjectGoalOut
-         * @description A filter's goal of a project, every panel together.
-         */
-        ProjectGoalOut: {
-            /** Filter Name */
-            filter_name: string | null;
-            /** Passband */
-            passband: string | null;
-            /** Goal S */
-            goal_s: number;
-        };
-        /**
          * ProjectList
          * @description Answer of `GET /projects`: every project, the home site, the first reading's question.
          */
@@ -14294,49 +13425,6 @@ export interface components {
              * @enum {string}
              */
             answer: "finished" | "running";
-        };
-        /**
-         * ProjectProgressOut
-         * @description The ring of the project chosen (board `PC`): kept hours against the goal, per filter.
-         */
-        ProjectProgressOut: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string | null;
-            /** Object Name */
-            object_name: string;
-            /** Common Name */
-            common_name: string | null;
-            /**
-             * Goal S
-             * @description Null: the project has no goal written.
-             */
-            goal_s: number | null;
-            /** Kept S */
-            kept_s: number;
-            /**
-             * Total S
-             * @description Every frame of the project, the ones to discard too.
-             */
-            total_s: number;
-            /**
-             * Not Kept
-             * @description Frames to discard or already in 'scartate'.
-             */
-            not_kept: number;
-            /**
-             * Done Pct
-             * @description As Progetti counts it; null without a goal.
-             */
-            done_pct: number | null;
-            /** Goal Reached */
-            goal_reached: boolean;
-            /**
-             * Filters
-             * @description Only the filters with a goal.
-             */
-            filters: components["schemas"]["ProjectFilterOut"][];
         };
         /**
          * ProjectRow
@@ -14632,14 +13720,6 @@ export interface components {
             /** After Gap */
             after_gap: boolean;
         };
-        Reason: components["schemas"]["Failure"] | components["schemas"]["Refusal"];
-        /**
-         * Refusal
-         * @description Why a file gesture refuses a frame: not a light of the selection, or not in the discard
-         *     folder.
-         * @enum {string}
-         */
-        Refusal: "not_in_selection" | "not_moved";
         /**
          * RegisterCheck
          * @description The last question to the Minor Planet Center about the user's measures.
@@ -15025,31 +14105,6 @@ export interface components {
          * @enum {string}
          */
         ReliefKind: "crater" | "mountain";
-        /**
-         * RemainOut
-         * @description What stays after the discard: frames kept and their time, against every frame chosen.
-         */
-        RemainOut: {
-            /**
-             * Frames
-             * @description Kept, by hand and not measured included.
-             */
-            frames: number;
-            /** Seconds */
-            seconds: number;
-            /**
-             * Total S
-             * @description Every frame of the choice, 'scartate' included.
-             */
-            total_s: number;
-            /**
-             * Total Frames
-             * @description Every frame of the choice, 'scartate' included.
-             */
-            total_frames: number;
-            /** Not Measured */
-            not_measured: number;
-        };
         /**
          * ReportCounts
          * @description What was measured, and what became of it.
@@ -15923,16 +14978,6 @@ export interface components {
             piece_ids: number[];
         };
         /**
-         * RootTrashIn
-         * @description For one registered folder: whether its deleted files go to the trash or are gone for good.
-         */
-        RootTrashIn: {
-            /** Root Id */
-            root_id: number;
-            /** Trash */
-            trash: boolean;
-        };
-        /**
          * Row
          * @description A row of a band with its frames per round.
          */
@@ -15960,72 +15005,6 @@ export interface components {
          * @enum {string}
          */
         RowKind: "filter" | "others" | "no_filter";
-        /**
-         * RuleIn
-         * @description A discard row as sent, for a group's draft or a setup's start: measure, kind, comparison.
-         */
-        RuleIn: {
-            measure: components["schemas"]["Measure"];
-            /** Enabled */
-            enabled: boolean;
-            kind: components["schemas"]["Kind-Input"];
-            comparison: components["schemas"]["Comparison"];
-            /** Amount */
-            amount: number;
-        };
-        /**
-         * RuleOut
-         * @description A group's discard row on one measure: its setting, written bound, frames it takes, origin.
-         */
-        RuleOut: {
-            measure: components["schemas"]["Measure"];
-            /** Enabled */
-            enabled: boolean;
-            kind: components["schemas"]["astrolog__selection__rules__Kind"];
-            comparison: components["schemas"]["Comparison"];
-            /**
-             * Amount
-             * @description k in Qn, or the value.
-             */
-            amount: number;
-            origin: components["schemas"]["Origin"];
-            /**
-             * Bound
-             * @description The written bound; null when off or silent.
-             */
-            bound: number | null;
-            /** Silent */
-            silent: ("few_frames" | "no_dispersion" | "no_values") | null;
-            /**
-             * Discards
-             * @description Frames of the group this row takes, at limit apart.
-             */
-            discards: number;
-            /** @description The setup and filter's start, for Ripristina. */
-            setup: components["schemas"]["RuleStartOut"];
-            /**
-             * Changed
-             * @description Changed for this group: not the setup's start.
-             */
-            changed: boolean;
-            /**
-             * Below Floor
-             * @description FWHM by value under the setup's F: it takes them all.
-             */
-            below_floor: boolean;
-        };
-        /**
-         * RuleStartOut
-         * @description A discard row's starting setting, the app's or a setup's: on, kind, comparison, amount.
-         */
-        RuleStartOut: {
-            /** Enabled */
-            enabled: boolean;
-            kind: components["schemas"]["astrolog__selection__rules__Kind"];
-            comparison: components["schemas"]["Comparison"];
-            /** Amount */
-            amount: number;
-        };
         /**
          * Sampling
          * @description The scale in "/px, and the seeing it is best for: from 2x to 3x the scale.
@@ -16474,178 +15453,6 @@ export interface components {
          * @enum {string}
          */
         SeeingState: "known" | "no_sky" | "not_visible" | "no_key" | "no_forecast";
-        /**
-         * SelectionChartOut
-         * @description Answer of `GET /selection/frames`: a filter tab's groups and frames in the chosen nights.
-         */
-        SelectionChartOut: {
-            /** Groups */
-            groups: components["schemas"]["ChartGroupOut"][];
-            /**
-             * Frames
-             * @description By start time.
-             */
-            frames: components["schemas"]["ChartFrameOut"][];
-        };
-        /**
-         * SelectionFrameOut
-         * @description A frame of a selection group: state, verdicts now and under the draft, measures, preview.
-         */
-        SelectionFrameOut: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string | null;
-            /**
-             * Night
-             * @description The evening's date, in the site's time zone.
-             */
-            night: string | null;
-            /** Start */
-            start: string | null;
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured";
-            /**
-             * In Scartate
-             * @description Moved to 'scartate' by the app; it wins over the state.
-             */
-            in_scartate: boolean;
-            /** Verdicts */
-            verdicts: components["schemas"]["VerdictOut"][];
-            /** Draft State */
-            draft_state: ("kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured") | null;
-            /** Draft Verdicts */
-            draft_verdicts: components["schemas"]["VerdictOut"][];
-            /**
-             * Values
-             * @description The chart's measures the frame has.
-             */
-            values: {
-                [key: string]: number;
-            };
-            /** @description Its pictures at /frames/{id}/preview/{view}. */
-            preview: components["schemas"]["PreviewOut"];
-        };
-        /**
-         * SelectionGroupDetailOut
-         * @description Answer of `GET /selection/group`: one group, its rows, formula, statistics, all frames.
-         */
-        SelectionGroupDetailOut: {
-            group: components["schemas"]["SelectionGroupOut"];
-            /**
-             * Rules
-             * @description The draft's when there is one, in the board's order.
-             */
-            rules: components["schemas"]["RuleOut"][];
-            /** @description The formula that holds, null: none. */
-            expression: components["schemas"]["ExpressionOut"] | null;
-            /**
-             * Expression Discards
-             * @description Frames the formula takes, the draft's if any.
-             */
-            expression_discards: number;
-            /** Stats */
-            stats: components["schemas"]["StatOut"][];
-            /** Frames */
-            frames: components["schemas"]["SelectionFrameOut"][];
-        };
-        /**
-         * SelectionGroupOut
-         * @description A selection group (object, setup, filter, exposure, camera settings), discard counts.
-         */
-        SelectionGroupOut: {
-            /**
-             * Key
-             * @description The group's key for the other routes; it stays across rewrites.
-             */
-            key: string;
-            /** Object Key */
-            object_key: string;
-            /** Object Name */
-            object_name: string;
-            /** Setup Name */
-            setup_name: string | null;
-            /**
-             * Filter Name
-             * @description Null: frames without a filter.
-             */
-            filter_name: string | null;
-            /** Exposure S */
-            exposure_s: number | null;
-            /** Gain */
-            gain: unknown;
-            /** Offset */
-            offset: unknown;
-            /** Binning */
-            binning: unknown;
-            /** Frames */
-            frames: number;
-            /** Measured */
-            measured: number;
-            /**
-             * Discard
-             * @description To discard, by the rows, the formula or the hand.
-             */
-            discard: number;
-            /**
-             * Discard By Rules
-             * @description By the rows and the formula, hand and scartate apart.
-             */
-            discard_by_rules: number;
-            /**
-             * Draft Discard
-             * @description What the draft would discard; null: no draft.
-             */
-            draft_discard: number | null;
-            /** Has Draft */
-            has_draft: boolean;
-            /**
-             * Arcsec
-             * @description FWHM and HFD in arcseconds; false: in px, no sky scale.
-             */
-            arcsec: boolean;
-            /**
-             * Floor Arcsec
-             * @description The setup's F; null in px or no aperture.
-             */
-            floor_arcsec: number | null;
-        };
-        /**
-         * SelectionViewOut
-         * @description Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, tabs.
-         */
-        SelectionViewOut: {
-            /**
-             * Nights
-             * @description Every night with frames, for the calendar.
-             */
-            nights: components["schemas"]["NightOut"][];
-            /**
-             * Chosen
-             * @description The nights shown; none asked: the last one; from a project, all of its.
-             */
-            chosen: string[];
-            /**
-             * Projects
-             * @description The projects in progress.
-             */
-            projects: components["schemas"]["ProjectChoiceOut"][];
-            /** @description The project asked; null: nights. */
-            project: components["schemas"]["ProjectProgressOut"] | null;
-            /** Blocks */
-            blocks: components["schemas"]["BlockOut"][];
-            discard: components["schemas"]["DiscardOut"];
-            remain: components["schemas"]["RemainOut"];
-            aside: components["schemas"]["AsideOut"];
-            /**
-             * Tabs
-             * @description The filter tabs, in the filters' order.
-             */
-            tabs: components["schemas"]["TabOut"][];
-        };
         /**
          * Sending
          * @description Some measures sent together.
@@ -18291,7 +17098,7 @@ export interface components {
             id: number;
             /** Name */
             name: string;
-            kind: components["schemas"]["astrolog__research__register__Kind"];
+            kind: components["schemas"]["Kind"];
             why: components["schemas"]["StarReason"];
             /** Nights */
             nights: number;
@@ -18336,39 +17143,6 @@ export interface components {
          */
         StartEvent: "sunset" | "civil" | "nautical" | "astronomical";
         /**
-         * StartExpressionOut
-         * @description A setup's saved discard formula: its text and whether it is on.
-         */
-        StartExpressionOut: {
-            /** Text */
-            text: string;
-            /** Enabled */
-            enabled: boolean;
-        };
-        /**
-         * StartFilterOut
-         * @description A filter of a setup in the selection's starts: its key, name, passband, FWHM unit.
-         */
-        StartFilterOut: {
-            /**
-             * Key
-             * @description The filter's key for the other routes; '' without a filter.
-             */
-            key: string;
-            /**
-             * Name
-             * @description Null: frames without a filter.
-             */
-            name: string | null;
-            /** Passband */
-            passband: string | null;
-            /**
-             * Arcsec
-             * @description FWHM in arcseconds; false: in px, no sky scale.
-             */
-            arcsec: boolean;
-        };
-        /**
          * StartIn
          * @description Request writing one camera's start for one band; null clears it.
          */
@@ -18382,93 +17156,6 @@ export interface components {
              * @enum {string}
              */
             band: "broad" | "narrow";
-        };
-        /**
-         * StartRowsOut
-         * @description A setup and filter's start rows and the setup's formula, as read or just saved.
-         */
-        StartRowsOut: {
-            /**
-             * Rules
-             * @description In the board's order.
-             */
-            rules: components["schemas"]["StartRuleOut"][];
-            /** @description The setup's; null: none. */
-            expression: components["schemas"]["StartExpressionOut"] | null;
-        };
-        /**
-         * StartRuleOut
-         * @description A setup and filter's start row on one measure, beside the app's own start.
-         */
-        StartRuleOut: {
-            measure: components["schemas"]["Measure"];
-            /** Enabled */
-            enabled: boolean;
-            kind: components["schemas"]["astrolog__selection__rules__Kind"];
-            comparison: components["schemas"]["Comparison"];
-            /**
-             * Amount
-             * @description k in Qn, or the value.
-             */
-            amount: number;
-            /** @description The app's start, for the line under the row. */
-            start: components["schemas"]["RuleStartOut"];
-            /**
-             * Changed
-             * @description Saved here, not the app's start.
-             */
-            changed: boolean;
-        };
-        /**
-         * StartSetupOut
-         * @description A setup in the selection's starts: its key, name, filters, and whether a start was saved.
-         */
-        StartSetupOut: {
-            /**
-             * Key
-             * @description The setup's key for the other routes; it stays across scans.
-             */
-            key: string;
-            /** Name */
-            name: string | null;
-            /**
-             * Changed
-             * @description A start or the formula saved here: Rimetti is on.
-             */
-            changed: boolean;
-            /** Filters */
-            filters: components["schemas"]["StartFilterOut"][];
-        };
-        /**
-         * StartSetupsOut
-         * @description Answer of `GET /selection/starts`: the setups with groups in the selection, with filters.
-         */
-        StartSetupsOut: {
-            /**
-             * Setups
-             * @description The setups with a group in the selection.
-             */
-            setups: components["schemas"]["StartSetupOut"][];
-        };
-        /**
-         * StatOut
-         * @description A group's statistics of one measure: median, Qn dispersion, minimum, maximum, count.
-         */
-        StatOut: {
-            measure: components["schemas"]["Measure"];
-            /** Median */
-            median: number;
-            /**
-             * Dispersion
-             * @description Qn; null under 10 frames or all equal.
-             */
-            dispersion: number | null;
-            /** Minimum */
-            minimum: number;
-            /** Maximum */
-            maximum: number;
-            /** N */
-            n: number;
         };
         /**
          * StationReport
@@ -19010,53 +17697,6 @@ export interface components {
             not_yet: number;
         };
         /**
-         * SummaryRowOut
-         * @description A filter tab's row in a summary block: frames and seconds kept against the total.
-         */
-        SummaryRowOut: {
-            /**
-             * Key
-             * @description The tab's key for `GET /frames`.
-             */
-            key: string;
-            /** Filter Name */
-            filter_name: string | null;
-            /** Passband */
-            passband: string | null;
-            /** Exposure S */
-            exposure_s: number | null;
-            /** Gain */
-            gain: unknown;
-            /** Offset */
-            offset: unknown;
-            /** Binning */
-            binning: unknown;
-            /** Frames */
-            frames: number;
-            /**
-             * Shows Exposure
-             * @description Another tab of the same filter has another one.
-             */
-            shows_exposure: boolean;
-            /** Shows Gain */
-            shows_gain: boolean;
-            /** Shows Offset */
-            shows_offset: boolean;
-            /** Shows Binning */
-            shows_binning: boolean;
-            /**
-             * Groups
-             * @description The groups' keys, one per object and setup.
-             */
-            groups: string[];
-            /** Kept */
-            kept: number;
-            /** Kept S */
-            kept_s: number;
-            /** Total S */
-            total_s: number;
-        };
-        /**
          * SunActivity
          * @description Answer of `GET /sun/activity`.
          */
@@ -19442,47 +18082,6 @@ export interface components {
              * @description The plan still has a free stretch for it.
              */
             room: boolean;
-        };
-        /**
-         * TabOut
-         * @description A filter tab: filter, exposure, gain, offset, binning; the flags say what tells it apart.
-         */
-        TabOut: {
-            /**
-             * Key
-             * @description The tab's key for `GET /frames`.
-             */
-            key: string;
-            /** Filter Name */
-            filter_name: string | null;
-            /** Passband */
-            passband: string | null;
-            /** Exposure S */
-            exposure_s: number | null;
-            /** Gain */
-            gain: unknown;
-            /** Offset */
-            offset: unknown;
-            /** Binning */
-            binning: unknown;
-            /** Frames */
-            frames: number;
-            /**
-             * Shows Exposure
-             * @description Another tab of the same filter has another one.
-             */
-            shows_exposure: boolean;
-            /** Shows Gain */
-            shows_gain: boolean;
-            /** Shows Offset */
-            shows_offset: boolean;
-            /** Shows Binning */
-            shows_binning: boolean;
-            /**
-             * Groups
-             * @description The groups' keys, one per object and setup.
-             */
-            groups: string[];
         };
         /**
          * Taken
@@ -20562,31 +19161,6 @@ export interface components {
          * @enum {string}
          */
         Verdict: "go" | "marginal" | "nogo";
-        /**
-         * VerdictOut
-         * @description A row or the formula that takes a frame, to discard or only at the limit; value and bound.
-         */
-        VerdictOut: {
-            /**
-             * Rule
-             * @description The row's measure, or `formula`.
-             */
-            rule: string;
-            /** @description The row's; null for the formula. */
-            comparison: components["schemas"]["Comparison"] | null;
-            /** At Limit */
-            at_limit: boolean;
-            /** Value */
-            value: number | null;
-            /** Bound */
-            bound: number | null;
-        };
-        /**
-         * View
-         * @description Which preview of a frame to draw: its own stretch, the group's shared one, or the tiles.
-         * @enum {string}
-         */
-        View: "own" | "same" | "tiles";
         /**
          * VisitBlock
          * @description A planned visit: a few frames, or a fast one's whole cycle; it may be dragged whole.
@@ -21952,12 +20526,6 @@ export interface components {
          */
         astrolog__research__published__State: "provisional" | "confirmed" | "rejected";
         /**
-         * Kind
-         * @description What an object of the register is, as far as its files say.
-         * @enum {string}
-         */
-        astrolog__research__register__Kind: "asteroid" | "comet" | "star";
-        /**
          * Band
          * @description The residuals of the measures alike in something.
          */
@@ -21978,12 +20546,6 @@ export interface components {
              */
             share: number;
         };
-        /**
-         * Kind
-         * @description How a selection rule's threshold is set: relative to the median in Qn, or a fixed value.
-         * @enum {string}
-         */
-        astrolog__selection__rules__Kind: "relative" | "value";
         /**
          * Missing
          * @description One datum no plan can count on: a field of a piece's card or of the setup's night, or what
@@ -24849,553 +23411,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScanErrorList"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_group: {
-        parameters: {
-            query: {
-                key: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SelectionGroupDetailOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_expression: {
-        parameters: {
-            query: {
-                text: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpressionCheckOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_view: {
-        parameters: {
-            query?: {
-                night?: string[];
-                project?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SelectionViewOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_chart: {
-        parameters: {
-            query: {
-                tab: string;
-                night?: string[];
-                project?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SelectionChartOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_choice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                frame_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChoiceIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChoiceOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_draft: {
-        parameters: {
-            query: {
-                key: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DraftIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SelectionGroupOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_apply: {
-        parameters: {
-            query: {
-                key: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SelectionGroupOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_move: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FramesIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FilesOutcomeOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_return: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FramesIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FilesOutcomeOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_deletion_plan: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FramesIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeletionPlanOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FilesOutcomeOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    frame_preview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                frame_id: number;
-                view: components["schemas"]["View"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "image/webp": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_starts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartSetupsOut"];
-                };
-            };
-        };
-    };
-    selection_starts_reset: {
-        parameters: {
-            query: {
-                rig: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartSetupsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_start_rows: {
-        parameters: {
-            query: {
-                rig: string;
-                filter: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartRowsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_start_rule: {
-        parameters: {
-            query: {
-                rig: string;
-                filter: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RuleIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartRowsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_start_expression: {
-        parameters: {
-            query: {
-                rig: string;
-                filter: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ExpressionIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartRowsOut"];
                 };
             };
             /** @description Validation Error */

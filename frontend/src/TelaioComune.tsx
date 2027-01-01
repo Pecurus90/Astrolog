@@ -20,9 +20,9 @@ export type Comandi = {
   apri: (quale: Aperto | null) => void
 }
 
-/** Il titolo della pagina aperta; sul telefono i nomi lunghi si accorciano come nella tavola. */
-export function titoloDi(pathname: string, telefono: boolean): string {
+/** Il titolo della pagina aperta. */
+export function titoloDi(pathname: string): string {
   const qui = paginaDi(pathname)
   if (!qui) return t("nav.unknown")
-  return telefono && qui.a === "/selezione-dei-frame" ? t("frame.title.selection") : t(qui.chiave)
+  return t(qui.chiave)
 }

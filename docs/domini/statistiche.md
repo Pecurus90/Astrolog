@@ -31,7 +31,7 @@ la Trasparenza di ADR 0034); aspetto: tavola v139 `Statistiche.dc.html`. Rotte: 
   voto, lunga o corta. Quartili da 4 frame in su (ADR 0024); sotto, solo il punto.
 - FWHM e HFD **allo zenit** (misure.md); i frame senza massa d'aria restano fuori e si contano
   (`no_airmass`). In secondi d'arco si confronta fra setup, in px no.
-- Gli stessi frame di Notti (`counts.COUNTED`): copie e scartati fuori.
+- Gli stessi frame di Notti (`counts.COUNTED`): copie e frame usciti dai conti fuori.
 
 ## Le notti buone
 

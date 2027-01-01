@@ -8,12 +8,12 @@ from dataclasses import dataclass, field
 from fastapi import HTTPException
 
 from ..db.transaction import transaction
-from ..selection import gone
 from ..spine import (
     added_objects,
     gear,
     gear_create,
     gear_numbers,
+    gone_frames,
     mosaic,
     object_answer,
     online_names,
@@ -117,7 +117,7 @@ def answer_gone(conn: sqlite3.Connection, body: ReviewApply, now: str) -> int:
     """The hours of frames left without files; how many answers were written. Before the others:
     its keys name objects, which an answer may rename."""
     for edit in body.gone:
-        gone.answer(conn, edit.key, decl.HoursAnswer(edit.answer), now)
+        gone_frames.answer(conn, edit.key, decl.HoursAnswer(edit.answer), now)
     return len(body.gone)
 
 

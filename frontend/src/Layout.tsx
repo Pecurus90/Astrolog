@@ -183,7 +183,7 @@ export function Layout({ children }: { children: ReactNode }) {
               id="contenuto"
               tabIndex={-1}
             >
-              <h1 className="al-solo-voce">{titoloDi(dove.pathname, tel)}</h1>
+              <h1 className="al-solo-voce">{titoloDi(dove.pathname)}</h1>
               <AvvisiDellaScansione />
               <CornicePiena.Provider value={setPiena}>{children}</CornicePiena.Provider>
             </main>

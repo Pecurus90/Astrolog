@@ -67,11 +67,11 @@ def test_a_frame_that_becomes_a_copy_or_goes_counts_no_more(conn):
 
 
 def test_a_frame_set_aside_counts_no_more_and_comes_back(conn):
-    """Selezione, "Le ore": in «scartate» o eliminato esce dalle ore; Riporta lo rimette."""
+    """Un frame le cui ore escono non si conta; quando il file torna, si riconta."""
     m31 = _object(conn, "M 31")
     first, second = (_frame(conn, m31) for _ in range(2))
-    conn.execute("UPDATE frames SET set_aside = 'moved' WHERE id = ?", (first,))
-    conn.execute("UPDATE frames SET set_aside = 'deleted' WHERE id = ?", (second,))
+    conn.execute("UPDATE frames SET set_aside = 'gone' WHERE id = ?", (first,))
+    conn.execute("UPDATE frames SET set_aside = 'gone' WHERE id = ?", (second,))
     assert _counts(conn) == {"M 31": (0, 0.0, 0)}
     assert frame_proofs.of_objects(conn) == frame_proofs.of(conn, "f.object_id")
     conn.execute("UPDATE frames SET set_aside = NULL WHERE id = ?", (first,))

@@ -41,8 +41,8 @@ def test_the_year_counts_its_nights_and_hours_until_today(conn):
 
 
 def test_a_frame_set_aside_leaves_the_year(conn):
-    """Selezione, "Le ore": la notte del 17 fatta di un frame in «scartate» esce dall'anno."""
-    conn.execute("UPDATE frames SET set_aside = 'moved' WHERE exposure_s = 5400.0")
+    """La notte del 17, fatta di un frame le cui ore escono, lascia l'anno."""
+    conn.execute("UPDATE frames SET set_aside = 'gone' WHERE exposure_s = 5400.0")
     anno = year.of(conn, OGGI)
     assert (anno.nights, anno.integration_s) == (1, 18000)
 

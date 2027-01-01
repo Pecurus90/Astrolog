@@ -352,18 +352,9 @@ type = "forbidden"
 source_modules = ["astrolog.pipeline"]
 forbidden_modules = ["astrolog.fits", "astrolog.vocab", "astrolog.spine", "astrolog.api"]
 # astap.py e' di tutte e due: legge il .ini di ASTAP col lettore WCS di fits. La nuova lo usa, mai fits.
-# Behind riscrive la Selezione, che prende le chiavi dichiarate (setup, oggetto) dalla loro casa.
-# Un frame tolto o riportato dalla Selezione: le ore scritte della spina si rifanno (40.1 C3b).
+# Behind riscrive i frame rimasti senza file, che la spina chiede e conta (46.13.4).
 ignore_imports = ["astrolog.astap -> astrolog.fits.header_wcs", "astrolog.astap -> astrolog.fits.header_keys",
-                  "astrolog.selection.shots -> astrolog.spine.object_answer",
-                  "astrolog.selection.shots -> astrolog.spine.rigs",
-                  "astrolog.selection.hours -> astrolog.spine.archive_criteria",
-                  "astrolog.selection.hours -> astrolog.spine.gear_usage",
-                  "astrolog.selection.hours -> astrolog.spine.typeless_folders",
-                  # i frame senza file: chi conta, la risposta e il nome dell'oggetto, dalla loro casa (46.13.4)
-                  "astrolog.selection.gone -> astrolog.spine.counts",
-                  "astrolog.selection.gone -> astrolog.spine.declarations",
-                  "astrolog.selection.gone -> astrolog.spine.objects",
+                  "astrolog.pipeline.behind -> astrolog.spine.gone_frames",
                   "astrolog.pipeline.night_measures -> astrolog.spine.counts",
                   # le mediane di un progetto contano gli stessi frame delle sue ore: fuori le stelle (44.5.3)
                   "astrolog.pipeline.night_measures -> astrolog.spine.announced_frames",
@@ -385,8 +376,7 @@ forbidden_modules = ["astrolog.pipeline"]
 # programmi di pipeline/software.py); la spina legge parole e nomi da li', via vocab/software.py.
 # Settima: lo storico meteo arriva 5 giorni dopo i frame e rifa' le raffiche dei setup
 # (pipeline/setup_gusts.py, passo 40.7); weather/history lo importa.
-# Ottava: tolta con l'oggetto basso (Issue #141). Nona: i giudizi di gruppo si riscrivono quando group cambia la notte di un frame
-# (pipeline/frame_judgments.py, passo 40.9).
+# Ottava: tolta con l'oggetto basso (Issue #141). Nona: tolta coi giudizi di gruppo (46.14.1).
 # Decima: ricevute e storia delle scansioni sono di pipeline_scans (passo 40.11, C0); le rotte
 # le leggono, anche la ricevuta dell'ultima scansione nel menu (44.3.2.5). Undicesima: il lavoro dell'utente gira sul thread di Behind col suo tabellone
 # (pipeline/board.py, passo 40.11): le rotte lo avviano e lo mostrano.
@@ -421,7 +411,6 @@ ignore_imports = ["astrolog.api.folders -> astrolog.pipeline.walk",
                   "astrolog.spine.backup -> astrolog.pipeline.roots",
                   "astrolog.spine.backup -> astrolog.pipeline.recognise",
                   "astrolog.spine.rewrite -> astrolog.pipeline.rewrite",
-                  "astrolog.spine.group -> astrolog.pipeline.frame_judgments",
                   # il sito della notte o di casa da' altezza e cielo ai frame che non dicono dove (46.13.5)
                   "astrolog.spine.group -> astrolog.pipeline.sky_measure",
                   "astrolog.api.scan -> astrolog.pipeline.sky_measure",
@@ -431,33 +420,19 @@ ignore_imports = ["astrolog.api.folders -> astrolog.pipeline.walk",
                   "astrolog.spine.object_measures_read -> astrolog.pipeline.night_measures",
                   "astrolog.spine.night_measures_read -> astrolog.pipeline.night_measures",
                   "astrolog.vocab.software -> astrolog.pipeline.software",
-                  # la Selezione legge i frame di tutte e due: la chiave del filtro e' una sola
-                  "astrolog.selection.shots -> astrolog.pipeline.filters",
-                  # e un frame tolto o riportato rifa' le misure delle notti (40.1 C3b)
-                  "astrolog.selection.hours -> astrolog.pipeline.night_measures",
-                  # e un frame eliminato esce dai giudizi e dalle regole fra frame (#141)
-                  "astrolog.selection.hours -> astrolog.pipeline.frame_judgments",
-                  "astrolog.selection.hours -> astrolog.pipeline.frame_suggestions",
-                  # quali cartelle sono attive e quali letture si riprovano lo dice la scansione (46.13.4)
-                  "astrolog.selection.gone -> astrolog.pipeline.roots",
-                  "astrolog.selection.gone -> astrolog.pipeline.changes",
+                  # un frame rimasto senza file rifa' le misure delle notti; quali cartelle sono attive e
+                  # quali letture si riprovano lo dice la scansione (46.13.4)
+                  "astrolog.spine.gone_frames -> astrolog.pipeline.night_measures",
+                  "astrolog.spine.gone_frames -> astrolog.pipeline.roots",
+                  "astrolog.spine.gone_frames -> astrolog.pipeline.changes",
                   "astrolog.weather.history -> astrolog.pipeline.setup_gusts"]
 
 [[tool.importlinter.contracts]]
 # Mappa, passo 4: la scheda e' una funzione pura, si rifa' su tutti gli header senza database.
 name = "leggere un file e farne la scheda e' puro: niente database"
 type = "forbidden"
-source_modules = ["astrolog.pipeline.card", "astrolog.pipeline.sky", "astrolog.pipeline.values", "astrolog.pipeline.scanner", "astrolog.pipeline.fingerprint", "astrolog.pipeline.walk", "astrolog.pipeline.footprint", "astrolog.pipeline.altitude", "astrolog.pipeline.pixels", "astrolog.pipeline.stars", "astrolog.pipeline.detect", "astrolog.pipeline.preview"]
+source_modules = ["astrolog.pipeline.card", "astrolog.pipeline.sky", "astrolog.pipeline.values", "astrolog.pipeline.scanner", "astrolog.pipeline.fingerprint", "astrolog.pipeline.walk", "astrolog.pipeline.footprint", "astrolog.pipeline.altitude", "astrolog.pipeline.pixels", "astrolog.pipeline.stars", "astrolog.pipeline.detect"]
 forbidden_modules = ["sqlite3", "astrolog.db"]
-
-[[tool.importlinter.contracts]]
-# ADR 0051: una lettura non disegna. La pagina legge le righe scritte e i file gia' fatti; lo stretch
-# e le immagini li fa solo chi misura (pipeline/preview_stage.py).
-name = "una lettura non disegna l'anteprima"
-type = "forbidden"
-source_modules = ["astrolog.api", "astrolog.selection.read", "astrolog.selection.view", "astrolog.selection.preview_read"]
-forbidden_modules = ["astrolog.pipeline.preview", "astrolog.pipeline.preview_stage"]
-allow_indirect_imports = true  # Behind, the door of every job, reaches them lazily
 
 [[tool.importlinter.contracts]]
 # Un fatto, una casa (piano 44.3.2.2.2): gli ingredienti delle grandezze del cielo (altezza, Luna,

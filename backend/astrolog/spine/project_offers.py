@@ -215,7 +215,7 @@ def meet(pair: Pair, frame: sqlite3.Row, filter_key: str, first_end: str | None,
     pair.first |= first_end is not None and frame["read_at"] <= first_end
     pair.mosaic |= frame["mosaic_key"] is not None
     if frame["set_aside"] is not None:
-        return  # hours and framing count as a project's would (selezione.md, "Le ore")
+        return  # hours and framing count as a project's would
     if frame["ra_deg"] is not None:
         panel = frame["panel_id"] if frame["mosaic_slug"] == slug else None
         pair.skies.append(Sky(frame["ra_deg"], frame["dec_deg"], frame["crota_deg"],

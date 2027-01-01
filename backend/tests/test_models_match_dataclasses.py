@@ -13,11 +13,9 @@ from astrolog.api import (
     models_planner_frame,
     models_projects,
     models_review_groups,
-    models_selection,
     models_site,
     models_year,
 )
-from astrolog.selection import rules
 from astrolog.spine import (
     frame_proofs,
     night_block,
@@ -42,7 +40,6 @@ TWINS: list[tuple[type[BaseModel], type, frozenset[str]]] = [
     (models_year.YearFilterOut, year.FilterShare, frozenset()),
     (models_year.YearFilterRowOut, year.FilterRow, frozenset()),
     (models_year.YearOut, year.Year, frozenset()),
-    (models_selection.ExpressionOut, rules.Written, frozenset()),
     (models_review_groups.FrameRig, frame_proofs.FrameRig, frozenset()),
     (models_projects.Framing, project_panels.Framing, frozenset()),
     (models_planner_frame.SamplingOut, planner_setups.Sampling, frozenset()),

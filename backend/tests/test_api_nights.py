@@ -181,7 +181,7 @@ def test_a_rewritten_copy_is_not_another_hour_of_the_night(archivio):
 
 
 def test_a_frame_set_aside_is_not_an_hour_of_the_night(archivio):
-    """Selezione, "Le ore": un frame in «scartate» esce dalla notte, frame e ore."""
+    """Un frame le cui ore escono (spina-scan.md, "Un file che sparisce") lascia la notte."""
     prima = notti(archivio)["items"][0]
     with db(archivio) as conn:
         tolto, esposizione = conn.execute(
@@ -189,7 +189,7 @@ def test_a_frame_set_aside_is_not_an_hour_of_the_night(archivio):
             " ORDER BY id LIMIT 1",
             (prima["id"],),
         ).fetchone()
-        conn.execute("UPDATE frames SET set_aside = 'moved' WHERE id = ?", (tolto,))
+        conn.execute("UPDATE frames SET set_aside = 'gone' WHERE id = ?", (tolto,))
         conn.commit()
 
     dopo = next(n for n in notti(archivio)["items"] if n["id"] == prima["id"])
@@ -203,7 +203,7 @@ def test_a_night_all_set_aside_leaves_the_lists(archivio):
     """Selezione, "Le ore": tolti tutti i frame del 17, la notte esce da Notti, totale,
     calendario e Cerca, come dall'anno; Riporta la rimette."""
     with db(archivio) as conn:
-        conn.execute("UPDATE frames SET set_aside = 'moved' WHERE date_obs LIKE '2024-05-17%'")
+        conn.execute("UPDATE frames SET set_aside = 'gone' WHERE date_obs LIKE '2024-05-17%'")
         conn.commit()
 
     pagina = notti(archivio)
@@ -285,7 +285,7 @@ def test_a_frame_without_a_date_is_answered_in_review(archivio):
 
     assert notti(archivio)["waiting"] == [{"answer_at": "date", "frames": 1}]
     with db(archivio) as conn:  # its hours taken out: nothing waits for them any more
-        conn.execute("UPDATE frames SET set_aside = 'deleted' WHERE date_obs IS NULL")
+        conn.execute("UPDATE frames SET set_aside = 'gone' WHERE date_obs IS NULL")
         conn.commit()
     assert notti(archivio)["waiting"] == []
 

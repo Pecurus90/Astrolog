@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 1008; senza fonte: 0.
-Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75; T tecnico: 353.
+Valori: 981; senza fonte: 0.
+Fonti: C norma: 405; U usanza: 15; D metodo: 125; M misura: 31; P decisione: 68; T tecnico: 346.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -182,13 +182,6 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | _Name | `Annotated[str, StringConstraints(strip_whitespace=True, min_length=...` | T |
 | Start.binning | `Field(default=None, ge=1, le=4)` | T |
 | GoalRow.filter | `max_length=200,` | T |
-
-### api/models_selection.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| EXPRESSION_LENGTH | `2000` | T |
-| MAX_FRAMES | `100_000` | T |
 
 ### api/models_site.py
 
@@ -389,18 +382,6 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 |---|---|---|
 | search_archive(q=) | `Query("", max_length=200)` | T |
 | search_archive(limit=) | `Query(5, ge=1, le=20)` | T |
-
-### api/selection_preview.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| frame_preview@router.get | `responses={200: {"content": {"image/webp": {}}}},` | C RFC 9110 15.3.1: 200 OK |
-
-### api/selection_starts.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| Key | `Annotated[str, Query(max_length=500)]` | T |
 
 ### api/site_horizon.py
 
@@ -795,12 +776,6 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | _AROUND_MIDNIGHT | `range(-30, 31, 10)` | T |
 | _HAIR | `1e-9` | T |
 
-### frame_previews.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| FREE_BYTES | `2**30` | T |
-
 ### ground_map.py
 
 | simbolo | valore | fonte |
@@ -1150,18 +1125,6 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | MIN_IMAGE_SIDE_PX | `20` | T |
 | _TYPES | `{8: ">u1", 16: ">i2", 32: ">i4"}` | C FITS 4.0 table 8: BITPIX |
 
-### pipeline/preview.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| SHADOWS_CLIP | `-2.8` | P docs/adr/0051-anteprima-del-frame.md |
-| TARGET_BACKGROUND | `0.25` | P docs/adr/0051-anteprima-del-frame.md |
-| LONG_SIDE_PX | `1200` | P docs/adr/0051-anteprima-del-frame.md |
-| TILE_PX | `(600, 400)` | P docs/adr/0051-anteprima-del-frame.md |
-| QUALITY | `80` | P docs/adr/0051-anteprima-del-frame.md |
-| SAMPLE_STEP | `4` | T |
-| IDENTITY | `0.5` | T |
-
 ### pipeline/psf_fit.py
 
 | simbolo | valore | fonte |
@@ -1227,13 +1190,7 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 
 | simbolo | valore | fonte |
 |---|---|---|
-| ELONGATED_ECCENTRICITY | `0.6` | U ADR 0039: b/a 0.8, forum usage; sqrt(1 - 0.8^2) = 0.6 |
 | UNUSABLE_SHARE | `3.0` | P ADR 0039 |
-| LOW_SIGNAL_SHARE | `0.5` | C DSPX manual, pre-processing.html 9.2.4 Clouds; software-ok |
-| GROUP_SHARE | `1 / 3` | C DSPX manual, pre-processing.html 9.2.4, after the table; software-ok |
-| FOCUS_WORSE_SHARE | `0.05` | C N.I.N.A. AutofocusAfterHFRIncreaseTrigger.cs, Amount Default = 5 |
-| FOCUS_BEST_PERCENTILE | `0.10` | P ADR 0022: the 10th percentile of the night and filter |
-| JUDGEABLE_FLOOR_ARCSEC | `3.0` | P ADR 0022: F over 3" is "not judgeable on this setup" |
 
 ### pipeline/shape.py
 
@@ -1623,8 +1580,7 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | SMALL_SAMPLE | `0.85877, 0.66993, 0.87344, 0.72014, 0.88906, 0.75743,` | C robustbase 0.99-7 R/qnsn.R, Maechler's simulation, Nsim 2^27 |
 | ODD_TERMS | `(1.60188, -2.1284, -5.172)` | C robustbase 0.99-7 R/qnsn.R, Qn.finite.c |
 | EVEN_TERMS | `(3.67561, 1.9654, 6.987, -77.0)` | C robustbase 0.99-7 R/qnsn.R, Qn.finite.c |
-| RELATIVE_QN | `2.5` | D Leys et al. 2013, J. Exp. Soc. Psychol. 49:764; ADR 0039 with Qn |
-| MIN_VALUES | `10` | P ADR 0032: at least 10 frames, under that the relative bound is silent |
+| MIN_VALUES | `10` | P ADR 0032: at least 10 frames for a statistic of theirs |
 | WINDOW_PER_VALUE | `8` | T |
 | BIWEIGHT_C | `6.0` | C PixInsight ImageAnalysis par. 2.2, Robust Statistics; software-ok |
 | BIWEIGHT_ITERATIONS | `20` | C PixInsight ImageAnalysis par. 2.2, Robust Statistics; software-ok |
@@ -1639,43 +1595,6 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | MEDIAN_CORRECTION | `(1.7198, 1.022)` | C Maples et al. 2018, Table 3, N > 100 |
 | MEAN_CORRECTION | `(0.7240, 0.773)` | C Maples et al. 2018, Table 3, N > 100 |
 | CHAUVENET_MIN | `3` | C Maples et al. 2018, par. 2: at least two distinct values stay |
-
-### selection/disk.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| _WINDOWS | `_WINDOWS = {5: Failure.READ_ONLY, 17: Failure.OTHER_DISK, 19: Failu...` | C Microsoft winerror.h |
-| _WINDOWS | `32: Failure.IN_USE, 33: Failure.IN_USE}` | C Microsoft winerror.h |
-
-### selection/formula.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| MAX_DEPTH | `50` | T |
-
-### selection/rules.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| RELATIVE_START | `2.5` | D Leys et al. 2013, J. Exp. Soc. Psychol. 49:764; ADR 0039 with Qn |
-| MOON_SEPARATION_START | `30.0` | D DECISIONI v63 2.1: Distanza dalla Luna < 30 gradi |
-
-### selection/shots.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| PERCENT | `100.0` | U |
-
-### selection/trash.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| DRIVE_FIXED | `3` | C Microsoft fileapi.h GetDriveTypeW |
-| MNT_LOCAL | `0x1000` | C Apple sys/mount.h MNT_LOCAL |
-| _StatFs._fields_ | `("f_ffree", ctypes.c_uint64), ("f_fsid", ctypes.c_int32 * 2),` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
-| _StatFs._fields_ | `("f_fstypename", ctypes.c_char * 16), ("f_mntonname", ctypes.c_char...` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
-| _StatFs._fields_ | `("f_mntfromname", ctypes.c_char * 1024), ("f_flags_ext", ctypes.c_u...` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
-| _StatFs._fields_ | `("f_reserved", ctypes.c_uint32 * 7)]` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
 
 ### sky_maps.py
 
@@ -2522,14 +2441,14 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | 0029 | Due programmi verificati e una convenzione: N.I.N.A., ASIAIR, SBIG | in vigore; accettata, 22/10/2026 (Marco). Supera "Software supportati: quattro" di |  |
 | 0030 | Il metodo della pipeline: un passo alla volta, provato sul vero | in vigore in parte; accettata, 22/10/2026 (Marco). Vale per la pipeline rifatta da zero (`docs/piano.json`). |  |
 | 0031 | Generale prima: una lista standard, l'attrezzatura dell'utente, un abbinamento | in vigore; accettata, 22/10/2026 (Marco). Vale per la pipeline nuova (ADR 0030). |  |
-| 0032 | La zona di selezione dei frame | in vigore in parte; accettata, 23/10/2026 (Marco); soglie e file rivisti lo stesso |  |
+| 0032 | La zona di selezione dei frame | superato da ADR 0059 (1/1/2027: la Selezione dei frame non c'e' piu'); accettata, 23/10/2026 (Marco); soglie e file rivisti lo stesso |  |
 | 0033 | Riconciliazione delle regole: ogni regola una casa | in vigore in parte; accettata, 23/10/2026 (Marco: R1-R4). Nessun valore cambia. Superata | domini/spina.md, domini/notti.md, domini/glossario.md, domini/ereditato.md, domini/meteo.md, domini/archivio.md, domini/attrezzatura.md, domini/mosaico.md, piano.md, CLAUDE.md |
 | 0034 | Le regole del meteo con le fonti verificate, e il punteggio della notte v4 | in vigore in parte; accettata, 24/10/2026 (Marco); costruite le soglie (`weather/judge.py`, commit 07077958) e le ore col Sole sotto -12° dove il buio non arriva (19/11/2026, ADR 0035; nel codice `nautical`); punteggio v4 e Ore di posa (`weather/score.py`, 7/11 e 11/11/2026), calendario a tre gradini (`levels.moon_level`); 70/40 e 25/65 in una casa sola, prova `test_the_night_score_and_moon_numbers_live_in_one_home` (23/11/2026); seeing dal jet, solo "scarso" da 126 km/h (`judge._seeing_from_jet`, 23/11/2026). | domini/meteo.md |
 | 0035 | Le regole del cielo con le fonti verificate | in vigore; accettata, 24/10/2026; costruiti classe 1 a 22,00, Garstang, SQM 7-23, Luna a -0,833 topocentrica, nomi delle fasi (commit 26656192, 9046559a, 1f464d3d), la tabella Bortle di ASTAP (`units.bortle_of`); dove il buio non arriva, le ore col Sole sotto -12° (19/11/2026, a tre gradini: senza nemmeno quelle, le ore col Sole sotto, scelta di Marco). Il nautico e' -6..-12: la finestra si chiama `nautical` nel codice, a schermo "Sole sotto -12°". | domini/sito.md |
 | 0036 | Le regole di ASTAP con le fonti verificate, e il catalogo stellare D50 | in vigore in parte; accettata, 24/10/2026. Il catalogo: D05 nell'immagine Docker, D50 |  |
 | 0037 | Le regole delle misure dei frame con le fonti verificate | in vigore in parte; accettata, 24/10/2026; superata da ADR 0039 (2,5 MAD -> Qn, eccentricita' 0,45/0,71/0,6, oggetto basso 30°, Bortle su 6 mesi) e da ADR 0042 (tilt e curvatura come Image Analysis, 30/10/2026); il tilt di ASTAP torna accanto con ADR 0044 (7/11/2026). Costruite con `measure` (`pipeline/`). |  |
 | 0038 | Le regole di file, oggetti e API con le fonti, e l'oggetto annidato che si chiede | in vigore; accettata, 24/10/2026 (Marco: l'oggetto annidato si chiede). Ultimi tre gruppi della |  |
-| 0039 | Le soglie deboli ricavate da fisica e statistica, o tarate su ogni utente | in vigore; accettata, 24/10/2026; supera in parte ADR 0022, 0034, 0036, 0037. Costruiti: Qn, oggetto basso, solito del sito, Bortle, condensa, le raffiche a 25 km/h di ADR 0034, il tempo di ASTAP (`pipeline/timeouts.py`); raffiche per setup scritte (`pipeline/setup_gusts.py`), il giudizio non le legge ancora. |  |
+| 0039 | Le soglie deboli ricavate da fisica e statistica, o tarate su ogni utente | in vigore in parte; accettata, 24/10/2026; superata da ADR 0059 per le soglie fra frame (Qn, eccentricita', segnale basso); supera in parte ADR 0022, 0034, 0036, 0037. Costruiti: Qn, oggetto basso, solito del sito, Bortle, condensa, le raffiche a 25 km/h di ADR 0034, il tempo di ASTAP (`pipeline/timeouts.py`); raffiche per setup scritte (`pipeline/setup_gusts.py`), il giudizio non le legge ancora. |  |
 | 0040 | Il metodo: sette regole tenute da macchine, congelato fino al 21/11/2026 | in vigore in parte; accettata, 24/10/2026 (Marco). Supera in parte ADR 0001, 0015, 0025, |  |
 | 0041 | Il tetto di saturazione e' il fondo scala dichiarato | in vigore; accettata, 29/10/2026 (Marco); supera ADR 0022 punto 7 nella parte "il tetto dall'istogramma". Passo 26.45. | domini/misure.md |
 | 0042 | Le misure del frame sono quelle di Image Analysis | in vigore in parte; accettata, 30/10/2026 (Marco). Supera ADR 0022 punto 4 (FWHM ed eccentricita' dalla |  |
@@ -2540,8 +2459,8 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | 0047 | La Luna delle notti scritta da chi scrive, con la versione della formula | in vigore; accettata, 20/11/2026 (Marco, passo 6.16: "dati derivati materializzati con la versione |  |
 | 0048 | Conteggi sull'intero archivio scritti da chi scrive, con un segno di freschezza | in vigore; accettata, 21/11/2026 (passo 6.19; regola di Marco del 22/9/2026, "una lettura non |  |
 | 0049 | Le misure delle notti per id, il ponte per file tolto | in vigore; accettata, 29/11/2026 (passo 40.9). Supera ADR 0045 nel ponte, che lo prevedeva: "il ponte e le |  |
-| 0050 | I giudizi di gruppo scritti per frame | in vigore; nessuna pagina legge ancora i giudizi; accettata, 29/11/2026 (passo 40.9; Marco 29/11: "5% sulle migliori"). Costruisce i |  |
-| 0051 | L'anteprima del frame, scritta da chi misura | in vigore; accettata, 1/12/2026 (passo 40.1); backend costruito nel C5a, pagina nel C5b. Lato, |  |
+| 0050 | I giudizi di gruppo scritti per frame | superato da ADR 0059 (1/1/2027: nessuna pagina li leggeva); accettata, 29/11/2026 (passo 40.9; Marco 29/11: "5% sulle migliori"). Costruisce i |  |
+| 0051 | L'anteprima del frame, scritta da chi misura | superato da ADR 0059 (1/1/2027: via con la Selezione dei frame); accettata, 1/12/2026 (passo 40.1); backend costruito nel C5a, pagina nel C5b. Lato, |  |
 | 0052 | I progetti dalla prima lettura | in vigore; accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`, |  |
 | 0053 | Il cielo del catalogo, scritto dal giro | in vigore; accettata, 8/12/2026 (passo 44.3, C1-C3). Contratto: `planner.md`, "Trova" e "Stanotte |  |
 | 0054 | Il metodo convenzionale: cancelli come negli studi | in vigore; accettata, 12/12/2026 (Marco: "lavorare come uno studio serio di |  |
@@ -2549,3 +2468,4 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | 0056 | Il telefono entra dalla porta https, si abbina una volta, apre la Torre e le notifiche | in vigore; 27/12/2026 (decisione di Marco del 26/12 in `notifiche.md` par. 3; i dettagli tecnici |  |
 | 0057 | La carta del cielo nel Planner: cupola nostra per orientarsi, Aladin Lite per inquadrare | in vigore; 27/12/2026 (decisione di Marco del 27/10; dettagli tecnici di Claude; passo 45). Sostituisce |  |
 | 0058 | Nome e password da un altro dispositivo: tutta l'app anche fuori casa | in vigore; 27/12/2026 (Marco 27/12: login unico, schermate, durata e blocco; i dettagli tecnici sono di |  |
+| 0059 | Via la Selezione dei frame: l'app non sceglie, non sposta e non cancella | in vigore; 1/1/2027 (Marco: «toglierla del tutto», passi 46.14 e 46.14.1). Supera ADR 0032 (la zona di |  |

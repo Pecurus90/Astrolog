@@ -89,7 +89,7 @@ class Silent(StrEnum):
 class Entry:
     """One measure of the list: column, table, unit, group and why it may be NULL."""
 
-    key: str  # the column, and the name in the Selection's formula
+    key: str  # the column
     table: Table
     unit: Unit
     group: Group

@@ -3,12 +3,11 @@ and Sn as Image Analysis uses them. Pixel noise: units.sigma_from_mad. software-
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
 
 import numba  # pyright: ignore[reportMissingTypeStubs] -- no stubs
 import numpy as np
 
-from .units import median_of, sigma_from_mad
+from .units import sigma_from_mad
 
 # 1/(sqrt 2 Phi^-1(5/8)), 6 digits; 2.2219 of the first papers is a typo (robustbase Qn.Rd)
 # [C Rousseeuw & Croux, JASA 88:1273, 1993, p. 1277 after (3.7)]
@@ -23,10 +22,8 @@ SMALL_SAMPLE = (
 ODD_TERMS = (1.60188, -2.1284, -5.172)
 # Over 12, the polynomial p of the small-sample factor for even n.
 EVEN_TERMS = (3.67561, 1.9654, 6.987, -77.0)  # [C robustbase 0.99-7 R/qnsn.R, Qn.finite.c]
-# Half-width of the relative bounds around the median, in Qn.
-RELATIVE_QN = 2.5  # [D Leys et al. 2013, J. Exp. Soc. Psychol. 49:764; ADR 0039 with Qn]
-# Fewest values for a relative bound.
-MIN_VALUES = 10  # [P ADR 0032: at least 10 frames, under that the relative bound is silent]
+# Fewest values a statistic over frames is said from.
+MIN_VALUES = 10  # [P ADR 0032: at least 10 frames for a statistic of theirs]
 WINDOW_PER_VALUE = 8  # [T] pairs left per value when the bisection stops and picks among them
 # Biweight: values over 6 MAD from the centre weigh nothing, at most 20 steps.
 BIWEIGHT_C = 6.0  # [C PixInsight ImageAnalysis par. 2.2, Robust Statistics; software-ok]
@@ -53,16 +50,6 @@ MEDIAN_CORRECTION = (1.7198, 1.022)  # [C Maples et al. 2018, Table 3, N > 100]
 MEAN_CORRECTION = (0.7240, 0.773)  # [C Maples et al. 2018, Table 3, N > 100]
 # Under this many values nothing is rejected: the factors run away (N = 2: 6.5).
 CHAUVENET_MIN = 3  # [C Maples et al. 2018, par. 2: at least two distinct values stay]
-
-
-@dataclass(frozen=True)
-class Bounds:
-    """A relative bound: the median, its Qn and the low and high limits around it."""
-
-    median: float
-    qn: float
-    low: float
-    high: float
 
 
 def small_sample_factor(n: int) -> float:
@@ -278,15 +265,3 @@ def winsorized(values: np.ndarray, kept: np.ndarray) -> np.ndarray:
     if not kept.any():
         return values.copy()
     return np.clip(values, values[kept].min(), values[kept].max())
-
-
-def relative_bounds(values: Sequence[float]) -> Bounds | None:
-    """Median +- 2.5 Qn (ADR 0039); None, the bound silent, under 10 values or at Qn zero (half the
-    pairs tied: the bound would be the median itself)."""
-    if len(values) < MIN_VALUES:
-        return None
-    scale = qn(values)
-    if not scale:
-        return None
-    median = median_of(values)
-    return Bounds(median, scale, median - RELATIVE_QN * scale, median + RELATIVE_QN * scale)

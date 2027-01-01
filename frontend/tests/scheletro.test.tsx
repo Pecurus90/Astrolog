@@ -121,7 +121,7 @@ describe("le pillole e il menu Altro", () => {
     expect(voci.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.getAttribute("href"))).toEqual(["/"])
   })
 
-  it("Altro apre le quattro pagine coi loro sottotitoli, col fuoco sulla prima; le frecce girano", async () => {
+  it("Altro apre le tre pagine coi loro sottotitoli, col fuoco sulla prima; le frecce girano", async () => {
     app()
     await disegna()
     const altro = within(await pillole()).getByRole("link", { name: "Altro" })
@@ -132,7 +132,7 @@ describe("le pillole e il menu Altro", () => {
     expect(altro.getAttribute("aria-expanded")).toBe("true")
     const menu = await screen.findByRole("menu", { name: "Altre pagine" })
     const voci = within(menu).getAllByRole("menuitem")
-    expect(voci.map((v) => v.getAttribute("href"))).toEqual(["/archivio", "/statistiche", "/selezione-dei-frame", "/attrezzatura"])
+    expect(voci.map((v) => v.getAttribute("href"))).toEqual(["/archivio", "/statistiche", "/attrezzatura"])
     expect(voci[0]?.textContent).toBe("Archiviogli oggetti che hai ripreso")
     await waitFor(() => expect(document.activeElement).toBe(voci[0]))
 
@@ -140,7 +140,7 @@ describe("le pillole e il menu Altro", () => {
     expect(document.activeElement).toBe(voci[1])
     fireEvent.keyDown(document.activeElement as Element, { key: "ArrowUp" })
     fireEvent.keyDown(document.activeElement as Element, { key: "ArrowUp" })
-    expect(document.activeElement).toBe(voci[3])
+    expect(document.activeElement).toBe(voci[2])
   })
 
   it("Pianifica sta dopo Dashboard, apre Piano della notte e Planner, ed e' accesa sulle sue pagine", async () => {

@@ -26627,3 +26627,190 @@ backend/astrolog/spine/research_done.py _change -> backend/astrolog/spine/night_
 backend/astrolog/spine/research_done.py _change -> backend/astrolog/spine/guide_limit.py _least: diversa perche' quanto il setup ci mette a puntare e mettere a fuoco
 backend/astrolog/spine/research_done.py _change -> backend/astrolog/api/research.py _night: diversa perche' quanto il setup ci mette a puntare e mettere a fuoco
 backend/astrolog/spine/research_done.py _change -> backend/astrolog/spine/live_status.py is_setup: diversa perche' quanto il setup ci mette a puntare e mettere a fuoco
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/phones.py _card: diversa perche' monta tutta l'app; qui perde solo le rotte della Selezione
+backend/astrolog/api/app.py create_app -> backend/astrolog/__main__.py main: diversa perche' monta tutta l'app; qui perde solo le rotte della Selezione
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/app.py _lifespan: diversa perche' monta tutta l'app; qui perde solo le rotte della Selezione
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/access.py refusal: diversa perche' monta tutta l'app; qui perde solo le rotte della Selezione
+backend/astrolog/api/app.py create_app -> backend/astrolog/notify/words.py app: diversa perche' monta tutta l'app; qui perde solo le rotte della Selezione
+backend/astrolog/api/review.py review -> backend/astrolog/api/review_page.py undated_folders: diversa perche' compone la pagina intera delle domande; le altre ne leggono una parte o fanno altro
+backend/astrolog/api/review.py review -> backend/astrolog/api/models_review.py ReviewOut: diversa perche' compone la pagina intera delle domande; le altre ne leggono una parte o fanno altro
+backend/astrolog/api/review.py review -> backend/astrolog/spine/mosaic_proposals.py candidates: diversa perche' compone la pagina intera delle domande; le altre ne leggono una parte o fanno altro
+backend/astrolog/api/review.py review -> backend/astrolog/spine/frame_proofs.py of_objects: diversa perche' compone la pagina intera delle domande; le altre ne leggono una parte o fanno altro
+backend/astrolog/api/review.py review -> backend/astrolog/spine/project_read.py _filters: diversa perche' compone la pagina intera delle domande; le altre ne leggono una parte o fanno altro
+backend/astrolog/api/review.py apply -> backend/astrolog/api/gear_write.py edit_filter: diversa perche' scrive tutte le risposte della pagina insieme; qui cambia solo cio' che segue i frame senza file
+backend/astrolog/api/review.py apply -> backend/astrolog/api/models_review_apply.py ReviewApplied: diversa perche' scrive tutte le risposte della pagina insieme; qui cambia solo cio' che segue i frame senza file
+backend/astrolog/api/review.py apply -> backend/astrolog/api/review_write.py apply_answers: diversa perche' scrive tutte le risposte della pagina insieme; qui cambia solo cio' che segue i frame senza file
+backend/astrolog/api/review.py apply -> backend/astrolog/spine/project_read.py done_by_filter: diversa perche' scrive tutte le risposte della pagina insieme; qui cambia solo cio' che segue i frame senza file
+backend/astrolog/api/review.py apply -> backend/astrolog/api/gear_write.py _written: diversa perche' scrive tutte le risposte della pagina insieme; qui cambia solo cio' che segue i frame senza file
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' conta le risposte sui frame senza file e le passa alla loro casa
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/api/review_write.py apply_answers: diversa perche' conta le risposte sui frame senza file e le passa alla loro casa
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/spine/gone_frames.py GoneGroup: diversa perche' conta le risposte sui frame senza file e le passa alla loro casa
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/spine/unnamed.py answer: diversa perche' conta le risposte sui frame senza file e le passa alla loro casa
+backend/astrolog/api/review_write.py answer_gone -> backend/astrolog/spine/declarations.py HoursAnswer: diversa perche' conta le risposte sui frame senza file e le passa alla loro casa
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/projects.py _object_or_raise: diversa perche' scrive le Impostazioni, tutte o nessuna
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/paths.py _refuse: diversa perche' scrive le Impostazioni, tutte o nessuna
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/settings.py _after_commit: diversa perche' scrive le Impostazioni, tutte o nessuna
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/settings.py _what_follows: diversa perche' scrive le Impostazioni, tutte o nessuna
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/backup.py _moon_follows: diversa perche' scrive le Impostazioni, tutte o nessuna
+backend/astrolog/api/settings.py _after_commit -> backend/astrolog/api/backup.py _moon_follows: diversa perche' fa ripartire cielo e orbite dopo una Impostazione scritta
+backend/astrolog/api/settings.py _after_commit -> backend/astrolog/api/settings.py _what_follows: diversa perche' fa ripartire cielo e orbite dopo una Impostazione scritta
+backend/astrolog/api/settings.py _after_commit -> backend/astrolog/api/orbits.py refresh_orbits: diversa perche' fa ripartire cielo e orbite dopo una Impostazione scritta
+backend/astrolog/api/settings.py _after_commit -> backend/astrolog/api/settings.py write_settings: diversa perche' fa ripartire cielo e orbite dopo una Impostazione scritta
+backend/astrolog/api/settings.py _after_commit -> backend/astrolog/research/objects.py _written: diversa perche' fa ripartire cielo e orbite dopo una Impostazione scritta
+backend/astrolog/api/work.py start -> backend/astrolog/pipeline/board.py Board.start: diversa perche' mette in fila gli stadi dell'utente sul tabellone: usa Board.start
+backend/astrolog/api/work.py start -> backend/astrolog/pipeline/board.py Board.snapshot: diversa perche' mette in fila gli stadi dell'utente sul tabellone: usa Board.start
+backend/astrolog/api/work.py start -> backend/astrolog/api/pipeline.py run: diversa perche' mette in fila gli stadi dell'utente sul tabellone: usa Board.start
+backend/astrolog/api/work.py start -> backend/astrolog/pipeline/board.py Snapshot: diversa perche' mette in fila gli stadi dell'utente sul tabellone: usa Board.start
+backend/astrolog/api/work.py start -> backend/astrolog/api/work.py busy: diversa perche' mette in fila gli stadi dell'utente sul tabellone: usa Board.start
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/behind.py Behind.submit: diversa perche' e' il giro delle cartelle sul thread della pipeline
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/run.py without_brightness: diversa perche' e' il giro delle cartelle sul thread della pipeline
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/behind.py Behind._rebuild_sky: diversa perche' e' il giro delle cartelle sul thread della pipeline
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/behind.py Behind._loop: diversa perche' e' il giro delle cartelle sul thread della pipeline
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/behind.py Behind.__init__: diversa perche' e' il giro delle cartelle sul thread della pipeline
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/pipeline/behind.py Behind._after_the_sky: diversa perche' e' l'elenco dei lavori di fine giro, ognuno per conto suo
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/pipeline/behind.py Behind._serve: diversa perche' e' l'elenco dei lavori di fine giro, ognuno per conto suo
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/api/scan.py _follow_sites: diversa perche' e' l'elenco dei lavori di fine giro, ognuno per conto suo
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/pipeline/setup_gusts.py rebuild: diversa perche' e' l'elenco dei lavori di fine giro, ognuno per conto suo
+backend/astrolog/pipeline/behind.py _end_of_round -> backend/astrolog/api/app.py _weather_scheduler: diversa perche' e' l'elenco dei lavori di fine giro, ognuno per conto suo
+backend/astrolog/pipeline/measure.py measure_root -> backend/astrolog/pipeline/sky_measure.py sky_root: diversa perche' misura i frame di una cartella leggendo i pixel, in parallelo
+backend/astrolog/pipeline/measure.py measure_root -> backend/astrolog/pipeline/sqm_measure.py sqm_root: diversa perche' misura i frame di una cartella leggendo i pixel, in parallelo
+backend/astrolog/pipeline/measure.py measure_root -> backend/astrolog/pipeline/run.py run_roots: diversa perche' misura i frame di una cartella leggendo i pixel, in parallelo
+backend/astrolog/pipeline/measure.py measure_root -> backend/astrolog/pipeline/measure.py MeasureResult: diversa perche' misura i frame di una cartella leggendo i pixel, in parallelo
+backend/astrolog/pipeline/measure.py measure_root -> backend/astrolog/pipeline/solve.py _solve_root: diversa perche' misura i frame di una cartella leggendo i pixel, in parallelo
+backend/astrolog/pipeline/measure.py _write -> backend/astrolog/catalog/load.py loaded_version: diversa perche' scrive la riga di misura di un frame
+backend/astrolog/pipeline/measure.py _write -> backend/astrolog/pipeline/night_measures.py _waits: diversa perche' scrive la riga di misura di un frame
+backend/astrolog/pipeline/measure.py _write -> backend/astrolog/catalog/bundle.py read: diversa perche' scrive la riga di misura di un frame
+backend/astrolog/pipeline/measure.py _write -> backend/astrolog/spine/catalog_sky.py _catalogue: diversa perche' scrive la riga di misura di un frame
+backend/astrolog/pipeline/measure.py _write -> backend/astrolog/catalog/load.py load_catalog: diversa perche' scrive la riga di misura di un frame
+backend/astrolog/pipeline/measure.py _measured -> backend/astrolog/pipeline/sqm_measure.py _measured: diversa perche' fa la riga delle misure dai pixel, senza database
+backend/astrolog/pipeline/measure.py _measured -> backend/astrolog/pipeline/stars.py measure_frame: diversa perche' fa la riga delle misure dai pixel, senza database
+backend/astrolog/pipeline/measure.py _measured -> backend/astrolog/pipeline/solve.py _write: diversa perche' fa la riga delle misure dai pixel, senza database
+backend/astrolog/pipeline/measure.py _measured -> backend/astrolog/spine/night_setup.py read: diversa perche' fa la riga delle misure dai pixel, senza database
+backend/astrolog/pipeline/measure.py _measured -> backend/astrolog/pipeline/measure.py _write: diversa perche' fa la riga delle misure dai pixel, senza database
+backend/astrolog/pipeline/pixels.py Pixels -> backend/astrolog/pipeline/pixels.py Unmeasurable: diversa perche' porta l'immagine letta e la sua saturazione
+backend/astrolog/pipeline/pixels.py Pixels -> backend/astrolog/pipeline/pixels.py read_pixels: diversa perche' porta l'immagine letta e la sua saturazione
+backend/astrolog/pipeline/pixels.py Pixels -> backend/astrolog/pipeline/pixels.py _shape: diversa perche' porta l'immagine letta e la sua saturazione
+backend/astrolog/pipeline/pixels.py Pixels -> backend/astrolog/pipeline/stars.py measure_frame: diversa perche' porta l'immagine letta e la sua saturazione
+backend/astrolog/pipeline/pixels.py Pixels -> backend/astrolog/pipeline/detect.py Detections: diversa perche' porta l'immagine letta e la sua saturazione
+backend/astrolog/pipeline/pixels.py read_pixels -> backend/astrolog/pipeline/pixels.py Unmeasurable: diversa perche' legge l'immagine di un FITS, o dice perche' no
+backend/astrolog/pipeline/pixels.py read_pixels -> backend/astrolog/pipeline/pixels.py Pixels: diversa perche' legge l'immagine di un FITS, o dice perche' no
+backend/astrolog/pipeline/pixels.py read_pixels -> backend/astrolog/pipeline/scanner.py _extract: diversa perche' legge l'immagine di un FITS, o dice perche' no
+backend/astrolog/pipeline/pixels.py read_pixels -> backend/astrolog/pipeline/fingerprint.py Header: diversa perche' legge l'immagine di un FITS, o dice perche' no
+backend/astrolog/pipeline/pixels.py read_pixels -> backend/astrolog/pipeline/shape.py ShapeKind: diversa perche' legge l'immagine di un FITS, o dice perche' no
+backend/astrolog/pipeline/roots.py _take_over -> backend/astrolog/pipeline/psf_flux.py ring_sky: diversa perche' passa i file di una cartella interna a quella che la contiene
+backend/astrolog/pipeline/roots.py _take_over -> backend/astrolog/pipeline/roots.py absorb: diversa perche' passa i file di una cartella interna a quella che la contiene
+backend/astrolog/pipeline/roots.py _take_over -> backend/astrolog/pipeline/roots.py _prefix: diversa perche' passa i file di una cartella interna a quella che la contiene
+backend/astrolog/pipeline/roots.py _take_over -> backend/astrolog/pipeline/roots.py _give_back: diversa perche' passa i file di una cartella interna a quella che la contiene
+backend/astrolog/pipeline/roots.py _take_over -> backend/astrolog/pipeline/scan.py _duplicates: diversa perche' passa i file di una cartella interna a quella che la contiene
+backend/astrolog/pipeline/roots.py _give_back -> backend/astrolog/catalog/lookup.py _columns: diversa perche' rende i file a una cartella tolta da quella che la conteneva
+backend/astrolog/pipeline/roots.py _give_back -> backend/astrolog/pipeline/roots.py _take_over: diversa perche' rende i file a una cartella tolta da quella che la conteneva
+backend/astrolog/pipeline/roots.py _give_back -> backend/astrolog/spine/object_answer.py read_target: diversa perche' rende i file a una cartella tolta da quella che la conteneva
+backend/astrolog/pipeline/roots.py _give_back -> backend/astrolog/pipeline/scan.py _duplicates: diversa perche' rende i file a una cartella tolta da quella che la conteneva
+backend/astrolog/pipeline/roots.py _give_back -> backend/astrolog/pipeline/roots.py absorb: diversa perche' rende i file a una cartella tolta da quella che la conteneva
+backend/astrolog/pipeline/run.py run_roots -> backend/astrolog/pipeline/solve.py solve_root: diversa perche' mette in fila gli stadi della pipeline cartella per cartella
+backend/astrolog/pipeline/run.py run_roots -> backend/astrolog/pipeline/solve.py _solve_root: diversa perche' mette in fila gli stadi della pipeline cartella per cartella
+backend/astrolog/pipeline/run.py run_roots -> backend/astrolog/pipeline/sky_measure.py sky_root: diversa perche' mette in fila gli stadi della pipeline cartella per cartella
+backend/astrolog/pipeline/run.py run_roots -> backend/astrolog/api/folders.py _overlaps: diversa perche' mette in fila gli stadi della pipeline cartella per cartella
+backend/astrolog/pipeline/run.py run_roots -> backend/astrolog/pipeline/measure.py measure_root: diversa perche' mette in fila gli stadi della pipeline cartella per cartella
+backend/astrolog/spine/backup.py collect -> backend/astrolog/spine/backup.py _restore_answers: diversa perche' raccoglie le risposte per il file del backup
+backend/astrolog/spine/backup.py collect -> backend/astrolog/spine/backup.py restore: diversa perche' raccoglie le risposte per il file del backup
+backend/astrolog/spine/backup.py collect -> backend/astrolog/api/backup.py export_backup: diversa perche' raccoglie le risposte per il file del backup
+backend/astrolog/spine/backup.py collect -> backend/astrolog/spine/gear.py camera_specs: diversa perche' raccoglie le risposte per il file del backup
+backend/astrolog/spine/backup.py collect -> backend/astrolog/spine/previews.py folder_of: diversa perche' raccoglie le risposte per il file del backup
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/gear_usage.py restore_rigs: diversa perche' rimette le risposte del backup nel database
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_folder: diversa perche' rimette le risposte del backup nel database
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py collect: diversa perche' rimette le risposte del backup nel database
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_config: diversa perche' rimette le risposte del backup nel database
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_answers: diversa perche' rimette le risposte del backup nel database
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/backup.py collect: diversa perche' rimette le risposte che hanno una chiave loro
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/declarations.py learn: diversa perche' rimette le risposte che hanno una chiave loro
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/declarations.py alias_target: diversa perche' rimette le risposte che hanno una chiave loro
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/backup.py restore: diversa perche' rimette le risposte che hanno una chiave loro
+backend/astrolog/spine/backup.py _restore_answers -> backend/astrolog/spine/declarations.py write_declaration: diversa perche' rimette le risposte che hanno una chiave loro
+backend/astrolog/spine/gone_frames.py GoneGroup -> frontend/src/SezioneSenzaFile.tsx Gruppo: diversa perche' e' il gruppo dei frame di un oggetto rimasti senza file, con la risposta
+backend/astrolog/spine/gone_frames.py GoneGroup -> backend/astrolog/spine/gone_frames.py by_object: diversa perche' e' il gruppo dei frame di un oggetto rimasti senza file, con la risposta
+backend/astrolog/spine/gone_frames.py GoneGroup -> backend/astrolog/api/review_write.py answer_gone: diversa perche' e' il gruppo dei frame di un oggetto rimasti senza file, con la risposta
+backend/astrolog/spine/gone_frames.py GoneGroup -> backend/astrolog/api/models_review_groups.py GoneFrames: diversa perche' e' il gruppo dei frame di un oggetto rimasti senza file, con la risposta
+backend/astrolog/spine/gone_frames.py GoneGroup -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' e' il gruppo dei frame di un oggetto rimasti senza file, con la risposta
+backend/astrolog/spine/gone_frames.py GoneGroup -> backend/astrolog/spine/mosaic_proposals.py Proposal: diversa perche' e' il gruppo dei frame di un oggetto rimasti senza file, con la risposta
+backend/astrolog/spine/gone_frames.py GoneGroup -> backend/astrolog/spine/object_answer.py OutOfArchive: diversa perche' e' il gruppo dei frame di un oggetto rimasti senza file, con la risposta
+backend/astrolog/spine/gone_frames.py mark -> backend/astrolog/spine/gone_frames.py rewrite: diversa perche' toglie o rimette nei conti i frame secondo la risposta e i file presenti
+backend/astrolog/spine/gone_frames.py mark -> backend/astrolog/research/register.py mark: diversa perche' toglie o rimette nei conti i frame secondo la risposta e i file presenti
+backend/astrolog/spine/gone_frames.py mark -> backend/astrolog/spine/site_horizon.py remove: diversa perche' toglie o rimette nei conti i frame secondo la risposta e i file presenti
+backend/astrolog/spine/gone_frames.py mark -> backend/astrolog/research/register.py take_out: diversa perche' toglie o rimette nei conti i frame secondo la risposta e i file presenti
+backend/astrolog/spine/gone_frames.py mark -> backend/astrolog/spine/site_horizon.py set_margin: diversa perche' toglie o rimette nei conti i frame secondo la risposta e i file presenti
+backend/astrolog/spine/gone_frames.py rewrite -> backend/astrolog/spine/gone_frames.py mark: diversa perche' riscrive i frame senza file, e le ore solo se qualcuno e' uscito o tornato
+backend/astrolog/spine/gone_frames.py rewrite -> backend/astrolog/spine/gone_frames.py _recount: diversa perche' riscrive i frame senza file, e le ore solo se qualcuno e' uscito o tornato
+backend/astrolog/spine/gone_frames.py rewrite -> backend/astrolog/spine/typeless_answer.py apply_answer: diversa perche' riscrive i frame senza file, e le ore solo se qualcuno e' uscito o tornato
+backend/astrolog/spine/gone_frames.py rewrite -> backend/astrolog/api/review_write.py answer_gone: diversa perche' riscrive i frame senza file, e le ore solo se qualcuno e' uscito o tornato
+backend/astrolog/spine/gone_frames.py rewrite -> backend/astrolog/research/register.py join: diversa perche' riscrive i frame senza file, e le ore solo se qualcuno e' uscito o tornato
+backend/astrolog/spine/gone_frames.py _recount -> backend/astrolog/spine/identify.py _at_round_end: diversa perche' riscrive le ore che le pagine leggono quando un frame esce o torna
+backend/astrolog/spine/gone_frames.py _recount -> backend/astrolog/spine/gone_frames.py rewrite: diversa perche' riscrive le ore che le pagine leggono quando un frame esce o torna
+backend/astrolog/spine/gone_frames.py _recount -> backend/astrolog/spine/group.py group_frames: diversa perche' riscrive le ore che le pagine leggono quando un frame esce o torna
+backend/astrolog/spine/gone_frames.py _recount -> backend/astrolog/spine/gear_usage.py write: diversa perche' riscrive le ore che le pagine leggono quando un frame esce o torna
+backend/astrolog/spine/gone_frames.py _recount -> backend/astrolog/spine/chain.py after_the_sky: diversa perche' riscrive le ore che le pagine leggono quando un frame esce o torna
+backend/astrolog/spine/gone_frames.py _key -> backend/astrolog/spine/objects.py label: diversa perche' e' la chiave con cui si risponde a un gruppo di frame senza file
+backend/astrolog/spine/gone_frames.py _key -> backend/astrolog/spine/rigs.py decl_key: diversa perche' e' la chiave con cui si risponde a un gruppo di frame senza file
+backend/astrolog/spine/gone_frames.py _key -> backend/astrolog/spine/objects.py counted: diversa perche' e' la chiave con cui si risponde a un gruppo di frame senza file
+backend/astrolog/spine/gone_frames.py _key -> backend/astrolog/spine/live_picture.py about: diversa perche' e' la chiave con cui si risponde a un gruppo di frame senza file
+backend/astrolog/spine/gone_frames.py _key -> backend/astrolog/spine/objects.py stable_key: diversa perche' e' la chiave con cui si risponde a un gruppo di frame senza file
+backend/astrolog/spine/gone_frames.py by_object -> backend/astrolog/spine/gone_frames.py GoneGroup: diversa perche' legge le domande sui frame senza file, le aperte per prime
+backend/astrolog/spine/gone_frames.py by_object -> backend/astrolog/api/review_page.py _group_cards: diversa perche' legge le domande sui frame senza file, le aperte per prime
+backend/astrolog/spine/gone_frames.py by_object -> backend/astrolog/spine/object_detail.py _counted: diversa perche' legge le domande sui frame senza file, le aperte per prime
+backend/astrolog/spine/gone_frames.py by_object -> backend/astrolog/api/lookalike.py lookalikes: diversa perche' legge le domande sui frame senza file, le aperte per prime
+backend/astrolog/spine/gone_frames.py by_object -> backend/astrolog/api/review_page.py _found_cards: diversa perche' legge le domande sui frame senza file, le aperte per prime
+backend/astrolog/spine/gone_frames.py answer -> backend/astrolog/spine/unnamed.py _answers: diversa perche' scrive la risposta sull'impronta di ogni frame del gruppo
+backend/astrolog/spine/gone_frames.py answer -> backend/astrolog/spine/mosaic.py write_answer: diversa perche' scrive la risposta sull'impronta di ogni frame del gruppo
+backend/astrolog/spine/gone_frames.py answer -> backend/astrolog/spine/mosaic.py answer_of: diversa perche' scrive la risposta sull'impronta di ogni frame del gruppo
+backend/astrolog/spine/gone_frames.py answer -> backend/astrolog/spine/undated.py declare: diversa perche' scrive la risposta sull'impronta di ogni frame del gruppo
+backend/astrolog/spine/gone_frames.py answer -> backend/astrolog/spine/undated.py answer_of_frame: diversa perche' scrive la risposta sull'impronta di ogni frame del gruppo
+backend/astrolog/spine/group.py group_frames -> backend/astrolog/spine/identify.py identify_frames: diversa perche' e' lo stadio che da' notte e sessione ai frame
+backend/astrolog/spine/group.py group_frames -> backend/astrolog/spine/normalize.py normalize_frames: diversa perche' e' lo stadio che da' notte e sessione ai frame
+backend/astrolog/spine/group.py group_frames -> backend/astrolog/spine/group.py _one_frame: diversa perche' e' lo stadio che da' notte e sessione ai frame
+backend/astrolog/spine/group.py group_frames -> backend/astrolog/spine/group.py _lend_to_earlier: diversa perche' e' lo stadio che da' notte e sessione ai frame
+backend/astrolog/spine/group.py group_frames -> backend/astrolog/spine/normalize.py _before_the_round: diversa perche' e' lo stadio che da' notte e sessione ai frame
+backend/astrolog/spine/identify.py _at_round_end -> backend/astrolog/spine/gone_frames.py _recount: diversa perche' riscrive cio' che dipende dai nomi degli oggetti
+backend/astrolog/spine/identify.py _at_round_end -> backend/astrolog/spine/group.py group_frames: diversa perche' riscrive cio' che dipende dai nomi degli oggetti
+backend/astrolog/spine/identify.py _at_round_end -> backend/astrolog/spine/body_names.py follow_language: diversa perche' riscrive cio' che dipende dai nomi degli oggetti
+backend/astrolog/spine/identify.py _at_round_end -> backend/astrolog/spine/gear_usage.py write: diversa perche' riscrive cio' che dipende dai nomi degli oggetti
+backend/astrolog/spine/identify.py _at_round_end -> backend/astrolog/research/others.py _asked: diversa perche' riscrive cio' che dipende dai nomi degli oggetti
+frontend/src/FramePerFrame.tsx FramePerFrame -> frontend/src/FramePerFrame.tsx Comandi: diversa perche' e' la sezione coi grafici frame per frame, un filtro alla volta
+frontend/src/FramePerFrame.tsx FramePerFrame -> frontend/src/FramePerFrame.tsx UnGrafico: diversa perche' e' la sezione coi grafici frame per frame, un filtro alla volta
+frontend/src/FramePerFrame.tsx FramePerFrame -> frontend/src/FramePerFrame.tsx Vista: diversa perche' e' la sezione coi grafici frame per frame, un filtro alla volta
+frontend/src/FramePerFrame.tsx FramePerFrame -> frontend/src/FramePerFrameDati.ts frameMostrato: diversa perche' e' la sezione coi grafici frame per frame, un filtro alla volta
+frontend/src/FramePerFrame.tsx FramePerFrame -> frontend/src/MisureDeiFrame.tsx MisureDeiFrame: diversa perche' e' la sezione coi grafici frame per frame, un filtro alla volta
+frontend/src/Layout.tsx Layout -> frontend/src/TelaioTelefono.tsx CodaTelefono: diversa perche' e' il telaio attorno a ogni pagina
+frontend/src/Layout.tsx Layout -> frontend/src/cornicePiena.ts useCornicePiena: diversa perche' e' il telaio attorno a ogni pagina
+frontend/src/Layout.tsx Layout -> frontend/src/Ingresso.tsx Cornice: diversa perche' e' il telaio attorno a ogni pagina
+frontend/src/Layout.tsx Layout -> frontend/src/PrimoAvvioCornice.tsx CorniceAvvio: diversa perche' e' il telaio attorno a ogni pagina
+frontend/src/Layout.tsx Layout -> frontend/src/cornicePiena.ts CornicePiena: diversa perche' e' il telaio attorno a ogni pagina
+frontend/src/MisureDeiFrame.tsx MisureDeiFrame -> frontend/src/MisureSezioni.tsx PerFiltro: diversa perche' e' il riquadro intero delle misure di una notte o di un oggetto
+frontend/src/MisureDeiFrame.tsx MisureDeiFrame -> frontend/src/FramePerFrame.tsx UnGrafico: diversa perche' e' il riquadro intero delle misure di una notte o di un oggetto
+frontend/src/MisureDeiFrame.tsx MisureDeiFrame -> frontend/src/TiltCurvatura.tsx TiltCurvatura: diversa perche' e' il riquadro intero delle misure di una notte o di un oggetto
+frontend/src/MisureDeiFrame.tsx MisureDeiFrame -> frontend/src/FramePerFrame.tsx FramePerFrame: diversa perche' e' il riquadro intero delle misure di una notte o di un oggetto
+frontend/src/MisureDeiFrame.tsx MisureDeiFrame -> frontend/src/MisureSezioni.tsx IlFrame: diversa perche' e' il riquadro intero delle misure di una notte o di un oggetto
+frontend/src/ProgettiAzioni.ts senzaObiettivo -> frontend/src/ProgettiAzioni.ts primaAzione: diversa perche' sceglie le azioni della scheda di un progetto senza obiettivo
+frontend/src/ProgettiAzioni.ts senzaObiettivo -> frontend/src/ProgettiAzioni.ts useAzioniDellaScheda: diversa perche' sceglie le azioni della scheda di un progetto senza obiettivo
+frontend/src/ProgettiAzioni.ts senzaObiettivo -> frontend/src/ProgettiAzioni.ts vociDelMenu: diversa perche' sceglie le azioni della scheda di un progetto senza obiettivo
+frontend/src/ProgettiAzioni.ts senzaObiettivo -> frontend/src/ImpostazioniNotifiche.tsx Scrivi: diversa perche' sceglie le azioni della scheda di un progetto senza obiettivo
+frontend/src/ProgettiAzioni.ts senzaObiettivo -> frontend/src/ProgettiScheda.tsx ProgettiScheda: diversa perche' sceglie le azioni della scheda di un progetto senza obiettivo
+frontend/src/TelaioComune.tsx titoloDi -> frontend/src/Layout.tsx PillolaDellaPagina: diversa perche' da' il titolo della pagina aperta dal suo indirizzo
+frontend/src/TelaioComune.tsx titoloDi -> frontend/src/MeteoCielo.tsx cieloDellOra: diversa perche' da' il titolo della pagina aperta dal suo indirizzo
+frontend/src/TelaioComune.tsx titoloDi -> frontend/src/AppAbbinata.tsx Voce: diversa perche' da' il titolo della pagina aperta dal suo indirizzo
+frontend/src/TelaioComune.tsx titoloDi -> frontend/src/Impostazioni.tsx Impostazioni: diversa perche' da' il titolo della pagina aperta dal suo indirizzo
+frontend/src/TelaioComune.tsx titoloDi -> frontend/src/MeteoCielo.tsx dettoDellOra: diversa perche' da' il titolo della pagina aperta dal suo indirizzo
+frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/Layout.tsx TestaDesktop: diversa perche' e' la testa del telefono, che ha un'altra forma
+frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/Layout.tsx Pastiglia: diversa perche' e' la testa del telefono, che ha un'altra forma
+frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/Stanotte.tsx PannelloStanotte: diversa perche' e' la testa del telefono, che ha un'altra forma
+frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/MeteoTelefono.tsx MenuDelModelloTelefono: diversa perche' e' la testa del telefono, che ha un'altra forma
+frontend/src/TelaioTelefono.tsx TestaTelefono -> frontend/src/Stanotte.tsx PastigliaDetta: diversa perche' e' la testa del telefono, che ha un'altra forma
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/TuttoDellOggetto.tsx TuttoDellOggetto: diversa perche' e' la finestra di una notte
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/RiepilogoComune.tsx FinestraRiepilogo: diversa perche' e' la finestra di una notte
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/RiepilogoComune.tsx MisureNelRiepilogo: diversa perche' e' la finestra di una notte
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/RiepilogoComune.tsx TestaDelRiepilogo: diversa perche' e' la finestra di una notte
+frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte -> frontend/src/ImpostazioniNinaNotte.tsx CartaNotte: diversa perche' e' la finestra di una notte
+backend/astrolog/spine/backup.py _still_asked -> backend/astrolog/spine/declarations.py write_declaration: diversa perche' dice solo se una risposta del backup e' ancora chiesta; non scrive niente
+backend/astrolog/spine/backup.py _still_asked -> backend/astrolog/spine/signature.py declare: diversa perche' dice solo se una risposta del backup e' ancora chiesta; non scrive niente
+backend/astrolog/spine/backup.py _still_asked -> backend/astrolog/spine/object_answer.py correct_object: diversa perche' dice solo se una risposta del backup e' ancora chiesta; non scrive niente
+backend/astrolog/spine/backup.py _still_asked -> backend/astrolog/spine/declarations.py forget: diversa perche' dice solo se una risposta del backup e' ancora chiesta; non scrive niente
+backend/astrolog/spine/backup.py _still_asked -> backend/astrolog/spine/rigs.py carry_declarations: diversa perche' dice solo se una risposta del backup e' ancora chiesta; non scrive niente
