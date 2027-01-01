@@ -1803,7 +1803,7 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
   solo i frame che dicono quando sono stati ripresi, e un gruppo dove nessuno lo dice non mostra
   ore. Ogni notte
   e' una domanda a parte. Se i file del gruppo hanno nel nome l'oggetto, come quelli di ASIAIR
-  (*Light_M101_...*), e tutti dicono lo stesso, la domanda te lo propone fra le risposte con la
+  (*Light_M101_...*; in un mosaico il pannello, *M16_1-1*, non conta), e tutti dicono lo stesso, la domanda te lo propone fra le risposte con la
   nota *dal nome del file*: il cielo non l'ha confermato, ma e' quello che avevi scritto quando hai
   ripreso. Quando invece il cielo riconosce il campo, il nome del file conta solo se il cielo lo
   vede: altrimenti vince il cielo. Scrivi l'oggetto oppure spunta *non e' un oggetto*, per un frame di prova o una

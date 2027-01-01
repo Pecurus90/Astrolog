@@ -6,7 +6,7 @@ from typing import Any
 
 from ..catalog import lookup
 from ..db.replace_table import replace_rows
-from ..vocab.object_label import clean_object_name
+from ..vocab.object_label import clean_object_name, without_panel
 from . import body_names, identify, unnamed
 from . import objects as obj
 from .identify_decide import DOUBT
@@ -19,7 +19,7 @@ _SKY, _FILE_NAME, _NAME = "sky", "file_name", "name"
 # answer covers the whole group. Wider than `by_group` (copies and set-aside out only): stricter.
 _FILE_NAMES_OF_GROUP = (
     "SELECT DISTINCT file_object FROM frames"
-    " WHERE unnamed_key = ? AND copy_of IS NULL AND set_aside IS NULL LIMIT 2"
+    " WHERE unnamed_key = ? AND copy_of IS NULL AND set_aside IS NULL"
 )
 
 # One measured sky per key: its frames look at the same patch.
@@ -74,13 +74,20 @@ def _file_name_proposals(conn: sqlite3.Connection) -> list[tuple[Any, ...]]:
     by hand, it is no click."""
     rows: list[tuple[Any, ...]] = []
     for group in unnamed.by_group(conn):
-        names = [r[0] for r in conn.execute(_FILE_NAMES_OF_GROUP, (group.key,))]
-        if len(names) != 1 or names[0] is None:
-            continue
-        entry = identify.catalog_entry_of_name(conn, names[0])
+        written = {r[0] for r in conn.execute(_FILE_NAMES_OF_GROUP, (group.key,))}
         key = unnamed.FRAMES_KEY + group.key
-        if entry is not None:
-            rows.append((key, 0, entry.slug, entry.name, entry.common_name, None, _FILE_NAME))
-        else:
-            rows.extend(_meanings(conn, key, clean_object_name(names[0])))
+        # as written, then without the mosaic's panels: many panels, one target
+        for names in (written, {n and without_panel(n) for n in written}):
+            name = next(iter(names)) if len(names) == 1 else None
+            if name is not None and (found := _proposals(conn, key, name)):
+                rows.extend(found)
+                break
     return rows
+
+
+def _proposals(conn: sqlite3.Connection, key: str, name: str) -> list[tuple[Any, ...]]:
+    """What one file name proposes to its group: its entry, or every entry it may mean."""
+    entry = identify.catalog_entry_of_name(conn, name)
+    if entry is not None:
+        return [(key, 0, entry.slug, entry.name, entry.common_name, None, _FILE_NAME)]
+    return _meanings(conn, key, clean_object_name(name))

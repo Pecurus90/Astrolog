@@ -244,7 +244,7 @@ Si tiene in due casi: una designazione mobile (`Light_12P_...`: riga `moving`, m
 `name_and_sky_agree`). Altrimenti e' come assente: col cielo decide il cielo, in silenzio; senza
 cielo il frame va fra i senza nome, e la scheda del gruppo **propone** quella voce
 (`object_candidates.source = 'file_name'`, a schermo "dal nome del file"; Marco 2/12/2026), solo
-se tutti i frame che il gruppo conta dicono lo stesso nome e il catalogo lo conosce. Le regole
+se tutti i frame del gruppo dicono lo stesso nome e il catalogo lo conosce; il pannello di un mosaico ASIAIR (`M16_1-1`) non conta (`vocab/object_label.without_panel`, #185). Le regole
 imparate traducono il nome per la proposta, non agganciano mai. Non entra in `object_names`, e
 nessuna regola si impara da lui, tranne per una cometa o un asteroide fuori catalogo: li' il nome
 del file e' il solo nome dell'oggetto (`12P`), scritto con `origin = 'raw'`.

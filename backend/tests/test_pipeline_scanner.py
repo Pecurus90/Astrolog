@@ -120,6 +120,25 @@ def test_the_real_headers_have_no_unknown_key(tmp_path, name):
     assert got.unknown == frozenset()
 
 
+def test_the_filter_an_asiair_with_a_wheel_writes_is_a_known_key(tmp_path):
+    # `FILTER = 'H'` in file veri di un altro utente (#24): nel corpus nessun ASIAIR ha la ruota
+    lines = [*_corpus("asiair_asi2600.txt"), "FILTER  = 'H       '"]
+    got = scan_whole(_fits(tmp_path / "f.fits", lines))
+    assert isinstance(got, Extracted)
+    assert (got.values["FILTER"], got.unknown) == ("H", frozenset())
+
+
+def test_a_file_of_the_asiair_inside_the_camera_enters(tmp_path):
+    # ASI2600MC Air: `CREATOR = 'ZWO 2600AIR'` (#184)
+    lines = [
+        "CREATOR = 'ZWO 2600AIR'" if line.startswith("CREATOR") else line
+        for line in _corpus("asiair_asi2600.txt")
+    ]
+    got = scan_whole(_fits(tmp_path / "f.fits", lines))
+    assert isinstance(got, Extracted)
+    assert got.program is Software.ASIAIR
+
+
 def test_a_broken_card_keeps_its_text_and_an_empty_one_stays(tmp_path):
     lines = [
         "SIMPLE  =                    T",
@@ -464,7 +483,12 @@ def test_a_file_from_another_program_is_skipped_with_its_reason(tmp_path):
 
 @pytest.mark.parametrize(
     "cards",
-    [{"SWCREATE": "NINA 3.1"}, {"SWCREATE": "N.I.N.A. 3.1"}, {"CREATOR": "ZWO ASIAIR Plus"}],
+    [
+        {"SWCREATE": "NINA 3.1"},
+        {"SWCREATE": "N.I.N.A. 3.1"},
+        {"CREATOR": "ZWO ASIAIR Plus"},
+        {"CREATOR": "ZWO 2600AIR"},
+    ],
 )
 def test_the_program_of_the_file_is_the_software_its_name_contains(cards):
     """#141: chi scrive il file si riconosce con la stessa regola del software della riga."""

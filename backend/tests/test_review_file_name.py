@@ -51,6 +51,13 @@ def test_the_file_name_proposes_its_catalog_object(db_path_col_catalogo, tmp_pat
         ]
 
 
+def test_the_panels_of_one_mosaic_propose_their_one_target(db_path_col_catalogo, tmp_path):
+    for i, pannello in enumerate(("M81_1-1", "M81_1-2")):
+        _posa(tmp_path / "lib" / "M81" / _nome(pannello, i), i)
+    with _pagina(db_path_col_catalogo, tmp_path / "lib") as c:
+        assert _proposte(c) == [("m-81", "file_name")]
+
+
 def test_a_file_name_of_two_objects_proposes_both(db_path_col_catalogo, tmp_path):
     """`Abell 31` e' un ammasso di galassie e una nebulosa planetaria: li distingue il tipo."""
     for i in range(2):

@@ -218,8 +218,8 @@ stessi frame a ogni scansione come "ancora in scrittura", si vede. `CALSTAT` e `
 dicono "calibrato", non "sommato", e a chi tiene i frame calibrati accanto agli originali
 farebbero sparire l'archivio intero. Fanno un altro mestiere -- il **marchio di riscrittura**,
 in [`spina-normalize.md`](spina-normalize.md) -- che non fa sparire niente. **Il nome del file
-nella forma ASIAIR intera** (`Light_M101_600.0s_Bin1_...`, `Dark_300.0s_Bin1_...`; ADR 0026, passo
-41.1, `pipeline/file_name.py`) da' il tipo a chi l'header non lo dice: solo quando `IMAGETYP` manca
+nella forma ASIAIR intera** (`Light_M101_600.0s_Bin1_...`, `Dark_300.0s_Bin1_...`, e dal 2020
+`Light_M20_180s_1x1_...`; posa in `s`, `ms` o `us`, Issue #185; ADR 0026, passo 41.1, `pipeline/file_name.py`) da' il tipo a chi l'header non lo dice: solo quando `IMAGETYP` manca
 o non e' una parola nota, mai contro l'header, e mai a un header che si contraddice (IMAGETYP e
 OBJECT in disaccordo restano `unknown`). Il prefisso da solo non basta: `Dark_Nebula_LDN1234.fit`
 e' un oggetto. Dal nome di un light si legge anche l'oggetto, in `pipeline_cards.file_object`,

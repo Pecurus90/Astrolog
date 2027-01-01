@@ -23,6 +23,10 @@ NINA_NAME = "M 97_B_2025-04-28_22-48-14_180.00s_-9.90C_G100_B1x1_0001.fits"
         ("Light_M 27_30.0s_Bin1_183MC_20250813-232938_0001.fit", "M 27"),  # spazio dentro
         ("Light_Sh2_101_Tulip_300.0s_Bin1_533MC_0001.fit", "Sh2_101_Tulip"),  # `_` dentro
         ("Light_12P_30.0s_Bin1_ISO800_20240311-191123_0001.fit", "12P"),
+        # firmware del 2020, il binning e' `1x1` (free-astro.org/download/colmic, #185)
+        ("Light_M20_180s_1x1_gain100_20200818-222530_-9.8C_0001.fit", "M20"),
+        # pannello di un mosaico: resta, lo toglie chi ha il catalogo (#185)
+        ("Light_M16_1-1_300.0s_Bin1_183MC_gain0_20240701-034951_-10.0C_0001.fit", "M16_1-1"),
     ],
 )
 def test_the_asiair_light_names_its_target(name, expected):
@@ -54,6 +58,8 @@ def test_anything_else_names_no_target(name):
         ("Flat_1.0ms_Bin1_2600MC_gain100_0001.fit", FrameType.FLAT),
         ("Bias_1.0ms_Bin1_2600MC_gain100_0001.fit", FrameType.BIAS),
         ("light_M101_600.0s_bin1_2600MC_0001.fit", FrameType.LIGHT),  # senza maiuscole
+        ("Dark_180s_1x1_gain100_20200710-015333_-9.8C_0001.fit", FrameType.DARK),
+        ("Bias_250.0us_Bin1_ISO800_20220916-150458_36.0C_0001.fit", FrameType.BIAS),
     ],
 )
 def test_the_asiair_prefix_gives_the_type(name, expected):
@@ -69,6 +75,8 @@ def test_the_asiair_prefix_gives_the_type(name, expected):
         "Dark_Nebula_LDN1234.fit",  # un oggetto che si chiama Dark, non una calibrazione
         "Flat.fit",
         "Lights_M101_600.0s_Bin1_0001.fit",
+        "Dark_180s_1x_0001.fit",  # mezzo binning non e' un binning
+        "Dark_180ks_Bin1_0001.fit",  # un'unita' che ASIAIR non scrive
     ],
 )
 def test_only_the_whole_asiair_form_gives_a_type(name):

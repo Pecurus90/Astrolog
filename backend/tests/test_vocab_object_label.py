@@ -6,7 +6,7 @@ import time
 import pytest
 
 from astrolog.vocab.header_value import normalize_header_value
-from astrolog.vocab.object_label import clean_object_name
+from astrolog.vocab.object_label import clean_object_name, without_panel
 from astrolog.vocab.software import normalize_software
 
 
@@ -86,6 +86,22 @@ def test_software(raw, expected):
 )
 def test_header_value(raw, expected):
     assert normalize_header_value(raw) == expected
+
+
+@pytest.mark.parametrize(
+    ("scritto", "senza"),
+    [
+        ("M16_1-1", "M16"),
+        ("M 31_1-2", "M 31"),
+        ("Sh 2-86_12-10", "Sh 2-86"),
+        ("M16", "M16"),
+        ("Sh 2-86", "Sh 2-86"),  # il trattino della sigla non e' un pannello
+        ("Sh_2-101", "Sh_2-101"),  # tre cifre: nessun mosaico ha cento righe
+        ("_1-1", "_1-1"),  # niente prima: non resta un nome
+    ],
+)
+def test_the_asiair_panel_leaves_the_target(scritto, senza):
+    assert without_panel(scritto) == senza
 
 
 def test_header_value_is_linear_on_many_indexes():

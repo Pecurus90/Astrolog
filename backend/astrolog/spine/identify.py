@@ -22,7 +22,7 @@ from ..units import angular_separation_deg
 from ..vocab.bodies import added_of_slug, minor_slug
 from ..vocab.header_value import normalize_header_value
 from ..vocab.moving import designation_of, is_moving_designation
-from ..vocab.object_label import clean_object_name
+from ..vocab.object_label import clean_object_name, without_panel
 from . import (
     added_objects,
     archive_criteria,
@@ -332,7 +332,7 @@ def _file_name_kept(
         return None
     if is_moving_designation(name):
         return name, None
-    entry = _seen_reading(conn, name, cands)
+    entry = _seen_reading(conn, without_panel(name), cands)
     return (name, entry) if entry else None
 
 

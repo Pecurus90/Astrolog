@@ -28,6 +28,16 @@ def test_a_file_name_the_sky_confirms_is_certain(archivio):
     )
 
 
+@pytest.mark.parametrize("nome", ["M32_1-1", "M32_10-12"])
+def test_a_mosaic_panel_in_the_file_name_is_its_target(archivio, nome):
+    """`Light_M16_1-1_300.0s_Bin1_...`: ASIAIR attacca il pannello al nome (#185)."""
+    frame = posa(archivio, dal_file=nome, cielo=M31)
+    corri(archivio)
+    o = oggetto_di(archivio, frame)
+    assert (o["catalog_slug"], o["identity_method"]) == ("m-32", "coord_confirmed")
+    assert nome not in nomi_di(archivio, o["id"])
+
+
 def test_the_sky_beats_the_file_name_with_no_doubt_raised(archivio):
     # il nome del file dice M 45, il cielo vede M 31: vince il cielo, senza domanda
     frame = posa(archivio, dal_file="M45", cielo=M31)

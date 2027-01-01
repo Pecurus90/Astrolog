@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17777 (funzioni 5296, componenti 941, costanti 3573, classi 1306, metodi 301, tipi 737, regole 5623).
+Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 301, tipi 737, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -3408,7 +3408,7 @@ Voci: 17777 (funzioni 5296, componenti 941, costanti 3573, classi 1306, metodi 3
 
 ## backend/astrolog/pipeline/file_name.py
 
-- `_ASIAIR` costante: Real names: pixls.us t/36633, AstroBin forum 62638. Exposure in s or ms (flats).
+- `_ASIAIR` costante: Real names: pixls.us t/36633, AstroBin forum 62638. Exposure in s, ms (flats) or us (bias); binning `1x1` before `Bin1`, on 2020 files (#185).
 - `kind` funzione: The type's word, casefolded, as IMAGETYP would say it. Prefix alone is not enough: `Dark_Nebula_LDN1234.fit` is an object.
 - `target` funzione: Only a light names what it took; a calibration has no object.
 
@@ -7383,6 +7383,7 @@ Voci: 17777 (funzioni 5296, componenti 941, costanti 3573, classi 1306, metodi 3
 - `_SKY` costante: Candidate sources: the solved sky, the file names, a name of more than one object.
 - `_file_name_proposals` funzione: A catalog entry only, read like a header name (learned rules too): a free name is written by hand, it is no click.
 - `_meanings` funzione: Every entry a short form may name (`Abell 31`: two), when no sky says which.
+- `_proposals` funzione: What one file name proposes to its group: its entry, or every entry it may mean.
 - `write` funzione: Most likely first; all or nothing (`replace_rows`).
 
 ## backend/astrolog/spine/object_detail.py
@@ -9189,8 +9190,10 @@ Voci: 17777 (funzioni 5296, componenti 941, costanti 3573, classi 1306, metodi 3
 ## backend/astrolog/vocab/object_label.py
 
 - `PALETTE_NOISE` costante: Palette and processing words dropped from the end of an object name.
+- `_PANEL` costante: ASIAIR's mosaic panel after the target, row and column: `M16_1-1` (#185).
 - `_strip_palette_suffix` funzione: The name without trailing palette words, its first word always kept.
 - `clean_object_name` funzione: Empty or None comes back as is; a non-string raises, since it is not a name.
+- `without_panel` funzione: A file name's target without its mosaic panel. `Sh_2-86` has the same shape: a learned rule is asked the whole name first.
 
 ## backend/astrolog/vocab/planets.py
 

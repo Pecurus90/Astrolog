@@ -17,6 +17,7 @@ SOFTWARE_PATTERNS = (
     ("nina", Software.NINA),
     ("n.i.n.a", Software.NINA),
     ("asiair", Software.ASIAIR),
+    ("2600air", Software.ASIAIR),  # the ASIAIR inside the ASI2600MC Air: `ZWO 2600AIR` (#184)
 )
 
 

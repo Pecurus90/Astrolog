@@ -25782,3 +25782,18 @@ backend/astrolog/vocab/filter_tints.py tints -> backend/astrolog/catalog/lookup.
 backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/notify/register.py new: diversa perche' trova le copie fallite di una scheda; quella toglie dagli avvisi trovati quelli gia' detti
 backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/notify/nina_alerts.py _Teller.__call__: diversa perche' sceglie gli eventi da dire; quella ne costruisce l'avviso, ed e' usata qui
 backend/astrolog/notify/nina_alerts.py _copy -> backend/astrolog/notify/register.py Notice: diversa perche' e' una ricerca negli eventi; quella la forma di un avviso
+backend/astrolog/spine/identify.py _file_name_kept -> backend/astrolog/spine/object_candidates.py _proposals: diversa perche' decide col cielo di un frame; quella propone a un gruppo senza cielo
+backend/astrolog/spine/identify.py _file_name_kept -> backend/astrolog/spine/identify.py _seen_reading: diversa perche' la chiama: aggiunge le comete e il nome senza pannello
+backend/astrolog/spine/object_candidates.py _file_name_proposals -> backend/astrolog/spine/object_candidates.py _proposals: diversa perche' la chiama per ogni gruppo e sceglie il nome
+backend/astrolog/spine/object_candidates.py _file_name_proposals -> backend/astrolog/spine/unnamed.py key_of_frame: diversa perche' propone oggetti a ogni gruppo; quella legge il gruppo di un frame
+backend/astrolog/spine/object_candidates.py _file_name_proposals -> backend/astrolog/api/review_page.py _group_cards: diversa perche' scrive le proposte; quella le mostra
+backend/astrolog/spine/object_candidates.py _proposals -> backend/astrolog/catalog/load.py _entry_row: diversa perche' e' una riga di proposta; quella una voce del catalogo
+backend/astrolog/spine/object_candidates.py _proposals -> backend/astrolog/spine/identify.py catalog_entry_of_name: diversa perche' la chiama e ne fa righe di proposta
+backend/astrolog/spine/object_candidates.py _proposals -> backend/astrolog/spine/object_answer.py catalog_target: diversa perche' legge un nome scritto; quella il bersaglio di una regola
+backend/astrolog/spine/object_candidates.py _proposals -> backend/astrolog/spine/identify.py _file_name_kept: diversa perche' propone senza cielo; quella tiene solo cio' che il cielo vede
+backend/astrolog/spine/object_candidates.py _proposals -> backend/astrolog/catalog/sky_labels.py label_of: diversa perche' e' una riga di proposta; quella l'etichetta di una voce sulla carta
+backend/astrolog/vocab/object_label.py without_panel -> backend/astrolog/spine/mosaic.py _group: diversa perche' pulisce un nome scritto; quella raggruppa pannelli veri
+backend/astrolog/vocab/object_label.py without_panel -> backend/astrolog/spine/night_plan.py _new_panel: diversa perche' pulisce un nome scritto; quella sceglie il pannello da riprendere
+backend/astrolog/vocab/object_label.py without_panel -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' pulisce un nome scritto; quella legge gli obiettivi dei pannelli
+backend/astrolog/vocab/object_label.py without_panel -> backend/astrolog/api/models_archive.py ArchivePanel: diversa perche' pulisce un nome scritto; quella e' la forma di un pannello
+backend/astrolog/vocab/object_label.py without_panel -> backend/astrolog/spine/night_plan.py _asked: diversa perche' pulisce un nome scritto; quella filtra i candidati del piano

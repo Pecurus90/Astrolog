@@ -3,9 +3,10 @@ N.I.N.A. lets the user pick its pattern and always writes OBJECT: no rule on its
 
 import re
 
-# Real names: pixls.us t/36633, AstroBin forum 62638. Exposure in s or ms (flats).
+# Real names: pixls.us t/36633, AstroBin forum 62638. Exposure in s, ms (flats) or us (bias);
+# binning `1x1` before `Bin1`, on 2020 files (#185).
 _ASIAIR = re.compile(
-    r"^(?P<kind>light|dark|flat|bias)_(?:(?P<target>.+?)_)?\d+(?:\.\d+)?m?s_bin\d+_",
+    r"^(?P<kind>light|dark|flat|bias)_(?:(?P<target>.+?)_)?\d+(?:\.\d+)?[mu]?s_(?:bin\d+|\d+x\d+)_",
     re.IGNORECASE,
 )
 
