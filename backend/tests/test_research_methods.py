@@ -103,6 +103,13 @@ def test_a_followed_star_that_fills_its_pixel_soon_is_out_of_focus(regole, luce,
     assert giri.defocus is sfocata
 
 
+def test_the_change_of_a_setup_gone_or_unwritten_is_the_usual_one(db):  # noqa: F811
+    rig, _ = _setup(db, slew_s=None, focus_s=None)
+    assert research_done._change(db, rig) == 8 * MIN
+    assert research_done._change(db, rig + 100) == 8 * MIN
+    assert research_done._change(db, None) == 8 * MIN
+
+
 @pytest.mark.parametrize("tipo, ripreso", [("variabile", False), ("neo", True), ("cometa", True)])
 def test_only_what_moves_may_stop_for_a_change(db, monkeypatch, tipo, ripreso):  # noqa: F811
     """Un buco di dieci minuti in un'ora: fra due pezzi e' il cambio, in una serie e' un buco."""

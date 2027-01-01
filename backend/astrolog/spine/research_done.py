@@ -136,8 +136,8 @@ def _followed(
 
 def _change(conn: sqlite3.Connection, setup_id: int | None) -> dt.timedelta:
     """What the setup takes to point and focus; a time nobody wrote takes its usual seconds."""
-    key = next(iter(_keys(conn, {setup_id}) or ()), None)
-    ns = night_setup.NightSetup() if key is None else night_setup.for_the_night(conn, key)
+    key = _keys(conn, {setup_id})  # one, or None: unnamed or gone
+    ns = night_setup.for_the_night(conn, *key) if key else night_setup.NightSetup()
     steps = (USUAL_S[k] if (x := getattr(ns, k)) is None else x for k in ("slew_s", "focus_s"))
     return dt.timedelta(seconds=sum(steps))
 
