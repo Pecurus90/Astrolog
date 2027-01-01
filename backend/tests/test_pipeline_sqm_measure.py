@@ -1,6 +1,8 @@
 """Stadio sqm: la luminosita' del cielo di un frame risolto, col catalogo accanto ad ASTAP e il
 bias della camera a quell'offset (ADR 0022 punto 8, ADR 0021)."""
 
+from typing import Any
+
 import pytest
 
 from astrolog.pipeline import sqm_measure
@@ -42,7 +44,7 @@ def _shot(conn, tmp_path, *cards: str, sky: bool = True) -> int:
     return root
 
 
-def _row(conn) -> dict | None:
+def _row(conn) -> Any:
     row = conn.execute("SELECT * FROM pipeline_sqm").fetchone()
     return None if row is None else dict(row)
 
