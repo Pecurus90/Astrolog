@@ -68,6 +68,13 @@ describe("il grafico vuoto dice perche'", () => {
     await waitFor(() => expect(vuoto()).toBe(t("selection.chart.noSky")))
   })
 
+  it("l'altezza di frame che non dicono dove", async () => {
+    selezione()
+    await apriSelezione()
+    fireEvent.click(await screen.findByRole("radio", { name: t("measure.name.altitude") }))
+    await waitFor(() => expect(vuoto()).toBe(t("selection.chart.noSite")))
+  })
+
   it("non misurati solo in parte: non e' la misura in corso", async () => {
     selezione(conFrame([frame(1, { state: "not_measured", values: {} }), frame(2, { values: {} })]))
     await apriSelezione()

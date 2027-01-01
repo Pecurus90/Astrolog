@@ -163,8 +163,6 @@ costanti	backend/astrolog/pipeline/scan.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/pipeline/scan_history.py	SQL a mano: gesture IS NOT NULL
 costanti	backend/astrolog/pipeline/setup_rules.py | backend/astrolog/pipeline/shape.py | backend/astrolog/pipeline/solve.py | backend/astrolog/pipeline/trails.py | backend/astrolog/pipeline/transparency.py | backend/astrolog/spine/identify_score.py | backend/astrolog/units.py	0.05: DIRECTION_ALPHA = FINE_ANGLE_DEG = FOCAL_TOLERANCE = FOCUS_WORSE_SHARE = MIN_SPAN = SCALE_TOLERANCE = SEP_FLOOR_DEG
 costanti	backend/astrolog/pipeline/site_sky.py	SQL a mano: outcome = 'measured'
-costanti	backend/astrolog/pipeline/sky_measure.py	SQL a mano: frame_id IS NOT NULL
-costanti	backend/astrolog/pipeline/sky_measure.py	SQL a mano: outcome <> 'unreadable'
 costanti	backend/astrolog/pipeline/sky_measure.py	SQL a mano: outcome = 'solved'
 costanti	backend/astrolog/pipeline/solve.py	SQL a mano: outcome = 'solved'
 costanti	backend/astrolog/pipeline/solve.py	SQL a mano: skip_reason IS NULL

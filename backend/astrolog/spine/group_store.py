@@ -31,6 +31,8 @@ _LENDING = f"""
 SELECT n.site_id, n.night_date FROM nights n WHERE n.night_date BETWEEN ? AND ?
 AND EXISTS (SELECT 1 FROM frames f WHERE f.night_id = n.id AND {_PLACED})
 """  # noqa: S608 - constant fragments
+# A setup's plan of a night at a site, as N.I.N.A. asked it.
+_PLANNED = "SELECT 1 FROM asked_plans WHERE setup_id = ? AND site_id = ? AND night_date = ?"
 # Earlier frames without a place, one day around the nights this round's placed frames touched;
 # only the waits a lent site can end, or a whole round of `waiting` would be counted again.
 _NEAR_LENDERS = f"""
@@ -60,6 +62,14 @@ def night(conn: sqlite3.Connection, site_id: int, night_date: str) -> sqlite3.Ro
 def lending_nights(conn: sqlite3.Connection, first: str, last: str) -> list[sqlite3.Row]:
     """Nights between two dates with at least one frame that says where it was shot."""
     return conn.execute(_LENDING, (first, last)).fetchall()
+
+
+def planned_there(
+    conn: sqlite3.Connection, rig_id: int | None, site_id: int, night_date: str
+) -> bool:
+    """Whether the plan the setup last asked for that night is of that site."""
+    asked = (rig_id, site_id, night_date)
+    return conn.execute(_PLANNED, asked).fetchone() is not None
 
 
 def placed_first(conn: sqlite3.Connection, frame_ids: list[int]) -> list[int]:

@@ -223,7 +223,8 @@ una `VERSION` nuova di `measure.py` (una volta, cielo e SQM con lei). Due frame 
   Il confronto calcola il cielo con la stessa funzione (`on_sky`, in `card_observation`).
   - **Ora**: meta' posa, inizio piu' meta' di `EXPTIME`; posa ignota, l'inizio.
   - **Altezza** del centro risolto, se no del puntamento (anche il bersaglio pianificato: in un
-    mosaico sbaglia di qualche grado), dal sito della scheda e solo da quello. Geometrica, come il
+    mosaico sbaglia di qualche grado), dal sito della scheda, se no da quello della notte, se no da
+    casa (46.13.5, ADR 0026); cambiato il posto, `follow_sites` rifa' riga e SQM. Geometrica, come il
     Planner (`ephemeris/many.py`, ADR 0046; fuori da DE421 senza aberrazione), poi Saemundsson
     a 1010 hPa e 10 C (Meeus 1998, eq. 16.4): 29' all'orizzonte, 1' a 45 gradi; sotto -1 niente.
   - **Osservazione** (26.54, Image Analysis par. 2.1.1): azimut da Nord verso Est e angolo orario <!-- software-ok -->

@@ -4,7 +4,7 @@ the camera's bias at that offset. Written by the stage and by a declared bias, n
 import sqlite3
 import threading
 import time
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -49,6 +49,15 @@ _BIASED_SHOTS = (
 )
 # Writes a shot's bias and the sky brightness computed with it
 _REWRITE_SQM = "UPDATE pipeline_sqm SET bias_adu = ?, sqm = ? WHERE frame_id = ?"
+# A shot whose altitude moved: kept, its brightness alone changes
+_MEASURED_SHOT = (
+    "SELECT q.frame_id, q.zero_point_mag, q.sky_adu, q.colour, q.bias_adu, k.airmass, s.cd1_2,"
+    " s.cd2_2 FROM pipeline_sqm AS q JOIN pipeline_sky AS k ON k.frame_id = q.frame_id"
+    " JOIN pipeline_solutions AS s ON s.frame_id = q.frame_id"
+    " WHERE q.frame_id = ? AND q.outcome = 'measured' AND k.airmass IS NOT NULL"
+)
+# The others are measured again at the next round: with an altitude where there was none, or none
+_FORGET_SHOT = "DELETE FROM pipeline_sqm WHERE frame_id = ?"
 # Spellings without a bias whose siblings (same camera of the page, same offset) have one bias
 _HEIRS = """
 SELECT o.camera, o.offset, MIN(b.bias_adu)
@@ -113,6 +122,18 @@ def declare_bias(
         _set_bias(conn, camera, offset, bias_adu)
         rebuild(conn, now)
     night_measures.rebuild(conn)  # its own transaction: after this one
+
+
+def follow_altitude(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> None:
+    """Shots whose altitude was written again: the brightness with it, no pixel read. Under the
+    caller's transaction."""
+    for frame_id in frame_ids:
+        shot = conn.execute(_MEASURED_SHOT, (frame_id,)).fetchone()
+        if shot is None:
+            conn.execute(_FORGET_SHOT, (frame_id,))
+            continue
+        bias = shot["bias_adu"]
+        conn.execute(_REWRITE_SQM, (bias, _brightness(shot, bias), frame_id))
 
 
 def inherit_biases(conn: sqlite3.Connection, now: str) -> int:

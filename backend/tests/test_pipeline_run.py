@@ -3,6 +3,8 @@ schermo; una cartella che non parte e' scritta nel log e saltata."""
 
 import threading
 
+import pytest
+
 from astrolog import astap
 from astrolog.pipeline import run as run_module
 from astrolog.pipeline.behind import Behind
@@ -113,6 +115,26 @@ def test_what_follows_the_sites_runs_after_their_sky_and_a_failure_is_only_logge
     behind.refresh_sky()
     behind.join(10.0)
     assert "cio' che segue i siti non riscritto" in caplog.text
+
+
+@pytest.mark.parametrize("cambiati", [0, 3])
+def test_skies_written_for_another_place_take_what_reads_them_along(
+    conn, db_path, tmp_path, monkeypatch, cambiati
+):
+    """46.13.5: un sito cambiato rifa' cieli, medie delle notti e giudizi; la luminosita' che manca
+    la misura un giro di quella cartella."""
+    from astrolog.pipeline import behind as behind_module
+
+    fatti = []
+    monkeypatch.setattr(run_module, "rebuild", lambda conn_, now: None)
+    monkeypatch.setattr(run_module, "without_brightness", lambda conn_: [4])
+    monkeypatch.setattr(behind_module.night_measures, "rebuild", lambda c: fatti.append("notti"))
+    monkeypatch.setattr(behind_module, "_end_of_round", lambda c, now: fatti.append("giudizi"))
+    behind = Behind(db_path, tmp_path / "work", lambda conn: None, lambda c: cambiati)
+    monkeypatch.setattr(behind, "_run", lambda roots, stop: fatti.append(roots))
+    behind.refresh_sky()
+    behind.join(10.0)
+    assert fatti == (["notti", "giudizi", [4]] if cambiati else [])
 
 
 def test_a_stopped_behind_starts_again_at_the_next_kick(conn, db_path, tmp_path):

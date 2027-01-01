@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 304, tipi 740, regole 5623).
+Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 304, tipi 740, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -1422,7 +1422,7 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 - `_backup_new_samples` funzione: The folders' samples into the backup when a scan changed one (`spine/backup.py`). Its own connection: this runs on Behind's thread.
 - `_discard_never_begun` funzione: At the end of a run, its receipts whose reading never began go: no run would ever close them. Its own connection: this runs on Behind's thread, the request's one was closed long ago.
 - `_feed_behind` funzione: A folder is a pipeline root (one row, step 40.3): its id is enough.
-- `_follow_sites` funzione: After a sky of the sites: home's zone first, out of the request (#16), then the Moon of the nights. A no-op when home did not change; if it falls, only its writes go, the Moon runs.
+- `_follow_sites` funzione: Home's zone first, out of the request (#16; fallen, only its writes go), the nights' Moon, then the sky of the frames that do not say where: how many changed.
 - `_forget_start` funzione: A run that never started leaves no open receipts that no run will close.
 - `_launch` funzione: `pairs` are (folder_id, run_id), the first one current.
 - `_one_folder_stages` funzione: The worker stages for one folder under its receipt (scan, normalize, identify, group), closing with the cleanup.
@@ -3148,7 +3148,7 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 - `Behind` classe: The only thread that works: the user's jobs first (a reading, the stages after an answer), then the folders' round; kicked folders wait their turn, a stop kills ASTAP, a kick goes on.
 - `Behind.__init__` metodo: Keeps the database, work folder and ASTAP; starts with no thread, no queued roots, no jobs.
 - `Behind._after_the_sky` metodo: Runs the stages given to follow the sky, then rebuilds the night measures; a fall is logged.
-- `Behind._followed` metodo: Rewrites what the app derives from the sites, in one transaction; a fall is logged.
+- `Behind._followed` metodo: Rewrites what the app derives from the sites, in one transaction; a fall is logged. Whether some frame's sky changed with it.
 - `Behind._loop` metodo: The thread's body: queued jobs first, then the kicked roots, then a sky asked again. Ends, clearing the thread, when nothing is left.
 - `Behind._rebuild_sky` metodo: Measures the sites' sky again on its own connection, then what follows the sites.
 - `Behind._run` metodo: One round over the kicked roots: measures them, then the stages after the sky. Roots a user's job interrupted go back to the queue.
@@ -3882,9 +3882,11 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 
 ## backend/astrolog/pipeline/run.py
 
+- `_WITHOUT_BRIGHTNESS` costante: Roots with a solved frame whose altitude is known and whose sky brightness is not written.
 - `_measures_of_nights` funzione: Rewrites the nights' measure sets; a failure is logged, not raised.
 - `run_roots` funzione: One event per root, then `done`; the solver or its exe; the launch folder, the stop. Retired, or folder not there: skipped, said in the log.
 - `sky_of_sites` funzione: Rewrites each site's sky in one transaction; a failure is logged, not raised.
+- `without_brightness` funzione: The roots a round has sky brightness to measure in.
 
 ## backend/astrolog/pipeline/scan.py
 
@@ -4090,15 +4092,20 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 - `AXIS_SPLIT_DEG` costante: Nearer to East-West than to North-South: along RA. the two axes split at half a right angle
 - `LIGHT` costante: Named as MoonAndSun's fields and as their columns.
 - `OnSky` classe: Where the frame pointed and what lit it, at mid exposure (Image Analysis par. 2.1.1). None: no centre (pointing values), or no site or time (all).
-- `PENDING` costante: Measured shots without a row, or with one before their solution came. Site and time from the card of the file measured: the shot's own (frame_card.py), a copy only if it could not be read.
+- `PENDING` costante: Those without a row, or with one before their solution came.
 - `SkyResult` classe: What the sky stage wrote: how many frames got a sky row.
 - `UPSERT` costante: Writes a frame's sky row, replacing the earlier one
 - `_COLUMNS` costante: Columns of a frame's sky row past its id: pointing, seeing, angles, Moon and Sun.
+- `_LAT` costante: Where a shot was taken: its card, else the site of its night, else home (ADR 0026).
+- `_LON` costante: The same, its longitude.
+- `_MOVED` costante: Those whose row was written for another place: their night or home has moved since.
+- `_SHOTS` costante: Measured shots with what their sky is made of. Time and site from the card of the file measured: the shot's own (frame_card.py), a copy only if it could not be read.
 - `_centre` funzione: The frame's centre (RA, Dec) in degrees: the solution's, else the header's pointing.
 - `_on_sky` funzione: All but the altitude: what the solution alone gives.
 - `_turned` funzione: A pixel angle on the sky; no matrix or no angle: None.
 - `_with_altitudes` funzione: Altitude, air mass, zenith values; azimuth, hour angle, Moon and Sun.
 - `apparent_altitude_of` funzione: The pointing's altitude with refraction added, in degrees; None without a pointing.
+- `follow_sites` funzione: The skies of the shots whose card says no site, where their night or home has moved: no pixel read, the sky brightness with them. How many; under the caller's transaction, or none.
 - `on_sky` funzione: Centre solved, else the card's pointing; the card's site; mid exposure; two ephemeris calls per site. The comparison tool calls it too, on a card.
 - `sky_axis` funzione: 'ra' along East-West, 'dec' along North-South: the nearer one.
 - `sky_root` funzione: No pixels read: the root's sky in two ephemeris calls per site, then one write.
@@ -4203,7 +4210,9 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 - `SqmResult` classe: What the SQM stage wrote: how many frames got a sky brightness row.
 - `_BIASED_SHOTS` costante: Measured sky brightness rows of a camera at an offset, with what recomputing them needs
 - `_FORGET_BIAS` costante: Drops the bias of a camera at an offset
+- `_FORGET_SHOT` costante: The others are measured again at the next round: with an altitude where there was none, or none
 - `_HEIRS` costante: Spellings without a bias whose siblings (same camera of the page, same offset) have one bias
+- `_MEASURED_SHOT` costante: A shot whose altitude moved: kept, its brightness alone changes
 - `_REWRITE_SQM` costante: Writes a shot's bias and the sky brightness computed with it
 - `_WRITE_BIAS` costante: Declares the bias of a camera at an offset
 - `_brightness` funzione: Colour without bias: none, up to 0.9 mag off; mono without: written, 0.03-0.18 off.
@@ -4211,6 +4220,7 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 - `_set_bias` funzione: Under the caller's transaction.
 - `_wcs` funzione: The shot's solved WCS: centre, reference pixel, CD matrix.
 - `declare_bias` funzione: The camera's bias at that offset; its shots' sky brightness written again, and the sites'.
+- `follow_altitude` funzione: Shots whose altitude was written again: the brightness with it, no pixel read. Under the caller's transaction.
 - `inherit_biases` funzione: A new spelling of a camera takes the bias its siblings at that offset agree on (drivers rename, the camera stays: ADR 0048); how many did. Siblings that disagree: none, it waits.
 - `sqm_root` funzione: One shot at a time, a write each. No Gaia BP catalogue in `catalogues`: all wait.
 
@@ -6420,6 +6430,7 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 - `_lent` funzione: The site of the frames of its night that say where, if they name one (ADR 0026); each night is tried in its own site's zone. None: home, as for any frame without a place.
 - `_night` funzione: `declared` when the site came from the user's answer, even "I was home": such a night is moved by nobody, neither a home move nor the sweep, unless its site's zone changed (#16).
 - `_one_frame` funzione: Puts one frame in its night and session, or marks it waiting with the reason.
+- `_planned` funzione: The site of the plan N.I.N.A. asked for the frame's setup that night (ADR 0026): its profile said where. None: no plan, or two that disagree.
 - `_session` funzione: Id of the session of that night, object and rig, created and counted if new.
 - `_sweep` funzione: At the end, unlike `identify` which frees unique names: here sweeping first would delete a night and recreate it with a new id. Sessions first, or an emptied night stays a whole run.
 - `_where` funzione: What the frame lacks before what the app lacks, or the user fixes the wrong thing. The user's answer for those coordinates beats a nearer site declared later.
@@ -6434,6 +6445,7 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 - `_NEAR_LENDERS` costante: Earlier frames without a place, one day around the nights this round's placed frames touched; only the waits a lent site can end, or a whole round of `waiting` would be counted again.
 - `_NO_PLACE` costante: SQL: frame `f` does not say where it was shot.
 - `_PLACED` costante: SQL: frame `f` says where it was shot.
+- `_PLANNED` costante: A setup's plan of a night at a site, as N.I.N.A. asked it.
 - `_RECUT` costante: Records the time zone a night is now cut in, by night id.
 - `create_night` funzione: Cut with the site's zone of now, written beside it (`cut_tz`).
 - `create_session` funzione: Id of a new session for that night, object and rig.
@@ -6445,6 +6457,7 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 - `near_lenders` funzione: Ids of `_NEAR_LENDERS`; one without a readable date is always among them, it has no day.
 - `night` funzione: A site's night on a date, with the zone it was cut in; None if not there.
 - `placed_first` funzione: Frames that say where first: their nights exist when the others look for one.
+- `planned_there` funzione: Whether the plan the setup last asked for that night is of that site.
 - `recut` funzione: Records the zone a night is now cut in.
 - `session` funzione: A missing rig compares as the schema's key does, or two rigless frames would not meet in the same session.
 - `set_frame_group` funzione: Links a frame to its night and session.
@@ -12793,6 +12806,7 @@ Voci: 17891 (funzioni 5340, componenti 943, costanti 3627, classi 1314, metodi 3
 
 ## frontend/src/Selezione.tsx
 
+- `DAL_SITO` costante: measures that need to know where the frame was taken
 - `Passo` tipo: One undoable gesture for Annulla: each frame it touched with the choice it had before.
 - `Piena` componente: frame selection with data: night calendar, measure chart, thresholds, frame preview and files
 - `REGOLE` costante: measures a selection threshold can be set on from the chart

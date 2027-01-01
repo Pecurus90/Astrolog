@@ -2885,6 +2885,9 @@ CREATE TABLE pipeline_sky (
   moon_separation_deg REAL CHECK (moon_separation_deg BETWEEN 0 AND 180),
   moon_illumination   REAL CHECK (moon_illumination BETWEEN 0 AND 1),
   sun_altitude_deg    REAL CHECK (sun_altitude_deg BETWEEN -90 AND 90),
+  -- il posto del conto: la scheda, se no il sito della notte, se no casa; cambiato, si rifa'
+  site_lat_deg  REAL CHECK (site_lat_deg BETWEEN -90 AND 90),
+  site_lon_deg  REAL CHECK (site_lon_deg BETWEEN -180 AND 180),
   computed_at   TEXT NOT NULL,
   CHECK (altitude_deg IS NULL OR mid_utc IS NOT NULL),
   CHECK ((azimuth_deg IS NULL) = (altitude_deg IS NULL)

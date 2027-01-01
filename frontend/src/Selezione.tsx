@@ -66,6 +66,8 @@ type Passo = { id: number; prima: Scelta }[]
 
 // how many manual keep/discard steps Undo remembers
 const STORIA = 30 // [D tavola v82: \u00abAnnulla\u00bb, gli ultimi 30 gesti]
+// measures that need to know where the frame was taken
+const DAL_SITO = new Set(["altitude", "moon_altitude", "moon_separation", "moon_illumination"])
 // measures a selection threshold can be set on from the chart
 const REGOLE = new Set([
   "fwhm",
@@ -420,7 +422,9 @@ function Piena({
         ? t("selection.chart.unmeasured")
         : misura === "sky_brightness"
           ? t("selection.chart.noSky")
-          : t("selection.chart.noneMeasured")
+          : DAL_SITO.has(misura)
+            ? t("selection.chart.noSite")
+            : t("selection.chart.noneMeasured")
   const selIds = tutti.filter((f) => sel.has(f.id))
   const selAlt = selIds.filter((f) => !f.in_scartate).map((f) => f.id)
   const selMan = selIds

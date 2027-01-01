@@ -15,6 +15,7 @@ from ..db.connect import connect
 from ..db.paths import cache_dir
 from ..db.troubles import What
 from ..events import Factory
+from ..pipeline import sky_measure
 from ..pipeline.behind import Behind
 from ..pipeline.board import Stage, WorkerBusyError
 from ..pipeline.changes import open_receipt
@@ -143,9 +144,9 @@ def behind(db_path: str | Path) -> Behind:
     return Behind(db_path, cache_dir() / "astap", solver_path, _follow_sites, after_the_sky)
 
 
-def _follow_sites(conn: sqlite3.Connection) -> None:
-    """After a sky of the sites: home's zone first, out of the request (#16), then the Moon of the
-    nights. A no-op when home did not change; if it falls, only its writes go, the Moon runs."""
+def _follow_sites(conn: sqlite3.Connection) -> int:
+    """Home's zone first, out of the request (#16; fallen, only its writes go), the nights' Moon,
+    then the sky of the frames that do not say where: how many changed."""
     conn.execute("SAVEPOINT follow_home")
     try:
         home_nights.follow_home(conn)
@@ -154,6 +155,7 @@ def _follow_sites(conn: sqlite3.Connection) -> None:
         log.warning("notti: il fuso di casa non seguito", exc_info=True)
     conn.execute("RELEASE follow_home")
     night_moons.refresh(conn)
+    return sky_measure.follow_sites(conn, now_iso())
 
 
 def sky_follows(request: Request) -> None:

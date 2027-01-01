@@ -63,6 +63,20 @@ def run_roots(
     yield {"done": True, "total": len(roots)}
 
 
+# Roots with a solved frame whose altitude is known and whose sky brightness is not written.
+_WITHOUT_BRIGHTNESS = (
+    "SELECT DISTINCT f.root_id FROM pipeline_sky AS k JOIN pipeline_measures AS m"
+    " ON m.frame_id = k.frame_id JOIN pipeline_files AS f ON f.id = m.file_id"
+    " WHERE k.solved = 1 AND k.airmass IS NOT NULL"
+    " AND NOT EXISTS (SELECT 1 FROM pipeline_sqm AS q WHERE q.frame_id = k.frame_id)"
+)
+
+
+def without_brightness(conn: sqlite3.Connection) -> list[int]:
+    """The roots a round has sky brightness to measure in."""
+    return [r[0] for r in conn.execute(_WITHOUT_BRIGHTNESS)]
+
+
 def _measures_of_nights(conn: sqlite3.Connection) -> None:
     """Rewrites the nights' measure sets; a failure is logged, not raised."""
     try:

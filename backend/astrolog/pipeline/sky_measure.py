@@ -14,24 +14,45 @@ from ..ephemeris.frames import MoonAndSun, moon_and_sun
 from ..ephemeris.in_field import mid_exposure
 from ..measure_list import SIDES, SkySide
 from ..units import in_arcsec
+from . import sqm_measure
 from .altitude import Observed, observed
 from .footprint import position_angle
 from .scan import busy
 
-# Measured shots without a row, or with one before their solution came. Site and time from the
-# card of the file measured: the shot's own (frame_card.py), a copy only if it could not be read.
-PENDING = (
-    "SELECT m.frame_id, m.hfd_px, m.fwhm_px, m.off_axis_px, m.angle_deg, m.gradient_angle_deg,"
-    " c.start_utc, c.exposure_s, c.site_lat_deg, c.site_lon_deg,"
+# Where a shot was taken: its card, else the site of its night, else home (ADR 0026).
+_LAT = (
+    "CASE WHEN c.site_lat_deg IS NOT NULL THEN c.site_lat_deg"
+    " WHEN n.id IS NOT NULL THEN w.latitude ELSE h.latitude END"
+)
+# The same, its longitude.
+_LON = (
+    "CASE WHEN c.site_lat_deg IS NOT NULL THEN c.site_lon_deg"
+    " WHEN n.id IS NOT NULL THEN w.longitude ELSE h.longitude END"
+)
+# Measured shots with what their sky is made of. Time and site from the card of the file
+# measured: the shot's own (frame_card.py), a copy only if it could not be read.
+_SHOTS = (
+    "SELECT m.frame_id, m.hfd_px, m.fwhm_px, m.off_axis_px, m.angle_deg, m.gradient_angle_deg,"  # noqa: S608
+    f" c.start_utc, c.exposure_s, {_LAT} AS site_lat_deg, {_LON} AS site_lon_deg,"
     " c.pointing_ra_deg, c.pointing_dec_deg, s.ra_deg, s.dec_deg, s.scale_arcsec_px,"
     " s.cd1_1, s.cd1_2, s.cd2_1, s.cd2_2"
     " FROM pipeline_measures AS m JOIN pipeline_files AS f ON f.id = m.file_id"
     " JOIN pipeline_cards AS c ON c.file_id = m.file_id"
     " LEFT JOIN pipeline_solutions AS s ON s.frame_id = m.frame_id AND s.outcome = 'solved'"
     " LEFT JOIN pipeline_sky AS k ON k.frame_id = m.frame_id"
-    " WHERE f.root_id = :root AND m.outcome <> 'unreadable'"
+    " LEFT JOIN frames AS r ON r.id = m.frame_id LEFT JOIN nights AS n ON n.id = r.night_id"
+    " LEFT JOIN sites AS w ON w.id = n.site_id LEFT JOIN sites AS h ON h.is_default"
+)
+# Those without a row, or with one before their solution came.
+PENDING = (
+    f"{_SHOTS} WHERE f.root_id = :root AND m.outcome <> 'unreadable'"
     " AND (k.frame_id IS NULL OR (k.solved = 0 AND s.frame_id IS NOT NULL))"
     " ORDER BY m.frame_id"
+)
+# Those whose row was written for another place: their night or home has moved since.
+_MOVED = (
+    f"{_SHOTS} WHERE k.frame_id IS NOT NULL AND c.site_lat_deg IS NULL"
+    f" AND (k.site_lat_deg IS NOT {_LAT} OR k.site_lon_deg IS NOT {_LON}) ORDER BY m.frame_id"
 )
 
 # Named as MoonAndSun's fields and as their columns.
@@ -40,7 +61,8 @@ LIGHT = ("moon_altitude_deg", "moon_separation_deg", "moon_illumination", "sun_a
 _COLUMNS = (
     "solved", "mid_utc", "altitude_deg", "airmass", "hfd_arcsec", "fwhm_arcsec", "off_axis_arcsec",
     "hfd_zenith_arcsec", "fwhm_zenith_arcsec", "angle_pa_deg", "angle_axis", "gradient_pa_deg",
-    "gradient_side", "azimuth_deg", "hour_angle_h", *LIGHT, "computed_at",
+    "gradient_side", "azimuth_deg", "hour_angle_h", *LIGHT, "site_lat_deg", "site_lon_deg",
+    "computed_at",
 )  # fmt: skip
 # Writes a frame's sky row, replacing the earlier one
 UPSERT = (
@@ -76,6 +98,26 @@ def sky_root(
         return SkyResult(written=len(values))
 
 
+def follow_sites(conn: sqlite3.Connection, now: str) -> int:
+    """The skies of the shots whose card says no site, where their night or home has moved: no
+    pixel read, the sky brightness with them. How many; under the caller's transaction, or none."""
+    rows = conn.execute(_MOVED).fetchall()
+    if not rows:
+        return 0
+    values = [_on_sky(row, now) for row in rows]
+    _with_altitudes(rows, values)
+    conn.execute("SAVEPOINT follow_sites")
+    try:
+        conn.executemany(UPSERT, values)
+        sqm_measure.follow_altitude(conn, [row["frame_id"] for row in rows])
+    except Exception:
+        conn.execute("ROLLBACK TO follow_sites")
+        conn.execute("RELEASE follow_sites")
+        raise
+    conn.execute("RELEASE follow_sites")
+    return len(rows)
+
+
 def sky_side(position_deg: float) -> SkySide:
     """A position angle (North toward East, footprint.position_angle) as one of eight points,
     each 45 degrees wide and centred on its direction."""
@@ -104,6 +146,7 @@ def _on_sky(row: sqlite3.Row, now: str) -> dict[str, object]:
         "gradient_pa_deg": bright,
         "gradient_side": None if bright is None else sky_side(bright),
         "altitude_deg": None, "airmass": None, "computed_at": now,
+        "site_lat_deg": row["site_lat_deg"], "site_lon_deg": row["site_lon_deg"],
     }  # fmt: skip
 
 

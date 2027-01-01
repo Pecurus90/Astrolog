@@ -74,6 +74,8 @@ export const enSelezione = {
     "The measures for these frames are not there yet: the app computes them after the scan. Until then the frames stay kept and the thresholds do not touch them.",
   "selection.chart.noSky":
     "Sky brightness exists only with L, no filter and colour: select another measure.",
+  "selection.chart.noSite":
+    "The place or the time of these frames is missing: write your home site in Settings.",
   "selection.chart.noneMeasured": "No frame measured in this filter.",
   "selection.chart.window.text": "frames {da}\u2013{a} of {n}",
   "selection.chart.bound": "threshold {v}",

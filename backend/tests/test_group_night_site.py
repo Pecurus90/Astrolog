@@ -70,6 +70,47 @@ def test_frames_with_coordinates_arriving_later_take_it_from_home(archivio):
     assert archivio.execute("SELECT COUNT(*) FROM nights").fetchone()[0] == 1
 
 
+def _piano(conn, sito, notte="2024-05-17", setup=None):
+    """Il piano che N.I.N.A. ha chiesto per quel setup e quella notte, in quel sito."""
+    conn.execute(
+        "INSERT OR REPLACE INTO asked_plans (setup_id, site_id, night_date, min_altitude_deg,"
+        " blocks_json, asked_at)"
+        " VALUES (?, (SELECT id FROM sites WHERE name = ?), ?, 30, '[]', 'x')",
+        (setup or conn.execute("SELECT MIN(id) FROM rigs").fetchone()[0], sito, notte),
+    )
+
+
+def test_a_frame_without_coordinates_joins_the_site_of_the_plan_asked_that_night(archivio):
+    """46.13.5: il profilo di N.I.N.A. ha detto dove; l'header del frame no."""
+    luogo(archivio, ROMA)
+    luogo(archivio, ARIZONA, casa=False)
+    senza = posa(archivio, quando=UN_ORA_DOPO)
+    _piano(archivio, "Deserto")
+    corri(archivio)
+    assert _sito(archivio, senza) == "Deserto"
+    assert notte_di(archivio, senza)["night_date"] == "2024-05-17"
+
+
+@pytest.mark.parametrize("piano", [{"notte": "2024-05-16"}, {"setup": 2}])
+def test_the_plan_of_another_night_or_setup_lends_nothing(archivio, piano):
+    luogo(archivio, ROMA)
+    luogo(archivio, ARIZONA, casa=False)
+    senza = posa(archivio, quando=UN_ORA_DOPO)
+    _piano(archivio, "Deserto", **piano)
+    corri(archivio)
+    assert _sito(archivio, senza) == "Casa"
+
+
+def test_the_frames_of_the_night_say_where_before_the_plan(archivio):
+    luogo(archivio, ROMA)
+    luogo(archivio, ARIZONA, casa=False)
+    posa(archivio, quando=SERA_ARIZONA, coord=ARIZONA[1:3])
+    senza = posa(archivio, quando=UN_ORA_DOPO, oggetto=2)
+    _piano(archivio, "Casa")
+    corri(archivio)
+    assert _sito(archivio, senza) == "Deserto"
+
+
 def test_the_receipt_counts_the_session_of_a_frame_lent_later(archivio):
     luogo(archivio, ROMA)
     luogo(archivio, ARIZONA, casa=False)

@@ -194,7 +194,9 @@ legge gia'. Vale anche al primo avvio.
 
 Poi **Siti**: da dove osservi. Ci trovi i posti che hai dichiarato, con le loro
 coordinate e che cielo hanno, e uno segnato **predefinito** -- e' quello da cui l'app calcola le notti
-e l'altezza degli oggetti; gli altri servono alle uscite. Di ognuno puoi modificare nome,
+e l'altezza degli oggetti; gli altri servono alle uscite. Se i tuoi file non dicono da dove hai ripreso, come quelli
+dell'ASIAIR, altezza, Luna e cielo di quei frame si calcolano dal sito della loro notte, se no dal predefinito: se
+cambi sito alla notte, o cambi predefinito, l'app li rifa' da sola. Di ognuno puoi modificare nome,
 coordinate e cielo (*Modifica*), impostarlo come predefinito (*Imposta come predefinito*), o
 eliminarlo (*Elimina il sito*). **Il cielo si corregge quando vuoi**:
 cambia davvero -- un lampione nuovo, un quartiere che spegne di notte -- e prima lo sceglievi una

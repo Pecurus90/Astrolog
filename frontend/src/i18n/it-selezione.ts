@@ -74,6 +74,8 @@ export const itSelezione = {
     "Le misure di questi frame non ci sono ancora: l\u2019app le calcola dopo la scansione. Finch\u00e9 mancano, i frame restano tenuti e le soglie non li toccano.",
   "selection.chart.noSky":
     "La luminosit\u00e0 del cielo c\u2019\u00e8 solo con L, nessun filtro e a colori: seleziona un\u2019altra misura.",
+  "selection.chart.noSite":
+    "Manca il posto o l’ora di questi frame: scrivi il sito di casa in Impostazioni.", // glifo-ok: testo
   "selection.chart.noneMeasured": "Nessun frame misurato in questo filtro.",
   "selection.chart.window.text": "frame {da}\u2013{a} di {n}",
   "selection.chart.bound": "soglia {v}",

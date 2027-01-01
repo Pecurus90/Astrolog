@@ -229,7 +229,18 @@ NOT_MEASURES: dict[Table, frozenset[str]] = {
             "version",
         }
     ),  # fmt: skip
-    _K: frozenset({"frame_id", "solved", "mid_utc", "angle_axis", "gradient_side", "computed_at"}),
+    _K: frozenset(
+        {
+            "frame_id",
+            "solved",
+            "mid_utc",
+            "angle_axis",
+            "gradient_side",
+            "site_lat_deg",
+            "site_lon_deg",
+            "computed_at",
+        }
+    ),  # fmt: skip
     _Q: frozenset(
         {"frame_id", "file_id", "outcome", "catalogue", "colour", "duration_s", "computed_at"}
     ),  # fmt: skip

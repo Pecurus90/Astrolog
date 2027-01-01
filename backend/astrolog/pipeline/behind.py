@@ -220,8 +220,14 @@ class Behind:
 
         conn = connect(self._db_path, check_same_thread=False)
         try:
-            run.sky_of_sites(conn, now_iso())
-            self._followed(conn)
+            now = now_iso()
+            run.sky_of_sites(conn, now)
+            if self._followed(conn):  # skies written again for another place: what reads them too
+                night_measures.rebuild(conn)
+                _end_of_round(conn, now)
+                with self._lock:  # a stop holds: they wait for the next go
+                    waiting = run.without_brightness(conn)
+                    self._pending += [r for r in waiting if r not in self._pending]
         finally:
             conn.close()
 
@@ -241,15 +247,17 @@ class Behind:
         except Exception:  # behind the scenes, as the sites' sky
             log.warning(AFTER_FALLEN, exc_info=True)
 
-    def _followed(self, conn: sqlite3.Connection) -> None:
-        """Rewrites what the app derives from the sites, in one transaction; a fall is logged."""
+    def _followed(self, conn: sqlite3.Connection) -> bool:
+        """Rewrites what the app derives from the sites, in one transaction; a fall is logged.
+        Whether some frame's sky changed with it."""
         if self._follow is None:
-            return
+            return False
         try:
             with transaction(conn):
-                self._follow(conn)
+                return bool(self._follow(conn))
         except Exception:  # behind the scenes, as the sites' sky
             log.warning("pipeline nuova: cio' che segue i siti non riscritto", exc_info=True)
+            return False
 
 
 # module level: mutmut changes the case of text in functions, and a log line is read by nobody

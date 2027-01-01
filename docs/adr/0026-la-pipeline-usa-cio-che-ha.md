@@ -32,7 +32,9 @@ cache, `urllib`, niente `astroquery` (`docs/domini/catalogo.md`).
   nome dell'oggetto si **propone** al gruppo senza nome ("M 101?"). Il cielo vince sempre.
   Formati da verificare su nomi veri di ogni software.
 - **Sito dalla notte**: un frame senza coordinate prende il sito degli altri frame della stessa
-  notte, se ne hanno uno solo; altrimenti la casa, come oggi.
+  notte, se ne hanno uno solo; poi quello del piano chiesto da N.I.N.A. per quel setup e quella
+  notte (`asked_plans`; Marco, 1/1/2027, passo 46.13.5); altrimenti la casa, come oggi. Dallo stesso
+  posto vengono altezza, massa d'aria, Luna, Sole e valori allo zenit del frame (`misure.md`).
 - **Posizione dell'header come partenza del solve** (Marco, 20/10/2026): il centro WCS
   (ASIAIR, riscritture PixInsight) fa da indizio come RA/DEC per N.I.N.A. Il cielo resta quello <!-- software-ok -->
   di ASTAP (`spine/solve.py`).

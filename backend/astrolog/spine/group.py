@@ -12,7 +12,7 @@ from functools import partial
 from ..clock import night_date, now_iso
 from ..db.transaction import transaction
 from ..events import Event, receipt
-from ..pipeline import frame_judgments, night_measures
+from ..pipeline import frame_judgments, night_measures, sky_measure
 from ..selection import rewrite as selection_rewrite
 from ..site_of import Site, Sites, known_sites, site_at
 from . import announced_hours, archive_criteria, gear_usage, mosaic, night_moons, undated
@@ -63,6 +63,7 @@ def group_frames(conn: sqlite3.Connection) -> Iterator[Event]:
                 gear_usage.write(conn)
             with transaction(conn):  # a writer between its reads would leave stale counts fresh
                 archive_criteria.write(conn)
+            sky_measure.follow_sites(conn, now_iso())  # the nights just made may say where
             night_measures.rebuild(conn)
             frame_judgments.rebuild(conn)  # a frame changed night: its night's judgments
             selection_rewrite.rewrite(conn)  # and its group in the selection
@@ -154,7 +155,7 @@ def _where(conn: sqlite3.Connection, frame: sqlite3.Row, known: Sites) -> _Place
         if said is None:
             return GroupReason.NO_DATE
     if frame["site_lat"] is None or frame["site_lon"] is None:
-        lent = _lent(conn, frame, said, known[1])
+        lent = _lent(conn, frame, said, known[1]) or _planned(conn, frame, said, known[1])
         if lent is not None:
             return lent
     found = site_at(conn, frame["site_lat"], frame["site_lon"], known)
@@ -185,6 +186,19 @@ def _lent(
             continue
         if (said or night_date(frame["date_obs"], site.timezone)) == r["night_date"]:
             found[site.id] = _Placed(site, r["night_date"], declared=False)
+    return next(iter(found.values())) if len(found) == 1 else None
+
+
+def _planned(
+    conn: sqlite3.Connection, frame: sqlite3.Row, said: str | None, all_sites: list[Site]
+) -> _Placed | None:
+    """The site of the plan N.I.N.A. asked for the frame's setup that night (ADR 0026): its
+    profile said where. None: no plan, or two that disagree."""
+    found: dict[int, _Placed] = {}
+    for site in all_sites:
+        night = said or (night_date(frame["date_obs"], site.timezone) if site.timezone else None)
+        if night and store.planned_there(conn, frame["rig_id"], site.id, night):
+            found[site.id] = _Placed(site, night, declared=False)
     return next(iter(found.values())) if len(found) == 1 else None
 
 

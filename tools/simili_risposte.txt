@@ -26307,3 +26307,56 @@ backend/astrolog/vocab/sensors.py light_of -> backend/astrolog/spine/night_compo
 backend/astrolog/vocab/sensors.py light_of -> backend/astrolog/vocab/sensors.py Light: diversa perche' trova la luce di una camera dal nome o dalla misura del sensore
 backend/astrolog/vocab/sensors.py light_of -> backend/astrolog/vocab/sensors.py read_light: diversa perche' trova la luce di una camera dal nome o dalla misura del sensore
 backend/astrolog/vocab/sensors.py light_of -> backend/astrolog/sun_pictures.py SunPictures.latest: diversa perche' trova la luce di una camera dal nome o dalla misura del sensore
+backend/astrolog/api/scan.py _follow_sites -> backend/astrolog/pipeline/sky_measure.py follow_sites: diversa perche' fa seguire tutto cio' che dipende dai siti e la chiama
+backend/astrolog/api/scan.py _follow_sites -> backend/astrolog/api/backup.py _home_zone: diversa perche' fa seguire fusi, Luna e cieli ai siti cambiati
+backend/astrolog/api/scan.py _follow_sites -> backend/astrolog/notify/app_alerts.py Now.local: diversa perche' fa seguire fusi, Luna e cieli ai siti cambiati
+backend/astrolog/api/scan.py _follow_sites -> backend/astrolog/spine/site_horizon.py _follow: diversa perche' fa seguire fusi, Luna e cieli ai siti cambiati
+backend/astrolog/api/scan.py _follow_sites -> backend/astrolog/spine/stats_facts.py sites: diversa perche' fa seguire fusi, Luna e cieli ai siti cambiati
+backend/astrolog/pipeline/behind.py Behind._rebuild_sky -> backend/astrolog/pipeline/behind.py Behind._run: diversa perche' rifa' il cielo dei siti e cio' che ne dipende, sul suo thread
+backend/astrolog/pipeline/behind.py Behind._rebuild_sky -> backend/astrolog/spine/stats_facts.py sites: diversa perche' rifa' il cielo dei siti e cio' che ne dipende, sul suo thread
+backend/astrolog/pipeline/behind.py Behind._rebuild_sky -> backend/astrolog/pipeline/behind.py Behind.refresh_sky: diversa perche' rifa' il cielo dei siti e cio' che ne dipende, sul suo thread
+backend/astrolog/pipeline/behind.py Behind._rebuild_sky -> backend/astrolog/site_of.py known_sites: diversa perche' rifa' il cielo dei siti e cio' che ne dipende, sul suo thread
+backend/astrolog/pipeline/behind.py Behind._rebuild_sky -> backend/astrolog/pipeline/run.py sky_of_sites: diversa perche' rifa' il cielo dei siti e cio' che ne dipende, sul suo thread
+backend/astrolog/pipeline/behind.py Behind._followed -> backend/astrolog/pipeline/run.py sky_of_sites: diversa perche' lancia cio' che segue i siti e dice se qualche cielo e' cambiato
+backend/astrolog/pipeline/behind.py Behind._followed -> backend/astrolog/pipeline/behind.py Behind._after_the_sky: diversa perche' lancia cio' che segue i siti e dice se qualche cielo e' cambiato
+backend/astrolog/pipeline/behind.py Behind._followed -> backend/astrolog/api/tonight_sky.py follows: diversa perche' lancia cio' che segue i siti e dice se qualche cielo e' cambiato
+backend/astrolog/pipeline/behind.py Behind._followed -> backend/astrolog/pipeline/run.py _measures_of_nights: diversa perche' lancia cio' che segue i siti e dice se qualche cielo e' cambiato
+backend/astrolog/pipeline/behind.py Behind._followed -> backend/astrolog/api/scan.py _follow_sites: diversa perche' lancia cio' che segue i siti e dice se qualche cielo e' cambiato
+backend/astrolog/pipeline/run.py without_brightness -> backend/astrolog/research/register.py _what: diversa perche' dice le cartelle con luminosita' ancora da misurare
+backend/astrolog/pipeline/run.py without_brightness -> backend/astrolog/selection/read.py _values: diversa perche' dice le cartelle con luminosita' ancora da misurare
+backend/astrolog/pipeline/run.py without_brightness -> frontend/src/StatisticheCielo.tsx sqm: diversa perche' dice le cartelle con luminosita' ancora da misurare
+backend/astrolog/pipeline/run.py without_brightness -> backend/astrolog/api/research_measures.py MeasuredSeries: diversa perche' dice le cartelle con luminosita' ancora da misurare
+backend/astrolog/pipeline/run.py without_brightness -> backend/astrolog/api/models_research.py Brightness: diversa perche' dice le cartelle con luminosita' ancora da misurare
+backend/astrolog/pipeline/sky_measure.py follow_sites -> backend/astrolog/api/scan.py _follow_sites: diversa perche' riscrive i cieli dei frame; quella la chiama coi fusi e la Luna
+backend/astrolog/pipeline/sky_measure.py follow_sites -> backend/astrolog/spine/site_horizon.py _follow: diversa perche' riscrive il cielo dei frame che non dicono dove
+backend/astrolog/pipeline/sky_measure.py follow_sites -> backend/astrolog/pipeline/sqm_measure.py follow_altitude: diversa perche' riscrive altezza e Luna, e la chiama per lo SQM
+backend/astrolog/pipeline/sky_measure.py follow_sites -> backend/astrolog/spine/site_horizon.py remove: diversa perche' riscrive il cielo dei frame che non dicono dove
+backend/astrolog/pipeline/sky_measure.py follow_sites -> backend/astrolog/spine/search.py _sites: diversa perche' riscrive il cielo dei frame che non dicono dove
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/pipeline/sky_measure.py _turned: diversa perche' compone la riga del cielo di un frame dalla soluzione
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/selection/shots.py _shot: diversa perche' compone la riga del cielo di un frame dalla soluzione
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/site_of.py _site: diversa perche' compone la riga del cielo di un frame dalla soluzione
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/site_of.py Site.of: diversa perche' compone la riga del cielo di un frame dalla soluzione
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/group_key.py GroupKey.of: diversa perche' compone la riga del cielo di un frame dalla soluzione
+backend/astrolog/pipeline/sqm_measure.py follow_altitude -> backend/astrolog/pipeline/sqm_measure.py _set_bias: diversa perche' rifa' lo SQM dei frame con l'altezza cambiata
+backend/astrolog/pipeline/sqm_measure.py follow_altitude -> backend/astrolog/pipeline/sqm_measure.py declare_bias: diversa perche' rifa' lo SQM dei frame con l'altezza cambiata
+backend/astrolog/pipeline/sqm_measure.py follow_altitude -> backend/astrolog/pipeline/sqm_measure.py _brightness: diversa perche' rifa' lo SQM dei frame con l'altezza cambiata
+backend/astrolog/pipeline/sqm_measure.py follow_altitude -> backend/astrolog/pipeline/sqm_measure.py _measured: diversa perche' rifa' lo SQM dei frame con l'altezza cambiata
+backend/astrolog/pipeline/sqm_measure.py follow_altitude -> backend/astrolog/spine/announced_arrival.py arrive: diversa perche' rifa' lo SQM dei frame con l'altezza cambiata
+backend/astrolog/spine/group.py group_frames -> backend/astrolog/spine/normalize.py _before_the_round: diversa perche' e' lo stadio che mette i frame nelle notti
+backend/astrolog/spine/group.py _where -> backend/astrolog/spine/group.py _with_timezone: diversa perche' decide sito e notte di un frame, o il perche' dell'attesa
+backend/astrolog/spine/group.py _where -> backend/astrolog/spine/group.py _lent: diversa perche' decide dove va un frame e la chiama
+backend/astrolog/spine/group.py _where -> backend/astrolog/spine/group.py _planned: diversa perche' decide dove va un frame e la chiama
+backend/astrolog/spine/group.py _where -> backend/astrolog/spine/group.py _Placed: diversa perche' decide sito e notte di un frame, o il perche' dell'attesa
+backend/astrolog/spine/group.py _where -> backend/astrolog/spine/site_requeue.py requeue_waiting: diversa perche' decide sito e notte di un frame, o il perche' dell'attesa
+backend/astrolog/spine/group.py _planned -> backend/astrolog/spine/group.py _lent: diversa perche' il sito dal piano chiesto; quella dai frame della notte
+backend/astrolog/spine/group.py _planned -> backend/astrolog/spine/group.py _Placed: diversa perche' trova il sito dal piano chiesto da N.I.N.A.
+backend/astrolog/spine/group.py _planned -> backend/astrolog/spine/group_store.py planned_there: diversa perche' sceglie il sito e la chiama per ognuno
+backend/astrolog/spine/group.py _planned -> backend/astrolog/spine/group.py _with_timezone: diversa perche' trova il sito dal piano chiesto da N.I.N.A.
+backend/astrolog/spine/group.py _planned -> backend/astrolog/spine/group.py _where: diversa perche' trova il sito dal piano chiesto da N.I.N.A.
+backend/astrolog/spine/group_store.py planned_there -> backend/astrolog/spine/asked_plan.py of: diversa perche' risponde se quel setup ha un piano in quel sito quella notte
+backend/astrolog/spine/group_store.py planned_there -> backend/astrolog/spine/group.py _planned: diversa perche' la domanda al database; quella sceglie il sito
+backend/astrolog/spine/group_store.py planned_there -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' risponde se quel setup ha un piano in quel sito quella notte
+backend/astrolog/spine/group_store.py planned_there -> backend/astrolog/api/research.py _night: diversa perche' risponde se quel setup ha un piano in quel sito quella notte
+backend/astrolog/spine/group_store.py planned_there -> backend/astrolog/api/night_plan.py asked_night: diversa perche' risponde se quel setup ha un piano in quel sito quella notte
+backend/astrolog/api/scan.py _follow_sites -> backend/astrolog/spine/home_nights.py follow_home: diversa perche' fa seguire fusi, Luna e cieli ai siti cambiati
+backend/astrolog/pipeline/behind.py Behind._followed -> backend/astrolog/pipeline/sky_measure.py follow_sites: diversa perche' lancia cio' che segue i siti e dice se qualche cielo e' cambiato
