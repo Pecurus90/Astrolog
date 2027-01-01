@@ -26,7 +26,7 @@ from . import (
 )
 from .night_frame import Edge
 from .night_plan import ROUND_FRAMES, Night, NightKind, Saved
-from .night_setup import SEASON_TEMPS
+from .night_setup import SEASON_TEMPS, USUAL_S
 from .night_sky import Candidate, Lack, LeftOut, Line
 from .night_view import Planned, at, block_view, planned, proposals, weather
 
@@ -36,8 +36,7 @@ PEAK_PCT = 45  # [M]
 TRIALS = 4  # [U AstroLog plugin, "Calculate exposure time"]
 # A trial's plate solve, seconds: N.I.N.A. finds the star by it.
 SOLVE_S = 15  # [T]
-# The seconds of a step nobody wrote nor measured, before a series.
-USUAL_S = {"slew_s": 180, "focus_s": 300, "download_s": 5}  # [D trial_plan.py: over real nights]
+
 # A series longer than this may drift: the plugin centres it again past a part of the field.
 RECENTRE_AFTER = dt.timedelta(hours=2)  # [D the plugin's ADR-002, choice 3]
 # That part of the field's short side, and the arcminutes the plugin takes.

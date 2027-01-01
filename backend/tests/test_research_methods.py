@@ -7,6 +7,7 @@ from dataclasses import replace
 import pytest
 
 from astrolog.spine import (
+    announced_arrival,
     night_answer,
     night_block,
     night_plan,
@@ -37,6 +38,7 @@ from test_research_supernovae import (
     _riga,
     db,  # noqa: F401 - il database del banco
 )
+from test_research_tonight import _posa
 from test_research_transits import _diametro, _pianeta
 
 MIN = dt.timedelta(minutes=1)
@@ -68,6 +70,78 @@ def test_each_filter_has_its_own_exposure(regole):
     )
     assert giri.length == 10 * MIN  # 3 x (20 + 90 + 2 x 15) = 420 s
     assert giri.most_s == 85
+
+
+def test_an_exposure_by_hand_is_every_filter_s(db):  # noqa: F811
+    """Uguale a quella del primo filtro, cambia le altre; uguale a tutte, e' quella dell'app."""
+    _, key = _setup(db, *RUOTA)
+    _elenco(db, _riga(**{"Last Observed": "2026/12/24"}))
+    n = _notte(db, key)
+    (blocco,) = night_plan.opened(db, n).blocks
+    c = n.candidate(blocco)
+    assert [ln.exposure_s for ln in c.lines] == [60, 60]
+    chiesta = night_plan.Ask(block_id=blocco.id, exposure_s=60.0)
+    assert night_plan._exposure(n, [blocco], chiesta)[0].exposure_s is None
+    lunga = replace(c, lines=(c.lines[0], replace(c.lines[1], exposure_s=90.0)))
+    (dopo,) = night_plan._exposure(replace(n, candidates=(lunga,)), [blocco], chiesta)
+    assert dopo.exposure_s == 60
+
+
+@pytest.mark.parametrize(
+    "cielo, pose", [((90.0, 25.0), (60, 20)), ((1.2, 25.0), (20,)), ((1.2, 0.8), None)]
+)
+def test_the_galaxy_alone_never_gets_a_frame_of_no_seconds(regole, cielo, pose):
+    v, b = (replace(PORTATA, measured=False, sky_s=s) for s in cielo)
+    giri = research_supernovae._galaxy(_vetri(V=v, B=b), regole)
+    assert (giri and giri.exposures) == pose
+
+
+@pytest.mark.parametrize("luce, sfocata", [(10.0, True), (11.0, False)])
+def test_a_followed_star_that_fills_its_pixel_soon_is_out_of_focus(regole, luce, sfocata):
+    vetri = _vetri(V=replace(PORTATA, full_s=0.002))  # a magnitudine 10 regge venti secondi
+    giri = research_rounds.series(vetri, "V", research_rounds.Star(luce, luce), 9000, None, regole)
+    assert giri.defocus is sfocata
+
+
+@pytest.mark.parametrize("tipo, ripreso", [("variabile", False), ("neo", True), ("cometa", True)])
+def test_only_what_moves_may_stop_for_a_change(db, monkeypatch, tipo, ripreso):  # noqa: F811
+    """Un buco di dieci minuti in un'ora: fra due pezzi e' il cambio, in una serie e' un buco."""
+    rig, _ = _setup(db)
+    ora = MEZZANOTTE
+    b = night_plan.Block("x", tipo, 1, 0, ora, ora + 60 * MIN)
+    monkeypatch.setattr(night_plan, "planned", lambda *_: [b])
+    frame = [(ora + k * MIN, ora + (k + 5) * MIN) for k in (*range(0, 30, 5), *range(40, 60, 5))]
+    assert research_done._followed(db, rig, (tipo, "X", GIORNO), frame) is ripreso
+
+
+def test_a_galaxy_alone_is_done_with_its_five_rounds(db):  # noqa: F811
+    nome = "SN 2026ahvu template"
+    assert research_done._visited(db, "supernova", nome, 4) is False
+    assert research_done._visited(db, "supernova", nome, 5) is True
+    assert research_done._visited(db, "supernova", "SN 2026ahvu", 3) is True
+
+
+@pytest.mark.parametrize("fuoco, scritto", [(180, 360), (300, 480), (420, 600)])
+@pytest.mark.parametrize("moto", [70.0, 90.0])
+def test_a_neo_shot_in_parts_is_done(db, moto, fuoco, scritto):  # noqa: F811
+    """I blocchi che il plugin riceve, ripresi senza buchi: il cambio in mezzo non e' un buco."""
+    rig, key = _setup(db, focus_s=fuoco)
+    _oggetto(db, moto=moto, incerto=500.0)
+    assert research_done._change(db, rig).total_seconds() == scritto
+    n = _notte(db, key)
+    night_plan.opened(db, n)
+    blocchi = _piano(n)["blocchi"]
+    assert len(blocchi) > 1
+    for b in blocchi:
+        ora = dt.datetime.fromisoformat(b["inizio"]) + dt.timedelta(seconds=scritto)
+        while ora + MIN <= dt.datetime.fromisoformat(b["fine"]):
+            announced_arrival.arrive(
+                db,
+                _posa(ora, id=str(ora), setup_id=rig, block="neo", object_name=b["nome"],
+                      exposure_s=60.0),
+            )  # fmt: skip
+            ora += MIN
+    assert db.execute("SELECT kind FROM research_done").fetchall() != []
 
 
 def test_a_supernova_stacks_the_frames_its_galaxy_asks_for(regole):
@@ -283,27 +357,16 @@ def test_a_change_between_the_parts_is_no_hole():
     pezzi = [(ora, ora + 20 * MIN), (ora + 29 * MIN, ora + 50 * MIN)]
     tutto = (ora, ora + 50 * MIN)
     assert research_done.covered(tutto, pezzi) is False
-    assert research_done.covered(tutto, pezzi, research_done._HOLE_MOVING) is True
-
-
-def test_by_hand_the_first_filter_s_own_exposure_is_the_computed_one(db, monkeypatch):  # noqa: F811
-    """Sopra il massimo a mano, ma e' la sua: non e' un errore."""
-    _, key = _setup(db, *RUOTA)
-    _elenco(db, _riga(**{"Last Observed": "2026/12/24"}))
-    n = _notte(db, key)
-    blocco = night_plan.opened(db, n).blocks[0]
-    c = n.candidate(blocco)
-    alta = replace(c, lines=(replace(c.lines[0], exposure_s=290.0), *c.lines[1:]))
-    m = replace(n, candidates=(alta,))
-    chiesta = night_plan.Ask(block_id=blocco.id, exposure_s=290.0)
-    (dopo,) = night_plan._exposure(m, [blocco], chiesta)
-    assert dopo.exposure_s is None
-    with pytest.raises(night_plan.PlanError):
-        night_plan._exposure(m, [blocco], replace(chiesta, exposure_s=289.0))
+    assert research_done.covered(tutto, pezzi, 4 * MIN) is True
+    assert research_done.covered(tutto, pezzi, 3 * MIN) is False
 
 
 def test_the_night_of_a_supernova_gone_is_a_year_after():
-    gone = research_supernovae._is_gone
-    assert gone("SN a", {"SN a": "2025-12-24"}, GIORNO) is True
-    assert gone("SN a", {"SN a": "2025-12-25"}, GIORNO) is False
-    assert gone("SN a", {}, GIORNO) is False
+    def gone(visite, vista="2025-12-01"):
+        riga = {"name": "SN a", "seen": vista}
+        return research_supernovae._is_gone(riga, visite, GIORNO)  # type: ignore[arg-type]
+
+    assert gone({"SN a": "2025-12-24"}) is True
+    assert gone({"SN a": "2025-12-25"}) is False
+    assert gone({}) is False
+    assert gone({"SN a": "2025-12-20"}, "2025-12-25") is False  # qualcuno la vede ancora

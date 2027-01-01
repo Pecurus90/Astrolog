@@ -158,7 +158,7 @@ schermo: `RicercaInMoto.tsx`, prove `frontend/tests/ricerca-in-moto.test.tsx`.
   ora finche' il percorso di oggi lo permette; se un minimo gli cresce sopra, cade l'oggetto.
 - **«Gia' ripreso»** (Marco, 24/12/2026): un NEO o una cometa ripresi bene due notti (l'MPC ne chiede due; dopo la prima restano fra chi
   serve misurare, dal giorno dopo) tornano in fondo all'elenco, il piu' vecchio per primo; un NEO esce del tutto quando lascia le liste dell'MPC. Bene: i frame annunciati
-  sono almeno tre, senza un buco sopra un decimo, lunghi nove decimi del blocco che il piano di quella
+  sono almeno tre, senza un buco sopra un decimo piu' il cambio del setup (un veloce e' a pezzi), lunghi nove decimi del blocco che il piano di quella
   notte gli dava; l'ora non conta. Se il moto o il setup di oggi accorciano il blocco, la richiesta del
   plugin salva quello corto, che e' cio' che riprende. Ripreso, il piano di quella notte resta com'e'.
 - **A schermo**: i tipi sono spunte nell'indirizzo (`?tipi=`), accesi tutti di partenza; decidono cosa si
@@ -341,7 +341,7 @@ Le regole le ha scelte Claude il 25/12/2026: Marco le guarda con le schermate.
   meno nel mese dopo il massimo (Phillips et al. 1999). Il fondo e' doppio, la galassia brillante come un cielo buio (Freeman 1970). Giri da 3 a 16 (Richmond e
   Vietje, JAAVSO 45, 2017: 5-16), quanti ne servono a un errore di 0,03 magnitudini, la sistematica di Stahl 2019; anche i deboli entrano sommando.
 - **La galassia da sola** (46.13.8): da togliere ai frame della supernova (Stahl 2019, 3.3: dopo che e' sparita, o da prima dell'esplosione). L'archivio del setup l'ha
-  gia' se un frame risolto in quei filtri la tiene nel campo due mesi prima del massimo; se no, un anno dopo l'ultima ripresa il piano la propone una volta, blocco
+  gia' se un frame risolto in quei filtri la tiene nel campo due mesi prima del massimo; se no, un anno dopo l'ultima misura di chiunque e l'ultima ripresa il piano la propone una volta, blocco
   `supernova` col nome `SN ... template`, cinque giri alla posa piu' lunga. Chi l'utente ha seguito resta in tabella quando la pagina non la elenca piu'.
 - **Ordine**: chi si segue gia', le classificate, chi e' vicino al massimo, le piu' luminose. Un piano prende le seguite e 5 nuove.
 - **Gia' ripresa**: tre giri, come le campagne. La stessa notte il blocco resta nel piano, se la si vuole rifare.

@@ -579,10 +579,11 @@ def _exposure(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
     low, high = config.RANGES["planner_broad_s"]
     if c is not None and c.free is not None:
         high = c.free.most_s
-    fits = s is None or low <= s <= high or (c is not None and s == c.lines[0].exposure_s)
+    fits = s is None or low <= s <= high
     if c is None or not (c.event or c.free) or not fits:
         raise PlanError("bad_exposure")
-    blocks[i] = replace(blocks[i], exposure_s=None if s == c.lines[0].exposure_s else s)
+    computed = all(ln.exposure_s == s for ln in c.lines)  # in every filter
+    blocks[i] = replace(blocks[i], exposure_s=None if computed else s)
     return blocks
 
 

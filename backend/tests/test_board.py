@@ -230,6 +230,7 @@ def test_a_users_job_makes_the_round_yield(tmp_path, monkeypatch):
         yielded.append(stop.is_set())
 
     monkeypatch.setattr(run, "run_roots", round_)
+    monkeypatch.setattr(run, "without_brightness", lambda conn: [])
     monkeypatch.setattr(behind_mod, "_end_of_round", lambda conn, now: None)
     monkeypatch.setattr(behind_mod, "connect", lambda *a, **k: _NoConn())
     behind = _behind(tmp_path)
@@ -259,6 +260,7 @@ def test_a_round_that_falls_does_not_hold_the_users_job(tmp_path, monkeypatch):
         raise RuntimeError("il giro cade")
 
     monkeypatch.setattr(run, "run_roots", round_)
+    monkeypatch.setattr(run, "without_brightness", lambda conn: [])
     monkeypatch.setattr(behind_mod, "connect", lambda *a, **k: _NoConn())
     behind = _behind(tmp_path)
     board = Board(behind.submit)
@@ -411,6 +413,7 @@ def _round_on(monkeypatch, round_):
     from astrolog.pipeline import run
 
     monkeypatch.setattr(run, "run_roots", round_)
+    monkeypatch.setattr(run, "without_brightness", lambda conn: [])
     monkeypatch.setattr(behind_mod, "_end_of_round", lambda conn, now: None)
     monkeypatch.setattr(behind_mod, "_same_for_all", lambda conn, stop: None)
     monkeypatch.setattr(behind_mod, "connect", lambda *a, **k: _NoConn())
@@ -431,6 +434,7 @@ def test_the_round_hands_its_connection_instant_and_stop_on(tmp_path, monkeypatc
         yield {"current": 1}
 
     monkeypatch.setattr(run, "run_roots", round_)
+    monkeypatch.setattr(run, "without_brightness", lambda conn: [])
     monkeypatch.setattr(behind_mod, "connect", lambda *a, **k: conn)
     monkeypatch.setattr(behind_mod, "_end_of_round", lambda c, now: seen.update(end=(c, now)))
     monkeypatch.setattr(behind_mod, "_same_for_all", lambda c, stop: seen.update(same=(c, stop)))

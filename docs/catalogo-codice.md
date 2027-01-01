@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17973 (funzioni 5366, componenti 943, costanti 3677, classi 1318, metodi 306, tipi 740, regole 5623).
+Voci: 17974 (funzioni 5367, componenti 943, costanti 3676, classi 1318, metodi 307, tipi 740, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -3159,6 +3159,7 @@ Voci: 17973 (funzioni 5366, componenti 943, costanti 3677, classi 1318, metodi 3
 - `Behind._after_the_sky` metodo: Runs the stages given to follow the sky, then rebuilds the night measures; a fall is logged.
 - `Behind._followed` metodo: Rewrites what the app derives from the sites, in one transaction; a fall is logged. Whether some frame's sky changed with it.
 - `Behind._loop` metodo: The thread's body: queued jobs first, then the kicked roots, then a sky asked again. Ends, clearing the thread, when nothing is left.
+- `Behind._queue_brightness` metodo: Folders whose frames got another place: their brightness waits a round. A stop holds; those `known` from before would only come back.
 - `Behind._rebuild_sky` metodo: Measures the sites' sky again on its own connection, then what follows the sites.
 - `Behind._run` metodo: One round over the kicked roots: measures them, then the stages after the sky. Roots a user's job interrupted go back to the queue.
 - `Behind._same_job` metodo: Draws the "same for all" previews again and deletes the files of frames gone.
@@ -6850,7 +6851,6 @@ Voci: 17973 (funzioni 5366, componenti 943, costanti 3677, classi 1318, metodi 3
 - `RECENTRE_AFTER` costante: A series longer than this may drift: the plugin centres it again past a part of the field.
 - `SOLVE_S` costante: A trial's plate solve, seconds: N.I.N.A. finds the star by it.
 - `TRIALS` costante: Frames of the longest exposure N.I.N.A. may take to measure the right one.
-- `USUAL_S` costante: The seconds of a step nobody wrote nor measured, before a series.
 - `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 - `_A_SECOND` costante: The plugin wants `preparazione` before `inizio`, also with no time written for the change.
 - `_DRIFT_ARCMIN` costante: far over a guided night's
@@ -7179,6 +7179,7 @@ Voci: 17973 (funzioni 5366, componenti 943, costanti 3677, classi 1318, metodi 3
 - `Profile` classe: The setup's N.I.N.A. profile as the plugin's last asks said it (par. 5); None: not said.
 - `SEASON_TEMPS` costante: The camera's temperature fields, one per season.
 - `StartEvent` classe: What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
+- `USUAL_S` costante: The seconds of a step nobody wrote nor measured.
 - `_CAMERA` costante: A setup's camera: its name and the type its files voted; no row without one.
 - `_CENTRING_FRAMES` costante: Frames of a centring: one to see where it points, one to check the correction.
 - `_COOLED` costante: What the files say of a camera's cooling, by name.
@@ -8024,7 +8025,6 @@ Voci: 17973 (funzioni 5366, componenti 943, costanti 3677, classi 1318, metodi 3
 ## backend/astrolog/spine/research_done.py
 
 - `HOLE_MOST` costante: A hole this long, as a share of what must be shot, interrupts a series.
-- `_HOLE_MOVING` costante: a change of ten minutes in the shortest hour
 - `_KINDS` costante: The kinds whose frames say something is done.
 - `_KNOWN` costante: Whether the star already has a row that night.
 - `_SERIES` costante: The frames of one series: same setup, object and night, by start; not those a wrong clock puts far from their night.
@@ -8032,12 +8032,13 @@ Voci: 17973 (funzioni 5366, componenti 943, costanti 3677, classi 1318, metodi 3
 - `_STAR` costante: A star of a list by its name.
 - `_TARGETS` costante: A NEO or a comet by its name, one row per site; a fast variable, a campaign.
 - `_WRITE` costante: One event, once: two setups on it write the same row.
+- `_change` funzione: What the setup takes to point and focus; a time nobody wrote takes its usual seconds.
 - `_event` funzione: Writes the events the frames cover. A minimum's star leaves the automatic plans already saved; a planet is wanted again, and stays.
 - `_followed` funzione: Whether a NEO's, a comet's or a long series' frames fill the block planned for that setup: enough, without a hole. Its hour does not count: N.I.N.A. may start late.
 - `_keys` funzione: The setups' keys; None: one is unnamed or gone, and may be any.
 - `_visited` funzione: Whether a campaign, a supernova or a slow variable has its few frames; a fast one, or a campaign's series, is followed over its whole block. `rounds`: the most frames a filter has.
 - `arrive` funzione: After a frame of a series is kept: its event, or its NEO or comet, is done once the series' frames cover it, a visit once it has its few. Caller's transaction.
-- `covered` funzione: Whether frames by start leave no hole over that share of the event, its edges too.
+- `covered` funzione: Whether frames by start leave no hole over `HOLE_MOST` of the event and `spare`, edges in.
 
 ## backend/astrolog/spine/research_events.py
 
@@ -8309,8 +8310,8 @@ Voci: 17973 (funzioni 5366, componenti 943, costanti 3677, classi 1318, metodi 3
 - `_LISTED` costante: The name of one by its designation, whatever is before it.
 - `_before` funzione: By name, the last night the setup's archive has of its galaxy before it blew up.
 - `_faded` funzione: How faint it may be by now: nobody has measured it since.
-- `_galaxy` funzione: The block of a galaxy alone, deeper than the supernova's frames: the longest the sky lets.
-- `_is_gone` funzione: Whether the user's last visit is so old that the galaxy is alone, and not shot yet.
+- `_galaxy` funzione: The block of a galaxy alone, at the longest frame the sky lets; None: not one.
+- `_is_gone` funzione: Whether nobody, the user neither, has seen it for so long that its galaxy is alone; once shot, no more.
 - `_order` funzione: Those the user follows, those surely supernovae, near the maximum, then the brightest.
 - `_rounds` funzione: A supernova's block, each filter for how bright it may be there, over its galaxy.
 - `back` funzione: The night after `day` one already shot asks for more; None: it asks now.

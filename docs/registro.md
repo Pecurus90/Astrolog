@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 1009; senza fonte: 0.
-Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75; T tecnico: 354.
+Valori: 1008; senza fonte: 0.
+Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75; T tecnico: 353.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1855,7 +1855,6 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | PEAK_PCT | `45` | M |
 | TRIALS | `4` | U AstroLog plugin, "Calculate exposure time" |
 | SOLVE_S | `15` | T |
-| USUAL_S | `{"slew_s": 180, "focus_s": 300, "download_s": 5}` | D trial_plan.py: over real nights |
 | RECENTRE_AFTER | `dt.timedelta(hours=2)` | D the plugin's ADR-002, choice 3 |
 | (_DRIFT_SHARE, _DRIFT_ARCMIN) | `0.05, (1, 10)` | T; D ACCORDO R3 |
 
@@ -1905,6 +1904,7 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 
 | simbolo | valore | fonte |
 |---|---|---|
+| USUAL_S | `{"slew_s": 180, "focus_s": 300, "download_s": 5}` | D trial_plan.py: over real nights |
 | _CENTRING_FRAMES | `2` | D notte-col-plugin.md par. 5: 2 frames, the slew itself not counted |
 
 ### spine/night_sky.py
@@ -2039,7 +2039,6 @@ Fonti: C norma: 413; U usanza: 17; D metodo: 128; M misura: 31; P decisione: 75;
 | simbolo | valore | fonte |
 |---|---|---|
 | HOLE_MOST | `0.1` | D ricerca.md, "Gia' fatta": a tenth of it, edges too |
-| _HOLE_MOVING | `0.25` | T |
 
 ### spine/research_events.py
 

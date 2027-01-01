@@ -11,7 +11,7 @@ import numpy as np
 
 from ..site_of import Site
 from ..units import angular_separations_deg
-from . import research_rounds, research_visits
+from . import research_exposure, research_rounds, research_visits
 from .night_compose import Rules
 from .night_sky import Candidate, NightSky, Supernova
 from .research_events import Gap, Rig, missing_filter, night_of
@@ -78,7 +78,7 @@ def candidates(
         for r in conn.execute(_FRESH, (day, f"-{FRESH.days} days"))
         if research_rounds.again(last.get(r["name"]), every_d(r, day), day) is None
     ]
-    gone = [r for r in conn.execute(_FOLLOWED, (KIND,)) if _is_gone(r["name"], last, day)]
+    gone = [r for r in conn.execute(_FOLLOWED, (KIND,)) if _is_gone(r, last, day)]
     before = _before(conn, rig, glasses, [*due, *gone])
     gone = [r for r in gone if r["name"] not in before]
     out = []
@@ -106,18 +106,24 @@ def _rounds(g: Glasses, r: sqlite3.Row, day: str, rules: Rules) -> Rounds | None
     return research_rounds.rounds(g, FILTERS, star, rules)
 
 
-def _galaxy(g: Glasses, rules: Rules) -> Rounds:
-    """The block of a galaxy alone, deeper than the supernova's frames: the longest the sky lets."""
-    longest = {b: float(int(min(x.longest_s, x.sky_s))) for b, x in g.reaches.items()}
-    return research_rounds.in_turn(g, longest, GALAXY_FRAMES, rules)
+def _galaxy(g: Glasses, rules: Rules) -> Rounds | None:
+    """The block of a galaxy alone, at the longest frame the sky lets; None: not one."""
+    longest = {}
+    for b, x in g.reaches.items():
+        fit = [s for s in research_exposure.STEPS_S if s <= min(x.longest_s, x.sky_s)]
+        if fit:
+            longest[b] = float(fit[-1])
+    return research_rounds.in_turn(g, longest, GALAXY_FRAMES, rules) if longest else None
 
 
-def _is_gone(name: str, last: Mapping[str, str], day: str) -> bool:
-    """Whether the user's last visit is so old that the galaxy is alone, and not shot yet."""
+def _is_gone(r: sqlite3.Row, last: Mapping[str, str], day: str) -> bool:
+    """Whether nobody, the user neither, has seen it for so long that its galaxy is alone; once
+    shot, no more."""
+    name = r["name"]
     visit = last.get(name)
     if visit is None or name + GALAXY in last:
         return False
-    return dt.date.fromisoformat(day) - dt.date.fromisoformat(visit) >= GONE
+    return dt.date.fromisoformat(day) - dt.date.fromisoformat(max(visit, r["seen"])) >= GONE
 
 
 def _before(

@@ -26601,3 +26601,29 @@ backend/astrolog/spine/research_done.py _followed -> backend/astrolog/spine/stat
 backend/astrolog/spine/research_supernovae.py _order -> backend/astrolog/weather/joined.py Marks: diversa perche' l'ordine delle supernove proposte
 frontend/src/RicercaNotte.tsx EditorDelBlocco -> frontend/src/PlannerEventiCarte.tsx Numero: diversa perche' il riquadro del blocco scelto, con la posa da cambiare
 frontend/src/RicercaNotte.tsx EditorDelBlocco -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' il riquadro del blocco scelto, con la posa da cambiare
+backend/astrolog/pipeline/behind.py Behind._rebuild_sky -> backend/astrolog/pipeline/sky_measure.py follow_sites: diversa perche' rifa' il cielo dei siti e cio' che ne dipende, sul suo thread
+backend/astrolog/pipeline/behind.py Behind._rebuild_sky -> backend/astrolog/pipeline/sqm_measure.py declare_bias: diversa perche' rifa' il cielo dei siti e cio' che ne dipende, sul suo thread
+backend/astrolog/spine/night_plan.py _exposure -> backend/astrolog/spine/night_answer.py _exposure_most: diversa perche' la posa scritta a mano in un blocco
+backend/astrolog/spine/research_done.py _followed -> backend/astrolog/spine/night_plan.py _moved: diversa perche' se i frame riempiono il blocco
+backend/astrolog/spine/research_done.py covered -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' se i frame coprono un tratto senza buchi
+backend/astrolog/spine/research_supernovae.py _galaxy -> backend/astrolog/spine/night_compose.py _longest: diversa perche' il blocco della galassia da sola
+backend/astrolog/spine/research_supernovae.py _galaxy -> backend/astrolog/spine/research_exposure.py few_exposure: diversa perche' il blocco della galassia da sola
+backend/astrolog/spine/research_supernovae.py _galaxy -> backend/astrolog/spine/nights.py _with_bars: diversa perche' il blocco della galassia da sola
+backend/astrolog/spine/research_supernovae.py _is_gone -> backend/astrolog/api/models_research.py SupernovaStar: diversa perche' se la supernova e' sparita da un anno
+backend/astrolog/spine/research_supernovae.py _is_gone -> backend/astrolog/spine/research_rounds.py again: diversa perche' se la supernova e' sparita da un anno
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/behind.py Behind.submit: diversa perche' il giro delle cartelle con tutti gli stadi che lo seguono
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/run.py without_brightness: diversa perche' il giro delle cartelle con tutti gli stadi che lo seguono
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/behind.py Behind._rebuild_sky: diversa perche' il giro delle cartelle con tutti gli stadi che lo seguono
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/behind.py Behind._loop: diversa perche' il giro delle cartelle con tutti gli stadi che lo seguono
+backend/astrolog/pipeline/behind.py Behind._run -> backend/astrolog/pipeline/behind.py Behind.__init__: diversa perche' il giro delle cartelle con tutti gli stadi che lo seguono
+backend/astrolog/pipeline/behind.py Behind._queue_brightness -> backend/astrolog/pipeline/run.py without_brightness: diversa perche' rimette in coda le cartelle con luminosita' persa dal giro
+backend/astrolog/pipeline/behind.py Behind._queue_brightness -> backend/astrolog/pipeline/behind.py Behind._run: diversa perche' rimette in coda le cartelle con luminosita' persa dal giro
+backend/astrolog/pipeline/behind.py Behind._queue_brightness -> backend/astrolog/pipeline/sqm_measure.py SqmResult: diversa perche' rimette in coda le cartelle con luminosita' persa dal giro
+backend/astrolog/pipeline/behind.py Behind._queue_brightness -> backend/astrolog/selection/read.py _values: diversa perche' rimette in coda le cartelle con luminosita' persa dal giro
+backend/astrolog/pipeline/behind.py Behind._queue_brightness -> backend/astrolog/research/register.py _what: diversa perche' rimette in coda le cartelle con luminosita' persa dal giro
+backend/astrolog/spine/research_done.py _visited -> backend/astrolog/spine/research_search.py _bright: diversa perche' se pochi frame bastano a dire fatta una visita
+backend/astrolog/spine/research_done.py _change -> backend/astrolog/spine/night_answer.py _before: diversa perche' quanto il setup ci mette a puntare e mettere a fuoco
+backend/astrolog/spine/research_done.py _change -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' quanto il setup ci mette a puntare e mettere a fuoco
+backend/astrolog/spine/research_done.py _change -> backend/astrolog/spine/guide_limit.py _least: diversa perche' quanto il setup ci mette a puntare e mettere a fuoco
+backend/astrolog/spine/research_done.py _change -> backend/astrolog/api/research.py _night: diversa perche' quanto il setup ci mette a puntare e mettere a fuoco
+backend/astrolog/spine/research_done.py _change -> backend/astrolog/spine/live_status.py is_setup: diversa perche' quanto il setup ci mette a puntare e mettere a fuoco

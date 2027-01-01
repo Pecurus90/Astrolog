@@ -137,6 +137,21 @@ def test_skies_written_for_another_place_take_what_reads_them_along(
     assert fatti == (["notti", "giudizi", [4]] if cambiati else [])
 
 
+def test_a_brightness_lost_in_a_round_is_measured_in_the_next_one(
+    conn, db_path, tmp_path, monkeypatch
+):
+    """Chi raggruppa da' al frame un altro sito: la cartella torna in coda, una volta sola; quella
+    che mancava gia' non gira in eterno."""
+    giri, mancano = [], iter([[7], [7, 4], [7], [7]])
+    monkeypatch.setattr(run_module, "rebuild", lambda conn_, now: None)
+    monkeypatch.setattr(run_module, "without_brightness", lambda conn_: next(mancano))
+    monkeypatch.setattr(run_module, "run_roots", lambda c, roots, *_: giri.append(roots) or [])
+    behind = _behind(db_path, tmp_path)
+    behind.kick([1])
+    behind.join(20.0)
+    assert giri == [[1], [4]]
+
+
 def test_a_stopped_behind_starts_again_at_the_next_kick(conn, db_path, tmp_path):
     nina_light(tmp_path / "a" / "x.fits", 1)
     behind = _behind(db_path, tmp_path)

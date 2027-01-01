@@ -10,6 +10,7 @@ from ..clock import iso_z, parse_iso
 from ..ephemeris import bodies
 from . import (
     night_plan,
+    night_setup,
     research_campaigns,
     research_events,
     research_moving,
@@ -19,11 +20,10 @@ from . import (
     rigs,
 )
 from .announced_frames import Shot
+from .night_setup import USUAL_S
 
 # A hole this long, as a share of what must be shot, interrupts a series.
 HOLE_MOST = 0.1  # [D ricerca.md, "Gia' fatta": a tenth of it, edges too]
-# The same of a NEO or a comet: N.I.N.A. finds and centres it again between its parts.
-_HOLE_MOVING = 0.25  # [T] a change of ten minutes in the shortest hour
 # The kinds whose frames say something is done.
 _KINDS = (*research_events.KINDS, *research_plan.FREE)
 # A star of a list by its name.
@@ -111,7 +111,9 @@ def _visited(conn: sqlite3.Connection, kind: str, name: str, rounds: int) -> boo
         or (kind == research_campaigns.KIND and research_campaigns.few(conn, name))
         or (kind == research_visits.KIND and research_visits.slow(conn, name))
     )
-    return few and rounds >= research_visits.FRAMES
+    alone = kind == research_supernovae.KIND and name.endswith(research_supernovae.GALAXY)
+    least = research_supernovae.GALAXY_FRAMES if alone else research_visits.FRAMES
+    return few and rounds >= least
 
 
 def _followed(
@@ -127,8 +129,17 @@ def _followed(
         return False
     asked = min(b.end - b.start for b in blocks)
     span = (frames[0][0], max(end for _, end in frames))
-    hole = _HOLE_MOVING if kind in research_moving.KINDS else HOLE_MOST
-    return span[1] - span[0] >= asked * (1 - HOLE_MOST) and covered(span, frames, hole)
+    # a fast one comes in parts, N.I.N.A. finds and centres it again between them
+    spare = _change(conn, setup_id) if kind in research_moving.KINDS else dt.timedelta()
+    return span[1] - span[0] >= asked * (1 - HOLE_MOST) and covered(span, frames, spare)
+
+
+def _change(conn: sqlite3.Connection, setup_id: int | None) -> dt.timedelta:
+    """What the setup takes to point and focus; a time nobody wrote takes its usual seconds."""
+    key = next(iter(_keys(conn, {setup_id}) or ()), None)
+    ns = night_setup.NightSetup() if key is None else night_setup.for_the_night(conn, key)
+    steps = (USUAL_S[k] if (x := getattr(ns, k)) is None else x for k in ("slew_s", "focus_s"))
+    return dt.timedelta(seconds=sum(steps))
 
 
 def _keys(conn: sqlite3.Connection, ids: set[int | None]) -> set[str] | None:
@@ -137,10 +148,10 @@ def _keys(conn: sqlite3.Connection, ids: set[int | None]) -> set[str] | None:
     return keys if len(keys) == len(ids) else None
 
 
-def covered(event: Span, frames: Sequence[Span], hole: float = HOLE_MOST) -> bool:
-    """Whether frames by start leave no hole over that share of the event, its edges too."""
+def covered(event: Span, frames: Sequence[Span], spare: dt.timedelta = dt.timedelta()) -> bool:
+    """Whether frames by start leave no hole over `HOLE_MOST` of the event and `spare`, edges in."""
     first, last = event
-    most = (last - first) * hole
+    most = (last - first) * HOLE_MOST + spare
     seen = first
     for start, end in frames:
         if start - seen > most:

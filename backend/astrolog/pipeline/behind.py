@@ -4,7 +4,7 @@
 import logging
 import sqlite3
 import threading
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
 from .. import frame_previews
@@ -201,8 +201,10 @@ class Behind:
                 self._round = now
             for event in run.run_roots(conn, roots, now, self._exe(conn), (self._work, stop)):
                 done = event.get("current", done)
+            known = run.without_brightness(conn)
             self._followed(conn)  # a sky asked with the folders was taken by this round
             self._after_the_sky(conn, stop)
+            self._queue_brightness(run.without_brightness(conn), known)
             _end_of_round(conn, now)
             _same_for_all(conn, stop)
         finally:
@@ -225,11 +227,15 @@ class Behind:
             if self._followed(conn):  # skies written again for another place: what reads them too
                 night_measures.rebuild(conn)
                 _end_of_round(conn, now)
-                with self._lock:  # a stop holds: they wait for the next go
-                    waiting = run.without_brightness(conn)
-                    self._pending += [r for r in waiting if r not in self._pending]
+                self._queue_brightness(run.without_brightness(conn))
         finally:
             conn.close()
+
+    def _queue_brightness(self, waiting: Sequence[int], known: Sequence[int] = ()) -> None:
+        """Folders whose frames got another place: their brightness waits a round. A stop holds;
+        those `known` from before would only come back."""
+        with self._lock:
+            self._pending += [r for r in waiting if r not in (*known, *self._pending)]
 
     def solving_since(self) -> str | None:
         """The round's instant while one runs: its solutions carry it as `tried_at`."""

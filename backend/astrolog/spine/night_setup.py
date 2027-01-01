@@ -69,6 +69,8 @@ class NightSetup:
 
 
 FIELDS = tuple(f.name for f in fields(NightSetup))  # the table's columns after `rig_key`
+# The seconds of a step nobody wrote nor measured.
+USUAL_S = {"slew_s": 180, "focus_s": 300, "download_s": 5}  # [D trial_plan.py: over real nights]
 # A setup's written night.
 _READ = f"SELECT {', '.join(FIELDS)} FROM rig_night WHERE rig_key = ?"  # noqa: S608
 # A setup's night, written whole.
