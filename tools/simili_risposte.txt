@@ -26360,3 +26360,112 @@ backend/astrolog/spine/group_store.py planned_there -> backend/astrolog/api/rese
 backend/astrolog/spine/group_store.py planned_there -> backend/astrolog/api/night_plan.py asked_night: diversa perche' risponde se quel setup ha un piano in quel sito quella notte
 backend/astrolog/api/scan.py _follow_sites -> backend/astrolog/spine/home_nights.py follow_home: diversa perche' fa seguire fusi, Luna e cieli ai siti cambiati
 backend/astrolog/pipeline/behind.py Behind._followed -> backend/astrolog/pipeline/sky_measure.py follow_sites: diversa perche' lancia cio' che segue i siti e dice se qualche cielo e' cambiato
+backend/astrolog/api/models_night_events.py SentClock -> backend/astrolog/api/models_night_events.py SentEvent: diversa perche' e' un gruppo dentro quel corpo
+backend/astrolog/api/models_night_events.py SentClock -> backend/astrolog/api/models_announced.py AnnouncedFrame: diversa perche' l'orologio come lo manda il plugin, coi suoi nomi
+backend/astrolog/api/models_night_events.py SentClock -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' l'orologio come lo manda il plugin, coi suoi nomi
+backend/astrolog/api/models_night_events.py SentClock -> backend/astrolog/true_time.py TrueTime.read: diversa perche' l'orologio come lo manda il plugin, coi suoi nomi
+backend/astrolog/api/models_night_events.py SentClock -> backend/astrolog/api/models_night_events.py SentFocus: diversa perche' l'orologio come lo manda il plugin, coi suoi nomi
+backend/astrolog/api/models_night_events.py SentClock -> backend/astrolog/spine/night_clock.py Measure: diversa perche' l'orologio come lo manda il plugin, coi suoi nomi
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/api/tower.py _entry: diversa perche' dal corpo del plugin alla riga da tenere
+backend/astrolog/api/models_night_events.py SentEvent.event -> frontend/src/TorreDati.ts delOrologio: diversa perche' dal corpo del plugin alla riga da tenere
+backend/astrolog/api/models_night_events.py SentEvent.event -> backend/astrolog/spine/tower.py _with_clock: diversa perche' scrive l'evento arrivato; quella lo legge e giudica le ore
+backend/astrolog/api/models_night_events.py SentEvent.event -> frontend/src/RicercaOggettiDati.ts ritardoDetto: diversa perche' dal corpo del plugin alla riga da tenere
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py TrialNight: diversa perche' il blocco del piano come lo legge il plugin
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py TrialBlock: diversa perche' il blocco del piano come lo legge il plugin
+backend/astrolog/api/models_tower.py TowerEntry -> frontend/src/TorreDati.ts delOrologio: diversa perche' la riga del diario nella risposta dell'API
+backend/astrolog/api/models_tower.py TowerEntry -> backend/astrolog/spine/tower.py _with_clock: diversa perche' la riga del diario nella risposta dell'API
+backend/astrolog/api/models_tower.py TowerEntry -> backend/astrolog/api/models_night_events.py SentClock: diversa perche' la riga del diario nella risposta dell'API
+backend/astrolog/api/tower.py _entry -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' dalla riga del diario alla risposta dell'API
+backend/astrolog/api/tower.py _entry -> frontend/src/TorreDati.ts delOrologio: diversa perche' dalla riga del diario alla risposta dell'API
+backend/astrolog/api/tower.py _entry -> backend/astrolog/spine/tower.py _with_clock: diversa perche' dalla riga del diario alla risposta dell'API
+backend/astrolog/pipeline/night_rigs.py write -> backend/astrolog/spine/solar_projects.py _project: diversa perche' scrive ore e misure di ogni setup per notte
+backend/astrolog/spine/asked_plan.py _block -> backend/astrolog/spine/tower.py Card.next: diversa perche' il blocco come lo tiene il piano chiesto
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/asked_plan.py _block: diversa perche' il blocco nel formato del plugin
+backend/astrolog/spine/night_answer.py _exposure_most -> backend/astrolog/spine/night_plan.py _exposure: diversa perche' il limite della posa misurata dal plugin
+backend/astrolog/spine/night_answer.py _exposure_most -> frontend/src/RicercaDati.ts massimoDellaPosa: diversa perche' il limite della posa misurata dal plugin
+backend/astrolog/spine/night_answer.py _exposure_most -> backend/astrolog/spine/tower.py Card.exposure: diversa perche' il limite della posa misurata dal plugin
+backend/astrolog/spine/night_answer.py _exposure_most -> backend/astrolog/spine/night_answer.py _measured: diversa perche' il limite della posa misurata dal plugin
+backend/astrolog/spine/night_answer.py _exposure_most -> backend/astrolog/spine/research_visits.py _exposure: diversa perche' il limite della posa misurata dal plugin
+backend/astrolog/spine/night_answer.py _trials -> backend/astrolog/spine/research_view.py _series: diversa perche' il tempo delle pose di prova di una serie
+backend/astrolog/spine/night_answer.py _trials -> backend/astrolog/api/research_measures.py read_series: diversa perche' il tempo delle pose di prova di una serie
+backend/astrolog/spine/night_answer.py _trials -> backend/astrolog/spine/research_visits.py _points: diversa perche' il tempo delle pose di prova di una serie
+backend/astrolog/spine/night_answer.py _measured -> backend/astrolog/spine/asked_plan.py _block: diversa perche' i campi con cui il plugin misura la posa
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/spine/night_steps.py NightStep: diversa perche' la riga di `night_events`
+backend/astrolog/spine/night_events.py NightEvent -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' la riga di `night_events`
+backend/astrolog/spine/night_sky.py Candidate.series -> backend/astrolog/api/research_measures.py read_series: diversa perche' dice se il blocco e' una serie in un filtro solo
+backend/astrolog/spine/night_sky.py Candidate.series -> backend/astrolog/spine/research_visits.py _points: diversa perche' dice se il blocco e' una serie in un filtro solo
+backend/astrolog/spine/night_sky.py Candidate.series -> frontend/src/RicercaDati.ts aSerie: diversa perche' dice se il blocco e' una serie in un filtro solo
+backend/astrolog/spine/night_sky.py Candidate.series -> backend/astrolog/api/research_measures.py MeasuredSeries: diversa perche' dice se il blocco e' una serie in un filtro solo
+backend/astrolog/spine/night_sky.py Candidate.series -> backend/astrolog/spine/research_exposure.py too_short: diversa perche' dice se il blocco e' una serie in un filtro solo
+backend/astrolog/spine/research_campaigns.py candidates -> backend/astrolog/spine/research_campaigns.py too_bright: diversa perche' le campagne della notte coi loro blocchi
+backend/astrolog/spine/research_events.py _candidate -> backend/astrolog/spine/research_rounds.py series: diversa perche' prova un evento contro la notte e dice perche' no
+backend/astrolog/spine/research_events.py _candidate -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' prova un evento contro la notte e dice perche' no
+backend/astrolog/spine/research_exposure.py too_bright -> backend/astrolog/spine/research_exposure.py _steps: diversa perche' giudica la stella sulla posa piu' corta di quell'elenco
+backend/astrolog/spine/research_exposure.py too_bright -> backend/astrolog/spine/research_exposure.py defocus: diversa perche' risponde se la portata non regge nemmeno la posa piu' corta
+backend/astrolog/spine/research_exposure.py _steps -> backend/astrolog/spine/research_exposure.py too_bright: diversa perche' l'elenco delle pose, che quella usa
+backend/astrolog/spine/research_exposure.py _steps -> backend/astrolog/spine/night_timeline.py _part: diversa perche' l'elenco delle pose da cui scegliere
+backend/astrolog/spine/research_exposure.py _steps -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' l'elenco delle pose da cui quella sceglie
+backend/astrolog/spine/research_exposure.py _steps -> backend/astrolog/spine/night_compose.py timing: diversa perche' l'elenco delle pose da cui scegliere
+backend/astrolog/spine/research_exposure.py _steps -> backend/astrolog/spine/night_steps.py follow: diversa perche' l'elenco delle pose da cui scegliere
+backend/astrolog/spine/research_exposure.py defocus -> backend/astrolog/spine/research_exposure.py too_bright: diversa perche' dice se la serie va sfocata
+backend/astrolog/spine/research_exposure.py defocus -> backend/astrolog/spine/research_exposure.py Reach.fills_s: diversa perche' dice se la serie va sfocata
+backend/astrolog/spine/research_exposure.py defocus -> backend/astrolog/spine/research_rounds.py too_bright: diversa perche' dice se la serie va sfocata
+backend/astrolog/spine/research_exposure.py defocus -> backend/astrolog/spine/research_rounds.py series: diversa perche' dice se la serie va sfocata
+backend/astrolog/spine/research_exposure.py defocus -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' dice se la serie va sfocata
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_exposure.py too_bright: diversa perche' sceglie la posa di una serie
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_rounds.py too_bright: diversa perche' sceglie la posa di una serie
+backend/astrolog/spine/research_exposure.py start_exposure -> backend/astrolog/spine/research_events.py _candidate: diversa perche' sceglie la posa di una serie
+backend/astrolog/spine/research_rounds.py Rounds -> backend/astrolog/spine/research_rounds.py series: diversa perche' il blocco trovato, coi suoi numeri
+backend/astrolog/spine/research_rounds.py too_bright -> backend/astrolog/spine/research_exposure.py start_exposure: diversa perche' risponde se una stella satura in tutti i filtri chiesti
+backend/astrolog/spine/research_rounds.py too_bright -> backend/astrolog/spine/research_rounds.py series: diversa perche' risponde se una stella satura in tutti i filtri chiesti
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/rigs.py written_scale: diversa perche' i lati del campo, non la scala
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/rigs.py _numbers: diversa perche' legge i lati da quei numeri
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/sky_objects.py Field: diversa perche' i lati del campo del setup, scritti
+backend/astrolog/spine/rigs.py written_field -> backend/astrolog/spine/unnamed.py _field: diversa perche' i lati del campo del setup, scritti
+backend/astrolog/spine/rigs.py written_scale -> backend/astrolog/spine/rigs.py written_field: diversa perche' la scala, non i lati del campo
+backend/astrolog/spine/rigs.py written_scale -> backend/astrolog/spine/rig_numbers.py _sampling: diversa perche' la scala del setup, scritta
+backend/astrolog/spine/rigs.py written_scale -> backend/astrolog/spine/stats_facts.py Facts.scale_of: diversa perche' la scala del setup, scritta
+backend/astrolog/spine/rigs.py written_scale -> backend/astrolog/spine/rigs.py _numbers: diversa perche' legge la scala da quei numeri
+backend/astrolog/spine/rigs.py written_scale -> backend/astrolog/spine/planner_list.py rig_field: diversa perche' la scala del setup, scritta
+backend/astrolog/spine/rigs.py _numbers -> backend/astrolog/spine/inventory.py _numbers: diversa perche' i numeri scritti di un setup solo
+backend/astrolog/spine/rigs.py _numbers -> frontend/src/api/tipi.ts RigNumbers: diversa perche' i numeri scritti di un setup solo
+backend/astrolog/spine/rigs.py _numbers -> backend/astrolog/spine/gear_numbers.py write: diversa perche' i numeri scritti di un setup solo
+backend/astrolog/spine/rigs.py _numbers -> backend/astrolog/spine/rigs.py written_scale: diversa perche' i numeri scritti di un setup solo
+backend/astrolog/spine/rigs.py _numbers -> backend/astrolog/spine/gear_delete.py _drop: diversa perche' i numeri scritti di un setup solo
+backend/astrolog/spine/tower.py Entry -> backend/astrolog/spine/tower.py _with_clock: diversa perche' la riga del diario letta dal database
+backend/astrolog/spine/tower.py Entry -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' la riga del diario letta dal database
+backend/astrolog/spine/tower.py night_of -> backend/astrolog/spine/research_done.py _event: diversa perche' frame ed eventi di un setup in una notte
+backend/astrolog/spine/tower.py _with_clock -> backend/astrolog/api/tower.py _entry: diversa perche' dice di chi e' l'ora rovinata da ogni misura dell'orologio
+backend/astrolog/spine/tower.py _with_clock -> frontend/src/TorreDati.ts delOrologio: diversa perche' dice di chi e' l'ora rovinata da ogni misura dell'orologio
+backend/astrolog/spine/tower.py _with_clock -> frontend/src/RicercaOggettiDati.ts ritardoDetto: diversa perche' dice di chi e' l'ora rovinata da ogni misura dell'orologio
+backend/astrolog/spine/tower.py _with_clock -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' dice di chi e' l'ora rovinata da ogni misura dell'orologio
+backend/astrolog/spine/tower.py _with_clock -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' dice di chi e' l'ora rovinata da ogni misura dell'orologio
+frontend/src/TorreDati.ts delOrologio -> backend/astrolog/api/models_night_events.py SentEvent.event: diversa perche' le parole dell'orologio nel diario
+frontend/src/TorreDati.ts delOrologio -> backend/astrolog/api/tower.py _entry: diversa perche' le parole dell'orologio nel diario
+frontend/src/TorreDati.ts delOrologio -> backend/astrolog/spine/tower.py _with_clock: diversa perche' le parole dell'orologio nel diario
+frontend/src/TorreDati.ts delOrologio -> backend/astrolog/api/models_tower.py TowerEntry: diversa perche' le parole dell'orologio nel diario
+frontend/src/TorreDati.ts delOrologio -> frontend/src/RicercaOggettiDati.ts ritardoDetto: diversa perche' le parole dell'orologio nel diario
+frontend/src/TorreDati.ts evento -> frontend/src/api/eventi.ts Evento: diversa perche' sceglie le parole di un evento
+frontend/src/TorreDati.ts evento -> frontend/src/RicercaDati.ts oraDellEvento: diversa perche' sceglie le parole di un evento
+frontend/src/TorreDati.ts evento -> frontend/src/TorreDati.ts degliAltri: diversa perche' sceglie le parole di un evento
+frontend/src/TorreDati.ts degliAltri -> frontend/src/TorreDati.ts fuoco: diversa perche' le parole di ogni altro evento
+frontend/src/TorreDati.ts degliAltri -> frontend/src/TorreDati.ts evento: diversa perche' le parole di ogni altro evento
+frontend/src/TorreDati.ts degliAltri -> frontend/src/TorreDati.ts ultimi: diversa perche' le parole di ogni altro evento
+frontend/src/TorreDati.ts degliAltri -> frontend/src/TorreDati.ts righeDopo: diversa perche' le parole di ogni altro evento
+frontend/src/TorreDati.ts degliAltri -> frontend/src/MeteoEventiDati.ts rigaDellEvento: diversa perche' le parole di ogni altro evento
+frontend/src/TorreDati.ts segnoDi -> frontend/src/PlannerEventiTesti.ts Giudizio: diversa perche' il segno di una riga del diario
+backend/astrolog/spine/night_clock.py Measure -> backend/astrolog/api/models_night_events.py SentClock: diversa perche' una misura dell'orologio
+backend/astrolog/spine/night_clock.py Measure -> backend/astrolog/true_time.py TrueTime.read: diversa perche' una misura dell'orologio
+backend/astrolog/spine/night_clock.py Measure -> frontend/src/ImpostazioniNinaComputer.tsx Computer: diversa perche' una misura dell'orologio
+backend/astrolog/spine/night_clock.py Measure -> backend/astrolog/true_time.py Reading: diversa perche' una misura dell'orologio
+backend/astrolog/spine/night_clock.py Measure -> backend/astrolog/weather/events.py _extreme: diversa perche' una misura dell'orologio
+backend/astrolog/spine/night_clock.py most_s -> backend/astrolog/units.py in_arcsec: diversa perche' quanto puo' sbagliare l'orologio per un tipo
+backend/astrolog/spine/night_clock.py most_s -> backend/astrolog/pipeline/sqm.py Wcs.scale_arcsec: diversa perche' quanto puo' sbagliare l'orologio per un tipo
+backend/astrolog/spine/night_clock.py most_s -> backend/astrolog/spine/stats_facts.py Facts.scale_of: diversa perche' quanto puo' sbagliare l'orologio per un tipo
+backend/astrolog/spine/night_clock.py most_s -> backend/astrolog/api/planner_body.py _optics: diversa perche' quanto puo' sbagliare l'orologio per un tipo
+backend/astrolog/spine/night_clock.py most_s -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' quanto puo' sbagliare l'orologio per un tipo
+backend/astrolog/spine/night_clock.py unreliable -> backend/astrolog/spine/tower.py _with_clock: diversa perche' le ore rovinate da un orologio fuori
+backend/astrolog/spine/night_clock.py unreliable -> backend/astrolog/robust.py _median_stage: diversa perche' le ore rovinate da un orologio fuori
+backend/astrolog/spine/night_clock.py unreliable -> backend/astrolog/units.py median_of: diversa perche' le ore rovinate da un orologio fuori
+backend/astrolog/spine/night_clock.py unreliable -> backend/astrolog/pipeline/night_rigs.py _spread: diversa perche' le ore rovinate da un orologio fuori
+backend/astrolog/spine/night_clock.py unreliable -> backend/astrolog/selection/shots.py Shot.value: diversa perche' le ore rovinate da un orologio fuori

@@ -7,6 +7,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 
+from ..db.announced import FOCUSED
 from ..db.replace_table import replace_rows
 from ..db.transaction import transaction
 from ..frame_type import FrameType
@@ -45,7 +46,7 @@ _FRAMES = f"""
 SELECT f.night_id, f.object_id, f.filter_id, f.mosaic_key, f.panel_id, g.optics_id, g.camera_id,
        f.rig_id, f.exposure_s AS counted_s, k.mid_utc,
        {NEVER} AS skip_reason, b.id AS pipeline_frame_id, m.outcome, c.camera, c.gain,
-       c.exposure_s, c.pier_side, {ALONE} AS alone, {VALUES}
+       c.exposure_s, c.pier_side, {ALONE} AS alone, {FOCUSED} AS focused, {VALUES}
 FROM frames f{JOINS}
 LEFT JOIN pipeline_cards c ON c.file_id = b.card_file_id
 LEFT JOIN rigs g ON g.id = f.rig_id

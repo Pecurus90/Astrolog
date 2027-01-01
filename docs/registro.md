@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 986; senza fonte: 0.
-Fonti: C norma: 404; U usanza: 17; D metodo: 118; M misura: 31; P decisione: 75; T tecnico: 349.
+Valori: 990; senza fonte: 0.
+Fonti: C norma: 405; U usanza: 17; D metodo: 121; M misura: 31; P decisione: 75; T tecnico: 349.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1854,6 +1854,13 @@ Fonti: C norma: 404; U usanza: 17; D metodo: 118; M misura: 31; P decisione: 75;
 | PEAK_PCT | `45` | M |
 | TRIALS | `4` | U AstroLog plugin, "Calculate exposure time" |
 
+### spine/night_clock.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| (_FAST_ARCSEC_S, _SHARE_PX) | `0.5, 0.1` | D the plugin's ADR-006: 30 arcsec a minute |
+| _MOVING_S | `0.2` | D the plugin's ADR-006 |
+
 ### spine/night_compose.py
 
 | simbolo | valore | fonte |
@@ -2054,6 +2061,8 @@ Fonti: C norma: 404; U usanza: 17; D metodo: 118; M misura: 31; P decisione: 75;
 | A_CYCLE | `100` | C AAVSO Guide 2022 8.2: one every hundredth of the period |
 | START_S | `60` | C ExoClock I, Kokori et al. 2020: 60 s the reference exposure |
 | STEPS_S | `(10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)` | C AAVSO Guide 2022 4.7.1: exposures of 10 s or more; D the usual dark lengths |
+| _SOFT_S | `(2, 3, 5)` | D the plugin's ACCORDO: whole seconds, 2 at least |
+| DEFOCUS_S | `30` | C AAVSO Guide 2022: time series from 30 s to 5 min |
 | _FRAMES | `50` | T |
 | _PEAK | `4 * math.log(2) / math.pi` | C 2-D Gaussian, FWHM = 2 sqrt(2 ln 2) sigma |
 | WIDE_PX | `6.0` | C AAVSO Guide to CCD/CMOS Photometry: 2-3 pixels a FWHM; over six, too fine |

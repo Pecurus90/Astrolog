@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..db.announced import FOCUSED
 from ..robust import MIN_VALUES
 
 # The brightest pixel stays under this share of the camera's ceiling.
@@ -28,6 +29,10 @@ START_S = 60  # [C ExoClock I, Kokori et al. 2020: 60 s the reference exposure]
 # A length the library of darks has; under the first the air's scintillation rules the error.
 # [C AAVSO Guide 2022 4.7.1: exposures of 10 s or more]
 STEPS_S = (10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300)  # [D the usual dark lengths]
+# Shorter ones, for a series N.I.N.A. may put out of focus: in focus they spare the pixel too.
+_SOFT_S = (2, 3, 5)  # [D the plugin's ACCORDO: whole seconds, 2 at least]
+# A star that fills its pixel sooner is put out of focus.
+DEFOCUS_S = 30  # [C AAVSO Guide 2022: time series from 30 s to 5 min]
 _FRAMES = 50  # [T] the setup's newest frames through the filter
 # A Gaussian star's peak pixel over its flux, times FWHM squared.
 _PEAK = 4 * math.log(2) / math.pi  # [C 2-D Gaussian, FWHM = 2 sqrt(2 ln 2) sigma]
@@ -39,15 +44,15 @@ BINNED = 2  # [C the same: over 2x2 is not recommended]
 _APERTURE = 1.5  # [D aperture radius in FWHM: the star's light whole]
 
 # What the newest frames of a setup through a filter measured, mono and unbinned.
-_MEASURED = """
+_MEASURED = f"""
 SELECT q.zero_point_mag, f.exposure_s, m.fwhm_px, m.ceiling_adu, m.background_adu, m.noise_adu
 FROM frames f JOIN filters x ON x.id = f.filter_id
 JOIN pipeline_sqm q ON q.frame_id = f.id JOIN pipeline_measures m ON m.frame_id = f.id
 WHERE f.rig_id = ? AND x.name = ? AND f.binning = 1 AND f.exposure_s > 0
   AND q.zero_point_mag IS NOT NULL AND q.colour = 0 AND m.fwhm_px IS NOT NULL
-  AND m.ceiling_adu > m.background_adu AND m.noise_adu > 0
+  AND m.ceiling_adu > m.background_adu AND m.noise_adu > 0 AND {FOCUSED}
 ORDER BY f.date_obs DESC, f.id DESC LIMIT ?
-"""
+"""  # noqa: S608 - our constant
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,9 +94,20 @@ def binning(r: Reach) -> int:
     return BINNED if r.measured and r.fwhm_px >= WIDE_PX else 1
 
 
-def too_bright(r: Reach, brightest: float) -> bool:
-    """Whether a star fills its pixel before the shortest frame ends."""
-    return r.fills_s(brightest) < STEPS_S[0]
+def too_bright(r: Reach, brightest: float, soft: bool = False) -> bool:
+    """Whether a star fills its pixel before the shortest frame ends. `soft`: a series N.I.N.A. may
+    put out of focus."""
+    return r.fills_s(brightest) < _steps(soft)[0]
+
+
+def _steps(soft: bool) -> tuple[int, ...]:
+    """The exposures to choose from."""
+    return (*_SOFT_S, *STEPS_S) if soft else STEPS_S
+
+
+def defocus(r: Reach, brightest: float) -> bool:
+    """Whether a series of a star that bright is better out of focus."""
+    return r.fills_s(brightest) < DEFOCUS_S
 
 
 def longest_exposure(series_s: float) -> float:
@@ -117,7 +133,7 @@ def series_exposure(  # noqa: PLR0913
 ) -> int | None:  # fmt: skip
     """Seconds of a frame of a series with at least `frames`; None: out of the setup's reach."""
     longest = length_s / frames - download_s
-    return start_exposure(r, brightest, faintest, longest * FRAMES_LEAST)
+    return start_exposure(r, brightest, faintest, longest * FRAMES_LEAST, soft=True)
 
 
 def _error_mag(r: Reach, mag: float, exposure_s: float) -> float:
@@ -136,11 +152,13 @@ def few_exposure(r: Reach, brightest: float, faintest: float) -> int | None:
     return min(longest, next(good, longest))
 
 
-def start_exposure(r: Reach, brightest: float, faintest: float, series_s: float) -> int | None:
+def start_exposure(
+    r: Reach, brightest: float, faintest: float, series_s: float, soft: bool = False
+) -> int | None:
     """Seconds of a frame for a star between two magnitudes over a series; None: too bright or
-    too faint for the setup."""
+    too faint for the setup. `soft`: as in `too_bright`."""
     most = min(longest_exposure(series_s), r.longest_s, r.fills_s(brightest))
-    fit = [s for s in STEPS_S if s <= most]
-    if not fit or _error_mag(r, faintest, fit[-1]) > ERROR_MOST_MAG:
+    fit = [s for s in _steps(soft) if s <= most]
+    if not fit or too_short(series_s) or _error_mag(r, faintest, fit[-1]) > ERROR_MOST_MAG:
         return None
     return fit[-1]

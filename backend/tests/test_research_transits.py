@@ -471,7 +471,7 @@ def test_the_preparation_waits_for_the_block_before(client, db):
     vuoto = _ora(transito["inizio"]) - _ora(minimo["fine"])
     attesa = min(vuoto, dt.timedelta(minutes=6, seconds=4 * 72))
     assert _ora(transito["inizio"]) - _ora(transito["preparazione"]) == attesa
-    assert "preparazione" not in minimo or minimo["preparazione"] is None
+    assert _ora(minimo["preparazione"]) < _ora(minimo["inizio"])
 
 
 def test_the_words_for_the_transits(db):

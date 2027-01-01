@@ -76,6 +76,16 @@ def test_the_perfect_picture_is_the_frames_without_their_guiding(banco):
     assert _riga(conn, rig) == (0.9, 0.3, 7)
 
 
+def test_a_night_out_of_focus_on_purpose_does_not_count(banco):
+    _, conn, rig, _ = banco
+    for g in ("2026-12-01", "2026-12-02", "2026-12-03"):
+        _notte(conn, rig, g)
+    conn.execute("UPDATE announced_frames SET defocused = 0")
+    assert _riga(conn, rig) == (2.0, 0.6, 3)
+    conn.execute("UPDATE announced_frames SET defocused = 1 WHERE start_utc < '2026-12-02'")
+    assert _riga(conn, rig) is None
+
+
 def test_each_night_has_one_vote_and_only_the_last_ten_count(banco):
     _, conn, rig, _ = banco
     for g in range(1, 9):

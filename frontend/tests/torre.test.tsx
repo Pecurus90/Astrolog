@@ -47,6 +47,10 @@ const EVENTO: EventoTorre = {
   outcome: null,
   hfr_px: null,
   position: null,
+  clock_error_s: null,
+  clock_precision_s: null,
+  clock_vote: null,
+  clock_unreliable: [],
 }
 
 const SCHEDA: SchedaTorre = {
@@ -547,6 +551,31 @@ describe("le parole della Torre", () => {
   it("una messa a fuoco dice il suo HFR e dove si e' fermata", () => {
     const f = { ...nudo, kind: "messa_a_fuoco", hfr_px: 1.86, position: 940 }
     expect(evento(f).sotto).toBe("HFR 1,86 px · posizione 940")
+  })
+
+  it("l'orologio dice di quanto sbaglia e per chi l'ora non e' affidabile", () => {
+    const o = { ...nudo, kind: "orologio", level: "info" }
+    expect(evento(o)).toEqual({ nome: "Orologio del PC non misurato", sotto: "" })
+    const buono = { ...o, clock_error_s: -0.2, clock_vote: "buono" }
+    expect(evento(buono)).toEqual({
+      nome: "Orologio del PC indietro di 0,20 s",
+      sotto: "voto buono",
+    })
+    const male = {
+      ...o,
+      clock_error_s: 12.4,
+      clock_vote: "x",
+      clock_unreliable: ["X-1b", "RZ Cas"],
+    }
+    expect(evento(male)).toEqual({
+      nome: "Orologio del PC avanti di 12,40 s",
+      sotto: "ora non affidabile per X-1b, RZ Cas",
+    })
+    const righe = righeDiario(
+      [male, buono].map((e) => ({ ...e, setup_id: 1 })),
+      new Map(),
+    )
+    expect(righe.map((r) => r.segno)).toEqual(["!", "●"])
   })
 
   it("cio' che N.I.N.A. non ha detto non e' uno zero", () => {

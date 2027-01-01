@@ -49,6 +49,7 @@ class Rounds:
     length: dt.timedelta
     computed: bool  # its exposure comes from the setup's own frames
     long: bool = False  # one series in one filter, not a few frames in each
+    defocus: bool = False  # in focus it fills its pixel too soon for a series
 
 
 def glasses(conn: sqlite3.Connection, rig: Rig, bands: Iterable[str] = BANDS) -> Glasses:
@@ -58,11 +59,11 @@ def glasses(conn: sqlite3.Connection, rig: Rig, bands: Iterable[str] = BANDS) ->
     return Glasses(mine, reaches)
 
 
-def too_bright(g: Glasses, asked: Iterable[str], star: Star) -> bool:
+def too_bright(g: Glasses, asked: Iterable[str], star: Star, soft: bool = False) -> bool:
     """Whether it fills its pixel in every filter asked that the setup has."""
     mine = [b for b in g.by_band if b in set(asked)]
     return bool(mine) and all(
-        research_exposure.too_bright(g.reaches[b], _brightest(g, b, star)) for b in mine
+        research_exposure.too_bright(g.reaches[b], _brightest(g, b, star), soft) for b in mine
     )
 
 
@@ -112,7 +113,10 @@ def series(  # noqa: PLR0913
         if exposure is not None:
             length = CELL * math.ceil(length_s / CELL.total_seconds())
             most = min(length.total_seconds() / frames - download, research_exposure.LONGEST_S)
-            return Rounds((b,), float(exposure), float(int(most)), length, reach.measured, True)
+            soft = research_exposure.defocus(reach, _brightest(g, b, star))
+            return Rounds(
+                (b,), float(exposure), float(int(most)), length, reach.measured, True, soft
+            )
     return None
 
 

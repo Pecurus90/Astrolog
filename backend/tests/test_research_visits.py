@@ -234,7 +234,7 @@ def test_a_fast_one_is_exposed_for_all_its_range_and_its_curve(db, monkeypatch):
     _mira(db, "veloce", **VELOCE)
     chiesti = []
     monkeypatch.setattr(
-        events.research_exposure, "start_exposure", lambda r, *cosa: chiesti.append(cosa)
+        events.research_exposure, "start_exposure", lambda r, *cosa, soft: chiesti.append(cosa)
     )
     assert _visite(db, key) == []
     luce = events.research_exposure.Reach(full_s=1.0, snr_1s=1e9, fwhm_px=3.0)
@@ -617,6 +617,7 @@ def test_the_page_drags_a_visit_and_the_plugin_gets_it(client, db):
     piano = client.post(PIANO, json={**chiesta, "tipi": ["variabile"]}).json()
     (v,) = piano["blocchi"]
     assert (v["tipo"], v["nome"], v["guida"], v["flip"]) == ("variabile", "R Leo", False, False)
+    assert "preparazione" not in v
     assert v["progetto_id"] is None
     assert not any("ariabil" in a for a in piano["avvisi"])
 
@@ -635,6 +636,8 @@ def test_the_plugin_guides_a_whole_cycle(client, db):
     chiesta = {"setup_id": rig, "notte": "ricerca", "night_id": GIORNO, "nina": casa}
     (v,) = client.post(PIANO, json={**chiesta, "tipi": ["variabile"]}).json()["blocchi"]
     assert (v["tipo"], v["guida"], v["flip"]) == ("variabile", True, False)
+    assert (v["posa_max_s"], v["sfocare"]) == (87, False)
+    assert v["preparazione"] < v["inizio"]
 
 
 def test_a_magnitude_is_the_same_a_cycle_later(db):

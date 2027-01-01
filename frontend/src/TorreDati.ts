@@ -288,8 +288,29 @@ const delFuoco = ({ hfr_px, position }: EventoTorre): string[] => [
   position === null ? "" : t("tower.event.focus.at", { posizione: numero(position) }),
 ]
 
+// N.I.N.A.'s clock: how far it was, the plugin's vote, and whose hour it spoils
+function delOrologio(e: EventoTorre): { nome: string; sotto: string } {
+  if (e.clock_error_s === null) return { nome: t("tower.event.clock.unmeasured"), sotto: "" }
+  const verso = e.clock_error_s < 0 ? "behind" : "ahead"
+  const voto = chiave(`tower.clock.vote.${e.clock_vote}`)
+  const di = e.clock_unreliable.join(", ")
+  return {
+    nome: t(`tower.event.clock.${verso}`, { s: decimali(Math.abs(e.clock_error_s), 2) }),
+    sotto: [
+      voto ? t("tower.clock.vote", { voto: t(voto) }) : "",
+      di && t("tower.clock.unreliable", { oggetti: di }),
+    ]
+      .filter(Boolean)
+      .join(PUNTO),
+  }
+}
+
 /** An event in words: the title, and under it what N.I.N.A. said. A code not known keeps its own. */
-export function evento(e: EventoTorre): { nome: string; sotto: string } {
+export const evento = (e: EventoTorre): { nome: string; sotto: string } =>
+  e.kind === "orologio" ? delOrologio(e) : degliAltri(e)
+
+// every other event
+function degliAltri(e: EventoTorre): { nome: string; sotto: string } {
   if (e.kind === "object")
     return { nome: t("tower.event.object", { oggetto: e.object ?? "" }), sotto: "" }
   const sotto = [e.object, ...delFuoco(e), e.reason].filter(Boolean).join(PUNTO)
@@ -359,6 +380,7 @@ const SEGNI: Record<string, { segno: string; esito: NonNullable<RigaEvento["esit
 // the sign of an event the board does not name: its level's
 const segnoDi = (e: EventoTorre) => {
   if (fermata(e)) return { segno: FINE, esito: "inc" as const }
+  if (e.clock_unreliable.length > 0) return { segno: "!", esito: "inc" as const }
   const noto = e.kind ? SEGNI[e.kind] : undefined
   if (noto) return noto
   if (e.level === "errore") return { segno: CROCE, esito: "no" as const }

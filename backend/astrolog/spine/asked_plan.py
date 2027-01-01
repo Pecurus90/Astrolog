@@ -12,7 +12,6 @@ from . import night_block, night_timeline
 from .night_answer import on_wheel
 from .night_plan import Night, Saved
 from .night_view import Planned, planned
-from .research_events import TRANSIT
 
 # The plan of a setup's last ask for a night, over the one before; another night's stays.
 _WRITE = (
@@ -111,8 +110,8 @@ def _block(
     if c.transits_in(b.start, b.end):
         assert c.transit is not None  # it crosses the meridian
         flip = iso_z(c.transit + dt.timedelta(minutes=n.setup.flip_after_min or 0))
-    # as the plugin is told: a transit's change is before its `inizio`
-    change = 0.0 if b.kind == TRANSIT else n.timing.change_s
+    # as the plugin is told: a series' change is before its `inizio`
+    change = 0.0 if c.series else n.timing.change_s
     return AskedBlock(
         kind=b.kind,
         name=c.name,

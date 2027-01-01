@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 304, tipi 740, regole 5623).
+Voci: 17928 (funzioni 5354, componenti 943, costanti 3647, classi 1316, metodi 305, tipi 740, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -419,6 +419,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 
 ## backend/astrolog/api/models_night_events.py
 
+- `SentClock` classe: N.I.N.A.'s clock against a time server's; every field null: not measured.
 - `SentEvent` classe: Body of `POST /stanotte/stato`: what happened to N.I.N.A.'s sequence.
 - `SentEvent.event` metodo: The row to keep, arrived now.
 - `SentEvent.finished_step` metodo: The finished step this event tells; None: it is another event.
@@ -2006,6 +2007,12 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `seconds_between` funzione: In UTC: two instants in one zone subtract by the wall clock, an hour off the night it changes.
 - `spans_s` funzione: How long stretches last together, each by `seconds_between`.
 - `to_jd` funzione: An aware instant as a Julian day, UTC.
+
+## backend/astrolog/db/announced.py
+
+- `FOCUSED` costante: SQL: frame `f` says how sharp its setup is: it was not put out of focus for a bright star.
+- `SAME_SHOT` costante: Same shot: start to the millisecond, size and exposure, as `pipeline/fingerprint.py`; a header without fractions of a second is told by the file's name. The plugin sends no camera name.
+- `_DEFOCUSED` costante: Those out of focus on purpose.
 
 ## backend/astrolog/db/config.py
 
@@ -5742,7 +5749,6 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `Shot` classe: One announced frame, in the table's column order; None: N.I.N.A. did not say it.
 - `_GUIDED` costante: Setup, night, star width and guide RMS of the frames that have both; copies and rejected out.
 - `_MATCHES` costante: Every announced frame with its frame of the archive, and whether the Selection put it out.
-- `_SAME` costante: Same shot: start to the millisecond, size and exposure, as `pipeline/fingerprint.py`; a header without fractions of a second is told by the file's name. The plugin sends no camera name.
 - `_STAR_FRAMES` costante: The star blocks' alone.
 - `guided` funzione: Setup, night, star FWHM and guide RMS, arcsec, of every frame with both, from an exposure.
 - `matches` funzione: Announced id -> the archive's frames of the same shot (more than one: copies).
@@ -6838,7 +6844,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 ## backend/astrolog/spine/night_answer.py
 
 - `Empty` classe: Why a deep-sky plan has no blocks, the sentence the plugin shows (par. 6 `avvisi`).
-- `PEAK_PCT` costante: How full the brightest pixel of a transit's star is wanted, per cent of the ceiling.
+- `PEAK_PCT` costante: How full the brightest pixel of a series' star is wanted, per cent of the ceiling.
 - `TRIALS` costante: Frames of the longest exposure N.I.N.A. may take to measure the right one.
 - `WHEEL_MISMATCH` costante: A setup without wheel, a profile with one: no sky flats, sequence still made (Issue #163).
 - `_A_SECOND` costante: The plugin wants `preparazione` before `inizio`, also with no time written for the change.
@@ -6849,7 +6855,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `_degrees` funzione: 10, -7,5: the Italian decimal comma.
 - `_edge` funzione: One end of the night: the event asked, the one used (a descent says so), the instant.
 - `_empty_why` funzione: The main reason a night with a start has no blocks, one sentence at most.
-- `_exposure_most` funzione: Seconds a transit's measured exposure must stay under, always over the plan's own.
+- `_exposure_most` funzione: Seconds a series' measured exposure must stay under, always over the plan's own.
 - `_filters_used` funzione: Distinct filters the night shoots: one set of flats each.
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
 - `_flat_sky` funzione: Dawn sky flats (par. 6): each filter and binning of the night once, broad first, as many as the setup's minutes per filter fit before sunrise, at least one. No wheel: by binning.
@@ -6858,7 +6864,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `_hidden` funzione: High enough in the dark, yet behind the site's edges.
 - `_idle` funzione: Why no project is proposed, for the page and the plugin: the last word is too little time. None when the projects left out already say theirs.
 - `_left_out` funzione: One word per project: those no night can plan, then the planned ones that shoot a row without a filter on a setup with a wheel.
-- `_measured` funzione: A transit's own fields: from when N.I.N.A. points and measures, never before the last block ends, the setup is ready, or a flip's zone it must stay clear of is over.
+- `_measured` funzione: A series' own fields: from when N.I.N.A. points and measures, never before the last block ends, the setup is ready, or a flip's zone it must stay clear of is over.
 - `_mosaic_warnings` funzione: Planned mosaics shot as one field because the setup's own is not known, and what to write.
 - `_plugin_block` funzione: One block for N.I.N.A.: name, centre, start (its change included), end, bands.
 - `_plugin_edge` funzione: One end of the night for the plugin: UTC instant, event used, offset.
@@ -6867,7 +6873,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `_season_temp` funzione: The setup's camera temperature for the season of the evening's date; south of the equator the seasons swap. None: not written, the profile's.
 - `_star_warnings` funzione: Planned projects that ask for stars and got no star block: no free twilight (D4).
 - `_timeline` funzione: Axis, sky bands, Moon and the night's parts; without a night to draw, none.
-- `_trials` funzione: The time N.I.N.A. takes to measure a transit's exposure; no other block has it.
+- `_trials` funzione: The time N.I.N.A. takes to measure a series' exposure; no other block has it.
 - `_warnings` funzione: What the user should know before generating: no dark, descents, missing times, dropped blocks, filters the profile's wheel lacks.
 - `confirm_places` funzione: The warning for wheel places whose filter waits for the user: with the name, because N.I.N.A. numbers its positions from 0.
 - `cooling_unknown` funzione: The warning for a camera nobody says cools: the plan leaves it warm.
@@ -6914,6 +6920,19 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `month` funzione: Days in order, each with its nights (two sites, two signs); `good` counts the go ones.
 - `newest_month` funzione: First day of the newest night's month; without nights, tonight's.
 - `shots` funzione: `{night date: [night]}` from any site, for the Moon calendar's star: where, which objects, how many frames and how long.
+
+## backend/astrolog/spine/night_clock.py
+
+- `CLOCK` costante: The plugin's event of a measure, and the group it carries.
+- `Measure` classe: One measure of the clock: the computer's hour less the server's, and how sure.
+- `_FAST_ARCSEC_S` costante: A fast NEO's pace, and the share of a pixel its place may move by.
+- `_LIGHT` costante: The blocks shot for their light.
+- `_MOVING_S` costante: Seconds a NEO's hour may be off while the setup's scale is not known.
+- `_PLACE` costante: Those shot for their place; the other kinds keep no hour.
+- `_SERIES_S` costante: Seconds a series' hour may be off.
+- `_SHARE_PX` costante: A fast NEO's pace, and the share of a pixel its place may move by.
+- `most_s` funzione: Seconds the clock may be off for a block; None: its hour does not matter.
+- `unreliable` funzione: The objects whose hour each measure makes unreliable. A block takes the last measure before its start, or the night's first.
 
 ## backend/astrolog/spine/night_compose.py
 
@@ -7189,6 +7208,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `Campaign` classe: What a star the AAVSO asks for wants of its block: a few frames in each of its filters, or a series of hours in one.
 - `Candidate` classe: A project, or one panel of a mosaic, on the night's grid; in Ricerca a star's event.
 - `Candidate.free` metodo: What it asks when its block may stand at any hour; None: it has an hour, or a project.
+- `Candidate.series` metodo: A series through one filter, its exposure measured on the star by N.I.N.A.; not a few frames, nor a project.
 - `Candidate.to_shoot_s` metodo: Every row's seconds still to shoot.
 - `Candidate.transits_in` metodo: The object crosses the meridian strictly inside the span.
 - `Event` classe: A Ricerca event at a fixed hour, and the block that holds it whole.
@@ -8076,6 +8096,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 
 - `A_CYCLE` costante: Points on a whole cycle of a star that repeats.
 - `BINNED` costante: The most pixels put together on a side.
+- `DEFOCUS_S` costante: A star that fills its pixel sooner is put out of focus.
 - `ENOUGH_MAG` costante: A few frames need no longer than this error: only a curve is the better the longer they are.
 - `ERROR_MOST_MAG` costante: The error a frame may have at the star's faintest, in magnitudes.
 - `FRAMES_LEAST` costante: Frames over the event, both branches: the timing fits a curve, not two points.
@@ -8092,15 +8113,18 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `_MAG` costante: Magnitudes of a relative error of one.
 - `_MEASURED` costante: What the newest frames of a setup through a filter measured, mono and unbinned.
 - `_PEAK` costante: A Gaussian star's peak pixel over its flux, times FWHM squared.
+- `_SOFT_S` costante: Shorter ones, for a series N.I.N.A. may put out of focus: in focus they spare the pixel too.
 - `_error_mag` funzione: The error of a frame of a star that bright, magnitudes.
+- `_steps` funzione: The exposures to choose from.
 - `binning` funzione: Pixels to put together on a side, by how wide the setup's stars are; one: not measured.
+- `defocus` funzione: Whether a series of a star that bright is better out of focus.
 - `few_exposure` funzione: Seconds of each of a few frames: the shortest whose error is small enough, or the longest that spares the pixels, always so when not measured; None: out of the setup's reach.
 - `longest_exposure` funzione: Seconds a frame may reach in a series: a point of the curve too wide says no hour.
 - `points` funzione: The frames a series has at least: so many a cycle, and enough for one maximum. `cycle_s` None: the star repeats nothing known.
 - `reach` funzione: The medians of the setup's newest frames; None: fewer than ten were measured.
 - `series_exposure` funzione: Seconds of a frame of a series with at least `frames`; None: out of the setup's reach.
-- `start_exposure` funzione: Seconds of a frame for a star between two magnitudes over a series; None: too bright or too faint for the setup.
-- `too_bright` funzione: Whether a star fills its pixel before the shortest frame ends.
+- `start_exposure` funzione: Seconds of a frame for a star between two magnitudes over a series; None: too bright or too faint for the setup. `soft`: as in `too_bright`.
+- `too_bright` funzione: Whether a star fills its pixel before the shortest frame ends. `soft`: a series N.I.N.A. may put out of focus.
 - `too_short` funzione: Whether a series has no room for its frames, even the shortest.
 
 ## backend/astrolog/spine/research_formula.py
@@ -8457,6 +8481,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `_CHOSEN` costante: The field is the piece's kind, so a guide camera named like a camera is never taken for it.
 - `_SPACERS` costante: Spacers declared on each rig key, by name then id.
 - `_WHEEL_FIELDS` costante: What a rig says of its wheel: the piece, or that there is none.
+- `_numbers` funzione: The rig's numbers as `gear_numbers` wrote them; empty: none yet.
 - `_rig` funzione: One rig's `RIG_ROWS` row; LookupError if there is no such rig.
 - `_rig_or_none` funzione: One rig's `RIG_ROWS` row, None if there is no such rig.
 - `carry_declarations` funzione: Copied, not moved: on a change of mind the new rig finds them there.
@@ -8484,6 +8509,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `titles_by_key` funzione: Rig key -> (rig id, its title).
 - `write_spacers` funzione: Before counting: the hours of a spacer are its rigs'.
 - `written_field` funzione: One panel's sides in degrees, as `gear_numbers` wrote them; None: the rig lacks a datum.
+- `written_scale` funzione: The rig's scale, arcsec a pixel, as `gear_numbers` wrote it; None: it lacks a datum.
 
 ## backend/astrolog/spine/search.py
 
@@ -8916,6 +8942,7 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `_silent` funzione: Nothing for `_MISSED` exposures, and never less than `_QUIET_S`.
 - `_state` funzione: The state, and since when for a pause or an end. A frame after the end is another start.
 - `_tally` funzione: Each frame in one row: by filter, by exposure if the row has none; a lone row takes all (a transit's exposure is measured on the spot).
+- `_with_clock` funzione: The events, each measure of the clock with the objects whose hour it makes unreliable.
 - `all_offline` funzione: How long since the last of several setups went silent, when none answers: the network.
 - `cards` funzione: Every living setup the plugin named, by name, each with its last night; a plan alone makes one only tonight, or it would hide the last night shot. N.I.N.A. open is one without nights.
 - `connected` funzione: A computer with the plugin has its key, or one without a key (the NAS) has called.
@@ -13394,7 +13421,9 @@ Voci: 17905 (funzioni 5345, componenti 943, costanti 3636, classi 1314, metodi 3
 - `altezza` funzione: the object's altitude now, with its flip and its chart; out of a block none of them
 - `assi` funzione: under the guide's total its two axes, when the plugin says them
 - `colSuo` funzione: the titles that need more than the event's kind: which instruction, which device, how it ended
+- `degliAltri` funzione: every other event
 - `delFuoco` funzione: an autofocus in numbers: its HFR, where it stopped
+- `delOrologio` funzione: N.I.N.A.'s clock: how far it was, the plugin's vote, and whose hour it spoils
 - `didascalia` funzione: "ultimo frame alle 23:44, Ha, 300 s": under the picture.
 - `evento` funzione: An event in words: the title, and under it what N.I.N.A. said. A code not known keeps its own.
 - `fermata` funzione: the sequence stopped before its end

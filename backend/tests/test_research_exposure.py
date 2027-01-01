@@ -163,6 +163,31 @@ def test_a_star_that_just_holds_the_shortest_frame_is_not_too_bright(pieno, trop
     assert exposure.too_bright(exposure.Reach(pieno, 1e6, 3.0), 0) is troppa
 
 
+@pytest.mark.parametrize(
+    "massimo, attesa, sfocata",
+    [(5.7, None, True), (5.8, 2, True), (7.49, 5, True), (7.51, 10, True), (8.69, 20, True),
+     (8.70, 30, False)],
+)  # fmt: skip
+def test_a_bright_series_gets_short_frames_and_the_defocus(massimo, attesa, sfocata):
+    """46.13.7: sotto i 30 s si sfoca; la posa del piano non satura nemmeno a fuoco."""
+    assert exposure.start_exposure(R, massimo, 9, 72000, soft=True) == attesa
+    assert exposure.too_bright(R, massimo, soft=True) is (attesa is None)
+    assert exposure.defocus(R, massimo) is sfocata
+    assert exposure.start_exposure(R, massimo, 9, 499, soft=True) is None
+
+
+def test_frames_out_of_focus_on_purpose_do_not_say_what_a_setup_sees(db):
+    rig = _misurati(db, 10)
+    db.execute("UPDATE frames SET date_obs = rtrim(date_obs, 'Z')")
+    db.execute(
+        "INSERT INTO announced_frames (id, filter_key, exposure_s, start_utc, defocused,"
+        " arrived_at) SELECT 'a', '', exposure_s, date_obs || 'Z', 1, 'x' FROM frames LIMIT 1"
+    )
+    assert exposure.reach(db, rig, "L") is None
+    db.execute("UPDATE announced_frames SET defocused = 0")
+    assert exposure.reach(db, rig, "L") is not None
+
+
 @pytest.mark.parametrize("secondi, corta", [(499, True), (500, False)])
 def test_a_series_without_room_for_fifty_short_frames_is_too_short(secondi, corta):
     assert exposure.too_short(secondi) is corta

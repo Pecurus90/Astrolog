@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..clock import now_iso
 from ..spine.announced_frames import Shot
-from .plugin_values import Exposure, Id, Instant, Number, Positive, Text, Whole
+from .plugin_values import Exposure, Flag, Id, Instant, Number, Positive, Text, Whole
 
 
 class AnnouncedFrame(BaseModel):
@@ -43,6 +43,9 @@ class AnnouncedFrame(BaseModel):
     guide_dec_arcsec: Positive = Field(default=None, alias="guida_rms_dec_arcsec")
 
     median_adu: Positive = Field(default=None, alias="mediana_adu", description="Background.")
+    defocused: Flag = Field(
+        default=None, alias="sfocata", description="Put out of focus on purpose, for a bright star."
+    )
 
     def shot(self) -> Shot:
         """The row to keep, arrived now; its filter's key is still to tell."""
@@ -74,5 +77,6 @@ class AnnouncedFrame(BaseModel):
             guide_ra_arcsec=self.guide_ra_arcsec,
             guide_dec_arcsec=self.guide_dec_arcsec,
             median_adu=self.median_adu,
+            defocused=self.defocused,
             arrived_at=now_iso(),
         )

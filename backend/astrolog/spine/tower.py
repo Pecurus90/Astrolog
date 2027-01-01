@@ -4,13 +4,13 @@ and events, and from the plan it asked (notte-col-plugin.md par. 8). It only rea
 import datetime as dt
 import sqlite3
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from itertools import groupby, pairwise
 
 from ..clock import iso_z, seconds_between
 from ..clock import kept as _at
-from . import asked_plan, focus_run, live_picture, live_status, rigs, tower_live
+from . import asked_plan, focus_run, live_picture, live_status, night_clock, rigs, tower_live
 from .asked_plan import AskedBlock, AskedPlan, AskedRow
 from .focus_run import FocusRun
 from .live_picture import Picture
@@ -55,7 +55,8 @@ _FRAMES = (
 # A setup's events of a night, in order.
 _EVENTS = (
     "SELECT COALESCE(happened_at, arrived_at) AS at, arrived_at, kind, level, object_name,"
-    " instruction, reason, device, outcome, focus_json FROM night_events"
+    " instruction, reason, device, outcome, focus_json, clock_error_s,"
+    " clock_precision_s, clock_vote FROM night_events"
     " WHERE setup_id = ? AND night_date = ? ORDER BY at, id"
 )
 # The nights with a copy failed from an instant on.
@@ -130,6 +131,10 @@ class Entry:
     device: str | None = None
     outcome: str | None = None
     focus_json: str | None = None
+    clock_error_s: float | None = None
+    clock_precision_s: float | None = None
+    clock_vote: str | None = None
+    unreliable: tuple[str, ...] = ()  # the objects whose hour this clock makes unreliable
 
     @property
     def focus(self) -> FocusRun | None:
@@ -482,7 +487,28 @@ def night_of(
 ) -> tuple[list[Frame], list[Entry]]:
     """A setup's frames and events of a night, in order."""
     frames = [Frame(**dict(r)) for r in conn.execute(_FRAMES, (setup_id, night))]
-    return frames, [Entry(**dict(r)) for r in conn.execute(_EVENTS, (setup_id, night))]
+    events = [Entry(**dict(r)) for r in conn.execute(_EVENTS, (setup_id, night))]
+    return frames, _with_clock(conn, setup_id, night, events)
+
+
+def _with_clock(
+    conn: sqlite3.Connection, setup_id: int, night: str, events: list[Entry]
+) -> list[Entry]:
+    """The events, each measure of the clock with the objects whose hour it makes unreliable."""
+    measures = {
+        i: night_clock.Measure(e.at, e.clock_error_s, e.clock_precision_s or 0.0)
+        for i, e in enumerate(events)
+        if e.kind == night_clock.CLOCK and e.clock_error_s is not None
+    }
+    plan = asked_plan.of(conn, setup_id, night) if measures else None
+    if plan is None:
+        return events
+    scale = rigs.written_scale(conn, setup_id)
+    late = night_clock.unreliable(list(measures.values()), plan.blocks, scale)
+    return [
+        replace(e, unreliable=tuple(late.get(measures[i], ()))) if i in measures else e
+        for i, e in enumerate(events)
+    ]
 
 
 def diary_of(conn: sqlite3.Connection, setup_id: int, night: str) -> list[Entry]:

@@ -367,21 +367,27 @@ class PluginBlock(BaseModel):
     ready_from: str | None = Field(
         default=None,
         alias="preparazione",
-        description="`transito` only: from here the plugin points, focuses and measures the "
+        description="A series in one filter: from here the plugin points, focuses and measures the "
         "exposure; `inizio` is then the first frame's, without the change.",
     )
     exposure_most_s: int | None = Field(
         default=None,
         ge=3,  # [D notte-col-plugin.md par. 6: over an exposure of 2 s at least]
         alias="posa_max_s",
-        description="`transito` only: the measured exposure never reaches it.",
+        description="A series only: the measured exposure never reaches it.",
     )
     peak_pct: int | None = Field(
         default=None,
         ge=20,  # [D notte-col-plugin.md par. 6: 20 to 80]
         le=80,  # [D notte-col-plugin.md par. 6: 20 to 80]
         alias="picco_pct",
-        description="`transito` only: how full the star's brightest pixel is wanted.",
+        description="A series only: how full the star's brightest pixel is wanted.",
+    )
+    defocus: bool | None = Field(
+        default=None,
+        alias="sfocare",
+        description="A series only: in focus the star fills its pixel in under 30 s, so the plugin "
+        "puts it out of focus if it can. Never with `flip`; `posa_s` is safe in focus too.",
     )
 
 

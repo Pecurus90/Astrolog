@@ -4709,6 +4709,11 @@ export interface components {
              * @description Background.
              */
             mediana_adu?: number | null;
+            /**
+             * Sfocata
+             * @description Put out of focus on purpose, for a bright star.
+             */
+            sfocata?: boolean | null;
         };
         /**
          * ArchiveChoice
@@ -6766,6 +6771,23 @@ export interface components {
              * @description Of an autofocus: the position chosen.
              */
             position: number | null;
+            /**
+             * Clock Error S
+             * @description Of N.I.N.A.'s clock: the computer's hour less the server's; null: unmeasured.
+             */
+            clock_error_s: number | null;
+            /** Clock Precision S */
+            clock_precision_s: number | null;
+            /**
+             * Clock Vote
+             * @description The plugin's `voto` of the clock.
+             */
+            clock_vote: string | null;
+            /**
+             * Clock Unreliable
+             * @description The night's objects whose hour this clock makes unreliable.
+             */
+            clock_unreliable: string[];
             /** Setup Id */
             setup_id: number;
         };
@@ -13593,19 +13615,24 @@ export interface components {
             strisciata_max_px?: number | null;
             /**
              * Preparazione
-             * @description `transito` only: from here the plugin points, focuses and measures the exposure; `inizio` is then the first frame's, without the change.
+             * @description A series in one filter: from here the plugin points, focuses and measures the exposure; `inizio` is then the first frame's, without the change.
              */
             preparazione?: string | null;
             /**
              * Posa Max S
-             * @description `transito` only: the measured exposure never reaches it.
+             * @description A series only: the measured exposure never reaches it.
              */
             posa_max_s?: number | null;
             /**
              * Picco Pct
-             * @description `transito` only: how full the star's brightest pixel is wanted.
+             * @description A series only: how full the star's brightest pixel is wanted.
              */
             picco_pct?: number | null;
+            /**
+             * Sfocare
+             * @description A series only: in focus the star fills its pixel in under 30 s, so the plugin puts it out of focus if it can. Never with `flip`; `posa_s` is safe in focus too.
+             */
+            sfocare?: boolean | null;
         };
         /**
          * PluginCamera
@@ -16689,6 +16716,24 @@ export interface components {
             url: string;
         };
         /**
+         * SentClock
+         * @description N.I.N.A.'s clock against a time server's; every field null: not measured.
+         */
+        SentClock: {
+            /**
+             * Errore S
+             * @description The computer's hour less the server's.
+             */
+            errore_s?: number | null;
+            /** Precisione S */
+            precisione_s?: number | null;
+            /**
+             * Voto
+             * @description Shown, never judged.
+             */
+            voto?: string | null;
+        };
+        /**
          * SentEvent
          * @description Body of `POST /stanotte/stato`: what happened to N.I.N.A.'s sequence.
          */
@@ -16750,6 +16795,8 @@ export interface components {
             esito?: string | null;
             /** @description Of `messa_a_fuoco` alone. */
             fuoco?: components["schemas"]["SentFocus"] | null;
+            /** @description Of `orologio` alone, one each start; it may come after the sequence's end. */
+            orologio?: components["schemas"]["SentClock"] | null;
             /**
              * Passo
              * @description From here on, of `passo_finito` alone: `puntamento`, `autofocus`, ...: any text is kept.
@@ -19750,6 +19797,23 @@ export interface components {
              * @description Of an autofocus: the position chosen.
              */
             position: number | null;
+            /**
+             * Clock Error S
+             * @description Of N.I.N.A.'s clock: the computer's hour less the server's; null: unmeasured.
+             */
+            clock_error_s: number | null;
+            /** Clock Precision S */
+            clock_precision_s: number | null;
+            /**
+             * Clock Vote
+             * @description The plugin's `voto` of the clock.
+             */
+            clock_vote: string | null;
+            /**
+             * Clock Unreliable
+             * @description The night's objects whose hour this clock makes unreliable.
+             */
+            clock_unreliable: string[];
         };
         /**
          * TowerExposure

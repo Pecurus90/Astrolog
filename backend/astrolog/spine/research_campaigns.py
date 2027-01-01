@@ -77,9 +77,8 @@ def candidates(
         if found is None or not research_rounds.fits(s, found):
             continue
         one = research_rounds.candidate(r, s, glasses, found, KIND)
-        out.append(
-            replace(one, campaign=_campaign(a, found, mine.get(r["name"]), sky.frame.window_start))
-        )
+        asks = _campaign(a, found, mine.get(r["name"]), sky.frame.window_start)
+        out.append(replace(one, campaign=asks, defocus=found.defocus))
     return tuple(sorted(out, key=_order)), None
 
 
@@ -92,7 +91,8 @@ def _star(r: sqlite3.Row) -> Star:
 def too_bright(conn: sqlite3.Connection, rig: Rig, r: sqlite3.Row) -> bool:
     """Whether the setup cannot shoot it without filling its pixel, in any filter asked."""
     asked = [b for (b,) in conn.execute(_FILTERS, (r["id"],))]
-    return research_rounds.too_bright(research_rounds.glasses(conn, rig), asked, _star(r))
+    glasses = research_rounds.glasses(conn, rig)
+    return research_rounds.too_bright(glasses, asked, _star(r), soft=bool(r["series"]))
 
 
 def _hours(r: sqlite3.Row) -> tuple[float, float | None]:

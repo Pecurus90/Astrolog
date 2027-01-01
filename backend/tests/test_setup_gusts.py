@@ -113,6 +113,25 @@ def test_the_setup_gets_its_limits_from_the_hours_of_the_history(conn):
     assert _rows(conn) == {rig: (*_expected(), 15)}
 
 
+def test_a_frame_out_of_focus_on_purpose_is_no_blurred_hour(conn):
+    site = _site(conn)
+    night = _night(conn, site)
+    _weather(conn, site, GUSTS)
+    rig = _rig(conn)
+    _hourly(conn, rig, night)
+    for i in range(3):
+        larga = _frame(conn, rig, night, FIRST + timedelta(minutes=i), 9.0)
+        ora = f"2024-05-17T21:0{i}:00.000"
+        conn.execute("UPDATE frames SET date_obs = ?, exposure_s = 9 WHERE id = ?", (ora, larga))
+        conn.execute(
+            "INSERT INTO announced_frames (id, filter_key, exposure_s, start_utc, defocused,"
+            " arrived_at) VALUES (?, '', 9, ?, 1, 'x')",
+            (f"a{i}", f"{ora}Z"),
+        )
+    setup_gusts.rebuild(conn)
+    assert _rows(conn) == {rig: (*_expected(), 15)}
+
+
 def test_a_frame_belongs_to_the_nearest_hour(conn):
     """L'archivio da' la raffica all'istante dell'ora (Open-Meteo, "Instant"): alle 21:40 vale
     quella delle 22."""

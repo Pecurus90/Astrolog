@@ -7,6 +7,7 @@ import sqlite3
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 
+from ..db.announced import FOCUSED
 from ..db.night_weather import OF_THE_NIGHT
 from ..db.transaction import transaction
 from ..frame_type import FrameType
@@ -20,7 +21,7 @@ FROM frames AS f
 JOIN nights AS n ON n.id = f.night_id
 JOIN pipeline_sky AS s ON s.frame_id = f.id
 WHERE f.image_type = '{FrameType.LIGHT}' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
-  AND s.fwhm_arcsec IS NOT NULL AND s.mid_utc IS NOT NULL
+  AND s.fwhm_arcsec IS NOT NULL AND s.mid_utc IS NOT NULL AND {FOCUSED}
 """  # noqa: S608 - our constant
 # Observed hourly weather of each site's nights with frames, per source
 _HOURS = f"""

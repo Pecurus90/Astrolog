@@ -600,6 +600,9 @@ def test_the_page_and_the_plugin_get_the_series(client_vuoto, db, monkeypatch):
     chiesta = {"setup_id": rig, "notte": "ricerca", "night_id": GIORNO, "nina": casa}
     (v,) = client_vuoto.post(PIANO, json={**chiesta, "tipi": ["campagna"]}).json()["blocchi"]
     assert (v["tipo"], v["guida"], v["flip"]) == ("campagna", True, False)
+    # un ciclo di tre ore in cento punti: 108 s; la stella chiara non c'e': niente sfocatura
+    assert (v["posa_max_s"], v["picco_pct"], v["sfocare"]) == (108, 45, False)
+    assert v["preparazione"] < v["inizio"] == v["fasce"][0]["inizio"]
     (fascia,) = v["fasce"]
     assert [(r["filtro"], r["posa_s"], r["pose_per_giro"]) for r in fascia["righe"]] == [
         ("V", 60, 1)
@@ -643,6 +646,7 @@ def test_the_page_adds_one_and_the_plugin_gets_a_row_a_filter(client_vuoto, db, 
     chiesta = {"setup_id": rig, "notte": "ricerca", "night_id": GIORNO, "nina": casa}
     (v,) = client_vuoto.post(PIANO, json={**chiesta, "tipi": ["campagna"]}).json()["blocchi"]
     assert (v["tipo"], v["nome"], v["guida"], v["flip"]) == ("campagna", "CH Cyg", False, False)
+    assert not {"preparazione", "posa_max_s", "picco_pct", "sfocare"} & set(v)
     (fascia,) = v["fasce"]
     assert [(r["filtro"], r["posa_s"], r["pose_per_giro"]) for r in fascia["righe"]] == [
         ("V", 60, 1), ("B", 60, 1),

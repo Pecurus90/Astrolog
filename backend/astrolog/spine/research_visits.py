@@ -99,6 +99,7 @@ def candidates(
             Candidate(
                 r["id"], 0, 1, r["name"], r["ra_deg"], r["dec_deg"], (line,), (), s.up, s.walled,
                 s.roofed, ok[:, None], s.transit, closes=False, alt=s.alt, kind=KIND, visit=visit,
+                defocus=r["type"] in FAST and research_exposure.defocus(reach, r["mag_max"]),
             )
         )  # fmt: skip
     return _ordered(out), None
@@ -118,7 +119,7 @@ def too_bright(conn: sqlite3.Connection, rig: Rig, r: sqlite3.Row, sky: NightSky
     fast = r["type"] in FAST
     brightest = r["mag_max"] if fast else tonight(r, sky.frame.window_start)[0]
     redder = research_formula.redder_mag(mine[0], r["type"])
-    return research_exposure.too_bright(mine[1], brightest - redder)
+    return research_exposure.too_bright(mine[1], brightest - redder, soft=fast)
 
 
 @dataclass(frozen=True, slots=True)

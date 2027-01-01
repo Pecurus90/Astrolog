@@ -6,6 +6,7 @@ import sqlite3
 from collections.abc import Mapping
 from dataclasses import replace
 from enum import StrEnum
+from typing import Any
 
 from ..clock import now_iso
 from ..db.declared import declared, declared_by_key
@@ -252,14 +253,24 @@ def key_of(conn: sqlite3.Connection, rig_id: int) -> str:
 
 def written_field(conn: sqlite3.Connection, rig_id: int) -> tuple[float, float] | None:
     """One panel's sides in degrees, as `gear_numbers` wrote them; None: the rig lacks a datum."""
+    side = _numbers(conn, rig_id).get("field", {})
+    if side.get("width") is None or side.get("height") is None:
+        return None
+    return side["width"], side["height"]
+
+
+def written_scale(conn: sqlite3.Connection, rig_id: int) -> float | None:
+    """The rig's scale, arcsec a pixel, as `gear_numbers` wrote it; None: it lacks a datum."""
+    return _numbers(conn, rig_id).get("sampling", {}).get("value")
+
+
+def _numbers(conn: sqlite3.Connection, rig_id: int) -> dict[str, Any]:
+    """The rig's numbers as `gear_numbers` wrote them; empty: none yet."""
     row = conn.execute(
         "SELECT numbers_json FROM gear_numbers WHERE subject = ? AND subject_id = ?",
         (counts.Subject.RIG, rig_id),
     ).fetchone()
-    side = json.loads(row[0]).get("field", {}) if row else {}
-    if side.get("width") is None or side.get("height") is None:
-        return None
-    return side["width"], side["height"]
+    return json.loads(row[0]) if row else {}
 
 
 def says_no_wheel(conn: sqlite3.Connection, rig_key: str) -> bool:

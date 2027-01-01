@@ -28,6 +28,9 @@ class NightEvent:
     device: str | None = None
     outcome: str | None = None
     focus_json: str | None = None
+    clock_error_s: float | None = None
+    clock_precision_s: float | None = None
+    clock_vote: str | None = None
     arrived_at: str
 
     def said(self) -> dict[str, Any]:

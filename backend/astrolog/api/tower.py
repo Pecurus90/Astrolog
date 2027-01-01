@@ -68,6 +68,10 @@ def _entry(e: Entry, zone: str | None) -> TowerEntry:
         outcome=e.outcome,
         hfr_px=run.hfr_px if run else None,
         position=run.position if run else None,
+        clock_error_s=e.clock_error_s,
+        clock_precision_s=e.clock_precision_s,
+        clock_vote=e.clock_vote,
+        clock_unreliable=list(e.unreliable),
     )
 
 

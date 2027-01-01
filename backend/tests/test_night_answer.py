@@ -111,6 +111,7 @@ def test_only_the_first_band_starts_with_the_change():
             visit=None,
             campaign=None,
             supernova=None,
+            series=False,
         ),
         bands=[Band(SERA, mezzo, ((L, 1),)), Band(mezzo, fine, ((L, 2),))],
     )

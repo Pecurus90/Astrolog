@@ -100,6 +100,24 @@ def test_each_setup_has_its_own_median_and_quartiles_at_the_zenith(world):
     ]
 
 
+def test_a_frame_out_of_focus_on_purpose_does_not_say_how_the_setup_sees(world):
+    """46.13.7: la stella sfocata conta nelle ore e nel cielo, non nella FWHM del setup."""
+    sky(world, shot(world))
+    larga = shot(world)
+    sky(world, larga, fwhm_zenith_arcsec=12.0, sqm=20.0)
+    world.conn.execute(
+        "UPDATE frames SET date_obs = '2026-10-12T21:30:00.000' WHERE id = ?", (larga,)
+    )
+    for id_, sfocata, attesa in (("a", None, 2), ("b", 0, 2), ("c", 1, 1)):
+        world.conn.execute(
+            "INSERT INTO announced_frames (id, filter_key, exposure_s, start_utc, defocused,"
+            " arrived_at) VALUES (?, '', 300, '2026-10-12T21:30:00.000Z', ?, 'x')",
+            (id_, sfocata),
+        )
+        found = dict(rows(world, "night_rig_measures", "key, measured"))
+        assert (found["fwhm_zenith_arcsec"], found["sqm_dark"]) == (attesa, 2)
+
+
 def test_frames_without_airmass_stay_out_and_are_counted(world):
     """Mai dentro col loro valore grezzo: la pagina dice quanti sono."""
     sky(world, shot(world))

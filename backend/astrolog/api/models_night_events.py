@@ -50,6 +50,16 @@ class SentFocus(BaseModel):
         return FocusRun(self.position, self.hfr, self.r2, self.filter, self.temp_c, tuple(points))
 
 
+class SentClock(BaseModel):
+    """N.I.N.A.'s clock against a time server's; every field null: not measured."""
+
+    error_s: Number = Field(
+        default=None, alias="errore_s", description="The computer's hour less the server's."
+    )
+    precision_s: Positive = Field(default=None, alias="precisione_s")
+    vote: Text = Field(default=None, alias="voto", description="Shown, never judged.")
+
+
 class SentEvent(BaseModel):
     """Body of `POST /stanotte/stato`: what happened to N.I.N.A.'s sequence."""
 
@@ -83,6 +93,11 @@ class SentEvent(BaseModel):
     focus: Annotated[SentFocus | None, BeforeValidator(group)] = Field(
         default=None, alias="fuoco", description="Of `messa_a_fuoco` alone."
     )
+    clock: Annotated[SentClock | None, BeforeValidator(group)] = Field(
+        default=None,
+        alias="orologio",
+        description="Of `orologio` alone, one each start; it may come after the sequence's end.",
+    )
     step: Text = Field(
         default=None,
         alias="passo",
@@ -101,9 +116,18 @@ class SentEvent(BaseModel):
 
     def event(self) -> NightEvent:
         """The row to keep, arrived now."""
-        said = self.model_dump(exclude={"night_id", "focus", *_STEP_FIELDS})
+        said = self.model_dump(exclude={"night_id", "focus", "clock", *_STEP_FIELDS})
+        clock = self.clock or SentClock()
         focus = self.focus.run().text() if self.focus else None
-        return NightEvent(**said, night_date=self.night_id, focus_json=focus, arrived_at=now_iso())
+        return NightEvent(
+            **said,
+            night_date=self.night_id,
+            focus_json=focus,
+            clock_error_s=clock.error_s,
+            clock_precision_s=clock.precision_s,
+            clock_vote=clock.vote,
+            arrived_at=now_iso(),
+        )
 
     def finished_step(self) -> NightStep | None:
         """The finished step this event tells; None: it is another event."""

@@ -1196,7 +1196,14 @@ nella pagina della camera sul sito di chi la fa; gli elettroni per ADU copiali c
 efficienza e pozzo pieno: li prende dal nome del sensore, o dalla sua misura. Il plugin di N.I.N.A. manda altri numeri da
 solo, e quelli che scrivi tu vincono. Finche' ne manca uno la
 pagina ti dice quale: intanto tiene la posa corta e lascia fuori le stelle luminose. Cercata per nome, una stella
-troppo luminosa per il tuo setup lo dice.
+troppo luminosa per il tuo setup lo dice. Nelle serie lunghe (transiti, minimi, variabili veloci, campagne da seguire) una
+stella che satura in meno di mezzo minuto la si riprende meglio **sfocata**: l'app lo chiede al plugin, che decide di quanto
+guardando l'ultimo autofocus, e poi misura la posa sulla stella vera. Quei frame hanno stelle larghe apposta e non contano
+quando l'app guarda quanto sono nitide le tue immagini.
+
+**L'ora del computer.** Un transito o un minimo valgono per l'ora in cui succedono, e un asteroide veloce per il posto in cui
+sta a quell'ora. A ogni avvio della sequenza il plugin misura di quanto sbaglia l'orologio del PC: lo trovi nel diario della
+notte, e se e' troppo per un oggetto c'e' scritto *ora non affidabile per* e il suo nome.
 
 **Aggiungi oggetto.** Scrivi un nome, come *Algol* o *U Cep*. Se stanotte il suo minimo ci sta entra
 nel piano; se no la pagina ti dice perche' e quando capita il prossimo che riesci a riprendere

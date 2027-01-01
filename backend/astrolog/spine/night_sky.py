@@ -198,6 +198,14 @@ class Candidate:
     visit: Visit | None = None  # Ricerca: a pulsating variable, due tonight
     campaign: Campaign | None = None  # Ricerca: a star the AAVSO asks for
     supernova: Supernova | None = None  # Ricerca: one due tonight
+    defocus: bool = False  # Ricerca: in focus it fills its pixel too soon for a series
+
+    @property
+    def series(self) -> bool:
+        """A series through one filter, its exposure measured on the star by N.I.N.A.; not a few
+        frames, nor a project."""
+        fast = self.visit is not None and self.visit.tonight is None
+        return self.event is not None or fast or bool(self.campaign and self.campaign.series)
 
     @property
     def free(self) -> Moving | Visit | Campaign | Supernova | None:

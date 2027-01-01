@@ -310,7 +310,8 @@ def _solo_sicuri(db, key):
 
 
 def test_no_kind_fills_the_pixel_without_measured_frames(db):
-    """Le luminose restano fuori, le altre hanno la posa che la formula regge."""
+    """Ogni posa sta in cio' che la formula regge; una luminosa resta fuori se non e' una serie, che
+    N.I.N.A. puo' sfocare."""
     _, key = _vero(db, ("V", "OTHER"), ("B", "B"), ("R", "R"))
     for nome, mag in (("chiara", 9.0), ("giusta", 12.0)):
         _stella(db, nome, MEZZANOTTE, dove=CIRCOMPOLARE, mag_max=mag, mag_min=mag + 0.5)
@@ -330,7 +331,9 @@ def test_no_kind_fills_the_pixel_without_measured_frames(db):
         mag = 9.0 if c.name.startswith("chiara") else 12.0
         assert posa <= portata.fills_s(mag), c.name
     # un NEO non ha curva ne' scintillazione: la sua posa scende sotto i dieci secondi
-    assert set(visti) == {"giusta", "giusta b", "giusta M", "giusta c", "giusta neo", "chiara neo"}
+    serie = {"chiara", "giusta", "giusta b", "giusta c"}  # in R la chiara regge 1,6 s
+    assert set(visti) == serie | {"giusta M", "giusta neo", "chiara neo"}
+    assert visti["chiara"] == 2
 
 
 def test_a_bright_comet_keeps_a_second(db):
@@ -399,11 +402,11 @@ def test_a_star_too_bright_is_said_whatever_it_is(db):
         # fra 11 e 15, in mezzo al calo: stanotte al piu' 13,6, che in R valgono 12,6
         ({"fase": 0.5}, ("L", "R"), {"R": 12.7}, True),
         ({"fase": 0.5}, ("L", "R"), {"R": 12.5, "L": 20.0}, False),
-        # una veloce passa per tutto il suo ciclo: conta il massimo, e il filtro e' il primo
+        # una veloce passa per tutto il suo ciclo: conta il massimo, e si puo' sfocare: 2 s
         ({"type": "HADS", "periodo": 0.1, "fase": 0.5, "mag_max": 10.0, "mag_min": 14.0},
-         ("L", "R"), {"L": 10.1}, True),
+         ("L", "R"), {"L": 11.8}, True),
         ({"type": "HADS", "periodo": 0.1, "fase": 0.5, "mag_max": 10.0, "mag_min": 14.0},
-         ("L", "R"), {"L": 9.9, "R": 20.0}, False),
+         ("L", "R"), {"L": 11.7, "R": 20.0}, False),
         ({}, ("HA",), {"HA": 20.0}, False),  # senza un filtro adatto non si giudica
     ],
 )  # fmt: skip

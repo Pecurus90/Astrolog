@@ -432,9 +432,10 @@ def _candidate(night: Night, x: _Seen, glass: Filter, reach: Reach) -> Candidate
     if isinstance(event, Miss):
         return event
     series_s = (event.last - event.first).total_seconds()
-    exposure = research_exposure.start_exposure(reach, x.row["mag_max"], x.row["mag_min"], series_s)
+    bright, soft = x.row["mag_max"], not event.flip  # a flip focuses again
+    exposure = research_exposure.start_exposure(reach, bright, x.row["mag_min"], series_s, soft)
     if exposure is None:
-        if research_exposure.too_bright(reach, x.row["mag_max"]):
+        if research_exposure.too_bright(reach, bright, soft):
             return Miss.BRIGHT
         return Miss.SHORT if research_exposure.too_short(series_s) else Miss.FAINT
     bins = research_exposure.binning(reach)
@@ -443,7 +444,7 @@ def _candidate(night: Night, x: _Seen, glass: Filter, reach: Reach) -> Candidate
     return Candidate(
         row["id"], x.cycle, 1, row["name"], row["ra_deg"], row["dec_deg"], (line,), (),
         up, walled, roofed, (up & night.dark)[:, None], x.transit, closes=False, alt=x.alt,
-        event=event, kind=row["kind"],
+        event=event, kind=row["kind"], defocus=soft and research_exposure.defocus(reach, bright),
     )  # fmt: skip
 
 

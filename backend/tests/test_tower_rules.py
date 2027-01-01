@@ -146,7 +146,18 @@ def test_the_whole_card_in_the_site_s_zone():
                   guide_dec_arcsec=0.3, sensor_temp_c=-10.0)]  # fmt: skip
     carta = jsonable_encoder(api_tower._card(_carta(_t(21, 21, 59), pose, [errore, avviso]), None))
     niente = dict.fromkeys(
-        ("object", "instruction", "reason", "device", "outcome", "hfr_px", "position")
+        (
+            "object",
+            "instruction",
+            "reason",
+            "device",
+            "outcome",
+            "hfr_px",
+            "position",
+            "clock_error_s",
+            "clock_precision_s",
+            "clock_vote",
+        )
     )
     assert carta == {
         "setup_id": 1, "name": "FRA400", "site": "Casa", "night": "2026-12-12", "tonight": True,
@@ -179,11 +190,14 @@ def test_the_whole_card_in_the_site_s_zone():
             "at": "2026-12-12T21:30:00+01:00", "kind": "dispositivo_scollegato",
             "level": "errore", "object": "M 31", "instruction": "Centra", "reason": "cavo",
             "device": "camera", "outcome": "boh", "hfr_px": None, "position": None,
+            "clock_error_s": None,
+            "clock_precision_s": None, "clock_vote": None, "clock_unreliable": [],
         },
         "live": False,
         **dict.fromkeys(("closed_at", "waits_until", "star_lost_at", "exposure", "guide", "focus",
                          "gear", "gear_at", "picture")),
         "last_warning": {**niente, "at": "2026-12-12T21:40:00+01:00", "kind": "di_domani",
+                         "clock_unreliable": [],
                          "level": "avviso"},
     }  # fmt: skip
 

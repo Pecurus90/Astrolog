@@ -572,7 +572,9 @@ describe("distanza ed estensione", () => {
 
 describe("il diario della notte salvata", () => {
   const riga = { level: null, object: null, instruction: null, reason: null, device: null }
-  const flip = { ...riga, outcome: null, hfr_px: null, position: null, setup_id: 1 }
+  const orologio = { clock_error_s: null, clock_precision_s: null, clock_vote: null }
+  const altro = { outcome: null, hfr_px: null, position: null, clock_unreliable: [] }
+  const flip = { ...riga, ...orologio, ...altro, setup_id: 1 }
   const corpo = {
     setups: [{ setup_id: 1, name: "FRA400" }],
     entries: [{ ...flip, at: "2026-11-18T23:10:00+01:00", kind: "flip" }],

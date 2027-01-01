@@ -2563,6 +2563,7 @@ CREATE TABLE announced_frames (
   guide_ra_arcsec  REAL,             -- i due assi; NULL: il plugin non li dice
   guide_dec_arcsec REAL,
   median_adu       REAL,             -- il fondo: la mediana di N.I.N.A., ADU
+  defocused        INTEGER CHECK (defocused IN (0, 1)),  -- sfocata apposta (stella luminosa); NULL: non detto
   arrived_at       TEXT NOT NULL
 ) STRICT;
 CREATE INDEX announced_frames_project ON announced_frames (project_id);  -- DELETE di un progetto
@@ -2615,6 +2616,9 @@ CREATE TABLE night_events (
   device       TEXT,             -- scollegato: 'camera', 'montatura', ...
   outcome      TEXT,             -- di una sequenza finita: 'completata', 'fermata'
   focus_json   TEXT CHECK (json_valid(focus_json)),  -- `focus_run.FocusRun`; NULL: non e' un fuoco
+  clock_error_s     REAL,        -- di un 'orologio': l'ora del computer meno quella del server; NULL: non misurata
+  clock_precision_s REAL,        -- mezzo viaggio della domanda
+  clock_vote   TEXT,             -- com'e' scritto: 'ottimo', ..., 'insufficiente'
   arrived_at   TEXT NOT NULL
 ) STRICT;
 CREATE INDEX night_events_project ON night_events (project_id);  -- DELETE di un progetto

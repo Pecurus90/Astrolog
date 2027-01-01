@@ -124,7 +124,10 @@ mono). `spine/research_formula.py`; prove `backend/tests/test_research_formula.p
 - **Stelle rosse**: una gigante fredda in R e in I e' piu' luminosa di quanto dice la sua V: 1,0 e 2,4 magnitudini piu' di una
   stella comune (Mamajek, K0V contro 3060 K), 1,2 nei pixel rossi di una camera a colori, 1,6 senza filtro. Conta qualunque tipo fra quelli che l'AAVSO
   scrive («ZAND+SR», «LB», «SR:»). Vale anche coi frame misurati.
-- **Troppo luminosa**: satura sotto i 10 s. Cercata per nome la pagina lo dice, di ogni tipo; troppo debole e troppo breve hanno la loro frase.
+- **Sfocatura** (46.13.7): una serie che satura prima di 30 s (AAVSO 2022: serie da 30 s a 5 min) chiede al plugin di sfocare, mai col
+  flip (rifa' il fuoco). La posa del piano regge anche a fuoco, da 2 s in su': il plugin sfoca solo se sa di quanto. I frame sfocati
+  (`announced_frames.defocused`) non dicono FWHM, portata, guida ne' raffiche tipiche del setup.
+- **Troppo luminosa**: satura sotto i 10 s, o sotto i 2 s in una serie che si puo' sfocare. Cercata per nome la pagina lo dice, di ogni tipo; troppo debole e troppo breve hanno la loro frase.
 - **Limiti noti**: il confronto si fa sulla stella misurata, non su una stella piu' luminosa nello stesso campo; i numeri presi per difetto
   non coprono un convertitore sotto 512 elettroni, un pozzo sotto il 70% del convertitore, ne' un telescopio oltre 284 mm senza focale.
 

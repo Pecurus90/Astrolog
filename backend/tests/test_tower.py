@@ -2,6 +2,7 @@
 chiesto, i frame annunciati, gli eventi. Solo lettura."""
 
 import datetime as dt
+import json
 from dataclasses import fields, replace
 from types import SimpleNamespace
 
@@ -14,8 +15,9 @@ from astrolog.api import tower as api_tower
 from astrolog.api.models_night_plan import PluginAsk
 from astrolog.clock import iso_z, parse_iso
 from astrolog.db.connect import connect
-from astrolog.spine import asked_plan, night_setup, tower, tower_charts
+from astrolog.spine import night_answer, night_setup, rigs, tower, tower_charts
 from astrolog.spine.asked_plan import AskedRow
+from astrolog.spine.night_sky import Candidate
 from group_bench import luogo
 from night_bench import M31, NGC7000, nella_ruota, progetto, riga, setup
 
@@ -320,13 +322,70 @@ def test_after_the_last_block_it_closes_and_gives_no_false_alarm(banco):
 
 
 def test_a_transit_starts_when_the_plugin_was_told(banco, monkeypatch):
-    """Il cambio di un transito sta prima di `inizio`, in `preparazione`."""
+    """Il cambio di una serie sta prima di `inizio`, in `preparazione`."""
     rig = _due_oggetti(banco.conn)
     normale = banco.piano(rig)["blocchi"][0]["inizio"]
     assert _utc(banco.scheda()["next"][0]["at"]) == _utc(normale)
-    monkeypatch.setattr(asked_plan, "TRANSIT", "oggetto")
+    monkeypatch.setattr(Candidate, "series", True)
+    monkeypatch.setattr(night_answer, "_trials", lambda p: dt.timedelta())
+    monkeypatch.setattr(night_answer, "_measured", lambda *_: {})
     banco.piano(rig)
     assert _utc(banco.scheda()["next"][0]["at"]) == _utc(normale) + SCARTO
+
+
+def _blocchi(conn, *blocchi):
+    """Il piano chiesto, coi blocchi della Ricerca detti qui: tipo, nome, inizio."""
+    scritti = [
+        {"kind": t, "name": n, "start": f"2026-12-12T{a}:00:00.000Z", "flip_at": None, "rows": [],
+         "end": f"2026-12-12T{a}:30:00.000Z", "curve": []} for t, n, a in blocchi
+    ]  # fmt: skip
+    conn.execute("UPDATE asked_plans SET blocks_json = ?", (json.dumps(scritti),))
+
+
+def test_a_clock_off_says_whose_hour_it_spoils(banco):
+    """46.13.7: dopo la fine, o dopo lo Start seguente, conta l'ora della misura e non l'arrivo."""
+    rig = _due_oggetti(banco.conn)
+    banco.piano(rig)
+    _blocchi(
+        banco.conn, ("transito", "X-1b", 19), ("minimo", "RZ Cas", 21), ("oggetto", "M 31", 22)
+    )
+    banco.evento(rig, "2026-12-12T18:30:00.000Z", "sequenza_avviata")
+    banco.evento(rig, "2026-12-12T20:10:00.000Z", "sequenza_finita", esito="fermata")
+    prima = banco.scheda()
+    buono = {"errore_s": -0.2, "precisione_s": 0.02, "voto": "sufficiente"}
+    male = {"errore_s": 12.4, "precisione_s": 0.02, "voto": "insufficiente"}
+    banco.evento(rig, "2026-12-12T20:20:00.000Z", "orologio", orologio=buono)
+    banco.evento(rig, "2026-12-12T18:31:00.000Z", "orologio", "avviso", orologio=male)
+    dopo = banco.scheda()
+    assert (dopo["state"], dopo["since"]) == (prima["state"], prima["since"])
+    assert dopo["state"] == "stopped"
+    righe = [e for e in banco.torre()["diary"] if e["kind"] == "orologio"]
+    assert [(e["clock_error_s"], e["clock_vote"], e["clock_unreliable"]) for e in righe] == [
+        (-0.2, "sufficiente", []),
+        (12.4, "insufficiente", ["X-1b"]),
+    ]
+    assert dopo["last_warning"]["clock_unreliable"] == ["X-1b"]
+
+
+def test_a_clock_not_measured_spoils_nothing(banco):
+    rig = _due_oggetti(banco.conn)
+    banco.piano(rig)
+    _blocchi(banco.conn, ("transito", "X-1b", 19))
+    niente = dict.fromkeys(("errore_s", "precisione_s", "voto"))
+    banco.evento(rig, "2026-12-12T18:31:00.000Z", "orologio", "avviso", orologio=niente)
+    (riga,) = banco.torre()["diary"]
+    assert (riga["clock_error_s"], riga["clock_unreliable"]) == (None, [])
+
+
+def test_a_neo_s_clock_is_judged_on_the_setup_s_pixel(banco, monkeypatch):
+    rig = _due_oggetti(banco.conn)
+    banco.piano(rig)
+    _blocchi(banco.conn, ("neo", "2027 AB", 19))
+    misura = {"errore_s": 0.3, "precisione_s": None, "voto": "x"}
+    banco.evento(rig, "2026-12-12T18:31:00.000Z", "orologio", orologio=misura)
+    for scala, chi in ((1.4, ["2027 AB"]), (1.6, [])):  # un decimo di pixel: 0,28 e 0,32 s
+        monkeypatch.setattr(rigs, "written_scale", lambda *_, s=scala: s)
+        assert banco.torre()["diary"][0]["clock_unreliable"] == chi
 
 
 def test_tomorrow_s_plan_asked_tonight_leaves_tonight_s_running(banco):

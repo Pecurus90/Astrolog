@@ -413,7 +413,7 @@ def test_the_exposure_of_measured_frames_asks_for_both_magnitudes(db, monkeypatc
     (c,) = _notte(db, key).candidates
     e, riga = c.event, c.lines[0]
     evento_s, blocco_s = ((z - a).total_seconds() for a, z in ((e.first, e.last), (e.start, e.end)))
-    assert chieste == [(portata, *e.magnitudes, evento_s)]
+    assert chieste == [(portata, *e.magnitudes, evento_s, True)]
     assert e.computed is True
     assert riga == Line(
         riga.filter_key, "L", MoonBand.BROAD, 42.0, 2,
@@ -629,11 +629,12 @@ def test_the_plugin_reads_a_research_night(app):
     (b,) = piano["blocchi"]
     assert (b["tipo"], b["nome"], b["progetto_id"]) == ("minimo", "RZ Cas", None)
     assert (b["guida"], b["flip"]) == (True, False)
+    assert (b["picco_pct"], b["sfocare"]) == (45, False)
     assert (b["ra_deg"], b["dec_deg"]) == (300, 80)
     (fascia,) = b["fasce"]
     assert fascia["righe"] == [{"posa_s": 60, "binning": 1, "pose_per_giro": 1, "filtro": "L"}]
     durata = _istante(b["fine"]) - _istante(b["inizio"])
-    assert dt.timedelta(hours=5, minutes=6) <= durata <= dt.timedelta(hours=5, minutes=16)
+    assert dt.timedelta(hours=5) <= durata <= dt.timedelta(hours=5, minutes=10)
     (avviso,) = piano["avvisi"]
     assert avviso.startswith("Posa dai dati del setup, 60 s al massimo")
     assert client.post(PIANO, json={"setup_id": rig}).status_code == 422  # niente progetti

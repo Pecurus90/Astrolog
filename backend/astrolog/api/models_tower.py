@@ -22,6 +22,14 @@ class TowerEntry(BaseModel):
     outcome: str | None
     hfr_px: float | None = Field(description="Of an autofocus: the curve's at its position.")
     position: float | None = Field(description="Of an autofocus: the position chosen.")
+    clock_error_s: float | None = Field(
+        description="Of N.I.N.A.'s clock: the computer's hour less the server's; null: unmeasured."
+    )
+    clock_precision_s: float | None
+    clock_vote: str | None = Field(description="The plugin's `voto` of the clock.")
+    clock_unreliable: list[str] = Field(
+        description="The night's objects whose hour this clock makes unreliable."
+    )
 
 
 class DiaryEntry(TowerEntry):

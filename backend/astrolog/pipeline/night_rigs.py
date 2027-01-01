@@ -44,7 +44,8 @@ def write(conn: sqlite3.Connection, frames: Iterable[sqlite3.Row]) -> None:
         total[0] += 1
         total[1] += seconds or 0.0
         total[2] += seconds is None
-        for key in (RigMeasure.FWHM, RigMeasure.HFD, RigMeasure.ECCENTRICITY):
+        sharp = (RigMeasure.FWHM, RigMeasure.HFD, RigMeasure.ECCENTRICITY)
+        for key in sharp if row["focused"] else ():  # wide on purpose: not how the setup sees
             if row[key] is not None:
                 values[of, key].append(row[key])
             elif key in _RAW and row[_RAW[key]] is not None:
