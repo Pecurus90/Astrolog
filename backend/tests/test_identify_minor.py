@@ -13,6 +13,7 @@ from astrolog import units
 from astrolog.ephemeris.minor import MinorSeen
 from astrolog.ephemeris.mpc import Kind
 from astrolog.spine import body_names, identify, object_answer
+from astrolog.spine import declarations as decl
 from astrolog.spine import identify_bodies as corpi
 from astrolog.spine import identify_decide as decide
 from astrolog.spine.declarations import UnknownTargetError
@@ -372,6 +373,29 @@ def test_a_name_passed_through_does_not_rename_where_the_answer_ends(archivio, c
     invalidate(archivio, [frame], StageName.IDENTIFY)
     corri(archivio)
     assert _insieme(archivio, frame, c_e) == (chiave, nome)
+
+
+def test_a_chain_of_corrections_is_a_ring_only_if_it_comes_back(archivio):
+    """Un anello che gira altrove finisce lo stesso, e non e' il ritorno di chi domanda."""
+    for da, a in (("B", "C"), ("C", "D"), ("X", "Y"), ("Y", "Z"), ("Z", "Y")):
+        decl.write_declaration(
+            archivio, decl.EntityType.OBJECT, da, object_answer.CORRECTION, f"name:{a}"
+        )
+    torna = object_answer._leads_back
+    assert (torna(archivio, "B", "D"), torna(archivio, "B", "C")) == (True, True)
+    assert (torna(archivio, "B", "A"), torna(archivio, "D", "B")) == (False, False)
+    assert torna(archivio, "X", "A") is False
+
+
+def test_the_spelling_of_a_second_thought_carries_its_own_hour(archivio):
+    ora = "2027-01-01T10:00:00Z"
+    object_answer.correct_object(archivio, CHIAVE, name="Mia", now="2027-01-01T09:00:00Z")
+    object_answer.correct_object(archivio, "Mia", name=ASIAIR, now=ora)
+    riga = archivio.execute(
+        "SELECT value, created_at FROM declarations WHERE entity_key = ? AND field = 'correction'",
+        (CHIAVE,),
+    ).fetchone()
+    assert tuple(riga) == (f"name:{ASIAIR}", ora)
 
 
 def test_a_comet_put_out_shows_no_palette_word(archivio):
