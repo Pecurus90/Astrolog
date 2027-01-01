@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17043 (funzioni 5116, componenti 902, costanti 3515, classi 1220, metodi 273, tipi 700, regole 5317).
+Voci: 17044 (funzioni 5117, componenti 902, costanti 3515, classi 1220, metodi 273, tipi 700, regole 5317).
 
 ## backend/astrolog/__main__.py
 
@@ -10577,6 +10577,7 @@ Voci: 17043 (funzioni 5116, componenti 902, costanti 3515, classi 1220, metodi 2
 - `posizione` funzione: Dove sta un valore sulla scala comune di *A confronto*, in %.
 - `quartili` funzione: Il primo e il terzo quartile, col trattino lungo fra i due.
 - `quartiliDellaCurvatura` funzione: I quartili della curvatura, in px e in \u2033 come la mediana.
+- `rapporto` funzione: a signal to noise ratio, decimals where a whole number would read 0
 - `scritto` funzione: Il valore di una misura per lo schermo, o la lineetta.
 - `statistica` funzione: the statistics (median, quartiles, trend, verdict) of one measure in a frame set
 - `tintaDi` funzione: Il colore del filtro (tema.js `tinta`): l'ignoto e' un filo tratteggiato, senza filtro il tenue, piu' righe sono strisce oblique.

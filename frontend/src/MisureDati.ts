@@ -34,6 +34,8 @@ export type Tipo = "notte" | "oggetto"
 
 // a measure value rounded to a whole number
 const intero = (v: number) => numero(Math.round(v))
+// a signal to noise ratio, decimals where a whole number would read 0
+const rapporto = (v: number) => decimali(v, v >= 10 ? 0 : v >= 1 ? 1 : 2)
 // a value with d decimals and a plus sign when positive
 const conSegno = (v: number, d: number) => `${v >= 0.005 ? "+" : ""}${decimali(v, d)}`
 
@@ -46,13 +48,13 @@ const FORMATI: Record<string, (v: number) => string> = {
   hfd_px: (v) => `${decimali(v, 1)} px`,
   stars: intero,
   saturated: intero,
-  snr: intero,
+  snr: rapporto,
   psf_count: intero,
   kept: intero,
   shape_stars: intero,
   trails: intero,
   calibration_stars: intero,
-  psf_snr: intero,
+  psf_snr: rapporto,
   psf_residual_sigma: (v) => decimali(v, 3),
   ceiling_adu: (v) => `${intero(v)} ADU`,
   sky_adu: (v) => `${intero(v)} ADU`,

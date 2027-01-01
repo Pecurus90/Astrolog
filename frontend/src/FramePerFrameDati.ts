@@ -94,7 +94,7 @@ export function scala(insiemi: (Insieme | undefined)[], chiave: string): [number
 }
 
 // Measures written as whole numbers on the chart axis.
-const INTERI = new Set(["stars", "snr", "background_adu", "noise_adu", "hfd_tilt_pct"])
+const INTERI = new Set(["stars", "background_adu", "noise_adu", "hfd_tilt_pct"])
 // Measures written with two decimals on the chart axis.
 const DUE = new Set(["eccentricity", "airmass"])
 
@@ -106,7 +106,7 @@ const DELLE_TESSERE = new Set([
 
 /** Un numero sull'asse: le tessere senza unita' (tavola `fAx`), le altre misure con la loro. */
 export function sullAsse(chiave: string, v: number): string {
-  if (!DELLE_TESSERE.has(chiave)) return scritto(chiave, v)
+  if (!DELLE_TESSERE.has(chiave) || chiave === "snr") return scritto(chiave, v)
   if (INTERI.has(chiave)) return numero(Math.round(v))
   return decimali(v, DUE.has(chiave) ? 2 : 1)
 }

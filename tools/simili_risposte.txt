@@ -26814,3 +26814,13 @@ backend/astrolog/spine/backup.py _still_asked -> backend/astrolog/spine/signatur
 backend/astrolog/spine/backup.py _still_asked -> backend/astrolog/spine/object_answer.py correct_object: diversa perche' dice solo se una risposta del backup e' ancora chiesta; non scrive niente
 backend/astrolog/spine/backup.py _still_asked -> backend/astrolog/spine/declarations.py forget: diversa perche' dice solo se una risposta del backup e' ancora chiesta; non scrive niente
 backend/astrolog/spine/backup.py _still_asked -> backend/astrolog/spine/rigs.py carry_declarations: diversa perche' dice solo se una risposta del backup e' ancora chiesta; non scrive niente
+frontend/src/FramePerFrameDati.ts sullAsse -> frontend/src/TorreParole.ts chiave: diversa perche' scrive un numero sull'asse del grafico di una misura
+frontend/src/FramePerFrameDati.ts sullAsse -> frontend/src/MisureDati.ts chiaveDi: diversa perche' scrive un numero sull'asse del grafico di una misura
+frontend/src/FramePerFrameDati.ts sullAsse -> frontend/src/MisureDeiFrame.tsx valore: diversa perche' scrive un numero sull'asse del grafico di una misura
+frontend/src/FramePerFrameDati.ts sullAsse -> frontend/src/ImpostazioniSitiBordi.tsx Nota: diversa perche' scrive un numero sull'asse del grafico di una misura
+frontend/src/FramePerFrameDati.ts sullAsse -> frontend/src/abbinamento.ts tieniLaChiave: diversa perche' scrive un numero sull'asse del grafico di una misura
+frontend/src/MisureDati.ts rapporto -> frontend/src/RicercaDati.ts filtriNelRapporto: diversa perche' scrive un rapporto segnale rumore, coi decimali se piccolo
+frontend/src/MisureDati.ts rapporto -> frontend/src/PlannerSolareTesti.ts voceDelRapporto: diversa perche' scrive un rapporto segnale rumore, coi decimali se piccolo
+frontend/src/MisureDati.ts rapporto -> frontend/src/contiDelSetup.ts PX: diversa perche' scrive un rapporto segnale rumore, coi decimali se piccolo
+frontend/src/MisureDati.ts rapporto -> backend/astrolog/pipeline/detect.py detect: diversa perche' scrive un rapporto segnale rumore, coi decimali se piccolo
+frontend/src/MisureDati.ts rapporto -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' scrive un rapporto segnale rumore, coi decimali se piccolo

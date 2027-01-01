@@ -155,6 +155,16 @@ describe("ogni misura si scrive come la tavola", () => {
     expect(scritto("snr", undefined)).toBe("—")
   })
 
+  it("un SNR piccolo porta i decimali: 0,5 non si legge 0", () => {
+    expect([0.0672, 0.5, 3.26, 12.3].map((v) => scritto("snr", v))).toEqual([
+      "0,07",
+      "0,50",
+      "3,3",
+      "12",
+    ])
+    expect(scritto("psf_snr", 0.0672)).toBe("0,07")
+  })
+
   it("il segno piu' solo da mezzo centesimo in su; i negativi col loro meno", () => {
     expect(scritto("off_axis_px", 0.004)).toBe("0,00 px")
     expect(scritto("off_axis_px", 0)).toBe("0,00 px")
