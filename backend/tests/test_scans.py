@@ -5,8 +5,10 @@ regola e' sul raggruppamento, non sulla lettura dei file."""
 import json
 from types import SimpleNamespace
 
+from astrolog.api import scan_history as route
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
+from astrolog.pipeline import scan_history
 from astrolog.pipeline.board import StageRecord
 from astrolog.pipeline.board import State as WorkerState
 from astrolog.spine.stages import StageName
@@ -87,6 +89,19 @@ def test_scansiona_on_two_folders_is_one_scan(client_vuoto, db_path):
         {"reason": "duplicates", "count": 4},
         {"reason": "calibration", "count": 4},
     ]
+
+
+def test_the_card_says_the_files_no_longer_there_moves_aside(client_vuoto, db_path):
+    conn = connect(db_path)
+    a = _folder(conn, "D:/Astro")
+    scan = _run(conn, a, gone=3)
+    conn.execute("INSERT INTO pipeline_moves VALUES (?, 'a.fits', 'b/a.fits')", (scan,))
+    conn.commit()
+    assert _scans(client_vuoto)["items"][0]["gone"] == 2
+    state = SimpleNamespace(board=Tabellone(WorkerState.IDLE))
+    gesture = scan_history.one(conn, scan, None)
+    conn.close()
+    assert gesture is not None and route._out(state, gesture, None, newest=True).gone == 2
 
 
 def test_the_newest_scan_comes_first(client_vuoto, db_path):

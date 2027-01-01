@@ -8,6 +8,8 @@ import shutil
 import pytest
 
 from astrolog import frame_previews
+from astrolog.api import review_write
+from astrolog.api.models_review_apply import ReviewApply
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.pipeline import changes, scan, scan_history, walk
@@ -299,7 +301,8 @@ def test_the_object_with_more_frames_lost_comes_first(world):
 def test_an_answer_keeps_its_instant_and_only_a_change_recounts(world):
     world.lose(0)
     world.scan()
-    gone.answer(world.conn, "open:m31", HoursAnswer.DROP, "ora")
+    body = ReviewApply.model_validate({"gone": [{"key": "open:m31", "answer": "drop"}]})
+    assert review_write._answer_gone(world.conn, body, "ora") == 1
     sql = "SELECT created_at FROM declarations WHERE field = 'hours'"
     assert one(world.conn, sql) == "ora"
     assert [aside.mark(world.conn), aside.mark(world.conn)] == [True, False]
