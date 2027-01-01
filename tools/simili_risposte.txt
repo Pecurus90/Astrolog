@@ -25797,3 +25797,84 @@ backend/astrolog/vocab/object_label.py without_panel -> backend/astrolog/spine/n
 backend/astrolog/vocab/object_label.py without_panel -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' pulisce un nome scritto; quella legge gli obiettivi dei pannelli
 backend/astrolog/vocab/object_label.py without_panel -> backend/astrolog/api/models_archive.py ArchivePanel: diversa perche' pulisce un nome scritto; quella e' la forma di un pannello
 backend/astrolog/vocab/object_label.py without_panel -> backend/astrolog/spine/night_plan.py _asked: diversa perche' pulisce un nome scritto; quella filtra i candidati del piano
+backend/astrolog/spine/body_names.py builtin_name -> backend/astrolog/vocab/bodies.py is_builtin_slug: diversa perche' da' il nome di una chiave; quella dice solo se e' dell'app
+backend/astrolog/spine/body_names.py builtin_name -> backend/astrolog/vocab/bodies.py minor_of_slug: diversa perche' da' il nome a schermo; quella la designazione nella chiave, ed e' usata qui
+backend/astrolog/spine/body_names.py builtin_name -> backend/astrolog/vocab/bodies.py body_of_slug: diversa perche' da' il nome a schermo; quella il corpo nella chiave, ed e' usata qui
+backend/astrolog/spine/body_names.py builtin_name -> backend/astrolog/spine/identify_store.py object_by_slug: diversa perche' da' un nome anche senza oggetto; quella la riga dell'oggetto
+backend/astrolog/spine/body_names.py builtin_name -> backend/astrolog/vocab/bodies.py added_of_slug: diversa perche' da' il nome a schermo; quella la parte della chiave, ed e' usata qui
+backend/astrolog/spine/body_names.py show_as -> backend/astrolog/spine/identify_store.py name_owner: diversa perche' scrive il nome primario; quella legge di chi e' un nome
+backend/astrolog/spine/body_names.py show_as -> backend/astrolog/research/register.py _object: diversa perche' rinomina un oggetto dell'archivio; quella ne apre uno nel registro della Ricerca
+backend/astrolog/spine/body_names.py show_as -> backend/astrolog/spine/identify_store.py add_name: diversa perche' cambia il nome primario anche se c'e' gia'; quella aggiunge un nome e non tocca il primario
+backend/astrolog/spine/body_names.py show_as -> backend/astrolog/spine/body_names.py follow_language: diversa perche' mette il nome dell'utente a una cometa; quella traduce i nomi dei corpi
+backend/astrolog/spine/body_names.py show_as -> backend/astrolog/spine/identify_store.py object_by_name: diversa perche' scrive un nome; quella cerca un oggetto dal nome
+backend/astrolog/spine/identify.py _named_by_rule -> backend/astrolog/spine/object_candidates.py _proposals: diversa perche' applica una regola imparata a un frame; quella propone risposte a un gruppo
+backend/astrolog/spine/identify.py _as_the_user_said -> backend/astrolog/spine/identify.py _towards: diversa perche' segue tutta la catena; quella fa un passo, ed e' usata qui
+backend/astrolog/spine/identify.py _as_the_user_said -> backend/astrolog/spine/identify.py _to_minor_key: diversa perche' segue le correzioni; quella unisce le grafie di una cometa, ed e' usata qui
+backend/astrolog/spine/identify.py _as_the_user_said -> backend/astrolog/spine/identify.py _one_frame: diversa perche' e' un passo della decisione; quella la porta tutta, e la usa
+backend/astrolog/spine/identify.py _as_the_user_said -> backend/astrolog/spine/identify_link.py hang: diversa perche' decide; quella aggancia il frame all'oggetto
+backend/astrolog/spine/identify.py _as_the_user_said -> backend/astrolog/spine/identify.py _users: diversa perche' sceglie dove va la decisione; quella ne cambia solo il metodo
+backend/astrolog/spine/identify.py _towards -> backend/astrolog/spine/identify.py _to_minor_key: diversa perche' porta al bersaglio dell'utente; quella unisce le grafie di una cometa, ed e' usata qui
+backend/astrolog/spine/identify.py _towards -> backend/astrolog/spine/identify.py _as_the_user_said: diversa perche' fa un passo; quella segue la catena, e la usa
+backend/astrolog/spine/identify.py _towards -> backend/astrolog/spine/identify_link.py hang: diversa perche' cambia una decisione; quella scrive nel database
+backend/astrolog/spine/identify.py _towards -> backend/astrolog/spine/identify_link.py _name_it: diversa perche' cambia una decisione; quella scrive i nomi di un oggetto nuovo
+backend/astrolog/spine/identify.py _towards -> backend/astrolog/spine/identify_link.py entry_for: diversa perche' cambia una decisione; quella trova la voce di catalogo della decisione
+backend/astrolog/spine/identify.py _to_minor_key -> backend/astrolog/spine/identify.py _towards: diversa perche' unisce le grafie di una cometa; quella porta al bersaglio dell'utente, e la usa
+backend/astrolog/spine/identify.py _to_minor_key -> backend/astrolog/vocab/bodies.py minor_named: diversa perche' va dal nome alla chiave; quella dalla chiave al nome
+backend/astrolog/spine/identify.py _to_minor_key -> backend/astrolog/spine/identify_link.py hang: diversa perche' sceglie la chiave; quella aggancia il frame all'oggetto
+backend/astrolog/spine/identify.py _to_minor_key -> backend/astrolog/spine/identify.py _as_the_user_said: diversa perche' unisce le grafie; quella segue le correzioni, e la usa
+backend/astrolog/spine/identify.py _to_minor_key -> backend/astrolog/vocab/bodies.py minor_slug: diversa perche' lavora su una decisione; quella compone la chiave, ed e' usata qui
+backend/astrolog/spine/identify_link.py hang -> backend/astrolog/spine/identify_link.py _restate: diversa perche' aggancia e nomina; quella riscrive solo la certezza, ed e' usata qui
+backend/astrolog/spine/identify_link.py hang -> backend/astrolog/spine/identify.py _one_frame: diversa perche' scrive l'oggetto di una decisione gia' presa; quella la prende, e la usa
+backend/astrolog/spine/identify_link.py hang -> backend/astrolog/spine/identify.py _towards: diversa perche' scrive nel database; quella cambia una decisione
+backend/astrolog/spine/identify_link.py hang -> backend/astrolog/spine/identify.py _to_minor_key: diversa perche' scrive nel database; quella sceglie la chiave di una cometa
+backend/astrolog/spine/identify_link.py hang -> backend/astrolog/spine/identify_link.py _name_it: diversa perche' aggancia a un oggetto nuovo o vecchio; quella nomina il nuovo, ed e' usata qui
+backend/astrolog/spine/object_answer.py out_of_archive -> backend/astrolog/spine/object_answer.py OutOfArchive: diversa perche' legge i frame fuori; quella e' la forma di una riga
+backend/astrolog/spine/object_answer.py out_of_archive -> backend/astrolog/api/review_page.py _found_cards: diversa perche' conta i frame fuori; quella ne fa le schede, e la usa
+backend/astrolog/spine/object_answer.py out_of_archive -> backend/astrolog/catalog/lookup.py _by_key: diversa perche' raggruppa i frame fuori; quella legge una voce di catalogo
+backend/astrolog/spine/object_answer.py out_of_archive -> backend/astrolog/api/archive.py items_of: diversa perche' riguarda i frame fuori dall'archivio; quella le righe dell'Archivio
+backend/astrolog/spine/object_answer.py out_of_archive -> backend/astrolog/spine/archive_criteria.py _written: diversa perche' riguarda i frame fuori dall'archivio; quella le voci dei criteri
+backend/astrolog/spine/object_answer.py correct_object -> backend/astrolog/spine/object_answer.py declare_found: diversa perche' scrive la sola correzione; quella risponde a una scheda intera, e la usa
+backend/astrolog/spine/object_answer.py correct_object -> backend/astrolog/spine/object_answer.py correction_of: diversa perche' scrive la correzione; quella la legge
+backend/astrolog/spine/object_answer.py correct_object -> backend/astrolog/spine/object_answer.py made_without_catalog: diversa perche' scrive la correzione; quella legge se fu data senza catalogo
+backend/astrolog/spine/object_answer.py correct_object -> backend/astrolog/spine/object_answer.py declare_object: diversa perche' scrive la sola correzione; quella impara anche le regole, e la usa
+backend/astrolog/spine/object_answer.py correct_object -> backend/astrolog/spine/object_answer.py declare_not_an_object: diversa perche' porta a un altro oggetto; quella mette i frame fuori
+backend/astrolog/spine/object_answer.py _leads_back -> backend/astrolog/api/backup.py _home_zone: diversa perche' segue le correzioni in cerca di un anello; quella legge un fuso
+backend/astrolog/spine/object_answer.py _leads_back -> backend/astrolog/api/solar_projects.py _face: diversa perche' segue le correzioni; quella descrive un corpo del Sistema solare
+backend/astrolog/spine/object_answer.py _leads_back -> backend/astrolog/spine/announced_hours.py _end: diversa perche' segue le correzioni; quella da' la fine di un frame annunciato
+backend/astrolog/spine/object_answer.py _leads_back -> backend/astrolog/api/selection_starts.py StartRuleOut: diversa perche' segue le correzioni; quella e' la forma di una risposta
+backend/astrolog/spine/object_answer.py _leads_back -> backend/astrolog/api/selection_starts.py StartSetupOut: diversa perche' segue le correzioni; quella e' la forma di una risposta
+backend/astrolog/vocab/bodies.py key_of -> backend/astrolog/vocab/bodies.py minor_named: diversa perche' va dal nome alla chiave; quella dalla chiave al nome
+backend/astrolog/vocab/bodies.py key_of -> backend/astrolog/vocab/bodies.py minor_slug: diversa perche' prende un nome qualunque; quella una designazione, ed e' usata qui
+backend/astrolog/vocab/bodies.py key_of -> backend/astrolog/vocab/moving.py designation_of: diversa perche' da' una chiave per ogni nome; quella la designazione, ed e' usata qui
+backend/astrolog/vocab/bodies.py key_of -> backend/astrolog/spine/identify.py _to_minor_key: diversa perche' lavora su un nome senza database; quella su una decisione, con le orbite
+backend/astrolog/vocab/bodies.py key_of -> backend/astrolog/vocab/moving.py written_as: diversa perche' va dal nome alla chiave; quella dalla designazione al nome
+backend/astrolog/vocab/bodies.py minor_named -> backend/astrolog/vocab/bodies.py minor_slug: diversa perche' va dalla chiave al nome; quella compone la chiave
+backend/astrolog/vocab/bodies.py minor_named -> backend/astrolog/vocab/bodies.py minor_of_slug: diversa perche' da' un nome; quella la designazione, ed e' usata qui
+backend/astrolog/vocab/bodies.py minor_named -> backend/astrolog/vocab/bodies.py key_of: diversa perche' va dalla chiave al nome; quella dal nome alla chiave
+backend/astrolog/vocab/bodies.py minor_named -> backend/astrolog/spine/identify.py _to_minor_key: diversa perche' va dalla chiave al nome; quella dal nome alla chiave
+backend/astrolog/vocab/bodies.py minor_named -> backend/astrolog/spine/identify_store.py has_minor: diversa perche' compone un nome; quella guarda se c'e' l'orbita
+backend/astrolog/vocab/moving.py written_as -> backend/astrolog/vocab/moving.py designation_of: diversa perche' e' il verso opposto: dalla designazione al nome
+backend/astrolog/vocab/moving.py written_as -> backend/astrolog/vocab/bodies.py minor_named: diversa perche' scrive una designazione; quella sceglie fra questa e il nome scritto, e la usa
+backend/astrolog/vocab/moving.py written_as -> backend/astrolog/vocab/bodies.py minor_slug: diversa perche' fa un nome leggibile; quella una chiave
+backend/astrolog/vocab/moving.py written_as -> backend/astrolog/spine/identify_store.py has_minor: diversa perche' fa un nome; quella guarda se c'e' l'orbita
+backend/astrolog/vocab/moving.py written_as -> backend/astrolog/vocab/bodies.py key_of: diversa perche' va dalla designazione al nome; quella dal nome alla chiave
+backend/astrolog/spine/body_names.py builtin_name -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' va dalla chiave al nome; quella dal corpo alla chiave
+backend/astrolog/spine/identify_link.py _name_it -> backend/astrolog/spine/identify.py _towards: diversa perche' scrive i nomi di un oggetto nuovo; quella cambia una decisione
+backend/astrolog/spine/identify_link.py _name_it -> backend/astrolog/spine/identify_link.py hang: diversa perche' nomina un oggetto nuovo; quella aggancia il frame, e la usa
+backend/astrolog/spine/identify_link.py _name_it -> backend/astrolog/spine/identify.py _to_minor_key: diversa perche' scrive i nomi; quella sceglie la chiave di una cometa
+backend/astrolog/spine/identify_link.py _name_it -> backend/astrolog/spine/objects.py by_key: diversa perche' scrive i nomi; quella legge un oggetto
+backend/astrolog/spine/identify_link.py _name_it -> backend/astrolog/catalog/__init__.py NamedEntry: diversa perche' scrive i nomi; quella e' la forma di una voce di catalogo
+backend/astrolog/spine/identify_store.py free_name -> backend/astrolog/vocab/bodies.py key_of: diversa perche' libera un nome nel database; quella fa una chiave da un nome
+backend/astrolog/spine/identify_store.py free_name -> backend/astrolog/spine/frame_filter.py matrix_name: diversa perche' libera un nome di oggetto; quella da' il nome di un filtro a colori
+backend/astrolog/spine/identify_store.py free_name -> backend/astrolog/spine/identify.py _to_minor_key: diversa perche' libera un nome nel database; quella sceglie la chiave
+backend/astrolog/spine/identify_store.py free_name -> backend/astrolog/spine/body_names.py show_as: diversa perche' toglie una grafia a chi la porta soltanto; quella cambia il nome a schermo
+backend/astrolog/spine/identify_store.py free_name -> backend/astrolog/vocab/moving.py designation_of: diversa perche' libera un nome nel database; quella legge una designazione
+backend/astrolog/vocab/bodies.py key_of -> backend/astrolog/spine/identify_store.py free_name: diversa perche' fa una chiave da un nome; quella libera un nome nel database
+backend/astrolog/spine/identify.py _to_minor_key -> backend/astrolog/spine/identify_link.py _of_another_body: diversa perche' sceglie la chiave; quella dice se il nome dell'header e' di un altro corpo
+backend/astrolog/spine/identify_link.py hang -> backend/astrolog/spine/identify.py _users: diversa perche' scrive nel database; quella cambia il metodo di una decisione
+backend/astrolog/spine/identify_link.py _of_another_body -> backend/astrolog/spine/identify.py _to_minor_key: diversa perche' e' una domanda si' o no; quella cambia la decisione
+backend/astrolog/spine/identify_link.py _of_another_body -> backend/astrolog/spine/identify.py _towards: diversa perche' e' una domanda si' o no; quella cambia la decisione
+backend/astrolog/spine/identify_link.py _of_another_body -> backend/astrolog/spine/identify_link.py hang: diversa perche' guarda solo il nome; quella aggancia il frame, e la usa
+backend/astrolog/spine/identify_link.py _of_another_body -> backend/astrolog/spine/identify_decide.py _the_minor: diversa perche' guarda il nome a decisione presa; quella prende la decisione
+backend/astrolog/spine/identify_link.py _of_another_body -> backend/astrolog/spine/identify_decide.py Decision: diversa perche' e' una funzione; quella la forma di una decisione
+backend/astrolog/spine/identify_store.py free_name -> backend/astrolog/spine/identify_link.py _of_another_body: diversa perche' libera un nome nel database; quella guarda di chi e' il nome

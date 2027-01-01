@@ -23,7 +23,8 @@ _MOVING = re.compile(
 _NUMBERED_COMET = re.compile(r"^\s*0*(\d{1,4})([PDCI])(-[A-Z]{1,2}(?![a-z]))?", re.IGNORECASE)
 # Provisional comet designation: kind letter, year, half-month code, fragment ("C/2023 A3").
 _PROVISIONAL_COMET = re.compile(
-    r"^\s*([PDCXAI])[/\s_-]\s*(\d{4})[\s_-]*([A-Z]{1,2}\d{0,3})(-[A-Z]{1,2})?\b", re.IGNORECASE
+    r"^\s*([PDCXAI])[/\s_-]\s*(\d{4})[\s_-]*([A-Z]{1,2}\d{0,3})(-[A-Z]{1,2})?(?![0-9A-Za-z])",
+    re.IGNORECASE,
 )
 _NUMBERED_ASTEROID = re.compile(r"^\s*\(0*(\d{1,7})\)")  # asteroid number in brackets: "(4)"
 # Provisional asteroid designation, the whole name: year, two letters, number ("2023 DZ2").
@@ -44,6 +45,11 @@ def designation_of(name: str | None) -> str | None:
     if m := _PROVISIONAL_ASTEROID.match(name):
         return f"{m[1]} {m[2]}".upper()
     return None
+
+
+def written_as(designation: str) -> str:
+    """A designation as a name that reads back to it: a numbered asteroid wants its brackets."""
+    return f"({designation})" if designation.isdigit() else designation
 
 
 def is_moving_designation(name: str | None) -> bool:

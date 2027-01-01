@@ -150,6 +150,16 @@ def add_name(
     return True
 
 
+# A spelling an object only carries from the headers; the name it shows stays its own.
+_FREE_NAME = "DELETE FROM object_names WHERE name = ? AND is_primary = 0 AND origin = 'raw'"
+
+
+def free_name(conn: sqlite3.Connection, name: str) -> None:
+    """A comet's designation left in another object's headers is free for the comet, or it would
+    be born without a name (#186)."""
+    conn.execute(_FREE_NAME, (name,))
+
+
 def set_frame_object(conn: sqlite3.Connection, frame_id: int, object_id: int) -> None:
     """Links a frame to its object."""
     conn.execute("UPDATE frames SET object_id = ? WHERE id = ?", (object_id, frame_id))

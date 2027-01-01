@@ -11,6 +11,7 @@ from typing import NamedTuple
 from ..catalog import CatalogEntry, NamedEntry, lookup
 from ..catalog.load import loaded_version
 from ..clock import now_iso
+from ..vocab.bodies import key_of, minor_named
 from ..vocab.object_label import clean_object_name
 from . import body_names, counts, objects, previews
 from .declarations import (
@@ -57,7 +58,8 @@ class Answer:
 
 @dataclass(frozen=True, slots=True)
 class OutOfArchive:
-    """The frames put out under one found key; `name` is the catalog's, None for an unknown key."""
+    """The frames put out under one found key; `name` is the catalog's, the app's or the files' for
+    a comet, None for an unknown key."""
 
     key: str
     frames: int
@@ -69,7 +71,8 @@ class OutOfArchive:
 # The frames the user put out of the archive, under what `identify` had found for them. Copies
 # count nowhere; a frame still linked waits for `identify` and counts on its object.
 _OUT = f"""
-SELECT f.found_key AS key, {counts.AGGREGATE}, {counts.UNTIMED}
+SELECT f.found_key AS key, {counts.AGGREGATE}, {counts.UNTIMED},
+  MIN(COALESCE(f.object_raw, f.file_object)) AS written
 FROM frames f JOIN pipeline_frames s ON s.id = f.id
   JOIN declarations d ON d.entity_type = '{EntityType.FRAME}' AND d.entity_key = s.fingerprint
   AND d.field = '{FRAME_OBJECT}' AND d.value = '{TargetKind.NONE}'
@@ -96,8 +99,12 @@ def out_of_archive(conn: sqlite3.Connection) -> dict[str, OutOfArchive]:
     mind."""
     out: dict[str, OutOfArchive] = {}
     for r in conn.execute(_OUT).fetchall():
-        entry = lookup.by_slug(conn, r["key"])
-        out[r["key"]] = OutOfArchive(**dict(r), name=entry.name if entry else None)
+        row = dict(r)
+        key, written = row["key"], row.pop("written")
+        entry = lookup.by_slug(conn, key)
+        # a key of the app's own is swept with its object: its name, or the files' for a comet
+        own = body_names.builtin_name(conn, key) or minor_named(key, clean_object_name(written))
+        out[key] = OutOfArchive(**row, name=entry.name if entry else own)
     return out
 
 
@@ -196,11 +203,14 @@ def correct_object(
         write_declaration(conn, EntityType.OBJECT, found_key, WITHOUT_CATALOG, 1, now)
     else:
         forget(conn, EntityType.OBJECT, found_key, WITHOUT_CATALOG)
-    previews.follow_object(conn, found_key, target)
-    if target != found_key and _leads_back(conn, target, found_key):
+    key = key_of(target)
+    previews.follow_object(conn, found_key, key)
+    if key != found_key and _leads_back(conn, key, found_key):
         # A second thought: the last word wins, so the older step that takes it back goes.
-        forget(conn, EntityType.OBJECT, target, CORRECTION)
-        forget(conn, EntityType.OBJECT, target, WITHOUT_CATALOG)
+        forget(conn, EntityType.OBJECT, key, CORRECTION)
+        forget(conn, EntityType.OBJECT, key, WITHOUT_CATALOG)
+        if target != key:  # the comet itself, under the spelling the user wrote
+            write_declaration(conn, EntityType.OBJECT, key, CORRECTION, f"{NAME}{target}", now)
     return target
 
 
@@ -214,7 +224,7 @@ def _leads_back(conn: sqlite3.Connection, start: str, home: str) -> bool:
     visited = {start}
     here = start
     while (step := correction_of(conn, here)) is not None:
-        here = step[1]
+        here = key_of(step[1])
         if here == home:
             return True
         if here in visited:

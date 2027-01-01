@@ -1875,7 +1875,9 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
   suo oggetto, col nome completo del Minor Planet Center (*12P/Pons-Brooks*, *(4) Vesta*), e
   il metodo e' *plate solving ed effemeridi*; un asteroide che passa vicino a una galassia non
   le ruba il nome, e se la galassia e' anche lei nel campo l'app te lo chiede in *Da
-  confermare*. Una cometa scritta nel nome del file (*12P*) va allo stesso oggetto. Il pulsante
+  confermare*. Una cometa scritta nel nome del file (*12P*) va allo stesso oggetto. Anche senza
+  orbite la stessa cometa scritta in due modi (*C-2025 A6* da ASIAIR, *C/2025 A6 (Lemmon)* da
+  N.I.N.A.) e' un oggetto solo, col primo nome trovato nei file. Il pulsante
   in *Impostazioni* arriva col suo disegno; per ora si accendono solo dall'API
   (`orbits_auto`). Gli asteroidi che passano vicino alla Terra non ci sono ancora.
 - **Un nome che l'app non conosce si puo' cercare online, una scheda alla volta.** In *Da

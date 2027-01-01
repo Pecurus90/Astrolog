@@ -69,7 +69,7 @@ def test_a_moving_designation_in_the_file_name_decides_by_itself(archivio):
     corri(archivio)
     o = oggetto_di(archivio, frame)
     assert (o["catalog_slug"], o["identity_method"], o["identity_confidence"]) == (
-        None,
+        "minor:12P",
         "file_name",
         "high",
     )

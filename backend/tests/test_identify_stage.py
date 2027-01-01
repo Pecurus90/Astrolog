@@ -226,7 +226,7 @@ def test_a_comet_does_not_take_the_object_behind_it(archivio):
     frame = posa(archivio, obj="12P/Pons-Brooks", cielo=M31)
     corri(archivio)
     obj = oggetto_di(archivio, frame)
-    assert obj["catalog_slug"] is None
+    assert obj["catalog_slug"] == "minor:12P"
     assert nomi_di(archivio, obj["id"])["12P/Pons-Brooks"] == ("raw", 1)
 
 

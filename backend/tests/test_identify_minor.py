@@ -12,12 +12,13 @@ import pytest
 from astrolog import units
 from astrolog.ephemeris.minor import MinorSeen
 from astrolog.ephemeris.mpc import Kind
-from astrolog.spine import identify, object_answer
+from astrolog.spine import body_names, identify, object_answer
 from astrolog.spine import identify_bodies as corpi
 from astrolog.spine import identify_decide as decide
 from astrolog.spine.declarations import UnknownTargetError
+from astrolog.spine.stages import StageName, invalidate
 from astrolog.vocab import bodies as chiavi
-from astrolog.vocab.moving import designation_of
+from astrolog.vocab.moving import designation_of, written_as
 from identify_bench import corri, nomi_di, oggetto_di, posa
 from test_ephemeris_minor import DODICI_P, VESTA
 from test_identify_decide import voce
@@ -50,7 +51,8 @@ def _dodici_p(conn):
     ("scritto", "designazione"),
     [("12P", "12P"), ("12P/Pons-Brooks", "12P"), ("12p_Pons-Brooks", "12P"), ("73P-C", "73P-C"),
      ("C/2023 A3 (Tsuchinshan-ATLAS)", "C/2023 A3"), ("C_2023_A3", "C/2023 A3"),
-     ("c/2020 f3", "C/2020 F3"), ("(4) Vesta", "4"), ("2023 DZ2", "2023 DZ2"),
+     ("c/2020 f3", "C/2020 F3"), ("C_2025_A6_Lemmon", "C/2025 A6"), ("C-2025 A6_1-1", "C/2025 A6"),
+     ("C/2025 A6Lemmon", None), ("(4) Vesta", "4"), ("2023 DZ2", "2023 DZ2"),
      ("M 31", None), ("433 Eros", None), ("", None), (None, None)],
 )  # fmt: skip
 def test_a_written_designation_becomes_the_mpc_one(scritto, designazione):
@@ -203,12 +205,222 @@ def test_twelve_p_pointed_is_its_object_named_by_the_mpc(archivio):
     assert nomi_di(archivio, obj["id"]) == {"12P/Pons-Brooks": ("catalog", 1)}
 
 
-def test_without_the_orbits_nothing_changes(archivio):
+def test_without_the_orbits_the_key_is_the_same_and_the_name_is_the_file_s(archivio):
     frame = posa(archivio, obj="12P", cielo=DODICI_P_IN_CIELO, quando=QUANDO, campo=CAMPO)
     corri(archivio)
     obj = oggetto_di(archivio, frame)
-    assert (obj["catalog_slug"], obj["identity_method"]) == (None, "exact_name")
+    assert (obj["catalog_slug"], obj["identity_method"]) == ("minor:12P", "exact_name")
     assert nomi_di(archivio, obj["id"]) == {"12P": ("raw", 1)}
+
+
+# --- due grafie, una cometa, senza orbite (#186): header veri, ASIAIR e N.I.N.A. ------------
+
+ASIAIR, NINA = "C-2025 A6", "C/2025 A6 (Lemmon)"
+CHIAVE = "minor:C/2025 A6"
+CIELI = pytest.mark.parametrize("cielo", [None, (10.6847, 41.2687)])
+
+
+def _insieme(conn, *frame):
+    """La chiave e il nome a schermo dell'oggetto di tutti i frame: uno solo."""
+    (uno,) = {oggetto_di(conn, f)["id"] for f in frame}
+    (primo,) = [n for n, (_, p) in nomi_di(conn, uno).items() if p]
+    return oggetto_di(conn, frame[0])["catalog_slug"], primo
+
+
+@CIELI
+def test_two_spellings_are_one_comet(archivio, cielo):
+    primo = posa(archivio, obj=ASIAIR, cielo=cielo)
+    secondo = posa(archivio, obj=NINA, cielo=cielo)
+    altra = posa(archivio, obj="C/2023 A3", cielo=cielo)
+    corri(archivio)
+    assert _insieme(archivio, primo, secondo) == (CHIAVE, ASIAIR)
+    assert nomi_di(archivio, oggetto_di(archivio, primo)["id"])[NINA] == ("raw", 0)
+    assert oggetto_di(archivio, altra)["catalog_slug"] == "minor:C/2023 A3"
+
+
+@CIELI
+@pytest.mark.parametrize(
+    ("risposta", "atteso"),
+    [
+        ({"slug": "m-31"}, ("m-31", "M 31")),
+        ({"name": "Mia cometa"}, (None, "Mia cometa")),
+        ({"name": "C/2025 A6 bella"}, (CHIAVE, "C/2025 A6 bella")),
+        ({"slug": CHIAVE}, (CHIAVE, NINA)),
+    ],
+)
+def test_one_answer_holds_for_every_spelling_and_who_comes_later(archivio, cielo, risposta, atteso):
+    frame = [posa(archivio, obj=g, cielo=cielo) for g in (NINA, ASIAIR)]
+    corri(archivio)
+    object_answer.declare_object(archivio, CHIAVE, **risposta)
+    corri(archivio)
+    frame.append(posa(archivio, obj="C_2025_A6", cielo=cielo))
+    corri(archivio)
+    assert _insieme(archivio, *frame) == atteso
+
+
+@CIELI
+@pytest.mark.parametrize("ultima", ["C/2025 A6", ASIAIR])
+@pytest.mark.parametrize("grafie", [(NINA,), (NINA, ASIAIR)])
+def test_a_second_thought_on_a_comet_wins_and_so_does_a_third(archivio, cielo, ultima, grafie):
+    frame = [posa(archivio, obj=g, cielo=cielo) for g in grafie]
+    corri(archivio)
+    object_answer.declare_object(archivio, CHIAVE, name="Mia cometa")
+    corri(archivio)
+    object_answer.declare_object(archivio, "Mia cometa", name=ultima)
+    corri(archivio)
+    frame.append(posa(archivio, obj="C_2025_A6", cielo=cielo))
+    corri(archivio)
+    assert _insieme(archivio, *frame) == (CHIAVE, ultima)
+    object_answer.declare_object(archivio, CHIAVE, name="Mia cometa")
+    corri(archivio)
+    assert _insieme(archivio, *frame) == (None, "Mia cometa")
+
+
+def test_an_answer_renames_the_comet_a_waiting_frame_still_holds(archivio):
+    """Un frame fuori dal giro tiene in vita l'oggetto: il nome nuovo arriva lo stesso."""
+    tiene, torna = (posa(archivio, obj=g) for g in (ASIAIR, NINA))
+    corri(archivio)
+    object_answer.declare_object(archivio, CHIAVE, name="C/2025 A6 bella")
+    archivio.execute(
+        "UPDATE frame_stages SET status = 'done' WHERE frame_id = ? AND stage = 'identify'",
+        (tiene,),
+    )
+    corri(archivio)
+    assert _insieme(archivio, tiene, torna) == (CHIAVE, "C/2025 A6 bella")
+    nomi = nomi_di(archivio, oggetto_di(archivio, torna)["id"])
+    assert nomi["C/2025 A6 bella"] == ("user", 1) and nomi[ASIAIR] == ("raw", 0)
+
+
+@CIELI
+@pytest.mark.parametrize(
+    ("grafie", "chiave", "nome"),
+    [((ASIAIR,), CHIAVE, ASIAIR), ((NINA, ASIAIR), CHIAVE, ASIAIR),
+     (("(4) Vesta",), "minor:4", "(4) Vesta"), (("M31",), "m-31", "M 31"),
+     (("Luna",), "body:moon", "Luna")],
+)  # fmt: skip
+def test_a_comet_put_out_of_the_archive_keeps_its_name(archivio, cielo, grafie, chiave, nome):
+    """La scheda resta, per cambiare idea: col nome dei file, mai con la chiave dell'app."""
+    if cielo and chiave == "body:moon":
+        pytest.skip("col cielo di M 31 la Luna non c'e'")
+    for g in grafie:
+        posa(archivio, obj=g, cielo=cielo)
+    corri(archivio)
+    object_answer.declare_not_an_object(archivio, chiave)
+    corri(archivio)
+    fuori = object_answer.out_of_archive(archivio)
+    assert {k: (v.name, v.frames) for k, v in fuori.items()} == {chiave: (nome, len(grafie))}
+
+
+def test_the_name_of_another_comet_left_in_the_header_is_not_this_one_s(archivio):
+    """OBJECT rimasto dalla cometa di prima: il cielo dice 12P, il nome resta libero."""
+    _dodici_p(archivio)
+    puntato = posa(archivio, obj=ASIAIR, cielo=DODICI_P_IN_CIELO, quando=QUANDO, campo=CAMPO)
+    corri(archivio)
+    assert nomi_di(archivio, oggetto_di(archivio, puntato)["id"]) == {
+        "12P/Pons-Brooks": ("catalog", 1)
+    }
+    vero = posa(archivio, obj=ASIAIR)
+    corri(archivio)
+    assert _insieme(archivio, puntato) == ("minor:12P", "12P/Pons-Brooks")
+    assert _insieme(archivio, vero) == (CHIAVE, ASIAIR)
+
+
+@pytest.mark.parametrize("risposta", [{"name": "Mia"}, {"slug": "ic-24"}])
+def test_a_comet_is_born_with_its_name_even_where_an_answer_left_it(archivio, risposta):
+    """OBJECT rimasto dalla cometa di prima su un campo di 12P, e l'utente lo manda altrove: il
+    frame vero della cometa, col cielo, nasce comunque col suo nome."""
+    _dodici_p(archivio)
+    campo = {"cielo": DODICI_P_IN_CIELO, "quando": QUANDO, "campo": CAMPO}
+    sbagliato = posa(archivio, obj=ASIAIR, **campo)
+    corri(archivio)
+    object_answer.declare_object(archivio, "minor:12P", **risposta)
+    corri(archivio)
+    altrove = _insieme(archivio, sbagliato)
+    vero = posa(archivio, obj=ASIAIR, cielo=(10.6847, 41.2687))
+    corri(archivio)
+    assert _insieme(archivio, vero) == (CHIAVE, ASIAIR)
+    assert _insieme(archivio, sbagliato) == altrove
+
+
+@pytest.mark.parametrize(("obj", "cielo"), [("Foo", None), (None, (10.6847, 41.2687))])
+def test_any_frame_can_be_answered_with_a_comet_of_the_archive(archivio, obj, cielo):
+    """Scelta dalla scheda, senza orbite: la chiave della cometa, e la parola dell'utente."""
+    posa(archivio, obj=NINA)
+    frame = posa(archivio, obj=obj, cielo=cielo)
+    corri(archivio)
+    trovato = oggetto_di(archivio, frame)
+    object_answer.declare_object(archivio, trovato["catalog_slug"] or obj, slug=CHIAVE)
+    archivio.execute("UPDATE frames SET object_id = NULL WHERE object_raw = ?", (NINA,))
+    corri(archivio)
+    o = oggetto_di(archivio, frame)
+    assert (o["catalog_slug"], o["identity_method"]) == (CHIAVE, "user")
+    assert _insieme(archivio, frame) == (CHIAVE, "C/2025 A6")
+
+
+@pytest.mark.parametrize(
+    ("chiave", "nome", "gia"), [("m-31", "M 31", "M 31"), ("body:moon", "Luna", "Luna")]
+)
+def test_a_name_passed_through_does_not_rename_where_the_answer_ends(archivio, chiave, nome, gia):
+    """`prova` -> `Mia` -> M 31: l'oggetto che c'e' gia' tiene il suo nome, non `Mia`."""
+    c_e = posa(archivio, obj=gia)
+    frame = posa(archivio, obj="prova", cielo=(200.0, -80.0), campo=(0.01, 0.01))
+    corri(archivio)
+    object_answer.correct_object(
+        archivio, oggetto_di(archivio, frame)["catalog_slug"] or "prova", name="Mia"
+    )
+    object_answer.correct_object(archivio, "Mia", slug=chiave)
+    invalidate(archivio, [frame], StageName.IDENTIFY)
+    corri(archivio)
+    assert _insieme(archivio, frame, c_e) == (chiave, nome)
+
+
+def test_a_comet_put_out_shows_no_palette_word(archivio):
+    posa(archivio, obj="C-2023 A3 LRGB")
+    corri(archivio)
+    object_answer.declare_not_an_object(archivio, "minor:C/2023 A3")
+    corri(archivio)
+    fuori = object_answer.out_of_archive(archivio)
+    assert fuori["minor:C/2023 A3"].name == "C-2023 A3"
+
+
+def test_a_name_of_another_object_is_not_taken_by_the_comet(archivio):
+    di_altri = posa(archivio, obj="Foo")
+    mia = posa(archivio, obj=ASIAIR)
+    corri(archivio)
+    body_names.show_as(archivio, oggetto_di(archivio, mia)["id"], "Foo")
+    assert _insieme(archivio, mia) == (CHIAVE, ASIAIR)
+    assert _insieme(archivio, di_altri) == (None, "Foo")
+
+
+def test_the_orbits_arriving_give_the_comet_the_mpc_name(archivio):
+    frame = posa(archivio, obj="12p_Pons-Brooks")
+    corri(archivio)
+    _dodici_p(archivio)
+    invalidate(archivio, [frame], StageName.IDENTIFY)
+    corri(archivio)
+    assert _insieme(archivio, frame) == ("minor:12P", "12P/Pons-Brooks")
+
+
+@pytest.mark.parametrize("numero", ["4", "12P", "C/2025 A6", "2023 DZ2"])
+def test_a_designation_is_written_so_that_it_reads_back(numero):
+    assert designation_of(written_as(numero)) == numero
+    assert chiavi.key_of(written_as(numero)) == f"minor:{numero}"
+    assert chiavi.key_of("M 31") == "M 31"
+    assert chiavi.minor_named(f"minor:{numero}", "M 31") == written_as(numero)
+
+
+def test_a_key_of_a_comet_goes_by_the_name_written_for_it():
+    assert chiavi.minor_named(CHIAVE, NINA) == NINA
+    assert chiavi.minor_named(CHIAVE, None) == "C/2025 A6"
+    assert chiavi.minor_named("m-31", "M 31") is chiavi.minor_named(None, None) is None
+
+
+def test_a_learned_name_made_of_digits_stays_as_written(archivio):
+    frame = posa(archivio, obj="prova")
+    corri(archivio)
+    object_answer.declare_object(archivio, "prova", name="2024")
+    corri(archivio)
+    assert _insieme(archivio, frame) == (None, "2024")
 
 
 def test_the_named_unsolved_frame_and_the_solved_one_are_one_comet(archivio):

@@ -32,6 +32,11 @@ _PROMOTE = (
 )
 # Gives a body object a new primary name of catalog origin.
 _ADD = "INSERT INTO object_names(object_id, name, origin, is_primary) VALUES(?, ?, 'catalog', 1)"
+# Makes a name the user gave the object's primary, new or already there.
+_SHOW = (
+    "INSERT INTO object_names(object_id, name, origin, is_primary) VALUES(?, ?, 'user', 1)"
+    " ON CONFLICT(name) DO UPDATE SET origin = 'user', is_primary = 1"
+)
 # Log message: the body's name already belongs to another object.
 _TAKEN = "identify: il nome del corpo e' gia' di un altro oggetto"
 
@@ -45,16 +50,38 @@ def name_now(conn: sqlite3.Connection, body: str) -> str:
 _MINOR_NAME = "SELECT name FROM minor_bodies WHERE designation = ?"
 
 
+# The name the archive shows for an object key.
+_SHOWN_NAME = (
+    "SELECT n.name FROM object_names n JOIN objects o ON o.id = n.object_id"
+    " WHERE o.catalog_slug = ? AND n.is_primary = 1"
+)
+
+
 def builtin_name(conn: sqlite3.Connection, slug: str | None) -> str | None:
-    """The name of an app key: a body in the app's language, a minor body as the MPC writes it, an
-    added object as its header did. `None`: not one, or one the local tables do not hold."""
-    if is_body_slug(slug):
-        return name_now(conn, body_of_slug(slug) or "")
+    """The name of an app key: a body in the app's language, a minor body as the MPC writes it, or
+    the archive without orbits, an added object as its header did. `None`: not one, or unknown."""
+    body = body_of_slug(slug)
+    if body and is_body_slug(slug):
+        return name_now(conn, body)
     if added_of_slug(slug):
         return added_objects.name_of(conn, slug)
     designation = minor_of_slug(slug)
-    row = conn.execute(_MINOR_NAME, (designation,)).fetchone() if designation else None
+    if not designation:
+        return None
+    row = (
+        conn.execute(_MINOR_NAME, (designation,)).fetchone()
+        or conn.execute(_SHOWN_NAME, (slug,)).fetchone()
+    )
     return row[0] if row else None
+
+
+def show_as(conn: sqlite3.Connection, object_id: int, name: str) -> None:
+    """The user's own name becomes the one a comet without orbits shows; another object's stays."""
+    owner = conn.execute(OWNER, (name,)).fetchone()
+    if owner is not None and owner[0] != object_id:
+        return
+    conn.execute(_DEMOTE, (object_id,))
+    conn.execute(_SHOW, (object_id, name))
 
 
 def follow_language(conn: sqlite3.Connection) -> int:

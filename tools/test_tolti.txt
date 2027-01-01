@@ -1255,3 +1255,4 @@ test_a_moon_is_told_in_whole_minutes_while_jupiter_can_be_shot - gli stessi ista
 test_past_the_ephemeris_there_is_no_next_season - la lista finisce dove finiscono le effemeridi, invece di sparire due anni prima: test_the_seasons_stop_where_the_ephemeris_does
 il Sole: la parola sola, la pillola col punto di domanda, niente grafico ne' scala - il Meteo del Sole ora c'e' (passo 46.11): le ore buone, quando, il seeing migliore e i modelli
 l'obiettivo scelto e' acceso, l'altro si sceglie; a riga intera non c'e' - la scelta resta anche dove il Sole non tramonta, o il Sole non si aprirebbe: l'obiettivo scelto e' acceso, l'altro si sceglie; anche a riga intera, o il Sole non si aprirebbe
+test_without_the_orbits_nothing_changes - #186: a comet has its key without the orbits too; replaced by test_without_the_orbits_the_key_is_the_same_and_the_name_is_the_file_s

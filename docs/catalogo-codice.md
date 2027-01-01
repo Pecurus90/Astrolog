@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 301, tipi 737, regole 5623).
+Voci: 17789 (funzioni 5304, componenti 941, costanti 3577, classi 1306, metodi 301, tipi 737, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -5965,10 +5965,13 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 - `_MINOR_NAME` costante: A minor body's name, by its MPC designation.
 - `_PRIMARY` costante: An object's primary name, by object id.
 - `_PROMOTE` costante: Makes an existing name of the object its primary, of catalog origin.
+- `_SHOW` costante: Makes a name the user gave the object's primary, new or already there.
+- `_SHOWN_NAME` costante: The name the archive shows for an object key.
 - `_TAKEN` costante: Log message: the body's name already belongs to another object.
-- `builtin_name` funzione: The name of an app key: a body in the app's language, a minor body as the MPC writes it, an added object as its header did. `None`: not one, or one the local tables do not hold.
+- `builtin_name` funzione: The name of an app key: a body in the app's language, a minor body as the MPC writes it, or the archive without orbits, an added object as its header did. `None`: not one, or unknown.
 - `follow_language` funzione: Each body object's primary name in the current language; the old one stays beside it. Returns how many moved. A name another object holds is left there, and logged.
 - `name_now` funzione: A body's name in the app's current language.
+- `show_as` funzione: The user's own name becomes the one a comet without orbits shows; another object's stays.
 
 ## backend/astrolog/spine/body_sky.py
 
@@ -6477,7 +6480,7 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 - `_said_site` funzione: Latitude and longitude the frame's header gives, degrees; None if either is missing.
 - `_seen_reading` funzione: The entry a name means where the sky sees it, the plain reading first: `Abell 31` over the planetary nebula is not the galaxy cluster.
 - `_sweep` funzione: After the detach and at the start, not the end: the names it frees go to this same pass.
-- `_to_minor_key` funzione: A free name that is a designation the local orbits hold goes to that body's key, from the header, a rule or a correction alike: one comet, never a second object beside it.
+- `_to_minor_key` funzione: A free name that is a designation goes to that body's key, from the header, a rule or a correction alike: one comet, one object. Without its orbit the written name stays, to show.
 - `_towards` funzione: The decision moved onto `value`, a catalog slug or a free-text name.
 - `_users` funzione: Born from the user's own word: `user`/`user`, which also locks it.
 - `_with_added` funzione: An added object the field holds competes first, as its name confirmed by the sky; one outside the field stays out, and the sky disagrees as for a catalog name (ADR 0026).
@@ -6501,7 +6504,7 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 
 - `Branch` classe: Which path the identification took: a body, a moving object, name and sky, sky or name alone.
 - `DOUBT` costante: The only confidence that is a QUESTION: `high` is a way of knowing, not a doubt.
-- `Decision` classe: A catalog `slug` or a free `name`, never both; `nothing` carries neither. A body is a slug of `vocab.bodies`, named by the language at link time.
+- `Decision` classe: A catalog `slug` or a free `name`; both only for a comet without orbits, its key and the name to show. `nothing` carries neither. A body is a slug, named by the language at link.
 - `IdentifyReason` classe: Why a frame got no object: no name and no sky, or the user said it is not an object.
 - `IdentityConfidence` classe: How sure a frame's object is: certain, high, low, or said by the user.
 - `IdentityMethod` classe: How a frame's object was found: coordinates, name, file name, ephemeris, or the user.
@@ -6528,6 +6531,7 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 ## backend/astrolog/spine/identify_link.py
 
 - `_name_it` funzione: Names a newborn object; returns how many of its names another object already owns.
+- `_of_another_body` funzione: A comet's designation left in the header of a frame of the Moon, or of another comet, is not a name of theirs.
 - `_restate` funzione: Confidence when another frame links: an existing `user` lock is never touched; otherwise a `user` carried by the NEW frame is always written.
 - `entry_for` funzione: The catalog entry the decision picked, taken from what is already in hand.
 - `hang` funzione: `(object id, locked)`, where the lock is the user's own word.
@@ -6560,6 +6564,7 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 
 - `_DESIGNATED` costante: Whether a minor body is in the local MPC copy.
 - `_FRAME` costante: What identify reads of a frame: header and file-name object, fingerprint, found key.
+- `_FREE_NAME` costante: A spelling an object only carries from the headers; the name it shows stays its own.
 - `_MOMENTS` costante: Solved, dated frames: time, exposure, header coordinates, measured field; ids appended.
 - `_ORBITS` costante: Every local MPC orbit line, with its kind.
 - `_SKIES_NEAR` costante: The solved fields whose height reaches a declination, at any rotation.
@@ -6568,6 +6573,7 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 - `detach` funzione: Unlinks the object from these frames: a derived value, and the caller has said the old one no longer holds.
 - `drop_empty_objects` funzione: Drops objects with no frames (names and sessions follow by CASCADE), `user` ones too: the user's word lives in `declarations`, not in the object.
 - `frame` funzione: The header's own object name, and the fingerprint the user's word on the frame hangs on.
+- `free_name` funzione: A comet's designation left in another object's headers is free for the comet, or it would be born without a name (#186).
 - `has_minor` funzione: Whether the local MPC copy holds this designation.
 - `minor_orbits` funzione: The local copy of the MPC's orbits (`orbits.fetch` writes it); empty until downloaded.
 - `name_owner` funzione: Which object already owns this name, if any: one name, one object.
@@ -7342,7 +7348,7 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 - `CATALOG` costante: the target's kind, at the head of the value
 - `CORRECTION` costante: One field carrying the kind in its value: the key is (type, key, field), and two fields would let two contradictory corrections stand on one object.
 - `NAME` costante: the target's kind, at the head of the value
-- `OutOfArchive` classe: The frames put out under one found key; `name` is the catalog's, None for an unknown key.
+- `OutOfArchive` classe: The frames put out under one found key; `name` is the catalog's, the app's or the files' for a comet, None for an unknown key.
 - `TargetKind` classe: An answer's kind. `NONE` is "not an object", and also the value written on a frame.
 - `WITHOUT_CATALOG` costante: Written beside it with no catalog: only then the key is a name the sky may later replace (#14); with the catalog a name card is other frames, and must not take the sky's.
 - `_CARD_FRAMES` costante: Frames of an object card: found under its key unnamed, or already its own.
@@ -9125,7 +9131,7 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 
 - `ADDED_SLUG` costante: An object the user added from Sesame's answer (step 41.5): the key of `added_objects` follows.
 - `BODY_SLUG` costante: A built-in catalogue of eight, without rows in `catalog_entries`: the key never changes with the language, the name does (`spine.body_names`).
-- `MINOR_SLUG` costante: A comet or an asteroid of the MPC's orbits (step 41.4): its designation is the key, its MPC name the name, in every language. Known only if `minor_bodies` holds it.
+- `MINOR_SLUG` costante: A comet or an asteroid (step 41.4): its MPC designation is the key. Its name is the MPC's, in every language, once the orbits are downloaded; until then the one the files write.
 - `NAMES` costante: One row per body of `ephemeris.in_field.FIELD_BODIES`, one column per `config.LANGUAGES`.
 - `_BY_NAME` costante: Body key by any of its names, casefolded.
 - `added_of_slug` funzione: The `added_objects` key of an `added:` key; None for any other key.
@@ -9134,6 +9140,8 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 - `body_of_slug` funzione: The body of a `body:` key; None for any other key.
 - `is_body_slug` funzione: One of the eight: an answer naming another `body:` points at nothing.
 - `is_builtin_slug` funzione: A key of the app's own, without rows in `catalog_entries`: a body, a minor body, an added object.
+- `key_of` funzione: The key an object's written name leads to: a comet's spellings are one, with the orbits or without (#186); any other name is its own key.
+- `minor_named` funzione: The name a `minor:` key goes by with no orbits: the written one if it says that body, else the designation. None for any other key.
 - `minor_of_slug` funzione: The MPC designation of a `minor:` key; None for any other key.
 - `minor_slug` funzione: Object key of a comet or asteroid: `minor:` and its MPC designation.
 - `moves` funzione: A body or a comet: no fixed project yet (planner.md, Sistema solare); an added object stays put.
@@ -9186,6 +9194,7 @@ Voci: 17780 (funzioni 5298, componenti 941, costanti 3574, classi 1306, metodi 3
 - `_PROVISIONAL_COMET` costante: Provisional comet designation: kind letter, year, half-month code, fragment ("C/2023 A3").
 - `designation_of` funzione: The MPC designation a written moving name means, as `minor_bodies` keys it; `None` for a name that is no designation. The case and the separators are the writer's, not the MPC's.
 - `is_moving_designation` funzione: A bare-numbered asteroid (`433 Eros`) is not recognised: it has the shape of a Flamsteed name (`104 Herculis`) and of working names (`600 Second Darks`).
+- `written_as` funzione: A designation as a name that reads back to it: a numbered asteroid wants its brackets.
 
 ## backend/astrolog/vocab/object_label.py
 

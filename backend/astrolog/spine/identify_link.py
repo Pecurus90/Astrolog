@@ -6,7 +6,7 @@ import sqlite3
 from typing import Any
 
 from ..catalog import CatalogEntry, NamedEntry, lookup
-from ..vocab.bodies import is_builtin_slug
+from ..vocab.bodies import is_builtin_slug, key_of, minor_of_slug
 from ..vocab.moving import is_moving_designation
 from . import body_names
 from . import identify_decide as rule
@@ -64,13 +64,27 @@ def hang(  # noqa: PLR0913
     else:
         object_id = existing["id"]
         _restate(conn, existing, decision, now)
+        # the name the user gave, not this frame's own spelling of a comet said right
+        if slug and decision.method == IdentityMethod.USER and decision.name not in (None, raw):
+            body_names.show_as(conn, object_id, decision.name)
 
-    # A comet's designation on a frame the Moon crossed is not a name of the Moon.
-    keeps_raw = not (decision.branch == Branch.BODY and is_moving_designation(raw))
-    if raw and keeps_raw and not store.add_name(conn, object_id, raw, origin="raw"):
+    if (
+        raw
+        and not _of_another_body(decision, raw)
+        and not store.add_name(conn, object_id, raw, origin="raw")
+    ):
         counts["name_taken"] += 1
         log.info("identify: nome gia' di un altro oggetto", extra={"nome": raw, "obj": object_id})
     return object_id, locked
+
+
+def _of_another_body(decision: Decision, raw: str) -> bool:
+    """A comet's designation left in the header of a frame of the Moon, or of another comet, is
+    not a name of theirs."""
+    if not is_moving_designation(raw):
+        return False
+    comet = minor_of_slug(decision.slug) is not None
+    return decision.branch == Branch.BODY or (comet and key_of(raw) != decision.slug)
 
 
 def _name_it(
@@ -89,6 +103,8 @@ def _name_it(
         # `decide` and `_towards` give a decision without an entry its free name.
         free: str = decision.name  # type: ignore[assignment]
         names = [(free, source)]
+        if minor_of_slug(decision.slug):
+            store.free_name(conn, free)
     else:
         names = [(entry.name, "catalog")]
         if entry.common_name:

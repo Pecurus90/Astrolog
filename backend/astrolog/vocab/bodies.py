@@ -1,6 +1,8 @@
 """The Moon and the planets by name, in the app's languages (step 41.3): the name an object born
 from the ephemeris shows, and a header name that means a body."""
 
+from .moving import designation_of, written_as
+
 # One row per body of `ephemeris.in_field.FIELD_BODIES`, one column per `config.LANGUAGES`.
 NAMES: dict[str, dict[str, str]] = {
     "moon": {"it": "Luna", "en": "Moon"},
@@ -35,8 +37,8 @@ def is_body_slug(slug: str | None) -> bool:
     return body_of_slug(slug) in NAMES
 
 
-# A comet or an asteroid of the MPC's orbits (step 41.4): its designation is the key, its MPC
-# name the name, in every language. Known only if `minor_bodies` holds it.
+# A comet or an asteroid (step 41.4): its MPC designation is the key. Its name is the MPC's, in
+# every language, once the orbits are downloaded; until then the one the files write.
 MINOR_SLUG = "minor:"
 
 
@@ -45,9 +47,25 @@ def minor_slug(designation: str) -> str:
     return MINOR_SLUG + designation
 
 
+def key_of(name: str) -> str:
+    """The key an object's written name leads to: a comet's spellings are one, with the orbits or
+    without (#186); any other name is its own key."""
+    designation = designation_of(name)
+    return minor_slug(designation) if designation else name
+
+
 def minor_of_slug(slug: str | None) -> str | None:
     """The MPC designation of a `minor:` key; None for any other key."""
     return slug.removeprefix(MINOR_SLUG) if slug and slug.startswith(MINOR_SLUG) else None
+
+
+def minor_named(slug: str | None, written: str | None) -> str | None:
+    """The name a `minor:` key goes by with no orbits: the written one if it says that body, else
+    the designation. None for any other key."""
+    designation = minor_of_slug(slug)
+    if not designation:
+        return None
+    return written if designation_of(written) == designation else written_as(designation)
 
 
 # An object the user added from Sesame's answer (step 41.5): the key of `added_objects` follows.

@@ -19,7 +19,7 @@ from ..events import Event, receipt
 from ..selection import rewrite as selection_rewrite
 from ..site_of import home_site
 from ..units import angular_separation_deg
-from ..vocab.bodies import added_of_slug, minor_slug
+from ..vocab.bodies import added_of_slug, minor_named, minor_slug
 from ..vocab.header_value import normalize_header_value
 from ..vocab.moving import designation_of, is_moving_designation
 from ..vocab.object_label import clean_object_name, without_panel
@@ -229,7 +229,7 @@ def _one_frame(
     if ruled:
         # A rule is the user's word where the sky cannot contradict it: locked.
         decision = _users(decision)
-    decision = _to_minor_key(conn, _as_the_user_said(conn, decision, named))
+    decision = _as_the_user_said(conn, _to_minor_key(conn, decision), named)
     # The user's "not an object" beats name and sky, a group's (no `found_key`) only without
     # candidates. What was found is the card's key; a frame finding nothing keeps the card's.
     put_out = object_answer.said_not_an_object(conn, frame[_FINGERPRINT]) and bool(
@@ -273,7 +273,8 @@ def _named_by_rule(
     if target:
         # a key of the app's own (`minor:12P`, `body:moon`) is its name, which decides like one
         own = body_names.builtin_name(conn, target)
-        named, entry = object_answer.catalog_target(conn, target) or (own or target, None)
+        said = own or minor_named(target, raw) or target
+        named, entry = object_answer.catalog_target(conn, target) or (said, None)
         return named, entry, True
     entry = lookup.by_designation(conn, raw) or added_objects.entry(conn, raw)
     if not with_sky and lookup.other_readings(conn, raw):
@@ -351,7 +352,7 @@ def _as_the_user_said(conn: sqlite3.Connection, decision: Decision, named: str |
             break
         # Joins `visited` even on failure, or a missing target would retry forever.
         visited.update((found, target[1]))
-        decision = _towards(conn, decision, target[1], kind=target[0])
+        decision = _to_minor_key(conn, _towards(conn, decision, target[1], kind=target[0]))
         found = decision.slug or decision.name
     return decision
 
@@ -362,6 +363,9 @@ def _towards(
     """The decision moved onto `value`, a catalog slug or a free-text name."""
     # a name the catalog knows goes to its entry, as at writing
     catalog = kind == TargetKind.CATALOG
+    if catalog and (comet := minor_named(value, decision.name)):
+        # a key even with no orbits and its object swept; "it is right" keeps the name
+        return _to_minor_key(conn, replace(_users(decision), name=comet))
     if catalog and body_names.builtin_name(conn, value):
         return replace(_users(decision), slug=value, name=None)  # "it is the Moon", "12P": its key
     entry = lookup.by_slug(conn, value) if catalog else object_answer.catalog_entry(conn, value)
@@ -374,12 +378,13 @@ def _towards(
 
 
 def _to_minor_key(conn: sqlite3.Connection, decision: Decision) -> Decision:
-    """A free name that is a designation the local orbits hold goes to that body's key, from the
-    header, a rule or a correction alike: one comet, never a second object beside it."""
-    designation = None if decision.slug else designation_of(decision.name)
-    if designation and store.has_minor(conn, designation):
-        return replace(decision, slug=minor_slug(designation), name=None)
-    return decision
+    """A free name that is a designation goes to that body's key, from the header, a rule or a
+    correction alike: one comet, one object. Without its orbit the written name stays, to show."""
+    designation = designation_of(decision.name)
+    if not designation:
+        return decision
+    shown = None if store.has_minor(conn, designation) else decision.name
+    return replace(decision, slug=minor_slug(designation), name=shown)
 
 
 def _users(decision: Decision) -> Decision:

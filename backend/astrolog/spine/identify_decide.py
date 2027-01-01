@@ -61,8 +61,8 @@ class IdentifyReason(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Decision:
-    """A catalog `slug` or a free `name`, never both; `nothing` carries neither. A body is a
-    slug of `vocab.bodies`, named by the language at link time."""
+    """A catalog `slug` or a free `name`; both only for a comet without orbits, its key and the
+    name to show. `nothing` carries neither. A body is a slug, named by the language at link."""
 
     branch: Branch
     slug: str | None = None
