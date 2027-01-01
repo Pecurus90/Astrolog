@@ -7,7 +7,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .models_review import Band, FilterSize
-from .models_review_groups import GearFilterAnswer, MosaicAnswer, TypelessAnswer
+from .models_review_groups import GearFilterAnswer, HoursAnswer, MosaicAnswer, TypelessAnswer
 
 
 class BandIn(BaseModel):
@@ -142,6 +142,13 @@ class UndatedEdit(BaseModel):
     night: date = Field(lt=date.max, description="The last calendar day has no next noon.")
 
 
+class GoneEdit(BaseModel):
+    """The answer about frames whose files are gone: their hours go too (`drop`) or stay."""
+
+    key: str = Field(min_length=1, description="The group's key read from the page.")
+    answer: HoursAnswer
+
+
 class MosaicEdit(BaseModel):
     """The answer about a proposed mosaic: yes, those panels are a mosaic (`yes`), or no.
 
@@ -193,6 +200,7 @@ class ReviewApply(BaseModel):
     gear: list[GearEdit] = []
     typeless: list[TypelessFolderEdit] = []
     undated: list[UndatedEdit] = []
+    gone: list[GoneEdit] = []
     mosaics: list[MosaicEdit] = []
 
 

@@ -57,6 +57,7 @@ def _out(state: State, g: scan_history.Gesture, zone: str | None, newest: bool) 
         reason_folder=g.reason_folder,
         folders=g.folders,
         new=g.new,
+        gone=g.gone,
         left_out=[LeftOutCount(reason=r.value, count=n) for r, n in g.left_out],
         dirs_left_out=[DirLeftOut(path=p, why=w.value) for p, w in g.dirs_left_out],
         unread=g.unread,

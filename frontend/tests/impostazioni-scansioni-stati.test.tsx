@@ -160,6 +160,18 @@ describe("Impostazioni / Scansioni, la carta", () => {
     ])
   })
 
+  it("i file che non ci sono piu' hanno la loro riga, col singolare", async () => {
+    await app(
+      pagina([
+        { ...SCANSIONE, id: 2, gone: 2 },
+        { ...SCANSIONE, id: 1, gone: 1 },
+      ]),
+    )
+    const [due, uno] = await screen.findAllByRole("region", { name: /completata$/ })
+    expect(righe(due!).at(-1)).toBe("Non più nella cartella=2 file")
+    expect(righe(uno!).at(-1)).toBe("Non più nella cartella=1 file")
+  })
+
   it("niente rimasto fuori: la riga non c'e'; solo cartelle saltate: la riga le nomina", async () => {
     await app(
       pagina([

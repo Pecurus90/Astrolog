@@ -176,6 +176,20 @@ class GearSignature(BaseModel):
     subjects: Subjects
 
 
+# The words of `spine.declarations.HoursAnswer`, kept glued by a test.
+HoursAnswer = Literal["drop", "keep"]
+
+
+class GoneFrames(Counted):
+    """Frames of one object whose files are in no registered folder any more: do their hours go
+    too? An answered group stays on the page; a file that comes back leaves it and counts again."""
+
+    key: str = Field(description="What one answers with.")
+    object: str | None = Field(description="Its name; None: frames without an object.")
+    nights: list[str] = Field(description="Their nights, YYYY-MM-DD, in order.")
+    answer: HoursAnswer | None
+
+
 # The words of `spine.declarations.MosaicAnswer`, kept glued by a test. A no is an answer like a
 # yes: without it, the only way to silence a wrong proposal would be to accept it.
 MosaicAnswer = Literal["yes", "no"]

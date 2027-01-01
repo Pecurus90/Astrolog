@@ -58,10 +58,14 @@ _OUTCOMES = (
 )
 
 
+# Of a receipt `r`: the files moved inside its folder, which its `gone` counts too.
+MOVED_INSIDE = "(SELECT COUNT(*) FROM pipeline_moves m WHERE m.scan_id = r.id) AS moved"
+
 # The folder path is what the user recognises. The join is inner because a folder is retired,
 # never deleted: `pipeline_scans.root_id` references it and the schema stops the delete.
 SELECT_RUN = (
-    "SELECT r.*, f.path AS folder_path, f.retired_at IS NOT NULL AS folder_retired"
+    "SELECT r.*, f.path AS folder_path, f.retired_at IS NOT NULL AS folder_retired,"  # noqa: S608
+    f" {MOVED_INSIDE}"
     " FROM pipeline_scans r JOIN pipeline_roots f ON f.id = r.root_id"
 )
 

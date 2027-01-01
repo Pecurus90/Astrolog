@@ -355,6 +355,30 @@ la sta leggendo, te lo dice lo stesso, anche se era la prima e le altre sono and
 quando l'app intanto e' passata ad altro: le altre restano lette, e quella si riprova col prossimo
 *Scansiona*. Quando finisce, i conti si aggiornano da soli.
 
+**Se cancelli dei file**, la scansione dopo dice quanti non sono piu' nella cartella, e in *Da
+confermare* l'app ti chiede se togliere anche le loro ore (*Frame senza file*). Finche' non
+rispondi le ore restano.
+
+**Puoi dare all'app solo i frame che tieni.** Se scegli i frame con un altro programma, indica
+la cartella di quelli gia' scelti: l'app conta le ore di cio' che trova li'. Puoi anche indicare la
+cartella con tutto, scegliere dopo e cancellare gli scarti: rispondi *Si'* alla domanda sui frame senza file
+e le ore scendono. Se invece gli scarti li sposti in un'altra cartella che l'app legge, continuano
+a contare: mettili fuori dalle cartelle indicate.
+
+**Come ordinare le cartelle.** Qualunque struttura va bene: l'app legge cosa c'e' scritto nei file,
+non i nomi delle cartelle. Se parti da zero, o vuoi riordinare, la struttura che consigliamo e'
+quella di **AstroLog Organizer**, un programma a parte che riordina un archivio spostando i file,
+senza cancellarne nessuno:
+
+- `01_Acquisizioni`: i light, per oggetto, notte e filtro
+  (`01_Acquisizioni/M 31/SESSION_2026-11-20/Ha`);
+- `02_Calibrazione`: flat, dark e bias;
+- `03_Oggetti`: i master e le elaborazioni di ogni oggetto.
+
+All'app basta la cartella `01_Acquisizioni`. Se riordini un archivio che l'app ha gia' letto non
+perdi niente: dopo la scansione i file spostati sono gli stessi frame, purche' la cartella nuova
+sia fra quelle che l'app legge.
+
 ## Dashboard
 
 La pagina principale ti dice **com'e' stanotte** e cosa resta da fare.
@@ -1734,8 +1758,8 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
   tornano quando di quella cartella dici *Light*, o quando lo rimetti in una
   cartella che lo lascia andare. Se invece ce lo copi, e
   l'originale resta dov'era in una cartella che l'app legge, conta la cartella dell'originale e le
-  ore restano. Un file che
-  sparisce, o una cartella che togli, tiene invece le sue ore come ogni altro frame. L'elenco delle
+  ore restano. Una cartella
+  che togli tiene invece le sue ore; per un file che sparisce te lo chiede l'app, in *Frame senza file*. L'elenco delle
   cartelle e i loro numeri si aggiornano quando l'app finisce di leggerle o di guardare il cielo:
   mentre lavora possono essere indietro di un passo, e se la fermi a meta' lettura restano indietro
   finche' non riparte. La tua risposta invece si vede subito.
@@ -1744,6 +1768,15 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
   **notti** di quei frame, per ricordarti dov'eri: il fuso e' quello delle coordinate -- quando
   avrai risposto sara' quello del sito che scegli, e per una posa vicino a mezzogiorno le due date
   possono non coincidere.
+- **Frame senza file.** I file di un oggetto non ci sono piu' in nessuna delle tue cartelle: l'app
+  chiede se togliere anche le loro ore, una volta per oggetto. *Si'* le toglie da tutte le pagine;
+  *No* le lascia dove sono. In tutti e due i casi non te lo chiede piu' per quei frame, e la risposta
+  si cambia. Se un file torna, le sue ore tornano alla scansione dopo. Un file spostato in un'altra delle
+  tue cartelle non e' sparito, e non te lo chiede. Se una cartella non si raggiunge -- un disco
+  staccato, il NAS spento -- l'app aspetta di poterla leggere prima di chiedere: il file
+  potrebbe essere li'. Aspetta anche quando in una cartella c'e' un file con lo stesso nome che non
+  ha potuto leggere, perche' sta solo online o lo tiene aperto un altro programma; e se i file solo
+  online di una cartella sono piu' di cento, aspetta che tu li renda disponibili sul disco. Se un disco non lo colleghi piu', toglilo dalle cartelle: le sue ore restano.
 - **Mosaici proposti.** Dei pannelli affiancati che l'app ti propone come mosaico dici *Mosaico* o
   *Non e' un mosaico*: un no resta, e non te lo ripropone. Con *Mosaico* dici anche l'**oggetto del
   mosaico**: il campo

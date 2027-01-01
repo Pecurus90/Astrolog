@@ -3147,6 +3147,8 @@
         'width_px': 4,
       }),
     ]),
+    'gone': list([
+    ]),
     'lookalikes': list([
       dict({
         'frames': 1,
@@ -3419,6 +3421,7 @@
         'can_retry': False,
         'dirs_left_out': list([
         ]),
+        'gone': 0,
         'id': 1,
         'left_out': list([
           dict({

@@ -73,11 +73,14 @@ def write(folder: Path, fingerprint: str, view: View, picture: bytes) -> bool:
     return True
 
 
-# A frame Elimina took keeps its rows, its files only 'gone': its pictures go with them.
+# A frame deleted keeps its rows, its files only 'gone': its pictures go with them. One whose files
+# went by themselves keeps them while its hours count: no other picture is left.
 _KEPT = (
     "SELECT fr.fingerprint FROM pipeline_previews AS p JOIN pipeline_frames AS fr"
-    " ON fr.id = p.frame_id WHERE p.version = ? AND p.outcome = 'written' AND EXISTS (SELECT 1"
-    " FROM pipeline_files AS f WHERE f.frame_id = p.frame_id AND f.state = 'present')"
+    " ON fr.id = p.frame_id JOIN frames AS s ON s.id = p.frame_id"
+    " WHERE p.version = ? AND p.outcome = 'written' AND (s.set_aside IS NOT 'deleted'"
+    " OR EXISTS (SELECT 1 FROM pipeline_files AS f"
+    " WHERE f.frame_id = p.frame_id AND f.state = 'present'))"
 )
 
 

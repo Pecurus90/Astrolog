@@ -173,8 +173,9 @@ Grammatica chiusa della tavola (`formula()` di `Selezione dei frame.dc.html`, v6
 
 Un frame in «scartate» o eliminato dall'app esce da ore e conteggi **ovunque**: Notti, Archivio,
 Oggetti, Progetti, misure della notte, anno, Attrezzatura, meteo e Da confermare (Marco 1/12: anche
-li'). Riporta indietro lo rimette. Un file che sparisce da solo tiene le ore come prima
-([`spina-scan.md`](spina-scan.md)).
+li'). Riporta indietro lo rimette. Di un file che sparisce da solo Da confermare chiede le
+ore, e col Si' il frame esce come uno eliminato (Marco 1/1/2027; [`spina-scan.md`](spina-scan.md),
+«Un file che sparisce»); finche' conta, la sua anteprima resta.
 
 - **Una condizione**: chi conta ore e frame filtra `copy_of IS NULL AND set_aside IS NULL`, scritta
   in chiaro: SQLite non legge una colonna generata da un indice coprente (misurato 1/12). Restano

@@ -21,6 +21,9 @@ export const itLetture = {
   "settings.scans.entered": "Entrati",
   "settings.scans.entered.read": "{letti} file letti su {su}",
   "settings.scans.leftOut": "Rimasti fuori",
+  "settings.scans.gone": "Non pi\u00f9 nella cartella",
+  "settings.scans.gone.files": "{n} file",
+  "settings.scans.gone.files.one": "1 file",
   "settings.scans.unread": "Non leggibili · {n}", // glifo-ok: testo della tavola
   "settings.scans.unread.gone":
     "L'elenco dei file non leggibili è conservato solo per l'ultima scansione di ogni cartella.", // glifo-ok: testo della tavola

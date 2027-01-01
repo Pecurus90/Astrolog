@@ -1578,6 +1578,13 @@ Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725
 - **Testi nuovi** (Marco 3/12): «Cerca online», «Manda solo il nome al CDS di Strasburgo.», «Usa
   queste coordinate», «Senza rete: riprova più tardi.», «trovato online come …».
 
+## Da confermare e Scansioni -- Frame senza file (passo 46.13.4, 1/1/2027)
+
+- **Sezione in piu'.** Tavola: non c'e'. App (Marco 1/1/2027): «Frame senza file», prima dei Mosaici,
+  coi pezzi delle altre domande: «12 frame di M 31 non ci sono più. Tolgo anche le loro ore?», Sì / No.
+- **Riga in piu' nella carta di una scansione.** Tavola: non c'e'. App: «Non più nella cartella · 2 file»,
+  solo quando ce ne sono.
+
 ## Da confermare -- Strumenti duplicati di ogni genere (passo 42.1, 5/12)
 
 - **La prova, riga «Genere».** Tavola: tre righe, «Simile a», «Sensore», «Altri frame»

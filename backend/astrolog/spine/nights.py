@@ -96,12 +96,12 @@ GROUP BY f.night_id, o.id
 """  # noqa: S608 - `listed` is a placeholder, not a value
 
 # `group` is the last stage to look at them: a frame another stage skipped stops here with its code.
-_STOPPED = """
+_STOPPED = f"""
 SELECT s.reason, COUNT(*) AS frames
 FROM frame_stages s JOIN frames f ON f.id = s.frame_id
-WHERE s.stage = 'group' AND s.status = 'skipped' AND f.copy_of IS NULL
+WHERE s.stage = 'group' AND s.status = 'skipped' AND {counts.COUNTED}
 GROUP BY s.reason ORDER BY frames DESC, s.reason
-"""
+"""  # noqa: S608 - a constant of counts
 
 
 def _moons(rows: Sequence[sqlite3.Row]) -> dict[int, dict[str, Any]]:

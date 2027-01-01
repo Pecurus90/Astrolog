@@ -221,6 +221,7 @@ class CameraType(StrEnum):
 # The field of each entity type's answer.
 SIGNATURE_GEAR = "gear"
 FRAME_OBJECT = "object"  # Field of a frame's answer on what object it shows.
+FRAME_HOURS = "hours"  # Field of the answer on the hours of a frame left without files.
 MOSAIC_FIELD = "answer"  # Field of the user's answer on a proposed mosaic.
 # Whether frames that do not say what file they are are a light or a calibration.
 FOLDER_TYPE = "image_type"
@@ -231,6 +232,13 @@ class TypeAnswer(StrEnum):
 
     LIGHT = "light"
     CALIBRATION = "calibration"
+
+
+class HoursAnswer(StrEnum):
+    """The user's answer on the hours of frames left without files: out of the counts, or kept."""
+
+    DROP = "drop"
+    KEEP = "keep"
 
 
 class MosaicAnswer(StrEnum):

@@ -8325,6 +8325,61 @@ export interface components {
             binning: number | null;
         };
         /**
+         * GoneEdit
+         * @description The answer about frames whose files are gone: their hours go too (`drop`) or stay.
+         */
+        GoneEdit: {
+            /**
+             * Key
+             * @description The group's key read from the page.
+             */
+            key: string;
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "drop" | "keep";
+        };
+        /**
+         * GoneFrames
+         * @description Frames of one object whose files are in no registered folder any more: do their hours go
+         *     too? An answered group stays on the page; a file that comes back leaves it and counts again.
+         */
+        GoneFrames: {
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
+             * Key
+             * @description What one answers with.
+             */
+            key: string;
+            /**
+             * Object
+             * @description Its name; None: frames without an object.
+             */
+            object: string | null;
+            /**
+             * Nights
+             * @description Their nights, YYYY-MM-DD, in order.
+             */
+            nights: string[];
+            /** Answer */
+            answer: ("drop" | "keep") | null;
+        };
+        /**
          * Grade
          * @description How good some places are.
          * @enum {string}
@@ -15303,6 +15358,11 @@ export interface components {
              */
             undated: components["schemas"]["UndatedEdit"][];
             /**
+             * Gone
+             * @default []
+             */
+            gone: components["schemas"]["GoneEdit"][];
+            /**
              * Mosaics
              * @default []
              */
@@ -15376,6 +15436,11 @@ export interface components {
              */
             undated: components["schemas"]["UndatedFolder"][];
             /**
+             * Gone
+             * @description The frames whose files are gone, per object: whether their hours go too.
+             */
+            gone: components["schemas"]["GoneFrames"][];
+            /**
              * Mosaics
              * @description The regions taken in side-by-side panels.
              */
@@ -15402,7 +15467,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "projects" | "lookalikes" | "filters" | "gear" | "objects" | "typeless" | "unclear" | "undated" | "mosaics";
+            key: "projects" | "lookalikes" | "filters" | "gear" | "objects" | "typeless" | "unclear" | "undated" | "gone" | "mosaics";
             /** Count */
             count: number;
         };
@@ -16037,6 +16102,11 @@ export interface components {
              * @description Frames that entered.
              */
             new: number;
+            /**
+             * Gone
+             * @description Files no longer in their folder, those moved inside it aside.
+             */
+            gone: number;
             /**
              * Left Out
              * @description Files found that did not enter; no zeros.

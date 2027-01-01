@@ -211,6 +211,7 @@ export const SCANSIONE: components["schemas"]["ScanOut"] = {
   reason_folder: null,
   folders: ["D:\\Astro\\2025"],
   new: 0,
+  gone: 0,
   left_out: [],
   dirs_left_out: [],
   unread: 0,
@@ -518,6 +519,7 @@ export const daConfermare = fatta<Schema["ReviewOut"]>({
   optics_choices: [],
   typeless: [],
   undated: [],
+  gone: [],
   mosaics: [],
   empty: null,
   to_confirm: 0,
@@ -622,7 +624,17 @@ export const cartellaSenzaData = fatta<Schema["UndatedFolder"]>({
   answer: null,
 })
 
-export const mosaicoProposto = fatta<Schema["MosaicCandidate"]>({
+export const frameSenzaFile = fatta<Schema["GoneFrames"]>({
+  key: "",
+  object: null,
+  frames: 0,
+  integration_s: 0,
+  untimed: 0,
+  nights: [],
+  answer: null,
+})
+
+export const mosaicoProposto =fatta<Schema["MosaicCandidate"]>({
   key: "",
   ra_deg: 0,
   dec_deg: 0,

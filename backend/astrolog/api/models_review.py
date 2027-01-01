@@ -11,6 +11,7 @@ from .models_page import Page
 from .models_review_groups import (
     FrameRig,
     GearSignature,
+    GoneFrames,
     MosaicCandidate,
     Subject,
     TypelessFolder,
@@ -294,6 +295,9 @@ class ReviewOut(BaseModel):
     undated: list[UndatedFolder] = Field(
         description="The folders whose frames do not tell when they were taken."
     )
+    gone: list[GoneFrames] = Field(
+        description="The frames whose files are gone, per object: whether their hours go too."
+    )
     mosaics: list[MosaicCandidate] = Field(description="The regions taken in side-by-side panels.")
     empty: Literal["no_folders", "unread", "no_frames"] | None = Field(
         description="Why the archive holds no frame yet: no folder chosen, folders never read, or "
@@ -316,6 +320,7 @@ ReviewSectionKey = Literal[
     "typeless",
     "unclear",
     "undated",
+    "gone",
     "mosaics",
 ]
 

@@ -99,6 +99,7 @@ def test_the_job_elimina_asks_takes_the_deleted_frames_files(conn, db_path, tmp_
     root = _scanned(conn, tmp_path / "nas")
     measure_root(conn, root, LATER)
     conn.execute("UPDATE pipeline_files SET state = 'gone', gone_scan_id = seen_scan_id")  # Elimina
+    conn.execute("UPDATE frames SET set_aside = 'deleted'")
     conn.commit()
     behind.Behind(db_path, tmp_path, lambda c: None)._same_job()
     assert list(_folder(conn).glob("*/*")) == []

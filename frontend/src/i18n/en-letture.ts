@@ -19,6 +19,9 @@ export const enLetture = {
   "settings.scans.entered": "Went in",
   "settings.scans.entered.read": "{letti} files read out of {su}",
   "settings.scans.leftOut": "Left out",
+  "settings.scans.gone": "No longer in the folder",
+  "settings.scans.gone.files": "{n} files",
+  "settings.scans.gone.files.one": "1 file",
   "settings.scans.unread": "Unreadable · {n}", // glifo-ok: board text
   "settings.scans.unread.gone":
     "The list of unreadable files is kept only for the latest scan of each folder.", // glifo-ok: board text

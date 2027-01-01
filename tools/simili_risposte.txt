@@ -2109,6 +2109,16 @@ frontend/src/ImpostazioniScansioni.tsx Riga -> frontend/src/ImpostazioniSitiSito
 frontend/src/ImpostazioniScansioni.tsx Riga -> frontend/src/DashboardTelefono.tsx ColonnaTelefono: diversa perche' e' una riga; l'altra una colonna di carte
 frontend/src/ImpostazioniScansioni.tsx Riga -> frontend/src/PrimoAvvioCornice.tsx Gruppo: diversa perche' e' una riga di una carta; l'altra un gruppo di un passo del primo avvio
 frontend/src/ImpostazioniScansioni.tsx NonLeggibili -> backend/astrolog/pipeline/scan_history.py unread_files: diversa perche' disegna e chiede il resto; l'altra raccoglie i file nel backend
+backend/astrolog/pipeline/scan_history.py _Receipt.missing -> backend/astrolog/selection/view.py _folders: diversa perche' conta i file spariti da una ricevuta; quella elenca cartelle da spostare
+backend/astrolog/pipeline/scan_history.py _Receipt.missing -> backend/astrolog/selection/aside.py SetAside: diversa perche' conta file di una scansione; quella dice come un frame e' fuori dai conti
+backend/astrolog/pipeline/scan_history.py _Receipt.missing -> backend/astrolog/selection/files.py _set_aside: diversa perche' conta file di una scansione; quella legge lo stato di un frame
+backend/astrolog/pipeline/scan_history.py _Receipt.missing -> backend/astrolog/api/models_selection_view.py AsideFolderOut: diversa perche' e' un conto; quella e' la forma di una risposta
+backend/astrolog/pipeline/scan_history.py _Receipt.missing -> backend/astrolog/pipeline/scan_history.py unread_files: diversa perche' conta i file spariti; quella elenca i non letti
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/pipeline/scan_history.py _left_out: diversa perche' somma tutti i conti di una ricevuta e usa quella per i file rimasti fuori
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/api/models.py LeftOutCount: diversa perche' somma; quella e' la forma di una risposta
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/pipeline/scan_history.py Tally: diversa perche' e' il metodo che riempie quella
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/pipeline/scan_history.py LeftOut: diversa perche' somma; quella e' il vocabolario dei motivi
+backend/astrolog/pipeline/scan_history.py Tally.add -> backend/astrolog/pipeline/reading.py _counts: diversa perche' somma ricevute scritte; quella fa i conti della scansione appena letta
 frontend/src/ImpostazioniScansioni.tsx NonLeggibili -> backend/astrolog/pipeline/scan_history.py _Receipt.unread_lost: diversa perche' disegna; l'altra conta i file che solo l'ultima scansione tiene
 frontend/src/ImpostazioniScansioni.tsx NonLeggibili -> frontend/src/ImpostazioniScansioni.tsx CartaScansione: diversa perche' e' una riga; l'altra la carta che la contiene
 frontend/src/ImpostazioniScansioni.tsx NonLeggibili -> frontend/src/ImpostazioniScansioni.tsx Scansioni: diversa perche' e' una riga; l'altra la sezione
@@ -25912,3 +25922,149 @@ backend/astrolog/spine/planner_list.py _catalogue_ok -> backend/astrolog/spine/p
 backend/astrolog/spine/planner_list.py _catalogue_ok -> backend/astrolog/spine/planner_list.py Entry: diversa perche' giudica una voce; quella ne e' la forma
 backend/astrolog/spine/planner_list.py _catalogue_ok -> backend/astrolog/spine/planner_list.py _shot_rows: diversa perche' giudica una voce; quella conta cio' che e' gia' ripreso
 backend/astrolog/spine/planner_list.py _catalogue_ok -> backend/astrolog/api/models_archive.py ArchiveList: diversa perche' giudica una voce; quella e' la forma di una risposta
+backend/astrolog/api/models.py ScanOut -> backend/astrolog/api/models.py LastScanOut: diversa perche' e' una scansione della storia con esito e motivo; l'altra la somma dell'ultima per il menu
+backend/astrolog/api/models.py ScanOut -> backend/astrolog/api/scan_history.py _out: diversa perche' e' il modello della risposta; l'altra la funzione che lo riempie
+backend/astrolog/api/models.py ScanOut -> backend/astrolog/pipeline/scan_history.py Gesture: diversa perche' e' il contratto dell'API; l'altra la riga interna della pipeline, che non importa l'API
+backend/astrolog/api/models.py ScanOut -> backend/astrolog/api/models_review.py ReviewOut: diversa perche' e' una scansione; l'altra le domande di Da confermare
+backend/astrolog/api/models.py ScanOut -> backend/astrolog/api/models.py ScanProgress: diversa perche' e' una scansione nella storia; l'altra l'avanzamento di quella in corso
+backend/astrolog/api/models_review.py ReviewOut -> backend/astrolog/api/models.py ScanOut: diversa perche' sono le domande aperte; l'altra una scansione
+backend/astrolog/api/models_review.py ReviewOut -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' e' la pagina delle domande; l'altra la riga di un progetto, nessun campo in comune
+backend/astrolog/api/models_review.py ReviewOut -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' e' la pagina delle domande; l'altra la scheda di un oggetto nel Planner
+backend/astrolog/api/models_review.py ReviewOut -> backend/astrolog/api/models_archive.py ArchiveObject: diversa perche' e' la pagina delle domande; l'altra una riga dell'Archivio
+backend/astrolog/api/models_review.py ReviewOut -> backend/astrolog/api/models_gear.py RigOnPage: diversa perche' e' la pagina delle domande; l'altra la scheda di un setup
+backend/astrolog/api/models_review.py ReviewOut -> backend/astrolog/api/models_review_apply.py ReviewApply: diversa perche' porta le domande lette; l'altra le risposte mandate
+backend/astrolog/api/models_review.py ReviewOut -> frontend/src/Confermare.tsx Accumulo: diversa perche' e' la risposta dell'API; l'altra le risposte in mano alla pagina
+backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/api/review_write.py _answer_gone: diversa perche' e' il corpo della risposta; l'altra la funzione che lo scrive
+backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/api/models_review_groups.py GoneFrames: diversa perche' e' cio' che si manda; l'altra la domanda letta, con frame e notti
+backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/spine/unnamed.py answer: diversa perche' e' un modello sulle ore; l'altra legge la risposta sull'oggetto
+backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/spine/declarations.py HoursAnswer: diversa perche' e' il corpo con la chiave; l'altra le due parole ammesse
+backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/selection/gone.py GoneGroup: diversa perche' e' la risposta mandata; l'altra il gruppo letto dal database
+backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/api/models_planner.py PlannerOnline: diversa perche' risponde sulle ore; l'altra porta la risposta di Sesame
+backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/api/models_review_apply.py MosaicEdit: diversa perche' e' drop o keep sulle ore; l'altra si' o no su un mosaico, col suo oggetto
+backend/astrolog/api/models_review_apply.py GoneEdit -> backend/astrolog/api/models_review_groups.py TypelessFolder: diversa perche' e' la risposta mandata; l'altra la domanda per cartella sul tipo
+backend/astrolog/api/models_review_apply.py ReviewApply -> backend/astrolog/api/review_write.py apply_answers: diversa perche' e' il corpo della richiesta; l'altra lo scrive
+backend/astrolog/api/models_review_apply.py ReviewApply -> backend/astrolog/api/review_write_folders.py answer_typeless: diversa perche' e' il corpo intero; l'altra scrive una sezione
+backend/astrolog/api/models_review_apply.py ReviewApply -> backend/astrolog/api/review_write_folders.py answer_gear: diversa perche' e' il corpo intero; l'altra scrive l'attrezzatura
+backend/astrolog/api/models_review_apply.py ReviewApply -> backend/astrolog/api/review_write.py _answer_object: diversa perche' e' il corpo intero; l'altra scrive una scheda oggetto
+backend/astrolog/api/models_review_apply.py ReviewApply -> frontend/src/Confermare.tsx Accumulo: diversa perche' sono liste mandate all'API; l'altra mappe per chiave in mano alla pagina
+backend/astrolog/api/models_review_apply.py ReviewApply -> backend/astrolog/api/models_review.py ReviewOut: diversa perche' porta le risposte mandate; l'altra le domande lette
+backend/astrolog/api/models_review_groups.py GoneFrames -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' e' la domanda letta; l'altra la risposta mandata
+backend/astrolog/api/models_review_groups.py GoneFrames -> backend/astrolog/api/models_review_groups.py UndatedFolder: diversa perche' e' per oggetto e sulle ore; l'altra per cartella e sulla sera della ripresa
+backend/astrolog/api/models_review_groups.py GoneFrames -> backend/astrolog/api/models_review.py ObjectCard: diversa perche' chiede se togliere le ore; l'altra che oggetto e'
+backend/astrolog/api/models_review_groups.py GoneFrames -> backend/astrolog/selection/gone.py GoneGroup: diversa perche' e' il contratto dell'API; l'altra la dataclass del dominio, che non importa l'API
+backend/astrolog/api/models_review_groups.py GoneFrames -> frontend/src/SezioneSenzaFile.tsx Gruppo: diversa perche' l'altro e' il rimando di tipo a questo, generato dall'OpenAPI
+backend/astrolog/api/models_review_groups.py GoneFrames -> backend/astrolog/api/models_review_groups.py TypelessFolder: diversa perche' e' per oggetto con le notti; l'altra per cartella sul tipo di file
+backend/astrolog/api/review.py review -> backend/astrolog/api/review_page.py undated_folders: diversa perche' e' la pagina intera; l'altra una sua sezione, che chiama
+backend/astrolog/api/review.py review -> backend/astrolog/api/models_review.py ReviewOut: diversa perche' e' la rotta; l'altra il modello che restituisce
+backend/astrolog/api/review.py review -> backend/astrolog/spine/mosaic_proposals.py candidates: diversa perche' e' la pagina intera; l'altra i mosaici proposti, che chiama
+backend/astrolog/api/review.py review -> backend/astrolog/spine/frame_proofs.py of_objects: diversa perche' e' la pagina intera; l'altra le prove dei frame di un oggetto
+backend/astrolog/api/review.py review -> backend/astrolog/spine/project_read.py _filters: diversa perche' e' la pagina intera; l'altra i nomi dei filtri nei progetti
+backend/astrolog/api/review.py apply -> backend/astrolog/api/gear_write.py edit_filter: diversa perche' applica tutte le risposte della pagina; l'altra modifica un filtro in Attrezzatura
+backend/astrolog/api/review.py apply -> backend/astrolog/api/models_review_apply.py ReviewApplied: diversa perche' e' la rotta; l'altra il modello che restituisce
+backend/astrolog/api/review.py apply -> backend/astrolog/api/review_write.py apply_answers: diversa perche' e' la rotta, coi ricalcoli dopo; l'altra scrive soltanto, e questa la chiama
+backend/astrolog/api/review.py apply -> backend/astrolog/api/gear_write.py _written: diversa perche' e' l'Applica di Da confermare; l'altra riparte dopo una modifica in Attrezzatura
+backend/astrolog/api/review.py apply -> backend/astrolog/spine/project_read.py done_by_filter: diversa perche' scrive risposte; l'altra legge i secondi fatti di un progetto
+backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/review_write_folders.py answer_gear: diversa perche' ordina tutte le risposte e chiama quella per l'attrezzatura
+backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/review_write_folders.py answer_typeless: diversa perche' ordina tutte le risposte e chiama quella sul tipo
+backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/review_write.py _answer_object: diversa perche' ordina tutte le risposte e chiama quella sull'oggetto
+backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/models_review_apply.py ReviewApply: diversa perche' e' la funzione; l'altra il corpo che riceve
+backend/astrolog/api/review_write.py apply_answers -> backend/astrolog/api/review_write.py _answer_gone: diversa perche' ordina tutte le risposte e chiama quella sulle ore
+backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' e' la scrittura; l'altra il corpo che legge
+backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/api/models_review_apply.py ReviewApply: diversa perche' scrive una sezione; l'altra e' il corpo intero che la porta
+backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/api/review_write.py apply_answers: diversa perche' e' una sezione sola, chiamata dall'altra
+backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/selection/gone.py GoneGroup: diversa perche' scrive le risposte; l'altra e' il gruppo letto
+backend/astrolog/api/review_write.py _answer_gone -> backend/astrolog/spine/unnamed.py answer: diversa perche' scrive sulle ore; l'altra legge la risposta sull'oggetto
+backend/astrolog/api/scan_history.py _out -> backend/astrolog/pipeline/scan_history.py Gesture: diversa perche' traduce per l'API la riga interna
+backend/astrolog/api/scan_history.py _out -> backend/astrolog/api/models.py ScanOut: diversa perche' riempie quel modello
+backend/astrolog/api/scan_history.py _out -> backend/astrolog/pipeline/scan_history.py _gesture: diversa perche' traduce per l'API; l'altra somma le ricevute
+backend/astrolog/api/scan_history.py _out -> backend/astrolog/api/models.py LeftOutCount: diversa perche' e' la scansione intera; l'altra un conto per motivo che contiene
+backend/astrolog/api/scan_history.py _out -> backend/astrolog/pipeline/scan_history.py unread_files: diversa perche' e' la scansione intera; l'altra l'elenco dei file non letti
+backend/astrolog/pipeline/scan_history.py Gesture -> backend/astrolog/api/scan_history.py _out: diversa perche' e' la riga interna; l'altra la traduce per l'API
+backend/astrolog/pipeline/scan_history.py Gesture -> backend/astrolog/api/models.py ScanOut: diversa perche' e' la riga della pipeline, che non importa l'API; l'altra il contratto
+backend/astrolog/pipeline/scan_history.py Gesture -> backend/astrolog/pipeline/scan_history.py _gesture: diversa perche' e' la classe; l'altra la funzione che la compone
+backend/astrolog/pipeline/scan_history.py Gesture -> backend/astrolog/pipeline/scan_history.py unread_files: diversa perche' e' il riassunto; l'altra l'elenco intero dei file non letti
+backend/astrolog/pipeline/scan_history.py Gesture -> backend/astrolog/api/selection.py _outcome: diversa perche' e' una scansione; l'altra l'esito di Sposta o Elimina
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/pipeline/frame_suggestions.py _Shot: diversa perche' sono le colonne di una ricevuta; l'altra quelle di un frame
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/pipeline/frame_judgments.py _Shot: diversa perche' sono le colonne di una ricevuta; l'altra quelle di un frame
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/api/models.py ScanEvent: diversa perche' e' la ricevuta scritta; l'altra un evento di avanzamento
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/pipeline/scan_history.py Tally: diversa perche' e' una riga del database; l'altra i conti sommati da piu' righe
+backend/astrolog/pipeline/scan_history.py _Receipt -> backend/astrolog/pipeline/reading.py close: diversa perche' e' la riga letta; l'altra la funzione che chiude la ricevuta
+backend/astrolog/pipeline/scan_history.py _gesture -> backend/astrolog/pipeline/scan_history.py unread_files: diversa perche' somma le ricevute; l'altra elenca i file non letti
+backend/astrolog/pipeline/scan_history.py _gesture -> backend/astrolog/pipeline/scan_history.py Gesture: diversa perche' e' la funzione che compone quella classe
+backend/astrolog/pipeline/scan_history.py _gesture -> backend/astrolog/api/scan_history.py _out: diversa perche' somma le ricevute; l'altra traduce per l'API
+backend/astrolog/pipeline/scan_history.py _gesture -> backend/astrolog/pipeline/scan_history.py one: diversa perche' somma righe gia' lette; l'altra le cerca per un gesto e la chiama
+backend/astrolog/pipeline/scan_history.py _gesture -> backend/astrolog/pipeline/scan_history.py _outcome: diversa perche' e' il riassunto intero; l'altra il solo esito
+backend/astrolog/selection/gone.py GoneGroup -> frontend/src/SezioneSenzaFile.tsx Gruppo: diversa perche' e' la dataclass del dominio; l'altra il tipo del frontend preso dall'OpenAPI
+backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/selection/gone.py by_object: diversa perche' e' la riga; l'altra la funzione che le legge
+backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/api/review_write.py _answer_gone: diversa perche' e' il gruppo letto; l'altra scrive le risposte
+backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/api/models_review_groups.py GoneFrames: diversa perche' e' la riga del dominio, che non importa l'API; l'altra il contratto
+backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' e' il gruppo letto; l'altra la risposta mandata
+backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/spine/mosaic_proposals.py Proposal: diversa perche' sono frame senza file; l'altra un mosaico proposto, con pannelli e setup
+backend/astrolog/selection/gone.py GoneGroup -> backend/astrolog/spine/object_answer.py OutOfArchive: diversa perche' sono frame senza file; l'altra frame messi fuori come non oggetto
+backend/astrolog/selection/gone.py write -> backend/astrolog/selection/aside.py mark: diversa perche' scrive chi si chiede; l'altra segna chi e' fuori dai conti
+backend/astrolog/selection/gone.py write -> backend/astrolog/spine/project_write.py follow: diversa perche' scrive le domande; l'altra frame e ore dei progetti
+backend/astrolog/selection/gone.py write -> backend/astrolog/spine/site_horizon.py remove: diversa perche' scrive le domande; l'altra toglie l'orizzonte di un sito
+backend/astrolog/selection/gone.py write -> backend/astrolog/research/register.py join: diversa perche' scrive le domande; l'altra unisce due oggetti del registro
+backend/astrolog/selection/gone.py write -> backend/astrolog/spine/gear_usage.py write: diversa perche' scrive i frame senza file; l'altra le ore per pezzo, in comune solo replace_rows
+backend/astrolog/selection/gone.py _key -> backend/astrolog/spine/objects.py label: diversa perche' e' la chiave con cui si risponde; l'altra il nome a schermo
+backend/astrolog/selection/gone.py _key -> backend/astrolog/spine/rigs.py decl_key: diversa perche' e' la chiave per oggetto e risposta; l'altra di un setup
+backend/astrolog/selection/gone.py _key -> backend/astrolog/group_key.py GroupKey.of: diversa perche' e' per oggetto e risposta; l'altra il gruppo della Selezione per posa e filtro
+backend/astrolog/selection/gone.py _key -> backend/astrolog/spine/objects.py counted: diversa perche' e' una chiave; l'altra un oggetto col suo peso in una notte
+backend/astrolog/selection/gone.py _key -> backend/astrolog/spine/live_picture.py about: diversa perche' e' una chiave; l'altra descrive l'immagine dal vivo
+backend/astrolog/selection/gone.py by_object -> backend/astrolog/selection/gone.py GoneGroup: diversa perche' e' la funzione che compone quella riga
+backend/astrolog/selection/gone.py by_object -> backend/astrolog/spine/object_detail.py _counted: diversa perche' raggruppa per oggetto; l'altra fa i conti di una notte
+backend/astrolog/selection/gone.py by_object -> backend/astrolog/api/review_page.py _group_cards: diversa perche' sono frame senza file; l'altra frame senza nome e senza cielo
+backend/astrolog/selection/gone.py by_object -> backend/astrolog/api/lookalike.py lookalikes: diversa perche' sono frame senza file; l'altra strumenti duplicati
+backend/astrolog/selection/gone.py by_object -> backend/astrolog/api/review_page.py _found_cards: diversa perche' sono frame senza file; l'altra oggetti riconosciuti
+backend/astrolog/selection/gone.py answer -> backend/astrolog/spine/unnamed.py _answers: diversa perche' scrive sulle ore; l'altra legge le risposte sull'oggetto
+backend/astrolog/selection/gone.py answer -> backend/astrolog/spine/mosaic.py write_answer: diversa perche' scrive su ogni frame del gruppo; l'altra una sola risposta sul mosaico, in comune write_declaration
+backend/astrolog/selection/gone.py answer -> backend/astrolog/spine/mosaic.py answer_of: diversa perche' scrive; l'altra legge la risposta di un mosaico
+backend/astrolog/selection/gone.py answer -> backend/astrolog/spine/undated.py declare: diversa perche' scrive sull'impronta dei frame; l'altra la notte sulla cartella, che rimette in gruppo
+backend/astrolog/selection/gone.py answer -> backend/astrolog/spine/unnamed.py _said: diversa perche' scrive; l'altra legge la risposta comune dei frame
+backend/astrolog/selection/rewrite.py rewrite -> backend/astrolog/selection/rewrite.py _judge_group: diversa perche' riscrive tutti i gruppi; l'altra ne giudica uno ed e' chiamata da qui
+backend/astrolog/selection/rewrite.py rewrite -> backend/astrolog/api/models_selection_view.py ChartGroupOut: diversa perche' e' la scrittura; l'altra un modello del grafico
+backend/astrolog/selection/rewrite.py rewrite -> backend/astrolog/selection/shots.py load: diversa perche' scrive i gruppi; l'altra legge i frame
+backend/astrolog/selection/rewrite.py rewrite -> backend/astrolog/selection/read.py GroupRow.keys: diversa perche' scrive i gruppi; l'altra da' le chiavi di uno
+backend/astrolog/selection/rewrite.py rewrite -> backend/astrolog/api/selection.py selection_group: diversa perche' scrive i gruppi; l'altra e' la rotta che ne legge uno
+backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' sono le due parole; l'altra il corpo che le porta
+backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/api/review_write.py _answer_gone: diversa perche' sono le due parole; l'altra la funzione che le scrive
+backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/selection/gone.py GoneGroup: diversa perche' sono le due parole; l'altra il gruppo letto
+backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/spine/nights.py SiteFrom: diversa perche' dice ore tolte o tenute; l'altra da dove viene il sito di una notte
+backend/astrolog/spine/declarations.py HoursAnswer -> backend/astrolog/api/models_review_groups.py GoneFrames: diversa perche' sono le due parole; l'altra la domanda che le porta
+frontend/src/Confermare.tsx Accumulo -> backend/astrolog/api/models_review_apply.py ReviewApply: diversa perche' sono mappe per chiave in mano alla pagina; l'altra liste mandate
+frontend/src/Confermare.tsx Accumulo -> frontend/src/Confermare.tsx Schema: diversa perche' e' lo stato della pagina; l'altra l'alias dei tipi dell'API che usa
+frontend/src/Confermare.tsx Accumulo -> frontend/src/AttrezzaturaIndice.tsx Schema: diversa perche' e' lo stato della pagina; l'altra l'alias dei tipi di un'altra pagina
+frontend/src/Confermare.tsx Accumulo -> backend/astrolog/api/review_write_folders.py answer_gear: diversa perche' e' stato del frontend; l'altra scrive nel backend
+frontend/src/Confermare.tsx Accumulo -> backend/astrolog/api/review_write_folders.py answer_typeless: diversa perche' e' stato del frontend; l'altra scrive nel backend
+frontend/src/Confermare.tsx Accumulo -> backend/astrolog/api/models_review.py ReviewOut: diversa perche' sono le risposte in mano; l'altra le domande lette
+frontend/src/Confermare.tsx LaPagina -> frontend/src/SezioneSenzaFile.tsx SezioneSenzaFile: diversa perche' e' la pagina intera; l'altra la sezione che monta
+frontend/src/SezioneSenzaFile.tsx Gruppo -> backend/astrolog/selection/gone.py GoneGroup: diversa perche' e' il tipo preso dall'OpenAPI; l'altra la dataclass Python
+frontend/src/SezioneSenzaFile.tsx Gruppo -> frontend/src/SezioneSenzaFile.tsx RigaSenzaFile: diversa perche' e' il tipo; l'altra il componente che lo disegna
+frontend/src/SezioneSenzaFile.tsx Gruppo -> frontend/src/SezioneSenzaTipo.tsx Gruppo: diversa perche' e' l'alias di GoneFrames; l'altro di TypelessFolder
+frontend/src/SezioneSenzaFile.tsx Gruppo -> frontend/src/MisureDati.ts Gruppo: diversa perche' sono frame senza file; l'altro un gruppo confrontato nelle misure
+frontend/src/SezioneSenzaFile.tsx Gruppo -> frontend/src/api/cielo.ts GruppoDelCielo: diversa perche' sono frame senza file; l'altro una voce della legenda del cielo
+frontend/src/SezioneSenzaFile.tsx Risposta -> frontend/src/SezioneMosaici.tsx Risposta: diversa perche' e' l'alias di GoneEdit; l'altro di MosaicEdit
+frontend/src/SezioneSenzaFile.tsx Risposta -> frontend/src/SezioneAttrezzatura.tsx Risposta: diversa perche' e' l'alias di GoneEdit; l'altro della risposta sull'attrezzatura
+frontend/src/SezioneSenzaFile.tsx Risposta -> frontend/src/SezioneLuoghi.tsx Risposta: diversa perche' e' l'alias di GoneEdit; l'altro della risposta sul sito
+frontend/src/SezioneSenzaFile.tsx Risposta -> frontend/src/SezioneOggetti.tsx Risposta: diversa perche' e' l'alias di GoneEdit; l'altro della risposta sull'oggetto
+frontend/src/SezioneSenzaFile.tsx Risposta -> frontend/src/SezioneFiltri.tsx Risposta: diversa perche' e' l'alias di GoneEdit; l'altro della risposta sul filtro
+frontend/src/SezioneSenzaFile.tsx Parola -> frontend/src/SezioneMosaici.tsx Parola: diversa perche' vale drop o keep; l'altra yes o no
+frontend/src/SezioneSenzaFile.tsx Parola -> frontend/src/NottiDati.ts parolaDi: diversa perche' e' il tipo della risposta; l'altra la parola dell'esito di una notte
+frontend/src/SezioneSenzaFile.tsx Parola -> frontend/src/componenti/Scheletro.tsx Parola: diversa perche' e' il tipo della risposta; l'altra un segnaposto di caricamento
+frontend/src/SezioneSenzaFile.tsx Parola -> frontend/src/SezioneSenzaFile.tsx detto: diversa perche' e' il tipo; l'altra la funzione che lo scrive a parole
+frontend/src/SezioneSenzaFile.tsx Parola -> backend/astrolog/api/models_review_apply.py GoneEdit: diversa perche' e' un campo di quel modello, preso dall'OpenAPI
+frontend/src/SezioneSenzaFile.tsx detto -> frontend/src/NottiDati.ts parolaDi: diversa perche' dice la risposta sulle ore; l'altra l'esito di una notte
+frontend/src/SezioneSenzaFile.tsx detto -> frontend/src/api/ricerca.ts StellaTrovata: diversa perche' e' una parola; l'altra il tipo di una stella cercata
+frontend/src/SezioneSenzaFile.tsx detto -> frontend/src/MeteoEventiDati.ts oraDellEvento: diversa perche' e' una parola; l'altra l'ora di un evento nel grafico
+frontend/src/SezioneSenzaFile.tsx detto -> frontend/src/SezioneSenzaFile.tsx Parola: diversa perche' e' la funzione; l'altra il tipo che riceve
+frontend/src/SezioneSenzaFile.tsx detto -> frontend/src/TuttoDellaNotte.tsx NonTrovata: diversa perche' e' una parola; l'altra l'errore di una notte che non c'e'
+frontend/src/SezioneSenzaFile.tsx SezioneSenzaFile -> frontend/src/SezioneSenzaTipo.tsx SezioneSenzaTipo: diversa perche' chiede per oggetto sulle ore; l'altra per cartella sul tipo, il telaio comune e' Sezione
+frontend/src/SezioneSenzaFile.tsx SezioneSenzaFile -> frontend/src/SezioneSenzaData.tsx SezioneSenzaData: diversa perche' e' Si' o No sulle ore; l'altra una data da scrivere, il telaio comune e' Sezione
+frontend/src/SezioneSenzaFile.tsx SezioneSenzaFile -> frontend/src/SezioneOggetti.tsx SezioneOggetti: diversa perche' e' Si' o No sulle ore; l'altra la scelta dell'oggetto
+frontend/src/SezioneSenzaFile.tsx SezioneSenzaFile -> frontend/src/SezioneSenzaFile.tsx RigaSenzaFile: diversa perche' e' la sezione; l'altra la sua riga
+frontend/src/SezioneSenzaFile.tsx SezioneSenzaFile -> frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo: diversa perche' e' la sezione delle ore; l'altra la riga di un'altra domanda
+frontend/src/SezioneSenzaFile.tsx RigaSenzaFile -> frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo: diversa perche' usa gli stessi pezzi condivisi con altri dati: oggetto e notti; l'altra cartella e tipo
+frontend/src/SezioneSenzaFile.tsx RigaSenzaFile -> frontend/src/MisureDati.ts nomeDelGruppo: diversa perche' e' una domanda a schermo; l'altra il nome di un gruppo di misure
+frontend/src/SezioneSenzaFile.tsx RigaSenzaFile -> frontend/src/SezioneSenzaFile.tsx SezioneSenzaFile: diversa perche' e' la riga; l'altra la sezione che la monta
+frontend/src/SezioneSenzaFile.tsx RigaSenzaFile -> frontend/src/AttrezzaturaIndice.tsx Scelta: diversa perche' e' una domanda; l'altra il tipo di cio' che l'indice mostra
+frontend/src/SezioneSenzaFile.tsx RigaSenzaFile -> frontend/src/SezioneSenzaFile.tsx Gruppo: diversa perche' e' il componente; l'altra il tipo che disegna

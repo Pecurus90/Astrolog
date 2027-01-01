@@ -33,6 +33,7 @@ import { SezioneMosaici } from "./SezioneMosaici"
 import { SezioneOggetti } from "./SezioneOggetti"
 import { SezioneProgettiFiniti } from "./SezioneProgettiFiniti"
 import { SezioneSenzaData } from "./SezioneSenzaData"
+import { SezioneSenzaFile } from "./SezioneSenzaFile"
 import { SezioneSenzaTipo } from "./SezioneSenzaTipo"
 import { api } from "./api/client"
 import { motivo } from "./api/motivo"
@@ -55,6 +56,7 @@ type Accumulo = {
   typeless: Record<string, Schema["TypelessFolderEdit"]>
   unclear: Record<string, Schema["CoordinatesEdit"]>
   undated: Record<string, Schema["UndatedEdit"]>
+  gone: Record<string, Schema["GoneEdit"]>
   mosaics: Record<string, Schema["MosaicEdit"]>
 }
 // No answers in hand yet: every section empty, as at start and after Apply.
@@ -67,6 +69,7 @@ const VUOTO: Accumulo = {
   typeless: {},
   unclear: {},
   undated: {},
+  gone: {},
   mosaics: {},
 }
 
@@ -172,6 +175,7 @@ function LaPagina({ formato }: { formato: Formato }) {
           typeless: Object.values(accumulo.typeless),
           unclear: Object.values(accumulo.unclear),
           undated: Object.values(accumulo.undated),
+          gone: Object.values(accumulo.gone),
           mosaics: Object.values(accumulo.mosaics),
           objects: Object.values(accumulo.objects),
         },
@@ -237,6 +241,7 @@ function LaPagina({ formato }: { formato: Formato }) {
     typeless: (dati.typeless ?? []).map((g) => ({ chiave: g.key, salvata: g.answer !== null })),
     unclear: (dati.unclear ?? []).map((p) => ({ chiave: p.key, salvata: p.site !== null })),
     undated: (dati.undated ?? []).map((g) => ({ chiave: g.key, salvata: g.answer !== null })),
+    gone: (dati.gone ?? []).map((g) => ({ chiave: g.key, salvata: g.answer !== null })),
     mosaics: (dati.mosaics ?? []).map((x) => ({ chiave: x.key, salvata: x.answer !== null })),
   }
   // Progetti finiti: una scelta su una riga qualsiasi mette in mano la domanda intera
@@ -426,6 +431,9 @@ function LaPagina({ formato }: { formato: Formato }) {
         risposte={accumulo.undated}
         onRisposta={scrivi("undated")}
       />
+    ),
+    gone: (
+      <SezioneSenzaFile gruppi={dati.gone} risposte={accumulo.gone} onRisposta={scrivi("gone")} />
     ),
     mosaics: (
       <SezioneMosaici

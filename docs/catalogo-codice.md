@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 301, tipi 737, regole 5623).
+Voci: 17821 (funzioni 5312, componenti 943, costanti 3591, classi 1310, metodi 302, tipi 740, regole 5623).
 
 ## backend/astrolog/__main__.py
 
@@ -701,6 +701,7 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 - `FilterSpecs` classe: The technical sheet of a filter (ADR 0021): a filter written and one corrected share it.
 - `GearEdit` classe: The answer about a signature, the parts it asks: the camera -- a rig among those the app knows (`rig_id`, what the page holds after a click) **or** the written camera with its focal length, plus the optics if needed --, the optics alone, and what sat in front (`filter`, with `filter_id` for "one of yours"). What is written is always **names**: the pieces come into being from them as from a header. A part not sent keeps its earlier answer.
 - `GearEdit.one_way_each` metodo: Accepting both a listed rig and written pieces would mean choosing which one wins. Checked here so the OpenAPI declares it and the answer is the usual 422.
+- `GoneEdit` classe: The answer about frames whose files are gone: their hours go too (`drop`) or stay.
 - `LookalikeEdit` classe: The answer to "are they the same piece?": yes merges `id` into `into_id`, no says they are two pieces and the proposal does not come back.
 - `MosaicEdit` classe: The answer about a proposed mosaic: yes, those panels are a mosaic (`yes`), or no.
 - `MosaicEdit.a_yes_says_what` metodo: A single question: the yes says of what, the no says nothing. A name of only spaces would name the mosaic with a blank.
@@ -717,6 +718,7 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 - `FrameRig` classe: Optics and camera of some of a group's frames, as the user calls them, and how many.
 - `GearAnswer` classe: What the user said about a signature: the **names** of the pieces, never row numbers. An empty field is a part not answered, not a part that was not there.
 - `GearSignature` classe: The frames whose files leave out camera, optics or filter, one card per **header signature**: the spelling of camera and telescope, the focal, the sensor -- never the night or the folder. `asks_*` say which parts the card asks: what the night or the camera's colour settles is not asked. `optics` and `focal_mm` are what the frames already say, when they say a single thing; `focal_suggested` the native focal of that optics, where the frames carry none. An answered card stays on the page because one must be able to change one's mind.
+- `GoneFrames` classe: Frames of one object whose files are in no registered folder any more: do their hours go too? An answered group stays on the page; a file that comes back leaves it and counts again.
 - `MosaicCandidate` classe: A region taken in **side-by-side panels**, as the page proposes it: how many panels, how many frames and which subjects it touches -- often more than one, because each panel frames a different part of the complex and the app identifies them as different objects.
 - `SiteCandidate` classe: A site already declared, with how far it is from those coordinates: it is what one clicks to answer. Recomputed on reading, not saved.
 - `Subject` classe: An object the sky found in the frames of a group, and in how many.
@@ -1387,6 +1389,7 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 - `_CONSTRAINT_CODES` costante: a violated database constraint, by its text, as the refusal's code
 - `_REFUSALS` costante: The refusals of the rules, as (status, code): words a page can show.
 - `_added` funzione: Use these coordinates: Sesame's last answer for the card's name becomes an added object.
+- `_answer_gone` funzione: The hours of frames left without files; how many answers were written.
 - `_answer_mosaic` funzione: No frame is requeued: the answer itself writes the mosaic on the frames. A name the catalog knows as a designation goes to its entry: whoever writes `IC 405` means IC 405.
 - `_answer_object` funzione: The card's key says who writes: the found object's, or the group's of frames with no name and no sky. A key with neither head is a card that is not there.
 - `_answer_projects` funzione: The first reading's question; a pair no longer asked is an old page.
@@ -2632,7 +2635,7 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 - `FREE_BYTES` costante: under 1 GiB free on the volume nothing is written: the DB comes first
 - `VERSION` costante: Raised when the pictures change (curve, side, format): every frame gets them again, its measure untouched.
 - `View` classe: Which preview of a frame to draw: its own stretch, the group's shared one, or the tiles.
-- `_KEPT` costante: A frame Elimina took keeps its rows, its files only 'gone': its pictures go with them.
+- `_KEPT` costante: A frame deleted keeps its rows, its files only 'gone': its pictures go with them. One whose files went by themselves keeps them while its hours count: no other picture is left.
 - `folder_here` funzione: The connection's own folder; an in-memory database has none.
 - `folder_of` funzione: One folder per database: two databases side by side never share it.
 - `is_fingerprint` funzione: Only a sha256 in hex names a file: no '../' reaches the folder's path.
@@ -3792,6 +3795,7 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 - `COUNTS` costante: The run's counts, as the worker's events carry them (`spine/chain` sums them per gesture).
 - `FileError` classe: Why a file did not enter: the system will not open it, it is not a FITS, its name cannot be written, or an unexpected fault (the trace is in the log).
 - `FolderNotFoundError` classe: An engine guard, not a user case.
+- `MOVED_INSIDE` costante: Of a receipt `r`: the files moved inside its folder, which its `gone` counts too.
 - `SELECT_RUN` costante: The folder path is what the user recognises. The join is inner because a folder is retired, never deleted: `pipeline_scans.root_id` references it and the schema stops the delete.
 - `ScanReason` classe: Why a scan ended early: root unreachable, stop asked, internal or database error.
 - `ScanStatus` classe: How a scan ended, as its receipt says: ok, stopped, aborted or error.
@@ -3840,6 +3844,7 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 
 ## backend/astrolog/pipeline/roots.py
 
+- `ACTIVE` costante: A root the app still reads, as an SQL condition.
 - `Declared` classe: What a backup brings back of a root (ADR 0017).
 - `Root` classe: A watched root folder: its id and stored path.
 - `RootOverlapError` classe: Folder inside (`inside`) or around an active root: files would count twice.
@@ -3933,6 +3938,7 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 - `_NO_FILE` costante: empty unread-file list, as JSON
 - `_OF_GESTURE` costante: a gesture's receipts, by id
 - `_Receipt` classe: The columns of `SELECT_RUN` this module reads, by name once: mutmut upper-cases a key written in a function, and `sqlite3.Row` ignores case.
+- `_Receipt.missing` metodo: Files no longer in the folder, moves inside it aside.
 - `_Receipt.of` metodo: Reads one scan receipt row into a receipt, field by field.
 - `_Receipt.unread` metodo: The files the scan could not read, from the receipt's JSON detail.
 - `_Receipt.unread_lost` metodo: Files unread whose list only the folder's last scan keeps.
@@ -5263,6 +5269,7 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 
 ## backend/astrolog/selection/aside.py
 
+- `COPY_PRESENT` costante: Originals with a copy's file on the disk: not without files, here and in `gone.py`.
 - `SetAside` classe: How a frame is set aside by the app: moved to the discard folder, or deleted.
 - `_ASIDE` costante: frames out, and how
 - `_MARK` costante: Deleted until a file of the frame comes back after (restored from the trash: its move row says where it is). Moved while a file went there and no present one is anywhere else.
@@ -5376,6 +5383,23 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 - `keys_of` funzione: The page's key: a JSON array of the three; None when it does not read.
 - `save_draft` funzione: Replaces the group's draft; raises ExpressionError for a formula that does not read.
 - `set_choice` funzione: False when the frame is not in the selection; None takes the hand back.
+
+## backend/astrolog/selection/gone.py
+
+- `GoneGroup` classe: The frames of one object left without files, by the answer they carry.
+- `_CLOSED` costante: A subfolder that does not open now and did before scan `s`: the file may be there. One closed already then (a NAS's service folders) does not hold the question for good.
+- `_COLUMNS` costante: Columns of the table of frames without files.
+- `_GONE` costante: Without a present file of its own or of a copy. Asked once every folder was read in the gesture that saw it go, or after; not for another disk under the folder (nothing of before found there).
+- `_GROUPS` costante: The questions and answers: a later loss on the same object is a question of its own.
+- `_LISTED` costante: The file name of a path with `/`, case ignored: of a receipt's list, and of a file's row.
+- `_OWN` costante: The file name of a path with `/`, case ignored: of a receipt's list, and of a file's row.
+- `_PASSING` costante: Skips read again, as SQL text.
+- `_PRINTS` costante: The fingerprints of one group's frames.
+- `_UNREAD` costante: Files a folder's last scan saw and did not read, by name: a lost frame may be one of them. `unnamed`: some are not named there (list cut, or just written: new with no row yet).
+- `_key` funzione: What one answers with: the answer it carries and the object's stable key, never a row id.
+- `answer` funzione: Caller's transaction; the hours follow with `rewrite`. LookupError: no longer asked.
+- `by_object` funzione: Open questions first, then the most frames.
+- `write` funzione: Caller's transaction, after `aside.mark`: the question's frames written again.
 
 ## backend/astrolog/selection/hours.py
 
@@ -6145,7 +6169,9 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 - `CameraType` classe: The words of the `instruments.camera_type` CHECK: the sensor. What sat in front when the file is silent is the signature's answer (`spine/signature.py`).
 - `EntityType` classe: The words of the `declarations.entity_type` CHECK.
 - `FOLDER_TYPE` costante: Whether frames that do not say what file they are are a light or a calibration.
+- `FRAME_HOURS` costante: Field of the answer on the hours of a frame left without files.
 - `FRAME_OBJECT` costante: Field of a frame's answer on what object it shows.
+- `HoursAnswer` classe: The user's answer on the hours of frames left without files: out of the counts, or kept.
 - `MOSAIC_FIELD` costante: Field of the user's answer on a proposed mosaic.
 - `MosaicAnswer` classe: A no is an answer, or accepting would silence a wrong proposal; a yes is written as the target (`object_answer.target_value`). Not in `mosaic`: proposals must not import geometry.
 - `NAME_KEYED` costante: Answer tables keyed by name, each with the key columns it carries.
@@ -12956,6 +12982,16 @@ Voci: 17791 (funzioni 5306, componenti 941, costanti 3577, classi 1306, metodi 3
 - `SezioneSenzaData` componente: I frame che non dicono **quando** sono stati ripresi (Marco, 6/11/2026: si risponde qui), una domanda per cartella. Si risponde con la sera della ripresa: scritta, o scelta fra le notti con lo stesso setup. La data del file sul disco e' della copia: e' una prova, mai una risposta. - **Una data scritta parte solo se e' un giorno vero**: il 30 febbraio il backend lo rifiuta, e con lui tutto l'Applica. - **Una cartella risposta resta in pagina**, e ridare la data salvata non manda niente.
 - `dataScritta` funzione: `gg/mm/aaaa` come data `YYYY-MM-DD`, o `null` se non e' un giorno del calendario.
 - `nelCampo` funzione: Una data `YYYY-MM-DD` come si scrive nel campo.
+
+## frontend/src/SezioneSenzaFile.tsx
+
+- `Gruppo` tipo: Frames of one object whose files are in no folder any more, with the answer they carry.
+- `PAROLE` costante: The two answers in page order: the word, and the line that says what follows.
+- `Parola` tipo: Their hours go too, or stay.
+- `RigaSenzaFile` componente: review question for one object's frames left without files: do their hours go too
+- `Risposta` tipo: The answer on those frames, sent with the group's key read from the page.
+- `SezioneSenzaFile` componente: I frame il cui **file non c'e' piu'** in nessuna cartella: le loro ore restano o escono (Marco, 1/1/2027). Una domanda per oggetto; la risposta resta in pagina e si cambia. Ridare la risposta salvata non manda niente.
+- `detto` funzione: An answer as a word; null without one.
 
 ## frontend/src/SezioneSenzaTipo.tsx
 

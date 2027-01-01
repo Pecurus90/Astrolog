@@ -203,6 +203,11 @@ function CartaScansione({ s }: { s: Scansione }) {
           ))}
         </Riga>
       )}
+      {s.gone > 0 && (
+        <Riga etichetta={t("settings.scans.gone")}>
+          {t("settings.scans.gone.files", { n: numero(s.gone) })}
+        </Riga>
+      )}
       {s.unread > 0 && <NonLeggibili s={s} />}
       {s.reason && (
         <Riga etichetta={t("settings.scans.reason")}>

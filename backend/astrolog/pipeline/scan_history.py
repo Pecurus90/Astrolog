@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, fields
 from enum import StrEnum
 
-from .receipts import SELECT_RUN, ScanStatus, SkipReason, shown
+from .receipts import MOVED_INSIDE, SELECT_RUN, ScanStatus, SkipReason, shown
 
 
 class Outcome(StrEnum):
@@ -61,6 +61,7 @@ class Gesture:
     reason_folder: str | None
     folders: list[str]
     new: int
+    gone: int  # files no longer in their folder, moves inside it aside
     left_out: list[tuple[LeftOut, int]]
     dirs_left_out: list[tuple[str, DirLeftOut]]
     unread: int
@@ -84,6 +85,7 @@ class _Receipt:
     ended_at: str | None
     found: int
     gone: int
+    moved: int
     born: int
     unchanged: int
     same: int
@@ -105,6 +107,11 @@ class _Receipt:
         return json.loads(self.errors_detail or _NO_FILE)
 
     @property
+    def missing(self) -> int:
+        """Files no longer in the folder, moves inside it aside."""
+        return self.gone - self.moved
+
+    @property
     def unread_lost(self) -> bool:
         """Files unread whose list only the folder's last scan keeps."""
         return bool(self.errors) and self.errors_detail is None
@@ -121,8 +128,9 @@ _COUNT = "SELECT COUNT(DISTINCT gesture) FROM pipeline_scans"  # how many scan g
 _OF_GESTURE = SELECT_RUN + " WHERE r.gesture = ? ORDER BY r.id"  # a gesture's receipts, by id
 # a gesture's receipts without the unread-file list: the status asks it at every beat
 _TALLIED = (
-    "SELECT r.id, r.gesture, r.status, r.reason, f.path AS folder_path,"
+    "SELECT r.id, r.gesture, r.status, r.reason, f.path AS folder_path,"  # noqa: S608 - our constant
     " f.retired_at IS NOT NULL AS folder_retired, r.scanned_at, r.ended_at, r.found, r.gone,"
+    f" {MOVED_INSIDE},"
     " r.born, r.unchanged, r.same, r.duplicates, r.online_only, r.errors,"
     " NULL AS errors_detail, r.skipped_by_reason, r.left_out"
     " FROM pipeline_scans r JOIN pipeline_roots f ON f.id = r.root_id"
@@ -196,7 +204,7 @@ class Tally:
         self.new += r.born
         self.unchanged += out.pop(LeftOut.UNCHANGED, 0)
         self.duplicates += out.pop(LeftOut.DUPLICATES, 0)
-        self.missing += r.gone
+        self.missing += r.missing
         self.skipped += sum(out.values())
         self.not_read += r.errors
 
@@ -256,6 +264,7 @@ def _gesture(gesture_id: int, rows: Sequence[_Receipt], live: int | None) -> Ges
         reason_folder=None if cause is None else cause.folder_path,
         folders=list(dict.fromkeys(r.folder_path for r in rows)),
         new=sum(r.born for r in rows),
+        gone=sum(r.missing for r in rows),
         left_out=_left_out(rows),
         dirs_left_out=_dirs(rows),
         unread=sum(r.errors for r in rows),

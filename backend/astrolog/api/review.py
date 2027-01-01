@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from ..clock import now_iso
 from ..db import config
 from ..pipeline import night_measures
+from ..selection import gone as gone_reader
 from ..selection import rewrite as selection_rewrite
 from ..site_of import home_tonight
 from ..spine import frame_proofs, project_ahead, project_read
@@ -33,7 +34,13 @@ from .models_review import (
     SettledObjects,
 )
 from .models_review_apply import ReviewApplied, ReviewApply
-from .models_review_groups import FrameRig, GearSignature, MosaicCandidate, TypelessFolder
+from .models_review_groups import (
+    FrameRig,
+    GearSignature,
+    GoneFrames,
+    MosaicCandidate,
+    TypelessFolder,
+)
 from .scan import sky_follows
 
 router = APIRouter(prefix="/api/v1", tags=["review"])
@@ -86,6 +93,7 @@ def review(conn: sqlite3.Connection = Depends(get_db)) -> ReviewOut:
     gear_rows = gear_reader.by_signature(conn)
     typeless_rows = typeless_reader.by_folder(conn)
     undated_rows = page.undated_folders(conn)
+    gone = [GoneFrames(**asdict(g)) for g in gone_reader.by_object(conn)]
     mosaic_rows = mosaic_reader.candidates(conn)
     mosaics = [MosaicCandidate(**asdict(m)) for m in mosaic_rows]
     pairs = lookalike.lookalikes(conn)
@@ -104,6 +112,7 @@ def review(conn: sqlite3.Connection = Depends(get_db)) -> ReviewOut:
         "typeless": unanswered(typeless_rows),
         "unclear": sum(1 for p in unclear if p.site is None),
         "undated": sum(1 for u in undated_rows if u.answer is None),
+        "gone": sum(1 for g in gone if g.answer is None),
         # a mosaic's no closes it too, or a wrong proposal could only be silenced by accepting it
         "mosaics": sum(1 for m in mosaic_rows if m.answer is None),
     }
@@ -123,6 +132,7 @@ def review(conn: sqlite3.Connection = Depends(get_db)) -> ReviewOut:
         optics_choices=page.optics_choices(conn),
         typeless=[TypelessFolder(**g) for g in typeless_rows],
         undated=undated_rows,
+        gone=gone,
         mosaics=mosaics,
         empty=_empty(conn),
         to_confirm=to_confirm,
@@ -179,7 +189,8 @@ def apply(
         # detached frames: no stage takes them again, their nights' measures go now (#114);
         # after the write block, the rebuild opens its own transaction
         night_measures.rebuild(conn)
-        selection_rewrite.rewrite(conn)  # out of their selection group too
+    if done.detached or body.gone:
+        selection_rewrite.rewrite(conn)  # out of their selection group too, and of the hours
         state.behind.refresh_previews()  # and a group's reference with them (ADR 0051)
     if body.unclear:  # "these coordinates are that site": its sky from the frames follows
         sky_follows(request)

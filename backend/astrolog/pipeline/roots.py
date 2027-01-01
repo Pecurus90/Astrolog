@@ -11,6 +11,8 @@ from ..db.transaction import transaction
 from .walk import absolute as walk_absolute
 from .walk import long_path, plain, real_key
 
+ACTIVE = "retired_at IS NULL"  # A root the app still reads, as an SQL condition.
+
 
 class RootOverlapError(ValueError):
     """Folder inside (`inside`) or around an active root: files would count twice."""

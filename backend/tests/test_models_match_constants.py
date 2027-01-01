@@ -150,6 +150,10 @@ def test_the_answers_about_a_mosaic_are_the_words_the_spine_reads():
     assert set(get_args(models_review_groups.MosaicAnswer)) == set(declarations.MosaicAnswer)
 
 
+def test_the_answers_on_the_hours_of_frames_gone_are_the_words_the_spine_writes():
+    assert set(get_args(models_review_groups.HoursAnswer)) == set(declarations.HoursAnswer)
+
+
 def test_an_object_answer_has_the_kinds_the_spine_writes():
     """The routes repeat them as `Literal` on purpose (`models_tonight`): never drifted."""
     kind = models_review.ObjectAnswer.model_fields["kind"].annotation

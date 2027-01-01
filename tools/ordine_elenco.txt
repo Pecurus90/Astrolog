@@ -158,7 +158,6 @@ costanti	backend/astrolog/pipeline/receipts.py	SQL a mano: gesture IS NOT NULL
 costanti	backend/astrolog/pipeline/receipts.py	SQL a mano: status = 'ok'
 costanti	backend/astrolog/pipeline/recognise.py	SQL a mano: frame_id IS NOT NULL
 costanti	backend/astrolog/pipeline/recognise.py	SQL a mano: state = 'present'
-costanti	backend/astrolog/pipeline/roots.py	SQL a mano: retired_at IS NULL
 costanti	backend/astrolog/pipeline/scan.py	SQL a mano: frame_id IS NOT NULL
 costanti	backend/astrolog/pipeline/scan.py	SQL a mano: state = 'present'
 costanti	backend/astrolog/pipeline/scan_history.py	SQL a mano: gesture IS NOT NULL
@@ -237,7 +236,6 @@ costanti	backend/astrolog/spine/night_criteria.py	SQL a mano: rig_id IS NOT NULL
 costanti	backend/astrolog/spine/night_detail.py	SQL a mano: date_obs IS NOT NULL
 costanti	backend/astrolog/spine/night_detail.py	SQL a mano: rig_id IS NOT NULL
 costanti	backend/astrolog/spine/night_measures_read.py	SQL a mano: object_id IS NULL
-costanti	backend/astrolog/spine/nights.py	SQL a mano: copy_of IS NULL
 costanti	backend/astrolog/spine/nights.py	SQL a mano: retired_at IS NULL
 costanti	backend/astrolog/spine/nights.py	SQL a mano: stage = 'group'
 costanti	backend/astrolog/spine/nights.py	SQL a mano: status = 'skipped'

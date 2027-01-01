@@ -386,6 +386,7 @@ class ScanOut(BaseModel):
     reason_folder: str | None = Field(description="The folder the reason is about.")
     folders: list[str]
     new: int = Field(description="Frames that entered.")
+    gone: int = Field(description="Files no longer in their folder, those moved inside it aside.")
     left_out: list[LeftOutCount] = Field(description="Files found that did not enter; no zeros.")
     dirs_left_out: list[DirLeftOut]
     unread: int = Field(description="Files that could not be read.")

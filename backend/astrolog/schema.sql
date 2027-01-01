@@ -263,7 +263,9 @@ CREATE TABLE header_aliases (
 -- l'impronta del frame, non il gruppo, che porta la notte (ADR 0014, S2): la risposta del gruppo
 -- si scrive su ognuno, e il campo `object` vale "catalog:<slug>", "name:<nome>" oppure "none",
 -- cioe' non e' un oggetto (Marco, 15/9/2026). Sul frame anche `choice` della Selezione dei frame
--- (`selezione.md`): "discard" (Scarta) o "keep" (Tieni), che vince sulle soglie.
+-- (`selezione.md`): "discard" (Scarta) o "keep" (Tieni), che vince sulle soglie; e
+-- `hours`, le ore di un frame rimasto senza file (`selection/gone.py`): "drop" (fuori dai conti) o
+-- "keep" (restano).
 -- Per un mosaico (`mosaic`) la chiave e' quella del mosaico -- l'impronta di uno dei suoi frame,
 -- scelta quando nasce e poi ferma, che non dipende dalla camera -- e il campo e' `answer`: il valore e'
 -- "no", oppure DI COSA e' il mosaico, "catalog:<slug>" o "name:<nome>", che e' il si' (Marco,
@@ -274,9 +276,11 @@ CREATE TABLE declarations (
   field       TEXT NOT NULL,
   value       ANY,
   created_at  TEXT NOT NULL,
-  -- the single frame: the answer on its object (ADR 0014, S2), the selection's hand choice
-  CHECK (entity_type <> 'frame' OR field IN ('object', 'choice')),
+  -- the single frame: the answer on its object (ADR 0014, S2), the selection's hand choice, the
+  -- hours once its files are gone
+  CHECK (entity_type <> 'frame' OR field IN ('object', 'choice', 'hours')),
   CHECK (entity_type <> 'frame' OR field <> 'choice' OR value IN ('discard', 'keep')),
+  CHECK (entity_type <> 'frame' OR field <> 'hours' OR value IN ('drop', 'keep')),
   PRIMARY KEY (entity_type, entity_key, field)
 ) STRICT;
 
@@ -2165,6 +2169,13 @@ CREATE TABLE selection_deletions (
   scan_id    INTEGER NOT NULL REFERENCES pipeline_scans (id),
   trash      INTEGER NOT NULL CHECK (trash IN (0, 1)),  -- 0: per sempre
   deleted_at TEXT NOT NULL
+) STRICT;
+
+-- RILEVATO. I frame rimasti senza file, di cui Da confermare chiede le ore, risposti compresi: li
+-- riscrive `selection/gone.py` con la Selezione, la pagina li legge.
+CREATE TABLE gone_frames (
+  frame_id INTEGER PRIMARY KEY REFERENCES pipeline_frames (id) ON DELETE CASCADE,
+  answer   TEXT CHECK (answer IN ('drop', 'keep'))  -- NULL: aspetta la risposta
 ) STRICT;
 
 -- DICHIARATO. Progetti (planner.md, "Progetti"; ADR 0023): uno per oggetto e setup, chiavi come

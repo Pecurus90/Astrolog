@@ -14,6 +14,7 @@ export const SEZIONI = {
   typeless: { ancora: "frame-senza-tipo", titolo: "review.typeless" },
   unclear: { ancora: "frame-senza-sito", titolo: "review.unclear" },
   undated: { ancora: "frame-senza-data", titolo: "review.undated" },
+  gone: { ancora: "frame-senza-file", titolo: "review.gone" },
   mosaics: { ancora: "mosaici-proposti", titolo: "review.mosaics" },
 } as const satisfies Record<string, { ancora: string; titolo: Chiave }>
 

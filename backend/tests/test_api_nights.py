@@ -284,6 +284,10 @@ def test_a_frame_without_a_date_is_answered_in_review(archivio):
         conn.commit()
 
     assert notti(archivio)["waiting"] == [{"answer_at": "date", "frames": 1}]
+    with db(archivio) as conn:  # its hours taken out: nothing waits for them any more
+        conn.execute("UPDATE frames SET set_aside = 'deleted' WHERE date_obs IS NULL")
+        conn.commit()
+    assert notti(archivio)["waiting"] == []
 
 
 def test_the_ways_of_having_no_nights_are_different_answers(db_path):
