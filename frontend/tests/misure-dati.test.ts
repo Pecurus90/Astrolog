@@ -429,6 +429,7 @@ describe("geometria e scale", () => {
   it("sull'asse le tessere senza unita', le altre misure con la loro", () => {
     expect(sullAsse("stars", 950.6)).toBe("951")
     expect(sullAsse("snr", 35.5)).toBe("36")
+    expect(sullAsse("snr", 0.53)).toBe("0,53")
     expect(sullAsse("background_adu", 912.4)).toBe("912")
     expect(sullAsse("noise_adu", 12.6)).toBe("13")
     expect(sullAsse("hfd_tilt_pct", 14.4)).toBe("14")
@@ -439,7 +440,7 @@ describe("geometria e scale", () => {
     expect(sullAsse("fwhm_zenith_arcsec", 2.06)).toBe("2,1")
     expect(sullAsse("sqm", 21.34)).toBe("21,3")
     expect(sullAsse("sky_adu", 900.2)).toBe("900 ADU")
-    expect(sullAsse("psf_snr", 5.4)).toBe("5")
+    expect(sullAsse("psf_snr", 5.4)).toBe("5,4")
   })
 
   it("le percentuali sul disegno", () => {
