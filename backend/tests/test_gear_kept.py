@@ -5,11 +5,11 @@ import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from astrolog.api import gear_ranges, gear_write, instrument_answer
+from astrolog.api import gear_ranges, gear_write, instrument_answer, review_write
 from astrolog.api.gear_ranges import RANGES
 from astrolog.api.models_gear import InstrumentCorrection, OffsetBiasIn, RigNew
 from astrolog.api.models_night_plan import NightSetupIn
-from astrolog.api.models_review_apply import BandIn, FilterSpecs
+from astrolog.api.models_review_apply import BandIn, FilterEdit, FilterSpecs
 from astrolog.db.connect import connect
 from astrolog.pipeline import sqm_measure
 from astrolog.spine import declarations, gear, gear_delete, rigs, unfiltered
@@ -148,11 +148,51 @@ def test_the_same_colour_again_redoes_no_frame_and_a_merge_keeps_its_hour(db_pat
     monkeypatch.setattr(unfiltered, "requeue", lambda *dati: rifatti.append(dati) or [])
     assert instrument_answer.answer(c, camera, a_colori, "ora") == set()
     assert rifatti == []
+    with pytest.raises(instrument_answer.FieldNotOfKindError):
+        instrument_answer.answer(c, camera, InstrumentCorrection(aperture_mm=80), "ora")
     monkeypatch.setattr(instrument_answer, "merge", lambda _conn, *dati: dati)
     assert instrument_answer.answer(c, camera, InstrumentCorrection(merge_into=7), "ora") == (
         camera, 7, "ora",
     )  # fmt: skip
     c.close()
+
+
+def test_a_pixel_emptied_measures_the_focal_again_at_its_hour(db_path, monkeypatch):
+    c = connect(db_path)
+    camera = c.execute(
+        "INSERT INTO instruments (kind, name, created_at) VALUES ('camera', 'ASI', 'ora')"
+    ).lastrowid
+    instrument_answer.answer(c, camera, InstrumentCorrection(pixel_size_um=3.76), "ora")
+    monkeypatch.setattr(instrument_answer, "focal_again", lambda _conn, *dati: [dati])
+    rifatti = instrument_answer.answer(c, camera, InstrumentCorrection(pixel_size_um=None), "ora")
+    assert rifatti == {(camera, "ora")}
+    c.close()
+
+
+@pytest.mark.parametrize(
+    ("risposta", "scritto", "cambia"),
+    [
+        ({"id": 9, "merge_into": None}, ({}, None, None), False),
+        ({"id": 9, "name": None, "brand": None}, ({"brand": None}, None, None), True),
+        ({"id": 9, "is_none": True}, ({}, None, True), True),
+        (
+            {"id": 9, "bands": [{"band": "HA", "width_nm": 3}]},
+            ({}, [{"band": "HA", "width_nm": 3}], None),
+            True,
+        ),
+    ],
+)
+def test_only_what_is_said_of_a_filter_is_written(monkeypatch, risposta, scritto, cambia):
+    chieste = []
+    monkeypatch.setattr(gear, "declare_filter", lambda *dati: chieste.append(dati) or [5])
+    assert review_write.answer_filter("c", 9, FilterEdit(**risposta), "ora") == ([5], cambia)
+    assert chieste == [("c", 9, *scritto, "ora")]
+
+
+def test_a_filter_said_to_be_another_is_merged_into_it(monkeypatch):
+    monkeypatch.setattr(gear, "merge_filter", lambda *dati: list(dati))
+    edit = FilterEdit(id=9, merge_into=4, brand="Antlia")
+    assert review_write.answer_filter("c", 9, edit, "ora") == (["c", 9, 4, "ora"], True)
 
 
 @pytest.mark.parametrize(

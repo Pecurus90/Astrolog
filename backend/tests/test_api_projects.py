@@ -571,6 +571,7 @@ def test_modifica_called_directly_saves_priority_finished_and_star_rows(
         assert righe(stelle) == [("light", "ha", 3600, None), ("stars", "ha", 600, None)]
         # rows already there stay as written: no exposure filled in from the starts
         assert righe(_modifica(c, pid, stars_on=True)) == righe(stelle)
+        assert righe(_modifica(c, pid, stars_on=False)) == righe(stelle)[:1]
     finally:
         c.close()
 
