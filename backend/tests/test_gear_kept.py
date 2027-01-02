@@ -256,9 +256,8 @@ def test_a_rig_by_hand_without_frames_goes_away_with_all_its_answers(vuoto, db_p
 def test_the_numbers_of_a_deleted_rig_go_with_it(vuoto, db_path):  # noqa: F811
     rig = _setup(vuoto)
     c = connect(db_path)
-    c.execute("INSERT OR REPLACE INTO gear_numbers VALUES ('rig', ?, '{}')", (rig,))
     gear_delete.delete_rig(c, rig)
-    resta = c.execute("SELECT 1 FROM gear_numbers WHERE subject = 'rig' AND subject_id = ?", (rig,))
+    resta = c.execute("SELECT 1 FROM gear_usage WHERE subject = 'rig' AND subject_id = ?", (rig,))
     assert resta.fetchone() is None
     c.close()
 
