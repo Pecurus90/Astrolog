@@ -48,6 +48,8 @@ def test_the_other_shapes_refuse_the_same_typos():
         with pytest.raises(ValidationError):
             forma(**campi)
     assert gear_ranges.checked("focal_mm", None) is None
+    limiti = {type(x).__name__: x for x in gear_ranges.within("focal_mm").metadata}
+    assert (limiti["Ge"].ge, limiti["Le"].le) == RANGES["focal_mm"]
     NightSetupIn(slew_s=3600, focus_every_h=24, flip_pause_min=180, cool_s=0)
 
 
