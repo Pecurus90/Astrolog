@@ -167,7 +167,7 @@ def test_nothing_measured_is_an_empty_report(db):
     ],
 )  # fmt: skip
 def test_the_periods_ready(db, monkeypatch, oggi, attesi):
-    monkeypatch.setattr(period_report, "home_tonight", lambda c: c and dt.date.fromisoformat(oggi))
+    monkeypatch.setattr(period_report, "home_night", lambda c: c and dt.date.fromisoformat(oggi))
     detti = period_report.periods(db)
     assert [f"{p.first} {p.last}" for p in detti] == attesi
     assert [p.name for p in detti] == ["last_month", "three_months", "this_year", "last_year"]

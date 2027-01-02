@@ -252,7 +252,7 @@ export function rileggiOgni(
 ): number | false {
   const previsione = detto?.moon && !detto.weather ? 5 * 60 * 1000 : false
   if (!detto?.night_ends_at) return previsione
-  // at the site's noon the night is another: read again then, not an hour later
-  const mezzogiorno = Math.max(1000, Date.parse(detto.night_ends_at) - ora)
-  return previsione === false ? mezzogiorno : Math.min(previsione, mezzogiorno)
+  // at sunrise the night is another: read again then, not an hour later
+  const alba = Math.max(1000, Date.parse(detto.night_ends_at) - ora)
+  return previsione === false ? alba : Math.min(previsione, alba)
 }

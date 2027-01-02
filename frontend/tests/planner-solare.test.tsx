@@ -115,6 +115,7 @@ const QUI: Qui = {
   red_spot: [{ at: "2026-12-30T07:09+01:00", altitude_deg: 34.8, usable: true }],
   moons: [],
 }
+const STANOTTE = { night: "2026-12-29", ends_at: "2026-12-30T06:50:00+00:00" }
 const GIOVE: DatiDelCorpo = {
   state: "ready",
   body: "jupiter",
@@ -122,6 +123,7 @@ const GIOVE: DatiDelCorpo = {
   site: "Casa",
   timezone: "Europe/Rome",
   min_altitude_deg: 30,
+  tonight: { night: "2026-12-29", ends_at: "2026-12-30T06:50:00+00:00" },
   bodies: [
     { key: "sun", altitude_deg: 21.3, usable: false },
     { key: "jupiter", altitude_deg: -14.6, usable: false },
@@ -328,13 +330,21 @@ describe("l'ora di partenza", () => {
     ["2026-12-31T04:30:00+01:00", "gio 31"],
     ["2027-01-05T21:00:00+01:00", "mar 5"],
   ])("%s si dice %s, visto dalle 12:10 del 29", (at, parola) => {
-    expect(giornoDetto(at, Date.now())).toBe(parola)
+    expect(giornoDetto(at, Date.now(), STANOTTE)).toBe(parola)
   })
 
   it("alle due di notte le quattro e mezza sono ancora stanotte", () => {
     const due = Date.parse("2026-12-30T02:00:00+01:00")
-    expect(giornoDetto("2026-12-30T04:30:00+01:00", due)).toBe("Stanotte")
-    expect(giornoDetto("2026-12-30T12:05:00+01:00", due)).toBe("Oggi")
+    expect(giornoDetto("2026-12-30T04:30:00+01:00", due, STANOTTE)).toBe("Stanotte")
+    expect(giornoDetto("2026-12-30T12:05:00+01:00", due, STANOTTE)).toBe("Oggi")
+  })
+
+  it("stanotte e' quella del backend, non un'ora fissa: finisce all'alba", () => {
+    const giugno = { night: "2027-06-13", ends_at: "2027-06-14T03:24:00+00:00" }
+    const presto = Date.parse("2027-06-13T06:30:00+02:00")
+    expect(giornoDetto("2027-06-14T02:00:00+02:00", presto, giugno)).toBe("Stanotte")
+    expect(giornoDetto("2027-06-14T05:30:00+02:00", presto, giugno)).toBe("lun 14")
+    expect(giornoDetto("2027-06-14T02:00:00+02:00", presto, null)).toBe("lun 14")
   })
 
   it("il Sole di giorno parte da adesso", () => {

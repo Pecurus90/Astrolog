@@ -167,7 +167,7 @@ backfocus, setup, Deep sky.
 
 | cosa e' | nel codice | a schermo (it) | non si dice | casa |
 |---|---|---|---|---|
-| la notte **in corso**, nel fuso del sito: da mezzogiorno a mezzogiorno, quindi alle dieci del mattino e' ancora quella di ieri sera | `tonight` | stanotte | oggi, stasera | -- |
+| la notte da pianificare, una sola in tutte le pagine: quella in corso, e **dall'alba** la sera che viene (dove il Sole non sorge, da mezzogiorno), quindi alle dieci del mattino e' gia' quella di stasera (Marco, 2/1/2027); in Notti, Archivio e Statistiche le notti restano da mezzogiorno a mezzogiorno (`night`); la dice `site_of.tonight_at` | `tonight` | stanotte | oggi, stasera | -- |
 | che luna fa: il nome della fase e quanto e' illuminata | `moon` | la Luna | fase lunare | -- |
 | le macchie del Sole contate, nelle regioni di un giorno (Marco, 30/12/2026) | `spots`, `groups` | macchie, in {n} regioni | numero di macchie (e' l'indice di Wolf) | -- |
 | l'indice di NOAA: 10 per ogni regione piu' le macchie | `wolf` | numero di Wolf | macchie (e' `spots`) | -- |

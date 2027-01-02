@@ -6,16 +6,16 @@ import logging
 import sqlite3
 import threading
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 
-from ..clock import iso_z, night_date, seconds_between
+from ..clock import seconds_between
 from ..db import config
 from ..db.connect import connect
 from ..db.transaction import transaction
 from ..site_of import home_site
-from ..spine import backup
+from ..spine import backup, tower
 from . import app_alerts, nina_alerts, register, research_alerts
 from .register import Notice
 
@@ -61,9 +61,11 @@ def round_once(host: Host, now: dt.datetime, up_since: dt.datetime, *, slow: boo
     conn = connect(host.db_path)
     try:
         prefs, home = config.read(conn), home_site(conn)
-        tonight = str(night_date(iso_z(now), home.timezone if home else None))
+        when = tower.when(home, now)
+        # last night's end and copy come after sunrise: told until noon, whatever is asked since
+        nina = replace(when, tonight=when.followed)
         looks: list[Callable[[], Iterable[Notice]]] = [
-            lambda: nina_alerts.found(conn, now, tonight, up_since, prefs.language)
+            lambda: nina_alerts.found(conn, nina, up_since, prefs.language)
         ]
         if slow:
             research = research_alerts.LOOKS if prefs.research_on else ()
@@ -72,7 +74,7 @@ def round_once(host: Host, now: dt.datetime, up_since: dt.datetime, *, slow: boo
                 at=now,
                 prefs=prefs,
                 home=home,
-                tonight=tonight,
+                tonight=when.tonight,
                 data_dir=host.db_path.parent,
                 scanning=host.scanning,
                 is_away=host.is_away,

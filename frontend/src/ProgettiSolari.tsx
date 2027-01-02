@@ -107,7 +107,7 @@ function voceDelMomento(dati: DatiDelCorpo | undefined): Voce | null {
   const at = qui.best?.moment.at
   return {
     l,
-    v: at ? `${giornoDetto(at, adesso)}, ${oraDelSito(at)}` : t("solar.best.none"),
+    v: at ? `${giornoDetto(at, adesso, dati.tonight)}, ${oraDelSito(at)}` : t("solar.best.none"),
     s: fraseDelMomento(qui, dati, adesso),
   }
 }

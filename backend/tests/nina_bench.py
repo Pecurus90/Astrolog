@@ -47,8 +47,8 @@ class Setup:
         """`POST /stanotte/vivo`."""
         self.ultimo = quando
         s = LiveStatus(
-            setup_id=self.id, interval_s=15, said_at=iso_z(quando), night_date=NOTTE,
-            arrived_at=iso_z(quando), **self.stato,
+            setup_id=self.id, interval_s=15, said_at=iso_z(quando),
+            arrived_at=iso_z(quando), **{"night_date": NOTTE, **self.stato},
         )  # fmt: skip
         with transaction(self.conn):
             assert live_status.arrive(self.conn, s, None)

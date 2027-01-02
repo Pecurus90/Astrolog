@@ -22,7 +22,7 @@ ARCSEC = 1 / 3600
 def db(db_path, monkeypatch):
     c = connect(db_path)
     luogo(c)
-    monkeypatch.setattr(statistics, "home_tonight", lambda conn: conn and dt.date(2026, 12, 26))
+    monkeypatch.setattr(statistics, "home_night", lambda conn: conn and dt.date(2026, 12, 26))
     c.commit()
     yield c
     c.close()
@@ -67,7 +67,7 @@ def test_the_months_beside_those_of_the_year_before(db):
 
 
 def test_a_month_to_come_is_not_an_empty_one(db, monkeypatch):
-    monkeypatch.setattr(statistics, "home_tonight", lambda conn: dt.date(2026, 3, 1))
+    monkeypatch.setattr(statistics, "home_night", lambda conn: dt.date(2026, 3, 1))
     register.put(db, "a", _ades("3202 | |", "2026-01-10T21:00"))
     quando = [m.when for m in statistics.statistics(db).months]
     assert quando == [When.PAST] * 2 + [When.CURRENT] + [When.FUTURE] * 9
@@ -179,7 +179,7 @@ def test_the_counts_have_no_limit_of_a_screen(db, monkeypatch):
 
 
 def test_a_year_still_going_is_beside_the_same_part_of_the_one_before(db, monkeypatch):
-    monkeypatch.setattr(statistics, "home_tonight", lambda conn: dt.date(2026, 3, 10))
+    monkeypatch.setattr(statistics, "home_night", lambda conn: dt.date(2026, 3, 10))
     register.put(db, "a", _ades("3202 | |", "2026-01-10T21:00", "2026-02-10T21:00"))
     prima = ("2025-01-10T21:00", "2025-03-10T21:00", "2025-03-11T21:00", "2025-11-10T21:00")
     register.put(db, "b", _ades("1 | |", *prima, "2024-01-10T21:00", "2024-11-10T21:00"))

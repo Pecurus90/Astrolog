@@ -8,11 +8,12 @@ import sqlite3
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from functools import partial
+from functools import lru_cache, partial
 from typing import Self
 
-from .clock import night_date, now_iso
+from .clock import kept, night_date, night_window, now_iso
 from .db.declared import declared, declared_by_key
+from .ephemeris import sun
 from .ephemeris.horizon import Point, altitude_at
 from .ephemeris.target import Horizon
 from .place import by_distance, coordinates_key, distance_km
@@ -126,12 +127,51 @@ def night_said(conn: sqlite3.Connection, said: str | None, instant: str | None) 
         return night_date(instant, home_timezone(conn))
 
 
+@lru_cache(maxsize=64)  # [T] a few sites and nights
+def _sunrise(night: str, zone: str, latitude: float, longitude: float) -> dt.datetime | None:
+    """Kept: every page asks it, and it is the same all night."""
+    start, hours = night_window(night, zone)
+    return sun.sun_events(sun.night_bands(start, latitude, longitude, hours)).sunrise
+
+
+def tonight_ends(site: Site, night: str) -> dt.datetime:
+    """When tonight stops being `night`: its sunrise, or its noon where the Sun does not rise. In
+    UTC."""
+    zone = str(site.timezone)
+    rises = _sunrise(night, zone, site.latitude, site.longitude)
+    return (rises or night_window(_after(night), zone)[0]).astimezone(dt.UTC)
+
+
+def _after(night: str) -> str:
+    """The night that follows."""
+    return (dt.date.fromisoformat(night) + dt.timedelta(days=1)).isoformat()
+
+
+def tonight_at(site: Site, now: str) -> str | None:
+    """The night to plan: the one going on, and from sunrise the evening that comes. The
+    archive's nights stay noon to noon (`night_date`). None: no zone known."""
+    night = night_date(now, site.timezone) if site.timezone else None
+    if night is None or kept(now) < tonight_ends(site, night):
+        return night
+    return _after(night)
+
+
 def home_tonight(conn: sqlite3.Connection) -> dt.date:
-    """Tonight's date at home, noon to noon: at two in the morning it is still last night. Without
-    a home or its zone, today in UTC: the archive does not depend on the site."""
+    """`tonight_at` home; without a home or its zone, today in UTC."""
     home = home_site(conn)
-    tonight = night_date(now_iso(), home.timezone) if home else None
-    return dt.date.fromisoformat(tonight) if tonight else dt.datetime.now(dt.UTC).date()
+    return _or_today(tonight_at(home, now_iso()) if home else None)
+
+
+def home_night(conn: sqlite3.Connection) -> dt.date:
+    """The archive's night of now at home, noon to noon: until noon still last night. Without a
+    home or its zone, today in UTC: the archive does not depend on the site."""
+    home = home_site(conn)
+    return _or_today(night_date(now_iso(), home.timezone) if home else None)
+
+
+def _or_today(night: str | None) -> dt.date:
+    """The night's date, or today's in UTC."""
+    return dt.date.fromisoformat(night) if night else kept(now_iso()).date()
 
 
 def sites(conn: sqlite3.Connection) -> list[Site]:

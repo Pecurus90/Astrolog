@@ -139,12 +139,6 @@ def test_oslo_in_june_never_reaches_minus_ten_and_tromso_in_december_never_rises
     assert f.flats.miss == FlatMiss.NEVER_ABOVE
 
 
-def test_the_night_in_progress_runs_until_its_uncut_end():
-    """Durante i flat la notte e' ancora quella: `night_of` non sente il taglio."""
-    flat = dt.datetime(2026, 12, 13, 7, 0, tzinfo=ROMA)
-    assert night_frame.night_of(CASA, flat, NightSetup()) == "2026-12-12"
-
-
 # --- il campo del piano -------------------------------------------------------------------------
 
 

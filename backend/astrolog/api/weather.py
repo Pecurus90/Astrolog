@@ -10,10 +10,10 @@ from typing import Final, Literal, cast
 from fastapi import APIRouter, Depends
 
 from .. import net
-from ..clock import in_zone, night_date, now_iso
+from ..clock import in_zone, now_iso
 from ..db import config
 from ..db.transaction import transaction
-from ..site_of import Site, home_site, home_tonight
+from ..site_of import Site, home_site, home_tonight, tonight_at
 from ..spine import project_tonight
 from ..vocab.bodies import name_in
 from ..weather import fetches, forecast, judge, meteoblue, openmeteo, rounds, sky, view
@@ -189,7 +189,7 @@ def weather(conn: sqlite3.Connection = Depends(get_db)) -> WeatherOut:
     home = home_site(conn)
     if home is None:
         return empty
-    current = night_date(now_iso(), home.timezone) if home.timezone else None
+    current = tonight_at(home, now_iso())
     if current is None:
         return empty.model_copy(update={"site": home.name, "missing": forecast.Outcome.NO_TIMEZONE})
     rows = conn.execute(_NIGHTS, (home.id, chosen, current)).fetchall()

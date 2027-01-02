@@ -605,7 +605,7 @@ def test_the_clock_is_the_site_s(banco, monkeypatch):
     banco.conn.execute("UPDATE sites SET timezone = 'America/Phoenix' WHERE id = 2")
     monkeypatch.setattr(statistics, "now_iso", lambda: "2026-09-30T12:00:00Z")
     monkeypatch.setattr(
-        statistics, "home_tonight", lambda c: OGGI if c is banco.conn else pytest.fail("no db")
+        statistics, "home_night", lambda c: OGGI if c is banco.conn else pytest.fail("no db")
     )
     sito = SimpleNamespace(id=2)
     assert statistics._clock(banco.conn, sito).today == dt.date(2026, 9, 29)

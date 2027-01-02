@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..db.config import moon_rule
 from ..db.config import read as read_settings
-from ..site_of import home_tonight
+from ..site_of import home_night
 from ..spine import night_calendar, nights
 from ..spine import night_detail as night_detail_read
 from ..spine.night_criteria import Chosen, Key, select
@@ -105,7 +105,7 @@ def night_month(
 
     Without `month`, the newest night's month (tonight's if there are none): the page asks it
     beside the nights instead of after them."""
-    tonight = home_tonight(conn)
+    tonight = home_night(conn)
     first_day = (
         dt.date.fromisoformat(f"{month}-01")
         if month

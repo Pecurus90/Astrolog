@@ -1,4 +1,11 @@
 # Tests removed on purpose, one per line: name - reason. Checked by tools/guardia_test.py.
+test_after_its_end_tonight_is_the_next_night - 46.14.3, Marco 2/1/2027: tonight changes at sunrise, not at the setup's end; replaced by test_from_sunrise_on_the_evening_that_comes_has_one_name
+test_tonight_is_the_night_of_now_until_its_end - 46.14.3: replaced by test_tonight_ends_at_its_sunrise_to_the_instant
+test_the_night_in_progress_runs_until_its_uncut_end - 46.14.3: night_frame.night_of gone, the flats no longer move tonight; replaced by test_tonight_ends_at_its_sunrise_to_the_instant
+test_the_night_asked_is_checked_and_tonight_ends_where_the_setup_ends - 46.14.3: renamed to the new rule, test_the_night_asked_is_checked_against_tonight_s_sunrise
+test_the_night_ends_as_the_setup_wrote_it - 46.14.3: renamed to the new rule, test_a_trial_asked_before_sunrise_uses_the_dark_that_is_left
+test_tonight_is_the_home_zone_s - 46.14.3: the sunrise needs the home's place too; renamed test_tonight_is_the_home_s
+test_tonight_says_when_its_night_ends_at_the_site_s_noon - 46.14.3: renamed to the new rule, test_tonight_says_when_its_night_ends_at_its_sunrise
 test_by_hand_the_first_filter_s_own_exposure_is_the_computed_one - 46.13.8 review: by hand one exposure is every filter's; replaced by test_an_exposure_by_hand_is_every_filter_s
 test_from_the_internet_nobody_enters_even_with_the_key - step 44.8.1, ADR 0055, Marco 27/12: the plugin enters from any network; replaced by test_the_plugin_enters_from_any_network_with_its_key_alone and test_from_the_internet_the_rest_stays_closed_even_with_a_key
 dai frame senza obiettivo: ore fatte, − spento, + parte dalle fatte - #141 starting goal: + starts at zero, renamed to the new behaviour

@@ -13,7 +13,7 @@ from ..db import config
 from ..db.config import Preferences
 from ..ephemeris import RISESET_DEG, bodies, globe, jovian
 from ..ephemeris.bodies import Body
-from ..site_of import Site, home_site
+from ..site_of import Site, home_site, tonight_at, tonight_ends
 from ..spine import body_frame, body_sky
 from ..spine.body_frame import Disc, Mosaic, Optics, Panels
 from ..spine.planner_list import SkyState
@@ -31,6 +31,7 @@ from .models_planner_body import (
     BodyMoment,
     BodySeason,
     BodySeeing,
+    BodyTonight,
     PlannerBody,
     PlannerBodySeasons,
 )
@@ -178,7 +179,7 @@ def planner_body(
         return PlannerBody(
             state=SkyState.NO_SITE, body=body, at=None, site=None if home is None else home.name,
             timezone=None, min_altitude_deg=prefs.planner_solar_alt_deg, bodies=[], face=None,
-            here=None,
+            here=None, tonight=None,
         )  # fmt: skip
     sky = body_sky.sky(conn, home, body, now)
     zone = sky.curve[0].moment.at.tzinfo
@@ -196,7 +197,16 @@ def planner_body(
         ],
         face=_face(body, now, home, prefs),
         here=_here(sky, body, prefs, altitudes["sun"]),
+        tonight=_tonight(home),
     )
+
+
+def _tonight(home: Site) -> BodyTonight | None:
+    """Tonight by the clock, not by the instant asked."""
+    night = tonight_at(home, now_iso())
+    if night is None:
+        return None
+    return BodyTonight(night=night, ends_at=tonight_ends(home, night).isoformat())
 
 
 @router.get("/planner/bodies/{body}/seasons", response_model=PlannerBodySeasons)

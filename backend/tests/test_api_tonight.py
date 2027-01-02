@@ -89,16 +89,16 @@ def test_with_a_home_site_the_moon_is_told_with_its_night(client_vuoto):
     assert 0 <= detto["moon"]["illumination_pct"] <= 100
 
 
-def test_tonight_says_when_its_night_ends_at_the_site_s_noon(client_vuoto):
+def test_tonight_says_when_its_night_ends_at_its_sunrise(client_vuoto):
     """Issue #20: il piede si rileggeva a tempo, un'ora dopo; ora sa quando la sua notte finisce,
-    al mezzogiorno del sito, e si rilegge li'."""
+    all'alba del sito (Marco, 2/1/2027), e si rilegge li'."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
 
     crea_sito(client_vuoto, "Vicenza", 45.5455, 11.5354)
     detto = client_vuoto.get("/api/v1/tonight").json()
     fine = datetime.fromisoformat(detto["night_ends_at"]).astimezone(ZoneInfo("Europe/Rome"))
-    assert (fine.hour, fine.minute) == (12, 0)
+    assert 5 <= fine.hour < 8  # l'alba a Vicenza, in tutto l'anno
     assert fine.date().isoformat() > detto["night"]
 
 
@@ -121,12 +121,12 @@ def test_the_moon_comes_from_the_home_site_not_from_any_site(client_vuoto):
 def test_the_night_is_the_one_of_the_site_not_of_the_server(client_vuoto, monkeypatch):
     """La notte va da mezzogiorno a mezzogiorno **nel fuso del sito**, non del server.
 
-    Si ferma l'orologio alle **08:00 UTC** del 15 luglio. A Vicenza sono le 10 del mattino:
-    prima di mezzogiorno, quindi si e' ancora nella notte cominciata il **14**. Ad Auckland sono
-    le 20 di sera: dopo mezzogiorno, quindi la notte e' quella del **15**. Stesso istante, due
+    Si ferma l'orologio alle **02:00 UTC** del 15 luglio. A Vicenza sono le 4 del mattino:
+    prima dell'alba, quindi si e' ancora nella notte cominciata il **14**. Ad Auckland sono
+    le 14: dopo mezzogiorno, quindi la notte e' quella del **15**. Stesso istante, due
     notti diverse -- ed e' diverso **perche' si guarda il fuso del sito**. Chi leggesse l'ora del
     server ne direbbe una sola, e sarebbe sbagliata per uno dei due."""
-    orologio(monkeypatch, "2026-07-15T08:00:00.000Z")
+    orologio(monkeypatch, "2026-07-15T02:00:00.000Z")
 
     crea_sito(client_vuoto, "Vicenza", 45.5455, 11.5354)
     qui = client_vuoto.get("/api/v1/tonight").json()
@@ -205,7 +205,7 @@ def test_a_site_whose_timezone_no_longer_exists_does_not_break_the_page(client_v
     cambia -- non deve diventare un 500: il sito si legge lo stesso, senza la sua luna. Senza
     l'uscita anticipata, il conto del mezzogiorno solleverebbe e la pagina cadrebbe intera."""
     crea_sito(client_vuoto, "Vicenza", 45.5455, 11.5354)
-    monkeypatch.setattr("astrolog.api.tonight.night_date", lambda *a, **k: None)
+    monkeypatch.setattr("astrolog.api.tonight.tonight_at", lambda *_: None)
 
     r = client_vuoto.get("/api/v1/tonight")
 
@@ -631,7 +631,7 @@ def test_the_moonless_dark_left_never_grows_in_the_repeated_hour(client_vuoto, m
 def test_without_a_night_there_is_no_dark_to_count(client_vuoto, monkeypatch):
     """Senza notte (sito senza fuso) il buio non si conta: `None`, non zero. Zero direbbe "stanotte
     non fa buio", che e' un'altra cosa."""
-    monkeypatch.setattr("astrolog.api.tonight.night_date", lambda *a, **k: None)
+    monkeypatch.setattr("astrolog.api.tonight.tonight_at", lambda *_: None)
     crea_sito(client_vuoto, "Vicenza", 45.5455, 11.5354)
 
     assert client_vuoto.get("/api/v1/tonight").json()["dark_s"] is None
@@ -663,7 +663,7 @@ def test_a_site_without_a_timezone_has_no_bands_instead_of_invented_ones(client_
     """Senza fuso non c'e' notte, quindi non c'e' nemmeno un cielo da dividere in fasce: esce una
     lista vuota, come la Luna esce `None`. Inventare una finestra qui vorrebbe dire dipingere il
     buio di un posto che non sappiamo dov'e'."""
-    monkeypatch.setattr("astrolog.api.tonight.night_date", lambda *a, **k: None)
+    monkeypatch.setattr("astrolog.api.tonight.tonight_at", lambda *_: None)
     crea_sito(client_vuoto, "Vicenza", 45.5455, 11.5354)
 
     detto = client_vuoto.get("/api/v1/tonight").json()

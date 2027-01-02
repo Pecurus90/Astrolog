@@ -140,20 +140,20 @@ def _since_s(c: Card, iso: str) -> float:
 
 
 def found(
-    conn: sqlite3.Connection, now: dt.datetime, tonight: str, up_since: dt.datetime, language: str
+    conn: sqlite3.Connection, when: tower.When, up_since: dt.datetime, language: str
 ) -> list[Notice]:
     """Everything the cards say now that is worth telling, whether already told or not.
     `up_since`: AstroLog awake from then; before, the silence was its own."""
-    if seconds_between(up_since, now) < _SETTLE_S:
+    if seconds_between(up_since, when.now) < _SETTLE_S:
         return []
-    cards = [c for c in tower.cards(conn, now, tonight) if c.tonight]
+    cards = [c for c in tower.cards(conn, when) if c.tonight]
     out = _silences(cards, up_since, language)
     for c in cards:
         tell = _Teller(c, language)
         for look in _LOOKS:
             out += look(c, tell)
     # copied after noon, the frames are of the night before
-    for c in tower.copies_failed(conn, now, tonight, now - dt.timedelta(seconds=_LONG_S)):
+    for c in tower.copies_failed(conn, when, when.now - dt.timedelta(seconds=_LONG_S)):
         out += _copy(c, _Teller(c, language))
     return sorted(out, key=lambda n: n.at)
 

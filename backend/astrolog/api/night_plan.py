@@ -7,14 +7,13 @@ from collections.abc import Sequence
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from ..clock import now_iso, parse_iso
+from ..clock import kept, now_iso
 from ..db import config
 from ..db.transaction import transaction
-from ..site_of import Site, SiteMiss, home_site, known_sites, site_at
+from ..site_of import Site, SiteMiss, home_site, known_sites, site_at, tonight_at
 from ..spine import (
     asked_plan,
     night_answer,
-    night_frame,
     night_plan,
     night_setup,
     night_timeline,
@@ -79,22 +78,18 @@ def asked_night(  # noqa: PLR0913
     kind: night_plan.NightKind = night_plan.NightKind.DEEPSKY,
 ) -> tuple[night_plan.Night, str]:
     """The night asked, or tonight's, and tonight, with the 422s of `asked_day`."""
-    day, tonight = asked_day(conn, rig_key, site, night_id)
+    day, tonight = asked_day(site, night_id)
     if kind == night_plan.NightKind.RESEARCH:
         return night_plan.research(conn, rig_key, site, day, sky_flats), tonight
     return night_plan.night(conn, rig_key, site, day, sky_flats), tonight
 
 
-def asked_day(
-    conn: sqlite3.Connection, rig_key: str, site: Site, night_id: str | None
-) -> tuple[str, str]:
+def asked_day(site: Site, night_id: str | None) -> tuple[str, str]:
     """The evening asked, or tonight's, and tonight's; 422 `sito_senza_fuso`, `notte_non_valida`,
     `notte_passata`."""
-    if not site.timezone:
+    tonight = tonight_at(site, now_iso())
+    if tonight is None:
         raise HTTPException(status_code=422, detail={"code": "sito_senza_fuso"})
-    now = parse_iso(now_iso())
-    assert now is not None  # `now_iso` writes a valid instant
-    tonight = night_frame.night_of(site, now, night_setup.read(conn, rig_key))
     day = night_id or tonight
     if not _is_date(day):
         raise HTTPException(status_code=422, detail={"code": "notte_non_valida"})
@@ -181,9 +176,8 @@ def _trial(
     filters: Sequence[str] | None,
 ) -> trial_plan.Trial:
     """The trial of the night asked, with a change of filter for each place of the wheel."""
-    day, _ = asked_day(conn, p.rig_key, site, night_id)
-    now = parse_iso(now_iso())
-    assert now is not None  # `now_iso` writes a valid instant
+    day, _ = asked_day(site, night_id)
+    now = kept(now_iso())
     places = len(filters) if filters is not None else p.wheel_slots or 0
     ns = night_setup.for_the_night(conn, p.rig_key)
     return trial_plan.plan(site, day, now, ns, config.read(conn), places)

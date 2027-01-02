@@ -5,13 +5,18 @@
  * a schermo e' quello che l'API ha scritto.
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { adesso, cambia, chiamate, pulisci } from "./banco"
 import { NOTTE, SCALA_DELLA_LUNA, STANOTTE_PIENA, montaDashboard } from "./dashboard-banco"
 import { misura } from "./meteo-banco"
 
-afterEach(pulisci)
+// the evening of the bench's night: "domani" is said by the clock
+beforeEach(() => vi.setSystemTime(new Date("2026-09-30T21:00:00+02:00")))
+afterEach(() => {
+  vi.useRealTimers()
+  return pulisci()
+})
 
 const testo = () => document.body.textContent ?? ""
 

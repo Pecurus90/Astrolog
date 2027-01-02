@@ -10,7 +10,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ..clock import night_of, night_window
+from ..clock import iso_z, night_of, night_window
 from ..db import config
 from ..db.config import Preferences
 from ..ephemeris import RISESET_DEG, bodies, globe, jovian, sun, target
@@ -18,7 +18,7 @@ from ..ephemeris.airmass import SEEING_POWER, airmass_of, apparent_altitude
 from ..ephemeris.bodies import Body
 from ..ephemeris.grid import night_grid
 from ..ephemeris.many import horizon_many
-from ..site_of import Site
+from ..site_of import Site, tonight_at
 from .planner_setups import SeeingState
 from .project_tonight import HALF_HOUR, forecast_hours
 
@@ -117,11 +117,12 @@ class _Window(NamedTuple):
     end: dt.datetime
 
 
-def _windows(body: Body, at: dt.datetime) -> list[_Window]:
-    """`DAYS` of them, the one holding `at` first; `at` in the site's zone, or a day of the clock
-    change would be an hour off."""
-    first = at.date() if body in BY_DAY else dt.date.fromisoformat(night_of(at))
+def _windows(body: Body, at: dt.datetime, site: Site) -> list[_Window]:
+    """`DAYS` of them, the day of `at` first, or the night `at` would call tonight; `at` in the
+    site's zone, or a day of the clock change would be an hour off."""
     zone = str(at.tzinfo)
+    night = tonight_at(site, iso_z(at)) or night_of(at)
+    first = at.date() if body in BY_DAY else dt.date.fromisoformat(night)
     out = []
     for i in range(DAYS):
         day = first + dt.timedelta(days=i)
@@ -318,7 +319,7 @@ def sky(conn: sqlite3.Connection, site: Site, body: Body, at: dt.datetime) -> Bo
     """What the page shows of a body at `at`; the site must have its zone."""
     prefs = config.read(conn)
     zone = zoneinfo.ZoneInfo(str(site.timezone))
-    windows = _windows(body, at.astimezone(zone))
+    windows = _windows(body, at.astimezone(zone), site)
     at = at.astimezone(dt.UTC)  # hours are summed here: the site's clock may repeat or skip one
     hours = _forecast(conn, site, windows[0].date)
     s = samples(body, site, prefs.planner_solar_alt_deg, hours, (windows[0].start, windows[-1].end))

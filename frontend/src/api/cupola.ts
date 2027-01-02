@@ -30,7 +30,7 @@ export function useCartaDelCielo(acceso: boolean) {
   })
 }
 
-// at the site's noon tonight becomes the next night: the page left open follows it
+// at sunrise tonight becomes the evening that comes: the page left open follows it
 const OGNI_ORA_MS = 60 * 60 * 1000
 
 /** Tonight's sky over the home site; its key is `/tonight`'s, so a site changed reads it again. */

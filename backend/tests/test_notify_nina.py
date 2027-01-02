@@ -222,10 +222,10 @@ def test_a_copy_that_fails_after_the_end_is_told_once_with_its_reason(notte, cor
     m = notte.ultima
     assert m.body == "I frame restano sul PC di N.I.N.A. Exit code 16"
     assert (m.urgent, m.lasts_s) == (False, 8 * 3600 - 60)
-    adesso, notte_sua = ora(33, 2), "2026-12-12"
-    (carta,) = tower.copies_failed(notte.conn, adesso, notte_sua, ora(33))
-    assert [carta] == tower.cards(notte.conn, adesso, notte_sua)
-    assert tower.copies_failed(notte.conn, adesso, notte_sua, ora(33, 1)) == []
+    quando = tower.When(ora(33, 2), "2026-12-12", "2026-12-12")
+    (carta,) = tower.copies_failed(notte.conn, quando, ora(33))
+    assert [carta] == tower.cards(notte.conn, quando)
+    assert tower.copies_failed(notte.conn, quando, ora(33, 1)) == []
 
 
 @pytest.mark.parametrize("ore, avvisi", [(7, ["FRA400: copia dei frame fallita"]), (9, [])])
@@ -276,7 +276,7 @@ def test_nina_closed_while_it_waits_for_the_copy_stays_finished(notte, corre, co
     if come == "chiuso":
         corre.evento(ora(31), "nina_chiuso")
     assert notte.giri(ora(31), ora(31, 30), ogni_s=60) == []
-    (carta,) = tower.cards(notte.conn, ora(31, 30), "2026-12-12")
+    (carta,) = tower.cards(notte.conn, tower.When(ora(31, 30), "2026-12-12", "2026-12-12"))
     assert (carta.state, carta.since) == (tower.State.FINISHED, iso_z(ora(29)))
 
 

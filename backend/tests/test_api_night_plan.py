@@ -15,8 +15,8 @@ from astrolog.api.app import TOKEN_HEADER
 from astrolog.clock import iso_z, now_iso
 from astrolog.db import config
 from astrolog.db.connect import connect
-from astrolog.site_of import home_site
-from astrolog.spine import gear_numbers, night_answer, night_frame, night_plan, night_setup
+from astrolog.site_of import home_site, tonight_ends
+from astrolog.spine import gear_numbers, night_answer, night_plan, night_setup
 from astrolog.spine.night_compose import Block
 from group_bench import luogo
 from night_bench import M31, M42, NGC7000, nella_ruota, progetto, riga, setup
@@ -928,19 +928,14 @@ def test_a_setup_of_the_dropdown_says_its_line_and_its_saved_blocks(app):
     assert api_night_plan._blocks_of(conn, p, n) == {**atteso, "blocks": None}  # type: ignore[arg-type]
 
 
-def test_the_night_asked_is_checked_and_tonight_ends_where_the_setup_ends(app, monkeypatch):
-    """Chiamata diretta: la rotta gira su un altro filo, che mutmut non vede. Il setup chiude
-    all'alba astronomica: dieci minuti dopo e' gia' la notte seguente, prima dell'alba civile."""
+def test_the_night_asked_is_checked_against_tonight_s_sunrise(app, monkeypatch):
+    """Chiamata diretta: la rotta gira su un altro filo, che mutmut non vede. Dall'alba la notte
+    e' la sera che viene, comunque chiuda il setup (Marco, 2/1/2027)."""
     _, conn = app
     _, key = setup(conn)
-    night_setup.write(conn, key, {"end_event": "astronomical", "end_offset_min": 0})
     site = home_site(conn)
     assert site is not None
-    fine = night_frame.frame(site, "2026-12-12", night_setup.read(conn, key)).end
-    civile = night_frame.frame(site, "2026-12-12", night_setup.NightSetup()).end
-    assert fine is not None and civile is not None
-    adesso = fine.at + dt.timedelta(minutes=10)
-    assert adesso < civile.at
+    adesso = tonight_ends(site, "2026-12-12") + dt.timedelta(seconds=1)
     monkeypatch.setattr("astrolog.api.night_plan.now_iso", lambda: iso_z(adesso))
     n, stanotte = api_night_plan.asked_night(conn, key, site, None)
     assert (stanotte, n.sky.frame.day, n.rig_key) == ("2026-12-13", "2026-12-13", key)

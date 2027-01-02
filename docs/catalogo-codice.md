@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 273, tipi 700, regole 5317).
+Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 273, tipi 700, regole 5317).
 
 ## backend/astrolog/__main__.py
 
@@ -569,6 +569,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `BodyMoment` classe: An instant to shoot at.
 - `BodySeason` classe: An opposition, or a greatest elongation of Mercury and Venus.
 - `BodySeeing` classe: The forecast seeing at the body's altitude, with the Meteo's word for it.
+- `BodyTonight` classe: The night the app calls tonight now, whatever instant is asked (`site_of.tonight_at`).
 - `PlannerBody` classe: Answer of `GET /planner/bodies/{body}`.
 - `PlannerBodySeasons` classe: Answer of `GET /planner/bodies/{body}/seasons`.
 
@@ -1101,6 +1102,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `_moment` funzione: An instant with the Meteo's word for its seeing.
 - `_mosaic` funzione: The panels asked for, over the disc as it is lit.
 - `_optics` funzione: A Planner's setup as a body needs it, in arcsec.
+- `_tonight` funzione: Tonight by the clock, not by the instant asked.
 - `asked_instant` funzione: The instant asked, or now; 422 `out_of_ephemeris`.
 - `planner_body` funzione: The Sun, the Moon or a planet from the home site at an instant: how it looks, how high it is through its night, the best moment of the next 24 hours, the days that follow. A calculation on the gesture's instant, nothing written. 422 `out_of_ephemeris`: an instant the planets are not known at.
 - `planner_body_frame` funzione: The body in the field of a setup at an instant: whether it fits, how it is sampled for a filter, how long a video may last, the panels of the Moon and of the Sun. A calculation on the gesture's input, nothing written. 404 `no_rig`; 409 `no_field`: the rig lacks its field or scale; 409 `no_site`; 422 `out_of_ephemeris`.
@@ -1636,7 +1638,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `_highest_planet` funzione: The planet highest in the chart window among those risen; None if none rises.
 - `_iso` funzione: An instant as ISO 8601 text, None kept.
 - `_moon_in_dark` funzione: The Moon up in the dark hours: its level, from when to when, whether it covers the start or the end of the dark; None if it never is.
-- `_nights` funzione: Tonight and the next: at the site's noon the next is already written.
+- `_nights` funzione: Tonight and the next: at sunrise the next is already written.
 - `_planet` funzione: A planet's night: its name, its track, and its rise, set and highest point inside the chart window.
 - `_shooting` funzione: Moonless and Moon-up stretches in time order, each with its band; neighbours of one band join, so a dim Moon rising adds no seam.
 - `_sky_point` funzione: A track point for the reply: instant and altitude in degrees.
@@ -1700,7 +1702,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 
 ## backend/astrolog/api/year.py
 
-- `this_year` funzione: The current year up to tonight at home (`site_of.home_tonight`).
+- `this_year` funzione: The current year up to tonight at home (`site_of.home_night`).
 
 ## backend/astrolog/astap.py
 
@@ -5085,13 +5087,17 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `Site.place` metodo: What a night's sky here is computed from: a key for the rows written from it.
 - `SiteMiss` classe: Why a place has no site: the same codes the nights use.
 - `_SITE` costante: Reads sites as `Site` wants them, the edges as JSON.
+- `_after` funzione: The night that follows.
 - `_line` funzione: An edge's points from JSON; None without that edge.
+- `_or_today` funzione: The night's date, or today's in UTC.
 - `_said_name` funzione: A declared site name, only when it is a non-empty string.
 - `_site` funzione: A site from a `_SITE` row; None for no row.
+- `_sunrise` funzione: Kept: every page asks it, and it is the same all night.
 - `coordinates_answers` funzione: `site_for_coordinates` of every place at once, for a page that asks about many.
+- `home_night` funzione: The archive's night of now at home, noon to noon: until noon still last night. Without a home or its zone, today in UTC: the archive does not depend on the site.
 - `home_site` funzione: The default site, home; None before one is declared.
 - `home_timezone` funzione: The night zone of a frame that does not say where it was taken.
-- `home_tonight` funzione: Tonight's date at home, noon to noon: at two in the morning it is still last night. Without a home or its zone, today in UTC: the archive does not depend on the site.
+- `home_tonight` funzione: `tonight_at` home; without a home or its zone, today in UTC.
 - `known_sites` funzione: Home and all: read once per round, nobody writes sites during one.
 - `named` funzione: `site_by_name` among sites already read.
 - `night_said` funzione: The night a sender says it belongs to; without a real one, the instant's, noon to noon at home.
@@ -5099,6 +5105,8 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `site_by_name` funzione: By NAME: the user's answer travels on it, because ids are reused.
 - `site_for_coordinates` funzione: Name of the site the user said these coordinates belong to; None without an answer.
 - `sites` funzione: Every declared site.
+- `tonight_at` funzione: The night to plan: the one going on, and from sunrise the evening that comes. The archive's nights stay noon to noon (`night_date`). None: no zone known.
+- `tonight_ends` funzione: When tonight stops being `night`: its sunrise, or its noon where the Sun does not rise. In UTC.
 
 ## backend/astrolog/sky_maps.py
 
@@ -5496,7 +5504,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `_seeing` funzione: The nearest hour's forecast, taken as at the zenith, worsened by the air mass.
 - `_seeing_state` funzione: Whether the seeing chose the best moment, or why not.
 - `_site_altaz` funzione: Altitude and azimuth in degrees, one per instant.
-- `_windows` funzione: `DAYS` of them, the one holding `at` first; `at` in the site's zone, or a day of the clock change would be an hour off.
+- `_windows` funzione: `DAYS` of them, the day of `at` first, or the night `at` would call tonight; `at` in the site's zone, or a day of the clock change would be an hour off.
 - `altitudes_now` funzione: Every body's altitude at an instant, for the list to choose from.
 - `red_spot` funzione: Where the Red Spot is, as the Impostazioni say it.
 - `samples` funzione: One pass on the ephemeris for the curve, the best moment and the days.
@@ -6517,7 +6525,6 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `_MORNING` costante: Each morning event's `sun.SunEvents` field, darkest first.
 - `_edge` funzione: The asked event or the next lighter one that exists; none (polar night): the window's edge, never a night without an end.
 - `frame` funzione: The night `day` (`YYYY-MM-DD`, the evening's date in the site's zone) for a setup; with `flats_deg` the end comes no later than the Sun there (sky flats, `night_flats`).
-- `night_of` funzione: The night in progress, or the next one once its end has passed.
 
 ## backend/astrolog/spine/night_light.py
 
@@ -8430,6 +8437,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `State` classe: How a setup's night goes, as far as what arrived can say.
 - `TowerObject` classe: An object of the night with its frames so far.
 - `UNSAFE` costante: The kinds of event the state is read from, as the plugin writes them.
+- `When` classe: Now, tonight (from sunrise the evening that comes) and the night still followed: until noon last night's, whose flats, end and copy come after sunrise.
 - `_COMPUTERS` costante: Whether a computer with the plugin may call, or one without a key (the NAS) asked a plan.
 - `_COPIES` costante: The nights with a copy failed from an instant on.
 - `_EVENTS` costante: A setup's events of a night, in order.
@@ -8448,6 +8456,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `_diary` funzione: Events and objects begun; the page puts every setup's in order.
 - `_heard` funzione: When each frame, event and the plan's ask arrived.
 - `_in` funzione: The block holds the instant.
+- `_latest` funzione: The setup's card of `night`; the evening's, not begun, waits for a sequence still going.
 - `_live_state` funzione: What a status just heard says by itself; None: the plan's hours say it.
 - `_of` funzione: The frame was shot in that block.
 - `_of_night` funzione: The status, unless it is of a night after this one: N.I.N.A. opened the next day.
@@ -8463,6 +8472,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `diary_of` funzione: A setup's diary of a night.
 - `night_of` funzione: A setup's frames and events of a night, in order.
 - `shooting` funzione: How many setups are shooting.
+- `when` funzione: At home; without one its nights are UTC's, noon to noon.
 
 ## backend/astrolog/spine/tower_charts.py
 
@@ -9699,7 +9709,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `momentoDi` funzione: The chosen step: its time, its place in percent, a point on each curve that passes there.
 - `notaDelBuio` funzione: The legend's dark: "20:48-05:48, senza Luna 20:48-23:40".
 - `quandoDelPianeta` funzione: "Giove sorge alle 22:10" in the head, "sorge 22:10" in the legend.
-- `quandoDellEvento` funzione: "sorge 09:49" or "sorge domani 09:49": after the night's date it is tomorrow.
+- `quandoDellEvento` funzione: "sorge 09:49" or "sorge domani 09:49": tomorrow until its day begins, at the site.
 - `quandoDellaLuna` funzione: "sorge 23:40, tramonta domani 15:17" in time order, or the Moon that does not rise or set.
 - `serieDi` funzione: The curves of the shown view, on the chart's 1000 units: the Night's or the Solar System's.
 - `sottoOrizzonte` funzione: An altitude as rounded degrees, or "below the horizon" when negative.
@@ -11501,7 +11511,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 
 ## frontend/src/PlannerSolareDati.ts
 
-- `ALBA_H` costante: the hours that part the night from the day, and the day from the evening
+- `ALBA_H` costante: before it a day is said by its date: "tomorrow at two" is two nights
 - `ATTORNO` costante: the same with the field around it: how much air is left
 - `CAMPO_ENORME` costante: PlannerSolare2 `grande`: a field so many times the planet starts close to it.
 - `CAMPO_IN_VISTA` costante: how much of the sky's side the sensor takes once something is brought under it
@@ -11530,10 +11540,9 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 - `estremi` funzione: The field's rectangle around its middle, arcsec: how far it reaches.
 - `filtroDelCorpo` funzione: The filter's name on a body: on the Sun none is white light, elsewhere nothing to say.
 - `fraseDelMomento` funzione: When the best moment is, how high, and the stretch around it; or how high it gets.
-- `giornoDetto` funzione: Now, this evening, tonight, today or tomorrow, seen from the clock; further, the date.
+- `giornoDetto` funzione: Now, this evening, today or tomorrow, seen from the clock; tonight as the backend names it; further, the date.
 - `mosaicoDi` funzione: A mosaic by how many panels it takes.
 - `nomeDelCorpo` funzione: A body's name.
-- `nottata` funzione: The date a night or a day at the site belongs to: before eight it is still the night before.
 - `partenza` funzione: Where the page of a body starts: null, now; by day a body of the night from when it can be shot tonight, or its best hour's stretch would be cut.
 - `poligono` funzione: Points of the plane as an SVG polygon, from the middle of the disc.
 - `quando` funzione: The instant's day and hour at the site, in words.
@@ -12937,7 +12946,7 @@ Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 2
 
 - `CartaDelCielo` tipo: The sky that does not change with the night: stars, constellation figures, ecliptic.
 - `NotteDelCielo` tipo: Tonight over the home site: the sky's turn, Sun, Moon and planets, the site's edges.
-- `OGNI_ORA_MS` costante: at the site's noon tonight becomes the next night: the page left open follows it
+- `OGNI_ORA_MS` costante: at sunrise tonight becomes the evening that comes: the page left open follows it
 - `OggettoRipreso` tipo: An object of the archive on the dome, with its hours.
 - `Vista` tipo: The three ways to see the sky (glossary `sky_view`): Cupola, Sfera, Dentro.
 - `useCartaDelCielo` funzione: The fixed sky, once: the browser keeps it until the app changes it.

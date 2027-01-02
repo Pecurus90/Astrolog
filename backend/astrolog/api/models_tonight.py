@@ -286,7 +286,7 @@ class TonightOut(BaseModel):
     )
     night_ends_at: str | None = Field(
         default=None,
-        description="When `night` gives way to the next one: the site's noon, as an instant. "
+        description="When `night` gives way to the next one: its sunrise, as an instant. "
         "Whoever shows tonight reads it again then, not by the clock. `None` without a night.",
     )
     next_good: NextGoodNightOut | None = Field(

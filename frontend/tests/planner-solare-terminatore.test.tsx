@@ -40,6 +40,7 @@ const LUNA = {
   site: "Casa",
   timezone: "Europe/Rome",
   min_altitude_deg: 30,
+  tonight: { night: "2026-12-29", ends_at: "2026-12-30T06:50:00+00:00" },
   bodies: [{ key: "moon", altitude_deg: 50, usable: true }],
   face: {
     distance_au: 0.0026,

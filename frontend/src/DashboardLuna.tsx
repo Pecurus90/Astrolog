@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { Link } from "react-router"
 
+import { useAdesso } from "./adesso"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { Avviso } from "./componenti/Avviso"
@@ -54,7 +55,7 @@ type GiornoDetto = Calendario["nights"][number]
 
 /** This month and the next as the background round wrote them; empty until it has run. */
 export function useCalendario() {
-  // the night in the key: at the site's noon tonight changes, and the calendar's "today" with it
+  // the night in the key: at sunrise tonight changes, and the calendar's "today" with it
   const notte = useStanotte().data?.night ?? null
   return useQuery({
     queryKey: ["moon-calendar", notte],
@@ -130,7 +131,7 @@ function pilloleDi(luna: LunaStanotte): string[] {
 }
 
 /** The detail's three values: age with the next full Moon, distance, where and when it rises. */
-function dettagliDi(s: Stanotte, luna: LunaStanotte) {
+function dettagliDi(s: Stanotte, luna: LunaStanotte, adesso: number) {
   return [
     {
       l: t("dashboard.moon.age"),
@@ -149,7 +150,7 @@ function dettagliDi(s: Stanotte, luna: LunaStanotte) {
     {
       l: t("ui.word.rises"),
       v: luna.rise_compass ? t(`unit.compass.${luna.rise_compass}`) : t("ui.word.notTonight"),
-      s: luna.rise ? quandoDellEvento(s, "at", luna.rise) : "",
+      s: luna.rise ? quandoDellEvento(s, "at", luna.rise, adesso) : "",
     },
   ]
 }
@@ -175,13 +176,14 @@ function notteRipresa(sel: GiornoDetto) {
 export function useLunaDellaDashboard(s: Stanotte, meteo: Meteo | undefined, formato: Formato) {
   const [dettaglio, setDettaglio] = useState(false)
   const [scelto, setScelto] = useState<string | null>(null)
+  const adesso = useAdesso()
   const luna = s.moon
   const soglie = soglieDellaLuna(meteo)
   const { cal, sel } = useMeseDellaLuna(formato, soglie, scelto, setScelto)
   return {
     luna,
     pillole: luna ? pilloleDi(luna) : [],
-    dettagli: luna ? dettagliDi(s, luna) : [],
+    dettagli: luna ? dettagliDi(s, luna, adesso) : [],
     legenda: soglie ? t("dashboard.moon.detail.legend", soglie) : "",
     dettaglio: dettaglio && luna !== null && luna !== undefined,
     apri: gesto(() => setDettaglio(!dettaglio)),
@@ -191,7 +193,7 @@ export function useLunaDellaDashboard(s: Stanotte, meteo: Meteo | undefined, for
     cal,
     notte: sel ? { ...notteRipresa(sel), chiudi: gesto(() => setScelto(null)) } : null,
     pct: luna ? t("dashboard.moon.pct", { pct: numero(luna.illumination_pct) }) : "",
-    quando: quandoDellaLuna(s),
+    quando: quandoDellaLuna(s, adesso),
     scelta: [{ l: t("ui.word.moon"), sel: true }],
   }
 }

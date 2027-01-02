@@ -6,6 +6,7 @@ import {
   useState,
 } from "react"
 
+import { useAdesso } from "./adesso"
 import { bandeDi, chiaveDelleFasce, confiniDi, ScalaDelleOre, tacchiDi } from "./CieloFasce"
 import { Carta } from "./componenti/Carta"
 import { lineaSpezzata } from "./componenti/disegno"
@@ -177,9 +178,15 @@ function notaDelBuio(s: Stanotte): string {
   return parti.join(" \u00b7 ")
 }
 
-/** "sorge 09:49" or "sorge domani 09:49": after the night's date it is tomorrow. */
-export function quandoDellEvento(s: Stanotte, k: "rise" | "set" | "at", istante: string): string {
-  const domani = s.night !== null && giornoIso(istante) > s.night
+/** "sorge 09:49" or "sorge domani 09:49": tomorrow until its day begins, at the site. */
+export function quandoDellEvento(
+  s: Stanotte,
+  k: "rise" | "set" | "at",
+  istante: string,
+  adesso: number,
+): string {
+  const suoGiorno = Date.parse(`${giornoIso(istante)}T00:00:00${istante.slice(-6)}`)
+  const domani = s.night !== null && giornoIso(istante) > s.night && adesso < suoGiorno
   const chiave = domani
     ? (`dashboard.moon.${k}.tomorrow` as const)
     : k === "at"
@@ -189,7 +196,7 @@ export function quandoDellEvento(s: Stanotte, k: "rise" | "set" | "at", istante:
 }
 
 /** "sorge 23:40, tramonta domani 15:17" in time order, or the Moon that does not rise or set. */
-export function quandoDellaLuna(s: Stanotte): string {
+export function quandoDellaLuna(s: Stanotte, adesso: number): string {
   const l = s.moon
   if (!l) return ""
   if (!l.rise && !l.set)
@@ -200,7 +207,7 @@ export function quandoDellaLuna(s: Stanotte): string {
     ...(l.rise ? [{ k: "rise" as const, at: l.rise }] : []),
     ...(l.set ? [{ k: "set" as const, at: l.set }] : []),
   ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
-  const detti = eventi.map((e) => quandoDellEvento(s, e.k, e.at))
+  const detti = eventi.map((e) => quandoDellEvento(s, e.k, e.at, adesso))
   if (!l.rise) detti.push(t("dashboard.moon.noRiseTonight"))
   if (!l.set) detti.push(t("dashboard.moon.noSetTonight"))
   return detti.join(" \u00b7 ")
@@ -346,8 +353,8 @@ function serieDi(
 }
 
 /** The legend under the chart: each curve with its colour and when it rises or sets. */
-function legendaDi(s: Stanotte, v: Vista, conOre: boolean) {
-  const luna = { n: t("ui.word.moon"), c: LUNA, note: quandoDellaLuna(s) }
+function legendaDi(s: Stanotte, v: Vista, conOre: boolean, adesso: number) {
+  const luna = { n: t("ui.word.moon"), c: LUNA, note: quandoDellaLuna(s, adesso) }
   if (v === "notte")
     return [
       {
@@ -373,6 +380,7 @@ function legendaDi(s: Stanotte, v: Vista, conOre: boolean) {
  * the pointer chose and its values, the legends. Only placing: nothing here judges.
  */
 export function useGraficoDellaNotte(s: Stanotte, notte: NotteMeteo | undefined) {
+  const adesso = useAdesso()
   const [vista, setVista] = useState<Vista>("notte")
   const chart = s.chart
   const { v, testa, sole } = vistaDi(s, vista)
@@ -426,7 +434,7 @@ export function useGraficoDellaNotte(s: Stanotte, notte: NotteMeteo | undefined)
       "aria-valuetext": t("unit.atValues", { ora: m.ora, valori }),
     },
     viste,
-    legenda: legendaDi(s, v, asse.ore.length > 0),
+    legenda: legendaDi(s, v, asse.ore.length > 0, adesso),
     chiave: chiaveDelleFasce(
       fasce,
       buio ? t("frame.tonight.dark", { tratti: buio }) : t("ui.word.dark"),

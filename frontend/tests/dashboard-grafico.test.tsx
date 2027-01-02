@@ -5,7 +5,7 @@
  * con tastiera, mouse e dito; la vista del Sistema solare mette i pianeti sulla stessa scala.
  */
 import { fireEvent, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { quandoDellaLuna, quandoDellEvento } from "../src/DashboardNotte"
 import type { TonightOut as Stanotte } from "../src/api/tipi"
@@ -13,7 +13,12 @@ import { pulisci } from "./banco"
 import { NOTTE, STANOTTE_PIENA, montaDashboard } from "./dashboard-banco"
 import { ora } from "./meteo-banco"
 
-afterEach(pulisci)
+// the evening of the bench's night: "domani" is said by the clock
+beforeEach(() => vi.setSystemTime(new Date("2026-09-30T21:00:00+02:00")))
+afterEach(() => {
+  vi.useRealTimers()
+  return pulisci()
+})
 
 const H = (h: string) => `2026-09-30T${h}:00+02:00`
 const D = (h: string) => `2026-10-01T${h}:00+02:00`
@@ -55,31 +60,40 @@ const testi = (sel: string) => tutti(sel).map((e) => e.textContent)
 describe("la Luna in parole", () => {
   it("dopo la data della notte e' domani, nello stesso giorno no", () => {
     const s = notte({})
-    expect(quandoDellEvento(s, "rise", H("23:40"))).toBe("sorge 23:40")
-    expect(quandoDellEvento(s, "set", D("00:10"))).toBe("tramonta domani 00:10")
-    expect(quandoDellEvento(s, "at", D("05:30"))).toBe("domani alle 05:30")
-    expect(quandoDellEvento(notte({}, null), "rise", D("00:10"))).toBe("sorge 00:10")
+    const sera = Date.parse(H("21:00"))
+    expect(quandoDellEvento(s, "rise", H("23:40"), sera)).toBe("sorge 23:40")
+    expect(quandoDellEvento(s, "set", D("00:10"), sera)).toBe("tramonta domani 00:10")
+    expect(quandoDellEvento(s, "at", D("05:30"), sera)).toBe("domani alle 05:30")
+    expect(quandoDellEvento(notte({}, null), "rise", D("00:10"), sera)).toBe("sorge 00:10")
+    // passata la mezzanotte del sito domani e' oggi: lo stesso giorno a schermo e nel cielo
+    const mezzanotte = Date.parse(D("00:00"))
+    expect(quandoDellEvento(s, "rise", D("03:07"), mezzanotte - 1)).toBe("sorge domani 03:07")
+    expect(quandoDellEvento(s, "rise", D("03:07"), mezzanotte)).toBe("sorge 03:07")
   })
 
   it("senza levata ne' tramonto dice se resta sotto o sopra, lo zero e' sopra", () => {
     expect(
       quandoDellaLuna(
         notte({ rise: null, set: null, highest: { at: D("01:00"), altitude_deg: -0.5 } }),
+        Date.parse(H("21:00")),
       ),
     ).toBe("non sorge stanotte")
     expect(
       quandoDellaLuna(
         notte({ rise: null, set: null, highest: { at: D("01:00"), altitude_deg: 0 } }),
+        Date.parse(H("21:00")),
       ),
     ).toBe("sopra l'orizzonte tutta la notte")
   })
 
   it("un evento solo dice anche quello che manca", () => {
-    expect(quandoDellaLuna(notte({ set: null }))).toBe("sorge 23:40 \u00b7 non tramonta stanotte")
-    expect(quandoDellaLuna(notte({ rise: null, set: H("22:15") }))).toBe(
+    expect(quandoDellaLuna(notte({ set: null }), 0)).toBe(
+      "sorge 23:40 \u00b7 non tramonta stanotte",
+    )
+    expect(quandoDellaLuna(notte({ rise: null, set: H("22:15") }), 0)).toBe(
       "tramonta 22:15 \u00b7 non sorge stanotte",
     )
-    expect(quandoDellaLuna(notte(null))).toBe("")
+    expect(quandoDellaLuna(notte(null), 0)).toBe("")
   })
 })
 

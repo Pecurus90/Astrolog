@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..clock import night_date, now_iso
-from ..site_of import home_tonight
+from ..site_of import home_night
 from ..spine import stats_facts, stats_quality, stats_seasons, stats_year
 from ..spine.stats_facts import Facts, StatsSite
 from ..spine.stats_quality import QualityMeasure, StatsQuality
@@ -33,7 +33,7 @@ LEFT JOIN site_sky_dismissed d ON d.site_id = s.id WHERE s.id = ?
 
 def _clock(conn: sqlite3.Connection, site: StatsSite | None) -> stats_facts.Clock:
     """Tonight at the site, and the last night old enough for the archive."""
-    today = home_tonight(conn)
+    today = home_night(conn)
     if site is not None:
         zone = conn.execute("SELECT timezone FROM sites WHERE id = ?", (site.id,)).fetchone()[0]
         said = night_date(now_iso(), zone) if zone else None

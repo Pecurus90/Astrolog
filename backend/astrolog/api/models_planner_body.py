@@ -155,8 +155,17 @@ class BodyHere(BaseModel):
     )
 
 
+class BodyTonight(BaseModel):
+    """The night the app calls tonight now, whatever instant is asked (`site_of.tonight_at`)."""
+
+    night: str = Field(description="YYYY-MM-DD, its evening's date at the site.")
+    ends_at: str = Field(description="Its sunrise, as an instant.")
+
+
 class PlannerBody(BaseModel):
     """Answer of `GET /planner/bodies/{body}`."""
+
+    tonight: BodyTonight | None = Field(description="Null without a home site or a time zone.")
 
     state: SkyState = Field(description="`ready`, or `no_site`: no home site or no time zone.")
     body: Body

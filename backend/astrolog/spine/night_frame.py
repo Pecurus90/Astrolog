@@ -4,7 +4,7 @@ descending to a lighter event when the night lacks it; no dark, no plan."""
 import datetime as dt
 from dataclasses import dataclass, replace
 
-from ..clock import night_date, night_window
+from ..clock import night_window
 from ..ephemeris import bodies, sun
 from ..site_of import Site
 from .night_flats import ALTITUDE_DEG, FlatMiss, SkyFlats, sky_flats
@@ -99,13 +99,3 @@ def _edge(
         if at is not None:
             return Edge(asked, event, at, at + dt.timedelta(minutes=offset_min), offset_min)
     return Edge(asked, None, edge, edge + dt.timedelta(minutes=offset_min), offset_min)
-
-
-def night_of(site: Site, now: dt.datetime, ns: NightSetup) -> str:
-    """The night in progress, or the next one once its end has passed."""
-    day = night_date(now.isoformat(), site.timezone)
-    assert day is not None  # an aware instant always has a date
-    tonight = frame(site, day, ns)
-    if tonight.end is not None and now > tonight.end.at:
-        return (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat()
-    return day

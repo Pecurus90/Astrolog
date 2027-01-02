@@ -23,7 +23,7 @@ import {
 import { TETTO } from "./sito"
 import { GIORNO_MS, ORA_MS, dataLi } from "./tempo"
 
-// [T] the hours that part the night from the day, and the day from the evening
+// [T] before it a day is said by its date: "tomorrow at two" is two nights
 const ALBA_H = 8
 // from here on it is the evening
 const SERA_H = 18
@@ -142,18 +142,15 @@ export function quando(at: string): { giorno: string; ora: string } {
   }
 }
 
-/** The date a night or a day at the site belongs to: before eight it is still the night before. */
-const nottata = (ms: number, at: string): string => dataLi(ms - ALBA_H * ORA_MS, at)
-
-/** Now, this evening, tonight, today or tomorrow, seen from the clock; further, the date. */
-export function giornoDetto(at: string, adesso: number): string {
+/** Now, this evening, today or tomorrow, seen from the clock; tonight as the backend names it; further,
+ *  the date. */
+export function giornoDetto(at: string, adesso: number, stanotte: DatiDelCorpo["tonight"]): string {
   const ms = Date.parse(at)
   if (Math.abs(ms - adesso) < ORA_MS / 6) return t("solar.when.now")
   const h = Number(oraDelSito(at).slice(0, 2))
-  if (h < ALBA_H)
-    return nottata(ms, at) === nottata(adesso, at)
-      ? t("solar.when.tonight")
-      : giornoENumero(giornoIso(at), true)
+  if (stanotte && giornoIso(at) > stanotte.night && ms < Date.parse(stanotte.ends_at))
+    return t("solar.when.tonight")
+  if (h < ALBA_H) return giornoENumero(giornoIso(at), true)
   if (giornoIso(at) === dataLi(adesso, at))
     return t(h >= SERA_H ? "solar.when.evening" : "solar.when.today")
   const domani = dataLi(adesso + GIORNO_MS, at)
@@ -165,7 +162,7 @@ export function fraseDelMomento(q: CorpoDalSito, dati: DatiDelCorpo, adesso: num
   const minima = gradi(dati.min_altitude_deg)
   if (q.best?.low)
     return t("solar.best.lowSun", {
-      quando: giornoDetto(q.best.moment.at, adesso),
+      quando: giornoDetto(q.best.moment.at, adesso, dati.tonight),
       alt: gradi(q.best.moment.altitude_deg),
       da: oraDelSito(q.best.starts_at),
       a: oraDelSito(q.best.ends_at),
@@ -175,12 +172,12 @@ export function fraseDelMomento(q: CorpoDalSito, dati: DatiDelCorpo, adesso: num
       ? t("solar.best.low", {
           min: minima,
           alt: gradi(q.highest.altitude_deg),
-          quando: giornoDetto(q.highest.at, adesso),
+          quando: giornoDetto(q.highest.at, adesso, dati.tonight),
           ora: oraDelSito(q.highest.at),
         })
       : t("solar.best.never")
   return t("solar.best.phrase", {
-    quando: giornoDetto(q.best.moment.at, adesso),
+    quando: giornoDetto(q.best.moment.at, adesso, dati.tonight),
     alt: gradi(q.best.moment.altitude_deg),
     da: oraDelSito(q.best.starts_at),
     a: oraDelSito(q.best.ends_at),

@@ -423,11 +423,12 @@ def test_a_wheel_not_said_is_the_setup_s(banco):
     assert dura(banco.chiedi(nina=dict(FLIP), setup_id=senza)["blocchi"][0]) == primo
 
 
-def test_the_night_ends_as_the_setup_wrote_it(banco):
-    """Fine un'ora prima dell'alba astronomica: alle 5:30 e' gia' la sera dopo."""
+def test_a_trial_asked_before_sunrise_uses_the_dark_that_is_left(banco):
+    """Fine un'ora prima dell'alba astronomica: alle 5:30 la notte e' ancora quella."""
     night_setup.write(banco.conn, banco.key, {"end_event": "astronomical", "end_offset_min": -60})
     banco.conn.commit()
-    assert banco.chiedi("2026-12-13T04:30:00.000Z")["notte"]["night_id"] == "2026-12-13"
+    piano = banco.chiedi("2026-12-13T04:30:00.000Z")
+    assert (piano["notte"]["night_id"], len(piano["blocchi"])) == ("2026-12-12", 3)
 
 
 def test_the_coordinates_are_rounded(banco):

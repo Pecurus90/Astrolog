@@ -3,15 +3,15 @@ not `spine/`: it stores the route's reply. Ephemerides imported eagerly."""
 
 import logging
 import sqlite3
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import cast
 
-from ..clock import midnight_of, night_date, night_window, now_iso, seconds_between, spans_s
+from ..clock import midnight_of, night_window, now_iso, seconds_between, spans_s
 from ..db import config
 from ..db.replace_table import replace_rows
 from ..ephemeris import dome, moon, planets, sun
 from ..levels import Verdict, broadband_dark_s, moon_level
-from ..site_of import Site, home_site, home_tonight
+from ..site_of import Site, home_site, home_tonight, tonight_at, tonight_ends
 from ..spine import project_ahead
 from ..vocab.bodies import name_in
 from ..vocab.filters import Shooting, ShootingBand
@@ -165,8 +165,7 @@ def sky_of(conn: sqlite3.Connection, home: Site, the_night: str) -> TonightOut |
         planets=planets_out,
         night=the_night,
         site=None,
-        # in UTC: added on the wall clock, a clock-change night would end an hour off
-        night_ends_at=(window_start.astimezone(UTC) + timedelta(hours=window_hours)).isoformat(),
+        night_ends_at=tonight_ends(home, the_night).isoformat(),
         sky_bands=[sky_band(f) for f in bands],
         dark_s=dark_s,
         moonless_dark=[
@@ -214,8 +213,8 @@ def dome_of(home: Site, the_night: str) -> DomeSky:
 
 
 def _nights(site: Site, now: str) -> list[str]:
-    """Tonight and the next: at the site's noon the next is already written."""
-    tonight = night_date(now, site.timezone)
+    """Tonight and the next: at sunrise the next is already written."""
+    tonight = tonight_at(site, now)
     if tonight is None:
         return []
     following = datetime.fromisoformat(tonight) + timedelta(days=1)

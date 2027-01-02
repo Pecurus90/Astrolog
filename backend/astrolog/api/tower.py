@@ -5,8 +5,8 @@ import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from ..clock import local_iso, night_date, now_iso, parse_iso
-from ..site_of import home_timezone
+from ..clock import kept, local_iso, now_iso, parse_iso
+from ..site_of import Site, home_site
 from ..spine import night_diary, tower, tower_charts
 from ..spine.tower import Card, Entry, Frame, State
 from ..spine.tower_charts import TowerCharts
@@ -32,11 +32,9 @@ from .models_tower import (
 router = APIRouter(prefix="/api/v1", tags=["control tower"])
 
 
-def _cards(conn: sqlite3.Connection, now_said: str, home: str | None) -> list[Card]:
+def _cards(conn: sqlite3.Connection, now: str, home: Site | None) -> list[Card]:
     """The cards at this instant."""
-    now = parse_iso(now_said)
-    assert now is not None  # `now_iso` writes a valid instant
-    return tower.cards(conn, now, str(night_date(now_said, home)))
+    return tower.cards(conn, tower.when(home, kept(now)))
 
 
 def _zone(c: Card, home: str | None) -> str | None:
@@ -210,8 +208,9 @@ def tower_page(conn: sqlite3.Connection = Depends(get_db)) -> Tower:
     """A card for every setup the plugin named, with its last night, and the diary of the latest
     of those nights. Not paged: a card per setup, a night of events. `offline`: three live
     statuses missed; `silent`: a plugin that sends none says nothing for three exposures."""
-    now, home = now_iso(), home_timezone(conn)
-    found = _cards(conn, now, home)
+    now, site = now_iso(), home_site(conn)
+    home = site.timezone if site else None
+    found = _cards(conn, now, site)
     night = max((c.night for c in found), default=None)
     entries = sorted(
         ((e, c) for c in found if c.night == night for e in c.diary),
@@ -236,7 +235,7 @@ def tower_page(conn: sqlite3.Connection = Depends(get_db)) -> Tower:
 @router.get("/tower/head", response_model=TowerHead)
 def tower_head(conn: sqlite3.Connection = Depends(get_db)) -> TowerHead:
     """The frame's round mark: whether to show it, and how many setups are shooting."""
-    found = _cards(conn, now_iso(), home_timezone(conn))
+    found = _cards(conn, now_iso(), home_site(conn))
     return TowerHead(connected=tower.connected(conn, found), working=tower.shooting(found))
 
 
@@ -244,8 +243,9 @@ def tower_head(conn: sqlite3.Connection = Depends(get_db)) -> TowerHead:
 def charts_of_card(setup_id: int, conn: sqlite3.Connection = Depends(get_db)) -> TowerCharts:
     """The object's altitude all night, as computed when the plan was asked, and the measures of
     the night's frames, placed. 404 `setup_not_found`: no card for that setup."""
-    home = home_timezone(conn)
-    c = next((x for x in _cards(conn, now_iso(), home) if x.setup_id == setup_id), None)
+    site = home_site(conn)
+    home = site.timezone if site else None
+    c = next((x for x in _cards(conn, now_iso(), site) if x.setup_id == setup_id), None)
     if c is None:
         raise HTTPException(status_code=404, detail={"code": "setup_not_found"})
     return tower_charts.charts(c, _zone(c, home))

@@ -10,7 +10,7 @@ from datetime import date
 from enum import StrEnum
 from typing import Any
 
-from ..site_of import home_tonight
+from ..site_of import home_night
 from . import by_measure, objects, residuals
 from .by_measure import Asked
 from .register import AT_STATION, Kind
@@ -202,7 +202,7 @@ def statistics(
     conn: sqlite3.Connection, station: str | None = None, year: int | None = None
 ) -> RegisterStatistics:
     """The numbers of a year, the last measured if none is asked, from a station or from all."""
-    today = home_tonight(conn)
+    today = home_night(conn)
     out = {o.id for o in objects.listed(conn) if o.words.uncounted}
     rows = [
         r

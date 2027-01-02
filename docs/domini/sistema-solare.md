@@ -107,7 +107,7 @@ passaggio = il meridiano centrale la raggiunge; un errore di 1 grado vale 1,7 mi
   sempre sotto 30°. La finestra e' allora quella in cui il sito lo vede.
   Di un giorno vale anche il punto gia' passato: la sera il Sole non «non sorge».
 - La **finestra** e' il tratto continuo attorno all'ora migliore, dall'istante scelto in poi.
-- **Notti**: cinque, la prima e' quella dell'istante, con cio' che ne resta. Da mezzogiorno a
+- **Notti**: cinque, la prima e' la «stanotte» dell'istante (dall'alba la sera che viene), con cio' che ne resta. Da mezzogiorno a
   mezzogiorno; per Sole, Mercurio e Venere il giorno da mezzanotte a mezzanotte, che il mezzogiorno
   taglierebbe a meta'.
 - Altezze geometriche, senza rifrazione, come il resto dell'app.

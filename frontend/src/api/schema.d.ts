@@ -3827,8 +3827,8 @@ export interface paths {
          * Tonight
          * @description Tonight's Moon from the home site, with the night's sky bands and its forecast summary.
          *
-         *     **The night is the app's**, noon to noon in the site's time zone (`clock.night_date`), not a
-         *     calendar day: whoever looks at two in the morning is still in last night, and wants last
+         *     **The night is the app's**, and from sunrise the evening that comes (`site_of.tonight_at`), not
+         *     a calendar day: whoever looks at two in the morning is still in last night, and wants last
          *     night's Moon. The window is measured **between the two true noons**, not at a fixed
          *     twenty-four hours: the clock-change night lasts 23 or 25. The phase is the one at midnight.
          *
@@ -4115,7 +4115,7 @@ export interface paths {
         };
         /**
          * This Year
-         * @description The current year up to tonight at home (`site_of.home_tonight`).
+         * @description The current year up to tonight at home (`site_of.home_night`).
          */
         get: operations["this_year"];
         put?: never;
@@ -5261,6 +5261,22 @@ export interface components {
             /** Arcsec */
             arcsec: number;
             level: components["schemas"]["Verdict"];
+        };
+        /**
+         * BodyTonight
+         * @description The night the app calls tonight now, whatever instant is asked (`site_of.tonight_at`).
+         */
+        BodyTonight: {
+            /**
+             * Night
+             * @description YYYY-MM-DD, its evening's date at the site.
+             */
+            night: string;
+            /**
+             * Ends At
+             * @description Its sunrise, as an instant.
+             */
+            ends_at: string;
         };
         /**
          * Brightness
@@ -12355,6 +12371,8 @@ export interface components {
          * @description Answer of `GET /planner/bodies/{body}`.
          */
         PlannerBody: {
+            /** @description Null without a home site or a time zone. */
+            tonight: components["schemas"]["BodyTonight"] | null;
             /** @description `ready`, or `no_site`: no home site or no time zone. */
             state: components["schemas"]["SkyState"];
             /**
@@ -18223,7 +18241,7 @@ export interface components {
             shooting_kind?: components["schemas"]["astrolog__vocab__filters__Shooting"] | null;
             /**
              * Night Ends At
-             * @description When `night` gives way to the next one: the site's noon, as an instant. Whoever shows tonight reads it again then, not by the clock. `None` without a night.
+             * @description When `night` gives way to the next one: its sunrise, as an instant. Whoever shows tonight reads it again then, not by the clock. `None` without a night.
              */
             night_ends_at?: string | null;
             /** @description After tonight, the first night the forecast judged `go`, among the ones the Meteo shows; `None` when none is, or without a forecast. The Dashboard says it when tonight is not good. */

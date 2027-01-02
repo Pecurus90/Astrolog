@@ -101,10 +101,10 @@ def test_under_the_horizon_or_without_hours_there_is_no_seeing():
 
 def test_a_night_runs_noon_to_noon_and_a_day_midnight_to_midnight():
     at = dt.datetime(2027, 2, 12, 3, tzinfo=ROMA)
-    notti = body_sky._windows("jupiter", at)
+    notti = body_sky._windows("jupiter", at, CASA)
     assert [w.date for w in notti] == [f"2027-02-{d}" for d in range(11, 16)]
     assert notti[0].start == dt.datetime(2027, 2, 11, 12, tzinfo=ROMA)
-    giorni = body_sky._windows("venus", at)
+    giorni = body_sky._windows("venus", at, CASA)
     assert [w.date for w in giorni] == [f"2027-02-{d}" for d in range(12, 17)]
     assert giorni[0].start == dt.datetime(2027, 2, 12, tzinfo=ROMA)
     for finestre in (notti, giorni):

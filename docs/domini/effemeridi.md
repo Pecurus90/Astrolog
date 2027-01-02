@@ -7,6 +7,7 @@ Cosa l'utente ottiene, e la prova che lo difende.
 | Vedo che luna fa stanotte dal posto da cui osservo, senza aprire niente | `test_with_a_home_site_the_moon_is_told_with_its_night` |
 | La luna e' quella del **mio** sito, non di un posto qualunque | `test_the_moon_comes_from_the_home_site_not_from_any_site` |
 | Anche alle due di notte l'app mi parla della nottata in corso, non di quella dopo | `test_the_night_is_the_one_of_the_site_not_of_the_server` |
+| Dall'alba «stanotte» e' la sera che viene, la stessa in ogni pagina: Dashboard, Meteo, Planner, Progetti, Ricerca, Piano e Torre (Marco, 2/1/2027) | `test_at_nine_in_the_morning_every_page_plans_the_same_night`, `test_the_meteo_starts_from_the_evening_that_comes`, `test_tonight_ends_at_its_sunrise_to_the_instant`, `test_where_the_sun_does_not_rise_tonight_ends_at_noon` |
 | Se non ho ancora un sito, l'app me lo dice invece di inventarsi un cielo | `test_without_a_home_site_there_is_no_moon_and_it_is_said` |
 | Guardando la notte vedo **dove comincia e dove finisce il buio**, e la Luna dentro | `test_the_route_sends_the_bands_of_the_sky_already_made`, `test_the_evening_goes_down_through_the_four_thresholds_in_order` |
 | Dove il Sole non tramonta il cielo e' **una fascia sola**, tutta giorno | `test_a_window_that_never_leaves_the_day_is_one_single_band` |
@@ -97,8 +98,9 @@ allargando la finestra.
 
 **La notte e' quella dell'app**, da mezzogiorno a mezzogiorno nel fuso del sito
 (`astrolog.clock.night_date`). La rotta manda **anche la notte** a cui si riferisce: chi mostra
-quei numeri deve sapere quando sono scaduti, e una risposta senza data costringerebbe a
-richiederla di continuo.
+quei numeri deve sapere quando sono scaduti (`night_ends_at`, l'alba), e una risposta senza data costringerebbe a
+richiederla di continuo. Quale notte sia «stanotte» lo dice `site_of.tonight_at`, e nessun altro: dall'alba e'
+la sera che viene.
 
 **Gli orari sono quelli della notte, non di sempre.** `rise` e `set` sono i primi
 attraversamenti dentro la finestra della notte, e `null` vuol dire **"non in questa notte"**: la

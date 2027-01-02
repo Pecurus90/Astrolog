@@ -383,7 +383,9 @@ sia fra quelle che l'app legge.
 
 ## Dashboard
 
-La pagina principale ti dice **com'e' stanotte** e cosa resta da fare.
+La pagina principale ti dice **com'e' stanotte** e cosa resta da fare. Dall'alba *stanotte* e' la sera che
+viene, in ogni pagina di AstroLog; le notti gia' riprese, in *Notti* e *Archivio*, vanno da mezzogiorno a
+mezzogiorno.
 
 - **La carta grande, in testa**: quante **ore di posa** ti da' stanotte e il verdetto della notte
   (buona, incerta, non adatta, ognuno col suo segno). Le ore di posa sono le ore di buio pesate

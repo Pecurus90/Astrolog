@@ -5,10 +5,10 @@ import sqlite3
 
 from fastapi import APIRouter, Depends
 
-from ..clock import night_date, now_iso
+from ..clock import now_iso
 from ..db import config
 from ..ephemeris import moon
-from ..site_of import Site, home_site
+from ..site_of import Site, home_site, tonight_at
 from ..spine import night_calendar
 from ..units import bortle_of
 from ..vocab.bodies import name_in
@@ -45,7 +45,7 @@ def written_tonight(conn: sqlite3.Connection, home: Site) -> sqlite3.Row | None:
     return conn.execute(
         "SELECT night_date, sky_json, dome_json FROM tonight_sky"  # noqa: S608
         f" WHERE {_HERE} AND timezone = ? AND night_date = ?",
-        (*_here(home), home.timezone, night_date(now_iso(), home.timezone)),
+        (*_here(home), home.timezone, tonight_at(home, now_iso())),
     ).fetchone()
 
 
@@ -78,7 +78,7 @@ def moon_calendar(conn: sqlite3.Connection = Depends(get_db)) -> MoonCalendarOut
     )
     shot = night_calendar.shots(conn, rows[0]["night_date"], rows[-1]["night_date"]) if rows else {}
     return MoonCalendarOut(
-        today=night_date(now_iso(), home.timezone) if home else None,
+        today=tonight_at(home, now_iso()) if home else None,
         good_pct=prefs.moon_good_pct,
         limit_pct=prefs.moon_limit_pct,
         nights=[
@@ -102,8 +102,8 @@ def moon_calendar(conn: sqlite3.Connection = Depends(get_db)) -> MoonCalendarOut
 def tonight(conn: sqlite3.Connection = Depends(get_db)) -> TonightOut:
     """Tonight's Moon from the home site, with the night's sky bands and its forecast summary.
 
-    **The night is the app's**, noon to noon in the site's time zone (`clock.night_date`), not a
-    calendar day: whoever looks at two in the morning is still in last night, and wants last
+    **The night is the app's**, and from sunrise the evening that comes (`site_of.tonight_at`), not
+    a calendar day: whoever looks at two in the morning is still in last night, and wants last
     night's Moon. The window is measured **between the two true noons**, not at a fixed
     twenty-four hours: the clock-change night lasts 23 or 25. The phase is the one at midnight.
 

@@ -12,7 +12,7 @@ from astrolog.api import tower as api_tower
 from astrolog.api.models_live import SentStatus
 from astrolog.clock import iso_z
 from astrolog.db.connect import connect
-from astrolog.site_of import home_site
+from astrolog.site_of import Site, home_site
 from astrolog.spine import (
     asked_plan,
     night_answer,
@@ -235,12 +235,13 @@ def test_a_block_where_no_frame_fits_is_at_nothing():
     assert piano is not None and (piano.percent, piano.rows[0].percent) == (0, 0)
 
 
-def test_tonight_is_the_home_zone_s(client_vuoto, db_path, monkeypatch):
-    """Le 10 UTC a Roma sono ancora la notte prima; in Nuova Zelanda e' gia' quella dopo."""
+def test_tonight_is_the_home_s(client_vuoto, db_path, monkeypatch):
+    """Le 3 UTC a Roma sono ancora la notte prima; in Nuova Zelanda e' gia' quella dopo."""
     viste = []
-    monkeypatch.setattr(tower, "cards", lambda _c, _n, tonight: viste.append(tonight) or [])
-    for casa in (ROMA, "Pacific/Auckland"):
-        api_tower._cards(None, "2026-12-12T10:30:00.000Z", casa)  # type: ignore[arg-type]
+    monkeypatch.setattr(tower, "cards", lambda _c, when: viste.append(when.tonight) or [])
+    for lat, lon, fuso in ((45.5, 11.5, ROMA), (-36.8, 174.8, "Pacific/Auckland")):
+        casa = Site(1, "Casa", lat, lon, fuso, None)
+        api_tower._cards(None, "2026-12-12T03:00:00.000Z", casa)  # type: ignore[arg-type]
     assert viste == ["2026-12-11", "2026-12-12"]
 
 

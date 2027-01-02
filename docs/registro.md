@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 981; senza fonte: 0.
-Fonti: C norma: 405; U usanza: 15; D metodo: 125; M misura: 31; P decisione: 68; T tecnico: 346.
+Valori: 982; senza fonte: 0.
+Fonti: C norma: 405; U usanza: 15; D metodo: 125; M misura: 31; P decisione: 68; T tecnico: 347.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1595,6 +1595,12 @@ Fonti: C norma: 405; U usanza: 15; D metodo: 125; M misura: 31; P decisione: 68;
 | MEDIAN_CORRECTION | `(1.7198, 1.022)` | C Maples et al. 2018, Table 3, N > 100 |
 | MEAN_CORRECTION | `(0.7240, 0.773)` | C Maples et al. 2018, Table 3, N > 100 |
 | CHAUVENET_MIN | `3` | C Maples et al. 2018, par. 2: at least two distinct values stay |
+
+### site_of.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _sunrise@lru_cache | `lru_cache(maxsize=64)` | T |
 
 ### sky_maps.py
 

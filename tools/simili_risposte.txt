@@ -1,4 +1,147 @@
 
+backend/astrolog/api/models_planner_body.py BodyTonight -> backend/astrolog/api/planner_body.py _tonight: diversa perche' e' la forma della risposta; quella la riempie
+backend/astrolog/api/models_planner_body.py BodyTonight -> backend/astrolog/api/tonight_sky.py _nights: diversa perche' dice quale notte e quando finisce; quella le due notti da scrivere
+backend/astrolog/api/models_planner_body.py BodyTonight -> frontend/src/api/tipi.ts TonightOut: diversa perche' sono due campi accanto a un corpo; quella tutta la notte col suo cielo
+backend/astrolog/api/models_planner_body.py BodyTonight -> backend/astrolog/api/tonight.py written_tonight: diversa perche' e' una forma; quella legge la riga del cielo
+backend/astrolog/api/models_planner_body.py BodyTonight -> backend/astrolog/api/night_plan.py asked_night: diversa perche' e' una forma; quella compone la notte del piano
+backend/astrolog/api/models_planner_body.py PlannerBody -> backend/astrolog/api/planner_body.py planner_body_seasons: diversa perche' e' un corpo a un istante; quella le sue opposizioni
+backend/astrolog/api/models_tonight.py TonightOut -> backend/astrolog/api/models_tonight.py ChartOut: diversa perche' e' la notte intera; quella il suo grafico, un campo
+backend/astrolog/api/models_tonight.py TonightOut -> backend/astrolog/api/models_night_plan.py SharedPlan: diversa perche' e' il cielo di stanotte; quella il piano di un setup
+backend/astrolog/api/models_tonight.py TonightOut -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' e' la forma; quella la calcola
+backend/astrolog/api/models_tonight.py TonightOut -> backend/astrolog/api/models_nights.py Night: diversa perche' e' la notte che viene; quella una notte ripresa
+backend/astrolog/api/models_tonight.py TonightOut -> backend/astrolog/api/models_tonight.py MoonInDarkOut: diversa perche' e' la notte intera; quella la Luna nel buio, un campo
+backend/astrolog/api/night_plan.py asked_night -> backend/astrolog/api/planner_body.py _tonight: diversa perche' compone la notte chiesta; quella dice solo quale e' stanotte
+backend/astrolog/api/night_plan.py asked_night -> backend/astrolog/spine/asked_plan.py AskedPlan: diversa perche' compone una notte; quella e' il piano gia' dato al plugin
+backend/astrolog/api/night_plan.py asked_day -> backend/astrolog/api/planner_body.py _tonight: diversa perche' controlla la sera chiesta e rifiuta con un codice; usano la stessa tonight_at
+backend/astrolog/api/night_plan.py asked_day -> backend/astrolog/api/models_planner_body.py BodyTonight: diversa perche' controlla la sera chiesta; quella e' una forma
+backend/astrolog/api/night_plan.py asked_day -> frontend/src/api/tipi.ts TonightOut: diversa perche' controlla la sera chiesta; quella e' un tipo
+backend/astrolog/api/nights.py night_month -> backend/astrolog/api/models_nights.py NightMonth: diversa perche' e' la rotta; quella la sua risposta
+backend/astrolog/api/nights.py night_month -> backend/astrolog/spine/stats_seasons.py _month: diversa perche' e' il calendario delle notti riprese; quella il mese delle Statistiche
+backend/astrolog/api/nights.py night_month -> frontend/src/NottiDati.ts Mese: diversa perche' e' la rotta; quella il tipo che la pagina legge
+backend/astrolog/api/nights.py night_month -> backend/astrolog/spine/night_calendar.py newest_month: diversa perche' compone il mese; quella sceglie da quale partire, e si usa
+backend/astrolog/api/nights.py night_month -> backend/astrolog/spine/planner_object.py Month: diversa perche' e' il calendario delle notti; quella il mese buono di un oggetto
+backend/astrolog/api/planner_body.py _tonight -> backend/astrolog/api/models_planner_body.py BodyTonight: diversa perche' la riempie; quella e' la forma
+backend/astrolog/api/planner_body.py _tonight -> backend/astrolog/api/tonight.py written_tonight: diversa perche' dice la notte e la sua fine; quella legge il cielo scritto
+backend/astrolog/api/planner_body.py _tonight -> frontend/src/api/tipi.ts TonightOut: diversa perche' dice la notte e la sua fine; quella e' il tipo di tutta la notte
+backend/astrolog/api/planner_body.py _tonight -> backend/astrolog/site_of.py home_tonight: diversa perche' dice anche quando finisce, e niente senza fuso; quella ripiega sul giorno in UTC
+backend/astrolog/api/planner_body.py _tonight -> backend/astrolog/api/night_plan.py asked_night: diversa perche' dice quale e' stanotte; quella compone la notte del piano
+backend/astrolog/api/statistics.py _clock -> backend/astrolog/site_of.py _or_today: diversa perche' e' l'orologio delle Statistiche, di un sito qualunque; quella e' il ripiego senza notte
+backend/astrolog/api/tonight.py written_tonight -> backend/astrolog/api/planner_body.py _tonight: diversa perche' legge la riga del cielo; quella dice solo quale notte
+backend/astrolog/api/tonight.py written_tonight -> frontend/src/api/tipi.ts TonightOut: diversa perche' legge la riga; quella e' il tipo della risposta
+backend/astrolog/api/tonight.py moon_calendar -> backend/astrolog/api/models_tonight.py MoonCalendarNightOut: diversa perche' e' la rotta; quella una sua riga
+backend/astrolog/api/tonight.py moon_calendar -> frontend/src/DashboardLuna.tsx Calendario: diversa perche' e' la rotta; quella il tipo che la pagina legge
+backend/astrolog/api/tonight.py moon_calendar -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' legge il calendario scritto; quella calcola una notte
+backend/astrolog/api/tonight.py moon_calendar -> backend/astrolog/api/tonight.py tonight: diversa perche' sono due mesi di Luna; quella una notte sola
+backend/astrolog/api/tonight.py moon_calendar -> backend/astrolog/api/models_tonight.py MoonCalendarOut: diversa perche' e' la rotta; quella la sua risposta
+backend/astrolog/api/tonight_sky.py _nights -> backend/astrolog/api/planner_body.py _tonight: diversa perche' sono le due notti da scrivere; quella dice stanotte a una pagina
+backend/astrolog/api/tonight_sky.py _nights -> backend/astrolog/api/tonight.py written_tonight: diversa perche' dice quali notti scrivere; quella legge la scritta
+backend/astrolog/api/tonight_sky.py _nights -> frontend/src/api/tipi.ts TonightOut: diversa perche' sono due date; quella e' il tipo della risposta
+backend/astrolog/api/tonight_sky.py _nights -> backend/astrolog/api/models_planner_body.py BodyTonight: diversa perche' sono le due notti da scrivere; quella e' una forma
+backend/astrolog/api/tonight_sky.py _nights -> backend/astrolog/spine/theme.py shown: diversa perche' dice quali notti scrivere; quella se la pagina e' chiara o scura
+backend/astrolog/api/tower.py _cards -> backend/astrolog/pipeline/fingerprint.py _shot: diversa perche' sono le schede della Torre; quella lo scatto dell'impronta
+backend/astrolog/api/tower.py _cards -> backend/astrolog/notify/nina_alerts.py found: diversa perche' da' le schede alla pagina; quella ne ricava gli avvisi
+backend/astrolog/api/tower.py _cards -> backend/astrolog/pipeline/values.py frame_size: diversa perche' sono le schede della Torre; quella le misure di un frame
+backend/astrolog/api/tower.py _cards -> backend/astrolog/pipeline/scanner.py _extract: diversa perche' sono le schede della Torre; quella legge un file
+backend/astrolog/api/tower.py _cards -> backend/astrolog/spine/research_words.py _from_cards: diversa perche' sono le schede della Torre; quella le parole di un evento
+backend/astrolog/api/tower.py tower_head -> backend/astrolog/api/tower.py tower_page: diversa perche' e' il tondo nella testa; quella la pagina intera
+backend/astrolog/api/tower.py charts_of_card -> backend/astrolog/api/research.py _night: diversa perche' sono i grafici di una scheda; quella la notte della Ricerca
+backend/astrolog/api/weather.py weather -> backend/astrolog/site_of.py home_tonight: diversa perche' e' la rotta del Meteo; quella dice solo la notte
+backend/astrolog/api/year.py this_year -> backend/astrolog/research/statistics.py statistics: diversa perche' e' l'anno di riprese della Dashboard; quella i numeri del registro della Ricerca
+backend/astrolog/api/year.py this_year -> backend/astrolog/research/by_measure.py Asked.row: diversa perche' e' l'anno della Dashboard; quella una riga di misura
+backend/astrolog/api/year.py this_year -> backend/astrolog/site_of.py home_tonight: diversa perche' conta fino alla notte dell'archivio; quella e' la notte da pianificare
+backend/astrolog/api/year.py this_year -> frontend/src/AnnoTelefono.tsx Anno: diversa perche' e' la rotta; quella la disegna
+backend/astrolog/api/year.py this_year -> backend/astrolog/research/report_pages.py CalendarYear: diversa perche' e' l'anno di riprese; quella l'anno di un rapporto
+backend/astrolog/notify/rounds.py round_once -> backend/astrolog/api/sky_events.py _Due: diversa perche' e' il giro degli avvisi; quella cosa manca agli eventi del cielo
+backend/astrolog/research/period_report.py periods -> backend/astrolog/spine/stats_facts.py period: diversa perche' sono i periodi di un rapporto della Ricerca; quella il tratto delle Statistiche
+backend/astrolog/research/statistics.py statistics -> backend/astrolog/spine/stats_facts.py period: diversa perche' sono i numeri del registro; quella il tratto delle Statistiche
+backend/astrolog/site_of.py _after -> backend/astrolog/api/models_search.py FoundNight: diversa perche' e' la data dopo; quella una notte trovata dalla ricerca
+backend/astrolog/site_of.py _after -> backend/astrolog/api/tonight.py _next: diversa perche' e' la data dopo; quella la prossima Luna nuova o piena
+backend/astrolog/site_of.py _after -> backend/astrolog/notify/app_alerts.py _lost: diversa perche' e' la data dopo; quella gli avvisi dei frame spariti
+backend/astrolog/site_of.py _after -> backend/astrolog/research/report_pages.py _year_after: diversa perche' e' il giorno dopo; quella l'anno dopo
+backend/astrolog/site_of.py _after -> backend/astrolog/weather/history.py asked_from: diversa perche' e' la data dopo; quella da quando chiedere lo storico
+backend/astrolog/site_of.py _sunrise -> backend/astrolog/site_of.py tonight_ends: diversa perche' e' solo l'alba, tenuta in memoria; quella ripiega sul mezzogiorno
+backend/astrolog/site_of.py _sunrise -> backend/astrolog/ephemeris/target.py Night: diversa perche' e' un istante; quella la notte di un oggetto
+backend/astrolog/site_of.py _sunrise -> backend/astrolog/ephemeris/sun.py night_bands: diversa perche' ne legge un istante; quella fa le fasce, e si usa
+backend/astrolog/site_of.py _sunrise -> backend/astrolog/weather/events.py _span: diversa perche' e' l'alba di una notte; quella il tratto di un evento del Meteo
+backend/astrolog/site_of.py _sunrise -> backend/astrolog/weather/events.py _sun: diversa perche' e' l'alba di una notte; quella gli eventi del Sole scritti nel Meteo
+backend/astrolog/site_of.py tonight_ends -> backend/astrolog/site_of.py tonight_at: diversa perche' dice quando finisce; quella quale notte e', e la usa
+backend/astrolog/site_of.py tonight_ends -> backend/astrolog/site_of.py _sunrise: diversa perche' ha un istante anche dove il Sole non sorge; la usa
+backend/astrolog/site_of.py tonight_ends -> backend/astrolog/spine/theme.py shown: diversa perche' dice quando cambia la notte; quella il colore della pagina
+backend/astrolog/site_of.py tonight_ends -> backend/astrolog/api/tonight_sky.py _written: diversa perche' dice quando cambia la notte; quella quali sono scritte
+backend/astrolog/site_of.py tonight_ends -> backend/astrolog/spine/tower.py When: diversa perche' e' un istante; quella adesso con le sue due notti
+backend/astrolog/site_of.py tonight_at -> backend/astrolog/weather/history.py asked_from: diversa perche' e' la notte da pianificare; quella da quando chiedere lo storico
+backend/astrolog/site_of.py tonight_at -> backend/astrolog/site_of.py tonight_ends: diversa perche' dice quale notte; quella quando finisce, e si usa
+backend/astrolog/site_of.py tonight_at -> backend/astrolog/site_of.py home_night: diversa perche' dall'alba e' la sera che viene; quella e' dell'archivio, fino a mezzogiorno
+backend/astrolog/site_of.py tonight_at -> backend/astrolog/spine/tower.py When: diversa perche' e' la regola; quella ne porta il risultato
+backend/astrolog/site_of.py tonight_at -> backend/astrolog/research/objects.py night: diversa perche' e' la notte da pianificare; quella la notte di una misura fatta
+backend/astrolog/site_of.py home_tonight -> backend/astrolog/api/backup.py _home_zone: diversa perche' e' una notte; quella un fuso
+backend/astrolog/site_of.py home_tonight -> backend/astrolog/notify/app_alerts.py Now.local: diversa perche' e' una notte; quella l'ora locale
+backend/astrolog/site_of.py home_tonight -> backend/astrolog/site_of.py home_night: diversa perche' dall'alba e' la sera che viene; quella e' dell'archivio, fino a mezzogiorno
+backend/astrolog/site_of.py home_tonight -> backend/astrolog/place.py timezone_of_frame: diversa perche' e' una notte; quella un fuso
+backend/astrolog/site_of.py home_tonight -> backend/astrolog/api/solar_projects.py _face: diversa perche' e' una notte; quella il disco di un corpo
+backend/astrolog/site_of.py home_night -> backend/astrolog/spine/tower.py when: diversa perche' e' la notte dell'archivio; quella adesso con le notti della Torre
+backend/astrolog/site_of.py home_night -> backend/astrolog/site_of.py home_tonight: diversa perche' e' dell'archivio, fino a mezzogiorno; quella dall'alba e' la sera che viene
+backend/astrolog/site_of.py home_night -> backend/astrolog/research/objects.py night: diversa perche' e' la notte di adesso; quella la notte di una misura
+backend/astrolog/site_of.py home_night -> backend/astrolog/site_of.py night_said: diversa perche' e' la notte di adesso; quella la notte detta dal plugin
+backend/astrolog/site_of.py home_night -> backend/astrolog/api/backup.py _home_zone: diversa perche' e' una notte; quella un fuso
+backend/astrolog/site_of.py _or_today -> backend/astrolog/weather/history.py last_due: diversa perche' e' il ripiego senza notte; quella l'ultima notte dello storico
+backend/astrolog/site_of.py _or_today -> backend/astrolog/spine/year.py of: diversa perche' e' una data; quella le somme dell'anno
+backend/astrolog/site_of.py _or_today -> backend/astrolog/weather/history.py arrives_on: diversa perche' e' il ripiego senza notte; quella quando arriva lo storico
+backend/astrolog/site_of.py _or_today -> backend/astrolog/api/statistics.py _clock: diversa perche' e' il ripiego senza notte; quella l'orologio delle Statistiche
+backend/astrolog/site_of.py _or_today -> backend/astrolog/research/statistics.py _when: diversa perche' e' una data di adesso; quella il filtro dell'anno chiesto
+backend/astrolog/spine/body_sky.py _windows -> backend/astrolog/clock.py _from_hour: diversa perche' sono cinque finestre in UTC; quella una sola
+backend/astrolog/spine/body_sky.py _windows -> backend/astrolog/api/sun_card.py _midnight: diversa perche' sono cinque finestre; quella una mezzanotte
+backend/astrolog/spine/body_sky.py _windows -> backend/astrolog/clock.py day_window: diversa perche' sono cinque finestre in UTC, notti o giorni secondo il corpo; quella un giorno
+backend/astrolog/spine/body_sky.py _windows -> backend/astrolog/weather/nights.py covered: diversa perche' sono finestre fisse; quella le notti che una previsione copre
+backend/astrolog/spine/tower.py When -> backend/astrolog/site_of.py tonight_at: diversa perche' porta adesso e due notti; quella e' la regola che ne da' una
+backend/astrolog/spine/tower.py When -> backend/astrolog/spine/theme.py shown: diversa perche' e' l'istante della Torre; quella il colore della pagina
+backend/astrolog/spine/tower.py When -> backend/astrolog/spine/tower.py when: diversa perche' e' la forma; quella la riempie
+backend/astrolog/spine/tower.py When -> backend/astrolog/site_of.py tonight_ends: diversa perche' porta due notti; quella dice quando una finisce
+backend/astrolog/spine/tower.py When -> backend/astrolog/spine/night_frame.py frame: diversa perche' e' l'istante della Torre; quella la notte di un piano coi suoi bordi
+backend/astrolog/spine/tower.py when -> backend/astrolog/site_of.py home_night: diversa perche' da' anche la notte che viene; quella solo quella dell'archivio
+backend/astrolog/spine/tower.py when -> backend/astrolog/site_of.py home_tonight: diversa perche' da' anche la notte ancora seguita; quella solo stanotte
+backend/astrolog/spine/tower.py when -> backend/astrolog/site_of.py night_said: diversa perche' e' adesso; quella la notte detta dal plugin
+backend/astrolog/spine/tower.py when -> backend/astrolog/research/objects.py night: diversa perche' e' adesso; quella la notte di una misura
+backend/astrolog/spine/tower.py when -> backend/astrolog/place.py timezone_of_frame: diversa perche' sono notti; quella un fuso
+backend/astrolog/spine/tower.py _latest -> backend/astrolog/spine/tower.py _card: diversa perche' sceglie fra due notti; quella compone una scheda, e si usa
+backend/astrolog/spine/tower.py _latest -> backend/astrolog/spine/tower.py Card: diversa perche' sceglie la scheda; quella e' la forma
+backend/astrolog/spine/tower.py _latest -> backend/astrolog/spine/tower.py cards: diversa perche' e' la scheda di un setup; quella tutte
+backend/astrolog/spine/tower.py _latest -> frontend/src/api/tipi.ts ObjectCard: diversa perche' e' la scheda di un setup; quella di un oggetto del cielo
+backend/astrolog/spine/tower.py _latest -> backend/astrolog/api/sun_card.py read_card: diversa perche' e' la scheda di un setup; quella la carta del Sole
+backend/astrolog/spine/tower.py copies_failed -> backend/astrolog/spine/tower.py _latest: diversa perche' sono le notti con la copia fallita; quella l'ultima notte di un setup
+backend/astrolog/spine/tower.py copies_failed -> backend/astrolog/spine/object_answer.py _card_frames: diversa perche' sono notti con la copia fallita; quella i frame di una domanda sull'oggetto
+frontend/src/DashboardLuna.tsx dettagliDi -> frontend/src/DashboardLuna.tsx pilloleDi: diversa perche' sono i tre valori del dettaglio; quella le pillole sempre in vista
+frontend/src/DashboardLuna.tsx dettagliDi -> frontend/src/Impostazioni.tsx Luna: diversa perche' sono valori della Luna di stanotte; quella una sezione delle Impostazioni
+frontend/src/DashboardLuna.tsx dettagliDi -> frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro: diversa perche' sono eta', distanza e sorgere; quella cosa permette la Luna a un filtro
+frontend/src/DashboardLuna.tsx dettagliDi -> frontend/src/DashboardLuna.tsx useLunaDellaDashboard: diversa perche' e' un pezzo; quella mette insieme tutta la carta
+frontend/src/DashboardLuna.tsx dettagliDi -> frontend/src/PianoDellaNotteDati.ts Luna: diversa perche' scrive tre valori; quella e' un tipo del piano
+frontend/src/DashboardLuna.tsx useLunaDellaDashboard -> frontend/src/Impostazioni.tsx Luna: diversa perche' e' la carta della Dashboard; quella una sezione delle Impostazioni
+frontend/src/DashboardLuna.tsx useLunaDellaDashboard -> frontend/src/DashboardLuna.tsx dettagliDi: diversa perche' mette insieme la carta; quella ne scrive tre valori
+frontend/src/DashboardLuna.tsx useLunaDellaDashboard -> frontend/src/PlannerInquadraStanotte.tsx lunaPerFiltro: diversa perche' e' la carta della Dashboard; quella cosa permette la Luna a un filtro
+frontend/src/DashboardLuna.tsx useLunaDellaDashboard -> frontend/src/MeteoMisure.tsx fattoriDellaTendenza: diversa perche' e' la carta della Luna; quella i fattori del Meteo
+frontend/src/DashboardLuna.tsx useLunaDellaDashboard -> frontend/src/Stanotte.tsx righeDi: diversa perche' e' la carta della Luna; quella le righe del pannello Stanotte
+frontend/src/DashboardNotte.tsx quandoDellEvento -> frontend/src/PlannerSolareDati.ts giornoDetto: diversa perche' dice sorge o tramonta, e domani; quella il momento migliore, con adesso, stasera e stanotte
+frontend/src/DashboardNotte.tsx quandoDellEvento -> frontend/src/RicercaMisureDati.ts istante: diversa perche' dice sorge o tramonta; quella data e ora di una misura
+frontend/src/DashboardNotte.tsx quandoDellEvento -> frontend/src/PlannerEventiCalendario.ts istante: diversa perche' dice sorge o tramonta; quella l'istante per un calendario
+frontend/src/DashboardNotte.tsx quandoDellaLuna -> backend/astrolog/weather/events.py _moon: diversa perche' scrive una frase; quella trova gli eventi
+frontend/src/DashboardNotte.tsx quandoDellaLuna -> frontend/src/DashboardNotte.tsx quandoDelPianeta: diversa perche' la Luna ha sorgere e tramonto insieme, e domani; quella un evento solo di un pianeta
+frontend/src/DashboardNotte.tsx quandoDellaLuna -> frontend/src/DashboardLuna.tsx dettagliDi: diversa perche' e' la frase degli orari; quella tre valori
+frontend/src/DashboardNotte.tsx quandoDellaLuna -> backend/astrolog/ephemeris/planets.py PlanetSpan: diversa perche' scrive una frase; quella e' il tratto di un pianeta
+frontend/src/DashboardNotte.tsx quandoDellaLuna -> backend/astrolog/api/models_tonight.py MoonOut: diversa perche' scrive una frase; quella e' la forma della Luna
+frontend/src/DashboardNotte.tsx useGraficoDellaNotte -> frontend/src/DashboardNotte.tsx serieDi: diversa perche' mette insieme il grafico; quella ne fa le curve
+frontend/src/DashboardNotte.tsx useGraficoDellaNotte -> frontend/src/PianoDellaNotteTraccia.tsx Cielo: diversa perche' e' il grafico della Dashboard; quella lo sfondo della traccia del piano
+frontend/src/DashboardNotte.tsx useGraficoDellaNotte -> frontend/src/DashboardNotte.tsx inizioDi: diversa perche' mette insieme il grafico; quella dice da dove parte il cursore
+frontend/src/DashboardNotte.tsx useGraficoDellaNotte -> frontend/src/DashboardNotte.tsx vistaDi: diversa perche' mette insieme il grafico; quella sceglie la vista
+frontend/src/DashboardNotte.tsx useGraficoDellaNotte -> frontend/src/DashboardNotte.tsx Vista: diversa perche' mette insieme il grafico; quella e' il nome della vista
+frontend/src/PlannerSolareDati.ts giornoDetto -> frontend/src/DashboardNotte.tsx quandoDellEvento: diversa perche' dice il giorno del momento migliore, con stasera e stanotte; quella sorge o tramonta
+frontend/src/PlannerSolareDati.ts giornoDetto -> frontend/src/MeteoPeriodo.ts eGiorno: diversa perche' e' una parola; quella un si' o no
+frontend/src/PlannerSolareDati.ts fraseDelMomento -> frontend/src/ProgettiSolari.tsx voceDelMomento: diversa perche' e' la frase; quella la mette nella scheda, e la usa
+frontend/src/ProgettiSolari.tsx voceDelMomento -> frontend/src/PlannerSolareDati.ts partenza: diversa perche' e' la voce di una scheda; quella l'istante da cui parte la pagina
+frontend/src/Stanotte.tsx rileggiOgni -> frontend/src/api/previsione.ts usePrevisione: diversa perche' dice quando rileggere stanotte; quella legge la previsione
+frontend/src/Stanotte.tsx rileggiOgni -> frontend/src/MeteoDati.ts senzaPrevisione: diversa perche' e' un tempo; quella la frase senza previsione
+frontend/src/Stanotte.tsx rileggiOgni -> frontend/src/api/previsione.ts useRileggi: diversa perche' dice ogni quanto; quella rilegge a mano
+frontend/src/Stanotte.tsx rileggiOgni -> frontend/src/RicercaReportDati.ts giornoDetto: diversa perche' e' un tempo; quella un giorno in parole
+frontend/src/Stanotte.tsx rileggiOgni -> frontend/src/Meteo.tsx Meteo: diversa perche' e' un tempo; quella la pagina
 backend/astrolog/pipeline/card.py site -> frontend/src/ImpostazioniSitiNuovo.tsx punto: diversa perche' legge le chiavi di un header; quella cio' che l'utente scrive in un campo
 backend/astrolog/pipeline/card.py site -> backend/astrolog/spine/identify.py _said_site: diversa perche' legge l'header; quella le colonne gia' lette del frame
 backend/astrolog/pipeline/card.py site -> backend/astrolog/place.py distance_km: diversa perche' legge un posto; quella misura fra due

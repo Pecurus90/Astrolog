@@ -8,8 +8,9 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from itertools import groupby, pairwise
 
-from ..clock import iso_z, seconds_between
+from ..clock import iso_z, night_date, seconds_between
 from ..clock import kept as _at
+from ..site_of import Site, tonight_at
 from . import asked_plan, focus_run, live_picture, live_status, night_clock, rigs, tower_live
 from .asked_plan import AskedBlock, AskedPlan, AskedRow
 from .focus_run import FocusRun
@@ -516,58 +517,80 @@ def diary_of(conn: sqlite3.Connection, setup_id: int, night: str) -> list[Entry]
     return _diary(*night_of(conn, setup_id, night))
 
 
-def cards(conn: sqlite3.Connection, now: dt.datetime, tonight: str) -> list[Card]:
+@dataclass(frozen=True, slots=True)
+class When:
+    """Now, tonight (from sunrise the evening that comes) and the night still followed: until noon
+    last night's, whose flats, end and copy come after sunrise."""
+
+    now: dt.datetime
+    tonight: str
+    followed: str
+
+
+def when(home: Site | None, now: dt.datetime) -> When:
+    """At home; without one its nights are UTC's, noon to noon."""
+    said = iso_z(now)
+    followed = str(night_date(said, home.timezone if home else None))
+    return When(now, (tonight_at(home, said) if home else None) or followed, followed)
+
+
+def cards(conn: sqlite3.Connection, when: When) -> list[Card]:
     """Every living setup the plugin named, by name, each with its last night; a plan alone makes
     one only tonight, or it would hide the last night shot. N.I.N.A. open is one without nights."""
-    said = conn.execute(_NIGHTS, {"tonight": tonight, "closed": CLOSED})
+    said = conn.execute(_NIGHTS, {"tonight": when.tonight, "closed": CLOSED})
     nights = [tuple(r) for r in said]
     for (setup,) in conn.execute(_LIVE).fetchall():
         live = live_status.of(conn, setup)
-        if setup not in dict(nights) and live is not None and live.night_date == tonight:
-            nights.append((setup, tonight))
+        open_now = live is not None and live.night_date in (when.tonight, when.followed)
+        if setup not in dict(nights) and open_now:
+            nights.append((setup, when.tonight))
     names = rigs.titles(conn)
-    out = [
-        _card(conn, setup, names[setup], night, now, tonight)
-        for setup, night in nights
-        if setup in names
-    ]
+    out = [_latest(conn, setup, names[setup], night, when) for setup, night in nights
+           if setup in names]  # fmt: skip
     return sorted(out, key=lambda c: (c.name, c.setup_id))
 
 
-def copies_failed(
-    conn: sqlite3.Connection, now: dt.datetime, tonight: str, since: dt.datetime
-) -> list[Card]:
+def _latest(conn: sqlite3.Connection, setup_id: int, name: str, night: str, when: When) -> Card:
+    """The setup's card of `night`; the evening's, not begun, waits for a sequence still going."""
+    card = _card(conn, setup_id, name, night, when)
+    if when.followed == when.tonight or _begun(card.frames, card.events):
+        return card
+    before = _card(conn, setup_id, name, when.followed, when)
+    return before if before.tonight else card
+
+
+def copies_failed(conn: sqlite3.Connection, when: When, since: dt.datetime) -> list[Card]:
     """The nights whose copy failed since then: after noon the setup's card may be of the next."""
     names = rigs.titles(conn)
-    nights = conn.execute(_COPIES, (COPY_FAILED, iso_z(since), tonight)).fetchall()
-    return [_card(conn, s, names[s], night, now, tonight) for s, night in nights if s in names]
+    nights = conn.execute(_COPIES, (COPY_FAILED, iso_z(since), when.tonight)).fetchall()
+    return [_card(conn, s, names[s], night, when) for s, night in nights if s in names]
 
 
-def _card(  # noqa: PLR0913
-    conn: sqlite3.Connection,
-    setup_id: int,
-    name: str,
-    night: str,
-    now: dt.datetime,
-    tonight: str,
-) -> Card:
+def _card(conn: sqlite3.Connection, setup_id: int, name: str, night: str, when: When) -> Card:
     """A setup's card for one night, with the plan it asked for it."""
     frames, events = night_of(conn, setup_id, night)
     plan, live = asked_plan.of(conn, setup_id, night), live_status.of(conn, setup_id)
-    is_tonight = night == tonight
-    state, since = _state(frames, events, plan, now, is_tonight, _of_night(live, night, is_tonight))
+    is_tonight = night == when.tonight
+    if is_tonight:  # a closing of the morning comes named after the night before
+        eve = (dt.date.fromisoformat(night) - dt.timedelta(days=1)).isoformat()
+        shut = [e for e in night_of(conn, setup_id, eve)[1] if e.kind == CLOSED]
+        events = [*shut[-1:], *events]
+    heard = _of_night(live, night, is_tonight)
+    # last night's, past sunrise: as it goes on if it began, else it never will
+    follows = is_tonight or (night == when.followed and bool(_begun(frames, events)))
+    state, since = _state(frames, events, plan, when.now, follows, heard)
     picture = live_picture.about(conn, setup_id)
     return Card(
         setup_id=setup_id,
         name=name,
         night=night,
-        tonight=is_tonight,
+        tonight=is_tonight or state not in _OVER,
         plan=plan,
         frames=frames,
         events=events,
         state=state,
         since=since,
-        now=now,
+        now=when.now,
         diary=_diary(frames, events),
         live=live,
         picture=picture if picture is not None and picture.night_date == night else None,

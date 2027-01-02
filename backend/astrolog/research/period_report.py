@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
 
-from ..site_of import home_tonight
+from ..site_of import home_night
 from . import by_measure, objects, overview, report_pages, residuals
 from .by_measure import Asked
 from .published import State
@@ -153,7 +153,7 @@ def _object(rows: Sequence[Measured]) -> ObjectReport:
 
 def periods(conn: sqlite3.Connection) -> list[Period]:
     """The periods as they are tonight at home."""
-    today = home_tonight(conn)
+    today = home_night(conn)
     month = today.replace(day=1)
     before = month - timedelta(days=1)
     year = date(today.year, 1, 1)

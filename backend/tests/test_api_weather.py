@@ -23,7 +23,7 @@ from astrolog.api.models_weather import WeatherBriefOut
 from astrolog.api.weather import brief_of
 from astrolog.db import config
 from astrolog.db.connect import connect, create_database
-from astrolog.site_of import home_site
+from astrolog.site_of import home_site, home_tonight
 from astrolog.spine import moon_calendar
 from astrolog.weather import forecast, openmeteo, rounds, sky, view
 from conftest import wait_until
@@ -449,6 +449,7 @@ def _giudica(db_path, esiti: list[str]) -> list[str]:
     notti = [
         r[0] for r in c.execute("SELECT DISTINCT night_date FROM weather_view ORDER BY night_date")
     ]
+    notti = notti[notti.index(home_tonight(c).isoformat()) :]
     for notte, esito in zip(notti, esiti, strict=False):
         c.execute(
             "UPDATE weather_view SET summary_json = json_set(summary_json, '$.verdict', ?)"

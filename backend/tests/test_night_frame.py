@@ -88,15 +88,3 @@ def test_without_any_event_the_night_runs_edge_to_edge_of_its_window_in_the_site
     assert f.end.at == f.window_start + dt.timedelta(hours=f.hours)
     assert len(f.bands) > 2
     assert f.bands[0].starts_at.utcoffset() == dt.timedelta(hours=1)  # Europe/Oslo, inverno
-
-
-def test_tonight_is_the_night_of_now_until_its_end():
-    sera = dt.datetime(2026, 12, 12, 21, 0, tzinfo=ROMA)
-    assert night_frame.night_of(CASA, sera, NightSetup()) == "2026-12-12"
-    notte = dt.datetime(2026, 12, 13, 3, 0, tzinfo=ROMA)
-    assert night_frame.night_of(CASA, notte, NightSetup()) == "2026-12-12"
-
-
-def test_after_its_end_tonight_is_the_next_night():
-    mattina = dt.datetime(2026, 12, 13, 9, 0, tzinfo=ROMA)
-    assert night_frame.night_of(CASA, mattina, NightSetup()) == "2026-12-13"
