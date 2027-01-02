@@ -112,9 +112,8 @@ describe("il modulo", () => {
     expect(obiettivi(modulo)[0]?.[2]).toBe("30 min")
     salva(modulo)
     await waitFor(() => expect(patch()).toHaveLength(1))
-    expect((patch()[0]?.corpo as { goals: unknown[] }).goals).toEqual([
-      { filter: "L", panel: 0, goal_s: 1800, exposure_s: null },
-      { filter: null, panel: 0, goal_s: null, exposure_s: null },
+    expect((patch()[0]?.corpo as { hours: unknown[] }).hours).toEqual([
+      { filter_key: "l", goal_s: 1800 },
     ])
   })
 
@@ -143,16 +142,15 @@ describe("il modulo", () => {
     fireEvent.click(meno)
     expect(obiettivi(modulo)[0]?.[2]).toBe("30 min")
     fireEvent.click(piu)
+    fireEvent.click(piu)
     salva(modulo)
     await waitFor(() => expect(patch()).toHaveLength(1))
-    expect((patch()[0]?.corpo as { goals: unknown[] }).goals).toEqual([
-      { filter: "L", panel: 0, goal_s: 3600, exposure_s: null },
-    ])
+    expect(patch()[0]?.corpo).toMatchObject({ hours: [{ filter_key: "l", goal_s: 5400 }] })
   })
 })
 
 describe("cosa manda Salva", () => {
-  it("niente cambiato: nome nullo, nessun setup, gli obiettivi con la posa del filtro", async () => {
+  it("niente cambiato: nome nullo, nessun setup, nessuna ora", async () => {
     const modulo = await modifica()
     const prima = chiamate().filter((u) => u.endsWith("/api/v1/projects")).length
     salva(modulo)
@@ -163,7 +161,6 @@ describe("cosa manda Salva", () => {
           metodo: "PATCH",
           corpo: {
             name: null,
-            goals: [{ filter: "Hα 7nm", panel: 0, goal_s: 18000, exposure_s: 300 }],
             confirm: false,
           },
         },
@@ -220,101 +217,6 @@ describe("cosa manda Salva", () => {
     salva(m3)
     await waitFor(() => expect(patch()).toHaveLength(1))
     expect((patch()[0]?.corpo as { name: unknown }).name).toBeNull()
-  })
-
-  it("i filtri senza nome restano fuori, tranne il senza filtro; i pannelli con un obiettivo o una posa", async () => {
-    const r = riga({
-      bar: [
-        {
-          filter_key: "ha",
-          filter_name: "Hα 7nm",
-          passband: "HA",
-          done_s: 12600,
-          goal_s: 18000,
-          done_pct: 70,
-        },
-        {
-          filter_key: "x",
-          filter_name: null,
-          passband: null,
-          done_s: 600,
-          goal_s: 3600,
-          done_pct: 16,
-        },
-        {
-          filter_key: "",
-          filter_name: null,
-          passband: null,
-          done_s: 600,
-          goal_s: 3600,
-          done_pct: 16,
-        },
-      ],
-    })
-    const modulo = await modifica(r, {
-      campi: {
-        filters: [
-          {
-            filter_key: "ha",
-            filter_name: "Hα 7nm",
-            passband: "HA",
-            panel: 1,
-            done_s: 0,
-            frames: 0,
-            goal_s: 9000,
-            exposure_s: null,
-          },
-          {
-            filter_key: "ha",
-            filter_name: "Hα 7nm",
-            passband: "HA",
-            panel: 0,
-            done_s: 0,
-            frames: 0,
-            goal_s: 18000,
-            exposure_s: 300,
-          },
-          {
-            filter_key: "ha",
-            filter_name: "Hα 7nm",
-            passband: "HA",
-            panel: 2,
-            done_s: 0,
-            frames: 0,
-            goal_s: null,
-            exposure_s: 120,
-          },
-          {
-            filter_key: "ha",
-            filter_name: "Hα 7nm",
-            passband: "HA",
-            panel: 3,
-            done_s: 0,
-            frames: 0,
-            goal_s: null,
-            exposure_s: null,
-          },
-          {
-            filter_key: "",
-            filter_name: null,
-            passband: null,
-            panel: 0,
-            done_s: 600,
-            frames: 2,
-            goal_s: 3600,
-            exposure_s: 60,
-          },
-        ],
-      },
-    })
-    salva(modulo)
-    await waitFor(() => expect(patch()).toHaveLength(1))
-    expect((patch()[0]?.corpo as { goals: unknown[] }).goals).toEqual([
-      { filter: "Hα 7nm", panel: 0, goal_s: 18000, exposure_s: 300 },
-      { filter: null, panel: 0, goal_s: 3600, exposure_s: 60 },
-      { filter: "Hα 7nm", panel: 1, goal_s: 9000, exposure_s: null },
-      { filter: "Hα 7nm", panel: 2, goal_s: null, exposure_s: 120 },
-    ])
   })
 
   it("un setup nuovo va nel corpo; tornare al suo no", async () => {

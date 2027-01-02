@@ -74,9 +74,13 @@ describe("i gesti sull attrezzatura", () => {
     await apriLaScheda(/telescopi/i, /TS 130 APO/)
     fireEvent.change(screen.getByLabelText(/ostruzione/i), { target: { value: "0" } })
     fireEvent.change(screen.getByLabelText(/apertura/i), { target: { value: "0" } })
+    // the aperture of zero is refused with the form still open; emptied, it is cleared
+    fireEvent.click(screen.getByRole("button", { name: /salva/i }))
+    expect(scritture()).toEqual([])
+    fireEvent.change(screen.getByLabelText(/apertura/i), { target: { value: "" } })
     fireEvent.click(screen.getByRole("button", { name: /salva/i }))
     await waitFor(() => expect(scritture()).toHaveLength(1))
-    expect(scritture()[0]?.corpo).toEqual({ obstruction_pct: 0 })
+    expect(scritture()[0]?.corpo).toEqual({ aperture_mm: null, obstruction_pct: 0 })
   })
 
   it("la scheda chiede i campi del genere che sta guardando, e li decide il backend", async () => {

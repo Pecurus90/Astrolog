@@ -20,6 +20,7 @@ function inFila(nomi: string[]): string {
 
 /** Il perche' di Elimina spento, dal rifiuto che l'API ha gia' letto (`delete_refused`). */
 function percheNo(rifiuto: Rifiuto, pagina: Pagina): string {
+  if (rifiuto.code === "in_project") return t("gear.delete.inProject")
   const setup = inFila(
     rifiuto.rigs.flatMap((id) => {
       const r = pagina.rigs.find((x) => x.id === id)
@@ -76,7 +77,7 @@ export function EliminaDelModulo({
     onError: (e) => {
       const detto = (e as { detail?: Rifiuto } | null)?.detail
       onErrore(
-        detto?.code === "in_use" || detto?.code === "in_rig"
+        detto && ["in_use", "in_rig", "in_project"].includes(detto.code)
           ? percheNo(detto, pagina)
           : rifiutoDetto(e),
       )

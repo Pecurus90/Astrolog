@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from astrolog.api import paths
+from astrolog.api import folders, paths
 from astrolog.pipeline import roots
 from astrolog.spine import typeless, typeless_folders
 from astrolog.spine.declarations import TypeAnswer
@@ -216,6 +216,67 @@ def test_the_probe_says_what_adding_would_do(client_vuoto, tmp_path):
     held = {"id": inner["id"], "root_path": inner["root_path"], "frames": 0}
     assert (around["holds"], around["inside"]) == ([held], None)
     assert (within["holds"], within["inside"]) == ([], held)
+
+
+def test_the_probe_says_a_folder_is_listed_already(client_vuoto, tmp_path):
+    """Said before the click. A retired one is not listed: adding it brings it back."""
+    sub = tmp_path / "M31"
+    sub.mkdir()
+    folder = _client_add(client_vuoto, sub).json()
+
+    def listed(path):
+        body = {"root_path": str(path)}
+        return client_vuoto.post("/api/v1/folders/probe", json=body).json()["listed"]
+
+    assert [listed(p) for p in (sub, tmp_path / "x" / ".." / "M31", tmp_path, sub / "n1")] == [
+        True, True, False, False,
+    ]  # fmt: skip
+    client_vuoto.delete(f"/api/v1/folders/{folder['id']}")
+    assert listed(sub) is False
+
+
+def test_a_folder_around_an_active_one_by_disk_alone_is_refused(conn, tmp_path):
+    """Written elsewhere, but the disk says it holds the active one; a retired one does not stop
+    the search."""
+    now = "2027-01-02T00:00:00+00:00"
+    outer, inner, old = (tmp_path / n for n in ("outer", "inner", "old"))
+    for folder in (outer, inner, old):
+        folder.mkdir()
+    roots.retire(conn, roots.add_root(conn, old, now), now)
+    active = roots.add_root(conn, inner, now)
+    conn.execute(
+        "UPDATE pipeline_roots SET ancestors = json_array(?) WHERE id = ?",
+        (":".join(roots.identity(str(outer))), active),
+    )
+    conn.commit()
+    with pytest.raises(roots.RootOverlapError) as refused:
+        roots.add_root(conn, outer, now)
+    assert (refused.value.other_id, refused.value.inside) == (active, False)
+
+
+def test_listed_by_its_written_path_or_by_its_real_one(conn, tmp_path, monkeypatch):
+    """A link to the folder is the folder. A file is no folder."""
+    root = tmp_path / "M31"
+    root.mkdir()
+    roots.add_root(conn, root, "2027-01-02T00:00:00+00:00")
+    link = tmp_path / "link"
+    monkeypatch.setattr(roots, "real_key", lambda _path: os.path.normcase(root))
+    assert roots.listed(conn, str(link))
+    monkeypatch.setattr(roots, "real_key", lambda path: os.path.normcase(path) + "-real")
+    assert roots.listed(conn, str(root)) and not roots.listed(conn, str(link))
+    # the same folder mounted elsewhere: only the disk knows, as for `register`
+    monkeypatch.setattr(roots, "identity", lambda _path: tuple(conn.execute(
+        "SELECT device, inode FROM pipeline_roots").fetchone()))  # fmt: skip
+    asked = []
+    monkeypatch.setattr(roots, "_still", lambda *paths: asked.append(paths) or True)
+    assert roots.listed(conn, str(link))
+    assert asked == [(str(root), str(link))]
+    monkeypatch.setattr(roots, "_still", lambda *_: False)
+    assert not roots.listed(conn, str(link))
+    file = tmp_path / "a.fits"
+    file.write_bytes(b"")
+    assert folders._listed(conn, str(file)) is False
+    assert folders._listed(conn, str(root)) is True
 
 
 def test_a_folder_inside_a_registered_one_is_refused_with_it(client_vuoto, tmp_path):

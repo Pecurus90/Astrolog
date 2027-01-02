@@ -2,7 +2,7 @@
 is not an error: the frames are queued in the database for the running job or the next Start."""
 
 import logging
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 
 from fastapi import HTTPException
 from starlette.datastructures import State
@@ -34,3 +34,10 @@ def after(state: State, stages: Iterable[StageName]) -> bool:
         log.info("un lavoro e' in corso: il lavoro resta in coda")
         return False
     return True
+
+
+def soon(state: State, stages: Collection[StageName]) -> None:
+    """Now, or right after the job that runs, which may have read its queue already; never once
+    the app closes."""
+    if not after(state, stages):
+        state.behind.submit(lambda: soon(state, stages))

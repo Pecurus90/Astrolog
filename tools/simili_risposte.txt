@@ -26979,3 +26979,321 @@ frontend/src/MisureDati.ts rapporto -> frontend/src/PlannerSolareTesti.ts voceDe
 frontend/src/MisureDati.ts rapporto -> frontend/src/contiDelSetup.ts PX: diversa perche' scrive un rapporto segnale rumore, coi decimali se piccolo
 frontend/src/MisureDati.ts rapporto -> backend/astrolog/pipeline/detect.py detect: diversa perche' scrive un rapporto segnale rumore, coi decimali se piccolo
 frontend/src/MisureDati.ts rapporto -> backend/astrolog/spine/body_frame.py CriticalRatio: diversa perche' scrive un rapporto segnale rumore, coi decimali se piccolo
+backend/astrolog/api/folders.py probe -> backend/astrolog/api/models.py ProbeOut: diversa perche' e' la rotta che guarda una cartella prima di aggiungerla
+backend/astrolog/api/folders.py probe -> frontend/src/api/tipi.ts ProbeOut: diversa perche' e' la rotta che guarda una cartella prima di aggiungerla
+backend/astrolog/api/folders.py probe -> backend/astrolog/api/folders.py _same_folder_at: diversa perche' e' la rotta che guarda una cartella prima di aggiungerla
+backend/astrolog/api/folders.py probe -> backend/astrolog/api/folders.py _moved_here: diversa perche' e' la rotta che guarda una cartella prima di aggiungerla
+backend/astrolog/api/folders.py probe -> backend/astrolog/api/models.py PathProbe: diversa perche' e' la rotta che guarda una cartella prima di aggiungerla
+backend/astrolog/api/folders.py _listed -> backend/astrolog/pipeline/roots.py listed: diversa perche' la chiama, e per un file risponde no
+backend/astrolog/api/folders.py _listed -> backend/astrolog/api/folders.py _overlaps: diversa perche' dice se la cartella stessa e' in elenco, non chi la contiene
+backend/astrolog/api/folders.py _listed -> backend/astrolog/pipeline/roots.py RootTakenError: diversa perche' risponde si' o no, non e' un errore
+backend/astrolog/api/folders.py _listed -> backend/astrolog/pipeline/roots.py holder: diversa perche' dice se la cartella stessa e' in elenco, non chi la contiene
+backend/astrolog/api/folders.py _listed -> backend/astrolog/pipeline/roots.py RootOverlapError: diversa perche' risponde si' o no, non e' un errore
+backend/astrolog/api/gear.py gear_ranges -> frontend/src/limitiDellaScheda.ts Limiti: diversa perche' e' la rotta che da' i limiti di ogni numero dell'attrezzatura
+backend/astrolog/api/gear.py gear_ranges -> backend/astrolog/api/gear_ranges.py checked: diversa perche' e' la rotta che da' i limiti di ogni numero dell'attrezzatura
+backend/astrolog/api/gear.py gear_ranges -> backend/astrolog/api/gear_ranges.py within: diversa perche' e' la rotta che da' i limiti di ogni numero dell'attrezzatura
+backend/astrolog/api/gear.py gear_ranges -> backend/astrolog/db/config.py OutOfRangeError: diversa perche' e' la rotta che da' i limiti di ogni numero dell'attrezzatura
+backend/astrolog/api/gear.py gear_ranges -> frontend/src/limitiDellaScheda.ts useLimitiDellaScheda: diversa perche' e' la rotta che da' i limiti di ogni numero dell'attrezzatura
+backend/astrolog/api/gear_ranges.py Ends -> backend/astrolog/api/models_site.py Range: diversa perche' e' la coppia minimo e massimo di un campo dell'attrezzatura
+backend/astrolog/api/gear_ranges.py Ends -> backend/astrolog/api/gear_ranges.py checked: diversa perche' e' la coppia minimo e massimo di un campo dell'attrezzatura
+backend/astrolog/api/gear_ranges.py Ends -> backend/astrolog/spine/tower_charts.py _Axis.__init__: diversa perche' e' la coppia minimo e massimo di un campo dell'attrezzatura
+backend/astrolog/api/gear_ranges.py Ends -> frontend/src/api/tipi.ts Range: diversa perche' e' la coppia minimo e massimo di un campo dell'attrezzatura
+backend/astrolog/api/gear_ranges.py Ends -> backend/astrolog/spine/tower_charts.py TowerChart: diversa perche' e' la coppia minimo e massimo di un campo dell'attrezzatura
+backend/astrolog/api/gear_ranges.py Ends -> backend/astrolog/api/models_night_plan.py NightLimit: diversa perche' e' la coppia minimo e massimo di un campo dell'attrezzatura
+backend/astrolog/api/gear_ranges.py Ends -> backend/astrolog/weather/judge.py NightValue: diversa perche' e' la coppia minimo e massimo di un campo dell'attrezzatura
+backend/astrolog/api/gear_ranges.py checked -> backend/astrolog/research/residuals.py _number: diversa perche' rifiuta un numero fuori dai limiti del suo campo
+backend/astrolog/api/gear_ranges.py checked -> backend/astrolog/db/config.py write: diversa perche' rifiuta un numero fuori dai limiti del suo campo
+backend/astrolog/api/gear_ranges.py checked -> backend/astrolog/api/gear_ranges.py within: diversa perche' rifiuta un numero fuori dai limiti del suo campo
+backend/astrolog/api/gear_ranges.py checked -> backend/astrolog/pipeline/scanner.py _continues: diversa perche' rifiuta un numero fuori dai limiti del suo campo
+backend/astrolog/api/gear_ranges.py checked -> backend/astrolog/api/gear_ranges.py Ends: diversa perche' rifiuta un numero fuori dai limiti del suo campo
+backend/astrolog/api/gear_ranges.py within -> backend/astrolog/api/gear_ranges.py checked: diversa perche' scrive i limiti di un campo nel modello della richiesta
+backend/astrolog/api/gear_ranges.py within -> backend/astrolog/research/residuals.py _number: diversa perche' scrive i limiti di un campo nel modello della richiesta
+backend/astrolog/api/gear_ranges.py within -> backend/astrolog/spine/planner_setups.py _setup: diversa perche' scrive i limiti di un campo nel modello della richiesta
+backend/astrolog/api/gear_ranges.py within -> backend/astrolog/api/sky_objects.py SkyQuery: diversa perche' scrive i limiti di un campo nel modello della richiesta
+backend/astrolog/api/gear_ranges.py within -> backend/astrolog/api/models_planner.py ListQuery: diversa perche' scrive i limiti di un campo nel modello della richiesta
+backend/astrolog/api/gear_write.py delete_rig -> backend/astrolog/api/gear_write.py delete_filter: diversa perche' e' la rotta che elimina un setup scritto a mano
+backend/astrolog/api/gear_write.py delete_rig -> backend/astrolog/api/gear_write.py name_rig: diversa perche' e' la rotta che elimina un setup scritto a mano
+backend/astrolog/api/gear_write.py delete_rig -> backend/astrolog/spine/gear_delete.py delete_rig: diversa perche' e' la rotta che la chiama e traduce i rifiuti
+backend/astrolog/api/gear_write.py delete_rig -> backend/astrolog/api/gear_write.py delete_instrument: diversa perche' e' la rotta che elimina un setup scritto a mano
+backend/astrolog/api/gear_write.py delete_rig -> backend/astrolog/api/models_gear.py DeleteRefused: diversa perche' e' la rotta che elimina un setup scritto a mano
+backend/astrolog/api/gear_write.py _deleting -> backend/astrolog/api/review_write.py _refusal: diversa perche' traduce in 409 i rifiuti di ogni eliminazione dell'attrezzatura
+backend/astrolog/api/gear_write.py _deleting -> backend/astrolog/api/sites.py _name_taken_or_raise: diversa perche' traduce in 409 i rifiuti di ogni eliminazione dell'attrezzatura
+backend/astrolog/api/gear_write.py _deleting -> backend/astrolog/api/projects.py _exists_or_raise: diversa perche' traduce in 409 i rifiuti di ogni eliminazione dell'attrezzatura
+backend/astrolog/api/gear_write.py _deleting -> backend/astrolog/api/folders.py _register: diversa perche' traduce in 409 i rifiuti di ogni eliminazione dell'attrezzatura
+backend/astrolog/api/gear_write.py _deleting -> backend/astrolog/api/scan.py start_scan: diversa perche' traduce in 409 i rifiuti di ogni eliminazione dell'attrezzatura
+backend/astrolog/api/instrument_answer.py answer -> backend/astrolog/api/instrument_answer.py merge: diversa perche' scrive la scheda di uno strumento, campi svuotati compresi
+backend/astrolog/api/instrument_answer.py answer -> backend/astrolog/api/gear_write.py edit_instrument: diversa perche' scrive la scheda di uno strumento, campi svuotati compresi
+backend/astrolog/api/instrument_answer.py answer -> backend/astrolog/api/previews.py _name: diversa perche' scrive la scheda di uno strumento, campi svuotati compresi
+backend/astrolog/api/instrument_answer.py answer -> backend/astrolog/spine/declarations.py declare_instrument_spec: diversa perche' scrive la scheda di uno strumento, campi svuotati compresi
+backend/astrolog/api/instrument_answer.py answer -> backend/astrolog/api/instrument_answer.py _kind: diversa perche' scrive la scheda di uno strumento, campi svuotati compresi
+backend/astrolog/api/models.py ProbeOut -> backend/astrolog/api/folders.py probe: diversa perche' e' la forma della risposta della sonda di una cartella
+backend/astrolog/api/models.py ProbeOut -> backend/astrolog/api/models.py Overlapping: diversa perche' e' la forma della risposta della sonda di una cartella
+backend/astrolog/api/models.py ProbeOut -> backend/astrolog/api/folders.py create_folder: diversa perche' e' la forma della risposta della sonda di una cartella
+backend/astrolog/api/models.py ProbeOut -> backend/astrolog/api/models.py FolderCreate: diversa perche' e' la forma della risposta della sonda di una cartella
+backend/astrolog/api/models.py ProbeOut -> backend/astrolog/api/models.py MoveCheck: diversa perche' e' la forma della risposta della sonda di una cartella
+backend/astrolog/api/models_gear.py InstrumentCardIn._in_range -> backend/astrolog/api/gear_ranges.py checked: diversa perche' e' il validatore della scheda, che la chiama per ogni campo
+backend/astrolog/api/models_gear.py InstrumentCardIn._in_range -> frontend/src/api/tipi.ts Range: diversa perche' e' il validatore della scheda di uno strumento
+backend/astrolog/api/models_gear.py InstrumentCardIn._in_range -> frontend/src/ImpostazioniLuna.tsx fuori: diversa perche' e' il validatore della scheda di uno strumento
+backend/astrolog/api/models_gear.py InstrumentCardIn._in_range -> backend/astrolog/research/residuals.py _number: diversa perche' e' il validatore della scheda di uno strumento
+backend/astrolog/api/models_gear.py InstrumentCardIn._in_range -> frontend/src/ImpostazioniLuna.tsx dentro: diversa perche' e' il validatore della scheda di uno strumento
+backend/astrolog/api/models_gear.py RigNew -> backend/astrolog/spine/rig_numbers.py _focal: diversa perche' e' la richiesta di un setup scritto a mano
+backend/astrolog/api/models_gear.py RigNew -> backend/astrolog/spine/normalize_rig.py rig_for_frame: diversa perche' e' la richiesta di un setup scritto a mano
+backend/astrolog/api/models_gear.py RigNew -> backend/astrolog/spine/rig_numbers.py _focal_ratio: diversa perche' e' la richiesta di un setup scritto a mano
+backend/astrolog/api/models_gear.py RigNew -> backend/astrolog/spine/declarations.py rig_key: diversa perche' e' la richiesta di un setup scritto a mano
+backend/astrolog/api/models_gear.py RigNew -> backend/astrolog/spine/rigs.py RigExistsError: diversa perche' e' la richiesta di un setup scritto a mano
+backend/astrolog/api/models_gear.py DeleteRefused -> backend/astrolog/spine/inventory.py _refused: diversa perche' e' la forma del rifiuto di un'eliminazione, col suo codice
+backend/astrolog/api/models_gear.py DeleteRefused -> backend/astrolog/spine/gear_delete.py delete_rig: diversa perche' e' la forma del rifiuto di un'eliminazione, col suo codice
+backend/astrolog/api/models_gear.py DeleteRefused -> backend/astrolog/api/gear_write.py delete_rig: diversa perche' e' la forma del rifiuto di un'eliminazione, col suo codice
+backend/astrolog/api/models_gear.py DeleteRefused -> backend/astrolog/api/gear_write.py delete_instrument: diversa perche' e' la forma del rifiuto di un'eliminazione, col suo codice
+backend/astrolog/api/models_gear.py DeleteRefused -> backend/astrolog/spine/gear_delete.py InRigError: diversa perche' e' la forma del rifiuto di un'eliminazione, col suo codice
+backend/astrolog/api/models_gear.py OffsetBiasIn -> backend/astrolog/pipeline/sqm_measure.py _set_bias: diversa perche' e' la richiesta del bias di un offset, o del suo ritiro
+backend/astrolog/api/models_gear.py OffsetBiasIn -> backend/astrolog/spine/inventory.py _biases: diversa perche' e' la richiesta del bias di un offset, o del suo ritiro
+backend/astrolog/api/models_gear.py OffsetBiasIn -> backend/astrolog/pipeline/sqm_measure.py declare_bias: diversa perche' e' la richiesta del bias di un offset, o del suo ritiro
+backend/astrolog/api/models_gear.py OffsetBiasIn -> backend/astrolog/api/models_gear.py OffsetBias: diversa perche' e' la richiesta del bias di un offset, o del suo ritiro
+backend/astrolog/api/models_gear.py OffsetBiasIn -> backend/astrolog/api/camera_bias.py declare_offset_bias: diversa perche' e' la richiesta del bias di un offset, o del suo ritiro
+backend/astrolog/api/models_projects.py FilterGoal -> backend/astrolog/spine/project_read.py _bar: diversa perche' e' la richiesta: le ore intere di un filtro su tutto il progetto
+backend/astrolog/api/models_projects.py FilterGoal -> backend/astrolog/spine/project_goals.py write_whole: diversa perche' e' la richiesta: le ore intere di un filtro su tutto il progetto
+backend/astrolog/api/models_projects.py FilterGoal -> backend/astrolog/api/models_projects.py FilterBar: diversa perche' e' la richiesta: le ore intere di un filtro su tutto il progetto
+backend/astrolog/api/models_projects.py FilterGoal -> backend/astrolog/api/planner.py _create_row: diversa perche' e' la richiesta: le ore intere di un filtro su tutto il progetto
+backend/astrolog/api/models_projects.py FilterGoal -> backend/astrolog/spine/project_read.py goal_of: diversa perche' e' la richiesta: le ore intere di un filtro su tutto il progetto
+backend/astrolog/api/models_projects.py ProjectEdit -> backend/astrolog/api/models_planner_create.py PlannerCreate: diversa perche' e' la modifica di un progetto che c'e' gia', solo i campi cambiati
+backend/astrolog/api/models_review_apply.py BandIn -> backend/astrolog/api/models_review.py BandOut: diversa perche' e' la banda scritta in una risposta, coi suoi limiti
+backend/astrolog/api/models_review_apply.py BandIn -> frontend/src/api/tipi.ts Band: diversa perche' e' la banda scritta in una risposta, coi suoi limiti
+backend/astrolog/api/models_review_apply.py BandIn -> backend/astrolog/api/tonight_sky.py sky_band: diversa perche' e' la banda scritta in una risposta, coi suoi limiti
+backend/astrolog/api/models_review_apply.py BandIn -> backend/astrolog/spine/night_view.py _band_view: diversa perche' e' la banda scritta in una risposta, coi suoi limiti
+backend/astrolog/api/models_review_apply.py BandIn -> backend/astrolog/research/objects.py _magnitudes: diversa perche' e' la banda scritta in una risposta, coi suoi limiti
+backend/astrolog/api/models_review_apply.py FilterSpecs -> frontend/src/ModuloDelFiltro.tsx iniziale: diversa perche' sono i dati tecnici di un filtro in una richiesta
+backend/astrolog/api/models_review_apply.py FilterSpecs -> backend/astrolog/spine/year.py _row: diversa perche' sono i dati tecnici di un filtro in una richiesta
+backend/astrolog/api/models_review_apply.py FilterSpecs -> backend/astrolog/api/models_projects.py NotFoundFilter: diversa perche' sono i dati tecnici di un filtro in una richiesta
+backend/astrolog/api/models_review_apply.py FilterSpecs -> backend/astrolog/spine/signature.py FilterAnswer: diversa perche' sono i dati tecnici di un filtro in una richiesta
+backend/astrolog/api/models_review_apply.py FilterSpecs -> backend/astrolog/spine/normalize.py _no_filter: diversa perche' sono i dati tecnici di un filtro in una richiesta
+backend/astrolog/api/models_review_apply.py GearEdit -> backend/astrolog/api/models_review_groups.py GearAnswer: diversa perche' e' la risposta mandata su una scheda di intestazioni, non quella salvata
+backend/astrolog/api/models_review_apply.py GearEdit -> backend/astrolog/api/review_write_folders.py answer_gear: diversa perche' e' la risposta mandata su una scheda di intestazioni, non quella salvata
+backend/astrolog/api/models_review_apply.py GearEdit -> backend/astrolog/api/models_review_groups.py GearSignature: diversa perche' e' la risposta mandata su una scheda di intestazioni, non quella salvata
+backend/astrolog/api/models_review_apply.py GearEdit -> backend/astrolog/api/models_gear.py RigNew: diversa perche' e' la risposta mandata su una scheda di intestazioni, non quella salvata
+backend/astrolog/api/models_review_apply.py GearEdit -> backend/astrolog/spine/normalize_rig.py rig_for_frame: diversa perche' e' la risposta mandata su una scheda di intestazioni, non quella salvata
+backend/astrolog/api/models_review_apply.py GearEdit -> backend/astrolog/spine/signature.py AnswerOnPage: diversa perche' e' la risposta mandata su una scheda di intestazioni, non quella salvata
+backend/astrolog/api/models_review_apply.py GearEdit -> backend/astrolog/spine/signature.py Answer: diversa perche' e' la risposta mandata su una scheda di intestazioni, non quella salvata
+backend/astrolog/api/projects.py _edit -> backend/astrolog/spine/backup.py _projects: diversa perche' scrive i campi cambiati di un progetto solo
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/projects.py create_project: diversa perche' e' la rotta che modifica un progetto deep sky
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/projects.py _edit: diversa perche' e' la rotta che la chiama in una transazione
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/projects.py _detail: diversa perche' e' la rotta che modifica un progetto deep sky
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/planner.py create_setup: diversa perche' e' la rotta che modifica un progetto deep sky
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/solar_projects.py replace_solar_project: diversa perche' e' la rotta che modifica un progetto deep sky
+backend/astrolog/api/review_write.py answer_filter -> backend/astrolog/api/models_review_apply.py FilterEdit: diversa perche' scrive la scheda di un filtro, campi svuotati compresi
+backend/astrolog/api/review_write.py answer_filter -> frontend/src/SezioneFiltri.tsx Risposta: diversa perche' scrive la scheda di un filtro, campi svuotati compresi
+backend/astrolog/api/review_write.py answer_filter -> backend/astrolog/api/models_review_apply.py FilterCorrection: diversa perche' scrive la scheda di un filtro, campi svuotati compresi
+backend/astrolog/api/review_write.py answer_filter -> backend/astrolog/spine/backup.py _filter: diversa perche' scrive la scheda di un filtro, campi svuotati compresi
+backend/astrolog/api/review_write.py answer_filter -> backend/astrolog/api/review_write_folders.py answer_gear: diversa perche' scrive la scheda di un filtro, campi svuotati compresi
+backend/astrolog/api/sites.py _frames_follow -> backend/astrolog/spine/chain.py queue: diversa perche' fa partire il raggruppamento dopo un cambio dei siti, se serve
+backend/astrolog/api/sites.py _frames_follow -> backend/astrolog/spine/stages.py count_pending: diversa perche' fa partire il raggruppamento dopo un cambio dei siti, se serve
+backend/astrolog/api/sites.py _frames_follow -> backend/astrolog/spine/stages.py pending_by_stage: diversa perche' fa partire il raggruppamento dopo un cambio dei siti, se serve
+backend/astrolog/api/sites.py _frames_follow -> backend/astrolog/api/review.py _stages_touched: diversa perche' fa partire il raggruppamento dopo un cambio dei siti, se serve
+backend/astrolog/api/sites.py _frames_follow -> backend/astrolog/api/review_page.py _group_cards: diversa perche' fa partire il raggruppamento dopo un cambio dei siti, se serve
+backend/astrolog/api/sites.py create_site -> backend/astrolog/api/sites.py use_measured_sky: diversa perche' e' la rotta che aggiunge un sito
+backend/astrolog/api/sites.py delete_site -> backend/astrolog/api/statistics.py _facts: diversa perche' e' la rotta che elimina un sito
+backend/astrolog/api/work.py soon -> backend/astrolog/api/work.py after: diversa perche' se il lavoro e' occupato riprova appena ha finito, after no
+backend/astrolog/api/work.py soon -> backend/astrolog/pipeline/behind.py Behind.submit: diversa perche' fa partire gli stadi, e usa submit solo per riprovare
+backend/astrolog/api/work.py soon -> backend/astrolog/pipeline/behind.py Behind.close: diversa perche' fa partire gli stadi, subito o appena il lavoro e' libero
+backend/astrolog/api/work.py soon -> backend/astrolog/pipeline/board.py Board: diversa perche' fa partire gli stadi, subito o appena il lavoro e' libero
+backend/astrolog/api/work.py soon -> backend/astrolog/pipeline/board.py Board._run: diversa perche' fa partire gli stadi, subito o appena il lavoro e' libero
+backend/astrolog/pipeline/roots.py listed -> backend/astrolog/api/folders.py _listed: diversa perche' e' la regola, l'altra la chiama dalla rotta
+backend/astrolog/pipeline/roots.py listed -> backend/astrolog/pipeline/roots.py _same_root: diversa perche' legge solo le cartelle attive e non rifiuta le sovrapposte
+backend/astrolog/pipeline/roots.py listed -> backend/astrolog/pipeline/roots.py register: diversa perche' dice se c'e', senza scrivere niente
+backend/astrolog/pipeline/roots.py listed -> backend/astrolog/pipeline/roots.py _is_root: diversa perche' la prova su tutte le cartelle attive
+backend/astrolog/pipeline/roots.py listed -> backend/astrolog/pipeline/roots.py _register: diversa perche' dice se c'e', senza scrivere niente
+backend/astrolog/pipeline/roots.py _is_root -> backend/astrolog/pipeline/roots.py move: diversa perche' confronta una cartella con una riga sola, senza scrivere
+backend/astrolog/pipeline/roots.py _is_root -> backend/astrolog/pipeline/roots.py _place: diversa perche' confronta una cartella con una riga sola, senza scrivere
+backend/astrolog/pipeline/roots.py _is_root -> backend/astrolog/pipeline/roots.py _refuse_overlap: diversa perche' riconosce la stessa cartella, non una dentro o intorno
+backend/astrolog/pipeline/roots.py _is_root -> backend/astrolog/pipeline/roots.py RootTakenError: diversa perche' confronta una cartella con una riga sola, senza scrivere
+backend/astrolog/pipeline/roots.py _is_root -> backend/astrolog/pipeline/roots.py _register: diversa perche' confronta una cartella con una riga sola, senza scrivere
+backend/astrolog/pipeline/roots.py _same_root -> backend/astrolog/pipeline/roots.py register: diversa perche' trova la cartella che e' questa, ritirate comprese, o rifiuta la sovrapposta
+backend/astrolog/pipeline/roots.py _same_root -> backend/astrolog/pipeline/roots.py listed: diversa perche' trova la cartella che e' questa, ritirate comprese, o rifiuta la sovrapposta
+backend/astrolog/pipeline/roots.py _same_root -> backend/astrolog/pipeline/roots.py _refuse_overlap: diversa perche' trova la cartella che e' questa, ritirate comprese, o rifiuta la sovrapposta
+backend/astrolog/pipeline/roots.py _same_root -> backend/astrolog/pipeline/roots.py _is_root: diversa perche' trova la cartella che e' questa, ritirate comprese, o rifiuta la sovrapposta
+backend/astrolog/pipeline/roots.py _same_root -> backend/astrolog/api/folders.py _moved_here: diversa perche' trova la cartella che e' questa, ritirate comprese, o rifiuta la sovrapposta
+backend/astrolog/pipeline/sqm_measure.py declare_bias -> backend/astrolog/pipeline/sqm_measure.py _set_bias: diversa perche' scrive o ritira il bias e rimette in coda il cielo dei frame
+backend/astrolog/pipeline/sqm_measure.py declare_bias -> backend/astrolog/api/models_gear.py OffsetBiasIn: diversa perche' scrive o ritira il bias e rimette in coda il cielo dei frame
+backend/astrolog/pipeline/sqm_measure.py declare_bias -> backend/astrolog/api/camera_bias.py declare_offset_bias: diversa perche' scrive o ritira il bias e rimette in coda il cielo dei frame
+backend/astrolog/pipeline/sqm_measure.py declare_bias -> backend/astrolog/spine/inventory.py _biases: diversa perche' scrive o ritira il bias e rimette in coda il cielo dei frame
+backend/astrolog/pipeline/sqm_measure.py declare_bias -> backend/astrolog/api/models_gear.py OffsetBias: diversa perche' scrive o ritira il bias e rimette in coda il cielo dei frame
+backend/astrolog/pipeline/sqm_measure.py _set_bias -> backend/astrolog/api/models_gear.py OffsetBiasIn: diversa perche' scrive o toglie la riga del bias di una camera e di un offset
+backend/astrolog/pipeline/sqm_measure.py _set_bias -> backend/astrolog/pipeline/sqm_measure.py declare_bias: diversa perche' scrive o toglie la riga del bias di una camera e di un offset
+backend/astrolog/pipeline/sqm_measure.py _set_bias -> backend/astrolog/spine/inventory.py _biases: diversa perche' scrive o toglie la riga del bias di una camera e di un offset
+backend/astrolog/pipeline/sqm_measure.py _set_bias -> backend/astrolog/api/camera_bias.py declare_offset_bias: diversa perche' scrive o toglie la riga del bias di una camera e di un offset
+backend/astrolog/pipeline/sqm_measure.py _set_bias -> backend/astrolog/api/models_gear.py OffsetBias: diversa perche' scrive o toglie la riga del bias di una camera e di un offset
+backend/astrolog/spine/declarations.py forget_rig -> backend/astrolog/spine/gear_delete.py delete_rig: diversa perche' toglie solo le risposte su un setup, non il setup
+backend/astrolog/spine/declarations.py forget_rig -> backend/astrolog/spine/declarations.py name_keyed_rigs: diversa perche' toglie solo le risposte su un setup, non il setup
+backend/astrolog/spine/declarations.py forget_rig -> backend/astrolog/spine/rigs.py follow_rename: diversa perche' toglie solo le risposte su un setup, non il setup
+backend/astrolog/spine/declarations.py forget_rig -> backend/astrolog/spine/rigs.py rig_names: diversa perche' toglie solo le risposte su un setup, non il setup
+backend/astrolog/spine/declarations.py forget_rig -> backend/astrolog/spine/night_plan.py rig_of: diversa perche' toglie solo le risposte su un setup, non il setup
+backend/astrolog/spine/gear.py declare_instrument -> backend/astrolog/spine/gear_delete.py delete_instrument: diversa perche' scrive la scheda dichiarata di uno strumento, o ne toglie un campo
+backend/astrolog/spine/gear.py declare_instrument -> backend/astrolog/api/instrument_answer.py _kind: diversa perche' scrive la scheda dichiarata di uno strumento, o ne toglie un campo
+backend/astrolog/spine/gear.py declare_instrument -> backend/astrolog/api/previews.py _name: diversa perche' scrive la scheda dichiarata di uno strumento, o ne toglie un campo
+backend/astrolog/spine/gear.py declare_instrument -> backend/astrolog/spine/declarations.py declare_instrument_spec: diversa perche' scrive la scheda dichiarata di uno strumento, o ne toglie un campo
+backend/astrolog/spine/gear.py declare_instrument -> backend/astrolog/spine/declarations.py instrument_key: diversa perche' scrive la scheda dichiarata di uno strumento, o ne toglie un campo
+backend/astrolog/spine/gear_delete.py InProjectError -> backend/astrolog/spine/solar_projects.py rows: diversa perche' e' il rifiuto di eliminare un setup che un progetto usa
+backend/astrolog/spine/gear_delete.py InProjectError -> backend/astrolog/api/solar_projects.py delete_solar_project: diversa perche' e' il rifiuto di eliminare un setup che un progetto usa
+backend/astrolog/spine/gear_delete.py InProjectError -> backend/astrolog/spine/gear_delete.py InRigError: diversa perche' e' il rifiuto di eliminare un setup che un progetto usa
+backend/astrolog/spine/gear_delete.py InProjectError -> backend/astrolog/api/projects.py delete_project: diversa perche' e' il rifiuto di eliminare un setup che un progetto usa
+backend/astrolog/spine/gear_delete.py InProjectError -> backend/astrolog/notify/app_alerts.py _name: diversa perche' e' il rifiuto di eliminare un setup che un progetto usa
+backend/astrolog/spine/gear_delete.py rig_in_projects -> backend/astrolog/api/models_solar_projects.py SolarProjectList: diversa perche' dice solo se un progetto, deep sky o solare, usa il setup
+backend/astrolog/spine/gear_delete.py rig_in_projects -> backend/astrolog/spine/solar_projects.py SolarProject: diversa perche' dice solo se un progetto, deep sky o solare, usa il setup
+backend/astrolog/spine/gear_delete.py rig_in_projects -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' dice solo se un progetto, deep sky o solare, usa il setup
+backend/astrolog/spine/gear_delete.py rig_in_projects -> backend/astrolog/spine/gear_delete.py InRigError: diversa perche' dice solo se un progetto, deep sky o solare, usa il setup
+backend/astrolog/spine/gear_delete.py rig_in_projects -> backend/astrolog/api/solar_projects.py solar_project_list: diversa perche' dice solo se un progetto, deep sky o solare, usa il setup
+backend/astrolog/spine/gear_delete.py delete_rig -> backend/astrolog/spine/gear_delete.py InRigError: diversa perche' elimina un setup senza frame e fuori dai progetti, con le sue risposte
+backend/astrolog/spine/gear_delete.py delete_rig -> backend/astrolog/spine/rigs.py key_of: diversa perche' elimina un setup senza frame e fuori dai progetti, con le sue risposte
+backend/astrolog/spine/gear_delete.py delete_rig -> backend/astrolog/spine/rigs.py _rig: diversa perche' elimina un setup senza frame e fuori dai progetti, con le sue risposte
+backend/astrolog/spine/gear_delete.py delete_rig -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' elimina un setup senza frame e fuori dai progetti, con le sue risposte
+backend/astrolog/spine/gear_delete.py delete_rig -> backend/astrolog/api/rig_key.py rig_key_by_id: diversa perche' elimina un setup senza frame e fuori dai progetti, con le sue risposte
+backend/astrolog/spine/project_goals.py write_whole -> backend/astrolog/api/models_projects.py FilterGoal: diversa perche' divide le ore di un filtro fra i pannelli che contano, e le scrive
+backend/astrolog/spine/project_goals.py write_whole -> backend/astrolog/spine/night_sky.py _lines: diversa perche' divide le ore di un filtro fra i pannelli che contano, e le scrive
+backend/astrolog/spine/project_goals.py write_whole -> backend/astrolog/spine/project_read.py panels: diversa perche' divide le ore di un filtro fra i pannelli che contano, e le scrive
+backend/astrolog/spine/project_goals.py write_whole -> backend/astrolog/spine/project_read.py _bar: diversa perche' divide le ore di un filtro fra i pannelli che contano, e le scrive
+backend/astrolog/spine/project_goals.py write_whole -> backend/astrolog/spine/project_read.py goal_of: diversa perche' divide le ore di un filtro fra i pannelli che contano, e le scrive
+frontend/src/cartelle.tsx useCartelle -> frontend/src/Dashboard.tsx useCartelle: diversa perche' tiene il giro della sonda e dell'aggiunta, per le due pagine
+frontend/src/cartelle.tsx useCartelle -> frontend/src/ImpostazioniCartelle.tsx Sposta: diversa perche' tiene il giro della sonda e dell'aggiunta, per le due pagine
+frontend/src/cartelle.tsx useCartelle -> frontend/src/WizardFolders.tsx esitoDellaSonda: diversa perche' tiene il giro della sonda e dell'aggiunta, per le due pagine
+frontend/src/cartelle.tsx useCartelle -> frontend/src/cartelle.tsx sposta: diversa perche' tiene il giro della sonda e dell'aggiunta, per le due pagine
+frontend/src/cartelle.tsx useCartelle -> frontend/src/WizardFolders.tsx WizardFolders: diversa perche' tiene il giro della sonda e dell'aggiunta, per le due pagine
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' e' la carta in testa al dettaglio di un setup
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' e' la carta in testa al dettaglio di un setup
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' e' la carta in testa al dettaglio di un setup
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' e' la carta in testa al dettaglio di un setup
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' e' la carta in testa al dettaglio di un setup
+frontend/src/DettaglioSetup.tsx Rinomina -> frontend/src/EliminaDelModulo.tsx EliminaDelModulo: diversa perche' e' il modulo del nome di un setup, che la contiene
+frontend/src/DettaglioSetup.tsx Rinomina -> frontend/src/ModuloDellaRiga.tsx ModuloDellaRiga: diversa perche' e' il modulo del nome di un setup, un campo solo
+frontend/src/DettaglioSetup.tsx Rinomina -> frontend/src/EliminaDelModulo.tsx percheNo: diversa perche' e' il modulo del nome di un setup, un campo solo
+frontend/src/EliminaDelModulo.tsx percheNo -> frontend/src/EliminaDelModulo.tsx Rifiuto: diversa perche' scrive a parole il rifiuto di un'eliminazione
+frontend/src/EliminaDelModulo.tsx percheNo -> frontend/src/EliminaDelModulo.tsx EliminaDelModulo: diversa perche' scrive a parole il rifiuto di un'eliminazione
+frontend/src/EliminaDelModulo.tsx percheNo -> frontend/src/api/pianoDellaNotte.ts codiceDelRifiuto: diversa perche' scrive a parole il rifiuto di un'eliminazione
+frontend/src/EliminaDelModulo.tsx percheNo -> frontend/src/api/client.ts rifiuto: diversa perche' scrive a parole il rifiuto di un'eliminazione
+frontend/src/EliminaDelModulo.tsx percheNo -> frontend/src/ModuloDelFiltro.tsx rifiutoDelFiltro: diversa perche' scrive a parole il rifiuto di un'eliminazione
+frontend/src/EliminaDelModulo.tsx EliminaDelModulo -> frontend/src/ProgettiSolari.tsx SchedaSolare: diversa perche' e' il tasto Elimina dell'attrezzatura, con conferma e rifiuto
+frontend/src/EliminaDelModulo.tsx EliminaDelModulo -> frontend/src/DettaglioSetup.tsx Rinomina: diversa perche' e' il tasto Elimina dell'attrezzatura, con conferma e rifiuto
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/WizardFolders.tsx esitoDellaSonda: diversa perche' qui la sovrapposizione e' un avviso e il tasto aggiunge, nel primo avvio no
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDellaSovrapposizione: diversa perche' sceglie fra tutti gli esiti della sonda nelle Impostazioni
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDelloSpostamento: diversa perche' sceglie fra tutti gli esiti della sonda nelle Impostazioni
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/cartelle.tsx sovrapposizioneDi: diversa perche' sceglie fra tutti gli esiti della sonda nelle Impostazioni
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/ImpostazioniCartelle.tsx Sposta: diversa perche' sceglie fra tutti gli esiti della sonda nelle Impostazioni
+frontend/src/ImpostazioniSiti.tsx useScriviSito -> frontend/src/ImpostazioniSitiBordi.tsx useScriviOrizzonte: diversa perche' scrive un sito e fa rileggere cio' che ne dipende
+frontend/src/ImpostazioniSiti.tsx useScriviSito -> frontend/src/api/registro.ts useRileggi: diversa perche' scrive un sito e fa rileggere cio' che ne dipende
+frontend/src/ImpostazioniSiti.tsx useScriviSito -> frontend/src/api/ricerca.ts useScaricaInMoto: diversa perche' scrive un sito e fa rileggere cio' che ne dipende
+frontend/src/ImpostazioniSiti.tsx useScriviSito -> frontend/src/api/ricerca.ts useScaricaElenco: diversa perche' scrive un sito e fa rileggere cio' che ne dipende
+frontend/src/ImpostazioniSitiNuovo.tsx dettaDalla -> frontend/src/SezioneAttrezzatura.tsx campoDa: diversa perche' legge una coordinata dall'indirizzo, vuota se non e' un numero
+frontend/src/ImpostazioniSitiNuovo.tsx dettaDalla -> frontend/src/ImpostazioniPlanner.tsx nelCampo: diversa perche' legge una coordinata dall'indirizzo, vuota se non e' un numero
+frontend/src/ImpostazioniSitiNuovo.tsx dettaDalla -> backend/astrolog/research/reports.py _number: diversa perche' legge una coordinata dall'indirizzo, vuota se non e' un numero
+frontend/src/ImpostazioniSitiNuovo.tsx dettaDalla -> frontend/src/SezioneSenzaData.tsx nelCampo: diversa perche' legge una coordinata dall'indirizzo, vuota se non e' un numero
+frontend/src/ImpostazioniSitiNuovo.tsx dettaDalla -> frontend/src/NottiCarte.tsx voceDetta: diversa perche' legge una coordinata dall'indirizzo, vuota se non e' un numero
+frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito -> frontend/src/ImpostazioniLuna.tsx RigaNumero: diversa perche' e' la carta intera di un sito nuovo
+frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito -> frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360: diversa perche' e' la carta intera di un sito nuovo
+frontend/src/ImpostazioniSitiSito.tsx IlSito -> frontend/src/ImpostazioniSitiCodice.tsx RigaCodice: diversa perche' e' la carta intera di un sito, la riga ne e' un pezzo
+frontend/src/limitiDellaScheda.ts Limiti -> frontend/src/SezioneFiltri.tsx larghezzaNo: diversa perche' e' il tipo: minimo e massimo di ogni campo
+frontend/src/limitiDellaScheda.ts Limiti -> frontend/src/limitiDellaScheda.ts useLimitiDellaScheda: diversa perche' e' il tipo: minimo e massimo di ogni campo
+frontend/src/limitiDellaScheda.ts Limiti -> frontend/src/ModuloDelFiltro.tsx numeroSbagliato: diversa perche' e' il tipo: minimo e massimo di ogni campo
+frontend/src/limitiDellaScheda.ts Limiti -> frontend/src/MeteoDati.ts giudizioDi: diversa perche' e' il tipo: minimo e massimo di ogni campo
+frontend/src/limitiDellaScheda.ts Limiti -> backend/astrolog/api/gear.py gear_ranges: diversa perche' e' il tipo: minimo e massimo di ogni campo
+frontend/src/limitiDellaScheda.ts useLimitiDellaScheda -> frontend/src/limitiDellaScheda.ts Limiti: diversa perche' legge i limiti dell'attrezzatura dall'API, una volta
+frontend/src/limitiDellaScheda.ts useLimitiDellaScheda -> frontend/src/SezioneFiltri.tsx larghezzaNo: diversa perche' legge i limiti dell'attrezzatura dall'API, una volta
+frontend/src/limitiDellaScheda.ts useLimitiDellaScheda -> frontend/src/api/planner.ts useSetupDellAttrezzatura: diversa perche' legge i limiti dell'attrezzatura dall'API, una volta
+frontend/src/limitiDellaScheda.ts useLimitiDellaScheda -> frontend/src/api/eventi.ts useCartaStradale: diversa perche' legge i limiti dell'attrezzatura dall'API, una volta
+frontend/src/limitiDellaScheda.ts useLimitiDellaScheda -> frontend/src/api/statistiche.ts useStatistiche: diversa perche' legge i limiti dell'attrezzatura dall'API, una volta
+frontend/src/limitiDellaScheda.ts percheNo -> frontend/src/scritto.ts numeroScritto: diversa perche' dice a parole perche' un numero scritto non puo' partire
+frontend/src/limitiDellaScheda.ts percheNo -> frontend/src/SezioneAttrezzatura.tsx campoDa: diversa perche' dice a parole perche' un numero scritto non puo' partire
+frontend/src/limitiDellaScheda.ts percheNo -> frontend/src/ModuloDelPezzo.tsx valore: diversa perche' dice a parole perche' un numero scritto non puo' partire
+frontend/src/limitiDellaScheda.ts percheNo -> frontend/src/scritto.ts misura: diversa perche' dice a parole perche' un numero scritto non puo' partire
+frontend/src/limitiDellaScheda.ts percheNo -> frontend/src/Statistiche.tsx numeroDa: diversa perche' dice a parole perche' un numero scritto non puo' partire
+frontend/src/ModuloDelFiltro.tsx scritta -> frontend/src/ModuloDelFiltro.tsx Bozza: diversa perche' fa la richiesta coi soli campi cambiati di un filtro
+frontend/src/ModuloDelFiltro.tsx scritta -> frontend/src/ModuloDelPezzo.tsx scritta: diversa perche' fa la richiesta coi soli campi cambiati di un filtro
+frontend/src/ModuloDelFiltro.tsx scritta -> frontend/src/ModuloDelFiltro.tsx iniziale: diversa perche' fa la richiesta coi soli campi cambiati di un filtro
+frontend/src/ModuloDelFiltro.tsx scritta -> frontend/src/ModuloDelPezzo.tsx chiDelPezzo: diversa perche' fa la richiesta coi soli campi cambiati di un filtro
+frontend/src/ModuloDelFiltro.tsx scritta -> frontend/src/ModuloDelFiltro.tsx gusciDelFiltro: diversa perche' fa la richiesta coi soli campi cambiati di un filtro
+frontend/src/ModuloDelFiltro.tsx numeroSbagliato -> frontend/src/SezioneFiltri.tsx larghezzaNo: diversa perche' guarda larghezze e spessore di un filtro, e usa percheNo
+frontend/src/ModuloDelFiltro.tsx numeroSbagliato -> frontend/src/ModuloDelPezzo.tsx numeroSbagliato: diversa perche' guarda larghezze e spessore di un filtro, e usa percheNo
+frontend/src/ModuloDelFiltro.tsx numeroSbagliato -> frontend/src/limitiDellaScheda.ts Limiti: diversa perche' guarda larghezze e spessore di un filtro, e usa percheNo
+frontend/src/ModuloDelFiltro.tsx numeroSbagliato -> frontend/src/limitiDellaScheda.ts useLimitiDellaScheda: diversa perche' guarda larghezze e spessore di un filtro, e usa percheNo
+frontend/src/ModuloDelFiltro.tsx numeroSbagliato -> frontend/src/ModuloDelFiltro.tsx iniziale: diversa perche' guarda larghezze e spessore di un filtro, e usa percheNo
+frontend/src/ModuloDelFiltro.tsx ModuloDelFiltro -> frontend/src/ModuloDelPezzo.tsx NuovoPezzo: diversa perche' corregge un filtro che c'e' gia', bande e unione comprese
+frontend/src/ModuloDelPezzo.tsx latiScritti -> frontend/src/ModuloDellaRiga.tsx Conto: diversa perche' divide la risoluzione scritta nei suoi due lati
+frontend/src/ModuloDelPezzo.tsx latiScritti -> frontend/src/ModuloDelPezzo.tsx numeroSbagliato: diversa perche' divide la risoluzione scritta nei suoi due lati
+frontend/src/ModuloDelPezzo.tsx latiScritti -> frontend/src/ModuloDelPezzo.tsx scritta: diversa perche' divide la risoluzione scritta nei suoi due lati
+frontend/src/ModuloDelPezzo.tsx latiScritti -> frontend/src/ImpostazioniPlanner.tsx CartaLuna: diversa perche' divide la risoluzione scritta nei suoi due lati
+frontend/src/ModuloDelPezzo.tsx latiScritti -> frontend/src/MisureDati.ts diversiCoiValori: diversa perche' divide la risoluzione scritta nei suoi due lati
+frontend/src/ModuloDelPezzo.tsx numeroSbagliato -> frontend/src/ModuloDelFiltro.tsx numeroSbagliato: diversa perche' guarda i campi cambiati di uno strumento, risoluzione compresa
+frontend/src/ModuloDelPezzo.tsx numeroSbagliato -> frontend/src/ModuloDelPezzo.tsx scritta: diversa perche' guarda i campi cambiati di uno strumento, risoluzione compresa
+frontend/src/ModuloDelPezzo.tsx numeroSbagliato -> frontend/src/SezioneFiltri.tsx larghezzaNo: diversa perche' guarda i campi cambiati di uno strumento, risoluzione compresa
+frontend/src/ModuloDelPezzo.tsx numeroSbagliato -> frontend/src/ricercaVoci.ts percheDi: diversa perche' guarda i campi cambiati di uno strumento, risoluzione compresa
+frontend/src/ModuloDelPezzo.tsx numeroSbagliato -> frontend/src/RiepilogoComune.tsx PercheManca: diversa perche' guarda i campi cambiati di uno strumento, risoluzione compresa
+frontend/src/ModuloDelPezzo.tsx scritta -> frontend/src/ModuloDelFiltro.tsx scritta: diversa perche' fa la richiesta coi soli campi cambiati di uno strumento
+frontend/src/ModuloDelPezzo.tsx scritta -> frontend/src/ModuloDelPezzo.tsx chiDelPezzo: diversa perche' fa la richiesta coi soli campi cambiati di uno strumento
+frontend/src/ModuloDelPezzo.tsx scritta -> frontend/src/ModuloDelPezzo.tsx numeroSbagliato: diversa perche' fa la richiesta coi soli campi cambiati di uno strumento
+frontend/src/ModuloDelPezzo.tsx scritta -> frontend/src/ModuloDelFiltro.tsx Bozza: diversa perche' fa la richiesta coi soli campi cambiati di uno strumento
+frontend/src/ModuloDelPezzo.tsx scritta -> frontend/src/ModuloDelPezzo.tsx latiScritti: diversa perche' fa la richiesta coi soli campi cambiati di uno strumento
+frontend/src/ProgettiAzioni.ts corpoDellaModifica -> backend/astrolog/api/planner_stars.py proposed_stars: diversa perche' fa la richiesta coi soli campi cambiati di un progetto
+frontend/src/ProgettiAzioni.ts corpoDellaModifica -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' fa la richiesta coi soli campi cambiati di un progetto
+frontend/src/ProgettiAzioni.ts corpoDellaModifica -> frontend/src/PlannerEventi.tsx campoDelRig: diversa perche' fa la richiesta coi soli campi cambiati di un progetto
+frontend/src/SezioneFiltri.tsx larghezzaNo -> frontend/src/limitiDellaScheda.ts Limiti: diversa perche' guarda la larghezza di una banda in Da confermare, e usa percheNo
+frontend/src/SezioneFiltri.tsx larghezzaNo -> frontend/src/ModuloDelFiltro.tsx numeroSbagliato: diversa perche' guarda la larghezza di una banda in Da confermare, e usa percheNo
+frontend/src/SezioneFiltri.tsx larghezzaNo -> frontend/src/SezioneFiltri.tsx diNuovo: diversa perche' guarda la larghezza di una banda in Da confermare, e usa percheNo
+frontend/src/SezioneFiltri.tsx larghezzaNo -> frontend/src/limitiDellaScheda.ts useLimitiDellaScheda: diversa perche' guarda la larghezza di una banda in Da confermare, e usa percheNo
+frontend/src/SezioneFiltri.tsx larghezzaNo -> frontend/src/DashboardDati.ts nomeDellaBanda: diversa perche' guarda la larghezza di una banda in Da confermare, e usa percheNo
+frontend/src/SezioneFiltri.tsx diNuovo -> frontend/src/ModuloDelFiltro.tsx bande: diversa perche' fa la risposta di un filtro nuovo, o nessuna finche' non e' intera
+frontend/src/SezioneFiltri.tsx diNuovo -> frontend/src/SezioneFiltri.tsx RigaFiltri: diversa perche' fa la risposta di un filtro nuovo, o nessuna finche' non e' intera
+frontend/src/SezioneFiltri.tsx diNuovo -> frontend/src/SezioneFiltri.tsx Nuovo: diversa perche' fa la risposta di un filtro nuovo, o nessuna finche' non e' intera
+frontend/src/SezioneFiltri.tsx diNuovo -> frontend/src/SezioneFiltri.tsx bandeScritte: diversa perche' fa la risposta di un filtro nuovo, o nessuna finche' non e' intera
+frontend/src/SezioneFiltri.tsx diNuovo -> frontend/src/SezioneFiltri.tsx larghezzaNo: diversa perche' fa la risposta di un filtro nuovo, o nessuna finche' non e' intera
+frontend/src/SezioneFiltri.tsx RigaFiltri -> frontend/src/SezioneFiltri.tsx modoDi: diversa perche' e' la domanda intera su un filtro
+frontend/src/SezioneFiltri.tsx RigaFiltri -> frontend/src/SezioneFiltri.tsx diNuovo: diversa perche' e' la domanda intera su un filtro
+frontend/src/SezioneFiltri.tsx RigaFiltri -> frontend/src/SezioneFiltri.tsx Nuovo: diversa perche' e' la domanda intera su un filtro
+frontend/src/SezioneFiltri.tsx RigaFiltri -> frontend/src/SezioneFiltri.tsx SezioneFiltri: diversa perche' e' la domanda intera su un filtro
+frontend/src/SezioneFiltri.tsx RigaFiltri -> frontend/src/SezioneOggetti.tsx Identificato: diversa perche' e' la domanda intera su un filtro
+frontend/src/SezioneLuoghi.tsx RigaLuoghi -> frontend/src/cielo/messaggi.ts Posto: diversa perche' e' la domanda su delle coordinate senza sito
+frontend/src/SezioneLuoghi.tsx RigaLuoghi -> frontend/src/PlannerSolareGesti.ts Posto: diversa perche' e' la domanda su delle coordinate senza sito
+frontend/src/SezioneLuoghi.tsx RigaLuoghi -> frontend/src/FiltriDelSetup.tsx Posto: diversa perche' e' la domanda su delle coordinate senza sito
+frontend/src/SezioneLuoghi.tsx RigaLuoghi -> frontend/src/cupola/segni.ts foglio: diversa perche' e' la domanda su delle coordinate senza sito
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda: diversa perche' nel primo avvio la sovrapposizione si disegna a parte, e il tasto e' suo
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDelloSpostamento: diversa perche' sceglie fra tutti gli esiti della sonda nel primo avvio
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDellaSovrapposizione: diversa perche' sceglie fra tutti gli esiti della sonda nel primo avvio
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx sovrapposizioneDi: diversa perche' sceglie fra tutti gli esiti della sonda nel primo avvio
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx useCartelle: diversa perche' sceglie fra tutti gli esiti della sonda nel primo avvio
+backend/astrolog/api/gear.py gear_ranges -> backend/astrolog/api/models_site.py SiteList: diversa perche' e' la rotta che da' i limiti di ogni numero dell'attrezzatura
+backend/astrolog/api/gear.py gear_ranges -> backend/astrolog/api/models_site.py SettingsOut: diversa perche' e' la rotta che da' i limiti di ogni numero dell'attrezzatura
+backend/astrolog/api/gear_ranges.py checked -> backend/astrolog/spine/planner_list.py _within: diversa perche' rifiuta un numero fuori dai limiti del suo campo
+backend/astrolog/api/gear_ranges.py checked -> backend/astrolog/research/reports.py _number: diversa perche' rifiuta un numero fuori dai limiti del suo campo
+backend/astrolog/api/gear_ranges.py within -> backend/astrolog/spine/planner_list.py _ra_within: diversa perche' scrive i limiti di un campo nel modello della richiesta
+frontend/src/cartelle.tsx esitoDelRifiuto -> frontend/src/WizardFolders.tsx esitoDellaSonda: diversa perche' dice solo cio' che ferma una cartella, per le due pagine
+frontend/src/cartelle.tsx esitoDelRifiuto -> frontend/src/cartelle.tsx esitoDellaSovrapposizione: diversa perche' dice solo cio' che ferma una cartella, per le due pagine
+frontend/src/cartelle.tsx esitoDelRifiuto -> frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda: diversa perche' dice solo cio' che ferma una cartella, per le due pagine
+frontend/src/cartelle.tsx esitoDelRifiuto -> frontend/src/cartelle.tsx useCartelle: diversa perche' dice solo cio' che ferma una cartella, per le due pagine
+frontend/src/cartelle.tsx esitoDelRifiuto -> frontend/src/cartelle.tsx sovrapposizioneDi: diversa perche' dice solo cio' che ferma una cartella, per le due pagine
+frontend/src/cartelle.tsx useCartelle -> frontend/src/cartelle.tsx esitoDelRifiuto: diversa perche' tiene il giro della sonda e dell'aggiunta, per le due pagine
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDelRifiuto: diversa perche' sceglie fra tutti gli esiti della sonda nelle Impostazioni
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDelRifiuto: diversa perche' sceglie fra tutti gli esiti della sonda nel primo avvio
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx percorsoDellaSonda: diversa perche' sceglie fra tutti gli esiti della sonda nel primo avvio
+frontend/src/limitiDellaScheda.ts Limiti -> frontend/src/limitiDellaScheda.ts senzaLimiti: diversa perche' e' il tipo: minimo e massimo di ogni campo
+frontend/src/limitiDellaScheda.ts useLimitiDellaScheda -> frontend/src/limitiDellaScheda.ts senzaLimiti: diversa perche' legge i limiti dell'attrezzatura dall'API, una volta
+frontend/src/limitiDellaScheda.ts senzaLimiti -> frontend/src/limitiDellaScheda.ts useLimitiDellaScheda: diversa perche' da' i due estremi di un campo finche' l'API non li ha detti
+frontend/src/limitiDellaScheda.ts senzaLimiti -> backend/astrolog/spine/research_formula.py _obstruction: diversa perche' da' i due estremi di un campo finche' l'API non li ha detti
+frontend/src/limitiDellaScheda.ts senzaLimiti -> frontend/src/limitiDellaScheda.ts percheNo: diversa perche' da' i due estremi di un campo finche' l'API non li ha detti
+frontend/src/limitiDellaScheda.ts senzaLimiti -> frontend/src/limitiDellaScheda.ts Limiti: diversa perche' da' i due estremi di un campo finche' l'API non li ha detti
+frontend/src/limitiDellaScheda.ts senzaLimiti -> frontend/src/ModuloDelPezzo.tsx percheIlCampo: diversa perche' da' i due estremi di un campo finche' l'API non li ha detti
+frontend/src/limitiDellaScheda.ts percheNo -> frontend/src/ModuloDelPezzo.tsx percheIlCampo: diversa perche' dice a parole perche' un numero scritto non puo' partire
+frontend/src/limitiDellaScheda.ts percheNo -> frontend/src/ModuloDelPezzo.tsx numeroSbagliato: diversa perche' dice a parole perche' un numero scritto non puo' partire
+frontend/src/limitiDellaScheda.ts percheNo -> frontend/src/limitiDellaScheda.ts senzaLimiti: diversa perche' dice a parole perche' un numero scritto non puo' partire
+frontend/src/limitiDellaScheda.ts va -> frontend/src/MisureDati.ts intero: diversa perche' dice se un numero sta fra i suoi estremi, intero dove serve
+frontend/src/limitiDellaScheda.ts va -> frontend/src/componenti/CampoIntero.tsx intero: diversa perche' dice se un numero sta fra i suoi estremi, intero dove serve
+frontend/src/limitiDellaScheda.ts va -> frontend/src/ImpostazioniLuna.tsx intero: diversa perche' dice se un numero sta fra i suoi estremi, intero dove serve
+frontend/src/limitiDellaScheda.ts va -> frontend/src/ArchivioDati.ts Intero: diversa perche' dice se un numero sta fra i suoi estremi, intero dove serve
+frontend/src/limitiDellaScheda.ts va -> frontend/src/api/ricerca.ts ElencoIntero: diversa perche' dice se un numero sta fra i suoi estremi, intero dove serve
+frontend/src/ModuloDelFiltro.tsx numeroSbagliato -> frontend/src/limitiDellaScheda.ts percheNo: diversa perche' guarda larghezze e spessore di un filtro, e usa percheNo
+frontend/src/ModuloDelPezzo.tsx latiScritti -> frontend/src/ModuloDelPezzo.tsx percheIlCampo: diversa perche' divide la risoluzione scritta nei suoi due lati
+frontend/src/ModuloDelPezzo.tsx percheIlCampo -> frontend/src/ModuloDelPezzo.tsx numeroSbagliato: diversa perche' guarda un campo solo, e per la risoluzione i suoi due lati
+frontend/src/ModuloDelPezzo.tsx percheIlCampo -> frontend/src/limitiDellaScheda.ts percheNo: diversa perche' guarda un campo solo, e per la risoluzione i suoi due lati
+frontend/src/ModuloDelPezzo.tsx percheIlCampo -> frontend/src/SezioneFiltri.tsx larghezzaNo: diversa perche' guarda un campo solo, e per la risoluzione i suoi due lati
+frontend/src/ModuloDelPezzo.tsx percheIlCampo -> frontend/src/PlannerEventiPosti.ts campoVisto: diversa perche' guarda un campo solo, e per la risoluzione i suoi due lati
+frontend/src/ModuloDelPezzo.tsx percheIlCampo -> frontend/src/ModuloDelFiltro.tsx numeroSbagliato: diversa perche' guarda un campo solo, e per la risoluzione i suoi due lati
+frontend/src/ModuloDelPezzo.tsx numeroSbagliato -> frontend/src/ModuloDelPezzo.tsx percheIlCampo: diversa perche' guarda i campi cambiati di uno strumento, risoluzione compresa
+frontend/src/ModuloDelPezzo.tsx numeroSbagliato -> frontend/src/limitiDellaScheda.ts percheNo: diversa perche' guarda i campi cambiati di uno strumento, risoluzione compresa
+frontend/src/ModuloDelPezzo.tsx scritta -> frontend/src/GruppoDellAttrezzatura.tsx sottotitolo: diversa perche' fa la richiesta coi soli campi cambiati di uno strumento
+frontend/src/SezioneFiltri.tsx larghezzaNo -> frontend/src/ModuloDelPezzo.tsx numeroSbagliato: diversa perche' guarda la larghezza di una banda in Da confermare, e usa percheNo

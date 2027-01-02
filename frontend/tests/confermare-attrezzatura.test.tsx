@@ -68,6 +68,7 @@ function aperta(pagina: unknown = PAGINA) {
     "/api/v1/review": { stato: 200, corpo: pagina },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "/api/health": { stato: 200, corpo: SALUTE },
+    "GET /api/v1/gear/ranges": { stato: 200, corpo: { focal_mm: [1, 200000], width_nm: [0.01, 2000] } },
   })
 }
 
@@ -144,6 +145,20 @@ describe("Da confermare -- l'attrezzatura da completare", () => {
     applicaSpento()
     fireEvent.change(within(scheda).getByLabelText("Focale (mm)"), { target: { value: "382,5" } })
     expect(await mandate()).toEqual([{ key: "firma-1", camera: "QHY268M", focal_mm: 382.5, optics: "Askar FRA400" }])
+  })
+
+  it("una focale impossibile non parte, e il campo dice fin dove arriva", async () => {
+    aperta()
+    const scheda = riga(await sezione(), "EQ6-R")
+    fireEvent.click(scelta(scheda, "Altra camera"))
+    fireEvent.change(within(scheda).getByLabelText("Camera"), { target: { value: "QHY268M" } })
+    fireEvent.change(within(scheda).getByLabelText("Focale (mm)"), { target: { value: "5500000" } })
+    // Applica is one transaction: a refused number would take the other answers with it
+    applicaSpento()
+    expect(within(scheda).getByText(/^Focale \(mm\).*200.000/)).toBeDefined()
+    fireEvent.change(within(scheda).getByLabelText("Focale (mm)"), { target: { value: "550" } })
+    expect(within(scheda).queryByText(/200.000/)).toBeNull()
+    expect(await mandate()).toEqual([{ key: "firma-1", camera: "QHY268M", focal_mm: 550, optics: "Askar FRA400" }])
   })
 
   it("il filtro si sceglie solo a camera data, e uno dei propri si sceglie fra le pillole", async () => {

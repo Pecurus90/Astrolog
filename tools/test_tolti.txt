@@ -1,4 +1,6 @@
 # Tests removed on purpose, one per line: name - reason. Checked by tools/guardia_test.py.
+i filtri senza nome restano fuori, tranne il senza filtro; i pannelli con un obiettivo o una posa - 46.14.4: Modifica sends the hours of a filter, the backend shares them among the panels; replaced by test_the_hours_of_a_mosaic_are_shared_among_its_panels
+niente cambiato: nome nullo, nessun setup, gli obiettivi con la posa del filtro - 46.14.4: renamed to the new body, niente cambiato: nome nullo, nessun setup, nessuna ora
 test_after_its_end_tonight_is_the_next_night - 46.14.3, Marco 2/1/2027: tonight changes at sunrise, not at the setup's end; replaced by test_from_sunrise_on_the_evening_that_comes_has_one_name
 test_tonight_is_the_night_of_now_until_its_end - 46.14.3: replaced by test_tonight_ends_at_its_sunrise_to_the_instant
 test_the_night_in_progress_runs_until_its_uncut_end - 46.14.3: night_frame.night_of gone, the flats no longer move tonight; replaced by test_tonight_ends_at_its_sunrise_to_the_instant

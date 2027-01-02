@@ -6,6 +6,7 @@ import type { Formato } from "./componenti/Tema"
 import { CampoAvvio, Comando, Gruppo, Segno } from "./PrimoAvvioCornice"
 import type { ProbeOut as Probe } from "./api/tipi"
 import {
+  esitoDelRifiuto,
   esitoDelloSpostamento,
   percorsoDellaSonda,
   type Sovrapposizione,
@@ -36,25 +37,10 @@ function esitoDellaSonda(
   onAggiunta: (v: Probe) => void,
   onSpostata: () => void,
 ): ContenutoAvviso | null {
-  if (c.rotto === "registrata")
-    return {
-      segno: "!",
-      titolo: t("folders.move.foundTitle"),
-      testo: t("settings.folders.already", { percorso: percorsoDellaSonda(c) }),
-    }
-  if (c.rotto)
-    return {
-      segno: "!",
-      titolo: t(c.rotto === "guarda" ? "settings.folders.lookFailed" : "wizard.folders.failed"),
-    }
+  const rifiuto = esitoDelRifiuto(c, "wizard.folders.failed")
+  if (rifiuto) return rifiuto
   const v = c.vista
   if (!v) return null
-  if (!v.reachable)
-    return {
-      segno: "!",
-      titolo: t("settings.folders.unreachableTitle"),
-      testo: t("settings.folders.unreachableHelp"),
-    }
   const spostamento = esitoDelloSpostamento(c, (ok) => ok && onSpostata())
   if (spostamento) return spostamento
   const parziale = v.complete === false

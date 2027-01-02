@@ -6,6 +6,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .gear_ranges import FocalMm, ThicknessMm, WidthNm
 from .models_review import Band, FilterSize
 from .models_review_groups import GearFilterAnswer, HoursAnswer, MosaicAnswer, TypelessAnswer
 
@@ -14,14 +15,14 @@ class BandIn(BaseModel):
     """A band written on a filter's card, with its width in nm if the maker gives it."""
 
     band: Band
-    width_nm: float | None = None
+    width_nm: WidthNm | None = None
 
 
 class FilterSpecs(BaseModel):
     """The technical sheet of a filter (ADR 0021): a filter written and one corrected share it."""
 
     filter_size: FilterSize | None = None
-    thickness_mm: float | None = Field(None, gt=0)
+    thickness_mm: ThicknessMm | None = None
     mounted: bool | None = None
     fast_optics: bool | None = Field(None, description="Made for fast optics.")
 
@@ -101,8 +102,8 @@ class GearEdit(BaseModel):
         None, min_length=1, pattern=r"\S", description="A name of only spaces is not a name."
     )
     optics: str | None = Field(None, min_length=1, pattern=r"\S")
-    focal_mm: float | None = Field(
-        None, gt=0, description="Unknown focal length, never invented: no zeros."
+    focal_mm: FocalMm | None = Field(
+        None, description="Unknown focal length, never invented: no zeros."
     )
     filter: GearFilterAnswer | None = None
     filter_id: int | None = None

@@ -14,10 +14,12 @@ from . import counts, gear_usage, previews, rig_filters, rigs, signature
 from .declarations import (
     ALIAS_KINDS,
     CAMERA_SPECS,
+    EntityType,
     declare_instrument_spec,
     filters_changed,
     follow_filter_key,
     follow_not_same_as,
+    forget,
     instrument_key,
     refuse_filter_key_taken,
     rename,
@@ -83,7 +85,11 @@ def declare_instrument(
     columns = [f for f in INSTRUMENT_FIELDS if f not in specs]
     changed = _set_fields(conn, "instruments", instrument_id, fields, columns) or bool(specs)
     for field, value in specs.items():
-        declare_instrument_spec(conn, row["kind"], row["name"], field, value, now)
+        if value is None:  # emptied: the files' word is back
+            key = instrument_key(row["kind"], row["name"])
+            forget(conn, EntityType.INSTRUMENT, key, field)
+        else:
+            declare_instrument_spec(conn, row["kind"], row["name"], field, value, now)
     if renamed:  # the rig's key carries the piece's name too
         _move_instrument_declarations(conn, row["kind"], row["name"], new_name, merging=False)
         rigs.follow_piece(conn, row["kind"], row["name"], new_name, now)

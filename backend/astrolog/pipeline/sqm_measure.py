@@ -115,9 +115,10 @@ def sqm_root(
 
 
 def declare_bias(
-    conn: sqlite3.Connection, camera: str, offset: int | None, bias_adu: float, now: str
+    conn: sqlite3.Connection, camera: str, offset: int | None, bias_adu: float | None, now: str
 ) -> None:
-    """The camera's bias at that offset; its shots' sky brightness written again, and the sites'."""
+    """The camera's bias at that offset, None takes it back; its shots' sky brightness written
+    again, and the sites'."""
     with transaction(conn):
         _set_bias(conn, camera, offset, bias_adu)
         rebuild(conn, now)
@@ -150,10 +151,13 @@ def inherit_biases(conn: sqlite3.Connection, now: str) -> int:
     return len(heirs)
 
 
-def _set_bias(conn: sqlite3.Connection, camera: str, offset: int | None, bias_adu: float) -> None:
+def _set_bias(
+    conn: sqlite3.Connection, camera: str, offset: int | None, bias_adu: float | None
+) -> None:
     """Under the caller's transaction."""
     conn.execute(_FORGET_BIAS, (camera, offset))
-    conn.execute(_WRITE_BIAS, (camera, offset, bias_adu))
+    if bias_adu is not None:
+        conn.execute(_WRITE_BIAS, (camera, offset, bias_adu))
     for shot in conn.execute(_BIASED_SHOTS, (camera, offset)).fetchall():
         conn.execute(_REWRITE_SQM, (bias_adu, _brightness(shot, bias_adu), shot["frame_id"]))
 

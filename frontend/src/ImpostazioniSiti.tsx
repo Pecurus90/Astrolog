@@ -60,6 +60,8 @@ export function useScriviSito(casa: boolean) {
       await cache.invalidateQueries({ queryKey: ["sites"] })
       // a site written can answer Da confermare's place questions; its count is kept, not polled
       void cache.invalidateQueries({ queryKey: ["review"] })
+      // its frames may be on their way to a night: the status says so now, not at the next slow read
+      void cache.invalidateQueries({ queryKey: ["pipeline"] })
       if (casa) {
         void cache.invalidateQueries({ queryKey: ["tonight"] })
         void cache.invalidateQueries({ queryKey: ["moon-calendar"] })

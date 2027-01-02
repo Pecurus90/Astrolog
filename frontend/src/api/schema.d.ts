@@ -229,6 +229,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gear/ranges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gear Ranges
+         * @description The lowest and highest number each field of a card takes, ends included: what the writes
+         *     refuse, for the form to say before. A fixed list, not paged.
+         */
+        get: operations["gear_ranges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gear/instruments": {
         parameters: {
             query?: never;
@@ -302,7 +323,12 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Rig
+         * @description A rig without frames, with its name, its parts and its night; optics and camera stay. 409
+         *     `worker_busy`; 404 `not_found`; 409 `in_use` with `frames`; 409 `in_project`.
+         */
+        delete: operations["delete_rig"];
         options?: never;
         head?: never;
         /**
@@ -6113,10 +6139,10 @@ export interface components {
         DeleteRefused: {
             /**
              * Code
-             * @description `in_use`: frames use it. `in_rig`: the optics or camera of a rig without frames, which is made of it.
+             * @description `in_use`: frames use it. `in_rig`: the optics or camera of a rig without frames, which is made of it. `in_project`: a rig a project is made for.
              * @enum {string}
              */
-            code: "in_use" | "in_rig";
+            code: "in_use" | "in_rig" | "in_project";
             /** Frames */
             frames: number;
             /**
@@ -6597,6 +6623,19 @@ export interface components {
             passband: string;
             /** Frames */
             frames: number;
+        };
+        /**
+         * FilterGoal
+         * @description A filter's goal over the whole project, as the bar shows it: a mosaic's panels together.
+         */
+        FilterGoal: {
+            /**
+             * Filter Key
+             * @description As the bar's; '' without a filter.
+             */
+            filter_key: string;
+            /** Goal S */
+            goal_s: number;
         };
         /**
          * FilterHours
@@ -7852,7 +7891,8 @@ export interface components {
          * InstrumentCorrection
          * @description The card of a piece that already exists, or the merge with another (`merge_into`, "it is the
          *     same piece as", and then the rest does not count). Sending the name is renaming; not sending it
-         *     leaves the one there is. Which piece it is, the address says.
+         *     leaves the one there is. Which piece it is, the address says. A field sent null is emptied: a
+         *     camera's goes back to what its files say.
          */
         InstrumentCorrection: {
             /** Brand */
@@ -11527,9 +11567,9 @@ export interface components {
             offset: number | null;
             /**
              * Bias Adu
-             * @description A bias of zero is no bias: it is not declared.
+             * @description A bias of zero is no bias: it is not declared; null takes it back.
              */
-            bias_adu: number;
+            bias_adu: number | null;
         };
         /**
          * OnlineAsk
@@ -13080,6 +13120,11 @@ export interface components {
             root_path: string;
             /** Reachable */
             reachable: boolean;
+            /**
+             * Listed
+             * @description Already an active folder, however written: adding it is refused (409 `folder_exists`).
+             */
+            listed: boolean;
             /** @description The active folder this one sits inside: its files are read already, adding it is refused (409 `folder_inside`). None: inside no folder. */
             inside: components["schemas"]["Overlapping"] | null;
             /**
@@ -13300,6 +13345,11 @@ export interface components {
          * @description Sent wins, even empty; not sent stays. `framing` null clears it: frames count by name.
          */
         ProjectEdit: {
+            /**
+             * Hours
+             * @description Modifica's hours, the changed filters only: shared among the panels that count, exposures and the other filters as they were.
+             */
+            hours?: components["schemas"]["FilterGoal"][] | null;
             /**
              * Name
              * @description Written in Modifica or the Planner, trimmed; null: the object's name.
@@ -20834,6 +20884,31 @@ export interface operations {
             };
         };
     };
+    gear_ranges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: [
+                            number,
+                            number
+                        ];
+                    };
+                };
+            };
+        };
+    };
     add_instrument: {
         parameters: {
             query?: never;
@@ -20919,6 +20994,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GearWritten"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_rig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rig_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

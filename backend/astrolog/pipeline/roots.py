@@ -232,6 +232,13 @@ def holder(conn: sqlite3.Connection, path: str) -> Root | None:
     )
 
 
+def listed(conn: sqlite3.Connection, path: str) -> bool:
+    """Whether an active root is this folder, as written or on disk: `register` gives its id."""
+    place = _place(path)
+    rows = conn.execute("SELECT * FROM pipeline_roots WHERE retired_at IS NULL")
+    return any(_is_root(row, place) for row in rows)
+
+
 def active(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     """Roots not retired, by id: id, path, written key."""
     return conn.execute(
@@ -306,16 +313,20 @@ def _ancestors(path: str) -> dict[str, str]:
     return found
 
 
+def _is_root(row: sqlite3.Row, place: _Place) -> bool:
+    """Whether the folder is this root: written key, real key, or disk id of a path still there."""
+    if place.written == row["written_key"] or place.real == row["real_key"]:
+        return True
+    return place.identity == (row["device"], row["inode"]) and _still(row["path"], place.path)
+
+
 def _same_root(conn: sqlite3.Connection, place: _Place, held: set[int]) -> int | None:
     """Id of root that is this folder, retired too; an active one inside or around it (text or
     disk), not `held`: RootOverlapError. Disk id survives rename: match while path still is it."""
     mine_id = ":".join(place.identity) if place.identity is not None else None
     rows = conn.execute("SELECT * FROM pipeline_roots ORDER BY retired_at IS NULL, id").fetchall()
     for row in rows:  # retired first: same folder wins over an overlap
-        theirs_id = f"{row['device']}:{row['inode']}" if row["device"] is not None else None
-        if place.written == row["written_key"] or place.real == row["real_key"]:
-            return int(row["id"])
-        if mine_id is not None and mine_id == theirs_id and _still(row["path"], place.path):
+        if _is_root(row, place):
             return int(row["id"])
     for row in rows:
         if row["id"] in held or row["retired_at"] is not None:

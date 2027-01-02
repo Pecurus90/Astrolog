@@ -16,6 +16,7 @@ from ..spine import (
     previews,
     project_ahead,
     project_frames,
+    project_goals,
     project_read,
     project_write,
 )
@@ -216,6 +217,8 @@ def _edit(conn: sqlite3.Connection, project_id: int, body: ProjectEdit, sent: se
         )
     if body.goals is not None:
         _write_goals(conn, project_id, body.goals)
+    for h in body.hours or ():
+        project_goals.write_whole(conn, project_id, h.filter_key, h.goal_s)
     if body.stars is not None:
         _write_goals(conn, project_id, body.stars, "stars")
     _turn_stars(conn, project_id, body.stars_on)
@@ -270,7 +273,7 @@ def edit_project(
                 raise HTTPException(
                     status_code=409, detail={"code": "hours_would_drop", "lost_s": lost}
                 )
-            if body.goals is not None and body.finished is None:
+            if (body.goals is not None or body.hours) and body.finished is None:
                 _reopen_if_raised(conn, project_id, goal_before)
     except sqlite3.IntegrityError as err:
         row = conn.execute("SELECT catalog_slug FROM projects WHERE id = ?", (project_id,))

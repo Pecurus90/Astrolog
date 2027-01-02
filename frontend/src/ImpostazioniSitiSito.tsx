@@ -94,6 +94,7 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
   const scrivi = useScriviSito(true)
   const { scegli } = useSitoScelto()
   const [elimina, setElimina] = useState(false)
+  const [chiede, setChiede] = useState(false)
   const usaPredefinito = gesto(() => {
     void scrivi(() =>
       api.POST("/api/v1/sites/{site_id}/default", { params: { path: { site_id: sito.id } } }),
@@ -133,10 +134,35 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
         </span>
         <span className="al-colonna al-colonna--a-sinistra al-spazio-3">
           <b className="al-testo--forte">{t(sito.is_default ? "state.yes" : "state.no")}</b>
-          {!sito.is_default && (
-            <a href="#" onClick={usaPredefinito} className="al-bottone al-bottone--contorno">
+          {!sito.is_default && !chiede && (
+            <a
+              href="#"
+              onClick={gesto(() => setChiede(true))}
+              className="al-bottone al-bottone--contorno"
+            >
               {t("sites.default.use")}
             </a>
+          )}
+          {!sito.is_default && chiede && (
+            <div
+              className="al-imp__pannello"
+              role="alertdialog"
+              aria-label={t("sites.default.ask", { nome: sito.name })}
+            >
+              <span>{t("sites.default.ask", { nome: sito.name })}</span>
+              <span className="al-riga al-a-capo al-spazio-3">
+                <a href="#" onClick={usaPredefinito} className="al-bottone al-bottone--contorno">
+                  {t("sites.default.use")}
+                </a>
+                <a
+                  href="#"
+                  onClick={gesto(() => setChiede(false))}
+                  className="al-bottone al-bottone--testo"
+                >
+                  {t("action.cancel")}
+                </a>
+              </span>
+            </div>
           )}
           <span className="al-testo al-testo--nota al-testo--tenue">{t("sites.default.what")}</span>
         </span>

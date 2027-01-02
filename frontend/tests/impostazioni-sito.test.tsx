@@ -155,8 +155,32 @@ describe("Impostazioni / Siti", () => {
     await new Promise((r) => setTimeout(r, 50))
     expect(stanotte()).toBe(prima)
     fireEvent.click(screen.getByText("Usa come predefinito"))
+    const chiede = await screen.findByRole("alertdialog")
+    expect(chiede.textContent).toContain("Le notti senza coordinate passano a Monte Grappa.")
+    expect(scritture().some((s) => s.metodo === "POST")).toBe(false)
+    fireEvent.click(within(chiede).getByText("Usa come predefinito"))
     await waitFor(() => expect(stanotte()).toBeGreaterThan(prima))
   })
+
+  it("da Da confermare il nuovo sito si apre sulle coordinate dei frame, sud e ovest compresi", async () => {
+    await apri([CASA], "/impostazioni/siti?sito=nuovo&lat=-34.5&lon=-111.25", {
+      "/api/v1/places/point": { stato: 200, corpo: { timezone: "America/Phoenix", utc_offset_minutes: -420, elevation_m: 300 } },
+    })
+    const nuovo = await carta("Nuovo sito")
+    expect(within(nuovo).getByRole("textbox", { name: "Latitudine" })).toHaveProperty("value", "-34,5")
+    expect(within(nuovo).getByRole("textbox", { name: "Longitudine" })).toHaveProperty("value", "-111,25")
+    expect(await within(nuovo).findByText("dal modello del terreno: si cambia")).toBeTruthy()
+    expect(chiamate().some((u) => u.includes("latitude=-34.5") && u.includes("longitude=-111.25"))).toBe(true)
+  })
+
+  it.each(["?sito=nuovo", "?sito=nuovo&lat=&lon=", "?sito=nuovo&lat=x&lon=11"])(
+    "senza coordinate nell'indirizzo il nuovo sito si cerca per nome: %s",
+    async (dove) => {
+      await apri([CASA], `/impostazioni/siti${dove}`)
+      const nuovo = await carta("Nuovo sito")
+      expect(within(nuovo).getByRole("radio", { name: "Per nome" }).getAttribute("aria-checked")).toBe("true")
+    },
+  )
 
   it.each([true, false])("il sito di casa scritto fa rileggere il Planner: %s (Issue #176)", async (casa) => {
     const { useScriviSito } = await import("../src/ImpostazioniSiti")

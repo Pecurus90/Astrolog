@@ -144,7 +144,8 @@ def answer_filter(
     written: an empty card is not."""
     if edit.merge_into is not None:
         return gear.merge_filter(conn, filter_id, edit.merge_into, now), True
-    fields = edit.model_dump(exclude_none=True, exclude={"id", "bands", "is_none", "merge_into"})
+    sent = edit.model_dump(exclude_unset=True, exclude={"id", "bands", "is_none", "merge_into"})
+    fields = {k: v for k, v in sent.items() if k != "name" or v is not None}  # null empties
     bands = [b.model_dump() for b in edit.bands] if edit.bands is not None else None
     is_none = getattr(edit, "is_none", None)
     requeued = gear.declare_filter(conn, filter_id, fields, bands, is_none, now)

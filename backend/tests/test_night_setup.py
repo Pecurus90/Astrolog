@@ -187,8 +187,8 @@ def test_settings_list_every_setup_even_without_projects(client_vuoto, db_path):
 def test_settings_list_says_the_limits_of_the_written_model(client_vuoto):
     """I limiti a schermo sono quelli che il PUT controlla: una casa sola, il modello."""
     limits = client_vuoto.get("/api/v1/settings/setup/night").json()["limits"]
-    assert limits["slew_s"] == {"min": 0, "min_in": True, "max": None, "max_in": True}
-    assert limits["focus_every_h"] == {"min": 0, "min_in": True, "max": None, "max_in": True}
+    assert limits["slew_s"] == {"min": 0, "min_in": True, "max": 3600, "max_in": True}
+    assert limits["focus_every_h"] == {"min": 0, "min_in": True, "max": 24, "max_in": True}
     assert limits["winter_temp_c"] == {"min": -50, "min_in": True, "max": 30, "max_in": True}
     assert limits["sky_flat_sun_deg"] == {"min": -20, "min_in": True, "max": 0, "max_in": False}
     assert limits["start_offset_min"] == {"min": -180, "min_in": True, "max": 180, "max_in": True}

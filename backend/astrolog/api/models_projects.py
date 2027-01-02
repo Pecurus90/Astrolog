@@ -92,8 +92,21 @@ class ProjectCreate(BaseModel):
     priority: Priority = "medium"  # [P docs/domini/planner.md] Media, the board's start
 
 
+class FilterGoal(BaseModel):
+    """A filter's goal over the whole project, as the bar shows it: a mosaic's panels together."""
+
+    filter_key: str = Field(description="As the bar's; '' without a filter.")
+    goal_s: float = Field(gt=0)
+
+
 class ProjectEdit(BaseModel):
     """Sent wins, even empty; not sent stays. `framing` null clears it: frames count by name."""
+
+    hours: list[FilterGoal] | None = Field(
+        default=None,
+        description="Modifica's hours, the changed filters only: shared among the panels that "
+        "count, exposures and the other filters as they were.",
+    )
 
     name: ProjectName = None
     rig_id: int | None = None

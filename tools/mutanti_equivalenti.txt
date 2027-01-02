@@ -513,3 +513,6 @@ astrolog.spine.research_moving.x__moving__mutmut_93 54f8f1f9b4 one minute is no 
 astrolog.spine.research_moving.x__moving__mutmut_105 54f8f1f9b4 thirty minutes with their change are one part anyway
 astrolog.spine.research_supernovae.x_too_bright__mutmut_7 44ce681f6f the default bands add U alone, which a supernova is never asked in
 astrolog.spine.research_supernovae.x_too_bright__mutmut_15 44ce681f6f whether it fills its pixel does not read the faintest
+astrolog.spine.project_goals.x_write_whole__mutmut_35 48e3eed190 panels count only when every panel has a goal, so panel 2 is among them too
+astrolog.spine.project_goals.x_write_whole__mutmut_51 48e3eed190 the even shares are divided by their own sum
+astrolog.spine.gear.x_declare_instrument__mutmut_102 9f77e99021 merging is only asked as not merging: None is as False

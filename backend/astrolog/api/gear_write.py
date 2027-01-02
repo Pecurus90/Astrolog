@@ -240,8 +240,17 @@ def delete_filter(
     _deleting(conn, lambda: gear_delete.delete_filter(conn, filter_id))
 
 
+# [C RFC 9110 15.3.5: 204 No Content]
+@router.delete("/gear/rigs/{rig_id}", status_code=204)
+def delete_rig(rig_id: int, request: Request, conn: sqlite3.Connection = Depends(get_db)) -> None:
+    """A rig without frames, with its name, its parts and its night; optics and camera stay. 409
+    `worker_busy`; 404 `not_found`; 409 `in_use` with `frames`; 409 `in_project`."""
+    work.busy(request.app.state)
+    _deleting(conn, lambda: gear_delete.delete_rig(conn, rig_id))
+
+
 def _deleting(conn: sqlite3.Connection, act: Callable[[], None]) -> None:
-    """Runs a gear deletion in one write; a piece still used by frames or rigs becomes a 409."""
+    """Runs a gear deletion in one write; what frames, rigs or projects use becomes a 409."""
     try:
         with write.writing(conn):
             act()
@@ -250,6 +259,8 @@ def _deleting(conn: sqlite3.Connection, act: Callable[[], None]) -> None:
         raise HTTPException(status_code=409, detail=detail) from err
     except gear_delete.InRigError as err:
         raise HTTPException(status_code=409, detail={"code": "in_rig", "rigs": err.rigs}) from err
+    except gear_delete.InProjectError as err:
+        raise HTTPException(status_code=409, detail={"code": "in_project"}) from err
 
 
 def _written(

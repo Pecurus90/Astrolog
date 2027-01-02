@@ -13,7 +13,7 @@ from astrolog.api.app import create_app
 from astrolog.api.models_projects import GoalIn, ProjectEdit
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
-from astrolog.spine import archive_rows, backup, gear_usage, project_read
+from astrolog.spine import archive_rows, backup, gear_usage, project_goals, project_read
 from conftest import insert_frame, sky_solved
 from group_bench import attrezzo, filtro, prepara
 
@@ -236,6 +236,67 @@ def test_the_bar_goal_follows_the_project_goal(banco, pannelli, atteso):
     p = _crea(client, rig, framing=griglia, goals=goals).json()
     assert p["goal_s"] == atteso
     assert [b["goal_s"] for b in p["bar"]] == [atteso]
+
+
+GRIGLIA = {"ra_deg": M31[0], "dec_deg": M31[1], "rotation_deg": 0, "cols": 2, "rows": 1}
+
+
+def _righe(piano):
+    return {(g["panel"], g["filter_name"]): (g["goal_s"], g["exposure_s"]) for g in piano}
+
+
+def test_the_hours_of_a_mosaic_are_shared_among_its_panels(banco):
+    """Modifica mostra le ore del mosaico intero: il doppio raddoppia ogni pannello, che tiene la
+    sua parte e la sua posa. Prima nasceva un pannello 0 accanto e l'obiettivo nuovo si perdeva."""
+    client, rig = banco
+    goals = [{"filter": "Ha", "panel": 1, "goal_s": 1800, "exposure_s": 300, "binning": 2},
+             {"filter": "Ha", "panel": 2, "goal_s": 600, "exposure_s": 120}]  # fmt: skip
+    p = _crea(client, rig, framing=GRIGLIA, goals=goals).json()
+    ore = [{"filter_key": p["bar"][0]["filter_key"], "goal_s": 4800}]
+    p = client.patch(f"{URL}/{p['id']}", json={"hours": ore}).json()
+    assert (p["goal_s"], [b["goal_s"] for b in p["bar"]]) == (4800, [4800])
+    assert _righe(p["plan"]) == {(1, "Ha"): (3600, 300), (2, "Ha"): (1200, 120)}
+    assert [g["binning"] for g in p["plan"]] == [2, None]
+
+
+def test_a_filter_without_hours_gets_them_on_every_panel_that_counts(db_path_col_catalogo):
+    c = connect(db_path_col_catalogo)
+    for cols, pannelli, attese in (
+        (2, {1: 900, 2: 900}, {1: 1500, 2: 1500}),  # i pannelli contano: meta' per uno
+        (2, {0: 900}, {0: 3000}),  # conta il campo intero
+        (2, {1: 900}, {0: 3000}),  # un pannello solo non basta a contare
+        (1, {}, {0: 3000}),
+    ):
+        c.execute("DELETE FROM projects")
+        pid = c.execute(
+            "INSERT INTO projects (catalog_slug, rig_key, ra_deg, dec_deg, rotation_deg, cols,"
+            ' "rows", overlap_pct, origin, created_at)'
+            " VALUES ('m-31', 'a|b|1', 10, 41, 0, ?, 1, 20, 'planner', 'ora')",
+            (cols,),
+        ).lastrowid
+        for pannello, s in pannelli.items():
+            c.execute(
+                "INSERT INTO project_goals (project_id, panel, role, filter_key, goal_s)"
+                " VALUES (?, ?, 'light', 'ha', ?)",
+                (pid, pannello, s),
+            )
+        project_goals.write_whole(c, pid, "oiii", 3000)
+        scritte = c.execute(
+            "SELECT panel, goal_s FROM project_goals WHERE filter_key = 'oiii' AND role = 'light'"
+        )
+        assert dict(tuple(r) for r in scritte) == attese
+        ha = c.execute("SELECT panel, goal_s FROM project_goals WHERE filter_key = 'ha'")
+        assert dict(tuple(r) for r in ha) == pannelli  # gli altri filtri restano
+    c.close()
+
+
+def test_raised_hours_reopen_a_finished_project(banco):
+    client, rig = banco
+    p = _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 600}]).json()
+    client.patch(f"{URL}/{p['id']}", json={"finished": True})
+    ore = [{"filter_key": p["bar"][0]["filter_key"], "goal_s": 7200}]
+    r = client.patch(f"{URL}/{p['id']}", json={"hours": ore}).json()
+    assert (r["finished_at"], r["goal_s"]) == (None, 7200)
 
 
 def test_a_panel_says_its_untimed_frames_beside_its_hours():

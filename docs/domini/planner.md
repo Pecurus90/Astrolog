@@ -290,7 +290,7 @@ ha due tratti, e la scheda li dice tutti e due. Meteo no: la Luna dietro un albe
   ([`sistema-solare.md`](sistema-solare.md), *Salvato in Progetti*).
 - **Azioni** (v139): «Reinquadra ↗» (Planner); senza obiettivo «Scrivi l'obiettivo» apre Modifica col tondo ↗;
   menu «Modifica», «Segna come finito» / «Riapri», «Elimina» («Il progetto sparisce. I frame restano nell'archivio.»).
-- **Modifiche** (Marco): ore, filtri e tempi di posa sempre liberi. Inquadratura, griglia o setup su un
+- **Modifiche** (Marco): ore, filtri e tempi di posa sempre liberi; le ore di un filtro si dividono fra i pannelli che contano (`project_goals.write_whole`, `test_the_hours_of_a_mosaic_are_shared_among_its_panels`), alzarle riapre un finito. Inquadratura, griglia o setup su un
   progetto iniziato: «{durata} fatte non conterebbero piu'.» · «Salva lo stesso» /
   «Annulla», contato sui frame veri. Supera «griglia congelata» (`ereditato.md` A).
 - **«Reinquadra ↗»** riapre il Planner con inquadratura, griglia, setup e ore com'erano: e' la via

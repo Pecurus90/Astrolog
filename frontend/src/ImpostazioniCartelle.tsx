@@ -10,6 +10,7 @@ import { motivo } from "./api/motivo"
 import type { components } from "./api/schema"
 import {
   esitoDellaSovrapposizione,
+  esitoDelRifiuto,
   esitoDelloSpostamento,
   percorsoDellaSonda,
   RIFIUTI_SPOSTA,
@@ -377,28 +378,10 @@ function esitoDellaSonda(
   fatto: (riuscito: boolean) => void,
 ): ContenutoAvviso | null {
   const percorso = percorsoDellaSonda(c)
-  if (c.rotto === "registrata") {
-    return {
-      segno: "!",
-      titolo: t("folders.move.foundTitle"),
-      testo: t("settings.folders.already", { percorso }),
-    }
-  }
-  if (c.rotto) {
-    return {
-      segno: "!",
-      titolo: t(c.rotto === "guarda" ? "settings.folders.lookFailed" : "settings.folders.addFailed"),
-    }
-  }
+  const rifiuto = esitoDelRifiuto(c, "settings.folders.addFailed")
+  if (rifiuto) return rifiuto
   const v = c.vista
   if (!v) return null
-  if (!v.reachable) {
-    return {
-      segno: "!",
-      titolo: t("settings.folders.unreachableTitle"),
-      testo: t("settings.folders.unreachableHelp"),
-    }
-  }
   const sovrapposta = esitoDellaSovrapposizione(c, fatto)
   if (sovrapposta) return sovrapposta
   const spostamento = esitoDelloSpostamento(c, fatto)

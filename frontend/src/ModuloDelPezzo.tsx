@@ -16,6 +16,7 @@ import { api, datiOppureRifiuto } from "./api/client"
 import type { components } from "./api/schema"
 import type { GearList as Pagina, InstrumentOnPage as Pezzo } from "./api/tipi"
 import { type Chiave, alPiu, numero, numeroNelCampo, t, maiuscola } from "./i18n"
+import { type Limiti, percheNo, useLimitiDellaScheda } from "./limitiDellaScheda"
 import { misuraConVirgola, numeroScritto, testo } from "./scritto"
 
 // Body of `PATCH /gear/instruments/{id}`: only the changed card fields, or a merge.
@@ -140,18 +141,53 @@ function CampoDelPezzo({
   )
 }
 
-/** Only what changed leaves: sending back what the files said would make it yours. */
+/** "6248 x 4176" as its two sides; null: not written so. */
+function latiScritti(s: string): [string, string] | null {
+  const m = /^\s*(\d+)\s*[x×]\s*(\d+)\s*$/i.exec(s) // glifo-ok: board glyph
+  return m?.[1] && m[2] ? [m[1], m[2]] : null
+}
+
+/** Why the number written in one field cannot go; a resolution is two numbers. */
+function percheIlCampo(campo: CampoScheda, lab: string, s: string, limiti: Limiti): string {
+  if (campo !== "width_px") return percheNo(campo, lab, s, limiti, INTERI.includes(campo))
+  const lati = latiScritti(s)
+  if (!lati) return t("gear.form.needSides", { campo: lab })
+  return percheNo("width_px", lab, lati[0], limiti) || percheNo("height_px", lab, lati[1], limiti)
+}
+
+/** Why the first changed number cannot go, in words; empty: every one can. */
+function numeroSbagliato(
+  kind: Pezzo["kind"],
+  campi: CampoScheda[],
+  prima: Bozza,
+  b: Bozza,
+  limiti: Limiti,
+): string {
+  for (const c of campi) {
+    const s = b[c] ?? ""
+    if (s === (prima[c] ?? "") || TESTI.includes(c) || PILLOLE[c] || !s.trim()) continue
+    const perche = percheIlCampo(c, etichetta(kind, c), s, limiti)
+    if (perche) return perche
+  }
+  return ""
+}
+
+/** Only what changed leaves: sending back what the files said would make it yours. An emptied field
+ *  leaves as null, and the backend empties it. */
 function scritta(campi: CampoScheda[], prima: Bozza, b: Bozza): Scritta {
   const out: Record<string, unknown> = {}
   const nome = b.name?.trim() ?? ""
   if (b.name !== prima.name && nome) out.name = nome
   for (const c of campi) {
-    if (c === "height_px" || b[c] === prima[c]) continue
-    if (c === "width_px") {
-      const m = /^\s*(\d+)\s*[x×]\s*(\d+)\s*$/i.exec(b[c] ?? "") // glifo-ok: board glyph
-      if (m) Object.assign(out, { width_px: Number(m[1]), height_px: Number(m[2]) })
+    if (c === "height_px" || (b[c] ?? "") === (prima[c] ?? "")) continue
+    if (!b[c]?.trim()) {
+      out[c] = null
+      if (c === "width_px") out.height_px = null
+    } else if (c === "width_px") {
+      const lati = latiScritti(b[c])
+      if (lati) Object.assign(out, { width_px: Number(lati[0]), height_px: Number(lati[1]) })
     } else if (c === "brand") {
-      const marca = b.brand === ALTRA ? testo(b.newBrand ?? "") : b.brand || undefined
+      const marca = b.brand === ALTRA ? testo(b.newBrand ?? "") : b.brand
       if (marca) out.brand = marca
     } else {
       const v = valore(c, b[c] ?? "")
@@ -196,6 +232,15 @@ export function ModuloDelPezzo({
   const unibili = pagina.instruments.filter((o) => p.mergeable_into.includes(o.id))
   const { unione, campi: unisci } = useUnione(prima, setB, unibili)
   const base = `pezzo-${p.id}`
+  const limiti = useLimitiDellaScheda()
+  const sbagliato =
+    numeroSbagliato(p.kind, campi, prima, b, limiti) ||
+    p.biases
+      .map((x) => `bias:${x.offset}`)
+      .filter((k) => b[k] !== prima[k])
+      .map((k) => percheNo("bias_adu", t("gear.f.bias"), b[k] ?? "", limiti))
+      .find(Boolean) ||
+    ""
   const scrivi = useScrittura(async () => {
     if (unione) {
       const { data, error } = await api.PATCH("/api/v1/gear/instruments/{instrument_id}", {
@@ -208,8 +253,8 @@ export function ModuloDelPezzo({
     // the biases first: the card's PATCH may start the worker, and a bias then waits (409)
     for (const x of p.biases) {
       const k = `bias:${x.offset}`
-      const adu = b[k] === prima[k] ? undefined : misuraConVirgola(b[k] ?? "")
-      if (adu === undefined) continue
+      if (b[k] === prima[k]) continue
+      const adu = misuraConVirgola(b[k] ?? "") ?? null // emptied: the bias is taken back
       const put = await api.PUT("/api/v1/gear/instruments/{camera_id}/biases", {
         params: { path: { camera_id: p.id } },
         body: { offset: x.offset, bias_adu: adu },
@@ -317,7 +362,7 @@ export function ModuloDelPezzo({
         scritti: [...tecnici, ...bias].filter((c) => b[c]?.trim()).length,
         di: tecnici.length + bias.length,
       }}
-      manca=""
+      manca={sbagliato}
       {...unisci}
       frame={p.frames}
       scrittura={{ onSalva: () => scrivi.mutate(), occupato: scrivi.isPending }}
@@ -381,6 +426,7 @@ export function NuovoPezzo({
   const campi = (pagina.cards[kind] ?? []) as CampoScheda[]
   const tecnici = tecniciDi(campi, b)
   const base = "aggiungi"
+  const limiti = useLimitiDellaScheda()
   const scrivi = useScrittura(
     () =>
       datiOppureRifiuto(
@@ -406,7 +452,7 @@ export function NuovoPezzo({
       tipo={tipo}
       {...chiDelPezzo(b, metti, inserito("brand"))}
       tecnici={{ scritti: tecnici.filter((c) => b[c]?.trim()).length, di: tecnici.length }}
-      manca=""
+      manca={numeroSbagliato(kind, tecnici, {}, b, limiti)}
       scrittura={{ onSalva: () => scrivi.mutate(), occupato: scrivi.isPending }}
       rifiuto={rifiutoDetto(scrivi.error)}
       onChiudi={onChiudi}

@@ -18,9 +18,10 @@ from ..db.transaction import transaction
 from ..ephemeris.horizon import MIN_POINTS
 from ..site_of import home_site
 from ..spine import counts, declarations, site_horizon, site_requeue
+from ..spine.stages import StageName
 from ..units import SQM_MAX, SQM_MIN, bortle_of, bortle_to_propose
 from ..weather import view
-from . import tonight_sky
+from . import tonight_sky, work
 from .deps import get_db
 from .models_site import (
     HorizonFile,
@@ -150,6 +151,16 @@ def _make_default(conn: sqlite3.Connection, site_id: int) -> None:
         site_requeue.adopt_nights(conn, site_id, previous[0])
 
 
+# whether any frame waits for its grouping
+_TO_GROUP = "SELECT EXISTS (SELECT 1 FROM frame_stages WHERE stage = ? AND status = 'pending')"
+
+
+def _frames_follow(request: Request, conn: sqlite3.Connection) -> None:
+    """The frames the change queued find their night now, or they would wait for the next scan."""
+    if conn.execute(_TO_GROUP, (StageName.GROUP,)).fetchone()[0]:
+        work.soon(request.app.state, {StageName.GROUP})
+
+
 @router.get("/places", response_model=PlaceList)
 def search_places(q: str = Query(min_length=1)) -> PlaceList:
     """The places bearing that name, to fill in the coordinates without typing them by hand.
@@ -250,6 +261,7 @@ def create_site(
     except sqlite3.IntegrityError as err:
         _name_taken_or_raise(err)
     tonight_sky.follows(conn)
+    _frames_follow(request, conn)
     sky_follows(request)
     return site_out(site_row(conn, site_id))
 
@@ -342,6 +354,7 @@ def edit_site(
         _name_taken_or_raise(err)
     tonight_sky.follows(conn)
     _dew_follows(conn, site_id, moved=elevation_m != old["elevation_m"])
+    _frames_follow(request, conn)
     sky_follows(request)
     return site_out(site_row(conn, site_id))
 
@@ -381,6 +394,7 @@ def set_default(
             conn, near=[(row["latitude"], row["longitude"])], homeless=no_home
         )
     tonight_sky.follows(conn)
+    _frames_follow(request, conn)
     sky_follows(request)
     return site_out(site_row(conn, site_id))
 
@@ -402,6 +416,7 @@ def delete_site(
         conn.execute("DELETE FROM sites WHERE id = ?", (site_id,))
         site_requeue.requeue_waiting(conn)
     tonight_sky.follows(conn)
+    _frames_follow(request, conn)
     sky_follows(request)
     return SiteDeleted(site_id=site_id, deleted=True)
 

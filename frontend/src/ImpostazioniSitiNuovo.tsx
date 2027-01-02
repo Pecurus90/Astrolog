@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
+import { useSearchParams } from "react-router"
 
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
@@ -9,7 +10,7 @@ import { api } from "./api/client"
 import type { PlaceOut as Posto } from "./api/tipi"
 import { useScriviSito, useSitoScelto } from "./ImpostazioniSiti"
 import { fuso, Riga } from "./ImpostazioniSitiSito"
-import { coordinataDa, coordinate, numero, t } from "./i18n"
+import { coordinataDa, coordinate, numero, numeroNelCampo, t } from "./i18n"
 import { CercaRotta, TETTO, useCercaPosto } from "./sito"
 
 // How a new site is found: by searching a place name, or by typing coordinates.
@@ -25,6 +26,12 @@ function punto(lat: string, lon: string): { lat: number; lon: number } | null {
     Math.abs(o) <= TETTO.lon
     ? { lat: a, lon: o }
     : null
+}
+
+/** A coordinate of the address as the field writes it; empty when it is no number. */
+function dettaDalla(v: string | null): string {
+  const n = Number(v)
+  return v?.trim() && Number.isFinite(n) ? numeroNelCampo(n) : ""
 }
 
 /** What the point would be as a site: zone, offset, terrain elevation (`GET /places/point`). */
@@ -58,10 +65,13 @@ export function NuovoSito({
   const { elenco } = useSitoScelto()
   // the first site is born home (sites.py)
   const scrivi = useScriviSito(elenco.length === 0)
-  const [per, setPer] = useState<Per>("nome")
+  // from Da confermare: the coordinates its frames say (`&lat=&lon=`)
+  const [indirizzo] = useSearchParams()
+  const [dette] = useState(() => [indirizzo.get("lat"), indirizzo.get("lon")].map(dettaDalla))
+  const [per, setPer] = useState<Per>(dette[0] && dette[1] ? "coord" : "nome")
   const [scelto, setScelto] = useState<Posto | null>(null)
-  const [lat, setLat] = useState("")
-  const [lon, setLon] = useState("")
+  const [lat, setLat] = useState(dette[0] ?? "")
+  const [lon, setLon] = useState(dette[1] ?? "")
   const [nome, setNome] = useState("")
   const [alt, setAlt] = useState<string | null>(null)
   const [preso, setPreso] = useState(false)

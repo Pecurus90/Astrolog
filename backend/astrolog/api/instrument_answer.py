@@ -84,7 +84,8 @@ def answer(
     colour_before = _colour(conn, instrument_id)
     pixel_before = _pixel(conn, instrument_id)
     kind = _kind(conn, instrument_id)  # None: `declare_instrument` raises the LookupError
-    card = edit.model_dump(exclude_none=True)
+    sent = edit.model_dump(exclude_unset=True)
+    card = {k: v for k, v in sent.items() if k != "name" or v is not None}  # null empties
     if kind is not None:
         of_the_kind(kind, card)
     if not gear.declare_instrument(conn, instrument_id, card, now):
@@ -92,7 +93,7 @@ def answer(
     requeued: set[int] = set()
     # The colour also answers for the frames that do not name their filter, requeued only if it
     # changes: "mono" on a camera already treated as mono moves nothing.
-    if edit.camera_type is not None and _colour(conn, instrument_id) != colour_before:
+    if "camera_type" in card and _colour(conn, instrument_id) != colour_before:
         requeued.update(unfiltered_reader.requeue(conn, instrument_id))
     if _pixel(conn, instrument_id) != pixel_before:
         requeued.update(focal_again(conn, instrument_id, now))

@@ -7,6 +7,7 @@ import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import { api, datiOppureRifiuto } from "./api/client"
 import type { InstrumentOnPage as Pezzo } from "./api/tipi"
 import { t, maiuscola } from "./i18n"
+import { percheNo, useLimitiDellaScheda } from "./limitiDellaScheda"
 import { misuraConVirgola } from "./scritto"
 
 /**
@@ -31,6 +32,8 @@ export function NuovoSetup({
   const [camera, setCamera] = useState<number | undefined>()
   const [focale, setFocale] = useState("")
   const mm = misuraConVirgola(focale)
+  const limiti = useLimitiDellaScheda()
+  const sbagliato = percheNo("focal_mm", t("gear.write.focal"), focale, limiti)
   const scrivi = useScrittura(async () => {
     if (ottica === undefined || camera === undefined || mm === undefined) {
       throw new Error("il setup vuole ottica, camera e focale")
@@ -43,9 +46,9 @@ export function NuovoSetup({
   }, onChiudi)
   const perche = scansione
     ? t("gear.write.scanning")
-    : ottica === undefined || camera === undefined || mm === undefined
+    : ottica === undefined || camera === undefined || (mm === undefined && !sbagliato)
       ? t("gear.write.needRig")
-      : ""
+      : sbagliato
   const scelta = (
     kind: "optics" | "camera",
     lab: string,

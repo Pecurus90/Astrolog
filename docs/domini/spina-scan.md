@@ -148,7 +148,8 @@ confrontano sulla chiave come scritta (`written_key`) con la regola delle maiusc
 solo fra cartelle attive: dentro una attiva e' `409 folder_inside` con quella cartella, anche per una
 ritirata che si riaggiunge; intorno ad attive e' `409 folder_contains` con l'elenco (`id`,
 `root_path`, `frames`), finche' `replaces` non nomina esattamente quelle: una aggiunta nel
-frattempo rifa' la domanda. La sonda le dice prima del tasto (`inside`, `holds`). Sostituire, in
+frattempo rifa' la domanda. La sonda le dice prima del tasto (`inside`, `holds`), e dice se e' gia' in elenco
+(`listed`, `test_the_probe_says_a_folder_is_listed_already`) o perche' il percorso si rifiuta. Sostituire, in
 una transazione con la registrazione: ogni cartella dentro la nuova, ritirate comprese, le passa
 posizioni e file della nuova pipeline (stesse righe, stessi frame) col prefisso della
 sottocartella e si ritira; una ritirata intorno alla nuova le rende quelli sotto di lei. Un file

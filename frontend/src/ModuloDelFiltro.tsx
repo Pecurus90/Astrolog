@@ -17,6 +17,7 @@ import { codiceDi } from "./api/motivo"
 import type { components } from "./api/schema"
 import type { Band as Banda, FilterOnPage as Filtro, GearList as Pagina } from "./api/tipi"
 import { type Chiave, numeroNelCampo, t, maiuscola } from "./i18n"
+import { type Limiti, percheNo, useLimitiDellaScheda } from "./limitiDellaScheda"
 import { misuraConVirgola, testo } from "./scritto"
 
 // Body of `PATCH /gear/filters/{id}`: only the changed card fields, or a merge (`merge_into`).
@@ -96,19 +97,26 @@ function bande(b: Bozza): { band: Banda; width_nm: number | null }[] {
 function scritta(prima: Bozza, b: Bozza): Scritta {
   const out: Scritta = {}
   if (b.name !== prima.name && b.name.trim()) out.name = b.name.trim()
-  const marca = b.brand === ALTRA ? testo(b.newBrand) : b.brand || undefined
-  if (marca && marca !== prima.brand) out.brand = marca
-  const modello = testo(b.model)?.trim()
-  if (modello && modello !== prima.model) out.model = modello
+  const marca = b.brand === ALTRA ? testo(b.newBrand) : b.brand
+  if (marca !== undefined && marca !== prima.brand) out.brand = marca || null
+  const modello = b.model.trim()
+  if (modello !== prima.model) out.model = modello || null
   if (JSON.stringify(b.bande) !== JSON.stringify(prima.bande)) out.bands = bande(b)
   if (b.filter_size !== prima.filter_size && b.filter_size) {
     out.filter_size = b.filter_size as NonNullable<Scritta["filter_size"]>
   }
   if (b.mounted !== prima.mounted) out.mounted = daSiNo(b.mounted) ?? null
   if (b.fast_optics !== prima.fast_optics) out.fast_optics = daSiNo(b.fast_optics) ?? null
-  const spessore = misuraConVirgola(b.thickness_mm)
-  if (b.thickness_mm !== prima.thickness_mm && spessore !== undefined) out.thickness_mm = spessore
+  if (b.thickness_mm !== prima.thickness_mm)
+    out.thickness_mm = misuraConVirgola(b.thickness_mm) ?? null
   return out
+}
+
+/** Why the first width or the thickness cannot go; empty: they can. */
+function numeroSbagliato(b: Bozza, limiti: Limiti): string {
+  const larghezze = b.bande.map(([, nm]) => percheNo("width_nm", t("gear.f.width_nm"), nm, limiti))
+  const spessore = percheNo("thickness_mm", t("gear.f.thickness_mm"), b.thickness_mm, limiti)
+  return [...larghezze, spessore].find(Boolean) ?? ""
 }
 
 /** What a filter's form shell takes from its draft, new or not: name and brand, the two counts,
@@ -118,6 +126,7 @@ function gusciDelFiltro(
   b: Bozza,
   metti: (o: Partial<Bozza>) => void,
   formato: Formato,
+  limiti: Limiti,
 ) {
   const metteBanda = (i: number, j: 0 | 1, v: string) =>
     metti({
@@ -159,7 +168,7 @@ function gusciDelFiltro(
     onNuovaMarca: (v: string) => metti({ newBrand: v }),
     chi: { scritti: [b.name, marca, b.model].filter((x) => x.trim()).length, di: 3 },
     tecnici: { scritti: scritte + tec, di: b.bande.length + 4 },
-    manca: scritte === 0 ? t("gear.write.needBand") : "",
+    manca: scritte === 0 ? t("gear.write.needBand") : numeroSbagliato(b, limiti),
     campiChi: (
       <CampoDelModulo
         id={`${base}-model`}
@@ -274,6 +283,7 @@ export function ModuloDelFiltro({
 }: { filtro: Filtro } & DaPagina) {
   const [prima] = useState(() => iniziale(f))
   const { b, setB, metti } = useBozza(prima)
+  const limiti = useLimitiDellaScheda()
   const unibili = pagina.filters.filter((o) => f.mergeable_into.includes(o.id))
   const { unione, campi: unisci } = useUnione(prima, setB, unibili)
   const verso = unibili.find((o) => String(o.id) === unione)
@@ -290,7 +300,7 @@ export function ModuloDelFiltro({
   )
   return (
     <ModuloDellaRiga
-      {...gusciDelFiltro(base, b, metti, formato)}
+      {...gusciDelFiltro(base, b, metti, formato, limiti)}
       titolo={f.name}
       disco={tintaDi(f.passband ?? undefined)}
       pagina={pagina}
@@ -329,6 +339,7 @@ export function NuovoFiltro({
   onChiudi: () => void
 }) {
   const { b, metti } = useBozza(VUOTO)
+  const limiti = useLimitiDellaScheda()
   const scrivi = useScrittura(
     () =>
       datiOppureRifiuto(
@@ -342,7 +353,7 @@ export function NuovoFiltro({
   const chiave = [...new Set(bande(b).map((x) => x.band))].sort().join("+")
   return (
     <ModuloDellaRiga
-      {...gusciDelFiltro("aggiungi", b, metti, formato)}
+      {...gusciDelFiltro("aggiungi", b, metti, formato, limiti)}
       titolo={t("gear.write.add.title")}
       disco={tintaDi(pagina.band_passbands[chiave])}
       pagina={pagina}

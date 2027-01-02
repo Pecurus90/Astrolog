@@ -1,5 +1,5 @@
 import { useContext } from "react"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 
 import { Avviso } from "./componenti/Avviso"
 import { FormatoConf, statoDi } from "./ConfermareGuscio"
@@ -59,6 +59,8 @@ function RigaLuoghi({
   const scelto = posto.candidates.find((c) => c.id === (risposta?.site_id ?? data?.id))
   const dove = coordinate(posto.latitude, posto.longitude)
   const senzaSiti = posto.candidates.length === 0
+  // the new site's card opens on these coordinates: its frames find it by themselves
+  const nuovoSito = `/impostazioni/siti?sito=nuovo&lat=${posto.latitude}&lon=${posto.longitude}`
   const domanda = t("review.unclear.question", { posto: dove })
   return (
     <Domanda
@@ -98,7 +100,7 @@ function RigaLuoghi({
             segno="?"
             titolo={t("review.unclear.noSites")}
             azione={t("action.openSettings")}
-            onAzione={() => void vaiA("/impostazioni/siti")}
+            onAzione={() => void vaiA(nuovoSito)}
           />
         ) : (
           <Risposte
@@ -115,6 +117,11 @@ function RigaLuoghi({
               ),
             )}
           />
+        )}
+        {!senzaSiti && (
+          <Link className="al-bottone al-bottone--contorno" to={nuovoSito}>
+            {t("sites.add")}
+          </Link>
         )}
       </Parte>
     </Domanda>

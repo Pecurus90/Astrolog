@@ -24,7 +24,7 @@ import {
   statoDi,
 } from "./ConfermareGuscio"
 import { DomandaAperta, UnCaso, fuocoSu } from "./Domanda"
-import { useGesto } from "./Scansiona"
+import { useGesto, useStato } from "./Scansiona"
 import { SezioneStessoPezzo } from "./SezioneStessoPezzo"
 import { SezioneAttrezzatura } from "./SezioneAttrezzatura"
 import { SezioneFiltri } from "./SezioneFiltri"
@@ -156,6 +156,16 @@ function LaPagina({ formato }: { formato: Formato }) {
   }, [])
 
   const pagina = useRevisione()
+  const lavoro = useStato().data?.worker
+  const finita = lavoro?.ended_at ?? null
+  // `fine`: the last end known at Applica; `letta`: the page's reading when the new end came
+  const [attesa, setAttesa] = useState<{ fine: string | null; letta: number | null } | null>(null)
+  const daCapo = () => {
+    setScelta(undefined)
+    setFuoriCaso(undefined)
+    setRiaperte([])
+    setGiro((g) => g + 1)
+  }
   const pronta = pagina.isSuccess
   const meta = hash ? hash.slice(1) : chiesta ? SEZIONI[chiesta].ancora : null
   useEffect(() => {
@@ -187,18 +197,29 @@ function LaPagina({ formato }: { formato: Formato }) {
       }
       return data
     },
-    onSuccess: async () => {
+    onSuccess: async (fatto) => {
       // Le risposte mandate non restano in mano: la pagina si rilegge, e cio' che si vede e' cio'
       // che il database dice adesso. Si svuota **dopo** la rilettura: prima, le sezioni rimontate
       // ripartirebbero dalla pagina vecchia.
       await cache.invalidateQueries({ queryKey: ["review"] })
       setAccumulo(VUOTO)
-      setScelta(undefined)
-      setFuoriCaso(undefined)
-      setRiaperte([])
-      setGiro((g) => g + 1)
+      daCapo()
+      // the frames are still being redone: the status is asked now, and its end reads the page again
+      if (fatto.run_started) {
+        setAttesa({ fine: finita, letta: null })
+        void cache.invalidateQueries({ queryKey: ["pipeline"] })
+      }
     },
   })
+  // The work an Applica started has ended: what was read meanwhile was half done. Once the page is
+  // read again its sections start over, unless an answer is already in hand.
+  // While it runs `ended_at` is still the run before: no end yet.
+  if (attesa && lavoro?.state !== "running" && finita !== attesa.fine && attesa.letta === null)
+    setAttesa({ ...attesa, letta: pagina.dataUpdatedAt })
+  else if (attesa?.letta && pagina.dataUpdatedAt !== attesa.letta) {
+    setAttesa(null)
+    if (Object.values(accumulo).every((r) => Object.keys(r).length === 0)) daCapo()
+  }
 
   if (pagina.isPending) {
     return (

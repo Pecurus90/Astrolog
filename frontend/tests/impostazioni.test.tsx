@@ -323,6 +323,35 @@ describe("Cartelle", () => {
     expect(within(carta).queryByText("Aggiunta non riuscita.")).toBeNull()
   })
 
+  const guarda = async (percorso: string, sonda: { stato: number; corpo: unknown }) => {
+    await app({ "POST /api/v1/folders/probe": sonda })
+    const carta = await vaiAlleCartelle()
+    const campo = within(carta).getByRole("textbox", { name: "Percorso della cartella" })
+    fireEvent.change(campo, { target: { value: percorso } })
+    fireEvent.keyDown(campo, { key: "Enter" })
+    return carta
+  }
+
+  it("una cartella gia' in elenco lo dice alla verifica, senza offrire di aggiungerla", async () => {
+    const carta = await guarda("D:\\Astro\\2025", {
+      stato: 200,
+      corpo: { root_path: "D:\\Astro\\2025", reachable: true, listed: true, fits_count: 3, complete: true, moved_from: null, moved_check: "none", inside: null, holds: [] },
+    })
+    expect(await within(carta).findByText("Cartella già registrata")).toBeDefined()
+    expect(within(carta).queryByRole("button", { name: "Aggiungi cartella" })).toBeNull()
+  })
+
+  it.each([
+    ["path_not_absolute", "Serve il percorso intero, come C:\\Foto o /volume1/foto."],
+    ["path_device", "Il percorso contiene un nome non valido."],
+    ["path_is_system", "Cartella di sistema: scegli quella delle foto."],
+    ["path_outside_data_root", "Fuori dalla cartella dei dati: scegli dall'elenco."],
+    ["sconosciuto", "Verifica non riuscita."],
+  ])("un percorso rifiutato dice perche': %s", async (code, parole) => {
+    const carta = await guarda("foto", { stato: 422, corpo: { detail: { code, path: "foto" } } })
+    expect(await within(carta).findByText(parole)).toBeDefined()
+  })
+
   it("Sposta si chiude con Annulla, senza scrivere", async () => {
     await app()
     const carta = await vaiAlleCartelle()

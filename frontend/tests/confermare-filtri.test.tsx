@@ -56,6 +56,7 @@ function aperta(pagina: unknown = PAGINA) {
     "/api/v1/review": { stato: 200, corpo: pagina },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "/api/health": { stato: 200, corpo: SALUTE },
+    "GET /api/v1/gear/ranges": { stato: 200, corpo: { focal_mm: [1, 200000], width_nm: [0.01, 2000] } },
   })
 }
 
@@ -220,6 +221,10 @@ describe("Da confermare -- i filtri", () => {
     // una larghezza che non e' un numero non parte vuota: la risposta aspetta
     fireEvent.change(within(h).getByLabelText("SII, in nm"), { target: { value: "stretto" } })
     applicaSpento()
+    // nor one past its range, and the field says the range
+    fireEvent.change(within(h).getByLabelText("SII, in nm"), { target: { value: "3000" } })
+    applicaSpento()
+    expect(within(h).getByText(/^SII, in nm.*2000/)).toBeDefined()
     fireEvent.change(within(h).getByLabelText("SII, in nm"), { target: { value: "" } })
     applicaAcceso()
     // la banda tolta: di nuovo a meta'

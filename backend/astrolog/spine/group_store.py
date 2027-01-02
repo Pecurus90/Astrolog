@@ -14,11 +14,16 @@ from ..site_of import Site
 _FRAME = "SELECT id, date_obs, object_id, rig_id, site_lat, site_lon FROM frames WHERE id = ?"
 # Records the time zone a night is now cut in, by night id.
 _RECUT = "UPDATE nights SET cut_tz = ? WHERE id = ?"
-# Deletes nights no session or frame holds, unless declared and cut in their site's zone.
+# A frame still to be put in a night.
+_NO_NIGHT = "night_id IS NULL"
+# Deletes nights no session or frame holds. A declared one, cut in its site's zone, waits while a
+# frame near its date has no night yet: it may be on its way back.
 _DROP_EMPTY_NIGHTS = (
-    "DELETE FROM nights"
+    "DELETE FROM nights"  # noqa: S608 - our constant
     " WHERE (site_source != 'declared' OR (cut_tz IS NOT NULL AND cut_tz IS NOT"
-    " (SELECT s.timezone FROM sites s WHERE s.id = nights.site_id)))"
+    " (SELECT s.timezone FROM sites s WHERE s.id = nights.site_id))"
+    f" OR NOT EXISTS (SELECT 1 FROM frames w WHERE w.{_NO_NIGHT} AND (w.local_night IS NULL"
+    " OR abs(julianday(w.local_night) - julianday(nights.night_date)) <= 1)))"
     " AND id NOT IN (SELECT night_id FROM sessions)"
     " AND id NOT IN (SELECT night_id FROM frames WHERE night_id IS NOT NULL)"
 )
@@ -164,6 +169,6 @@ def drop_empty_sessions(conn: sqlite3.Connection) -> int:
 
 
 def drop_empty_nights(conn: sqlite3.Connection) -> int:
-    """A night the user declared stays while empty, its frames may wait for another stage; unless
+    """A night the user declared stays while empty and a frame may still come back to it; unless
     cut with a zone its site no longer has: that cut is wrong, the answer lives in declarations."""
     return conn.execute(_DROP_EMPTY_NIGHTS).rowcount

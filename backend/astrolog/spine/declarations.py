@@ -118,6 +118,8 @@ def filters_changed(conn: sqlite3.Connection, now: str | None = None) -> None:
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
 
+# Forgets every answer on a setup.
+_FORGET_RIG = "DELETE FROM declarations WHERE entity_type = ? AND entity_key = ?"
 # Forgets every header spelling tied to a filter.
 _FORGET_FILTER = "DELETE FROM header_aliases WHERE kind = 'filter' AND target_key = ?"
 # Points a kind's header spellings at a new name.
@@ -338,6 +340,13 @@ def name_keyed_rigs(conn: sqlite3.Connection) -> set[str]:
     """Every setup key that some name-keyed answer or derived row still uses."""
     tables = [t for t, cs in (NAME_KEYED | NAME_KEYED_DERIVED).items() if "rig_key" in cs]
     return {r[0] for t in tables for r in conn.execute(f"SELECT rig_key FROM {t}")}  # noqa: S608
+
+
+def forget_rig(conn: sqlite3.Connection, key: str) -> None:
+    """Every answer on a setup that goes: its card's declarations and what hangs on its key."""
+    conn.execute(_FORGET_RIG, (EntityType.RIG, key))
+    for table in (t for t, cs in (NAME_KEYED | NAME_KEYED_DERIVED).items() if "rig_key" in cs):
+        conn.execute(f"DELETE FROM {table} WHERE rig_key = ?", (key,))  # noqa: S608
 
 
 def follow_key(conn: sqlite3.Connection, column: str, old: str, new: str) -> None:

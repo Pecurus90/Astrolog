@@ -4,13 +4,16 @@ siti. Le regole stanno in `spine/site_requeue.py` e in `docs/domini/sito.md`.
 """
 
 import sqlite3
+from types import SimpleNamespace
 
 from astrolog import place, site_of
+from astrolog.api import sites as sites_api
+from astrolog.api import work
 from astrolog.db.connect import connect
 from astrolog.spine import backup
 from astrolog.spine import declarations as decl
-from astrolog.spine.stages import mark_pending, set_status
-from conftest import insert_frame
+from astrolog.spine.stages import StageName, mark_pending, set_status
+from conftest import insert_frame, wait_until
 from test_sites import _notte, create
 
 
@@ -51,6 +54,63 @@ def test_declaring_a_site_puts_the_waiting_frames_back_in_the_queue(client_vuoto
     with connect(client_vuoto.app.state.db_path) as conn:
         frame = _in_attesa(conn, "site_unclear")
     create(client_vuoto, name="Montagna", latitude=45.6, longitude=11.667)
+    assert _stato_di(client_vuoto, frame) == "pending"
+
+
+def _pronto(client, coord):
+    """Un frame che aspetta solo il suo sito: tutto il resto e' fatto."""
+    with connect(client.app.state.db_path) as conn:
+        frame = _in_attesa(conn, "site_unclear", coord=coord)
+        oggetto = conn.execute(
+            "INSERT INTO objects(created_at) VALUES('now') RETURNING id"
+        ).fetchone()[0]
+        conn.execute("UPDATE frames SET object_id = ? WHERE id = ?", (oggetto, frame))
+        for stage in ("normalize", "identify"):
+            set_status(conn, frame, stage, "done")
+    return frame
+
+
+def _sito_della_notte(client, frame):
+    with connect(client.app.state.db_path) as conn:
+        r = conn.execute(
+            "SELECT s.name FROM frames f JOIN nights n ON n.id = f.night_id"
+            " JOIN sites s ON s.id = n.site_id WHERE f.id = ?",
+            (frame,),
+        ).fetchone()
+    return r and r[0]
+
+
+def test_a_site_declared_gives_its_frames_their_night_without_a_scan(client_vuoto, offline):
+    """Prima restavano in coda fino alla scansione dopo, «Scansione in corso, 99%»."""
+    create(client_vuoto)
+    frame = _pronto(client_vuoto, (45.6, 11.667))
+    monte = create(client_vuoto, name="Montagna", latitude=45.6, longitude=11.667)["id"]
+    assert wait_until(lambda: _sito_della_notte(client_vuoto, frame) == "Montagna")
+    # spostato lontano, quei frame tornano una domanda; rimesso li', la notte torna
+    r = client_vuoto.patch(f"/api/v1/sites/{monte}", json={"latitude": 46.6})
+    assert r.status_code == 200, r.text
+    assert wait_until(lambda: _sito_della_notte(client_vuoto, frame) is None)
+    client_vuoto.patch(f"/api/v1/sites/{monte}", json={"latitude": 45.6})
+    assert wait_until(lambda: _sito_della_notte(client_vuoto, frame) == "Montagna")
+
+
+def test_each_site_gesture_starts_the_grouping_only_with_frames_to_group(
+    client_vuoto, offline, monkeypatch
+):
+    partiti = []
+    monkeypatch.setattr(sites_api.work, "soon", lambda _s, stages: partiti.append(stages))
+    casa = create(client_vuoto)["id"]
+    lontano = create(client_vuoto, name="Montagna", latitude=46.6, longitude=12.0)["id"]
+    assert partiti == []
+    with connect(client_vuoto.app.state.db_path) as conn:
+        frame = _in_attesa(conn, "site_no_timezone")
+    for gesto in (
+        lambda: client_vuoto.post(f"/api/v1/sites/{lontano}/default"),
+        lambda: client_vuoto.patch(f"/api/v1/sites/{casa}", json={"name": "Casa mia"}),
+        lambda: client_vuoto.delete(f"/api/v1/sites/{casa}"),
+    ):
+        assert gesto().status_code == 200
+        assert partiti.pop() == {StageName.GROUP}
     assert _stato_di(client_vuoto, frame) == "pending"
 
 
@@ -224,6 +284,17 @@ def test_a_restore_that_moves_a_site_drops_the_keep_of_the_old_place(conn):
     backup.restore(conn, _dal_file(latitude=45.6, longitude=11.667, sky_dismissed=4))
     backup.restore(conn, _dal_file(latitude=46.3, longitude=11.667))
     assert conn.execute("SELECT COUNT(*) FROM site_sky_dismissed").fetchone()[0] == 0
+
+
+def test_soon_tries_again_only_behind_the_job_that_runs(monkeypatch):
+    asked, behind, free = [], [], iter([False, True, True])
+    monkeypatch.setattr(work, "after", lambda *args: asked.append(args) or next(free))
+    state = SimpleNamespace(behind=SimpleNamespace(submit=behind.append))
+    work.soon(state, {StageName.GROUP})
+    assert len(behind) == 1
+    behind.pop()()
+    assert asked == [(state, {StageName.GROUP})] * 2
+    assert behind == []
 
 
 def test_a_restore_that_moves_home_takes_along_the_nights_the_app_assigned(conn):

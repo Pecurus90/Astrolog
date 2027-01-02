@@ -5589,7 +5589,6 @@ limiti	frontend/src/FramePerFrame.tsx	complexity Function 'nota' has a complexit
 limiti	frontend/src/FramePerFrameDati.ts	complexity Arrow function has a complexity of N
 limiti	frontend/src/GruppoDellAttrezzatura.tsx	complexity Function 'Uso' has a complexity of N
 limiti	frontend/src/ImpostazioniCartelle.tsx	complexity Function 'Aggiungi' has a complexity of N
-limiti	frontend/src/ImpostazioniCartelle.tsx	complexity Function 'esitoDellaSonda' has a complexity of N
 limiti	frontend/src/ImpostazioniRiconoscitore.tsx	complexity Function 'CartaASTAP' has a complexity of N
 limiti	frontend/src/ImpostazioniRiconoscitore.tsx	complexity Function 'esitoDelPercorso' has a complexity of N
 limiti	frontend/src/ImpostazioniScansione.tsx	complexity Function 'CartaScansione' has a complexity of N

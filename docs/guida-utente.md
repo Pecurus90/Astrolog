@@ -198,7 +198,8 @@ e l'altezza degli oggetti; gli altri servono alle uscite. Se i tuoi file non dic
 dell'ASIAIR, altezza, Luna e cielo di quei frame si calcolano dal sito della loro notte, se no dal predefinito: se
 cambi sito alla notte, o cambi predefinito, l'app li rifa' da sola. Di ognuno puoi modificare nome,
 coordinate e cielo (*Modifica*), impostarlo come predefinito (*Imposta come predefinito*), o
-eliminarlo (*Elimina il sito*). **Il cielo si corregge quando vuoi**:
+eliminarlo (*Elimina il sito*). Prima di cambiare il predefinito la pagina ti avvisa: le notti senza coordinate
+passano al sito nuovo. Dopo ogni modifica ai siti le notti si rifanno da sole. **Il cielo si corregge quando vuoi**:
 cambia davvero -- un lampione nuovo, un quartiere che spegne di notte -- e prima lo sceglievi una
 volta al primo avvio e restava li'. Se non sai che cielo hai, lo lasci in bianco: il sito funziona
 lo stesso, quello che manca e' il confronto fra una notte e l'altra quando cambi posto.
@@ -1566,7 +1567,8 @@ vince sui file: resta anche quando l'archivio viene riletto. Se due righe sono l
 scritto in due modi, nella scheda scegli *Unisci a*: la tendina offre solo quelli dello
 stesso tipo. Lo stesso vale per i filtri, con *Modifica* accanto al filtro (nome, marca, modello,
 le bande con la loro larghezza, la misura, lo spessore, o *Unisci a*), e un setup lo chiami come
-vuoi con *Rinomina*.
+vuoi con *Rinomina*. Un campo che svuoti torna vuoto; un numero impossibile non si salva, e la scheda dice fin dove
+arriva. Un setup scritto a mano, senza frame e fuori dai progetti, lo elimini da *Rinomina*.
 
 La scheda ha due parti: *nome e modello* e *dati tecnici*, ognuna col conto di quanti campi hai
 scritto. Accanto a ogni campo leggi da dove viene: *dai file* se l'ha scritto il tuo programma,
@@ -1802,7 +1804,8 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
   mentre lavora possono essere indietro di un passo, e se la fermi a meta' lettura restano indietro
   finche' non riparte. La tua risposta invece si vede subito.
 - **Frame senza sito.** Dei frame ripresi a coordinate che non cadono in nessuno dei tuoi siti dici
-  **da quale sito** vengono: te li propone dal piu' vicino, ma non ne sceglie uno. Accanto vedi le
+  **da quale sito** vengono: te li propone dal piu' vicino, ma non ne sceglie uno; se non e' nessuno di quelli,
+  *+ Aggiungi sito* apre un sito nuovo con quelle coordinate. Accanto vedi le
   **notti** di quei frame, per ricordarti dov'eri: il fuso e' quello delle coordinate -- quando
   avrai risposto sara' quello del sito che scegli, e per una posa vicino a mezzogiorno le due date
   possono non coincidere.

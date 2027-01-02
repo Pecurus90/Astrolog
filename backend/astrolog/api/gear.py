@@ -12,6 +12,7 @@ from ..units import MOON_DIAMETER_DEG
 from ..vocab.filters import band_passbands
 from . import instrument_answer
 from .deps import get_db
+from .gear_ranges import RANGES, Ends
 from .models_gear import GearList
 
 router = APIRouter(prefix="/api/v1", tags=["gear"])
@@ -62,6 +63,13 @@ def gear_list(conn: sqlite3.Connection = Depends(get_db)) -> GearList:
             "band_passbands": band_passbands(),
         }
     )
+
+
+@router.get("/gear/ranges", response_model=dict[str, Ends])
+def gear_ranges() -> dict[str, Ends]:
+    """The lowest and highest number each field of a card takes, ends included: what the writes
+    refuse, for the form to say before. A fixed list, not paged."""
+    return RANGES
 
 
 def _holds(rig: dict[str, Any], kind: str) -> bool:

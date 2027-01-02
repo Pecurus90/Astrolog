@@ -178,6 +178,14 @@ describe("Da confermare -- da quale sito", () => {
     expect(riga(sezione, "46,1000 N - 12,0000 E").textContent).not.toMatch(/dal sito predefinito/)
   })
 
+  it("nessuno dei siti e' quello: se ne aggiunge uno, con le coordinate gia' scritte", async () => {
+    aperta()
+    const posto = riga(await vaiASezione(/frame senza sito/i), "45,8500 N - 11,5800 E")
+    fireEvent.click(within(posto).getByRole("link", { name: "+ Aggiungi sito" }))
+    await waitFor(() => expect(window.location.pathname).toBe("/impostazioni/siti"))
+    expect(window.location.search).toBe("?sito=nuovo&lat=45.85&lon=11.58")
+  })
+
   it("senza nessun sito non si risponde: lo dice, e porta alle Impostazioni", async () => {
     aperta(daConfermare({ to_confirm: 1, unclear: [postoIgnoto({ key: "45.85,11.58", latitude: 45.85, longitude: 11.58, frames: 3 })] }))
     const posto = riga(await vaiASezione(/frame senza sito/i), "45,8500 N - 11,5800 E")

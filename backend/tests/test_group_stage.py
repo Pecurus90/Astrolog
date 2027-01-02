@@ -13,7 +13,8 @@ from astrolog import place
 from astrolog.place import coordinates_key
 from astrolog.spine import declarations as decl
 from astrolog.spine import group, site_requeue
-from astrolog.spine.stages import invalidate
+from astrolog.spine.stages import StageName, invalidate
+from conftest import insert_frame
 from group_bench import (
     ARIZONA,
     ROMA,
@@ -402,9 +403,26 @@ def test_a_night_the_user_declared_survives_an_empty_pass(archivio):
         " VALUES(?, '2024-05-17', 'declared', 'now')",
         (casa,),
     )
+    insert_frame(archivio, "in viaggio", local_night="2024-05-18")  # ancora senza notte
     corri(archivio)
     rimaste = archivio.execute("SELECT site_source FROM nights").fetchall()
     assert [r["site_source"] for r in rimaste] == ["declared"]
+
+
+@pytest.mark.parametrize("altrove", [None, "2024-05-20", "2024-05-16"])
+def test_an_answer_changed_leaves_no_empty_night_behind(archivio, altrove):
+    """Le coordinate passano da un sito a un altro: la notte del primo, rimasta vuota, se ne va;
+    un frame senza notte di altri giorni non la tiene."""
+    _, f = _declared_at_shelter(archivio, "2024-05-18T20:00:00Z")
+    if altrove:
+        insert_frame(archivio, "altrove", local_night=altrove)
+    decl.declare_coordinates(archivio, coordinates_key(*VICINO), ROMA[0])
+    invalidate(archivio, [f], StageName.GROUP)
+    corri(archivio)
+    notti = archivio.execute(
+        "SELECT s.name, n.id FROM nights n JOIN sites s ON s.id = n.site_id"
+    ).fetchall()
+    assert [(r[0], r[1]) for r in notti] == [(ROMA[0], notte_di(archivio, f)["id"])]
 
 
 def _declared_at_shelter(archivio, quando):

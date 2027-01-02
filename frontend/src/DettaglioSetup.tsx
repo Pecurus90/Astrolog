@@ -5,6 +5,7 @@ import { gesto } from "./componenti/gesto"
 import { Icona } from "./componenti/Icona"
 import { CampoDelModulo, Modulo, TestoDelModulo } from "./componenti/Modulo"
 import type { Formato } from "./componenti/Tema"
+import { EliminaDelModulo } from "./EliminaDelModulo"
 import { FiltriDelSetup } from "./FiltriDelSetup"
 import { MancaAlPiano } from "./MancaAlPiano"
 import { PartiDelSetup, type Parte } from "./PartiDelSetup"
@@ -218,19 +219,27 @@ function Carta({
         </ul>
       </div>
       {aperto && (
-        <Rinomina setup={r} nome={nome} formato={formato} onChiudi={() => onApri(false)} />
+        <Rinomina
+          pagina={pagina}
+          setup={r}
+          nome={nome}
+          formato={formato}
+          onChiudi={() => onApri(false)}
+        />
       )}
     </section>
   )
 }
 
-// Form that renames a setup; an empty name is refused.
+// Form that renames a setup, or deletes one without frames; an empty name is refused.
 function Rinomina({
+  pagina,
   setup,
   nome,
   formato,
   onChiudi,
 }: {
+  pagina: Pagina
   setup: Setup
   nome: string
   formato: Formato
@@ -238,6 +247,9 @@ function Rinomina({
 }) {
   const [scritto, setScritto] = useState(setup.name ?? "")
   const pulito = scritto.trim()
+  const [nonEliminato, setNonEliminato] = useState<string | null>(null)
+  // frames keep a rig: only one without them, written by hand, can go
+  const senzaFrame = setup.counted && !setup.integration_s && !setup.untimed
   const scrivi = useScrittura(
     () =>
       datiOppureRifiuto(
@@ -254,10 +266,28 @@ function Rinomina({
       titolo={t("gear.write.rig.title", { nome })}
       formato={formato}
       dentro
-      errore={rifiutoDetto(scrivi.error)}
+      errore={nonEliminato ?? rifiutoDetto(scrivi.error)}
       salva={{ onSalva: () => scrivi.mutate(), occupato: scrivi.isPending, spento: pulito === "" }}
       onAnnulla={onChiudi}
       {...(pulito === "" ? { perche: t("gear.write.needName") } : {})}
+      elimina={
+        senzaFrame && (
+          <EliminaDelModulo
+            nome={nome}
+            pagina={pagina}
+            rifiuto={null}
+            inSetup={[]}
+            scansione={false}
+            salvando={scrivi.isPending}
+            unisci={null}
+            elimina={() =>
+              api.DELETE("/api/v1/gear/rigs/{rig_id}", { params: { path: { rig_id: setup.id } } })
+            }
+            onFatto={onChiudi}
+            onErrore={setNonEliminato}
+          />
+        )
+      }
     >
       <CampoDelModulo id={id} etichetta={t("ui.word.name")} largo>
         <TestoDelModulo id={id} valore={scritto} onValore={setScritto} />

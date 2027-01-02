@@ -18,6 +18,8 @@ import { provaDeiSoggetti } from "./Soggetti"
 import type { components } from "./api/schema"
 import type { FilterCandidate as Mio } from "./api/tipi"
 import { type Chiave, numero, numeroNelCampo, t, maiuscola } from "./i18n"
+import { percheNo, useLimitiDellaScheda } from "./limitiDellaScheda"
+import { numeroScritto } from "./scritto"
 
 // a number as a form field writes it, empty when missing
 const campoDa = (n: number | null | undefined) => (n == null ? "" : numeroNelCampo(n))
@@ -173,6 +175,8 @@ function RigaAttrezzatura({
 }) {
   const [mano, setMano] = useState<Mano>(() => partenza(scheda, risposta, setups, ottiche))
   const [toccate, setToccate] = useState<readonly Parte[]>(() => toccateDi(scheda, risposta))
+  const limiti = useLimitiDellaScheda()
+  const focaleNo = (m: Mano) => percheNo("focal_mm", t("ui.word.focalMm"), m.focale, limiti)
   const sens = sensore(scheda.width_px, scheda.height_px, scheda.pixel_um)
   const titolo = scheda.camera ?? scheda.telescope ?? sens ?? t("review.gear.unnamed")
 
@@ -180,9 +184,9 @@ function RigaAttrezzatura({
   const diCamera = (m: Mano): Partial<Risposta> | null => {
     if (m.camera === null) return null
     if (m.camera !== ALTRA) return { rig_id: Number(m.camera) }
-    const focale = Number(m.focale.replace(",", "."))
-    // una camera senza la sua focale il backend la rifiuta, e con lei tutto l'Applica
-    if (m.nome.trim() === "" || !Number.isFinite(focale) || focale <= 0) return null
+    const focale = numeroScritto(m.focale)
+    // una camera senza la sua focale, o con una impossibile, il backend la rifiuta con tutto l'Applica
+    if (m.nome.trim() === "" || focale === undefined || focaleNo(m)) return null
     return {
       camera: m.nome.trim(),
       focal_mm: focale,
@@ -308,9 +312,11 @@ function RigaAttrezzatura({
           valore: mano.focale,
           onValore: (focale) => cambia("camera", { focale }),
           numerico: true,
-          ...(scheda.focal_suggested !== null && scheda.optics
-            ? { aiuto: t("review.gear.focal.proposed", { ottica: scheda.optics }) }
-            : {}),
+          ...(focaleNo(mano)
+            ? { aiuto: focaleNo(mano) }
+            : scheda.focal_suggested !== null && scheda.optics
+              ? { aiuto: t("review.gear.focal.proposed", { ottica: scheda.optics }) }
+              : {}),
         },
         // con la parte Ottica accanto, l'ottica si dice li': due campi per la stessa cosa no
         ...(scheda.asks_optics

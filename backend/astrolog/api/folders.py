@@ -128,11 +128,13 @@ def probe(
     outer, held = _overlaps(conn, canonical)
     inside = None if outer is None else _overlapping(conn, outer)
     holds = [_overlapping(conn, r) for r in held]
+    listed = _listed(conn, canonical)
     if not root_readable(canonical):
         return ProbeOut(
             root_path=canonical,
             inside=inside,
             holds=holds,
+            listed=listed,
             reachable=False,
             fits_count=None,
             complete=None,
@@ -146,12 +148,21 @@ def probe(
         root_path=canonical,
         inside=inside,
         holds=holds,
+        listed=listed,
         reachable=True,
         fits_count=len(seen.found) + len(seen.online_only),
         complete=not (seen.unvisited or seen.unreachable),
         moved_from=moved_from,
         moved_check=check,
     )
+
+
+def _listed(conn: sqlite3.Connection, root: str) -> bool:
+    """Whether `root` is an active folder already. A file there: no."""
+    try:
+        return roots.listed(conn, root)
+    except NotADirectoryError:
+        return False
 
 
 def _overlaps(conn: sqlite3.Connection, root: str) -> tuple[roots.Root | None, list[roots.Root]]:

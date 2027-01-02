@@ -13,8 +13,13 @@ from .models_weather import SkyBandOut
 
 # The plugin's words are its contract (par. 6): the code reads English, the wire Italian.
 _WIRE = ConfigDict(populate_by_name=True, serialize_by_alias=True)
-# Minutes and seconds are never negative; a written 0 says "this setup has no such step".
-_TIME = Field(default=None, ge=0)
+# Seconds and minutes of a step, never negative; a written 0 says "this setup has no such step".
+# Past an hour a step, three the flip, a day between two autofocus: a typo that empties the plan.
+_LONGEST_S, _LONGEST_MIN, _DAY_H = 3600, 180, 24  # [T] guards against typos
+# seconds of a step of the night
+_TIME = Field(default=None, ge=0, le=_LONGEST_S)
+# minutes around the meridian flip
+_MINUTES = Field(default=None, ge=0, le=_LONGEST_MIN)
 # An offset past three hours would move the night to another event: the event is the choice.
 _OFFSET = Field(default=None, ge=-180, le=180)  # [D notte-col-plugin.md par. 5: within 3 h]
 # Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a
@@ -44,21 +49,27 @@ class NightSetupIn(BaseModel):
     park_s: float | None = _TIME
     close_s: float | None = _TIME
     warm_s: float | None = _TIME
-    slew_s: float | None = Field(default=None, ge=0, description="Puntamento e centratura.")
+    slew_s: float | None = Field(
+        default=None, ge=0, le=_LONGEST_S, description="Puntamento e centratura."
+    )
     focus_s: float | None = _TIME
     filter_s: float | None = _TIME
-    dither_s: float | None = Field(default=None, ge=0, description="Dither col settle.")
+    dither_s: float | None = Field(
+        default=None, ge=0, le=_LONGEST_S, description="Dither col settle."
+    )
     download_s: float | None = _TIME
     focus_every_h: float | None = Field(
-        default=None, ge=0, description="Un autofocus ogni; 0: mai."
+        default=None, ge=0, le=_DAY_H, description="Un autofocus ogni; 0: mai."
     )
     flip_s: float | None = _TIME
     panel_s: float | None = _TIME
-    flat_s: float | None = Field(default=None, ge=0, description="Flat di un filtro.")
+    flat_s: float | None = Field(
+        default=None, ge=0, le=_LONGEST_S, description="Flat di un filtro."
+    )
     flat_on: bool | None = Field(default=None, description="'Flat a fine notte'.")
-    flip_pause_min: float | None = _TIME
-    flip_after_min: float | None = _TIME
-    flip_max_min: float | None = _TIME
+    flip_pause_min: float | None = _MINUTES
+    flip_after_min: float | None = _MINUTES
+    flip_max_min: float | None = _MINUTES
     winter_temp_c: float | None = Field(
         default=None,
         ge=_COLDEST_C,

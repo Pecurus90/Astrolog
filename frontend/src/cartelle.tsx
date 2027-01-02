@@ -27,6 +27,16 @@ export function useSfoglia(
   })
 }
 
+// text key for each reason the backend refuses a path written
+const RIFIUTI_PERCORSO: Record<string, Chiave> = {
+  path_not_absolute: "folders.path.notAbsolute",
+  path_invalid: "folders.path.invalid",
+  path_device: "folders.path.invalid",
+  path_admin_share: "folders.path.adminShare",
+  path_outside_data_root: "folders.path.outside",
+  path_is_system: "folders.path.system",
+}
+
 // text key for each reason the backend refuses moving a registered folder
 export const RIFIUTI_SPOSTA: Record<string, Chiave> = {
   not_the_same_folder: "folders.move.notSame",
@@ -47,6 +57,27 @@ export async function sposta(id: number, percorso: string): Promise<Chiave | und
  *  pages: never the path as typed. */
 export const percorsoDellaSonda = (c: ReturnType<typeof useCartelle>): string =>
   c.vista?.root_path ?? ""
+
+/** What stops a folder, same on both pages: listed already, a path refused with its reason, a
+ *  registration that failed (`nonAggiunta`), a place that does not answer. */
+export function esitoDelRifiuto(
+  c: ReturnType<typeof useCartelle>,
+  nonAggiunta: Chiave,
+): ContenutoAvviso | null {
+  if (c.rotto === "registrata")
+    return {
+      segno: "!",
+      titolo: t("folders.move.foundTitle"),
+      testo: t("settings.folders.already", { percorso: percorsoDellaSonda(c) }),
+    }
+  if (c.rotto) return { segno: "!", titolo: t((c.rotto === "guarda" && c.perche) || nonAggiunta) }
+  if (!c.vista || c.vista.reachable) return null
+  return {
+    segno: "!",
+    titolo: t("settings.folders.unreachableTitle"),
+    testo: t("settings.folders.unreachableHelp"),
+  }
+}
 
 /** The probe's move notices, same on both pages: a refused move says why; a registered folder's
  *  files found here offer to move it. `fatto` hears whether it moved. */
@@ -182,6 +213,8 @@ export function useCartelle(chiaveErrore: "wizard.folders.failed" | "settings.fo
   const [vista, setVista] = useState<Probe>()
   const [scelto, setScelto] = useState("")
   const [rotto, setRotto] = useState<"guarda" | "aggiungi" | "registrata">()
+  // why the path was refused, when the backend says it
+  const [perche, setPerche] = useState<Chiave>()
   const [inCorso, setInCorso] = useState(false)
   const [nonSpostata, setNonSpostata] = useState<Chiave>()
   const cache = useQueryClient()
@@ -205,7 +238,8 @@ export function useCartelle(chiaveErrore: "wizard.folders.failed" | "settings.fo
     const { data, error } = await api.POST("/api/v1/folders/probe", {
       body: { root_path: quale },
     })
-    setRotto(error ? "guarda" : undefined)
+    setRotto(error ? "guarda" : data.listed ? "registrata" : undefined)
+    setPerche(error ? motivo(error, RIFIUTI_PERCORSO, "settings.folders.lookFailed") : undefined)
     setNonSpostata(undefined)
     setScelto(quale)
     setVista(data)
@@ -216,6 +250,7 @@ export function useCartelle(chiaveErrore: "wizard.folders.failed" | "settings.fo
     rileggi,
     vista,
     rotto,
+    perche,
     inCorso,
     nonSpostata,
     guarda,

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 273, tipi 700, regole 5317).
+Voci: 17098 (funzioni 5149, componenti 902, costanti 3532, classi 1224, metodi 273, tipi 701, regole 5317).
 
 ## backend/astrolog/__main__.py
 
@@ -146,6 +146,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `_SELECT` costante: Registered folders with their id, name, root path, creation time and frame count.
 - `_contains` funzione: The 409 `folder_contains` refusal, listing the registered folders the path would hold.
 - `_inside` funzione: The 409 `folder_inside` refusal: the path lies inside an already registered folder.
+- `_listed` funzione: Whether `root` is an active folder already. A file there: no.
 - `_move` funzione: Waiting marks are rewritten in the retirement's transaction: one written with stale marks cannot be repaired by repeating it, which returns early as already retired.
 - `_moved_here` funzione: Only a folder that is gone (retired, or not answering) can have moved: one still reachable holding the same files is a copy.
 - `_out` funzione: A folder row for the API, with whether its root answers now.
@@ -172,10 +173,18 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `_missing` funzione: What the night plans of each rig lack, and of each piece on its rigs.
 - `_places` funzione: The rig's filters place by place: the wheel's places, empty ones too, else the filters.
 - `gear_list` funzione: The pieces you own, by kind, with the rigs and the filters.
+- `gear_ranges` funzione: The lowest and highest number each field of a card takes, ends included: what the writes refuse, for the form to say before. A fixed list, not paged.
+
+## backend/astrolog/api/gear_ranges.py
+
+- `RANGES` costante: Each field's two ends, by its name on the card.
+- `_TABLE` costante: guards against typos, each about ten times past the widest gear sold
+- `checked` funzione: The value, or ValueError out of the field's range; an emptied field passes.
+- `within` funzione: The field's range as a pydantic constraint, for a shape with that field alone.
 
 ## backend/astrolog/api/gear_write.py
 
-- `_deleting` funzione: Runs a gear deletion in one write; a piece still used by frames or rigs becomes a 409.
+- `_deleting` funzione: Runs a gear deletion in one write; what frames, rigs or projects use becomes a 409.
 - `_written` funzione: The work restarts only if some frame has to be redone.
 - `add_filter` funzione: A filter you have not used yet, or that your files call in a way the app does not understand. A name you already own is a refusal, not a second filter.
 - `add_instrument` funzione: A piece your files do not name: a guide scope, a reducer, a mount.
@@ -185,6 +194,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `choose_rig_spacers` funzione: A rig's spacers, all of them: the list replaces the one there is, empty takes them off. Kept among the declarations by name, so they follow a rename. No frame carries a spacer: nothing is requeued, and a spacer's hours are its rigs'.
 - `delete_filter` funzione: A filter without frames. 409 `worker_busy`; 404 `not_found`, also for "no filter"; 409 `in_use` with `frames` and `rigs`.
 - `delete_instrument` funzione: A piece without frames, with its card and its choices on the rigs (`in_rigs` says which it leaves). One frames carry is refused: no hour is lost, and a spelling of the same piece is merged instead.
+- `delete_rig` funzione: A rig without frames, with its name, its parts and its night; optics and camera stay. 409 `worker_busy`; 404 `not_found`; 409 `in_use` with `frames`; 409 `in_project`.
 - `edit_filter` funzione: The same functions as *Da confermare*.
 - `edit_instrument` funzione: A piece's card, corrected from the page where it is read.
 - `name_rig` funzione: A rig's name. It is kept among the declarations, not in the row: it comes back when the spine rebuilds the same rig.
@@ -363,8 +373,8 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `GearWritten` classe: What happened while writing. `requeued` is not zero when the answer changes the meaning of some frame -- the colour of a camera does -- and then the work restarts by itself.
 - `InstrumentCard` classe: The fields of a piece's card, one list for the card written and the card shown (#141).
 - `InstrumentCardIn` classe: The card of a piece as one writes it: the fields, and nothing else. Both the piece being born and the one being corrected use it, so that the day a field changes shape it does not change in one action and not in the other. **Not the name**: when correcting it is a field like the others and may be left out, when creating it is what makes the piece exist -- so whoever asks for it declares it, with its own shape.
-- `InstrumentCardIn._positive` metodo: A measurement written is above zero, or it is no measurement.
-- `InstrumentCorrection` classe: The card of a piece that already exists, or the merge with another (`merge_into`, "it is the same piece as", and then the rest does not count). Sending the name is renaming; not sending it leaves the one there is. Which piece it is, the address says.
+- `InstrumentCardIn._in_range` metodo: A measurement written is in its field's range, or it is no measurement.
+- `InstrumentCorrection` classe: The card of a piece that already exists, or the merge with another (`merge_into`, "it is the same piece as", and then the rest does not count). Sending the name is renaming; not sending it leaves the one there is. Which piece it is, the address says. A field sent null is emptied: a camera's goes back to what its files say.
 - `InstrumentNew` classe: A piece you write. Kind and name are what make it exist -- a piece is its name within its kind -- and the card comes with it: creating and then correcting would be two actions for a single thing, and between the two the piece would half exist.
 - `InstrumentOnPage` classe: A piece of the gear: its card -- the empty fields are those the header cannot tell and the user fills in -- plus how much it served and what you took with it.
 - `OffsetBias` classe: A camera's bias at one offset its files write (ADR 0022): it gives the sky brightness.
@@ -379,7 +389,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `RigPlaces` classe: The filters of a rig, place by place: the list replaces the one there is and confirms it. One per position when N.I.N.A. named them; without a wheel only the filters.
 - `RigSlot` classe: One of the ten parts of a rig's card.
 - `RigSpacers` classe: The spacers of a rig, all of them: the list replaces the one there is, empty takes them off. No file names a spacer, so there is nothing to go back to.
-- `_MEASUREMENTS` costante: The card's measurements: valid only positive when written, but for what may hide nothing.
+- `_MEASUREMENTS` costante: The card's numbers: each has its range when written.
 
 ## backend/astrolog/api/models_gear_numbers.py
 
@@ -500,11 +510,15 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `WheelPlace` classe: A position of the setup's wheel and its filter, which the plugin shows read only.
 - `Why` classe: A reason of the block's hour; the page words it.
 - `_COLDEST_C` costante: Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a -5 frost; above +30 nothing cools.
+- `_DAY_H` costante: guards against typos
 - `_GUIDE_HIGHEST` costante: Guide RMS the plugin takes, arcsec: outside it refuses the whole plan (its GuideLimitReader.cs).
 - `_GUIDE_LOWEST` costante: Guide RMS the plugin takes, arcsec: outside it refuses the whole plan (its GuideLimitReader.cs).
+- `_LONGEST_MIN` costante: guards against typos
+- `_LONGEST_S` costante: guards against typos
+- `_MINUTES` costante: minutes around the meridian flip
 - `_OFFSET` costante: An offset past three hours would move the night to another event: the event is the choice.
 - `_SUN_LOWEST_DEG` costante: Lowest Sun for dawn sky flats: the plugin's range (its SkyFlatsReader.cs).
-- `_TIME` costante: Minutes and seconds are never negative; a written 0 says "this setup has no such step".
+- `_TIME` costante: seconds of a step of the night
 - `_WARMEST_C` costante: Camera temperature, wide against typos: a TEC cools at most ~45 C under the air, -50 needs a -5 frost; above +30 nothing cools.
 - `_WIRE` costante: The plugin's words are its contract (par. 6): the code reads English, the wire Italian.
 
@@ -626,6 +640,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 ## backend/astrolog/api/models_projects.py
 
 - `FilterBar` classe: One filter over every panel: the list's bar and the card's "Per filtro".
+- `FilterGoal` classe: A filter's goal over the whole project, as the bar shows it: a mosaic's panels together.
 - `FilterHours` classe: A project's hours of one filter on one panel: done, frames, untimed, goal and exposure.
 - `Framing` classe: Centre of the field or of the mosaic, J2000; angle from North through East, 0-180.
 - `GoalIn` classe: Binning not sent keeps what the row had: Modifica sends hours only.
@@ -1473,8 +1488,10 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 ## backend/astrolog/api/sites.py
 
 - `_SELECT` costante: The nights shown: one all out of the hours is not (spina-scan.md, "Un file che sparisce").
+- `_TO_GROUP` costante: whether any frame waits for its grouping
 - `_dew_follows` funzione: The dew threshold reads the home site's elevation: a new one rewrites its forecast.
 - `_enough_or_raise` funzione: Refuses a site whose sky the frames have not measured yet: 409 `site_sky_not_measured`.
+- `_frames_follow` funzione: The frames the change queued find their night now, or they would wait for the next scan.
 - `_horizon` funzione: A site's horizon, its columns taken out of the row: the file, the table of points and the profiles of the window they make; None without either.
 - `_make_default` funzione: Taken from the others before it is given, in the caller's transaction: the unique index does not tolerate even an instant with two homes.
 - `_measured` funzione: The site's sky as its frames say it, and whether to propose it.
@@ -1698,6 +1715,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 
 - `after` funzione: True if the run started.
 - `busy` funzione: Called before opening the transaction: the user's job, not the folders' round.
+- `soon` funzione: Now, or right after the job that runs, which may have read its queue already; never once the app closes.
 - `start` funzione: Raises `WorkerBusyError` while a job runs.
 
 ## backend/astrolog/api/year.py
@@ -3667,6 +3685,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `_ancestors` funzione: 'device:inode' -> folder, for every folder holding path: share and letter agree there.
 - `_give_back` funzione: Files of retired `around` under `root` pass to it, prefix cut. IGNORE: one it holds stays.
 - `_inside` funzione: On key text. Parent ending in bar (drive root, share written with one): no bar added. Another drive never inside.
+- `_is_root` funzione: Whether the folder is this root: written key, real key, or disk id of a path still there.
 - `_keys` funzione: (as written, real) comparison keys; computed once, on this path only.
 - `_place` funzione: A folder path normalised, with its written and real keys, disk identity and ancestors.
 - `_prefix` funzione: Bars at the joint off: a path kept as written may end with one (backup of another system).
@@ -3685,6 +3704,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `identity` funzione: Volume and folder id from disk: same in every spelling (letter, share, `\\?\`). Digits: Windows volume serial is unsigned 64 bit, past SQLite INTEGER. Silent disk: None.
 - `ignores_case` funzione: Asks the disk: same folder under swapped case (macOS APFS default, Windows). Path not there yet: its nearest folder that is.
 - `is_text` funzione: Linux name in another encoding comes as lone surrogates (Python, PEP 383).
+- `listed` funzione: Whether an active root is this folder, as written or on disk: `register` gives its id.
 - `move` funzione: Same id, new place: files are relative, they follow. Path another root's: RootTakenError.
 - `normalized` funzione: Absolute, normalised; NotADirectoryError: relative, name not text, or a file. A folder not answering passes (NAS switched off): registering is permissive.
 - `register` funzione: Same folder another way, retired too: its id. Overlap with an active root on disk or as written, not around it: RootOverlapError. Around roots as written: takes them (`absorb`).
@@ -4016,7 +4036,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `_measured` funzione: A shot's sky brightness row from its pixels and the catalogue: zero point, sky, bias and SQM in mag/arcsec^2, or why not (no altitude, unreadable, calibration failed).
 - `_set_bias` funzione: Under the caller's transaction.
 - `_wcs` funzione: The shot's solved WCS: centre, reference pixel, CD matrix.
-- `declare_bias` funzione: The camera's bias at that offset; its shots' sky brightness written again, and the sites'.
+- `declare_bias` funzione: The camera's bias at that offset, None takes it back; its shots' sky brightness written again, and the sites'.
 - `follow_altitude` funzione: Shots whose altitude was written again: the brightness with it, no pixel read. Under the caller's transaction.
 - `inherit_biases` funzione: A new spelling of a camera takes the bias its siblings at that offset agree on (drivers rename, the camera stays: ADR 0048); how many did. Siblings that disagree: none, it waits.
 - `sqm_root` funzione: One shot at a time, a write each. No Gaia BP catalogue in `catalogues`: all wait.
@@ -5657,6 +5677,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `UnknownTargetError` classe: The answer points at a catalog entry that does not exist.
 - `_BOTH` costante: Both name keys: the setup's and the filter's.
 - `_FORGET_FILTER` costante: Forgets every header spelling tied to a filter.
+- `_FORGET_RIG` costante: Forgets every answer on a setup.
 - `_RENAME` costante: Points a kind's header spellings at a new name.
 - `_named` funzione: The name a rule gives a header value, else the value itself trimmed.
 - `alias_target` funzione: `header_value` already keyed by `answer_key`.
@@ -5670,6 +5691,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `follow_site_rename` funzione: A rename is another word, not another place (`domini/sito.md`).
 - `forget` funzione: How many went: the question opens again.
 - `forget_filter` funzione: The answers naming a filter that goes: its spellings are questions again.
+- `forget_rig` funzione: Every answer on a setup that goes: its card's declarations and what hangs on its key.
 - `instrument_id` funzione: Here, not in `gear`: `rigs` needs it too, and `gear` imports `rigs`.
 - `instrument_ids` funzione: `instrument_id` of one name per kind, in one query; a kind with no piece is left out.
 - `instrument_key` funzione: An instrument's declaration key: `kind|name`.
@@ -5817,17 +5839,23 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 
 ## backend/astrolog/spine/gear_delete.py
 
+- `InProjectError` classe: A project is made for that rig: it goes first.
 - `InRigError` classe: The optics or camera of a rig without frames: the rig is made of it.
 - `InRigError.__init__` metodo: Keeps the rigs made of the piece.
 - `InUseError` classe: Frames carry it: the route says how many and of which rigs.
 - `InUseError.__init__` metodo: Keeps how many frames carry the piece and through which rigs.
 - `_FILTERS` costante: Table of the filters.
 - `_OWN_FILTER` costante: A real filter's name.
+- `_PROJECTS` costante: The projects made for a rig.
+- `_RIGS` costante: Table of the rigs.
+- `_RIG_FRAMES` costante: A rig's frames, copies too.
 - `_drop` funzione: The derived rows go too, and the rigs' parts and numbers are written again.
 - `_instrument_frames` funzione: Every frame holding it, copies too, by the link the hours use: through the rig, the columns the frame carries, and the spacers its rig mounts.
 - `_users` funzione: Counted as the page counts them, written copies out; refused even on copies alone.
 - `delete_filter` funzione: "No filter" is not a filter you own: not found. Raises LookupError, InUseError.
 - `delete_instrument` funzione: Its card and its choices on the rigs go with it: born again with the name, it starts empty. Raises LookupError, InUseError, InRigError.
+- `delete_rig` funzione: Its name, its parts and its night go with it; optics and camera stay. Raises LookupError, InUseError, InProjectError.
+- `rig_in_projects` funzione: Whether a project, of the deep sky or of the Solar system, is made for that rig.
 
 ## backend/astrolog/spine/gear_numbers.py
 
@@ -5924,10 +5952,11 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 
 ## backend/astrolog/spine/group_store.py
 
-- `_DROP_EMPTY_NIGHTS` costante: Deletes nights no session or frame holds, unless declared and cut in their site's zone.
+- `_DROP_EMPTY_NIGHTS` costante: Deletes nights no session or frame holds. A declared one, cut in its site's zone, waits while a frame near its date has no night yet: it may be on its way back.
 - `_FRAME` costante: What grouping reads of a frame: date, object, rig, place.
 - `_LENDING` costante: Site and date of nights between two dates with a frame that says where it was shot.
 - `_NEAR_LENDERS` costante: Earlier frames without a place, one day around the nights this round's placed frames touched; only the waits a lent site can end, or a whole round of `waiting` would be counted again.
+- `_NO_NIGHT` costante: A frame still to be put in a night.
 - `_NO_PLACE` costante: SQL: frame `f` does not say where it was shot.
 - `_PLACED` costante: SQL: frame `f` says where it was shot.
 - `_PLANNED` costante: A setup's plan of a night at a site, as N.I.N.A. asked it.
@@ -5935,7 +5964,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `create_night` funzione: Cut with the site's zone of now, written beside it (`cut_tz`).
 - `create_session` funzione: Id of a new session for that night, object and rig.
 - `detach` funzione: Whoever requeued these frames said the old night and session no longer hold.
-- `drop_empty_nights` funzione: A night the user declared stays while empty, its frames may wait for another stage; unless cut with a zone its site no longer has: that cut is wrong, the answer lives in declarations.
+- `drop_empty_nights` funzione: A night the user declared stays while empty and a frame may still come back to it; unless cut with a zone its site no longer has: that cut is wrong, the answer lives in declarations.
 - `drop_empty_sessions` funzione: Deletes sessions no frame points to; how many went.
 - `frame` funzione: What grouping reads of a frame: date, object, rig, coordinates.
 - `lending_nights` funzione: Nights between two dates with at least one frame that says where it was shot.
@@ -7309,6 +7338,13 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `_projects` funzione: Every project by (catalog slug, rig key), with its framing and whether it is finished.
 - `_seen` funzione: The frame as the Archive has it, with its holder (a closed project's even off its framing); None out of the Archive (set aside, or an open project's outside a mosaic: `counts.ALONE`).
 - `write` funzione: Redone whole, after the rigs' fields: a framing, an answer or a solve moves any frame. The frames no project takes make the first reading's question (`project_offers`).
+
+## backend/astrolog/spine/project_goals.py
+
+- `_LIGHT` costante: the goals of the images, never the stars rows
+- `_PROJECT` costante: the numbers that say how many panels
+- `_PUT` costante: A goal on its row; exposure and binning stay as the row had them.
+- `write_whole` funzione: The filter's goal over all panels becomes `goal_s`: each panel keeps its share, a filter without a goal is shared evenly.
 
 ## backend/astrolog/spine/project_offers.py
 
@@ -9784,7 +9820,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `Aperto` tipo: What is open in the rig's detail: its name, its filters, or one of its parts.
 - `Carta` componente: Head card of a setup's detail: name, rename, integration, focal length, ratio, mount, its pieces.
 - `DettaglioSetup` componente: Il **dettaglio di un setup** (tavola v139, 51-100): a sinistra la carta col nome, le ore e i due strumenti, poi il Treno ottico e le Parti; a destra il Campo col confronto, i Dati del setup e i Filtri. Sul telefono una colonna sola. Un solo modulo aperto alla volta: il nome o una parte.
-- `Rinomina` componente: Form that renames a setup; an empty name is refused.
+- `Rinomina` componente: Form that renames a setup, or deletes one without frames; an empty name is refused.
 
 ## frontend/src/Domanda.tsx
 
@@ -10225,6 +10261,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `NuovoSito` componente: **Nuovo sito** (tavola 91-105): by name or by coordinates, then the name, the zone and the elevation of the terrain model, which can be changed. The sky is chosen afterwards.
 - `Per` tipo: How a new site is found: by searching a place name, or by typing coordinates.
 - `PerNome` componente: The search by name: the service's candidates, one chosen. Without network the list comes back empty (sito.md), and a fault is not "no place".
+- `dettaDalla` funzione: A coordinate of the address as the field writes it; empty when it is no number.
 - `punto` funzione: A point written by hand, read back: `NaN` when it is not a point on the Earth.
 - `useAnteprima` funzione: What the point would be as a site: zone, offset, terrain elevation (`GET /places/point`).
 
@@ -10632,6 +10669,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `daSiNo` funzione: a yes/no pill's value back to a boolean, undefined when unset
 - `gusciDelFiltro` funzione: What a filter's form shell takes from its draft, new or not: name and brand, the two counts, the bands rule, model, and the technical fields.
 - `iniziale` funzione: the filter form's starting draft from the stored filter, numbers as the fields write them
+- `numeroSbagliato` funzione: Why the first width or the thickness cannot go; empty: they can.
 - `rifiutoDelFiltro` funzione: the error code in an API refusal's detail, undefined when there is none the message for a refused filter write; a taken name is said as a filter's (board ERR, name taken by a filter)
 - `scritta` funzione: Only what changed leaves, as for a piece.
 - `siNo` funzione: a stored yes/no as the pill's value, empty when unknown
@@ -10663,7 +10701,10 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `chiDelPezzo` funzione: an instrument's who-fields: name, maker (or a new one) with where it comes from, and the count
 - `etichetta` funzione: a gear-form field's label, worded for the piece's kind where it differs
 - `iniziale` funzione: What the card holds now, as the fields write it: the comma, yes/no, "W x H".
-- `scritta` funzione: Only what changed leaves: sending back what the files said would make it yours.
+- `latiScritti` funzione: "6248 x 4176" as its two sides; null: not written so.
+- `numeroSbagliato` funzione: Why the first changed number cannot go, in words; empty: every one can.
+- `percheIlCampo` funzione: Why the number written in one field cannot go; a resolution is two numbers.
+- `scritta` funzione: Only what changed leaves: sending back what the files said would make it yours. An emptied field leaves as null, and the backend empties it.
 - `tecniciDi` funzione: The fields of a kind's card that go in "dati tecnici", cooling only for a cooled camera.
 - `valore` funzione: A changed field as the API takes it; undefined: nothing to send (empty, or not a number).
 
@@ -11730,7 +11771,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `DaModificare` tipo: The project being edited, its card, every project (one per object and rig), the way out.
 - `Esito` tipo: How Modifica's save went: done, or the 409's code and the seconds it would lose.
 - `conStelle` funzione: Whether the project has star rows: Modifica's "Stelle" starts from them.
-- `corpoDellaModifica` funzione: What Salva sends (`salvaE`, 282): the name if changed, the rig if changed, every goal.
+- `corpoDellaModifica` funzione: What Salva sends (`salvaE`, 282): the name if changed, the rig if changed, the filters whose hours moved; the backend shares them among a mosaic's panels.
 - `primaAzione` funzione: The full action's words and the Planner's address: the phone opens it for both (v76).
 - `sceltoDi` funzione: The project in the address; else the first on the desktop, none on the phone (the list).
 - `scrittiDelModulo` funzione: Modifica's words: the duplicate rig, the hours a rig change drops, the save button.
@@ -12371,6 +12412,7 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `SezioneFiltri` componente: I filtri che l'app ha trovato negli header e **non riconosce** (Marco, 25/9/2026): "che filtro e' H?". Quelli che riconosce non sono una domanda e qui non arrivano. **Due strade, e si sa sempre in quale sei** (Marco, 14/9/2026; tavola v139, 197-205; il catalogo dei modelli e' uscito con l'ADR 0031): - **filtro esistente**: uno dei filtri con la banda nota; la grafia dell'header diventa quello. - **nuovo filtro**: nome, una o piu' bande (i filtri doppi ne hanno due), la larghezza facoltativa. Parte solo intero: un filtro a meta' non e' una modifica. Il filtro **esiste gia'**: nasce dagli header con banda `UNKNOWN`. Qui gli si da' un'identita'.
 - `bandeScritte` funzione: Bands as the board writes them (v139, 362): "HA + OIII, 7 nm" with one shared width, each band with its own when they differ, names alone when no width is known.
 - `diNuovo` funzione: Il filtro nuovo come risposta, o `null` finche' non e' intero (nome, una banda, larghezze lette).
+- `larghezzaNo` funzione: Why the width written for a band cannot go; empty: it can, or there is none.
 - `modoDi` funzione: Il modo da cui riparte una domanda gia' in mano (la sezione si rimonta), o quello consigliato: un filtro proprio se ce n'e' uno fra cui scegliere.
 
 ## frontend/src/SezioneLuoghi.tsx
@@ -13287,8 +13329,10 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 
 ## frontend/src/cartelle.tsx
 
+- `RIFIUTI_PERCORSO` costante: text key for each reason the backend refuses a path written
 - `RIFIUTI_SPOSTA` costante: text key for each reason the backend refuses moving a registered folder
 - `Sovrapposizione` tipo: The overlap as the first run draws it (tavola v139 `SOVRA`): a name, a sentence, the listed folders one per row, and Sostituisci when the new folder holds them.
+- `esitoDelRifiuto` funzione: What stops a folder, same on both pages: listed already, a path refused with its reason, a registration that failed (`nonAggiunta`), a place that does not answer.
 - `esitoDellaSovrapposizione` funzione: The probe's overlap notices, same on both pages: a folder inside a listed one is refused with it; one holding listed folders offers to replace them all. `fatto` hears whether it was added.
 - `esitoDelloSpostamento` funzione: The probe's move notices, same on both pages: a refused move says why; a registered folder's files found here offer to move it. `fatto` hears whether it moved.
 - `percorsoDellaSonda` funzione: The folder the probe looked at, as the backend will register it (`root_path`), same on both pages: never the path as typed.
@@ -14288,6 +14332,14 @@ Voci: 17055 (funzioni 5125, componenti 902, costanti 3516, classi 1222, metodi 2
 - `ICONE` costante: The piece icons of the Gear board v82 (`IC`), circles and boxes already expanded; stroke 1.5.
 - `Icona` tipo: The name of a gear piece icon (optics, reducer, wheel, camera, mount, ...).
 - `SPRITE` costante: Attrezzatura.dc.html `IC`: each piece icon's symbol in the delivery's sprite (`icone.js`).
+
+## frontend/src/limitiDellaScheda.ts
+
+- `Limiti` tipo: Lowest and highest number of each field, ends included.
+- `percheNo` funzione: Why a number typed in `campo` cannot go; empty when it can, or with nothing typed.
+- `senzaLimiti` funzione: Ranges not read yet: more than zero, but for a telescope without obstruction.
+- `useLimitiDellaScheda` funzione: The ranges, read once; none yet: the backend still refuses.
+- `va` funzione: Whether a number may leave: read, between its two ends, whole where it must be.
 
 ## frontend/src/main.tsx
 

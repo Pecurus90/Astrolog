@@ -221,6 +221,10 @@ export const enAttrezzatura = {
   "gear.form.fromFiles": "from the files",
   "gear.form.declared": "entered",
   "gear.form.computed": "computed",
+  "gear.form.range": "{campo}: a number from {min} to {max}.",
+  "gear.form.rangeWhole": "{campo}: a whole number from {min} to {max}.",
+  "gear.form.notNumber": "{campo}: a number is needed.",
+  "gear.form.needSides": "{campo}: two numbers, like 6248 \u{00d7} 4176.",
   "gear.form.otherBrand": "other…", // glifo-ok: board ellipsis
   "gear.f.brand": "Brand",
   "gear.f.newBrand": "New brand",
@@ -276,4 +280,5 @@ export const enAttrezzatura = {
   "gear.delete.inUse.noRig": "{n} frames use it: no hours are lost.",
   "gear.delete.inRig": "It is part of {setup}: a rig is made of its optics and its camera.",
   "gear.delete.scanning": "Scan in progress: it deletes when it ends.",
+  "gear.delete.inProject": "It is the rig of a project: delete the project first, or change its rig.",
 }

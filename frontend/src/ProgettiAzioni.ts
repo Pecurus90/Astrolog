@@ -19,7 +19,6 @@ import {
 import { api } from "./api/client"
 import { useSetupDellAttrezzatura } from "./api/planner"
 import { useProgetti } from "./api/progetti"
-import type { GoalIn as Obiettivo } from "./api/tipi"
 import {
   annoIso,
   giornoEMese,
@@ -228,7 +227,8 @@ function scrittiDelModulo(
 /** Whether the project has star rows: Modifica's "Stelle" starts from them. */
 const conStelle = (scheda: Scheda): boolean => scheda.plan.some((g) => g.role === "stars")
 
-/** What Salva sends (`salvaE`, 282): the name if changed, the rig if changed, every goal. */
+/** What Salva sends (`salvaE`, 282): the name if changed, the rig if changed, the filters whose
+ *  hours moved; the backend shares them among a mosaic's panels. */
 function corpoDellaModifica(
   riga: Riga,
   scheda: Scheda,
@@ -236,29 +236,15 @@ function corpoDellaModifica(
   conferma: boolean,
 ) {
   const scritto = scelto.nome.trim()
-  const posaDi = (k: string) =>
-    scheda.filters.find((f) => f.panel === 0 && f.filter_key === k)?.exposure_s ?? null
-  const intero: Obiettivo[] = riga.bar
-    .filter((b) => b.filter_key === "" || b.filter_name !== null)
-    .map((b) => ({
-      filter: b.filter_name,
-      panel: 0,
-      goal_s: scelto.ob[b.filter_key] ?? null,
-      exposure_s: posaDi(b.filter_key),
-    }))
-  const pannelli: Obiettivo[] = scheda.filters
-    .filter((f) => f.panel > 0 && (f.goal_s !== null || f.exposure_s !== null))
-    .map((f) => ({
-      filter: f.filter_name,
-      panel: f.panel,
-      goal_s: f.goal_s,
-      exposure_s: f.exposure_s,
-    }))
+  const ore = riga.bar.flatMap((b) => {
+    const goal_s = scelto.ob[b.filter_key]
+    return goal_s === undefined || goal_s === b.goal_s ? [] : [{ filter_key: b.filter_key, goal_s }]
+  })
   const rig = scelto.rig
   return {
     name: scritto && scritto !== riga.object_name ? scritto : null,
     ...(rig !== null && rig !== riga.rig_id ? { rig_id: rig } : {}),
-    goals: [...intero, ...pannelli],
+    ...(ore.length ? { hours: ore } : {}),
     // the switch moved: off drops the star rows, on writes Crea's (planner.md, Frame per le stelle)
     ...(scelto.stelle !== conStelle(scheda) ? { stars_on: scelto.stelle } : {}),
     confirm: conferma,

@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import {
   SALUTE,
+  FERMO,
   STANOTTE,
+  adesso,
   cambia,
   cartellaSenzaData,
   cartellaSenzaTipo,
@@ -13,6 +15,7 @@ import {
   disegna,
   doppione,
   impostazioni,
+  mosaicoProposto,
   postoIgnoto,
   pulisci,
   rispondi,
@@ -313,6 +316,31 @@ describe("Da confermare -- il guscio della pagina", () => {
     expect(esito.querySelector(".al-conf__colonna-7 > span")?.textContent).toBe(
       "Rielaborazione in coda.",
     )
+  })
+
+  it("finito il lavoro dell'Applica, le sezioni ripartono da cio' che la pagina dice adesso", async () => {
+    const stato = (state: string, ended_at: string | null) => ({
+      "/api/v1/pipeline/status": { stato: 200, corpo: { ...FERMO, worker: { ...FERMO.worker, state, ended_at } } },
+    })
+    const mosaico = { key: "m42", object: "M 42", names: ["M 42"], proposed: "M 42" }
+    const con = (risposta: object) => ({
+      "/api/v1/review": { stato: 200, corpo: { ...PAGINA, mosaics: [mosaicoProposto({ ...mosaico, ...risposta }), mosaicoProposto({ key: "m31", object: "M 31" })] } },
+    })
+    aperta(PAGINA, { ...con({}), ...stato("idle", "2027-01-01T20:00:00Z") })
+    await apri()
+    await screen.findByRole("navigation", { name: "Sezioni" })
+    rispondiLight()
+    // the run before this one ended unseen: its end is not the end of this work
+    cambia({ ...adesso(), ...stato("running", "2027-01-01T20:02:00Z") })
+    fireEvent.click(applica())
+    await screen.findByText("1 modifica applicata, 320 frame da rielaborare")
+    await new Promise((r) => setTimeout(r, 300))
+    // the page read while the frames were being redone had no answer on the mosaic yet
+    cambia({ ...adesso(), ...con({ answer: "yes", answer_name: "M 42" }), ...stato("idle", "2027-01-01T20:05:00Z") })
+    await waitFor(() => expect(tacche().getAttribute("aria-label")).toBe("Con risposta: 2 su 5"), { timeout: 4000 })
+    const sezione = screen.getByRole("region", { name: /mosaici/i })
+    fireEvent.click(within(sezione).getByRole("button", { name: /: M 42/ }))
+    expect(within(sezione).getByRole("radio", { name: "Mosaico" }).getAttribute("aria-checked")).toBe("true")
   })
 
   it("un rifiuto dice che niente e' stato applicato, e perche'", async () => {

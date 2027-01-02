@@ -3,10 +3,11 @@ datum nobody could disprove (`docs/domini/attrezzatura.md`)."""
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from ..spine.plan_missing import Missing
 from ..spine.rig_card import Slot
+from .gear_ranges import BiasAdu, FocalMm, checked
 from .models_gear_numbers import PieceNumbers, RigNumbers, RigPieces
 from .models_review import BandOut, CameraType, CardField, FilterSize, InstrumentKind, OpticalDesign
 from .models_review_apply import BandIn, FilterSpecs
@@ -71,11 +72,11 @@ class InstrumentCard(BaseModel):
     notes: str | None = None
 
 
-# The card's measurements: valid only positive when written, but for what may hide nothing.
+# The card's numbers: each has its range when written.
 _MEASUREMENTS = tuple(
     name
     for name, field in InstrumentCard.model_fields.items()
-    if field.annotation in (float | None, int | None) and name != "obstruction_pct"
+    if field.annotation in (float | None, int | None)
 )
 
 
@@ -89,21 +90,21 @@ class InstrumentCardIn(InstrumentCard):
     The **measurements** are valid only positive: a zero is not a measurement, it is a blank written
     badly, and once on the card whoever derives from it discards it silently -- a focal length of 0
     makes the scale vanish. It is the same rule `RiglessGroupEdit.focal_mm` imposes on the answer
-    about the camera: "unknown, never invented" either holds in every home, or it is not a rule."""
+    about the camera: "unknown, never invented" either holds in every home, or it is not a rule.
+    Past the other end (`gear_ranges.RANGES`) it is a typo, refused the same way."""
 
     @field_validator(*_MEASUREMENTS)
     @classmethod
-    def _positive(cls, value: float | None) -> float | None:
-        """A measurement written is above zero, or it is no measurement."""
-        if value is not None and value <= 0:
-            raise ValueError("must be above zero")
-        return value
+    def _in_range(cls, value: float | None, info: ValidationInfo) -> float | None:
+        """A measurement written is in its field's range, or it is no measurement."""
+        return checked(str(info.field_name), value)
 
 
 class InstrumentCorrection(InstrumentCardIn):
     """The card of a piece that already exists, or the merge with another (`merge_into`, "it is the
     same piece as", and then the rest does not count). Sending the name is renaming; not sending it
-    leaves the one there is. Which piece it is, the address says."""
+    leaves the one there is. Which piece it is, the address says. A field sent null is emptied: a
+    camera's goes back to what its files say."""
 
     name: str | None = Field(None, min_length=1)
     merge_into: int | None = None
@@ -131,7 +132,7 @@ class RigNew(BaseModel):
 
     optics_id: int
     camera_id: int
-    focal_mm: float = Field(gt=0)
+    focal_mm: FocalMm
 
 
 ChosenKind = Literal[
@@ -173,9 +174,9 @@ class PieceInRig(BaseModel):
 class DeleteRefused(BaseModel):
     """Why Delete is off before the gesture: the same refusal the DELETE gives."""
 
-    code: Literal["in_use", "in_rig"] = Field(
+    code: Literal["in_use", "in_rig", "in_project"] = Field(
         description="`in_use`: frames use it. `in_rig`: the optics or camera of a rig without "
-        "frames, which is made of it."
+        "frames, which is made of it. `in_project`: a rig a project is made for."
     )
     frames: int
     rigs: list[int] = Field(description="`in_use`: the rigs of those frames; `in_rig`: the rigs.")
@@ -193,7 +194,9 @@ class OffsetBiasIn(BaseModel):
     """Request to declare a camera's bias in ADU at one offset its light frames write."""
 
     offset: int | None = Field(ge=0)
-    bias_adu: float = Field(gt=0, description="A bias of zero is no bias: it is not declared.")
+    bias_adu: BiasAdu | None = Field(
+        description="A bias of zero is no bias: it is not declared; null takes it back."
+    )
 
 
 class InstrumentOnPage(InstrumentCard):

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 982; senza fonte: 0.
-Fonti: C norma: 405; U usanza: 15; D metodo: 125; M misura: 31; P decisione: 68; T tecnico: 347.
+Valori: 985; senza fonte: 0.
+Fonti: C norma: 406; U usanza: 15; D metodo: 126; M misura: 31; P decisione: 68; T tecnico: 349.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -55,6 +55,36 @@ Fonti: C norma: 405; U usanza: 15; D metodo: 125; M misura: 31; P decisione: 68;
 | list_folders(limit=) | `Query(100, ge=1, le=1000)` | T |
 | create_folder@router.post | `router.post("/folders", response_model=FolderOut, status_code=201)` | C RFC 9110 15.3.2: 201 Created |
 
+### api/gear_ranges.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _TABLE | `("pixel_size_um", 0.3, 100),` | T |
+| _TABLE | `("width_px", 64, 100_000),` | T |
+| _TABLE | `("height_px", 64, 100_000),` | T |
+| _TABLE | `("adc_bits", 8, 32),` | T |
+| _TABLE | `("qe_pct", 1, 100),` | T |
+| _TABLE | `("e_per_adu", 0.001, 1000),` | T |
+| _TABLE | `("full_well_e", 100, 10_000_000),` | T |
+| _TABLE | `("cooling_c", 1, 150),` | T |
+| _TABLE | `("aperture_mm", 1, 20_000),` | T |
+| _TABLE | `("focal_mm", 1, 200_000),` | T |
+| _TABLE | `("obstruction_pct", 0, 99),` | T |
+| _TABLE | `("image_circle_mm", 1, 1000),` | T |
+| _TABLE | `("required_backfocus_mm", 0.1, 2000),` | T |
+| _TABLE | `("backfocus_tolerance_mm", 0.001, 100),` | T |
+| _TABLE | `("reducer_factor", 0.05, 20),` | T |
+| _TABLE | `("thickness_mm", 0.01, 2000),` | T |
+| _TABLE | `("prism_mm", 1, 200),` | T |
+| _TABLE | `("step_um", 0.001, 10_000),` | T |
+| _TABLE | `("total_steps", 1, 100_000_000),` | T |
+| _TABLE | `("weight_kg", 0.001, 20_000),` | T |
+| _TABLE | `("payload_kg", 0.01, 20_000),` | T |
+| _TABLE | `("payload_no_cw_kg", 0.01, 20_000),` | T |
+| _TABLE | `("slots", 1, 100),` | T |
+| _TABLE | `("bias_adu", 0.01, 65_535),` | T; D 16-bit files: no level above it |
+| _TABLE | `("width_nm", 0.01, 2000),` | T |
+
 ### api/gear_write.py
 
 | simbolo | valore | fonte |
@@ -64,6 +94,7 @@ Fonti: C norma: 405; U usanza: 15; D metodo: 125; M misura: 31; P decisione: 68;
 | add_rig@router.post | `router.post("/gear/rigs", response_model=GearWritten, status_code=201)` | C RFC 9110 15.3.2: 201 Created |
 | delete_instrument@router.delete | `router.delete("/gear/instruments/{instrument_id}", status_code=204)` | C RFC 9110 15.3.5: 204 No Content |
 | delete_filter@router.delete | `router.delete("/gear/filters/{filter_id}", status_code=204)` | C RFC 9110 15.3.5: 204 No Content |
+| delete_rig@router.delete | `router.delete("/gear/rigs/{rig_id}", status_code=204)` | C RFC 9110 15.3.5: 204 No Content |
 
 ### api/live.py
 
@@ -104,6 +135,7 @@ Fonti: C norma: 405; U usanza: 15; D metodo: 125; M misura: 31; P decisione: 68;
 
 | simbolo | valore | fonte |
 |---|---|---|
+| (_LONGEST_S, _LONGEST_MIN, _DAY_H) | `3600, 180, 24` | T |
 | _OFFSET | `Field(default=None, ge=-180, le=180)` | D notte-col-plugin.md par. 5: within 3 h |
 | (_COLDEST_C, _WARMEST_C) | `-50, 30` | C ZWO ASI183 manual v1.4: Delta T 40-45 C at 30 C ambient |
 | _SUN_LOWEST_DEG | `-20` | D notte-col-plugin.md par. 6: -20 <= sole_deg < 0 |

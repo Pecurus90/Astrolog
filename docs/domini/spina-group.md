@@ -53,7 +53,9 @@ aggancia piu' e l'app torna a chiedere -- che e' la direzione sicura. La notte c
 sposta piu' nessuno: ne' il trasloco di casa, ne' la spazzata. Tranne il suo sito spostato in un
 altro fuso (#16): i suoi frame si ritagliano col fuso nuovo, e la notte tagliata col vecchio
 (`nights.cut_tz`), rimasta vuota, la spazzata la toglie; la risposta resta in `declarations`
-(`test_moving_a_site_cuts_its_declared_nights_with_the_new_zone`).
+(`test_moving_a_site_cuts_its_declared_nights_with_the_new_zone`). Lo stesso se cambi risposta: la
+notte rimasta vuota se ne va, salvo un frame ancora senza notte a un giorno da lei
+(`test_an_answer_changed_leaves_no_empty_night_behind`).
 
 **Un gruppo a cui si e' gia' risposto resta in pagina**, con la risposta accanto: un clic
 sbagliato attribuisce centinaia di frame, e rispondere di nuovo li sposta tutti. E' la stessa

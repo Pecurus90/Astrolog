@@ -238,6 +238,10 @@ export const itAttrezzatura = {
   "gear.form.fromFiles": "dai file",
   "gear.form.declared": "inserito",
   "gear.form.computed": "calcolato",
+  "gear.form.range": "{campo}: un numero da {min} a {max}.",
+  "gear.form.rangeWhole": "{campo}: un numero intero da {min} a {max}.",
+  "gear.form.notNumber": "{campo}: serve un numero.",
+  "gear.form.needSides": "{campo}: due numeri, come 6248 \u{00d7} 4176.",
   "gear.form.otherBrand": "altra…", // glifo-ok: board ellipsis
   "gear.f.brand": "Marca",
   "gear.f.newBrand": "Nuova marca",
@@ -293,4 +297,5 @@ export const itAttrezzatura = {
   "gear.delete.inUse.noRig": "Lo usano {n} frame: nessuna ora si perde.",
   "gear.delete.inRig": "Fa parte di {setup}: un setup è fatto della sua ottica e della sua camera.", // glifo-ok: board text
   "gear.delete.scanning": "Scansione in corso: si elimina al termine.",
+  "gear.delete.inProject": "Un progetto usa questo setup: prima si elimina il progetto, o gli si cambia setup.",
 }

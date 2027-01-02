@@ -8,6 +8,7 @@ import { BANDE, nomeDellaBanda } from "./bande"
 import type { components } from "./api/schema"
 import type { Band as Banda, FilterCandidate as Mio } from "./api/tipi"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
+import { type Limiti, percheNo, useLimitiDellaScheda } from "./limitiDellaScheda"
 
 // A filter whose passband is unknown, asked in Da confermare: bands, frames, objects, rigs.
 type Filtro = components["schemas"]["FilterOut"]
@@ -87,16 +88,24 @@ interface Nuovo {
   nm: Partial<Record<Banda, string>>
 }
 
+/** Why the width written for a band cannot go; empty: it can, or there is none. */
+const larghezzaNo = (b: Banda, n: Nuovo, limiti: Limiti) =>
+  percheNo(
+    "width_nm",
+    t("review.filters.width", { banda: nomeDellaBanda(b) }),
+    n.nm[b] ?? "",
+    limiti,
+  )
+
 /** Il filtro nuovo come risposta, o `null` finche' non e' intero (nome, una banda, larghezze lette). */
-function diNuovo(id: number, n: Nuovo): Risposta | null {
+function diNuovo(id: number, n: Nuovo, limiti: Limiti): Risposta | null {
   if (n.nome.trim() === "" || n.bande.length === 0) return null
   const bande = n.bande.map((band) => {
     const scritta = (n.nm[band] ?? "").trim()
     return { band, width_nm: scritta === "" ? null : Number(scritta.replace(",", ".")) }
   })
-  // una larghezza che non e' un numero non si manda vuota: la risposta aspetta
-  if (bande.some((b) => b.width_nm !== null && !(Number.isFinite(b.width_nm) && b.width_nm > 0)))
-    return null
+  // una larghezza che non si puo' mandare non parte vuota: la risposta aspetta
+  if (n.bande.some((b) => larghezzaNo(b, n, limiti))) return null
   return {
     id,
     name: n.nome.trim(),
@@ -124,6 +133,7 @@ function RigaFiltri({
   risposta: Risposta | undefined
   onRisposta: (id: number, r: Risposta | null) => void
 }) {
+  const limiti = useLimitiDellaScheda()
   const [modo, setModo] = useState<Modo>(() => modoDi(risposta, miei))
   const [mio, setMio] = useState<number | null>(risposta?.merge_into ?? null)
   const [nuovo, setNuovo] = useState<Nuovo>(() => ({
@@ -144,7 +154,7 @@ function RigaFiltri({
         ? sceltoMio === null
           ? null
           : { id: filtro.id, merge_into: sceltoMio }
-        : diNuovo(filtro.id, quale.nuovo ?? nuovo)
+        : diNuovo(filtro.id, quale.nuovo ?? nuovo, limiti)
     onRisposta(filtro.id, r)
   }
   const scriviNuovo = (n: Nuovo) => {
@@ -249,7 +259,7 @@ function RigaFiltri({
               valore: nuovo.nm[b] ?? "",
               onValore: (v: string) => scriviNuovo({ ...nuovo, nm: { ...nuovo.nm, [b]: v } }),
               suggerimento: t("review.filters.width.hint"),
-              aiuto: t("review.gear.optics.optional"),
+              aiuto: larghezzaNo(b, nuovo, limiti) || t("review.gear.optics.optional"),
               numerico: true,
             }))}
           />

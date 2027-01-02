@@ -75,6 +75,10 @@ class ProbeOut(BaseModel):
 
     root_path: str
     reachable: bool
+    listed: bool = Field(
+        description="Already an active folder, however written: adding it is refused (409"
+        " `folder_exists`)."
+    )
     inside: Overlapping | None = Field(
         description="The active folder this one sits inside: its files are read already, adding it"
         " is refused (409 `folder_inside`). None: inside no folder."

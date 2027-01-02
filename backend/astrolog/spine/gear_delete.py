@@ -1,4 +1,4 @@
-"""Deleting a piece or a filter (docs/domini/attrezzatura.md): only one without frames, so no
+"""Deleting a piece, a filter or a rig (docs/domini/attrezzatura.md): only one without frames, so no
 hour is lost. A chosen part leaves its rigs; the optics or camera of a rig stays."""
 
 import sqlite3
@@ -6,7 +6,7 @@ import sqlite3
 from ..db import idlist
 from . import counts, declarations, gear, gear_usage, rig_filters
 from .declarations import instrument_key
-from .rigs import PART_FIELDS, SPACER_FIELD
+from .rigs import PART_FIELDS, SPACER_FIELD, key_of
 
 
 class InUseError(ValueError):
@@ -105,10 +105,41 @@ def delete_filter(conn: sqlite3.Connection, filter_id: int) -> None:
     declarations.forget_filter(conn, row[0])  # its spellings are questions again
 
 
+class InProjectError(ValueError):
+    """A project is made for that rig: it goes first."""
+
+
+_RIG_FRAMES = "SELECT id FROM frames WHERE rig_id = ?"  # A rig's frames, copies too.
+_RIGS = "rigs"  # Table of the rigs.
+# The projects made for a rig.
+_PROJECTS = ("projects", "solar_projects")
+
+
+def rig_in_projects(conn: sqlite3.Connection, key: str) -> bool:
+    """Whether a project, of the deep sky or of the Solar system, is made for that rig."""
+    return any(
+        conn.execute(f"SELECT 1 FROM {t} WHERE rig_key = ?", (key,)).fetchone()  # noqa: S608
+        for t in _PROJECTS
+    )
+
+
+def delete_rig(conn: sqlite3.Connection, rig_id: int) -> None:
+    """Its name, its parts and its night go with it; optics and camera stay. Raises LookupError,
+    InUseError, InProjectError."""
+    key = key_of(conn, rig_id)
+    frames = {r[0] for r in conn.execute(_RIG_FRAMES, (rig_id,))}
+    if frames:
+        raise _users(conn, frames)
+    if rig_in_projects(conn, key):
+        raise InProjectError(key)
+    declarations.forget_rig(conn, key)
+    _drop(conn, "rig", _RIGS, rig_id)
+
+
 def _drop(conn: sqlite3.Connection, subject: str, table: str, row_id: int) -> None:
     """The derived rows go too, and the rigs' parts and numbers are written again."""
     conn.execute("DELETE FROM gear_usage WHERE subject = ? AND subject_id = ?", (subject, row_id))
     conn.execute("DELETE FROM gear_numbers WHERE subject = ? AND subject_id = ?", (subject, row_id))
-    conn.execute(f"DELETE FROM {table} WHERE id = ?", (row_id,))  # noqa: S608 - our two tables
+    conn.execute(f"DELETE FROM {table} WHERE id = ?", (row_id,))  # noqa: S608 - our tables
     gear_usage.write_bars(conn)
     gear_usage.write_parts(conn)
