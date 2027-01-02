@@ -46,8 +46,6 @@ dependencies = [
                              #         Web Push (RFC 8291, 8292); porta requests e aiohttp (Apache-2.0)
   "cryptography>=49.0.0",      # Apache-2.0 o BSD-3 - la chiave che firma le notifiche; gia' sotto
                              #         pywebpush, ruote per le quattro
-  "send2trash>=2.2.0",         # BSD-3 - Elimina della Selezione nel cestino di Windows, Mac e
-                             #         Linux (spec freedesktop; passo 40.1); Python puro
 ]
 
 [project.optional-dependencies]
