@@ -1,11 +1,15 @@
 """Header values read as numbers, counts, names: broken or out of range is None."""
 
 import math
+import re
 import struct
 import unicodedata
 
+from ..units import sexagesimal
+
 Value = str | int | float | bool
 
+_DECIMAL = re.compile(r"[+-]?\d{1,3}(\.\d*)?")  # degrees as text
 
 # Range of an integer SQLite can store.
 SQLITE_MIN, SQLITE_MAX = -(2**63), 2**63 - 1  # [C SQLite: 64-bit signed integers]
@@ -18,6 +22,22 @@ def as_number(written: Value | None, at_least: float = -math.inf) -> float | Non
     if not math.isfinite(written) or written < at_least:
         return None
     return _without_float32_tail(float(written))
+
+
+def as_degrees(written: Value | None, positive: str, negative: str) -> float | None:
+    """Number, or text: decimal or sexagesimal, hemisphere letter last. Letter against a written
+    sign: unknown."""
+    if not isinstance(written, str):
+        return as_number(written)
+    text = written.strip().upper()
+    letter = text[-1:] if text.endswith((positive, negative)) else ""
+    body = text.removesuffix(letter).rstrip()
+    degrees = float(body) if _DECIMAL.fullmatch(body) else sexagesimal(body)
+    if degrees is None or not letter:
+        return degrees
+    if body[0] == ("+" if letter == negative else "-"):
+        return None
+    return -abs(degrees) if letter == negative else degrees
 
 
 def as_count(written: Value | None, at_least: int) -> int | None:

@@ -93,7 +93,7 @@ def _written(values: dict[str, Value]) -> tuple[float, float] | None:
 
 
 def _target(values: dict[str, Value]) -> tuple[float, float] | None:
-    """OBJCTRA 'HH MM SS', OBJCTDEC '+DD MM SS'; both zero: N.I.N.A. placeholder."""
+    """OBJCTRA 'HH MM SS', OBJCTDEC '+DD MM SS', colons too; both zero: N.I.N.A. placeholder."""
     ra, dec = sexagesimal(values.get("OBJCTRA")), sexagesimal(values.get("OBJCTDEC"))
     if ra is None or dec is None or ra == dec == 0:
         return None

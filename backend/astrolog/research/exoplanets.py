@@ -57,7 +57,7 @@ def _planet(row: Mapping[str, object]) -> Star | None:
     def number(key: str) -> float:
         return float(str(row[key]))
 
-    ra, dec = (sexagesimal(str(row[k]).replace(":", " ")) for k in ("ra_j2000", "dec_j2000"))
+    ra, dec = (sexagesimal(str(row[k])) for k in ("ra_j2000", "dec_j2000"))
     priority, name = str(row["priority"]).lower(), str(row["name"]).strip()
     if ra is None or dec is None or priority not in EXOCLOCK or not name:
         return None

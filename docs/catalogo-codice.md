@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 17044 (funzioni 5117, componenti 902, costanti 3515, classi 1220, metodi 273, tipi 700, regole 5317).
+Voci: 17046 (funzioni 5118, componenti 902, costanti 3516, classi 1220, metodi 273, tipi 700, regole 5317).
 
 ## backend/astrolog/__main__.py
 
@@ -3156,7 +3156,7 @@ Voci: 17044 (funzioni 5117, componenti 902, costanti 3515, classi 1220, metodi 2
 - `pixel_um` funzione: XPIXSZ as written, binning included: physical pixel is XPIXSZ / XBINNING.
 - `read_card` funzione: A frame's FITS header, as the writing program fills it, turned into its Card.
 - `read_conditions` funzione: None when header writes none: most files.
-- `site` funzione: SITELAT/SITELONG degrees, East positive (archive). 0/0: N.I.N.A. factory profile (AstrometrySettings.cs), only sea there. Longitude 180 is -180.
+- `site` funzione: SITELAT/SITELONG degrees, East positive (archive). 0/0: N.I.N.A. factory profile (AstrometrySettings.cs), only sea there. Counted 0-360: from 180 on, west.
 - `start_utc` funzione: No fallback (MJD-OBS, DATE-AVG, file time): no file lacks DATE-OBS. Past 6 decimals cut.
 
 ## backend/astrolog/pipeline/changes.py
@@ -3877,7 +3877,7 @@ Voci: 17044 (funzioni 5117, componenti 902, costanti 3515, classi 1220, metodi 2
 - `_asiair_target` funzione: ASIAIR RA/DEC: 'Object Right Ascension', of date (JNow): 1.2' from its solve once precessed, 17.7' not. No date, no precession: not known.
 - `_sky` funzione: Degrees J2000 in range; RA 360 is 0.
 - `_solve_centre` funzione: Linear TAN at centre of solved image (Calabretta & Greisen 2002, sec. 5.1.3). SIP left out: few pixels, hint only. Solved image may be smaller than saved one.
-- `_target` funzione: OBJCTRA 'HH MM SS', OBJCTDEC '+DD MM SS'; both zero: N.I.N.A. placeholder.
+- `_target` funzione: OBJCTRA 'HH MM SS', OBJCTDEC '+DD MM SS', colons too; both zero: N.I.N.A. placeholder.
 - `_written` funzione: RA/DEC as written; both zero: placeholder, as for target and site (archive: never).
 - `deproject` funzione: Gnomonic (TAN) inverse, Calabretta & Greisen 2002 sec. 5.1.3: radians off centre to RA, Dec degrees, RA in [0, 360).
 - `pointing` funzione: Where frame looks, J2000: solve, then mount, then target; each out of range falls to next. Computed in order, first found wins: target precession never paid for nothing.
@@ -4170,9 +4170,11 @@ Voci: 17044 (funzioni 5117, componenti 902, costanti 3515, classi 1220, metodi 2
 - `COLDEST_C` costante: below it: broken value
 - `SQLITE_MAX` costante: Range of an integer SQLite can store.
 - `SQLITE_MIN` costante: Range of an integer SQLite can store.
+- `_DECIMAL` costante: degrees as text
 - `_without_float32_tail` funzione: Driver float32 printed at 15 digits (DBL_DIG): 3.75999999046326 is 3.76. Only when number is that float32; true double untouched.
 - `as_celsius` funzione: A header temperature in degrees C; None when not a number or below absolute zero.
 - `as_count` funzione: Past SQLite INTEGER (64 bit): unknown, else whole scan fails.
+- `as_degrees` funzione: Number, or text: decimal or sexagesimal, hemisphere letter last. Letter against a written sign: unknown.
 - `as_name` funzione: Stripped, no control character (Unicode Cc: NUL, tab), one visible at least (not format Cf, not separator Z*: zero-width space, BOM): else broken value.
 - `as_number` funzione: bool is an int to Python: `T` is not 1. float32 tail cut (_without_float32_tail).
 - `as_percent` funzione: ASCOM ObservingConditions: 0.0 - 100.0.
@@ -8738,7 +8740,7 @@ Voci: 17044 (funzioni 5117, componenti 902, costanti 3515, classi 1220, metodi 2
 - `SQM_MAX` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
 - `SQM_MIN` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
 - `UNIX_JD` costante: The Julian day the Unix clock starts from.
-- `_SEXAGESIMAL` costante: Sign, then degrees or hours, minutes and seconds apart by single spaces
+- `_SEXAGESIMAL` costante: Sign, then degrees or hours, minutes and seconds apart by spaces or a colon
 - `angular_separation_deg` funzione: Through unit vectors rather than right-ascension differences, so the 0/360 wrap is not a case to remember.
 - `angular_separations_deg` funzione: The same over numpy arrays, broadcast: one point against a catalogue or a night (#141).
 - `believable_sqm` funzione: An absurd estimate is neither saved nor shown: it is treated as no answer.

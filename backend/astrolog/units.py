@@ -277,8 +277,8 @@ def angular_separations_deg(ra1_deg: Any, dec1_deg: Any, ra2_deg: Any, dec2_deg:
     return np.degrees(np.arccos(np.clip(cos_sep, -1.0, 1.0)))
 
 
-# Sign, then degrees or hours, minutes and seconds apart by single spaces
-_SEXAGESIMAL = re.compile(r"([+-]?)(\d{1,3}) (\d{1,2}) (\d{1,2}(?:\.\d+)?)")
+# Sign, then degrees or hours, minutes and seconds apart by spaces or a colon
+_SEXAGESIMAL = re.compile(r"([+-]?)(\d{1,3})(?: +|:)(\d{1,2})(?: +|:)(\d{1,2}(?:\.\d+)?)")
 
 
 def sexagesimal(written: object) -> float | None:

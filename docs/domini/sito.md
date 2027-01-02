@@ -11,6 +11,7 @@ sono state assorbite qui e tolte da [`ereditato.md`](ereditato.md).
 | richiesta | prova |
 |---|---|
 | Dico da dove osservo scrivendo il nome del posto, e l'app trova le coordinate; se non c'e' rete le scrivo a mano, e funziona uguale | `test_site_search_by_name`, `test_site_manual_coordinates` |
+| Le coordinate che il programma ha scritto nel file si leggono in piu' forme: gradi decimali, numero come testo, gradi minuti e secondi con spazi o due punti, N S E W, longitudine da 0 a 360 (est positiva); un segno contro la lettera non si indovina | `test_the_site_is_where_the_program_says_east_positive` |
 | Il fuso orario non me lo chiede: lo sa dalle coordinate, e lo sa anche senza rete | `test_site_timezone_offline` |
 | Anche in mare aperto il sito ha un fuso, quello nautico, e le notti nascono in quel fuso | `test_an_empty_field_says_why_it_is_empty`, `test_on_the_open_sea_the_night_follows_the_nautical_zone` |
 | L'altitudine si compila da sola dalle coordinate; se non ci riesce resta vuota e me lo dice, non mette zero | `test_site_elevation_or_nothing` |

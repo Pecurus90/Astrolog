@@ -13,6 +13,7 @@ from .values import (
     Value,
     as_celsius,
     as_count,
+    as_degrees,
     as_name,
     as_number,
     as_percent,
@@ -112,11 +113,13 @@ def clock_offset_min(values: dict[str, Value]) -> int | None:
 
 def site(values: dict[str, Value]) -> tuple[float, float] | None:
     """SITELAT/SITELONG degrees, East positive (archive). 0/0: N.I.N.A. factory profile
-    (AstrometrySettings.cs), only sea there. Longitude 180 is -180."""
-    lat, lon = as_number(values.get("SITELAT")), as_number(values.get("SITELONG"))
-    if lat is None or lon is None or abs(lat) > 90 or abs(lon) > 180 or lat == lon == 0:
+    (AstrometrySettings.cs), only sea there. Counted 0-360: from 180 on, west."""
+    lat = as_degrees(values.get("SITELAT"), "N", "S")
+    lon = as_degrees(values.get("SITELONG"), "E", "W")
+    if lat is None or lon is None or abs(lat) > 90 or not -180 <= lon <= 360:
         return None
-    return lat, -180.0 if lon == 180 else lon
+    lon = lon - 360 if lon >= 180 else lon
+    return None if lat == lon == 0 else (lat, lon)
 
 
 def exposure_s(values: dict[str, Value]) -> float | None:

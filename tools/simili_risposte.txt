@@ -1,4 +1,16 @@
 
+backend/astrolog/pipeline/card.py site -> frontend/src/ImpostazioniSitiNuovo.tsx punto: diversa perche' legge le chiavi di un header; quella cio' che l'utente scrive in un campo
+backend/astrolog/pipeline/card.py site -> backend/astrolog/spine/identify.py _said_site: diversa perche' legge l'header; quella le colonne gia' lette del frame
+backend/astrolog/pipeline/card.py site -> backend/astrolog/place.py distance_km: diversa perche' legge un posto; quella misura fra due
+backend/astrolog/pipeline/card.py site -> frontend/src/sito.tsx useCampiDelSito: diversa perche' legge un header; quella tiene lo stato di un modulo
+backend/astrolog/pipeline/card.py site -> backend/astrolog/ephemeris/satellites.py _Watch.__init__: diversa perche' legge un posto; quella ne fa gli assi per un satellite
+backend/astrolog/pipeline/values.py as_degrees -> backend/astrolog/units.py sexagesimal: diversa perche' la chiama, e aggiunge numeri, testo decimale e lettera dell'emisfero
+backend/astrolog/pipeline/values.py as_degrees -> backend/astrolog/notify/words.py _decimal: diversa perche' legge gradi; quella scrive un numero
+backend/astrolog/pipeline/values.py as_degrees -> backend/astrolog/spine/night_answer.py _degrees: diversa perche' legge gradi; quella li scrive in italiano
+backend/astrolog/pipeline/values.py as_degrees -> backend/astrolog/solar_activity.py _instant: diversa perche' legge gradi; quella un istante
+backend/astrolog/pipeline/values.py as_degrees -> backend/astrolog/pipeline/values.py as_positive: diversa perche' zero gradi e' un valore; li' zero vuol dire sconosciuto
+backend/astrolog/pipeline/values.py as_degrees -> backend/astrolog/ephemeris/bodies.py body_azimuths: diversa perche' legge gradi scritti; quella li calcola
+backend/astrolog/research/exoplanets.py _planet -> backend/astrolog/research/exoplanets.py telescope_in: diversa perche' legge una riga intera di ExoClock; quella ne calcola il telescopio minimo
 backend/astrolog/api/models_statistics.py StatisticsOut -> frontend/src/StatisticheCielo.tsx comeSiMisura: diversa perche' e' la risposta di tutta la pagina; quella scrive la regola del Bortle misurato
 backend/astrolog/api/statistics.py statistics -> backend/astrolog/spine/stats_year.py compared: diversa perche' e' la rotta che raccoglie tutta la pagina; quella taglia l'anno di confronto allo stesso giorno
 frontend/src/CieloFasce.tsx Tacco -> frontend/src/DashboardMeteo.tsx Voce: diversa perche' e' un'ora sotto il grafico grande, sempre centrata; quella una voce del grafico piccolo, col lato a cui si appoggia
